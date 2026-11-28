@@ -95,8 +95,8 @@ if (!FAMIGLIE.includes(ARG) && !TESTIMONE) { console.log(`uso: node pattinamento
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
 const T0 = Date.now();
 const INIT = o => { window.__CPM_GLB = true; window.__CPM_REC = true; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; window.__CPM_TOD = 'night';
-  window.__CPM_PIEDI_REC = 1; window.__CPM_PIEDI451 = 1; if (o.rosso) window.__CPM_NO_G451 = 1; };
-async function nuovaPagina(flags = {}) {
+  window.__CPM_PIEDI_REC = 1; window.__CPM_PIEDI451 = 1; if (o.rosso) window.__CPM_NO_G451 = 1; if (o.r455) window.__CPM_NO_G455 = 1; if (o.x455) Object.assign(window, o.x455); };
+async function nuovaPagina(flags = {}) { flags = { r455: process.env.CPM_NO_G455 === '1', x455: process.env.CPM_X455 ? JSON.parse(process.env.CPM_X455) : null, ...flags };
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' }); await installCdnRoutes(ctx);
   const page = await ctx.newPage(); page._ctx = ctx; page._errs = []; page.on('pageerror', e => page._errs.push(String(e.message).slice(0, 140)));
   await page.addInitScript(INIT, flags);
@@ -181,7 +181,7 @@ if (TESTIMONE) {
     await page._ctx.close();
   }
   await b.close().catch(() => {}); srv.close();
-  fs.writeFileSync(path.join(OUT, `${ARG}-cpu${CPU}.json`), JSON.stringify({ fam: ARG, cpu: CPU, quando: new Date().toISOString(), esec }));
+  fs.writeFileSync(path.join(OUT, `${ARG}-cpu${CPU}${process.env.CPM_TAG ? '-' + process.env.CPM_TAG : ''}.json`), JSON.stringify({ fam: ARG, cpu: CPU, quando: new Date().toISOString(), esec }));
   const cont = esec.reduce((a, e) => a + (e.v ? Object.values(e.v.b).reduce((x, B) => x + B.cont, 0) : 0), 0);
   console.log(cont ? `✓ ${ARG} cpu ×${CPU}: ${cont} piede-fotogrammi a terra contati → ${path.join('out', 'pattinamento-451', ARG + '-cpu' + CPU + '.json')}` : `❌ CIECA: nessun piede-fotogramma contato`);
   setTimeout(() => process.exit(cont ? 0 : 2), 100);
