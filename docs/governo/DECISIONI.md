@@ -2279,3 +2279,4 @@ Verifica 190: ball-alive ROSSO (fermo 14,5 s) e bg-rhythm ROSSO (1,13×). Rieseg
 - 29/11 00:25 Roma — Treno 221 rifatto (corsa 46185034874) FERMO: 2 rossi nuovi — intro-spalle-428, statura-eroe-431 (verdi nella prima corsa). Lanciato il giro 479 di riparazione su lavoro/205. Nessuna dichiarazione senza il PO.
 - 29/11 00:30 Roma — PO-707: in classifica la riga della propria squadra usa un rosso scuro (barra e cerchio della posizione) che sembra la zona retrocessione. Giro 480 lanciato.
 - 29/11 00:35 Roma — PO-708: idee 3D per il ritiro; lanciato il giro 481 con Fable 5.2 (idee + 2 bozze spente con foto).
+- 28/11 23:45 UTC — PO-709 (eroe a braccia alzate che vola in un'azione «Punta il portiere e piazzala» negli highlight): registrata, giro 482 sulla correzione; sale sul primo treno libero quando è pronta.
