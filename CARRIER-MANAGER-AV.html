@@ -17806,7 +17806,7 @@ function ThreeMatchView(props){
       const _eroe412=()=>{try{const E=(typeof window!=='undefined'&&window.__CPM_G412E&&_CPM_TEST)?window.__CPM_EROE23:null;return E&&E.cm>=150&&E.cm<=205?E.cm/100:null;}catch(_e){return null;}};
       const _corp412=(proc,appr)=>{const f=_fig412(proc);return f?Object.assign({},appr||{},{girth:f.girth}):appr;};
       const _chi240=(visual,proc,ruolo)=>{try{if(visual&&proc)visual.userData.chi240={nome:proc._nf||null,ruolo:ruolo||null};}catch(_e){}};
-      const _pelleFig240=(visual,appearance)=>{try{const fg=appearance&&appearance._fig240;if(!fg||!fg.p||typeof _pelle225!=='function')return;_pelle225(visual,fg.p,'auto',_resaViva240,renderer.outputEncoding===THREE.sRGBEncoding,ESP240,fg.k);}catch(_e){}};
+      const _pelleFig240=(visual,appearance)=>{try{const fg=appearance&&appearance._fig240;if(!fg||!fg.p||typeof _pelle225!=='function')return;_pelle225(visual,fg.p,'auto',_resaViva240,renderer.outputEncoding===THREE.sRGBEncoding,ESP240,fg.k);/* [giro 467 · PO-700] prototipo «testa dalla figurina», solo con window.__CPM_TESTE467 (spento di default) */if(typeof _g467==='function'&&_g467()&&typeof testa467==='function')testa467(visual,fg);}catch(_e){}};
       const _applyCgtraderNativeHair=(visual,appearance)=>{_applyCgtraderNativeHair0(visual,appearance);try{if(visual&&!(visual.userData.cpmNativeHair&&visual.userData.cpmNativeHair.pending))_pelleFig240(visual,appearance);}catch(_e){}};/* la pelle DOPO la testa: la mappa dei capelli sostituisce il materiale */
       const _applyCgtraderNativeHair0=(visual,appearance)=>{if(!_cgtraderAnyReview||!visual)return;const variant=_cgtraderHairVariant(appearance&&appearance.hair),texture=_cgtraderHairTexture(variant);if(!(typeof window!=='undefined'&&window.__CPM_NO_GLB232)&&!texture._ok232&&!texture._ko232){const L=_testePend232.get(variant)||[];L.push([visual,appearance]);_testePend232.set(variant,L);try{if(sr.current)sr.current._testePend232=(sr.current._testePend232|0)+1;}catch(_e){}visual.userData.cpmNativeHair={variant,applied:0,pending:true};return;}if(texture._ko232)return;let applied=0;visual.traverse(mesh=>{if(!mesh.isMesh||!mesh.material)return;const source=Array.isArray(mesh.material)?mesh.material:[mesh.material];const next=source.map(base=>{if(!base||base.name!=='Material.002')return base;const key=[base.uuid,variant].join('|');let material=_cgtraderHairMaterialCache.get(key);if(!material){material=base.clone();material.name='KorwardNativeHair_'+variant;material.map=texture;material.color.set(0xffffff);material.needsUpdate=true;_cgtraderHairMaterialCache.set(key,material);}applied++;return material;});mesh.material=Array.isArray(mesh.material)?next:next[0];});visual.userData.cpmNativeHair={variant,applied};};
       /* La testa è già corretta nel GLB; qui varia soltanto la larghezza del corpo. */
@@ -49125,6 +49125,136 @@ function _pelle225(av,hex,lineare0,resa,uscitaLin,esp,k433){try{if(!av||!hex||ty
       c.customProgramCacheKey=()=>'pelle225'+(lineare?'L':'S')+(masc?'M':'')+(dec?'D':'')+(dec&&g414?'G':'')+(sc433?'S':'');c.userData.auto240=auto240;c.needsUpdate=true;fatti++;return c;});
     m.material=Array.isArray(m.material)?nx:nx[0];});
   av.userData.pelle225=hex;return fatti;}catch(_e){return 0;}}
+/*TESTE467-INIZIO*/
+/* [giro 467 · PO-700] LA TESTA «DALLA FIGURINA» — prototipo dietro window.__CPM_TESTE467 (spento di default: il gioco non cambia).
+   Una strada sola al posto degli strati (gusci, trame, maschere per tipo di taglio/barba):
+     · il VOLTO, l'attaccatura, la barba e i baffi sono il RITRATTO della figurina (immagine nostra) proiettato di fronte sulla testa,
+       nello spazio della mesh (niente UV: nessuna cucitura, nessuna isola), allineato su occhi e bocca letti dal ritratto
+       (tools/teste-467.py → assets/aspetto/teste-467.json);
+     · i LATI e la NUCA sono il ritratto estruso dal bordo del viso (stessi pixel, stessi colori: nessun secondo colore da accordare);
+     · la CALOTTA prende la SAGOMA della figurina: nel disegno (vertex shader) i vertici del cuoio capelluto vanno su un ellissoide
+       liscio, allargato o stretto angolo per angolo fino alla sagoma del ritratto. La mesh e le texture del pacchetto NON si toccano:
+       file identici, nessun vertice riscritto; collo e orecchie restano quelli del corpo, con la tinta del giro 225.
+   Zero triangoli e zero chiamate di disegno in piu' (salvo lo chignon dei «lunghi raccolti»: 96 triangoli). */
+const TESTE467={dati:null,stato:'da-caricare',attese:[],tex:{},fatti:(typeof WeakMap!=='undefined'?new WeakMap():null),/* materiale vestito → {n, sotto} (non in userData: Material.clone la serializza) */
+  /* la testa del pacchetto nello spazio della mesh, in metri (misurato sul banco: tests/visual/teste-467.html) */
+  EX:0.0315,EY:1.6385,MY:1.5665,CX:0.003,CY:1.662,CZ:-0.004,A:0.0745,B:0.0895,C:0.0955,LATO:256};
+function _g467(){try{return typeof window!=='undefined'&&!!window.__CPM_TESTE467;}catch(_e){return false;}}
+function _dati467(poi){const S=TESTE467;if(S.dati){poi(S.dati);return;}S.attese.push(poi);if(S.stato!=='da-caricare')return;S.stato='in-arrivo';
+  const base=(typeof window!=='undefined'&&window.__CPM_BASE467)||'./';
+  fetch(base+'assets/aspetto/teste-467.json').then(r=>r.json()).then(j=>{S.dati=j;S.stato='pronto';S.attese.splice(0).forEach(f=>{try{f(j);}catch(_e){}});}).catch(()=>{S.stato='da-caricare';S.attese.length=0;});}
+/* il ritratto senza sfondo: lo sfondo (collegato ai bordi) e due pixel di bordo sfumato si riempiono col colore della testa piu' vicino,
+   riga per riga; sopra la cima si ripete la prima riga della testa. Cosi' un punto appena fuori sagoma prende capelli (o pelle), mai il muro. */
+function _ritratto467(n,file,fhex,poi){const S=TESTE467,k=n+'';if(S.tex[k]&&S.tex[k].t){poi(S.tex[k].t);return;}if(S.tex[k]){S.tex[k].q.push(poi);return;}S.tex[k]={t:null,q:[poi]};
+  const im=new Image();im.onload=()=>{try{const L=S.LATO,cv=document.createElement('canvas');cv.width=cv.height=L;const g=cv.getContext('2d');g.drawImage(im,0,0,L,L);const D=g.getImageData(0,0,L,L),d=D.data;
+      const f=parseInt(fhex||'f5f5f5',16),fr=(f>>16)&255,fg=(f>>8)&255,fb=f&255;const sim=new Uint8Array(L*L),bg=new Uint8Array(L*L);
+      const fl=(fr*299+fg*587+fb*114)/1000;for(let i=0;i<L*L;i++){const R=d[i*4],G=d[i*4+1],B=d[i*4+2],a=R-fr,b=G-fg,c=B-fb,l=(R*299+G*587+B*114)/1000;sim[i]=((a*a+b*b+c*c<34*34)||(l>fl-30&&Math.max(R,G,B)-Math.min(R,G,B)<26))?1:0;}/* muro chiaro e poco saturo: lo sfondo ha una sfumatura, la soglia sul solo colore lasciava aloni */
+      const pila=[];const semina=i=>{if(sim[i]&&!bg[i]){bg[i]=1;pila.push(i);}};for(let x=0;x<L;x++)semina(x);for(let y=0;y<L;y++){semina(y*L);semina(y*L+L-1);}
+      while(pila.length){const i=pila.pop(),x=i%L,y=(i/L)|0;if(x>0)semina(i-1);if(x<L-1)semina(i+1);if(y>0)semina(i-L);if(y<L-1)semina(i+L);}
+      const m=new Uint8Array(L*L);for(let y=0;y<L;y++)for(let x=0;x<L;x++){let v=0;for(let dy=-4;dy<=4&&!v;dy++)for(let dx=-4;dx<=4;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=L||yy>=L||bg[yy*L+xx]){v=1;break;}}m[y*L+x]=v;}
+      let prima=-1;for(let y=0;y<L;y++){let a=-1,b=-1;for(let x=0;x<L;x++)if(!m[y*L+x]){if(a<0)a=x;b=x;}if(a<0)continue;if(prima<0)prima=y;
+        for(let x=0;x<a;x++){const o=(y*L+x)*4,s=(y*L+a)*4;d[o]=d[s];d[o+1]=d[s+1];d[o+2]=d[s+2];}for(let x=b+1;x<L;x++){const o=(y*L+x)*4,s=(y*L+b)*4;d[o]=d[s];d[o+1]=d[s+1];d[o+2]=d[s+2];}
+        for(let x=a;x<=b;x++)if(m[y*L+x]){let l=x,r=x;while(l>a&&m[y*L+l])l--;while(r<b&&m[y*L+r])r++;const s=((x-l)<=(r-x)?(y*L+l):(y*L+r))*4,o=(y*L+x)*4;d[o]=d[s];d[o+1]=d[s+1];d[o+2]=d[s+2];}}
+      if(prima>0)for(let y=prima-1;y>=0;y--)for(let x=0;x<L;x++){const o=(y*L+x)*4,s=((y+1)*L+x)*4;d[o]=d[s];d[o+1]=d[s+1];d[o+2]=d[s+2];}
+      g.putImageData(D,0,0);const t=new THREE.CanvasTexture(cv);t.flipY=false;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;
+      S.tex[k].t=t;S.tex[k].q.splice(0).forEach(q=>{try{q(t);}catch(_e){}});}catch(_e){delete S.tex[k];}};
+  im.onerror=()=>{delete S.tex[k];};im.src=file;}
+/* dalla riga della figurina ai numeri dello shader */
+function _misure467(r){const S=TESTE467,o=r[0],b=r[1],sag=r[5],ang=(S.dati&&S.dati.ang)||[];const iod=o[1]-o[0],cxo=(o[0]+o[1])/2,oy=o[2];
+  const sy=(b-oy)/(S.EY-S.MY),sx=sy;/* millesimi d'immagine per metro: UNA scala, dalla distanza occhi-bocca (misurato su 10 ritratti: larghezza della mandibola/occhi-bocca 0,76-0,92 contro 0,84 della testa 3D; la distanza fra le pupille della testa 3D invece non torna coi ritratti) */
+  /* sagoma del ritratto in metri attorno al centro FISSO della testa (CX,CY) */
+  const cyM=S.EY+0.42*iod/sy,P=ang.map((g,i)=>{const t=g*Math.PI/180;return [Math.sin(t)*sag[i]/sx,Math.cos(t)*sag[i]/sy+(cyM-S.CY)];});
+  const K=[];for(let i=0;i<23;i++){const fi=(-110+i*10)*Math.PI/180,ux=Math.sin(fi),uy=Math.cos(fi);let R=0;
+    for(let j=0;j+1<P.length;j++){const ax=P[j][0],ay=P[j][1],bx=P[j+1][0]-ax,by=P[j+1][1]-ay,den=ux*by-uy*bx;if(Math.abs(den)<1e-9)continue;const t=(ax*by-ay*bx)/den,s=(ax*uy-ay*ux)/den;if(t>0&&s>=-0.001&&s<=1.001)R=Math.max(R,t);}
+    const Re=1/Math.sqrt((ux/S.A)*(ux/S.A)+(uy/S.B)*(uy/S.B));K.push(R>0?Math.min(1.7,Math.max(0.86,R/Re)):1);}
+  for(let i=0;i<23;i++){const g=Math.abs(-110+i*10);if(g>70){const e=g>0?K[(-110+i*10)<0?4:18]:1,t=Math.min(1,(g-70)/30);K[i]=e+(1-e)*t;}}/* sotto i 70 gradi la sagoma del ritratto e' quella delle orecchie: il volume della chioma si spegne verso l'orecchio */
+  const Ks=K.map((v,i)=>(K[Math.max(0,i-1)]+2*v+K[Math.min(22,i+1)])/4);let km=0;for(let i=4;i<=18;i++)km+=Ks[i];km/=15;
+  const mento=b+0.58*(b-oy);/* riga del mento sul ritratto (proporzione): sotto non si campiona mai (collo, maglietta) */
+  return {uO:new THREE.Vector2(cxo/1000,oy/1000),uS:new THREE.Vector2(sx/1000,sy/1000),K:Ks,km,yMin:S.EY-(mento-oy)/sy,yCima:S.EY+(oy-r[2])/sy,mand:Math.min(0.075,Math.max(0.045,(r[9]||0)/sy||0.060)),q:r[4],h:r[6],raccolti:!!r[8]};}
+const _lin467=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
+/* veste la testa di un corpo: avvolge il materiale della testa (quello gia' tinto dal giro 225, se c'e') con la proiezione del ritratto */
+function _veste467(av){try{const U=av&&av.userData&&av.userData.testa467;if(!U||!U.mis||!U.tex||typeof THREE==='undefined')return 0;const S=TESTE467,T=THREE;let fatti=0;
+    av.traverse(m=>{if(!m.isMesh||!m.material)return;const src=Array.isArray(m.material)?m.material:[m.material];
+      const nx=src.map(b=>{if(!b)return b;const nome=(b.userData&&b.userData.base225)||(/^KorwardNativeHair_/.test(b.name)?'Material.002':b.name);if(nome!=='Material.002')return b;const gia=S.fatti.get(b);if(gia&&gia.n===U.n)return b;
+        const base=(gia&&gia.sotto)||b;const c=base.clone();c.userData=Object.assign({},base.userData||{});c.onBeforeCompile=null;S.fatti.set(c,{n:U.n,sotto:base});
+        const pg=parseInt(U.pelle||'c8956a',16),tg=[_lin467((pg>>16)&255),_lin467((pg>>8)&255),_lin467(pg&255)];
+        /* il colore di materiale che «vale» la pelle della figurina: dal giro 225 se il materiale e' gia' tinto, altrimenti (banco) il bersaglio stesso */
+        const u225=base.userData&&base.userData.u225,bs=[203,133,109],fb=(base.userData&&base.userData.lin240===false)?(v=>v/255):_lin467;
+        const pelleMat=u225?new T.Vector3(fb(bs[0])*u225.x,fb(bs[1])*u225.y,fb(bs[2])*u225.z):new T.Vector3(tg[0],tg[1],tg[2]);
+        const tinta=u225?new T.Vector3(1,1,1):new T.Vector3(tg[0]/_lin467(bs[0]),tg[1]/_lin467(bs[1]),tg[2]/_lin467(bs[2]));
+        const prima=base.onBeforeCompile,chiave=base.customProgramCacheKey?base.customProgramCacheKey():'';
+        c.onBeforeCompile=(sh,r)=>{try{if(prima)prima.call(base,sh,r);}catch(_e){}
+          sh.uniforms.tRit467={value:U.tex};sh.uniforms.uO467={value:U.mis.uO};sh.uniforms.uS467={value:U.mis.uS};sh.uniforms.uK467={value:U.mis.K};sh.uniforms.uKm467={value:U.mis.km};
+          sh.uniforms.uYmin467={value:U.mis.yMin};sh.uniforms.uYcima467={value:U.mis.yCima};sh.uniforms.uMand467={value:U.mis.mand};sh.uniforms.uPelleMat467={value:pelleMat};sh.uniforms.uPelleRit467={value:new T.Vector3(tg[0],tg[1],tg[2])};sh.uniforms.uTinta467={value:tinta};
+          if(sh.uniforms.uResa240)sh.uniforms.uResa467=sh.uniforms.uResa240;else sh.uniforms.uResa467={value:new T.Vector3(1,1,1)};
+          const com='uniform float uK467[23];\nuniform float uKm467;\nvarying vec3 vP467;\nvarying float vW467;\n'+
+            'float hv467(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat nv467(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(hv467(i),hv467(i+vec3(1,0,0)),f.x),mix(hv467(i+vec3(0,1,0)),hv467(i+vec3(1,1,0)),f.x),f.y),mix(mix(hv467(i+vec3(0,0,1)),hv467(i+vec3(1,0,1)),f.x),mix(hv467(i+vec3(0,1,1)),hv467(i+vec3(1,1,1)),f.x),f.y),f.z);}\n'+
+            'const vec3 C467=vec3('+S.CX+','+S.CY+','+S.CZ+');\nconst vec3 E467=vec3('+S.A+','+S.B+','+S.C+');\n';
+          sh.vertexShader=com+sh.vertexShader.replace('#include <beginnormal_vertex>',
+            '#include <beginnormal_vertex>\n'+
+            'vec3 d467=position-C467;vec3 u467=normalize(d467);\n'+
+            /* peso del cuoio capelluto: sopra un piano inclinato dall\'attaccatura (davanti) alla nuca (dietro); orecchie escluse */
+            'float w467=smoothstep(0.0,0.12,u467.y-(-0.30+0.46*u467.z));\n'+
+            'w467*=1.0-smoothstep(0.0715,0.0755,abs(position.x-C467.x))*smoothstep(1.580,1.596,position.y)*(1.0-smoothstep(1.660,1.674,position.y));\n'+
+            'float f467=degrees(atan(u467.x,u467.y));float i467=clamp((f467+110.0)/10.0,0.0,21.999);int j467=int(floor(i467));\n'+
+            'float k467=mix(uK467[j467],uK467[j467+1],fract(i467));k467=mix(k467,uKm467,smoothstep(0.55,0.95,abs(u467.z)));\n'+
+            'float g467=smoothstep(0.0,0.80,u467.y-(-0.22+0.46*u467.z));k467=1.0+(k467-1.0)*g467;\n'+
+            /* chioma con volume (ricci, afro): la superficie non e' liscia come un casco */
+            'float b467=clamp((k467-1.03)*0.06,0.0,0.005)*g467;k467+=(nv467(position*150.0)-0.5)*2.0*b467/0.09;\n'+
+            'float re467=1.0/length(u467/E467);vec3 p467=mix(position,C467+u467*re467*k467,w467);\n'+
+            'objectNormal=normalize(mix(objectNormal,normalize(u467/(E467*E467)),w467));\n')
+            .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=p467;vP467=p467;vW467=w467;\n');
+          sh.fragmentShader='uniform sampler2D tRit467;\nuniform vec2 uO467;\nuniform vec2 uS467;\nuniform float uYmin467;\nuniform float uYcima467;\nuniform float uMand467;\nfloat gCap467=0.0;\nfloat gTr467=0.0;\nuniform vec3 uPelleMat467;\nuniform vec3 uPelleRit467;\nuniform vec3 uTinta467;\nuniform vec3 uResa467;\nvarying vec3 vP467;\nvarying float vW467;\n'+
+            'const vec3 C467=vec3('+S.CX+','+S.CY+','+S.CZ+');\n'+
+            'vec3 rit467(float xs,float ys,float sf){vec2 uv=vec2(uO467.x+(xs-C467.x)*uS467.x,uO467.y-(ys-'+S.EY+')*uS467.y);vec3 c=texture2D(tRit467,uv,sf).rgb;return pow(c,vec3(2.2));}\n'+
+            'float h467(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n'+
+            'float n467(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(h467(i),h467(i+vec3(1,0,0)),f.x),mix(h467(i+vec3(0,1,0)),h467(i+vec3(1,1,0)),f.x),f.y),mix(mix(h467(i+vec3(0,0,1)),h467(i+vec3(1,0,1)),f.x),mix(h467(i+vec3(0,1,1)),h467(i+vec3(1,1,1)),f.x),f.y),f.z);}\n'+
+            sh.fragmentShader.replace('#include <color_fragment>',
+            '{vec3 q=vP467;vec3 d=q-C467;float rxz=max(length(d.xz),1e-4);float th=atan(d.x,d.z);float at=abs(th);\n'+
+            /* DAVANTI: il ritratto com'e'. LATI: la colonna del bordo del viso, sfocata (colore dei capelli o della pelle a quell'altezza). NUCA: le due colonne insieme, sopra l'orecchio */
+            ' float dietro=smoothstep(1.30,1.62,at);float tempia=max(smoothstep(1.665,1.695,q.y),dietro);vec3 un=normalize(d);\n'+
+            /* il ritratto di fronte vale fin dove NON arriva l'orecchio del ritratto (che sta sul bordo): sulle guance fino a 5 cm dall'asse, sopra le tempie fino al bordo */
+            ' float xg=min(0.056,mix(uMand467,0.070,clamp((q.y-'+S.MY+')/('+(S.EY-S.MY)+'),-0.7,1.0))-0.016);float xa=mix(xg,rxz*sin(min(at,1.15)),tempia);float xi=mix(xg,rxz*sin(min(at,0.90)),tempia);float yl=max(q.y,uYmin467);float yd=max(max(q.y,1.690),uYmin467);float yy=q.y>1.690?min(mix(yl,yd,dietro),1.706):mix(yl,yd,dietro);\n'+
+            ' float lato=max(smoothstep(0.85,1.20,at),smoothstep(xg-0.004,xg+0.007,abs(d.x))*(1.0-smoothstep(1.690,1.705,q.y)));\n'+
+            ' vec3 fronte=rit467(q.x,min(yl,uYcima467-0.006),0.0);\n'+
+            ' float occhi=smoothstep('+(S.EY-0.024)+','+(S.EY-0.012)+',q.y)*(1.0-smoothstep('+(S.EY+0.022)+','+(S.EY+0.034)+',q.y))*(1.0-tempia);yy=mix(yy,'+(S.EY-0.028)+',occhi);\n'+
+            /* due colonne per lato (bordo e poco dentro), vale la piu' scura: il bordo dei capelli e' schiarito dalla luce di sfondo, e chi e' stempiato ha i capelli solo sul bordo */
+            ' vec3 la=rit467(C467.x+xa,yy,3.3);vec3 lb=rit467(C467.x-xa,yy,3.3);vec3 la2=rit467(C467.x+xi,yy,3.3);vec3 lb2=rit467(C467.x-xi,yy,3.3);la=mix(la,la2,smoothstep(-0.06,0.06,dot(la-la2,vec3(0.333)))*tempia);lb=mix(lb,lb2,smoothstep(-0.06,0.06,dot(lb-lb2,vec3(0.333)))*tempia);float wa=mix(0.5+0.5*clamp(d.x/(rxz*0.40),-1.0,1.0),0.5,smoothstep(2.1,2.9,at));\n'+
+            /* la SOMMITA' (vista da sopra e da dietro): il colore del centro della testa sul ritratto — capelli, oppure pelle per chi e' calvo in cima */
+            ' vec3 cima=rit467(C467.x,uYcima467-0.013,2.6);float alto=smoothstep(0.50,0.82,un.y);\n'+
+            ' vec3 col=mix(fronte,mix(mix(lb,la,wa),cima,alto),lato);col=mix(col,cima,smoothstep(uYcima467-0.016,uYcima467-0.004,q.y)*(1.0-lato));\n'+
+            /* quanto e' capelli (lontano dalla pelle del ritratto): li' la trama dei capelli, cosi' lati e nuca non sono una tinta piatta */
+            ' float cap=smoothstep(0.34,0.62,length(col-uPelleRit467)/(length(uPelleRit467)+0.08))*max(lato,vW467*0.5);{float lc=dot(col,vec3(0.3,0.59,0.11)),lp2=max(dot(uPelleRit467,vec3(0.3,0.59,0.11)),1e-3);float sc=(max(col.r,max(col.g,col.b))-min(col.r,min(col.g,col.b)))/max(max(col.r,max(col.g,col.b)),1e-3),sp=(uPelleRit467.r-uPelleRit467.b)/max(uPelleRit467.r,1e-3);cap*=max(1.0-smoothstep(0.80,0.95,lc/lp2),1.0-smoothstep(0.22,0.42,sc/max(sp,1e-3)));}\n'+
+            ' float tr=n467(q*230.0)*0.55+n467(q*560.0)*0.45;col*=mix(1.0,0.66+0.70*tr,cap);gTr467=n467(q*230.0);\n'+
+            /* dove resta il corpo: collo (sotto la linea della mandibola e della nuca) e orecchie. Del corpo si tiene il CHIAROSCURO (pieghe, orecchio),
+               non il colore: i capelli dipinti nella texture del pacchetto (nuca, basette) non devono piu' vedersi */
+            ' float yj=q.z>-0.01?1.585-(q.z+0.01)*0.62:1.585+(-0.01-q.z)*0.22;yj+=(n467(q*vec3(170.0,30.0,170.0))-0.5)*0.014*dietro;float nat=1.0-smoothstep(yj-0.012,yj+0.010,q.y);\n'+
+            ' nat=max(nat,smoothstep(0.0725,0.0765,abs(q.x-C467.x))*smoothstep(1.582,1.598,q.y)*(1.0-smoothstep(1.660,1.674,q.y)));\n'+
+            ' vec3 dn=diffuseColor.rgb*uTinta467;float ln=dot(dn,vec3(0.3,0.59,0.11)),lp=dot(uPelleMat467*uResa467,vec3(0.3,0.59,0.11));\n'+
+            ' float su=smoothstep(1.50,1.56,q.y);vec3 corpo=mix(dn,uPelleMat467*uResa467*clamp(ln/max(lp,1e-3),0.80,1.25),su);\n'+
+' vec3 volto=col*(uPelleMat467/max(uPelleRit467,vec3(1e-3)))*uResa467;\n'+
+            ' gCap467=cap*(1.0-nat);diffuseColor.rgb=mix(volto,corpo,nat);diffuseColor.a=1.0;}\n#include <color_fragment>');
+        };
+        c.customProgramCacheKey=()=>chiave+'|t467';c.needsUpdate=true;fatti++;return c;});
+      m.material=Array.isArray(m.material)?nx:nx[0];});
+    return fatti;}catch(_e){try{if(typeof window!=='undefined')window.__CPM_ERR467=String(_e&&_e.stack||_e);}catch(_e2){}return 0;}}
+/* testa467(corpo, figurina, pelle): figurina = {n, file, p} (aspettoFigurina225) oppure il numero. Asincrona: veste quando dati e ritratto ci sono. */
+function testa467(av,fig,opz){try{if(!av||!fig||typeof THREE==='undefined')return false;const n=typeof fig==='object'?fig.n:fig;if(n==null)return false;
+    if(av.userData.testa467&&av.userData.testa467.n===n){_veste467(av);return true;}
+    av.userData.testa467={n,pelle:(opz&&opz.pelle)||(typeof fig==='object'&&fig.p)||null,mis:null,tex:null};
+    _dati467(j=>{const r=j.t[n+''],U=av.userData.testa467;if(!r||!U||U.n!==n)return;U.mis=_misure467(r);
+      const file=(typeof fig==='object'&&fig.file)||(opz&&opz.file);if(!file)return;
+      _ritratto467(n,file,r[7],t=>{const U2=av.userData.testa467;if(!U2||U2.n!==n)return;U2.tex=t;_veste467(av);_chignon467(av);U2.pronta=true;});});
+    return true;}catch(_e){return false;}}
+/* «lunghi raccolti»: di fronte i capelli tirati sono gia' nel ritratto; dietro serve il nodo. Una sferetta NOSTRA (96 triangoli), figlia rigida
+   dell'osso della testa (nessun peso, nessun guscio): la posa di riposo dell'osso viene dallo scheletro del corpo. */
+function _chignon467(av){try{const U=av.userData.testa467,S=TESTE467,T=THREE;if(!U||!U.mis||!U.mis.raccolti)return;let sm=null;av.traverse(m=>{if(!sm&&m.isSkinnedMesh&&m.skeleton)sm=m;});if(!sm)return;
+    const i=sm.skeleton.bones.findIndex(b=>/^head$/i.test(b.name));if(i<0)return;const osso=sm.skeleton.bones[i];const vecchio=osso.children.find(c=>c.userData&&c.userData.chignon467);if(vecchio)osso.remove(vecchio);
+    const h=parseInt(U.mis.h||'2a2018',16),pg=parseInt(U.pelle||'c8956a',16);const col=new T.Color(_lin467((h>>16)&255)*0.42,_lin467((h>>8)&255)*0.42,_lin467(h&255)*0.42);
+    const g=new T.SphereGeometry(0.027,12,8);const me=new T.Mesh(g,new T.MeshLambertMaterial({color:col}));me.userData.chignon467=true;me.frustumCulled=false;
+    const M=new T.Matrix4().makeTranslation(S.CX,S.CY+0.022,S.CZ-0.100);M.multiply(new T.Matrix4().makeScale(1.0,0.92,0.80));me.matrixAutoUpdate=false;me.matrix.copy(sm.skeleton.boneInverses[i]).multiply(M);osso.add(me);}catch(_e){}}
+function via467(av){try{if(!av)return;av.traverse(o=>{if(o.userData&&o.userData.chignon467&&o.parent)o.userData.via467=1;});const L=[];av.traverse(o=>{if(o.userData&&o.userData.via467)L.push(o);});L.forEach(o=>o.parent.remove(o));delete av.userData.testa467;av.traverse(m=>{if(!m.isMesh||!m.material)return;const f=b=>{const g=b&&TESTE467.fatti.get(b);return (g&&g.sotto)||b;};m.material=Array.isArray(m.material)?m.material.map(f):f(m.material);});}catch(_e){}}
+/*TESTE467-FINE*/
 /* asse della cerniera del gomito destro e posa di riferimento dell'avambraccio, letti dalla clip (running, altrimenti walk): due campioni
    della traccia dell'avambraccio col massimo angolo fra loro; l'asse e' nello spazio dell'omero. Una volta per pacchetto. */
 const _GOM225=new WeakMap();

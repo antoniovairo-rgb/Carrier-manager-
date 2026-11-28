@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><title>banco teste 467</title>
+<!-- [giro 467 · PO-700] BANCO delle teste: carica un corpo CGTrader (file non modificato) e il codice VERO del gioco (il blocco fra
+     TESTE467-INIZIO e TESTE467-FINE di src/16), senza avviare la partita. Solo collaudo: il gioco non lo apre mai. -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<style>body{margin:0;background:#111}</style></head><body><canvas id="c" width="512" height="512"></canvas>
+<script>
+(async()=>{const T=THREE,q=new URLSearchParams(location.search);
+const renderer=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});renderer.outputEncoding=T.sRGBEncoding;renderer.setClearColor(0x4a5263);
+const scene=new T.Scene();const amb=new T.HemisphereLight(0xffffff,0x8a8f99,0.95),sun=new T.DirectionalLight(0xffffff,0.75);sun.position.set(1.5,3,2.5);scene.add(amb,sun);
+const cam=new T.PerspectiveCamera(20,1,0.05,50);
+const carica=u=>new Promise((ok,ko)=>new T.GLTFLoader().load(u,ok,undefined,ko));
+const src=await (await fetch('../../src/16-scene-3d-cerimonie.jsx')).text();const a=src.indexOf('/*TESTE467-INIZIO*/'),b=src.indexOf('/*TESTE467-FINE*/');
+if(a>=0&&b>a){(0,eval)(src.slice(a,b)+'\n;window.testa467=typeof testa467!=="undefined"?testa467:null;window.TESTE467=typeof TESTE467!=="undefined"?TESTE467:null;window.via467=typeof via467!=="undefined"?via467:null;');}
+const corpi={};
+window.LAB={T,renderer,scene,cam,amb,sun,corpi,
+  async corpo(lod){if(corpi[lod])return corpi[lod];const g=await carica('../../assets/cgtrader-review-'+lod+'-kit-adapter.glb');const av=g.scene;scene.add(av);av.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});av.updateMatrixWorld(true);let head=null;av.traverse(o=>{if(o.isBone&&/^head$/i.test(o.name))head=o;});corpi[lod]={av,head,gltf:g};return corpi[lod];},
+  mostra(lod){for(const k in corpi)corpi[k].av.visible=(k===lod);},
+  luce(ora){if(ora==='notte'){renderer.setClearColor(0x0b0f1a);amb.intensity=0.42;amb.color.set(0xbfd0ff);sun.intensity=0.95;sun.color.set(0xeaf2ff);sun.position.set(-2,4,1.5);}else{renderer.setClearColor(0x4a5263);amb.intensity=0.95;amb.color.set(0xffffff);sun.intensity=0.75;sun.color.set(0xffffff);sun.position.set(1.5,3,2.5);}},
+  /* primo piano: az = gradi attorno alla testa (0 davanti), el = gradi sopra l'orizzonte, d = distanza */
+  scatta(lod,az,el,d,w){const c=corpi[lod];const p=new T.Vector3();c.head.getWorldPosition(p);p.y+=0.085;const A=az*Math.PI/180,E=(el||0)*Math.PI/180;d=d||1.25;cam.position.set(p.x+Math.sin(A)*Math.cos(E)*d,p.y+Math.sin(E)*d,p.z+Math.cos(A)*Math.cos(E)*d);cam.lookAt(p);if(w){renderer.setSize(w,w,false);}renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png');},
+  info(){return {tri:renderer.info.render.triangles,calls:renderer.info.render.calls,tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries};}};
+window.LAB_PRONTO=1;})().catch(e=>{window.LAB_ERR=String(e&&e.stack||e);});
+</script></body></html>
