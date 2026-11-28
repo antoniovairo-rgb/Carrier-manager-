@@ -82,7 +82,26 @@
     ],
     "tratti": 16000,
     "lung": 2.4,
-    "ombra": 1.0
+    "ombra": 1.0,
+    "ha454": [
+     102,
+     108,
+     112,
+     116,
+     118,
+     119,
+     119,
+     119,
+     119,
+     119,
+     119,
+     119,
+     118,
+     116,
+     112,
+     108,
+     102
+    ]
    }
   },
   "lunghi-raccolti": {
@@ -132,7 +151,37 @@
      66,
      4,
      11
-    ]
+    ],
+    "ha454": [
+     94,
+     99,
+     104,
+     108,
+     111,
+     113,
+     116,
+     116,
+     117,
+     116,
+     116,
+     113,
+     111,
+     108,
+     104,
+     99,
+     94
+    ],
+    "chignon454": {
+     "az": 180,
+     "el": 24,
+     "r": 0.034,
+     "s": [
+      1.0,
+      0.85,
+      1.0
+     ],
+     "collo": 0.016
+    }
    }
   }
  },
@@ -156,7 +205,8 @@
    "ombra": 1.0,
    "densita": "assets/aspetto/barba440-piena.png",
    "copertura": 0.8,
-   "ombra440": 1.1
+   "ombra440": 1.1,
+   "densita454": "assets/aspetto/barba454-piena.png"
   },
   "corta": {
    "maschera": "assets/aspetto/barba-corta.png",
@@ -166,7 +216,8 @@
    "ombra": 1.0,
    "densita": "assets/aspetto/barba440-corta.png",
    "copertura": 0.6,
-   "ombra440": 1.0
+   "ombra440": 1.0,
+   "densita454": "assets/aspetto/barba454-corta.png"
   },
   "pizzetto": {
    "maschera": "assets/aspetto/barba-pizzetto.png",
@@ -238,5 +289,6 @@
  },
  "nota_440_tagli": "giro 440: «stempiati e corti» = come il rasato (fondo color pelle + stoppia) con la stoppia tolta alle tempie (profilo a campana fra 12 e 64 gradi di azimut, fino a 12 gradi sopra l'attaccatura): la prima prova, testa del corpo + fondo solo alle tempie, faceva due bozzi color pelle; «lunghi raccolti» = calotta a ciocche pettinate (trama440-lisci) + chignon dietro la testa. g440: nel rosso __CPM_NO_G440 restano alla testa del corpo come nel 432. Nel manifest dei giocatori non ci sono «lunghi sciolti» ne' capelli medi sopra le orecchie oltre ai «ricci medi» (gia' coperti).",
  "nota_440_copertura": "copertura: quota di peli nel nucleo della barba di quel tipo (miscela nucleo = copertura x peli + resto x pelle), tarata sul banco con misura-440.mjs perche' il nucleo 3D stia vicino a quello della figurina",
- "nota_445": "giro 445: «v445» dentro le calotte stempiato e lunghi-raccolti = guscio con scheletro (pesi misti testa/collo, copre la nuca), fondo color pelle, capelli a ciocche disegnati dal gioco con attaccatura sfumata (sfum, gradi) e tempie arretrate (stempia), colore dalla figurina (hc), chignon alto per i raccolti. Senza v445 (o col rosso window.__CPM_NO_G445) resta la resa del 440."
+ "nota_445": "giro 445: «v445» dentro le calotte stempiato e lunghi-raccolti = guscio con scheletro (pesi misti testa/collo, copre la nuca), fondo color pelle, capelli a ciocche disegnati dal gioco con attaccatura sfumata (sfum, gradi) e tempie arretrate (stempia), colore dalla figurina (hc), chignon alto per i raccolti. Senza v445 (o col rosso window.__CPM_NO_G445) resta la resa del 440.",
+ "nota_454": "giro 454: ha454 = attaccatura di ripiego (mediana simmetrica delle figurine dello stesso taglio, tools/ritratti/attaccatura-454.py) per i corpi senza il campo ha della propria figurina; 17 valori in centesimi della distanza occhi-bocca, colonne -0,8..0,8 · densita454 (piena, corta): guance coperte come nelle figurine (tools/aspetto-440.py, coda 454) · chignon454: crocchia dietro e in basso (el 24), come nelle figurine «lunghi raccolti» (tirati indietro, piatti sopra, nessuna crocchia vista da davanti); il 445 la teneva alta (el 50) per farla vedere davanti"
 }

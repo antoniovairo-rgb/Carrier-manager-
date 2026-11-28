@@ -30,9 +30,9 @@ export async function identita445(p, nome, angoli, png) {
     o.traverse(m => { if (!m.isMesh) return; salva.push([m, m.material, m.layers.mask, m.visible]); m.layers.enable(L); const n = m.name || '', mt = Array.isArray(m.material) ? m.material[0] : m.material;
       if (/^Chignon4/.test(n)) m.material = mY;
       else if (/^Fondo432_/.test(n)) m.material = m.isSkinnedMesh ? bas({ color: 0x00ff00, skinning: true, vertexColors: !!m.geometry.attributes.color, alphaTest: 0.5 }) : bas({ color: 0x00ff00 });
-      else if (/^Calotta432_/.test(n)) m.material = bas({ color: 0x0000ff, map: mt.map, alphaTest: 0.5, skinning: !!m.isSkinnedMesh, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+      else if (/^Calotta432_/.test(n)) m.material = bas({ color: 0x0000ff, map: mt.map, alphaMap: mt.alphaMap || null, alphaTest: 0.5, skinning: !!m.isSkinnedMesh, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
       else if (/^Barba432_/.test(n)) m.visible = false;
-      else if (m.isSkinnedMesh && /^(Material\.002|KorwardNativeHair_)/.test((mt && mt.name) || '')) m.material = bas({ color: 0xff0000, map: mask, skinning: true });
+      else if (m.isSkinnedMesh && /^(Material\.002|KorwardNativeHair_)/.test((mt && mt.name) || '')) m.material = (mt.userData && mt.userData.rip454) ? bas({ color: 0xff0000, skinning: true }) : bas({ color: 0xff0000, map: mask, skinning: true }); /* [giro 454] testa ridipinta: i capelli dipinti sono pelle nello shader */
       else m.material = m.isSkinnedMesh ? mG : mGs; });
     const bg = S.background; S.background = null; const cc = Rr.getClearColor(new T.Color()), ca = Rr.getClearAlpha(); Rr.setClearColor(0x333333, 1);
     const root = o.parent || o, ry = root.rotation.y, gl = Rr.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight; const out = {};
@@ -75,8 +75,8 @@ export async function figurina445(p, nome) {
 export async function attaccatura445(p, nome) {
   return p.evaluate(n => { let o = null; window.__CPM3D.scene.traverseVisible(x => { if (!o && x.userData && x.userData.chi240 && x.userData.chi240.nome === n) o = x; }); if (!o) return null;
     let mesh = null, mc = null; o.traverse(m => { if (!mesh && m.isSkinnedMesh && /^(Material\.002|KorwardNativeHair_)/.test((Array.isArray(m.material) ? m.material[0] : m.material).name || '')) mesh = m; if (!mc && /^Calotta432_/.test(m.name || '')) mc = m; }); if (!mesh || !mc) return { senza: true };
-    const R = _rete432(mesh), im = mc.material.map && mc.material.map.image; if (!R || !im || !im.getContext) return { senza: true }; const W = im.width, H = im.height, d = im.getContext('2d').getImageData(0, 0, W, H).data;
-    const al = (az, el) => { const x = Math.min(W - 1, Math.max(0, Math.round((az / 360 + 0.5) * W - 0.5))), y = Math.min(H - 1, Math.max(0, Math.round((0.5 - el / 180) * H - 0.5))); return d[(y * W + x) * 4 + 3] / 255; };
+    const am = mc.material.alphaMap, R = _rete432(mesh), im = (am || mc.material.map) && (am || mc.material.map).image, ch = am ? 1 : 3; /* [giro 454] l'alfa sta nella trama d'alfa per giocatore (canale verde) */ if (!R || !im || !im.getContext) return { senza: true }; const W = im.width, H = im.height, d = im.getContext('2d').getImageData(0, 0, W, H).data;
+    const al = (az, el) => { const x = Math.min(W - 1, Math.max(0, Math.round((az / 360 + 0.5) * W - 0.5))), y = Math.min(H - 1, Math.max(0, Math.round((0.5 - el / 180) * H - 0.5))); return d[(y * W + x) * 4 + ch] / 255; };
     const NA = NA432, NE = NE432; const att = az => { const a = Math.min(NA - 1, Math.max(0, Math.floor((az / 360 + 0.5) * NA))); for (let e = Math.floor(NE * 0.45); e < NE; e++) { const k = e * NA + a; if (R.r[k] > 0 && R.cap[k]) return ((e + 0.5) / NE - 0.5) * 180; } return null; };
     let tP = 0, tN = 0, cP = 0, cN = 0; const larg = [];
     for (let az = -46; az <= 46; az += 1) { const h = att(az); if (h == null) continue; const aa = Math.abs(az);

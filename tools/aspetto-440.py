@@ -67,3 +67,13 @@ from PIL import ImageFilter
 im = Image.fromarray((np.clip(0.42 + 0.58 * T, 0, 1) * 255).astype(np.uint8), 'L').filter(ImageFilter.GaussianBlur(0.45))
 Image.merge('LA', (im, Image.new('L', (128, 128), 255))).save(os.path.join(OUT, 'trama440-lisci.png'), optimize=True)
 print('trama440-lisci.png', os.path.getsize(os.path.join(OUT, 'trama440-lisci.png')))
+# [giro 454 · PO-693] GUANCE DELLA FIGURINA. Misurato (tests/visual/misura-454.mjs, zona guance |az| 22-50, el -46..-24, scurimento >= 8 L*
+# dalla pelle delle guance alte nella figurina e nel render): barba piena 3D 0,44-0,47 contro figurine 0,75-0,94; corta 0,14 contro 0,73.
+# Il bordo alto delle guance sale di ~5 gradi (le figurine «piena» hanno peli fino a -24 sulla guancia), sfumatura 7 invece di 10, corta
+# all'80% invece del 62%. Baffi, labbra e il resto invariati (i baffi sono del giro 444). File nuovi: le mappe 440 restano il rosso.
+TOP454 = interp([0, 16, 22, 32, 45, 60, 74, 84, 92], [-36, -35, -30, -24, -18, -13, -7, 1, 4], AA)
+def corpo454(fade_top, fade_bot, lato=92):
+    d = ss(TOP454 + 2.0, TOP454 - fade_top, E) * ss(BOT - 1.5, BOT + fade_bot, E) * ss(lato + 2, lato - 4, AA)
+    return d * (0.62 + 0.38 * ss(-20, -45, E))
+salva('barba454-piena.png', np.maximum(corpo454(7.0, 6.0), baffi(dens=0.92)))
+salva('barba454-corta.png', np.maximum(corpo454(7.0, 8.0) * 0.8, baffi(dens=0.6)))

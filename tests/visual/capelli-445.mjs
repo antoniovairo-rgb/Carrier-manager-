@@ -51,14 +51,18 @@ export async function misuraCorpi445(b, port, flags, tod) {
   }
   await ctx.close(); return { giudicato: true, righe };
 }
+/* [giro 454] col 454 acceso la FORMA dell'attaccatura e della crocchia la giudica somiglianza-454 contro la figurina: STEMPIATURA (tempie
+   scoperte / centro coperto = la «M» fissa del 445) e CODA DAVANTI (chignon alto) qui non si giudicano. CPM_445_SENZA_454=1: braccio verde
+   col 454 spento (__CPM_NO_G454) e giudizio del 445 intero. */
+export const CON454 = !process.env.CPM_445_SENZA_454;
 export function giudica445(x) {
   const ko = [], S = SOGLIE445;
   const nv = Object.entries(x.neri).filter(([, v]) => v > S.nero); if (nv.length) ko.push('capelli dipinti visibili ' + nv.map(([k, v]) => k + ' ' + v).join(','));
   if (!(x.capelli >= S.capelli)) ko.push(`capelli da dietro ${x.capelli}`);
-  if (x.tipo === 'stempiato') { if (!(x.tempie >= S.tempie)) ko.push(`tempie ${x.tempie}`); if (!(x.centro >= S.centro)) ko.push(`centro ${x.centro}`); }
+  if (x.tipo === 'stempiato' && !(CON454 && !x.rosso)) { if (!(x.tempie >= S.tempie)) ko.push(`tempie ${x.tempie}`); if (!(x.centro >= S.centro)) ko.push(`centro ${x.centro}`); }
   if (!(x.sfum != null && x.sfum >= S.sfum[0] && x.sfum <= S.sfum[1])) ko.push(`sfumatura ${x.sfum}`);
   if (!(x.dE != null && x.dE <= S.dE)) ko.push(`colore ${x.dE}`);
-  if (x.tipo === 'lunghi') { for (const k of ['lato', 'trequarti', 'dietro']) if (!(x.coda[k] >= S.coda)) ko.push(`coda ${k} ${x.coda[k]}`); if (!(x.coda.davanti >= S.codaDavanti)) ko.push(`coda davanti ${x.coda.davanti}`); }
+  if (x.tipo === 'lunghi') { for (const k of ['lato', 'trequarti', 'dietro']) if (!(x.coda[k] >= S.coda)) ko.push(`coda ${k} ${x.coda[k]}`); if (!(CON454 && !x.rosso) && !(x.coda.davanti >= S.codaDavanti)) ko.push(`coda davanti ${x.coda.davanti}`); }
   return ko;
 }
 async function movimento(b, port, flags = []) {
@@ -83,8 +87,9 @@ async function movimento(b, port, flags = []) {
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const lav = [];
-  if (SOLO.includes('verde')) lav.push(misuraCorpi445(b, port, [], 'night').then(r => ['verde', r]));
-  if (SOLO.includes('giorno')) lav.push(misuraCorpi445(b, port, [], 'day').then(r => ['giorno', r]));
+  const V454 = CON454 ? [] : ['__CPM_NO_G454'];
+  if (SOLO.includes('verde')) lav.push(misuraCorpi445(b, port, V454, 'night').then(r => ['verde', r]));
+  if (SOLO.includes('giorno')) lav.push(misuraCorpi445(b, port, V454, 'day').then(r => ['giorno', r]));
   if (SOLO.includes('rosso')) lav.push(misuraCorpi445(b, port, ['__CPM_NO_G445'], 'night').then(r => ['rosso', r]));
   const out = Object.fromEntries(await Promise.all(lav));
   if (SOLO.includes('movimento')) [out.movimento, out.movimentoRosso] = await Promise.all([movimento(b, port), movimento(b, port, ['__CPM_NO_G445M'])]);
@@ -95,7 +100,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     (!ng.length ? OK : KO)(`${br}: corpi giudicati ${R.righe.length - ng.length}/${R.righe.length}${ng.map(x => ' · ' + x.nome).join('')}`);
     (!fu.length ? OK : KO)(`${br}: resa entro le soglie ${R.righe.length - ng.length - fu.length}/${R.righe.length}${fu.map(x => ' · ' + x.nome + ' (' + giudica445(x).join(', ') + ')').join('')}`);
     for (const x of R.righe.filter(y => y.giudicato)) g.push(`  ${br} ${x.nome} (${x.tipo}${x.fig ? ', figurina ' + x.fig : ''}): neri ${Object.values(x.neri).join('/')} · capelli dietro ${x.capelli} · tempie ${x.tempie} · centro ${x.centro} · sfumatura ${x.sfum != null ? x.sfum.toFixed(1) : null}° · ΔE ${x.dE}${x.tipo === 'lunghi' ? ' · coda ' + Object.values(x.coda).join('/') : ''}`); }
-  if (out.rosso) { const R = out.rosso; if (!R.giudicato) KO(`rosso: non giudicato (${R.motivo})`); else { const B = R.righe.filter(x => x.giudicato); const f = B.filter(x => giudica445(x).length);
+  if (out.rosso) { const R = out.rosso; if (!R.giudicato) KO(`rosso: non giudicato (${R.motivo})`); else { R.righe.forEach(x => { x.rosso = 1; }); const B = R.righe.filter(x => x.giudicato); const f = B.filter(x => giudica445(x).length);
     (B.length && f.length >= B.length / 2 ? OK : KO)(`rosso (resa del 440): il difetto si vede su ${f.length}/${B.length} corpi (>= meta')${f.slice(0, 9).map(x => ' · ' + x.nome + ' (' + giudica445(x).join(', ') + ')').join('')}`); } }
   if (out.movimento) { const C = out.movimento;
     (!C.errore && C.scene >= 4 && C.campioni >= 8 && C.sforzo === 5 && C.vert > 0 && C.buchi === 0 ? OK : KO)(`movimento: ${C.buchi} vertici della testa fuori dal guscio su ${C.vert} (max ${C.mmMax} mm; ingresso + ${C.sforzo} pose di sforzo della testa + ${C.campioni} campioni in ${C.scene} scene hl_*)${C.errore ? ' · ' + C.errore : ''}${Object.keys(C.chi).length ? ' · ' + JSON.stringify(C.chi).slice(0, 300) + ' · celle (az/el) ' + JSON.stringify(C.dove || {}).slice(0, 200) : ''}`);
