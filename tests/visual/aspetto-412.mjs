@@ -29,8 +29,15 @@ async function braccio(nome, flags) {
     const C = (await leggiCorpi(p)).filter(c => c.ruolo !== 'eroe' && c.cm > 0);
     /* [giro 414] la statura si legge in TRE momenti (0,8 s fra uno e l'altro) e per ogni corpo vale la piu' alta osservata: in una sola
        lettura un corpo colto con la suola sollevata (oscillazione della fila) misurava 2-3 cm in meno e usciva dal ±3% (Daniel White
-       190 cm → 192-193, 1 corsa su 3 sia sulla base 412 sia col giro 414). I piedi (suola) restano giudicati sulla prima lettura. */
-    for (let k = 0; k < 2; k++) { await sleep(800); const D = await leggiCorpi(p); for (const c of C) { const d = D.find(x => x.nome === c.nome); if (d && d.alt3d > c.alt3d) c.alt3d = d.alt3d; } }
+       190 cm → 192-193, 1 corsa su 3 sia sulla base 412 sia col giro 414). [giro 468] La suola non piu' su una lettura sola: vedi sotto. */
+    /* [giro 468] anche la SUOLA oscilla col passo della fila (stesso difetto di misura che il giro 443 ha chiuso su statura-eroe-431): con
+       una lettura sola per braccio il treno 221 confrontava due istanti del passo (verde -0,079…0,108 contro rosso -0,069…0,041, in CI;
+       giro 445: «instabile, la suola»). Ora fino a 40 letture ravvicinate per tutto il walkout (almeno 12, altrimenti non giudicato): per
+       ogni corpo la statura vale la piu' alta (come il giro 414) e la suola la PIU' BASSA (il piede in appoggio). Stesso metodo nei due
+       bracci; tolleranza invariata (2 cm). Un corpo staccato o affondato davvero lo resta in tutte le letture e si vede ancora. */
+    const faseW = () => p.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()).catch(() => null);
+    R.letture = 1; for (let k = 0; k < 39; k++) { await sleep(150); if (await faseW() !== 'walkout') break; const D = await leggiCorpi(p); if (!D || !D.length) continue; R.letture++; for (const c of C) { const d = D.find(x => x.nome === c.nome); if (d && d.alt3d > c.alt3d) c.alt3d = d.alt3d; if (d && d.suola < c.suola) c.suola = d.suola; } }
+    if (!(R.letture >= 12)) { R.errore = `ingresso: solo ${R.letture} letture in walkout (servono 12 per la suola)`; return R; }
     R.n = C.length; R.conTest = C.filter(c => c.g412 && c.g412.cm === c.cm && c.g412.kg === c.kg).length;
     R.rho = +spearman(C.map(c => c.cm), C.map(c => c.alt3d)).toFixed(3);
     const rap = C.map(c => c.alt3d / (c.cm / 100)), med = rap.slice().sort((x, y) => x - y)[rap.length >> 1];
@@ -68,7 +75,7 @@ await b.close(); srv.close();
 fs.writeFileSync('out/g412/aspetto-412.json', JSON.stringify(out, null, 1));
 const g = [];
 for (const nome of ['verde', 'rosso']) { const R = out[nome]; if (!R) continue;
-  console.log(`${nome.toUpperCase()}: corpi non-eroe ${R.n} · testimone g412 ${R.conTest} · Spearman ${R.rho} · fuori ±3% ${R.fuori ? R.fuori.length : '—'} · suola ${R.suolaMin != null ? R.suolaMin.toFixed(3) + '…' + R.suolaMax.toFixed(3) : '—'} · highlight: scene ${R.scene} campioni ${R.campioni} coppie compenetrate ${R.coppie} · corpi per campione ${R.campioni ? (R.corpiHL / R.campioni).toFixed(1) : '—'} · coppia piu' vicina ${R.minRap} della somma dei mezzi busti`);
+  console.log(`${nome.toUpperCase()}: corpi non-eroe ${R.n} · testimone g412 ${R.conTest} · Spearman ${R.rho} · fuori ±3% ${R.fuori ? R.fuori.length : '—'} · letture ${R.letture || '—'} · suola ${R.suolaMin != null ? R.suolaMin.toFixed(3) + '…' + R.suolaMax.toFixed(3) : '—'} · highlight: scene ${R.scene} campioni ${R.campioni} coppie compenetrate ${R.coppie} · corpi per campione ${R.campioni ? (R.corpiHL / R.campioni).toFixed(1) : '—'} · coppia piu' vicina ${R.minRap} della somma dei mezzi busti`);
   if (R.errore) g.push(`${nome}: non giudicato — ${R.errore}`); if (R.erroreB) g.push(`${nome}: B non giudicato — ${R.erroreB}`);
   if ((R.err || []).length) g.push(`${nome}: errori di pagina ${JSON.stringify(R.err)}`); }
 const V = out.verde, Ro = out.rosso;

@@ -173,7 +173,8 @@ try {
       console.log(`    ${braccio}: «Ci penso» ${!!btn} · in Agente dopo il ricaricamento «${card}» · «Rivedi» riapre ${riapre} · sett. ${dopoScad.w}: riquadro ${dopoScad.card} · riga di scadenza nel registro ${dopoScad.log} · errori ${errors.length}`);
       tabella.agente = tabella.agente || { nome: 'Offerta lasciata «in Agente» fino alla scadenza' };
       tabella.agente[braccio] = { aperta: !!btn, torna: !!card && riapre, dopo: card, err: errors.length };
-      const v = !!btn && !!card && /FC Stamford/.test(card) && /23/.test(card) && riapre && dopoScad.w >= 24 && !dopoScad.card && dopoScad.log && !errors.length;
+      const nomeClub468 = await page.evaluate(id => { try { const c = CLUBS.find(x => x.id === id); return c ? c.n : null; } catch (e) { return null; } }, OFF_CLUB.id);/* [giro 468] il nome del club dell'offerta si legge dai dati del gioco: il giro 453 ha rinominato «che» (FC Stamford → FC Kingsreach) e la scheda Agente mostra il nome del gioco, non quello scritto qui */
+      const v = !!btn && !!card && !!nomeClub468 && card.includes(nomeClub468) && /23/.test(card) && riapre && dopoScad.w >= 24 && !dopoScad.card && dopoScad.log && !errors.length;
       if (braccio === 'verde') ok(v, 'verde B: «Ci penso» la lascia in Agente con la scadenza (sett. 23), «Rivedi» la riapre, dopo la scadenza sparisce con la riga nel registro');
       else ok(!v, 'rosso B bocciato (nessun «Ci penso», nessun riquadro in Agente)');
       await page.close();
