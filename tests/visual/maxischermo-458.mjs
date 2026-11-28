@@ -42,12 +42,12 @@ const VERE = ['sheffield', 'steelers', 'hornets', 'watford', 'blades', 'bramall'
 const norm = (t) => ' ' + String(t || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
 const scritte = oPO.scritte || []; const sbagliate = scritte.filter(t => VERE.some(w => norm(t).includes(' ' + w + ' ')));
 const forgeham = scritte.some(t => /FORGEHAM/i.test(t));
-const pv = oPO.pioggia || {}, pr = (oR.pioggia || {});
-esiti.push([pv.meteo === 'rain' && pv.trama === true && pv.pieni > 0 && pv.pieni <= 0.25, `verde pioggia (partita del PO): meteo ${pv.meteo} · trama ${pv.trama} · texel pieni della goccia ${pv.pieni} (soglia <= 0,25: una striscia, non un quadrato)`]);
-esiti.push([pr.meteo === 'rain' && pr.trama === false && pr.pieni === 1, `rosso __CPM_NO_G458 pioggia: meteo ${pr.meteo} · trama ${pr.trama} · texel pieni ${pr.pieni} (quadrato pieno)`]);
 esiti.push([gPO.ok && scritte.length >= 3 && sbagliate.length === 0 && forgeham, `verde partita della foto del PO ${gPO.txt} · scritte ${scritte.length} (${scritte.slice(0, 6).join(' | ')}) · con parole vere ${sbagliate.length}${sbagliate.length ? ' ' + sbagliate.join(' | ') : ''} · nome nuovo FORGEHAM ${forgeham}`]);
 const oR = await misura458(b, port, { ...ROSSO, foto: null }); const gR = giudica(oR, 8);
 esiti.push([oR.walk && oR.errori.length === 0 && gR.copreMax > 0.05, 'rosso __CPM_NO_G458 (il maxischermo torna al centro della curva): ' + gR.txt]);
+const pv = oPO.pioggia || {}, pr = (oR.pioggia || {});
+esiti.push([pv.meteo === 'rain' && pv.trama === true && pv.pieni > 0 && pv.pieni <= 0.25, `verde pioggia (partita del PO): meteo ${pv.meteo} · trama ${pv.trama} · texel pieni della goccia ${pv.pieni} (soglia <= 0,25: una striscia, non un quadrato)`]);
+esiti.push([pr.meteo === 'rain' && pr.trama === false && pr.pieni === 1, `rosso __CPM_NO_G458 pioggia: meteo ${pr.meteo} · trama ${pr.trama} · texel pieni ${pr.pieni} (quadrato pieno)`]);
 /* audit delle scritte dello stadio, verde e rosso */
 async function audit(flag) { const ctx = await b.newContext(); await installCdnRoutes(ctx); const page = await ctx.newPage(); if (flag) await page.addInitScript(k => { window[k] = true; }, flag);
   await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 120000 });

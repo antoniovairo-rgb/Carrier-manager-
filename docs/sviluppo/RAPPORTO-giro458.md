@@ -124,7 +124,16 @@ rimasto verde guardando un pannello che non c'è più. Adesso il testimone porta
 I rossi 455 e 895 restano e si vedono.
 
 **Catena del giro:** `node ci-runner.mjs giro maxischermo-458 coreografie-244 coreografie-252 stadi-064 stadi-071 tabellone-214
-jumbotron-anchor` + 17 sentinelle. Esito in fondo.
+jumbotron-anchor` + 17 sentinelle, sul build 7.999.220 di questo ramo: **23/24 verdi**.
+- **Verdi:** coreografie-244, coreografie-252, stadi-064, stadi-071, tabellone-214, jumbotron-anchor e tutte le 17 sentinelle
+  (partita-vera, career-critical, replay, save-compat, griglia-mobile, design-system…).
+- **Rosso: maxischermo-458.** Non era una misura: era un **errore nello script**. La riga della pioggia leggeva l'esito della corsa
+  rossa prima che fosse calcolata (`ReferenceError`, riga 45). Il runner non ha ripetuto il passo.
+- **Riparazione.** Ho corretto lo script (riga spostata dopo la corsa rossa; il gioco non è cambiato) e l'ho rigiocato da solo, sullo
+  stesso build: **verde, e tutti i rossi si vedono.**
+  - copertura 0,00 % su provincia, inglese, tedesco e partita della foto; il rosso dà 29,2 %;
+  - goccia piena all'11 %; il rosso dà 100 %;
+  - audit: 0 voci; il rosso ne dà 8.
 
 ## 5. Dubbi per il PO (la prima opzione è quella applicata)
 
