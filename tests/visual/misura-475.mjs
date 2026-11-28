@@ -51,11 +51,11 @@ function misuraDom(sel) {
     const tocca = protetti.filter(p => !(r.right <= p.r.left + 0.5 || r.left >= p.r.right - 0.5 || r.bottom <= p.r.top + 0.5 || r.top >= p.r.bottom - 0.5)).map(p => p.k);
     return { k: cappa(b), w: +r.width.toFixed(1), h: +r.height.toFixed(1), x: +r.left.toFixed(1), y: +r.top.toFixed(1),
       tw: L + R + 1, th: U + D + 1, confini, cont: ink ? +ratio(mix(ink, bg), bg).toFixed(2) : null, emoji, icona: svg ? 'svg' : (emoji ? 'emoji' : 'testo'),
-      dy: mr ? +((cy) - (mr.top + mr.height / 2)).toFixed(1) : null, aria: b.getAttribute('aria-label') || '', pressed: b.getAttribute('aria-pressed'),
+      dy: mr ? +((cy) - (mr.top + mr.height / 2)).toFixed(1) : null, aria: b.getAttribute('aria-label') || '', pressed: b.getAttribute('aria-pressed'), spento: b.getAttribute('aria-disabled') === 'true',
       stile: [cs.backgroundColor, cs.borderTopWidth + ' ' + cs.borderTopStyle, cs.borderTopLeftRadius, Math.round(r.width) + 'x' + Math.round(r.height)].join(' | '), tocca };
   });
   /* aree di tocco che si rubano il dito: il centro di ogni pulsante deve dare quel pulsante */
-  const rubati = out.filter((o, i) => { const b = btns[i]; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(e && (e === b || b.contains(e))); }).map(o => o.k);
+  const rubati = out.filter((o, i) => { if (o.spento) return false; const b = btns[i]; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(e && (e === b || b.contains(e))); }).map(o => o.k);
   /* nomi delle squadre: il testo entra nella sua casella (sub-pixel, come _ecc254) */
   const nomi = [...root.querySelectorAll('[data-cpm="barra-nome-182"],[data-cpm="testata-nome106"]')].filter(vis).map(el => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0); const rg = document.createRange(); rg.selectNodeContents(el); const t = rg.getBoundingClientRect().width; return { t: (el.textContent || '').trim(), box: +(r.width - pad).toFixed(1), testo: +t.toFixed(1), fs: parseFloat(cs.fontSize), fuori: t > r.width - pad + 0.05 }; });
   /* stile = forma e misura (bordo, raggio, lato): il fondo cambia apposta con lo stato attivo */

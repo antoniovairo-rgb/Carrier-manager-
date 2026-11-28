@@ -68,13 +68,27 @@ Esito: **verde**; **rosso riproduce** area < 44 (11×28, 23×28, 22×20), icone 
 
 `pausa-417` **non esiste sulla base**: il giro 417 vive su `sviluppo/giro417-pausa`/`lavoro/205`, non ancora in main. Ho
 provato l'unione in una cartella a parte (mio ramo + `sviluppo/giro417-pausa`): conflitti solo di testo (`src/00`, `src/15`,
-`package.json`, `ci-runner.mjs`), risolti tenendo entrambe le parti; esito di `pausa-417` e `testata-475` sull'unione nella
-sezione «Esito della catena». Chi unirà i due giri: in `src/15` vince la versione del 475 (i tasti nuovi hanno già
-`data-pausa417ok`), in `src/00`, `package.json` e MAPPA si tengono entrambe le righe.
+`package.json`, `ci-runner.mjs`), risolti tenendo entrambe le parti. Esito sull'unione:
+- `pausa-417`: la sostanza regge al primo colpo (0 scelte eseguite su 17 tentativi in pausa, PC e telefono; velocità ferma in
+  pausa; ripresa che esegue la scelta), ma il braccio E era **non giudicato**: `misura-417.mjs` cerca il tasto di pausa dal
+  TESTO «▶», che ora è un'icona SVG. Con la ricerca allargata al `title` («Riprendi…») — una riga, solo nell'unione di prova,
+  non su questo ramo perché il file vive sul ramo del 417 — **VERDE** (verde + rosso).
+- `testata-475`: col 417 la velocità in pausa è spenta apposta (`aria-disabled`, `pointer-events:none`) e il primo giudizio la
+  contava come «area 1×1». Il guardiano ora non giudica area e centro di un tasto dichiarato spento → **VERDE** sull'unione e
+  sul ramo.
+
+**Chi unirà i due giri:** in `src/15` vince la versione del 475 (i tasti nuovi hanno già `data-pausa417ok`); in `src/00`,
+`package.json` e MAPPA si tengono entrambe le righe; in `tests/visual/misura-417.mjs` la ricerca del tasto ▶ va allargata così:
+`(x.textContent || '').trim() === '▶' || /^Riprendi/.test(x.getAttribute('title') || '')`.
 
 ## Esito della catena
 
-(vedi sotto)
+`node ci-runner.mjs giro testata-475 griglia-mobile design-system career-critical test:logic save-compat tocco-213`
+(+ le 17 sentinelle, 19 passi senza doppioni) sul build del ramo: **19/19 verdi** — testata-475 · griglia-mobile ·
+design-system · test:logic · save-compat · mappa-unica · replay · migrazione-194 · tema-unico · render-3d-023 · tunnel-285 ·
+home-298 · web-237 · career-critical · tocco-213 · battito-264 · partita-vera · gk-dive-sync · schermate-97.
+Dopo la catena ho cambiato solo il guardiano (tasti spenti non giudicati, vedi sopra) e l'ho rieseguito: verde + rosso.
+`docs/governo/STABILITA.json` scritto dal runner e le foto riscritte in `docs/collaudo-grafico` NON sono stati committati.
 
 ## Dubbi per il PO
 

@@ -30,7 +30,8 @@ function giudica(r, { carriera = true } = {}) {
       if (m.n < minimo) { ko.NG.push(`${t}: ${m.n} pulsanti (attesi almeno ${minimo})`); continue; }
       for (const b of m.btn) {
         const n = `${t} «${b.k.slice(0, 24)}»`;
-        if (b.tw < 44 || b.th < 44) ko.A.push(`${n} area ${b.tw}×${b.th}`);
+        /* un tasto dichiarato spento (aria-disabled: la velocita' in pausa col giro 417) non si tocca apposta: area e centro non si giudicano */
+        if (!b.spento && (b.tw < 44 || b.th < 44)) ko.A.push(`${n} area ${b.tw}×${b.th}`);
         if (b.icona === 'emoji') ko.B.push(`${n} icona emoji (colore non del tema)`);
         if (!(b.cont >= 4.5)) ko.B.push(`${n} contrasto ${b.cont}`);
         if (b.tocca.length) ko.D.push(`${n} sopra ${b.tocca.join(', ')}`);
