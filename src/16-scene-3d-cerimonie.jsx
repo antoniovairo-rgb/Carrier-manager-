@@ -1558,8 +1558,7 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
     let cap=scat(scat(cap0,5),4),K4=null;
     if(_v474()){K4=_capelli474(d,bg,L,riga,scat);const c4=K4.cap0;
       /* colore dei capelli «pieni»: media dentro la chioma (bordo escluso) e quanto varia la loro luce (serve alla grana cotta) */
-      const dentro=scat(c4,3);let s0=0,s1=0,s2=0,nn=0,sl=0,sl2=0;/* pesata su quanto il pixel NON e' pelle: nei capelli radi o grigi la cute che traspare scaldava la media (grigio → beige) */
-      for(let i=0;i<NN;i++){if(dentro[i]<0.97)continue;const w=0.05+(1-K4.ps[i])*(1-K4.ps[i]);s0+=d[i*4]*w;s1+=d[i*4+1]*w;s2+=d[i*4+2]*w;const l=K4.lum[i];sl+=l*w;sl2+=l*l*w;nn+=w;}
+      const dentro=scat(c4,3);let s0=0,s1=0,s2=0,nn=0,sl=0,sl2=0;for(let i=0;i<NN;i++){if(dentro[i]<0.97)continue;s0+=d[i*4];s1+=d[i*4+1];s2+=d[i*4+2];const l=K4.lum[i];sl+=l;sl2+=l*l;nn++;}
       if(nn>90){ca[0]=s0/nn;ca[1]=s1/nn;ca[2]=s2/nn;K4.var=Math.sqrt(Math.max(0,sl2/nn-(sl/nn)*(sl/nn)))/Math.max(8,sl/nn);}else K4.var=0.25;K4.nPieni=nn;
       for(let i=0;i<NN;i++)cap0[i]=c4[i];cap=scat(scat(c4,3),3);
       if(typeof window!=='undefined'&&window.__LAB_TIENI470){try{const cv=document.createElement('canvas');cv.width=cv.height=L;const g=cv.getContext('2d'),O=g.createImageData(L,L);for(let i=0;i<NN;i++){const h=c4[i],v=K4.volto[i];O.data[i*4]=d[i*4]*(h?0.45:1)+(h?140:0);O.data[i*4+1]=d[i*4+1]*(v?0.6:(h?0.45:1))+(v?100:0);O.data[i*4+2]=d[i*4+2]*(h?0.45:1)+(h?140:0);O.data[i*4+3]=255;}g.putImageData(O,0,0);K4.dbg=cv.toDataURL('image/png');}catch(_e){}}}

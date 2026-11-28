@@ -9,6 +9,7 @@ const VISTE = (process.env.CPM_VISTE || '0,90,45,180').split(',').map(Number).ma
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const ctx = await b.newContext({ viewport: { width: 700, height: 700 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (/LAB/.test(m.text())) console.log(m.text()); });
 if (process.env.CPM_FLAG) await p.addInitScript(f => { f.split(',').forEach(k => window[k] = 1); }, process.env.CPM_FLAG);
 await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 }); { const e = await p.evaluate(() => window.LAB_ERR); if (e) { console.log(e); process.exit(1); } }
+if (process.env.CPM_S) await p.evaluate(v => { TESTE470.S = v; }, +process.env.CPM_S);
 const png = u => PNG.sync.read(Buffer.from(u.split(',')[1], 'base64'));
 for (const n of SOLO) { const v = MAN.find(x => +x.id.replace(/\D/g, '') === n); const file = '../../' + v.file;
   const r = await p.evaluate(async ([n, file, pelle, lod, VISTE, L, ORE]) => { const c = await LAB.corpo(lod); LAB.mostra(lod); const R = { dopo: {} };
