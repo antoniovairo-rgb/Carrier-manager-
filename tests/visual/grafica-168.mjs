@@ -11,7 +11,9 @@
    Formati: telefono 375x812, tablet 820x1180, PC 1440x900. Foto della scheda Stagione in docs/sviluppo/giro168/
    (CPM_FOTO=prima con il rosso, CPM_FOTO=dopo col verde; senza CPM_FOTO nessuna foto).
    ROSSO: CPM_PROVA_ROSSO=1 arma window.__CPM_NO_G168 (la chiamata di prima, inkVelo945) e pretende che CLR cada in OGNI formato
-   e per OGNI colore. «Non giudicato» (riga mancante, pagina non raggiunta) = rosso. */
+   e per OGNI colore. «Non giudicato» (riga mancante, pagina non raggiunta) = rosso.
+   [giro 480 · PO-707] Dal giro 480 il gioco NON colora piu' la riga col club (il rosso di un club sembrava la retrocessione): la
+   riga e' neutra e la giudica classifica-480. Questo guardiano gira con __CPM_NO_G480 acceso e custodisce la funzione del 168. */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 import { SAVE, INIT } from './lib/banco-g0.mjs';
 import { mkdirSync } from 'node:fs';
@@ -48,7 +50,7 @@ for (const f of FORMATI) for (const colore of COLORI) {
   const ctx = await b.newContext(opt); const page = await ctx.newPage(); await installCdnRoutes(page);
   page.on('pageerror', e => errs.push(`${f.k} · ${String(e.message).slice(0, 120)}`));
   const save = JSON.parse(JSON.stringify(SAVE)); save.player.club.c = colore;
-  await page.addInitScript(INIT, { seme: 4242, tema: 'chiaro', rossi: ROSSO ? ['__CPM_NO_G168'] : [], save });
+  await page.addInitScript(INIT, { seme: 4242, tema: 'chiaro', rossi: ROSSO ? ['__CPM_NO_G168', '__CPM_NO_G480'] : ['__CPM_NO_G480']/* [giro 480 PO-707] la riga tua non e' piu' nel colore del club (fondo neutro, classifica-480): qui si custodisce veloClub168, che vive dietro il rosso del 480 */, save });
   await page.addInitScript(() => { const s = document.createElement('style'); s.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s)); });
   const id = `${f.k} ${colore}`;
   try {
