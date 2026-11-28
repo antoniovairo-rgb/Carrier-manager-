@@ -1,0 +1,94 @@
+{
+ "lod0": {
+  "vertici": 4943,
+  "triangoli": 9084,
+  "scalpo": 1521,
+  "saldati": 323,
+  "cuciti_mezzeria": 166,
+  "cucitura_max_mm": 2.03,
+  "sdoppiati_al_collo": 76,
+  "spostamento_max_mm": 14.4,
+  "cima_prima": 1.7578,
+  "cima_dopo": 1.7523,
+  "byte": 333020,
+  "sha256": "4a7b5f243c62b5c3"
+ },
+ "lod1": {
+  "vertici": 1911,
+  "triangoli": 3211,
+  "scalpo": 518,
+  "saldati": 168,
+  "cuciti_mezzeria": 122,
+  "cucitura_max_mm": 3.89,
+  "sdoppiati_al_collo": 53,
+  "spostamento_max_mm": 14.9,
+  "cima_prima": 1.7576,
+  "cima_dopo": 1.7527,
+  "byte": 127984,
+  "sha256": "a7e0be349de3c590"
+ },
+ "lod2": {
+  "vertici": 744,
+  "triangoli": 1122,
+  "scalpo": 224,
+  "saldati": 85,
+  "cuciti_mezzeria": 82,
+  "cucitura_max_mm": 4.38,
+  "sdoppiati_al_collo": 30,
+  "spostamento_max_mm": 15.5,
+  "cima_prima": 1.7577,
+  "cima_dopo": 1.7528,
+  "byte": 50084,
+  "sha256": "b4395145375181f0"
+ },
+ "pelle": {
+  "lato": 1024,
+  "byte": 70574,
+  "sha256": "3a2cf7350a02fab5",
+  "pelle_di_riferimento_rgb": [
+   202,
+   132,
+   109
+  ],
+  "scarto_cucitura_prima_pct": 1.28,
+  "capelli_dipinti_tolti_pct": 13.2
+ },
+ "impaginazione": {
+  "sx": {
+   "centro": [
+    0.738257884979248,
+    0.6081646680831909
+   ],
+   "raggio": 0.40704933160115686,
+   "beta": 1.2,
+   "gradi": 45,
+   "scala": 1.044932660622245,
+   "da": [
+    -0.02093540690383437,
+    0.5890534971511605
+   ],
+   "a": [
+    0.015000000000000013,
+    0.06910657506776546
+   ]
+  },
+  "dx": {
+   "centro": [
+    0.5936282277107239,
+    0.6995264887809753
+   ],
+   "raggio": 0.4179126843391356,
+   "beta": 1.2,
+   "gradi": 69,
+   "scala": 1.0565822931649196,
+   "da": [
+    -0.7888840129609778,
+    0.43960470662381945
+   ],
+   "a": [
+    0.515,
+    0.06610750007320787
+   ]
+  }
+ }
+}
