@@ -22,8 +22,8 @@ for (const gi of GIS) for (const out of ['success', 'fail']) {
   await page.evaluate(g => window.__CPM_FORCE_SIT(g, true), gi); await attendi(1.0, 20000);
   await page.evaluate(o => { window.__CPM_FORCE_OUTCOME = o; }, out); await page.evaluate(() => window.__CPM_RESOLVE(0)).catch(() => {});
   await attendi(4, 60000);
-  const r = await page.evaluate(() => ({ J: window.__CPM_J469R, E: window.__CPM_J469E || null, E469: window.__CPM_E469 || null, P469: window.__CPM_P469 || null, fps: window.__CPM_FPS708 || 0 }));
-  console.log(`gi${gi} ${out}: salti ${r.J ? r.J.salti.length : '—'} ${r.E || ''} errore469 ${r.E469} presa469 ${JSON.stringify(r.P469)}`);
+  const r = await page.evaluate(() => ({ J: window.__CPM_J469R, E: window.__CPM_J469E || null, E469: window.__CPM_E469 || null, D469: (window.__CPM_D469||[]).length+":"+JSON.stringify((window.__CPM_D469||[]).slice(0,12)), P469: window.__CPM_P469 || null, fps: window.__CPM_FPS708 || 0 }));
+  console.log(`gi${gi} ${out}: salti ${r.J ? r.J.salti.length : '—'} ${r.E || ''} errore469 ${r.E469} presa469 ${JSON.stringify(r.P469)} D ${JSON.stringify(r.D469)}`);
   tutti.push({ gi, out, ...r });
 }
 fs.writeFileSync(path.join(OUT, 'salti' + (process.env.CPM_TAG ? '-' + process.env.CPM_TAG : '') + '.json'), JSON.stringify(tutti));
