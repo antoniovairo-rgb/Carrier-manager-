@@ -64,10 +64,10 @@ for (const ora of ORE) for (const scena of SCENE) {
     rec.misure = sel; rec.tutti = m;
     if (sel && sel2 && sel.clip && sel2.clip) rec.clipAvanza = sel2.clip.t !== sel.clip.t;
     rec.pixel = sel ? pixel(buf, sel.ndc, sel.ndcAlto) : null;
-    rec.peso = await p.evaluate(() => ({ trameTuta: (window.__CPM_TUTA457 || []).length, dettaglio: window.__CPM_TUTA457 || [] })).catch(() => null); rec.reti = reti;
+    rec.peso = await p.evaluate(() => ({ trameTuta: (window.__CPM_TUTA457 || []).length, dettaglio: window.__CPM_TUTA457 || [] })).catch(() => null); rec.reti = reti; rec.appoggio = [];for (let k = 0; k < 5; k++) { const h = await p.evaluate(() => window.__CPM_PANCHINA904 ? window.__CPM_PANCHINA904() : null).catch(() => null); if (h && h.appoggio) rec.appoggio.push(h.appoggio.filter(a => a.coach).map(a => a.piedi)); await sleep(700); }
   } catch (e) { rec.err = String(e && e.message || e); }
   tutto.push(rec); await p.close();
-  console.log(JSON.stringify({ scena, ora, chi: rec.misure && rec.misure.chi, tri: rec.misure && rec.misure.tri, testaGiu: rec.misure && rec.misure.testaGiu, busto: rec.misure && rec.misure.busto, clip: rec.misure && rec.misure.clip, avanza: rec.clipAvanza, pixel: rec.pixel, err: rec.err, errori: errs.length, peso: rec.peso && rec.peso.trameTuta, reti: [...new Set(reti)] }));
+  console.log(JSON.stringify({ scena, ora, chi: rec.misure && rec.misure.chi, tri: rec.misure && rec.misure.tri, testaGiu: rec.misure && rec.misure.testaGiu, busto: rec.misure && rec.misure.busto, clip: rec.misure && rec.misure.clip, avanza: rec.clipAvanza, pixel: rec.pixel, err: rec.err, errori: errs.length, peso: rec.peso && rec.peso.trameTuta, appoggio: rec.appoggio, reti: [...new Set(reti)] }));
 }
 fs.writeFileSync(path.join(OUT, `${TAG}.json`), JSON.stringify(tutto, null, 1));
 await b.close(); srv.close();
