@@ -26,7 +26,7 @@ for el2 in range(24, 117):
 PUNTI = np.array(PUNTI)
 out, prova = {}, os.environ.get('CPM_PROVA')
 for x in M:
-    if x['categoria'] != 'giocatore': continue
+    if x['categoria'] not in ('giocatore', 'staff'): continue  # [giro 465] anche lo staff: il mister ha la sua figurina
     n = int(''.join(c for c in x['id'] if c.isdigit()))
     im = np.asarray(Image.open(os.path.join(REPO, x['file'])).convert('RGB').resize((512, 512)), dtype=float)
     xs, ys = np.clip(np.round(PUNTI[:, 0]).astype(int), 0, 511), np.clip(np.round(PUNTI[:, 1]).astype(int), 0, 511)

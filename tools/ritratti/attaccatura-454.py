@@ -18,7 +18,7 @@ def lab(rgb):
 TAGLI = ('stempiati e corti', 'lunghi raccolti')
 out = {}
 for x in M:
-    if x['categoria'] != 'giocatore' or not any(t in str(x.get('capelli', '')) for t in TAGLI): continue
+    if x['categoria'] not in ('giocatore', 'staff') or not any(t in str(x.get('capelli', '')) for t in TAGLI): continue
     n = int(''.join(c for c in x['id'] if c.isdigit())); hc = HC.get(str(n))
     im = np.asarray(Image.open(os.path.join(REPO, x['file'])).convert('RGB').resize((512, 512)), dtype=float)
     k = np.ones((3, 3)) / 9; L = lab(im)

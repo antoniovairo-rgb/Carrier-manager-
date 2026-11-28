@@ -21,7 +21,7 @@ def zona(im, f):
     return np.array(v).mean(0)
 out = {}
 for x in M:
-    if x['categoria'] != 'giocatore' or x.get('barba') in (None, '', 'rasato'): continue
+    if x['categoria'] not in ('giocatore', 'staff') or x.get('barba') in (None, '', 'rasato'): continue
     n = int(''.join(c for c in x['id'] if c.isdigit()))
     im = np.asarray(Image.open(os.path.join(REPO, x['file'])).convert('RGB').resize((512, 512)), dtype=float)
     baffi = x['barba'] == 'baffi sottili'

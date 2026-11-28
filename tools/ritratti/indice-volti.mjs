@@ -18,7 +18,7 @@ const B440 = fs.existsSync('tools/ritratti/barba-440.json') ? JSON.parse(fs.read
    una volta sola: +~9 KB invece di +~30). La tabella assets/aspetto/aspetto-432.json porta da queste parole alla calotta e alla barba 3D. */
 const COL432 = /^(neri|castani scuri|castani|biondi|rossi|grigi|brizzolati)\s+/;
 const dt = [], db = [], voce = (L, v) => { if (v == null || v === '') return undefined; let i = L.indexOf(v); if (i < 0) { L.push(v); i = L.length - 1; } return i; };
-const riga = x => { const n = +x.id.replace(/\D/g, ''), r = { n, f: x.file.replace('assets/portraits/ai/', ''), e: x.eta, k: K[x.carnagione] || '?', h: String(x.capelli || '').split(' ')[0] }; if (P225[n]) r.p = P225[n]; if (B440[n]) { r.bn = B440[n][0]; r.bp = B440[n][1]; } if (C445[n]) r.hc = C445[n]; if (A454[n]) r.ha = A454[n];
+const riga = x => { const n = +x.id.replace(/\D/g, ''), r = { n, f: x.file.replace('assets/portraits/ai/', ''), e: x.eta, k: K[x.carnagione] || '?', h: String(x.capelli || '').split(' ')[0] }; if (P225[n]) r.p = P225[n]; if (B440[n]) { r.bn = B440[n][0]; r.bp = B440[n][1]; } if (C445[n]) r.hc = C445[n]; if (A454[n]) r.ha = A454[n]; if (x.categoria === 'staff' && x.viso) r.v = x.viso; /* [giro 465] forma del viso dello staff: la corporatura del mister in 3D */
   const t = voce(dt, String(x.capelli || '').replace(COL432, '').trim()), b = voce(db, String(x.barba || '').trim()); if (t != null) r.t = t; if (b != null) r.b = b; return r; };
 const out = { v: 1, base: 'assets/portraits/ai/', dt, db, g: M.filter(x => x.categoria === 'giocatore').map(riga).sort((a, b) => a.n - b.n), s: M.filter(x => x.categoria === 'staff').map(riga).sort((a, b) => a.n - b.n) };
 const manc = [...out.g, ...out.s].filter(r => !fs.existsSync(out.base + r.f));

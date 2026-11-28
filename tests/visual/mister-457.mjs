@@ -57,6 +57,58 @@ if (R.dati) {
     if (q.clip) guasti.push('rosso: la premiazione ha una clip anche spenta');
   }
 }
+/* [giro 465 · PO-699 «anche il mister ha la sua figurina!»] BRACCIO DI SOMIGLIANZA (sonda misura-465, notte, panchina + premiazione).
+   Soglie dichiarate PRIMA della misura (rapporto del giro 465):
+   VERDE: i quattro della panchina (mister e vice, casa e ospiti) e il mister di premiazione hanno la figurina del MISTER (fig465 presente,
+          eta' del volto >= 52), quattro volti diversi, il mister di premiazione e' lo stesso volto del mister di casa in panchina; taglio e barba
+          applicati = quelli della figurina (tabella assets/aspetto/aspetto-432.json: tagli/barbe; «rasato» = nessuna barba); statura
+          proporzionale a quella dichiarata (rapporto altezza misurata / cm dichiarati fra i cinque corpi: max/min <= 1,02); calzoncini non piu'
+          sopra i pantaloni (calzoncini465 >= 1: rientrati o nascosti); 0 errori di pagina.
+   ROSSO (__CPM_NO_G465 = il mister del 457): nessuna figurina del mister su nessuno dei cinque e calzoncini del 457. «Non giudicato» = rosso. */
+function corri465(rosso) {
+  const tag = 'guardiano465-' + (rosso ? 'rosso' : 'verde');
+  const r = spawnSync(process.execPath, [path.join(D, 'misura-465.mjs')], { cwd: D, encoding: 'utf8', timeout: 540000,
+    env: { ...process.env, CPM_TAG: tag, CPM_ORE: 'night', CPM_PREMIAZIONE: '1', CPM_COPPIE: 'Renato Ferrandi|Club Ospite Uno', ...(rosso ? { CPM_ROSSO: '1' } : {}) } });
+  const f = path.join(D, 'out', 'misura-465', tag + '.json');
+  if (!fs.existsSync(f)) return { err: 'sonda 465 senza esito: ' + (r.stderr || '').slice(-400) };
+  const d = JSON.parse(fs.readFileSync(f, 'utf8'))[0]; return d && !d.err ? { d } : { err: 'sonda 465: ' + (d && d.err) };
+}
+if (!process.env.CPM_SOLO457) {
+  const T = JSON.parse(fs.readFileSync(path.join(D, '..', '..', 'assets', 'aspetto', 'aspetto-432.json'), 'utf8'));
+  const V5 = corri465(false), R5 = corri465(true);
+  if (V5.err) guasti.push('verde 465: ' + V5.err); if (R5.err) guasti.push('rosso 465: ' + R5.err);
+  if (V5.d) {
+    const P = V5.d.persone || [], Q = V5.d.premiazione;
+    const tutti = P.map(x => ({ chi: x.chi, fig: x.fig, g: x.g432, tuta: x.tuta, alto: x.geo && x.geo.alto })).concat(Q ? [{ chi: 'premiazione', fig: Q.fig, g: Q.g432, tuta: Q.tuta, alto: Q.geo && Q.geo.alto }] : []);
+    if (P.length !== 4) guasti.push(`verde 465: non giudicato (${P.length} dello staff in panchina invece di 4)`);
+    if (!Q) guasti.push('verde 465: non giudicato (mister di premiazione assente)');
+    const rap = [];
+    for (const x of tutti) {
+      const f = x.fig; if (!f) { guasti.push(`verde 465 ${x.chi}: senza figurina del mister`); continue; }
+      const attB = (f.b && T.barbe[f.b] !== undefined) ? T.barbe[f.b] : null, attT = f.t || null;
+      righe.push(`verde 465 ${x.chi}: figurina ${f.n} (${f.e} anni, ${f.h}, ${f.t}, ${f.b}, viso ${f.viso}, ${f.cm} cm) → taglio ${x.g && x.g.t} · barba ${x.g && x.g.barba} · alto ${x.alto} · calzoncini ${x.tuta && x.tuta.calzoncini465}`);
+      if (!(f.e >= 52)) guasti.push(`verde 465 ${x.chi}: volto di ${f.e} anni (< 52)`);
+      if (!x.g) guasti.push(`verde 465 ${x.chi}: non giudicato (aspetto 432 non applicato)`);
+      else { if (x.g.t !== attT) guasti.push(`verde 465 ${x.chi}: taglio ${x.g.t} invece di ${attT}`); if ((x.g.barba || null) !== (attB || null)) guasti.push(`verde 465 ${x.chi}: barba ${x.g.barba} invece di ${attB}`); }
+      if (!(x.tuta && x.tuta.calzoncini465 >= 1)) guasti.push(`verde 465 ${x.chi}: calzoncini del 457 (sopra i pantaloni)`);
+      if (x.alto > 0 && f.cm > 0) rap.push(x.alto / f.cm); else guasti.push(`verde 465 ${x.chi}: statura non giudicata`);
+    }
+    const nn = P.map(x => x.fig && x.fig.n).filter(Boolean); if (new Set(nn).size !== nn.length) guasti.push('verde 465: due dello staff con lo stesso volto ' + nn.join(','));
+    const casa = P.find(x => /casa-6$/.test(x.chi)); if (Q && casa && Q.fig && casa.fig && Q.fig.n !== casa.fig.n) guasti.push(`verde 465: in premiazione un altro mister (${Q.fig.n}) che in panchina (${casa.fig.n})`);
+    if (rap.length >= 2) { const q = Math.max(...rap) / Math.min(...rap); righe.push(`verde 465: statura proporzionale alla figurina, max/min ${q.toFixed(3)}`); if (!(q <= 1.02)) guasti.push(`verde 465: statura non proporzionale alla figurina (max/min ${q.toFixed(3)} > 1,02)`); }
+    if (V5.d.errori && V5.d.errori.length) guasti.push('verde 465: errori di pagina ' + V5.d.errori.slice(0, 2).join(' | '));
+  }
+  if (R5.d) {
+    const P = R5.d.persone || [], Q = R5.d.premiazione;
+    if (P.length !== 4 || !Q) guasti.push('rosso 465: non giudicato (misure mancanti)');
+    else {
+      const conFig = P.filter(x => x.fig).length + (Q.fig ? 1 : 0), conCalz = P.filter(x => x.tuta && x.tuta.calzoncini465 >= 1).length + (Q.tuta && Q.tuta.calzoncini465 >= 1 ? 1 : 0);
+      righe.push(`rosso 465: ${conFig}/5 con la figurina del mister · ${conCalz}/5 senza i calzoncini del 457`);
+      if (conFig) guasti.push(`rosso 465: la figurina del mister c'e' anche spenta (${conFig}/5)`);
+      if (conCalz) guasti.push(`rosso 465: la tuta nuova c'e' anche spenta (${conCalz}/5)`);
+    }
+  }
+}
 righe.forEach(x => console.log('  ' + x));
 if (guasti.length) { console.log('❌ mister-457'); guasti.forEach(x => console.log('  · ' + x)); process.exit(1); }
-console.log('✅ mister-457 verde (mister in tuta e animato, sguardo al campo, in panchina e in premiazione) e il rosso si vede');
+console.log('✅ mister-457 verde (mister in tuta e animato, sguardo al campo, in panchina e in premiazione; giro 465: figurina del mister, taglio, barba e statura, niente calzoncini) e i due rossi si vedono');

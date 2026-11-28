@@ -1231,7 +1231,25 @@ const _CAP225={neri:'#141210',castani:'#3a2410',biondi:'#dcb64c',rossi:'#b5491f'
 const _BASE225={'Material.001':[208,143,113],'Material.002':[203,133,109],HyperLegLeft:[187,130,102],HyperLegRight:[187,130,102]};/* pelle delle texture del corpo CGTrader (mediana dei pixel di pelle, misurata sul GLB) */
 function aspettoFigurina225(chiave){try{const I=VOLTI23.idx;if(!I||chiave==null||chiave==="")return null;const n=voltoId23('giocatore',chiave,0);if(n==null)return null;
   const r=I.g.find(x=>x.n===n)||I.s.find(x=>x.n===n);return r?{n,k:r.k,h:r.h,p:r.p||null,hair:_CAP225[r.h]||null,file:I.base+r.f,t:(I.dt&&r.t!=null)?I.dt[r.t]:null,b:(I.db&&r.b!=null)?I.db[r.b]:null,bn:r.bn||null,bp:r.bp||null,hc:r.hc||null,ha:r.ha||null}/* [giro 445] hc = colore dei capelli misurato sul ritratto *//* [giro 454] ha = forma dell'attaccatura misurata sul ritratto */:null;}/* [giro 440] bn/bp = nucleo della barba e pelle accanto misurati sul ritratto *//* [giro 432] t/b = taglio e barba del manifest (indice.json dt/db) */catch(_e){return null;}}
-try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined')window.__CPM_FIG240=(n)=>aspettoFigurina225(n);}catch(_e){}/* [giro 240] solo banco di prova: la figurina di un nome, per il guardiano pelle-240 */
+try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined')window.__CPM_FIG240=(n)=>aspettoFigurina225(n);}catch(_e){}
+/* [giro 465 · PO-699 «anche il mister ha la sua figurina!» · «e di conseguenza barba, capelli ecc diversi»] L'ASPETTO DEL MISTER DALLA
+   SUA FIGURINA. Misurato (sonda misura-465): fino al 457 il corpo 3D del mister prendeva la figurina di un GIOCATORE con una chiave fissa
+   («mister457H»: un ventenne, uguale per ogni club), mentre la figurina del mister (Figurina tipo="mister", chiave = nome dell'allenatore)
+   pesca fra i 19 volti di uomini con 52-58 anni. Ora il corpo legge QUELLA figurina, con gli stessi campi dei giocatori: pelle p (225),
+   capelli h/hc (445) e taglio t (432/440), barba b/bn/bp (432/440/454), attaccatura ha (454) — i valori dello staff sono misurati con
+   gli stessi strumenti (tools/ritratti/*.py, filtro esteso allo staff). Due cose la figurina del mister non le scrive: la STATURA (la
+   scheda del mister non stampa cm/kg) e la CORPORATURA: la statura viene dallo stesso seme della chiave (168-188 cm, un uomo comune,
+   non un atleta), la corporatura dalla forma del viso del ritratto (manifest «viso»: largo/rotondo/quadrato = piu' pieno). «Brizzolati»
+   non ha una tinta di classe (_CAP225): grigio _GRIGIO465. Rosso: window.__CPM_NO_G465 (aspetto del 457). */
+const _g465=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G465);
+const _GRIGIO465='#8e8a84';
+const _VISO465={largo:1.07,rotondo:1.07,tondo:1.07,quadrato:1.05,rettangolare:1.03,ovale:1.01,triangolare:0.98,allungato:0.97};
+function aspettoMisterFig465(chiave,salto){try{const I=VOLTI23.idx;if(!I||chiave==null||chiave==="")return null;const n=voltoId23('mister',chiave,salto|0);if(n==null)return null;
+  const r=I.s.find(x=>x.n===n);if(!r)return null;const ap=(typeof appearanceFromSeed==='function')?appearanceFromSeed(hashStr('mister/'+_slugVolto(chiave))):{height:1.92};
+  const cm=Math.round(168+Math.max(0,Math.min(1,(ap.height-1.82)/0.24))*20);
+  return {n,k:r.k,h:r.h,p:r.p||null,hair:_CAP225[r.h]||(r.h==='brizzolati'?_GRIGIO465:null),file:I.base+r.f,t:(I.dt&&r.t!=null)?String(I.dt[r.t]).replace(/^(scuri|chiari) /,''):null,b:(I.db&&r.b!=null)?I.db[r.b]:null,/* «biondi scuri rasati a zero»: l'indice prende la prima parola come colore e lascia «scuri» nel taglio, che la tabella 432 non conosce (misurato: 2 mister su 19, nessun taglio applicato) */
+    bn:r.bn||null,bp:r.bp||null,hc:r.hc||null,ha:r.ha||null,e:r.e||null,viso:r.v||null,cm,girth:_VISO465[r.v]||1.02,mister465:1};}catch(_e){return null;}}
+try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined')window.__CPM_FIGM465=(c,s)=>aspettoMisterFig465(c,s);}catch(_e){}/* [giro 240] solo banco di prova: la figurina di un nome, per il guardiano pelle-240 */
 function voltiPronti225(ms){return new Promise(res=>{try{if(VOLTI23.idx||VOLTI23.stato==='assente'||VOLTI23.stato==='spento')return res();
   let fatto=false;const f=()=>{if(fatto)return;fatto=true;try{VOLTI23.ascolta.delete(f);}catch(_e){}res();};VOLTI23.ascolta.add(f);_caricaVolti23();setTimeout(f,ms||4000);}catch(_e){res();}});}
 /* la pelle del corpo prende il colore del ritratto: solo i pixel di pelle (saturi e caldi) si moltiplicano, calzettoni, scarpe, occhi e denti restano */

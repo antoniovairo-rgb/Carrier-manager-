@@ -412,7 +412,9 @@ function _spalle146a(B){try{if(!B||typeof THREE==='undefined')return false;if(ty
    i calzettoni del giro 61 si ricolora a runtime una COPIA su tela (file e originali intatti). Rosso: window.__CPM_NO_G457. */
 /* aspetto del mister/vice: seme fisso per persona (chiave), e pelle/capelli dalla figurina di quella chiave come i corpi con un nome
    (giro 240): senza, la pelle restava la trama grezza sotto le luci di scena (viso pallido). */
-function aspettoMister457(chiave){let a=appearanceFromSeed(hashStr(chiave));try{const fg=(typeof aspettoFigurina225==='function')?aspettoFigurina225(chiave):null;if(fg)a=Object.assign({},a,fg.hair?{hair:fg.hair}:null,{_fig240:fg});}catch(_e){}return a;}
+/* [giro 465 · PO-699] fm = figurina del MISTER (aspettoMisterFig465, src/16): pelle, capelli, taglio, barba, corporatura e statura di
+   quella persona; senza (rosso __CPM_NO_G465, indice non pronto) resta la via del 457. */
+function aspettoMister457(chiave,fm){let a=appearanceFromSeed(hashStr(chiave));if(fm)return Object.assign({},a,{hair:fm.hair||a.hair,girth:fm.girth,_fig240:fm,_nome440:'mister465/'+fm.n,_cm465:fm.cm});try{const fg=(typeof aspettoFigurina225==='function')?aspettoFigurina225(chiave):null;if(fg)a=Object.assign({},a,fg.hair?{hair:fg.hair}:null,{_fig240:fg});}catch(_e){}return a;}
 function _g457(){try{return!(typeof window!=='undefined'&&window.__CPM_NO_G457);}catch(_e){return true;}}
 function _rgb457(h){const s=String(h||'#ffffff').replace('#','');const f=s.length===3?s.split('').map(c=>c+c).join(''):s;return[parseInt(f.slice(0,2),16)||0,parseInt(f.slice(2,4),16)||0,parseInt(f.slice(4,6),16)||0];}
 function _hex457(a){return'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');}
@@ -426,11 +428,11 @@ function coloriTuta457(kit){const k=kit||{};const c=k.shirt||'#1f3a5f';const L=(
 const _tutaTex457=new Map();
 /* copia ricolorata di una trama del corpo: 'gambe' = tutto cio' che sta sopra la scarpa (coscia, ginocchio, calzettone) diventa
    pantalone · 'braccia' = tutto tranne le mani (in basso a destra nella trama) diventa manica. Ombre della trama conservate. */
-function tramaTuta457(base,colore,tipo){try{const im=base&&base.image;if(!im||!(im.width>0))return null;const key=(base.uuid||'')+'|'+colore+'|'+tipo;if(_tutaTex457.has(key))return _tutaTex457.get(key);
+function tramaTuta457(base,colore,tipo,scarpa){try{const im=base&&base.image;if(!im||!(im.width>0))return null;const key=(base.uuid||'')+'|'+colore+'|'+tipo+'|'+(scarpa||'');const SC=scarpa?_rgb457(scarpa):null;if(_tutaTex457.has(key))return _tutaTex457.get(key);
   const S=Math.min(512,im.width),c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.drawImage(im,0,0,S,S);
   const img=x.getImageData(0,0,S,S),D=img.data,A=_rgb457(colore);let n=0;
   for(let py=0;py<S;py++)for(let px=0;px<S;px++){const o=4*(py*S+px);if(D[o+3]<8)continue;
-    if(tipo==='gambe'&&py>=S*0.80){const mx=Math.max(D[o],D[o+1],D[o+2]),mn=Math.min(D[o],D[o+1],D[o+2]);if(py>=S*0.87||(mn>120&&mx-mn<48))continue;}/* la scarpa (bianca/grigia) resta quella della trama; il fondo colorato del calzettone diventa pantalone */
+    if(tipo==='gambe'&&py>=S*0.80){const mx=Math.max(D[o],D[o+1],D[o+2]),mn=Math.min(D[o],D[o+1],D[o+2]);if(py>=S*0.87||(mn>120&&mx-mn<48)){if(SC){const l=0.2126*D[o]+0.7152*D[o+1]+0.0722*D[o+2],sh=Math.min(1.10,0.70+0.40*l/255);D[o]=SC[0]*sh;D[o+1]=SC[1]*sh;D[o+2]=SC[2]*sh;}continue;}}/* [giro 465] scarpa da allenatore: la scarpa bianca da calcio diventa scura (ombre della trama conservate) *//* la scarpa (bianca/grigia) resta quella della trama; il fondo colorato del calzettone diventa pantalone */
     if(tipo==='braccia'&&((px>S*0.68&&py>S*0.71)||py>S*0.94))continue;/* le mani restano pelle */
     const l=0.2126*D[o]+0.7152*D[o+1]+0.0722*D[o+2],sh=Math.min(1.06,0.80+0.30*l/255);D[o]=A[0]*sh;D[o+1]=A[1]*sh;D[o+2]=A[2]*sh;n++;}
   x.putImageData(img,0,0);const t=new THREE.CanvasTexture(c);t.flipY=base.flipY;t.encoding=base.encoding;t.wrapS=base.wrapS;t.wrapT=base.wrapT;t.anisotropy=4;
@@ -449,18 +451,35 @@ function cravatta457(visual,colore){try{let sp=null,nk=null;visual.traverse(o=>{
     const bq=new THREE.Quaternion();sp.getWorldQuaternion(bq);const tq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),fw);if(tilt)tq.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),tilt));m.quaternion.copy(bq.invert().multiply(tq));m.frustumCulled=false;return m;};
   const v=new THREE.Shape();v.moveTo(-0.08,0);v.lineTo(0.08,0);v.lineTo(0,-0.20);v.lineTo(-0.08,0);mk(new THREE.ShapeGeometry(v),'#f4f4f2',-0.03,0.125,-0.30);
   const t=new THREE.Shape();t.moveTo(-0.022,0);t.lineTo(0.022,0);t.lineTo(0.038,-0.32);t.lineTo(0,-0.37);t.lineTo(-0.038,-0.32);t.lineTo(-0.022,0);mk(new THREE.ShapeGeometry(t),colore,-0.04,0.135,-0.30);}catch(_e){}}
-function vestiTuta457(visual,kit){if(!visual)return null;const T=coloriTuta457(kit);
+/* [giro 465 · PO-699 (b) «la tuta e' una maglietta, CALZONCINI sopra una calzamaglia nera e scarpe bianche da calcio»] TUTA VERA
+   sullo stesso corpo. Misurato sul GLB (accessori POSITION, LOD0 e LOD2): le gambe arrivano a y 0,88 e la maglia parte da 0,888, i
+   calzoncini (0,57-0,98) sono una maglia a parte SOPRA le gambe. Ora i calzoncini non si disegnano (visible=false: la maglia CGTrader
+   resta intatta nel file e in memoria) e la gamba, tinta come pantalone dall'anca alla caviglia, e' un pantalone lungo; le scarpe
+   bianche da calcio diventano scarpe scure da allenatore. Rosso __CPM_NO_G465 = tuta del 457. */
+const _tuta465=()=>{try{return typeof _g465==='function'&&_g465();}catch(_e){return false;}};
+/* dei calzoncini resta solo la FASCIA DELLA VITA (sopra la quota _RIENTRO465 nella posa del file, tagliata nello shader: la maglia CGTrader
+   resta intatta): sta quasi tutta sotto la giacca, si legge come la vita del pantalone e chiude il varco all'anca che si apre quando la
+   gamba si piega (misurato in premiazione: prato visibile fra giacca e coscia col calzoncino nascosto). Provati e scartati (foto nel
+   rapporto): il rientro lungo la normale (normali non coerenti: il calzoncino si allargava in entrambi i versi) e la spinta in profondita'
+   (il calzoncino e' piu' largo della coscia: la sagoma resta). 0 = calzoncino nascosto. Solo banco: __CPM_RIENTRO465 per tararlo. */
+const _RIENTRO465=()=>{try{const v=(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined')?window.__CPM_RIENTRO465:null;return v!=null?+v:0.85;}catch(_e){return 0.85;}};
+function vestiTuta457(visual,kit){if(!visual)return null;const T=coloriTuta457(kit);if(_tuta465())T.scarpe465='#24262b';
   if(_abito457()==='giacca'){T.giacca='#262b36';T.pantaloni='#22262f';T.profilo='#262b36';T.abito='giacca';}
   visual.traverse(mesh=>{if(!mesh.isMesh||!mesh.material)return;const one=!Array.isArray(mesh.material);const src=one?[mesh.material]:mesh.material;
     const next=src.map(m=>{if(!m)return m;const n=m.name||'';let r=null;
       if(/^HyperShirt$|^HyperShirtPattern/.test(n)||mesh.name.indexOf('HyperShirtPattern')===0){r=m.clone();r.map=null;r.color.set(T.giacca);}
       else if(n==='HyperShirtAccent'){r=m.clone();r.map=null;r.color.set(T.profilo);}
       else if(n==='HyperShorts'||n==='HyperSocks'){r=m.clone();r.map=null;r.color.set(T.pantaloni);}
-      else if(/^HyperLeg(Left|Right)$/.test(n)&&m.map){const t=tramaTuta457(m.map,T.pantaloni,'gambe');if(t){r=m.clone();r.map=t;r.color.set('#ffffff');}}
+      else if(/^HyperLeg(Left|Right)$/.test(n)&&m.map){const t=tramaTuta457(m.map,T.pantaloni,'gambe',T.scarpe465||null);if(t){r=m.clone();r.map=t;r.color.set('#ffffff');}}
       else if(n==='Material.001'&&m.map){const t=tramaTuta457(m.map,T.giacca,'braccia');if(t){r=m.clone();r.map=t;r.color.set('#ffffff');}}
       if(r){r.name=n;if(!r.map&&r.color&&r.color.convertSRGBToLinear)r.color.convertSRGBToLinear();/* tinta unita nello stesso spazio delle trame: maglia e maniche dello stesso colore */if(r.emissive)r.emissive.setRGB(0,0,0);r.needsUpdate=true;return r;}return m;});
     mesh.material=one?next[0]:next;});
   if(T.abito==='giacca')cravatta457(visual,(kit&&kit.shirt)||'#7a1f2b');
+  if(_tuta465()){let k=0;visual.traverse(o=>{if(o.isMesh&&o.material&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m&&m.name==='HyperShorts')){
+      const rientro=_RIENTRO465();if(rientro<=0){o.visible=false;k++;return;}
+      const src=Array.isArray(o.material)?o.material:[o.material];const nx=src.map(m=>{if(!m||m.name!=='HyperShorts')return m;const r=m.clone();r.name='HyperShorts';r.map=null;r.color.set(T.pantaloni);if(r.color.convertSRGBToLinear)r.color.convertSRGBToLinear();
+        r.onBeforeCompile=sh=>{sh.vertexShader='varying float vY465;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvY465=position.y;');sh.fragmentShader='varying float vY465;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','if(vY465<'+rientro.toFixed(4)+')discard;\n#include <clipping_planes_fragment>');};r.customProgramCacheKey=()=>'vita465_'+rientro.toFixed(4);r.needsUpdate=true;return r;});
+      o.material=Array.isArray(o.material)?nx:nx[0];k++;}});T.calzoncini465=k;T.rientro465=_RIENTRO465();}
   visual.userData.tuta457=T;return T;}
 /* sguardo: quanto la testa guarda sotto l'orizzonte rispetto alla sua posa di riferimento (bind). Positivo = in basso. */
 const _sq457={a:new THREE.Quaternion(),b:new THREE.Quaternion(),m:new THREE.Quaternion(),r:new THREE.Quaternion(),p:new THREE.Vector3(),s:new THREE.Vector3(),f:new THREE.Vector3(),M:new THREE.Matrix4()};
@@ -883,7 +902,7 @@ function _applica432(visual,fg,nome440){try{if(!_g432()||!visual||!fg||typeof TH
 function _rilascia432(){try{let n=0;ASP432.geo.forEach(g=>{g.dispose();n++;});ASP432.tex.forEach(t=>{t.dispose();n++;});ASP432.mat.forEach(m=>{m.dispose();n++;});return n;}catch(_e){return 0;}}
 try{if(typeof window!=='undefined'&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST)window.__CPM_ASP432=ASP432;}catch(_e){}
 function ThreeMatchView(props){try{if(_g432())_tab432();}catch(_e432){}/* [giro 432] la tabella dell'aspetto (3 KB) parte al montaggio della partita, non dietro ai GLB */
-  const {heroFoot=null,playerX,playerY,homeCol,oppCol,allPlayers,brain=null,castBrain=null,homeClub,heroClub=null,oppClub=null,heroKitCol,avatarId=0,heroNum=10,subEntry=0,
+  const {heroFoot=null,playerX,playerY,homeCol,oppCol,allPlayers,brain=null,castBrain=null,homeClub,heroClub=null,oppClub=null,misterNome=null,heroKitCol,avatarId=0,heroNum=10,subEntry=0,
     scoreHome=0,scoreAway=0,homeAbbr="HOM",awayAbbr="AWA",competitionLabel,
     stadiumHomeCol,stadiumAwayCol,stadiumAwayCol2=null,stadiumHomeName=null,stadiumAwayName=null,stadiumHomeAbbr=null,stadiumAwayAbbr=null,stadiumHomeNat=null,stadiumAwayNat=null,stadiumHomeId=null,stadiumAwayId=null,stadiumVenue=null,stadiumStyle=0,ballX,ballY,
     matchPhase,onWalkoutDone,isDesktop=false,
@@ -1775,7 +1794,7 @@ function ThreeMatchView(props){try{if(_g432())_tab432();}catch(_e432){}/* [giro 
           root.traverse(o=>{const n=(o.name||'').replace(/[:_. ]/g,'').toLowerCase();if(o.isBone){if(!head&&/head$/.test(n))head=o;else if(!neck&&/neck$|neck01$/.test(n))neck=o;else if(!pel&&/pelvis$|hips$/.test(n))pel=o;}
             if(o.isMesh&&o.visible){let vis=true;for(let x=o;x;x=x.parent)if(!x.visible){vis=false;break;}if(!vis)return;const g=o.geometry;tri+=g?(g.index?g.index.count:(g.attributes.position?g.attributes.position.count:0))/3:0;
               (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m)mats[m.name||m.type]={c:m.color?'#'+m.color.getHexString():null,map:!!m.map,e:m.emissive?'#'+m.emissive.getHexString():null};});}});
-          const r={chi,vis:!!root.visible,tri:Math.round(tri),mats};root.traverse(o=>{if(o.userData&&o.userData.tuta457)r.tuta=o.userData.tuta457;});
+          const r={chi,vis:!!root.visible,tri:Math.round(tri),mats};root.traverse(o=>{if(o.userData&&o.userData.tuta457)r.tuta=o.userData.tuta457;if(o.userData&&o.userData.fig465)r.fig465=o.userData.fig465;if(o.userData&&o.userData.g432&&o.userData.g432.fatto)r.g432={t:o.userData.g432.t,calotta:o.userData.g432.calotta,barba:o.userData.g432.barba,pronto:o.userData.g432.pronto,strati:(o.userData.g432.strati||[]).slice(0,8)};});/* [giro 465] figurina del mister e aspetto applicato (taglio/calotta/barba del 432-454) */
           if(head){head.getWorldPosition(_v);r.testa=[+_v.x.toFixed(2),+_v.y.toFixed(2),+_v.z.toFixed(2)];_w.copy(_v).project(camera);r.ndc=[+_w.x.toFixed(3),+_w.y.toFixed(3),+_w.z.toFixed(3)];
             _w.set(_v.x,_v.y+0.14,_v.z).project(camera);r.ndcAlto=[+_w.x.toFixed(3),+_w.y.toFixed(3)];
             if(neck){const nv=new THREE.Vector3();neck.getWorldPosition(nv);const d=_v.clone().sub(nv).normalize();r.testaGiu=+(Math.acos(Math.max(-1,Math.min(1,d.y)))*180/Math.PI).toFixed(1);}
@@ -1796,6 +1815,16 @@ function ThreeMatchView(props){try{if(_g432())_tab432();}catch(_e432){}/* [giro 
         ((typeof benchGlbAvatars!=='undefined'&&benchGlbAvatars)||[]).forEach((av,i)=>{if(av&&av._isCoach904)an(av.root,'panchina-'+(av._home904?'casa':'ospiti')+'-'+i,av);});
         const cg=sr.current&&sr.current._cerCoachGrp;if(cg&&cg.visible)an(cg,'premiazione',cg._av457||null);
         try{const ga=(typeof glbAvatars!=='undefined'&&glbAvatars)||[];const g=ga.find(x=>x&&!x._isHero&&x.root&&x.root.visible);if(g)an(g.root,'riferimento-giocatore',g);}catch(_e){}
+        return out;}catch(_e){return {err:String(_e&&_e.message||_e)};}};
+      /* [giro 465] SOLO BANCO: geometria del mister per la sonda di somiglianza — statura (sommita' della testa sopra la suola, in u: le
+         stature dichiarate sono cm/100), punti di campionamento della SOMMITA' (capelli) e del MENTO (barba) proiettati sullo schermo. */
+      window.__CPM_MISTER465G=(chi)=>{try{let root=null;((typeof benchGlbAvatars!=='undefined'&&benchGlbAvatars)||[]).forEach((av,i)=>{if(av&&av._isCoach904&&('panchina-'+(av._home904?'casa':'ospiti')+'-'+i)===chi)root=av.root;});
+        if(chi==='premiazione'){const cg=sr.current&&sr.current._cerCoachGrp;if(cg&&cg.visible)root=cg;}if(!root)return null;root.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+        let head=null,yMin=1e9,yMax=-1e9;const v=new THREE.Vector3();root.traverse(o=>{if(o.isBone&&!head&&o.name==='head')head=o;});
+        root.traverse(o=>{if(!o.isSkinnedMesh||!o.visible)return;let vis=true;for(let x=o;x;x=x.parent)if(!x.visible){vis=false;break;}if(!vis)return;const P=o.geometry&&o.geometry.attributes.position;if(!P)return;const st=Math.max(1,Math.floor(P.count/600));
+          for(let k=0;k<P.count;k+=st){o.getVertexPosition?o.getVertexPosition(k,v):v.fromBufferAttribute(P,k);if(o.boneTransform&&!o.getVertexPosition)o.boneTransform(k,v);o.localToWorld(v);if(v.y<yMin)yMin=v.y;if(v.y>yMax)yMax=v.y;}});
+        const out={alto:+(yMax-yMin).toFixed(3),suola:+yMin.toFixed(3)};root.traverse(o=>{if(o.isMesh&&o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m&&m.name==='HyperShorts')out.calz={tipo:m.type,vis:o.visible,obc:!!m.onBeforeCompile&&String(m.onBeforeCompile).indexOf('transformed-=')>=0,skin:!!o.isSkinnedMesh,mesh:o.name,prog:m.customProgramCacheKey?m.customProgramCacheKey():null};});}});if(head){const hp=new THREE.Vector3();head.getWorldPosition(hp);const q=new THREE.Quaternion();root.getWorldQuaternion(q);const fw=new THREE.Vector3(0,0,1).applyQuaternion(q);fw.y=0;fw.normalize();
+          const cima=new THREE.Vector3(hp.x,yMax-0.06,hp.z).addScaledVector(fw,0.05).project(camera),mento=hp.clone();mento.y-=0.035;mento.addScaledVector(fw,0.10);mento.project(camera);out.fronte=[+fw.x.toFixed(3),+fw.z.toFixed(3)];out.ndcCima=[+cima.x.toFixed(3),+cima.y.toFixed(3)];out.ndcMento=[+mento.x.toFixed(3),+mento.y.toFixed(3)];out.testaY=+(hp.y-yMin).toFixed(3);}
         return out;}catch(_e){return {err:String(_e&&_e.message||_e)};}};
     }
     /* [7.907.0 — D7] triangoli disegnati in scena, per il contatore fps del PO (window.__CPM_FPS907 in
@@ -2415,6 +2444,15 @@ function ThreeMatchView(props){try{if(_g432())_tab432();}catch(_e432){}/* [giro 
          sua figurina e la pelle dal colore misurato sul ritratto, con lo stesso metodo della serata (giro 225: aspettoFigurina225,
          _pelle225). Arbitro, panchine, mascotte e assistenti non hanno figurina: restano dal seme. Rosso __CPM_NO_G240. */
       const _resaViva240=new THREE.Vector3(1,1,1);sr.current._resa240=()=>{try{const q=resa240('partita',tod);_resaViva240.set(q[0],q[1],q[2]);}catch(_e){}};sr.current._resa240();/* la compensazione delle luci di base dell'ora (giorno · tramonto · notte): un vettore condiviso da tutti i materiali di pelle */
+      /* [giro 465 · PO-699] la figurina di ciascuno dei quattro della panchina: mister e vice di casa (la tua squadra: il nome dell'allenatore
+         della carriera, lo stesso di NpcFaceCoach), mister e vice ospiti (chiave del club avversario, che un nome non ce l'ha). Una persona,
+         una faccia: chi trova il volto gia' preso da uno dei quattro passa al successivo del gruppo (stesso «salto» di voltoId23). */
+      const _misterFig465=(home,capo)=>{try{if(typeof aspettoMisterFig465!=='function'||typeof _g465!=='function'||!_g465())return null;const C=sr.current||{};
+        if(!C._fm465){const forz=(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_MISTER465)||null;
+          const bc=forz&&forz.casa||misterNome||('club-'+((heroClub&&heroClub.id)||'casa')),bo=forz&&forz.ospiti||('avv-'+((oppClub&&oppClub.id)||'ospiti'));
+          const usati=new Set(),pr=(k)=>{for(let z=0;z<6;z++){const f=aspettoMisterFig465(k,z);if(!f)return null;if(!usati.has(f.n)){usati.add(f.n);return Object.assign({},f,{chiave465:k});}}return null;};
+          const o={hc:pr(bc),hv:pr('vice/'+bc),ac:pr(bo),av:pr('vice/'+bo)};if(!o.hc&&!o.ac)return null;C._fm465=o;}
+        const o=C._fm465;return (home?(capo?o.hc:o.hv):(capo?o.ac:o.av))||null;}catch(_e){return null;}};
       const _aspetto240=(proc,appr)=>{try{if(!proc||proc._nf==null||proc._nf===''||typeof _g240!=='function'||!_g240()||typeof aspettoFigurina225!=='function')return appr;const fg=aspettoFigurina225(proc._nf);if(!fg)return appr;return Object.assign({},appr||{},fg.hair?{hair:fg.hair}:null,{_fig240:fg,_nome440:proc._nf});}catch(_e){return appr;}};/* [giro 440] _nome440: solo per la forzatura del taglio dal banco (__CPM_TAGLIO440) */
       /* [giro 412 · PO-612 — rosso __CPM_NO_G412] STATURA E CORPORATURA DALLA FIGURINA. Misurato (misura-412, ingresso, 22 corpi): la
          figurina dichiara 165-195 cm e un peso, ma in partita ogni corpo non-eroe era alto 1,8 (fisso: ~189 cm suola-cima per tutti) e
@@ -2698,14 +2736,14 @@ function ThreeMatchView(props){try{if(_g432())_tab432();}catch(_e432){}/* [giro 
           const seated=!fig._isCoach,root=new THREE.Group(),visual=_cloneHyperVisual(pkg,hashStr('bench293-'+index));
           root.add(visual);visual.updateMatrixWorld(true);
           const raw=new THREE.Box3().setFromObject(visual),mh=Math.max(0.1,raw.max.y-raw.min.y),sk=_skeletonWorldHeight(visual),rawH=sk.height>0.5?sk.height:mh;
-          const appr=(fig._isCoach&&_g457())?aspettoMister457((index%8===6?'mister457':'vice457')+(fig._home?'H':'A')):appearanceFromSeed(hashStr((fig._home?'benchH':'benchA')+'_'+index));
-          const tgt=fig._isCoach?(index%8===6?1.82:1.76):_footballerHeight(appr.height,1.8);
+          const fm465=(fig._isCoach&&_g457())?_misterFig465(!!fig._home,index%8===6):null;const appr=(fig._isCoach&&_g457())?aspettoMister457((index%8===6?'mister457':'vice457')+(fig._home?'H':'A'),fm465):appearanceFromSeed(hashStr((fig._home?'benchH':'benchA')+'_'+index));
+          const tgt=fig._isCoach?((appr._cm465>=150&&appr._cm465<=205)?appr._cm465/100:(index%8===6?1.82:1.76)):_footballerHeight(appr.height,1.8);/* [giro 465] la statura del mister dalla sua figurina */
           visual.scale.setScalar(_scalaCorpo21()*(tgt/rawH));visual.updateMatrixWorld(true);
           const gb=new THREE.Box3().setFromObject(visual);visual.position.y-=gb.min.y;visual.updateMatrixWorld(true);
           visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});
           const kit=fig._isCoach?_suit:(fig._home?_homeKit:_awayKit);
           _applyHyperBuild(visual,appr);_applyHyperKit(visual,kit,appr);_applyCgtraderNativeHair(visual,appr);
-          if(fig._isCoach&&_g457()){visual.userData.h457=tgt*_scalaCorpo21();vestiTuta457(visual,fig._home?_homeKit:_awayKit);}/* [giro 457 PO-648] mister e vice in tuta del club, non piu' in maglietta e calzoncini grigi */
+          if(fig._isCoach&&_g457()){visual.userData.h457=tgt*_scalaCorpo21();if(fm465)visual.userData.fig465={n:fm465.n,file:fm465.file,chiave:fm465.chiave465,h:fm465.h,t:fm465.t,b:fm465.b,e:fm465.e,viso:fm465.viso,cm:fm465.cm,girth:fm465.girth,hair:fm465.hair};vestiTuta457(visual,fig._home?_homeKit:_awayKit);}/* [giro 457 PO-648] mister e vice in tuta del club, non piu' in maglietta e calzoncini grigi */
           const mx=new THREE.AnimationMixer(visual),pose=mx.clipAction(seated?sitClip:idleClip);pose.play();pose.timeScale=seated?0:1;mx.setTime(seated?(window.__CPM_SITT293!=null?+window.__CPM_SITT293:0):(index%3)*0.2);/* seduti: UN fotogramma fermo della clip (il sit-clap vivo era un applauso/mano in testa) — nessun mixer da aggiornare */
           const fb=pat=>{let r=null;visual.traverse(o=>{if(!r&&o.isBone&&pat.test(o.name||''))r=o;});return r;};
           const toeL=fb(/^(?:ball\.l_|ball_l)$/i),toeR=fb(/^(?:ball\.r_|ball_r)$/i),hips=fb(/^pelvis$/i)||fb(/hips/i);
@@ -2851,10 +2889,10 @@ function ThreeMatchView(props){try{if(_g432())_tab432();}catch(_e432){}/* [giro 
             sr.current._mkMister457=()=>{const _clip=n=>(_pk457.animations||[]).find(c=>c&&c.name===n)||null;const ic=_clip('idle'),wc=_clip('walk');if(!ic||!wc||!_pk457.scene)return null;
               const visual=_cloneHyperVisual(_pk457,hashStr('mister457'));const root=new THREE.Group();root.add(visual);visual.updateMatrixWorld(true);
               const raw=new THREE.Box3().setFromObject(visual),mh=Math.max(0.1,raw.max.y-raw.min.y),sk=_skeletonWorldHeight(visual),rawH=sk.height>0.5?sk.height:mh;
-              const appr=aspettoMister457('mister457H');visual.scale.setScalar(_scalaCorpo21()*(1.82/rawH));visual.updateMatrixWorld(true);
+              const appr=aspettoMister457('mister457H',_g457()?_misterFig465(true,true):null),hM465=(appr._cm465>=150&&appr._cm465<=205)?appr._cm465/100:1.82;visual.scale.setScalar(_scalaCorpo21()*(hM465/rawH));visual.updateMatrixWorld(true);
               const gb=new THREE.Box3().setFromObject(visual);visual.position.y-=gb.min.y;visual.updateMatrixWorld(true);
               visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});
-              visual.userData.h457=1.82*_scalaCorpo21();_applyHyperBuild(visual,appr);_applyHyperKit(visual,_kitM457(),appr);_applyCgtraderNativeHair(visual,appr);vestiTuta457(visual,_kitM457());
+              visual.userData.h457=hM465*_scalaCorpo21();if(appr._fig240&&appr._fig240.mister465){const f=appr._fig240;visual.userData.fig465={n:f.n,file:f.file,chiave:f.chiave465,h:f.h,t:f.t,b:f.b,e:f.e,viso:f.viso,cm:f.cm,girth:f.girth,hair:f.hair};}_applyHyperBuild(visual,appr);_applyHyperKit(visual,_kitM457(),appr);_applyCgtraderNativeHair(visual,appr);vestiTuta457(visual,_kitM457());
               const mx=new THREE.AnimationMixer(visual),idle=mx.clipAction(ic),walk=mx.clipAction(wc);idle.play();walk.play();idle.weight=1;walk.weight=0;
               const v0=passoNaturale457(visual,mx,walk);mx.setTime(0);idle.weight=1;walk.weight=0;
               const fb=n=>{let r=null;visual.traverse(o=>{if(!r&&o.isBone&&o.name===n)r=o;});return r;};
