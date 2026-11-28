@@ -29204,10 +29204,15 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
              appena il corpo si muove (avvio, rincorsa) vale la regola di prima. */
           const _no455=(typeof window!=='undefined')&&!!window.__CPM_NO_G455;
           const _fermo455=!_no455&&(_spd<=30)&&(_spd*1.8/((_a._h7>0.3)?_a._h7:1.8))<0.3;
-          if(_fermo455&&_a._spS!=null&&Number.isFinite(_a._spS))_a._spS+=(_spd-_a._spS)*Math.min(dt*20,1);
+          _a._st455=_fermo455?(_a._st455||0)+dt:0;
+          /* fermo CONFERMATO (0,1 s di scena): un fotogramma fermo isolato in mezzo a un moto (macchina lenta, stop-and-go) non spegne la
+             corsa — misurato su prestacco-422 lento: spegnerla al primo fotogramma faceva ripartire il corpo con la corsa a zero e il piede
+             scivolava nel colpo di testa (0,16-0,61 u contro 0,08-0,13 della base). Il ciclo pero' si congela subito (sotto). */
+          const _ferC455=_fermo455&&_a._st455>=0.1;
+          if(_ferC455&&_a._spS!=null&&Number.isFinite(_a._spS))_a._spS+=(_spd-_a._spS)*Math.min(dt*20,1);
           const _idleHero=_CPM_IDLE&&_ai===0;
-          const _bt=_fermo455?0:_idleHero?Math.min(Math.max((_a._spS-0.6)/1.0,0),1):Math.min(Math.max((_a._spS-0.12)/0.7,0),1);
-          _a._locB=(_a._locB==null)?_bt:_a._locB+(_bt-_a._locB)*Math.min(dt*(_fermo455?20:(_bt<_a._locB&&propsRef.current&&propsRef.current.matchPhase==="walkout"&&!(typeof window!=='undefined'&&window.__CPM_NO_FERMI197))?14:5),1);/* [7.999.115 PO-197] anche la miscela corsa/riposo scende in fretta nel walkout */
+          const _bt=_ferC455?0:_idleHero?Math.min(Math.max((_a._spS-0.6)/1.0,0),1):Math.min(Math.max((_a._spS-0.12)/0.7,0),1);
+          _a._locB=(_a._locB==null)?_bt:_a._locB+(_bt-_a._locB)*Math.min(dt*(_ferC455?20:(_bt<_a._locB&&propsRef.current&&propsRef.current.matchPhase==="walkout"&&!(typeof window!=='undefined'&&window.__CPM_NO_FERMI197))?14:5),1);/* [7.999.115 PO-197] anche la miscela corsa/riposo scende in fretta nel walkout */
           if(typeof window!=='undefined'&&window.__CPM_WALK197&&propsRef.current&&propsRef.current.matchPhase==="walkout"){try{const _W=window.__CPM_WALK197;(_W.c=_W.c||{})[_ai]={sp:+_spd.toFixed(3),spS:+(_a._spS||0).toFixed(3),locB:+(_a._locB||0).toFixed(3),run:_a.run?+_a.run.weight.toFixed(3):null,it:_a.idle?+_a.idle.time.toFixed(2):null,x:+_p.position.x.toFixed(2),z:+_p.position.z.toFixed(2)};}catch(_e197){}}/* [7.999.115 PO-197] testimone di collaudo: velocita' vera e peso della corsa di ogni corpo nel walkout */
           if(!Number.isFinite(_a._locB)&&!(typeof window!=='undefined'&&window.__CPM_NO_TPOSE56))_a._locB=Number.isFinite(_bt)?_bt:0;/* [7.999.56] rete: un peso non finito non deve mai congelare un corpo in T-pose */// item 5: transizione idle↔corsa più graduale (τ≈0.2s) → crossfade animazioni fluido
           if(_idleHero&&_a.idle)_a.idle.timeScale=0.5;// #4: idle dell'Eroe rallentato → posizione d'attesa calma, non palleggio

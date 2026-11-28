@@ -6,7 +6,7 @@
    (spostamento vero sotto 0,3 m/s di scena, scala 1,80 m = testa-dita) dei corpi visibili sullo schermo.
    GIUDICA (A = la correzione del giro 455):
      corsa sul posto  quota dei corpi-fotogrammi a radice ferma con la locomozione (corsa/passo/scatto) a peso > 0,3 E cadenza > 0
-                      verde <= 3% (riferimento: arbitro fermo nel walkout, 2,2% di scivolamento, giro 451) · rosso >= 8%
+                      verde <= 3% (riferimento: arbitro fermo nel walkout, 2,2% di scivolamento, giro 451) · rosso >= 5% (cinque misure del rosso: 8,7-9,9%)
      appoggi in corsa appoggi a radice ferma iniziati con la corsa accesa (peso > 0,5, cadenza > 0): verde mediana < 5 cm o nessuno
      non peggiora     scivolamento a radice ferma del verde <= rosso + 3 punti
    DICHIARA (senza giudicare, bersaglio del PO non ancora raggiunto da A da sola): scivolamento e appoggio mediano a radice ferma
@@ -53,9 +53,9 @@ for (const [n, A] of [['verde', V], ['rosso', R]]) {
 const giud = V.fr > 0 && R.fr > 0 && V.cont > 0 && R.cont > 0;
 if (!giud) { console.log('\n❌ NON GIUDICATO: un braccio senza fotogrammi a radice ferma'); process.exit(2); }
 const sulV = pct(V.sul, V.fr), sulR = pct(R.sul, R.fr), skV = pct(V.sk, V.cont), skR = pct(R.sk, R.cont), medC = q(V.epCorsa, 0.5);
-const c1 = sulV <= 3, c2 = sulR >= 8, c3 = !V.epCorsa.length || medC < 5, c4 = skV <= skR + 3;
+const c1 = sulV <= 3, c2 = sulR >= 5, c3 = !V.epCorsa.length || medC < 5, c4 = skV <= skR + 3;
 console.log(`\n  [${c1 ? 'ok' : 'NO'}] verde: corsa sul posto ${f1(sulV)}% <= 3%`);
-console.log(`  [${c2 ? 'ok' : 'NO'}] rosso __CPM_NO_G455: corsa sul posto ${f1(sulR)}% >= 8% (il guardiano vede il difetto)`);
+console.log(`  [${c2 ? 'ok' : 'NO'}] rosso __CPM_NO_G455: corsa sul posto ${f1(sulR)}% >= 5% (il guardiano vede il difetto)`);
 console.log(`  [${c3 ? 'ok' : 'NO'}] verde: appoggi a radice ferma con la corsa accesa ${V.epCorsa.length}, mediana ${f1(medC)} cm < 5 cm`);
 console.log(`  [${c4 ? 'ok' : 'NO'}] verde non peggiora: scivola a radice ferma ${f1(skV)}% <= rosso ${f1(skR)}% + 3`);
 console.log(`  (dichiarato, non giudicato: bersaglio PO «~2-3% e appoggio mediano < 5 cm» per TUTTE le cause — verde ${f1(skV)}% · ${f1(q(V.ep, 0.5))} cm)`);

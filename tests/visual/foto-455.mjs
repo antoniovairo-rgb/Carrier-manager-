@@ -31,8 +31,8 @@ async function braccio(nome) {
         if (armato && cv) { if (true) { const r = cv.getBoundingClientRect(), dp = cv.width / r.width; const cw = 120 * dp, ch = 160 * dp;
             const G4 = window.__CPM_FRAME480 || {}; const nx = G4.px455 != null ? G4.px455 : (u ? u.nx : armato.nx), ny = G4.py455 != null ? G4.py455 : (u ? u.ny : armato.ny); const cx = (nx + 1) / 2 * cv.width, cy = (1 - ny) / 2 * cv.height; const x = Math.max(0, Math.min(cv.width - cw, cx - cw / 2)), y = Math.max(0, Math.min(cv.height - ch, cy - ch * 0.8));
             const c2 = document.createElement('canvas'); c2.width = 240; c2.height = 320; c2.getContext('2d').drawImage(cv, x, y, cw, ch, 0, 0, 240, 320);
-            out.push({ img: c2.toDataURL('image/png'), st: u ? `${u.mo} ${u.st}s · corsa ${u.rw}·${u.ts}` : '—', t: +(window.__CPM_SCENET || 0).toFixed(2) }); }
-          k++; if (out.length > N) out.shift(); if (u && u.mo === 'ferma' && u.st >= 0.5 && out.length >= N) return res({ out, armato }); }
+            const G6 = window.__CPM_FRAME480 || {}; out.push({ den: Math.abs(G6.px455) < 0.8 && G6.py455 > -0.8 && G6.py455 < 0.6 && !(u && u.gw >= 0.1), img: c2.toDataURL('image/png'), st: u ? `${u.mo} ${u.st}s · corsa ${u.rw}·${u.ts}` : '—', t: +(window.__CPM_SCENET || 0).toFixed(2) }); }
+          k++; if (out.length > N) out.shift(); const G5 = window.__CPM_FRAME480 || {}; if (u && u.mo === 'ferma' && u.st >= 0.5 && out.length >= N && out.every(o => o.den)) return res({ out, armato }); }/* l'eroe dentro il quadro alla chiusura */
         requestAnimationFrame(giro);
       };
       requestAnimationFrame(giro);
