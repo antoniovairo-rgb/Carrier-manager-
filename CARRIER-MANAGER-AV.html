@@ -48235,7 +48235,7 @@ function Intervista416({attiva=false,children}){
   if(!attiva||!pc416(vp.w,vp.h))return(<>{children}</>);
   const figli=React.Children.toArray(children).filter(React.isValidElement);
   const scena=figli.find(e=>e.type===InterviewScena2D), card=figli.find(e=>e.type!==InterviewScena2D);
-  const m=SP.lg, gap=SP.lg, cw=520;
+  const m=SP.lg, gap=SP.box/* [giro 468] fra scena e finestra lo spazio FRA riquadri fratelli (PO-296: ~8 px in tutte le schermate); era SP.lg = 16, caduto in spazio-296 */, cw=520;
   const sw=Math.max(0,Math.min(vp.w-cw-gap-2*m,(vp.h-2*m)*SCATOLA416.w/SCATOLA416.h,1100));
   const k=sw/SCATOLA416.w, sh=SCATOLA416.h*k;
   return(

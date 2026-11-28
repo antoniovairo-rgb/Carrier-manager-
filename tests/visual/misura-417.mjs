@@ -22,8 +22,11 @@ export async function misura417({ rosso = false, misure = [[1920, 1080, 'pc'], [
   try {
     for (const [W, H, tipo] of misure) {
       const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, serviceWorkers: 'block', hasTouch: tipo === 'tel', isMobile: tipo === 'tel' });
-      const page = await ctx.newPage(); await installCdnRoutes(page); const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 160)));
+      const page = await ctx.newPage(); await installCdnRoutes(page); const errs = [];
+      if (+process.env.CPM_CPU417 > 1) { const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPM_CPU417 }); }/* [giro 468] banco lento (come il giro 452): CPU xN via CDP */
+      if (process.env.CPM_FERMA417 === '1') { const cdp = await ctx.newCDPSession(page); await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: 0 }); }/* [giro 468] sonda: il tempo delle animazioni CSS fermo (come sul runner del treno 221, dove una transizione restava al valore di partenza) */ page.on('pageerror', e => errs.push(String(e.message).slice(0, 160)));
       await page.addInitScript(({ r, g }) => { window.__CPM_GLB = g; if (r) window.__CPM_NO_G417 = true; }, { r: rosso, g: GLB });
+      if (+process.env.CPM_ZAVORRA417 > 0) await page.addInitScript(z => { const f = () => { const t = performance.now(); while (performance.now() - t < z); requestAnimationFrame(f); }; requestAnimationFrame(f); }, +process.env.CPM_ZAVORRA417);/* [giro 468] runner lento: ogni fotogramma dura almeno N ms (la grafica software del runner, che la CPU xN via CDP non rallenta) */
       const r = { W, H, tipo }; ris[tipo] = r;
       try {
         await openMatch(page, port, { skipLoadAll: true }); await sleep(800);
@@ -58,7 +61,12 @@ export async function misura417({ rosso = false, misure = [[1920, 1080, 'pc'], [
           await sleep(900);
           const scelte = () => page.evaluate(gi => { const vis = el => { const cs = getComputedStyle(el); const q = el.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && q.width > 0 && q.height > 0 && q.bottom > 0 && q.top < innerHeight; };
             const scelta = b => { const k = Object.keys(b).find(k => k.startsWith('__reactProps$')); const f = k && b[k] && b[k].onClick; return !!f && /handleAction|handleSetPiece|\.go\(|handleRigore/.test(String(f)); };/* la scelta si riconosce dal suo gestore, non dal testo (le etichette a schermo sono riscritte) */
-            return [...document.querySelectorAll('button')].filter(b => vis(b) && scelta(b)).map((b, i) => { b.setAttribute('data-m417', String(i)); const q = b.getBoundingClientRect(); let op = 1; for (let e = b; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; return { i, t: (b.textContent || '').trim().slice(0, 40), x: q.left + q.width / 2, y: q.top + q.height / 2, ad: b.getAttribute('aria-disabled'), dis: b.disabled, op: +op.toFixed(2), pe: getComputedStyle(b).pointerEvents, sopra: (() => { const h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return h ? (b.contains(h) ? 'tasto' : (h.closest('button') ? 'altro-tasto' : (h.tagName + '.' + String(h.className || '').slice(0, 20)))) : null; })() }; }); }, gi);
+            /* [giro 468] su PC i tasti hanno transition 0.1s (tutte le proprieta'): il tempo di una transizione avanza coi fotogrammi della pagina, e
+               sul runner del treno 221 l'opacita' letta era ancora quella di partenza (1 in pausa, <0,9 dopo la ripresa) con aria-disabled e
+               pointer-events gia' giusti. Riprodotto fermando il tempo delle animazioni (CPM_FERMA417=1). Si giudica il valore che il gioco
+               IMPOSTA: le transizioni CSS del tasto e dei suoi contenitori si portano alla fine prima di leggere (non cambia cosa il gioco decide). */
+            const fin = el => { let n = 0; for (let e = el; e; e = e.parentElement) for (const a of (e.getAnimations ? e.getAnimations() : [])) if (typeof CSSTransition !== 'undefined' && a instanceof CSSTransition) { try { a.currentTime = a.effect.getComputedTiming().endTime; n++; } catch (x) {} } return n; };
+            return [...document.querySelectorAll('button')].filter(b => vis(b) && scelta(b)).map((b, i) => { b.setAttribute('data-m417', String(i)); const fin468 = fin(b); const q = b.getBoundingClientRect(); let op = 1; for (let e = b; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; return { i, t: (b.textContent || '').trim().slice(0, 40), x: q.left + q.width / 2, y: q.top + q.height / 2, ad: b.getAttribute('aria-disabled'), dis: b.disabled, op: +op.toFixed(2), pe: getComputedStyle(b).pointerEvents, tr: getComputedStyle(b).transition.slice(0, 80), fin: fin468, anim: b.getAnimations ? b.getAnimations({ subtree: false }).length : null, sopra: (() => { const h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return h ? (b.contains(h) ? 'tasto' : (h.closest('button') ? 'altro-tasto' : (h.tagName + '.' + String(h.className || '').slice(0, 20)))) : null; })() }; }); }, gi);
           r.prima = await scelte();
           await foto('scelte');
           r.pausaSu = await pausa(true); await sleep(400);
