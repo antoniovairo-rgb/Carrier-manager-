@@ -26452,9 +26452,13 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
         sr.current._ctx152=P.ceremony?'cer':(celebT>=0?'cel':null);/* [giro 152 PO-355] contesto dell'esultanza per il testimone __CPM_G152W (solo collaudo) */
         /* [giro 473] PROVOCAZIONE DI COLLAUDO (solo cpmtest/sit, __CPM_PROVA473_ESULTA): il piano d'esultanza che arriva in tempo reale prima che
            il colpo di testa si monti, come sul banco lento. Una volta per scena, al primo fotogramma d'esito di una scena di testa col gesto non
-           ancora montato: il guardiano prestacco-422 cosi' non dipende dal carico della macchina per provare il caso. */
-        if(typeof window!=='undefined'&&window.__CPM_PROVA473_ESULTA&&(_CPM_TEST||_SIT_TEST)&&isResult&&P.hlType==='header'&&!actType&&sr.current._pv473!==P.hlSitKey){
-          sr.current._pv473=P.hlSitKey;celebT=0;sr.current._celAt392=now;sr.current._celPlan393={id:'prova473',dur:2.4,delay:0,jump:1.2,run:0};try{window.__CPM_PV473=(window.__CPM_PV473||0)+1;}catch(_e){}}
+           ancora montato: il guardiano prestacco-422 cosi' non dipende dal carico della macchina per provare il caso. MISURATO: armata una volta
+           sola al primo fotogramma d'esito il salto (0,5 s) finiva 1,2 s prima del montaggio e il rosso non cadeva (0/3); nel caso vero il piano
+           arrivava 4 fotogrammi prima del montaggio. Quindi, finche' il gesto non e' montato, l'esultanza resta «appena nata» (cronometro fermo a
+           0,12 s di scena, cioe' un piano arrivato da poco): il montaggio la trova sempre in volo. */
+        if(typeof window!=='undefined'&&window.__CPM_PROVA473_ESULTA&&(_CPM_TEST||_SIT_TEST)&&isResult&&P.hlType==='header'&&!actType&&!(sr.current._w146k===P.hlSitKey&&sr.current._l146)){
+          if(sr.current._pv473!==P.hlSitKey){sr.current._pv473=P.hlSitKey;celebT=0;sr.current._celPlan393={id:'prova473',dur:2.4,delay:0,jump:1.2,run:0};try{window.__CPM_PV473=(window.__CPM_PV473||0)+1;}catch(_e){}}
+          sr.current._celAt392=now;if(celebT<0||celebT>0.12)celebT=0.12;}
         if(celebT>=0){celebT+=aDt;
           if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{/* [7.384.0] i canali CORPOREI misurati dove accadono: spostamento percorso e quota massima. Senza, «l'esultanza non si vede» resta un giudizio. */
             const _pp84=window.__CPM_CELPOS;if(_pp84){const _st84=Math.hypot(hero.position.x-_pp84[0],hero.position.z-_pp84[1]);window.__CPM_CELDX=(window.__CPM_CELDX||0)+_st84;window.__CPM_CELSTEP=Math.max(window.__CPM_CELSTEP||0,_st84);}
