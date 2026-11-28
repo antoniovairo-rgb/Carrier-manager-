@@ -2281,4 +2281,4 @@ Verifica 190: ball-alive ROSSO (fermo 14,5 s) e bg-rhythm ROSSO (1,13×). Rieseg
 - 29/11 00:35 Roma — PO-708: idee 3D per il ritiro; lanciato il giro 481 con Fable 5.2 (idee + 2 bozze spente con foto).
 - 28/11 23:45 UTC — PO-709 (eroe a braccia alzate che vola in un'azione «Punta il portiere e piazzala» negli highlight): registrata, giro 482 sulla correzione; sale sul primo treno libero quando è pronta.
 - 29/11 00:00 UTC — PO-710 (intervista col vecchio club dopo aver accettato l'offerta): registrata, giro 483 sulla correzione.
-- 29/11 00:00 UTC — PO-711 (card di presentazione al club nuovo in primo piano nella Home subito dopo il cambio squadra): registrata e affidata al giro 483 insieme a PO-710, stessa sequenza del trasferimento. Foto del PO non salvata nel repo (mostra il nome del suo eroe).
+- 29/11 00:00 UTC — PO-711 (card di presentazione al club nuovo in primo piano nella Home subito dopo il cambio squadra): registrata e affidata al giro 484 (ordine della Home), separato dal giro 483 (coda eventi di PO-710). Foto del PO non salvata nel repo (mostra il nome del suo eroe).
