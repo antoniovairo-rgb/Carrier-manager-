@@ -1185,6 +1185,13 @@ const _CR_ZONE453=["Luton","Middlesbrough","Teesside","Coventry","Swansea","Shef
    Primavera/U19, albo e record che lo citano). Altrove (un altro club, uno stadio, un derby) continua a essere un riferimento.
    Rosso __CPM_NO_G460 = nessuna eccezione. */
 const _CR_ECC460=_NO_G460?[]:Object.entries(SOPRANNOMI_460).map(([id,w])=>{const c=CLUBS.find(x=>x.id===id);return c?[w,c.n]:null;}).filter(Boolean);
+/* [giro 464 PO-698, scelta PO 28/11 «Solo la Championship»] l'eccezione dichiarata si estende ai 12 club tornati fuori dalla
+   Championship: ogni parola della lista che sta nel nome del 7.999.220 si ammette SOLO dentro il nome del proprio club (anche
+   albo e record) e nel SUO stadio. La lista _CR_ZONE453 resta completa. Rosso __CPM_NO_G464 = nessuna eccezione 464. */
+const _CR_ECC464=_NO_G464?[]:Object.keys(NOMI_VERI_464).flatMap(id=>{const c=CLUBS.find(x=>x.id===id);if(!c)return [];
+  const _n=t=>" "+String(t||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";
+  const st=typeof CLUB_STADIUMS!=="undefined"?CLUB_STADIUMS[id]:null;
+  return _CR_ZONE453.filter(w=>_n(c.n).indexOf(_n(w))>=0||(st&&_n(st).indexOf(_n(w))>=0)).map(w=>[w,c.n,st]);});
 const _CR_PLAYERS=["Kylian","Bukayo","Erling","Vinicius","Pedri","Saka","Bellingham","Mbappé","Benzema","Salah","Neymar","Haaland","Cruyff","Hazard","De Bruyne","Lukaku","Lewandowski","Vlahovic","Dybala","Pogba","Zidane","Mbappe","Dzeko","Immobile","Lacazette","Kimmich","Gündogan","Piqué","Busquets","Iniesta","Morata","Cancelo","Moutinho","van Dijk","Robben","Sneijder","Calhanoglu","Soyuncu"];
 // [5.96.0 CR-1] combinazioni nome+cognome di calciatori REALI: mai generarle nei roster
 //   (i pool restano ricchi di nomi comuni; è la COPPIA a essere bloccata, in generazione e in audit).
@@ -1212,12 +1219,15 @@ const _DEF453=_NO_G453?{}:Object.fromEntries(Object.keys(CLUB_NOMI_453).flatMap(
 const _def251=n=>_DEF251[n]||n;
 /* [giro 460 PO-695] chi ha salvato col nome del giro 453 dei 14 club tornati (FC Colnemead…) torna al nome di prima (FC Hornets…). */
 const _DEF460=_NO_G460?{}:Object.fromEntries(Object.entries(_RIT460).map(([id,[n]])=>{const c=CLUBS.find(x=>x.id===id);return [n,c&&c.n];}).filter(([k,v])=>v&&k!==v));
-const CLUB_RENAME_6=_NO_G248?_CLUB_RENAME_6_OLD:Object.fromEntries([..._CLUB_248.flatMap(([r,g,n])=>[[r,_def251(n)],[g,_def251(n)]]),...Object.entries(_DEF251),...Object.entries(_DEF453),...Object.entries(_DEF460)].filter(([k,v])=>k!==v));
+/* [giro 464 PO-698] chi ha salvato col nome del giro 453 dei 12 club tornati (FC Costiera…) torna al nome di prima (FC Salernum 1919…). */
+const _DEF464=_NO_G464?{}:Object.fromEntries(Object.entries(_RIT464).map(([id,[n]])=>{const c=CLUBS.find(x=>x.id===id);return [n,c&&c.n];}).filter(([k,v])=>v&&k!==v));
+const CLUB_RENAME_6=_NO_G248?_CLUB_RENAME_6_OLD:Object.fromEntries([..._CLUB_248.flatMap(([r,g,n])=>[[r,_def251(n)],[g,_def251(n)]]),...Object.entries(_DEF251),...Object.entries(_DEF453),...Object.entries(_DEF460),...Object.entries(_DEF464)].filter(([k,v])=>k!==v));
 const _CLUB_ABBR_248=_NO_G248?{}:(()=>{const byN=Object.fromEntries(CLUBS.map(c=>[c.n,c.a]));const ns=new Set(_CLUB_248.map(([,,n])=>_def251(n)));
-  if(!_NO_G251)CLUBS.forEach(c=>{if(CLUB_NOMI_251[c.id])ns.add(c.n);});if(!_NO_G453)CLUBS.forEach(c=>{if(CLUB_NOMI_453[c.id])ns.add(c.n);});if(!_NO_G460)CLUBS.forEach(c=>{if(_RIT460[c.id])ns.add(c.n);});/* [giro 460] la sigla torna con il nome */return Object.fromEntries([...ns].filter(n=>byN[n]).map(n=>[n,byN[n]]));})();
+  if(!_NO_G251)CLUBS.forEach(c=>{if(CLUB_NOMI_251[c.id])ns.add(c.n);});if(!_NO_G453)CLUBS.forEach(c=>{if(CLUB_NOMI_453[c.id])ns.add(c.n);});if(!_NO_G460)CLUBS.forEach(c=>{if(_RIT460[c.id])ns.add(c.n);});if(!_NO_G464)CLUBS.forEach(c=>{if(_RIT464[c.id])ns.add(c.n);});/* [giro 460] la sigla torna con il nome */return Object.fromEntries([...ns].filter(n=>byN[n]).map(n=>[n,byN[n]]));})();
 const _STADI_248=_NO_G248?{}:{"Stadio Valmora":"Stadio Milano Ovest","Stadio Alcavera":"Stadio del Foro","Stadio Vellamare":"Stadio di Fuorigrotta","Stadio Torvelle":"Stadio Santa Rita","Estadio Ventrana":"Estadio de Heliópolis","Estadio Oriolan":"Estadio de la Ría","Estádio Rendalto":"Estádio Lisboa Norte",
   ...(_NO_G251?{}:{"Goldwald Stadion":"Hörde Stadion","Gelsenkirchen Arena":"Emscher Arena"}),
-  ...(_NO_G453?{}:{"Stadio Salernum":"Stadio della Costiera","Aston Park":"Heathmoor Park","München Arena":"Alpenland Arena"})};/* [giro 453] */
+  ...(_NO_G453?{}:_NO_G464?{"Stadio Salernum":"Stadio della Costiera","Aston Park":"Heathmoor Park","München Arena":"Alpenland Arena"}
+    :{"Stadio della Costiera":"Stadio Salernum","Heathmoor Park":"Aston Park","Alpenland Arena":"München Arena"}/* [giro 464] tornano */)};/* [giro 453] */
 /* [giro 251] nomi definitivi che COMINCIANO con un nome da migrare («FC Paris Île-de-France» con «FC Paris», «FC Salernum 1919» con
    «FC Salernum»): si proteggono, o una seconda passata li allungherebbe («FC Paris Île-de-France Île-de-France»). */
 const _LUNGHI251=CLUBS.map(c=>c.n).filter(n=>Object.keys(CLUB_RENAME_6).some(k=>n.startsWith(k+" ")));
@@ -1278,7 +1288,7 @@ function _auditCopyrightSafety(){
        maiuscole ignorate) in nomi dei club, stadi, derby, record e albo europeo. Rosso __CPM_NO_G453 = nomi del 7.999.219 (40 hit). */
     {const _n453=t=>" "+String(t||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";
      const W=_CR_ZONE453.map(w=>[w,_n453(w)]);
-     const scan=(label,arr)=>{(arr||[]).forEach(t=>{if(typeof t!=="string"||!t)return;const x=_n453(t);W.forEach(([w,nw])=>{if(x.indexOf(nw)>=0&&!_CR_ECC460.some(([ew,cn])=>ew===w&&(label==="CLUB"||label==="EURO"||label==="REC")&&x.indexOf(_n453(cn))>=0))hits.push(label+"-453: \""+t+"\" ~ "+w);});/* [giro 460] eccezione dichiarata */});};
+     const scan=(label,arr)=>{(arr||[]).forEach(t=>{if(typeof t!=="string"||!t)return;const x=_n453(t);W.forEach(([w,nw])=>{if(x.indexOf(nw)>=0&&!_CR_ECC460.some(([ew,cn])=>ew===w&&(label==="CLUB"||label==="EURO"||label==="REC")&&x.indexOf(_n453(cn))>=0)&&!_CR_ECC464.some(([ew,cn,st])=>ew===w&&(((label==="CLUB"||label==="EURO"||label==="REC")&&x.indexOf(_n453(cn))>=0)||(label==="STADIUM"&&st&&t===st))))hits.push(label+"-453: \""+t+"\" ~ "+w);});/* [giro 460] eccezione dichiarata */});};
      scan("CLUB",CLUBS.map(c=>c.n));
      if(typeof CLUB_STADIUMS!=="undefined")scan("STADIUM",[...STADIUM_POOLS.flatMap(sp=>sp.s),...Object.values(CLUB_STADIUMS)]);
      if(typeof DERBIES!=="undefined")scan("DERBY",Object.values(DERBIES).map(d=>d.name));

@@ -1,6 +1,6 @@
 /* [giro 453 PO-694] GUARDIANO «nomi dei club di fantasia» — PO 28/11, foto docs/collaudo-po/220-championship-nomi.jpg:
    «Controlla i nomi delle squadre di championship, alcuni sono troppo vicini alla realta'».
-   A · i club rinominati (40 al giro 453, 26 dal giro 460) hanno nome e sigla nuovi (tabella CLUB_NOMI_453 di src/02), sigla diversa da quella di prima, nome corto
+   A · i club rinominati (40 al giro 453, 26 dal giro 460, i 14 della Championship dal giro 464) hanno nome e sigla nuovi (tabella CLUB_NOMI_453 di src/02), sigla diversa da quella di prima, nome corto
        (nomeCorto296) di 10 caratteri al massimo e unico; stadi e derby rinominati.
    B · AUDIT: window._auditCopyright() a 0 hit (lista _CR_ZONE453 di citta', soprannomi, stadi e nomi veri compresa).
    C · MIGRAZIONE: un salvataggio coi nomi di prima (251 e mkT, anche con Primavera/U19, sigle accanto) esce coi nomi nuovi, in un
@@ -24,8 +24,12 @@ const LG = {"che": "Premier Division", "avl": "Premier Division", "whu": "Premie
 /* [giro 460 PO-695] i 14 club della classe B tornano al nome di prima (decisione PO 28/11): li giudica soprannomi-460.mjs, qui restano i 26 */
 const RIT460 = ['wat', 'whu', 'eve', 'lei', 'ful', 'bre', 'che', 'vill', 'vld', 'esp', 'bres', 'qpr', 'milw', 'mid'];
 for (const id of RIT460) { delete NU[id]; delete PR[id]; }
+/* [giro 464 PO-698] «Solo la Championship»: i 12 club della classe A fuori dalla Championship tornano al nome di prima; li giudica
+   soprannomi-460.mjs (parte 464). Qui restano i 14 della Championship (12 della classe C + wba e sto). */
+const RIT464 = ['avl', 'rsoc', 'atm', 'bay', 'kol', 's04', 'mon', 'pau', 'farense', 'ant', 'kas', 'sal'];
+for (const id of RIT464) { delete NU[id]; delete PR[id]; }
 const DERBY_PRIMA = ['Der Klassiker', 'Derbi Madrileño', 'El Clásico', 'Le Classique', 'De Klassieker'];
-const STADI_PRIMA = ['Stadio Salernum', 'Aston Park', 'München Arena'];
+const STADI_PRIMA = []; /* [giro 464] i tre stadi del 453 (sal, avl, bay) sono tornati con i loro club */
 const fails = [], oks = [], note = [];
 const ok = (c, m) => { (c ? oks : fails).push(m); console.log((c ? '  ✓ ' : '  ✗ ') + m); };
 const giudica = (condVerde, mVerde, mRosso) => ROSSO ? ok(!condVerde, '[rosso] ' + mRosso) : ok(condVerde, mVerde);
@@ -97,7 +101,7 @@ try {
     await page.context().close();
   }
   /* D · una classifica per paese (lega con club rinominati) a 360 px; Liga Oranje non ha club rinominati */
-  for (const [lega, eroe] of [['Championship', 'lut']].concat(process.env.CPM_SOLO453 ? [] : [['Premier Division', 'avl'], ['Liga Ibérica', 'rsoc'], ['Deutsche Liga', 'bay'], ['Lega B', 'sal'], ['Liga Belga', 'ant'], ['Liga Lusitana', 'farense'], ['Liga Anatolica', 'kas'], ['Ligue Nationale', 'mon']])) {
+  for (const [lega, eroe] of [['Championship', 'lut']].concat([] /* [giro 464] fuori dalla Championship non resta nessun club di fantasia: le altre classifiche le guarda soprannomi-460 */)) {
     const { page, errs } = await apri(b, port, 360, { h: 900, flags });
     await page.evaluate(([lega, eroe]) => { const la = CLUBS.filter(c => c.lg === lega); const st = initStandings(la).map(r => { const g = 19, w = Math.round(g * r.p / 140), dr = Math.min(g - w, 5); return { ...r, played: g, wins: w, draws: dr, losses: g - w - dr, gf: w * 2 + dr, ga: (g - w) * 1, gd: w * 2 + dr - (g - w), pts: w * 3 + dr }; });
       const me = la.find(c => c.id === eroe); window.__CPM_CAREER.patch({ club: { ...me, isU18: false }, standings: st }); }, [lega, eroe]);

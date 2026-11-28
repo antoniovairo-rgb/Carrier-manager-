@@ -83,6 +83,17 @@ const SOPRANNOMI_460={wat:"Hornets",whu:"Hammers",eve:"Goodison",lei:"Foxshire",
   vill:"Submarino",vld:"Pucela",esp:"Sarrià",bres:"Leonessa",qpr:"Queensway",milw:"Bermondsey",mid:"Teesside"};
 const _RIT460={};/* id → [nome, sigla] del giro 453 tolti: la migrazione li porta al nome di prima */
 if(!_NO_G460)Object.keys(SOPRANNOMI_460).forEach(id=>{_RIT460[id]=CLUB_NOMI_453[id];delete CLUB_NOMI_453[id];});
+/* [giro 464 PO-698 — PO 28/11: «FC Salernum 1919 andava benissimo», «vanno cambiati solo i nomi palesemente uguali es. Stoke,
+   Norwich», «Solo la Championship»] Restano di fantasia SOLO i club della Championship (classe C del rapporto 453 + wba e sto,
+   che il PO cita: «Stoke»). Tutti gli altri club toccati dal 453 (classe A fuori dalla Championship) TORNANO a nome, sigla,
+   stadio e nome corto del 7.999.220, come i 14 del 460. Migrazione src/09 _DEF464; audit: eccezione dichiarata _CR_ECC464
+   (parola del proprio club + il suo stadio). Rosso window.__CPM_NO_G464 = stato del giro 460. */
+const _NO_G464=typeof window!=="undefined"&&!!window.__CPM_NO_G464;
+const _g464=(nuovo,prima)=>(_NO_G453||!_NO_G464)?prima:nuovo;
+const NOMI_VERI_464={avl:"Aston",rsoc:"Sociedad",atm:"Manzanares",bay:"Munchen",kol:"Koln",s04:"Emscher 04",mon:"Monaco",pau:"FC Pau",
+  farense:"Farense",ant:"Antwerp",kas:"Kasimpasa",sal:"1919"};
+const _RIT464={};/* id → [nome, sigla] del giro 453 tolti: la migrazione li porta al nome di prima */
+if(!_NO_G464)Object.keys(NOMI_VERI_464).forEach(id=>{_RIT464[id]=CLUB_NOMI_453[id];delete CLUB_NOMI_453[id];});
 const _PRIMA453={};/* id → [nome, sigla] effettivi del 7.999.219 (251 se c'era, altrimenti mkT): la migrazione li porta al nome nuovo */
 const _NOMI_OGGI_251={};/* id → [nome, sigla] delle righe mkT (prima della tabella): la migrazione li porta al nome definitivo */
 const _nomi251=(arr)=>arr.map(c=>{const t=CLUB_NOMI_251[c.id];let r=c;if(t){_NOMI_OGGI_251[c.id]=[c.n,c.a];if(!_NO_G251)r={...c,n:t[0],a:t[1]};}
@@ -570,8 +581,8 @@ const clubFoundedYear=(id)=>CLUB_FOUNDED[id]||(1897+(Math.abs(hashStr("fnd|"+Str
 const CLUB_CORTI_296={
   lazio:"Celesti",sam:"Sampierd.",mun:"Rovers",wol:"Wolverh.",cel:"Ría Vigo",ray:"Madrid E.",mgb:"Niederrh.",ber:"Köpenick",psg:"Paris IdF",
   mtp:"Montpell.",spo:"Lisboa N.",casa:"Lisboa O.",vsc:"Vimaran.",rioave:"Vila Conde",bav:"Foz Douro",fama:"Famalic.",spa:"Spangen",
-  exc:"Kralingen",usj:"Brux. Sud",stu2:"St-Truiden",bch:"Anversa S.",bas:"Ist. Ovest",cat:"Catanzar.",sal:_NO_G453?"Salernum":"Costiera",shu:_NO_G453?"Sheffield":"Forgeham",
-  wba:_NO_G453?"West Brom.":"Tipworth",rsoc:_NO_G453?"":"Donostia.",vld:(_NO_G453||!_NO_G460)?"":"Valliso."/* [giro 460] torna «FC Pucela» */,bla:_NO_G453?"":"Cottonford",stp:"Hafen",brn:"Braunschw.",val2:"Valencien.",lev:"Val. Nord",
+  exc:"Kralingen",usj:"Brux. Sud",stu2:"St-Truiden",bch:"Anversa S.",bas:"Ist. Ovest",cat:"Catanzar.",sal:(_NO_G453||!_NO_G464)?"Salernum":"Costiera"/* [giro 464] */,shu:_NO_G453?"Sheffield":"Forgeham",
+  wba:_NO_G453?"West Brom.":"Tipworth",rsoc:(_NO_G453||!_NO_G464)?"":"Donostia.",vld:(_NO_G453||!_NO_G460)?"":"Valliso."/* [giro 460] torna «FC Pucela» */,bla:_NO_G453?"":"Cottonford",stp:"Hafen",brn:"Braunschw.",val2:"Valencien.",lev:"Val. Nord",
 };
 const CORTO_MAX_296=10;
 const _PREF_SOC296=/^(?:FC|AC|CF|AT|SC|SS|US|AS|U\.S\.|A\.C\.|A\.S\.)\s+(?=\S)/;

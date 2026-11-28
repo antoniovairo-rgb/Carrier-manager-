@@ -9,6 +9,11 @@
        di prima, nessun nome/sigla del 453 dei 14.
    ROSSO: CPM_ROSSO460=1 accende __CPM_NO_G460 (nomi del giro 453): A, C e D devono vedere i nomi del 453; in B l'eccezione e' spenta,
    quindi coi nomi di prima (__CPM_NO_G453 + __CPM_NO_G460) l'audit deve trovare le 14 parole.
+   [giro 464 PO-698, PO 28/11 «Solo la Championship»] anche i 12 club della classe A FUORI dalla Championship (Aston, Sociedad,
+   Manzanares, Munchen, Koln, Emscher 04, Monaco, Pau, Farense, Antwerp, Kasimpasa, Salernum 1919) tornano come in main 7.999.220,
+   stadi compresi (Aston Park, Stadio Salernum, München Arena); restano di fantasia solo i 14 della Championship. Il rosso accende
+   anche __CPM_NO_G464. Le classifiche diventano nove (Premier, Championship, Liga Ibérica, Deutsche Liga, Ligue Nationale, Lega B,
+   Liga Belga, Liga Lusitana, Liga Anatolica); prefisso delle foto CPM_FOTO_PREF (predefinito 460).
    «Non giudicato» = rosso. Foto: CPM_FOTO460=<cartella>. Uso: cd tests/visual && node soprannomi-460.mjs && CPM_ROSSO460=1 node soprannomi-460.mjs */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
@@ -33,8 +38,24 @@ const T = {
   esp: ['FC Sarrià', 'SRR', 'FC Tibidabo', 'TBD', 'Sarrià', 'Liga Ibérica'],
   vld: ['FC Pucela', 'PUC', 'FC Vallisoletano', 'VLS', 'Pucela', 'Liga Ibérica 2'],
   bres: ['FC Leonessa', 'LNS', 'FC Cidneo', 'CDN', 'Leonessa', 'Lega B'],
+  /* [giro 464] classe A fuori dalla Championship */
+  avl: ['FC Aston', 'AST', 'FC Heathmoor', 'HTM', 'Aston', 'Premier Division'],
+  rsoc: ['FC Sociedad', 'SOC', 'FC Donostiarra', 'DNS', 'Sociedad', 'Liga Ibérica'],
+  atm: ['AT Manzanares', 'ATM', 'FC Meseta Sur', 'MSU', 'Manzanares', 'Liga Ibérica'],
+  bay: ['FC Munchen', 'MUC', 'FC Alpenland', 'APL', 'Munchen', 'Deutsche Liga'],
+  kol: ['FC Koln', 'KLN', 'FC Rheinbogen', 'RHB', 'Koln', 'Deutsche Liga'],
+  s04: ['FC Emscher 04', 'EMS', 'FC Emschertal', 'EMT', 'Emscher 04', 'Deutsche Liga 2'],
+  mon: ['FC Monaco', 'MCO', 'FC Rocher', 'ROC', 'Monaco', 'Ligue Nationale'],
+  pau: ['FC Pau', 'PAU', 'FC Béarnais', 'BEA', 'FC Pau', 'Ligue Nationale 2'],
+  farense: ['FC Farense', 'FAR', 'FC Algarvio', 'AGV', 'Farense', 'Liga Lusitana'],
+  ant: ['FC Antwerp', 'ANT', 'FC Schelde', 'SCD', 'Antwerp', 'Liga Belga'],
+  kas: ['FC Kasimpasa', 'KAS', 'FC Haliç', 'HLC', 'Kasimpasa', 'Liga Anatolica'],
+  sal: ['FC Salernum 1919', 'SLR', 'FC Costiera', 'CST', '1919', 'Lega B'],
 };
-const RESTANO = { lut: 'FC Dunmere', avl: 'FC Heathmoor', rsoc: 'FC Donostiarra', sal: 'FC Costiera', wba: 'FC Tipworth' };
+/* [giro 464] stadi: main 7.999.220 / giro 453 */
+const STADI = { avl: ['Aston Park', 'Heathmoor Park'], sal: ['Stadio Salernum', 'Stadio della Costiera'], bay: ['München Arena', 'Alpenland Arena'] };
+const RESTANO = { lut: 'FC Dunmere', wba: 'FC Tipworth', sto: 'FC Kilnford', nor: 'FC Broadmere', ips: 'FC Orwick', car: 'FC Llanmere' };
+const PREF = process.env.CPM_FOTO_PREF || '460';
 const ids = Object.keys(T);
 const atteso = id => ROSSO ? [T[id][2], T[id][3]] : [T[id][0], T[id][1]];
 const altro = id => ROSSO ? [T[id][0], T[id][1]] : [T[id][2], T[id][3]];
@@ -65,26 +86,28 @@ const srv = await startServer(); const port = srv.address().port;
 const b = await launchBrowser();
 try {
   console.log(`soprannomi-460 ${ROSSO ? '[ROSSO __CPM_NO_G460]' : '[verde]'}`);
-  const flags = ROSSO ? ['__CPM_NO_G460'] : [];
+  const flags = ROSSO ? ['__CPM_NO_G460', '__CPM_NO_G464'] : [];
   {
     const { page, ctx, errs } = await apri(b, port, { flags, carriera: false });
     await page.waitForFunction(() => typeof window.__CPM_MIGRATE === 'function' && typeof window._auditCopyright === 'function' && typeof window.__CPM_CORTI296 === 'function', null, { timeout: 60000 });
-    const d = await page.evaluate(() => ({ cl: CLUBS.map(c => [c.id, c.n, c.a]), corti: window.__CPM_CORTI296(), hits: window._auditCopyright(),
+    const d = await page.evaluate(() => ({ cl: CLUBS.map(c => [c.id, c.n, c.a]), corti: window.__CPM_CORTI296(), hits: window._auditCopyright(), stadi: CLUB_STADIUMS,
       zone: typeof _CR_ZONE453 !== 'undefined' ? _CR_ZONE453 : [] }));
     const by = Object.fromEntries(d.cl.map(([i, n, a]) => [i, [n, a]]));
     const sb = ids.filter(i => !by[i] || by[i][0] !== atteso(i)[0] || by[i][1] !== atteso(i)[1]);
     ok(sb.length === 0, `A · ${ids.length - sb.length}/${ids.length} club con nome e sigla ${ROSSO ? 'del giro 453' : 'di prima (main 7.999.220)'}${sb.length ? ' — ' + sb.slice(0, 3).map(i => i + '=' + (by[i] || []).join('/')).join(', ') : ''}`);
     const rs = Object.keys(RESTANO).filter(i => !by[i] || by[i][0] !== RESTANO[i]);
-    ok(rs.length === 0, `A · i nomi di fantasia delle classi A e C restano (${Object.keys(RESTANO).length - rs.length}/${Object.keys(RESTANO).length} campioni)`);
+    const ss = Object.keys(STADI).filter(i => d.stadi[i] !== STADI[i][ROSSO ? 1 : 0]);
+    ok(ss.length === 0, `A · stadi ${ROSSO ? 'del 453' : 'di prima'}: ${Object.keys(STADI).length - ss.length}/${Object.keys(STADI).length}${ss.length ? ' — ' + ss.map(i => i + '=' + d.stadi[i]).join(', ') : ''}`);
+    ok(rs.length === 0, `A · i nomi di fantasia della Championship restano (${Object.keys(RESTANO).length - rs.length}/${Object.keys(RESTANO).length} campioni)`);
     const sig = d.cl.map(x => x[2]); const doppie = sig.filter((a, i) => sig.indexOf(a) !== i);
     const nomi = d.cl.map(x => x[1]); const nd = nomi.filter((a, i) => nomi.indexOf(a) !== i);
     ok(d.cl.length === 252 && doppie.length === 0 && nd.length === 0, `A · 252 club, sigle doppie ${doppie.length}, nomi doppi ${nd.length}`);
     const kk = d.corti.map(c => c.corto); const cd = kk.filter((a, i) => a && kk.indexOf(a) !== i);
     const lunghi = d.corti.filter(c => ids.includes(c.id)).filter(c => { const base = (c.corto || c.n.replace(/^(FC|AC|AT|CF|SC) /, '')); return base.length > 10; });
-    ok(lunghi.length === 0 && cd.length === 0, `A · nome corto dei 14 entro 10 caratteri (${ids.length - lunghi.length}/${ids.length}), doppi fra tutti ${cd.length}${lunghi.length ? ' — ' + lunghi.map(c => c.n + '=' + c.corto).join(', ') : ''}`);
+    ok(lunghi.length === 0 && cd.length === 0, `A · nome corto dei club tornati entro 10 caratteri (${ids.length - lunghi.length}/${ids.length}), doppi fra tutti ${cd.length}${lunghi.length ? ' — ' + lunghi.map(c => c.n + '=' + c.corto).join(', ') : ''}`);
     ok(d.hits.length === 0, `B · audit copyright: ${d.hits.length} hit${d.hits.length ? ' (es. ' + d.hits[0] + ')' : ''}`);
     const mancano = ids.filter(i => !d.zone.includes(T[i][4]));
-    ok(d.zone.length > 0 && mancano.length === 0, `B · la lista 453 contiene ancora le 14 parole (${ids.length - mancano.length}/${ids.length}, lista di ${d.zone.length})`);
+    ok(d.zone.length > 0 && mancano.length === 0, `B · la lista 453 contiene ancora le ${ids.length} parole (${ids.length - mancano.length}/${ids.length}, lista di ${d.zone.length})`);
     /* C · migrazione: salvataggio col nome «dell'altro braccio» */
     const p0 = JSON.parse(DUMP['cpm-v3']).player;
     const costruito = JSON.parse(JSON.stringify(p0));
@@ -107,29 +130,32 @@ try {
   /* B rosso: coi nomi di prima di TUTTI (NO_G453) l'eccezione e' l'unica cosa che tiene l'audit a 0 sui 14. Verde: 0 hit dei 14;
      rosso (+NO_G460, eccezione spenta): le 14 parole devono comparire. */
   {
-    const fl = ROSSO ? ['__CPM_NO_G453', '__CPM_NO_G460'] : ['__CPM_NO_G453'];
+    const fl = ROSSO ? ['__CPM_NO_G453', '__CPM_NO_G460', '__CPM_NO_G464'] : ['__CPM_NO_G453'];
     const { page, ctx } = await apri(b, port, { flags: fl, carriera: false });
     await page.waitForFunction(() => typeof window._auditCopyright === 'function', null, { timeout: 60000 });
     const hits = await page.evaluate(() => window._auditCopyright());
     const viste = ids.filter(i => hits.some(h => new RegExp('~ ' + esc(T[i][4]) + '$').test(h)));
     const ac = hits.filter(h => /-453: /.test(h)).length;
     if (ROSSO) ok(viste.length === ids.length, `B · [rosso] eccezione spenta: l'audit vede ${viste.length}/${ids.length} soprannomi`);
-    else ok(viste.length === 0 && ac > 0, `B · coi nomi di prima di tutti (__CPM_NO_G453): 0/${ids.length} soprannomi segnalati, ${ac} hit delle classi A e C ancora visti`);
+    const ch = ['Luton', 'Coventry', 'Swansea', 'Sheffield', 'Ipswich', 'Leeds', 'Burnley', 'Norwich', 'West Bromwich', 'Bristol', 'Blackburn', 'Preston', 'Cardiff', 'Stoke'].filter(w => hits.some(h => /^CLUB-453: /.test(h) && new RegExp('~ ' + esc(w) + '$').test(h)));
+    ok(ch.length === 14, `B · l'audit vede ancora ${ch.length}/14 club della Championship coi nomi di prima`);
+    if (!ROSSO) ok(viste.length === 0 && ac > 0, `B · coi nomi di prima di tutti (__CPM_NO_G453): 0/${ids.length} parole dei club tornati segnalate, ${ac} hit della Championship ancora visti`);
     await ctx.close();
   }
   /* D · classifiche a schermo, telefono 390x844 dsf 2 */
-  for (const [lega, eroe, tag] of [['Premier Division', 'avl', 'premier'], ['Championship', 'lut', 'championship'], ['Liga Ibérica', 'rsoc', 'liga-iberica'], ['Lega B', 'sal', 'lega-b']]) {
+  for (const [lega, eroe, tag] of [['Premier Division', 'avl', 'premier'], ['Championship', 'lut', 'championship'], ['Liga Ibérica', 'rsoc', 'liga-iberica'], ['Lega B', 'sal', 'lega-b'],
+    ['Deutsche Liga', 'bay', 'deutsche-liga'], ['Ligue Nationale', 'mon', 'ligue-nationale'], ['Liga Belga', 'ant', 'liga-belga'], ['Liga Lusitana', 'farense', 'liga-lusitana'], ['Liga Anatolica', 'kas', 'liga-anatolica']]) {
     const { page, ctx, errs } = await apri(b, port, { flags, dsf: 2 });
     await page.evaluate(([lega, eroe]) => { const la = CLUBS.filter(c => c.lg === lega); const st = initStandings(la).map(r => { const g = 19, w = Math.round(g * r.p / 140), dr = Math.min(g - w, 5); return { ...r, played: g, wins: w, draws: dr, losses: g - w - dr, gf: w * 2 + dr, ga: (g - w) * 1, gd: w * 2 + dr - (g - w), pts: w * 3 + dr }; });
       const me = la.find(c => c.id === eroe); window.__CPM_CAREER.patch({ club: { ...me, isU18: false }, standings: st }); }, [lega, eroe]);
     await sleep(1000); await page.evaluate(() => window.__CPM_CAREER.goTab('standings')); await sleep(1600);
     const t = await page.evaluate(() => document.body.innerText);
     if (FOTO) {
-      await page.screenshot({ path: `${FOTO}/460-classifica-${tag}${ROSSO ? '-rosso' : ''}.png`, fullPage: true });
+      await page.screenshot({ path: `${FOTO}/${PREF}-classifica-${tag}${ROSSO ? '-rosso' : ''}.png`, fullPage: true });
       /* la classifica scorre in un riquadro: seconda foto con il riquadro in fondo (le righe 12-20) */
       await page.evaluate(() => { for (const el of document.querySelectorAll('*')) { const cs = getComputedStyle(el); if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 10) el.scrollTop = el.scrollHeight; } });
       await sleep(500);
-      await page.screenshot({ path: `${FOTO}/460-classifica-${tag}-fondo${ROSSO ? '-rosso' : ''}.png` });
+      await page.screenshot({ path: `${FOTO}/${PREF}-classifica-${tag}-fondo${ROSSO ? '-rosso' : ''}.png` });
     }
     const qui = ids.filter(i => T[i][5] === lega);
     const visti = qui.filter(i => new RegExp('\\b' + esc(atteso(i)[1]) + '\\b').test(t) || t.includes(atteso(i)[0]));
