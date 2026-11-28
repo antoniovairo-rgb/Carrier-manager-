@@ -1576,20 +1576,30 @@ function _cuoci470(M,pelleHex){const S=TESTE470,A=S.atl,N=S.S,R=M.R,L=A.lista,pe
     /* pelle di riferimento del LATO: la parte piu' chiara del bordo fra mento e occhi. Il ritratto ha una luce sua, spesso da un lato:
        «barba» si giudica rispetto alla pelle di QUEL lato sotto QUELLA luce, non rispetto alla carnagione media (misurato sul ritratto 12:
        guancia destra 235,176,141 · sinistra 160,104,70 · carnagione 168,107,74 — la barba in luce e' piu' chiara della pelle in ombra). */
-    const lm=[];for(let b=0;b<NB;b++){const y=Y0+(b+0.5)*DY;if(col[b]&&y>S.MENTO&&y<S.EY)lm.push([col[b][0]*0.3+col[b][1]*0.59+col[b][2]*0.11,b]);}lm.sort((p,q)=>q[0]-p[0]);
+    /* «pelle» = le quote del bordo il cui colore sta piu' vicino all'asse dei toni di pelle (ne' scure come una barba nera, ne' grigie o
+       bionde come una barba chiara: la piu' chiara non basta, una barba brizzolata e' piu' chiara della pelle) */
+    const pn=Math.hypot(pe[0],pe[1],pe[2])||1,pu=[pe[0]/pn,pe[1]/pn,pe[2]/pn],lm=[];for(let b=0;b<NB;b++){const y=Y0+(b+0.5)*DY,c=col[b];if(c&&y>S.MENTO&&y<S.EY){const k=c[0]*pu[0]+c[1]*pu[1]+c[2]*pu[2];lm.push([-(Math.hypot(c[0]-k*pu[0],c[1]-k*pu[1],c[2]-k*pu[2])+Math.max(0,pn*0.62-k)*0.8),b]);}}lm.sort((p,q)=>q[0]-p[0]);
     let zr=[0,0,0],zn=0;for(let k=0;k<Math.min(4,lm.length);k++){const c=col[lm[k][1]];zr[0]+=c[0];zr[1]+=c[1];zr[2]+=c[2];zn++;}
     const zig=zn?[zr[0]/zn,zr[1]/zn,zr[2]/zn]:pe.slice();
     /* colore della barba: i pixel del mento e della mandibola lontani dalla pelle; se non ce ne sono, quello dei capelli */
     return {col,bar,zig};});
-  let bc=ca.slice();{let s=[0,0,0],n=0;const xa=R.px(S.CX-0.03,S.MY-0.016),xb=R.px(S.CX+0.03,S.MY-0.040);for(let y=Math.round(xa[1]);y<xb[1];y++)for(let x=Math.round(xa[0]);x<xb[0];x++){if(x<0||y<0||x>=R.L||y>=R.L)continue;const i=(y*R.L+x)*4,a=R.d[i]-pe[0],b=R.d[i+1]-pe[1],c=R.d[i+2]-pe[2];if(a*a+b*b+c*c>46*46&&R.d[i]-R.d[i+1]<70){s[0]+=R.d[i];s[1]+=R.d[i+1];s[2]+=R.d[i+2];n++;}}
-    const tot=Math.max(1,(xb[1]-xa[1])*(xb[0]-xa[0]));if(n>tot*0.25)bc=[s[0]/n,s[1]/n,s[2]/n];}
-  const lpe=pe[0]*0.3+pe[1]*0.59+pe[2]*0.11;
-  const barbaDi=(c,zig)=>{const k=Math.min(1.6,Math.max(0.6,(zig[0]*0.3+zig[1]*0.59+zig[2]*0.11)/lpe)),d0=bc[0]*k-zig[0],d1=bc[1]*k-zig[1],d2=bc[2]*k-zig[2],dn=Math.max(1600,d0*d0+d1*d1+d2*d2);return _ss470(0.36,0.72,((c[0]-zig[0])*d0+(c[1]-zig[1])*d1+(c[2]-zig[2])*d2)/dn);};
+  /* «barba» in un punto, rispetto alla pelle di riferimento: o e' molto piu' SCURA (barba scura), o ha un'altra TINTA a pari luce
+     (barba grigia o bionda: meno satura della pelle, a volte piu' chiara). L'ombra della guancia non e' ne' l'una ne' l'altra. */
+  const lumD=c=>c[0]*0.3+c[1]*0.59+c[2]*0.11;
+  const barbaDi=(c,zig)=>{const lc=lumD(c),lz=Math.max(1,lumD(zig)),k=lc/lz;return Math.max(_ss470(0.30,0.55,1-k),_ss470(0.10,0.22,Math.hypot(c[0]-zig[0]*k,c[1]-zig[1]*k,c[2]-zig[2]*k)/Math.max(40,lc)));};
+  /* colore della barba: i pixel del mento che sono barba; se sono pochi (mento rasato), quello dei capelli */
+  let bc=ca.slice();{let s=[0,0,0],n=0,tot=0;const xa=R.px(S.CX-0.03,S.MY-0.016),xb=R.px(S.CX+0.03,S.MY-0.040),t3=[0,0,0];for(let y=Math.round(xa[1]);y<xb[1];y++)for(let x=Math.round(xa[0]);x<xb[0];x++){if(x<0||y<0||x>=R.L||y>=R.L)continue;tot++;const i=(y*R.L+x)*4;t3[0]=R.d[i];t3[1]=R.d[i+1];t3[2]=R.d[i+2];if(barbaDi(t3,pe)>0.5&&t3[0]-t3[1]<70){s[0]+=t3[0];s[1]+=t3[1];s[2]+=t3[2];n++;}}
+    if(n>Math.max(1,tot)*0.25)bc=[s[0]/n,s[1]/n,s[2]/n];}
   lato.forEach(Lt=>{for(let b=0;b<NB;b++){const y=Y0+(b+0.5)*DY;Lt.bar[b]=(Lt.col[b]&&y<S.EY-0.026&&y>S.MENTO-0.004)?barbaDi(Lt.col[b],Lt.zig):0;}
     for(let gI=0;gI<2;gI++){const t=Lt.bar.slice();for(let b=1;b<NB-1;b++)Lt.bar[b]=(t[b-1]+2*t[b]+t[b+1])/4;}
     /* bordo alto della barba sul bordo utile (dove scende sotto la meta', salendo dalla mandibola) */
-    let top=-1,mx=0;const bj=Math.floor((1.556-Y0)/DY);for(let b=bj;b<NB;b++){mx=Math.max(mx,Lt.bar[b]);if(Lt.bar[b]>=0.5)top=b;else if(top>=0&&Lt.bar[b]<0.25)break;}
-    Lt.forza=mx;Lt.yTop=top>=0?Y0+(top+1)*DY:0;let bas=-1;for(let b=bj;b>=0;b--){if(Lt.bar[b]>=0.5)bas=b;else if(bas>=0)break;}Lt.yBot=bas>=0?Y0+bas*DY:1.552;
+    let mx=0,bm=-1;for(let b=0;b<NB;b++)if(Lt.bar[b]>mx){mx=Lt.bar[b];bm=b;}
+    let top=-1,bas=-1;if(mx>=0.5){top=bm;while(top+1<NB&&Lt.bar[top+1]>=0.5)top++;bas=bm;while(bas-1>=0&&Lt.bar[bas-1]>=0.5)bas--;}
+    /* SE la mandibola ha barba lo dice il catalogo (riga[10]: «barba corta», «barba piena» si'; rasato, baffi, pizzetto no): dal solo bordo del
+       ritratto una barba bionda corta e l'ombra sotto la mandibola di un rasato non si distinguono (misurato: 0,15 contro 0,40).
+       QUANTA, fin dove e di che colore lo dice il ritratto; se il bordo non la mostra netta (barbe chiare), valgono i limiti della mandibola. */
+    if(!R.riga[10])mx=0;else if(mx<0.5||top<0){mx=Math.max(mx,0.6);bas=Math.floor((1.530-Y0)/DY);top=Math.floor((1.566-Y0)/DY);for(let b=bas;b<=top;b++)Lt.bar[b]=Math.max(Lt.bar[b],0.6);}
+    Lt.forza=mx;Lt.yTop=top>=0?Y0+(top+1)*DY:0;Lt.yBot=bas>=0?Y0+bas*DY:1.552;
     /* tinta della pelle sul bordo: il colore visto dove e' pelle (niente barba, niente capelli); altrove quella della quota buona piu' vicina */
     Lt.tinta=[];for(let b=0;b<NB;b++){const c=Lt.col[b];Lt.tinta.push(c&&Lt.bar[b]<0.2&&barbaDi(c,Lt.zig)<0.12?c.slice():null);}
     let pr=-1;for(let b=0;b<NB;b++){if(Lt.tinta[b]){if(pr<0)for(let k=0;k<b;k++)Lt.tinta[k]=Lt.tinta[b].slice();else for(let k=pr+1;k<b;k++){const t=(k-pr)/(b-pr);Lt.tinta[k]=[0,1,2].map(q=>Lt.tinta[pr][q]*(1-t)+Lt.tinta[b][q]*t);}pr=b;}}
