@@ -106,7 +106,8 @@ il corpo cammina). È un limite della sonda, uguale nei due bracci.
 | Memoria grafica in più | — | **≈ 31 MB** (22 × 512² con mipmap) | **calcolata**, non misurata |
 | Heap JS | 203-227 MB | 286-305 MB | **non confrontabile**: letto senza forzare la pulizia; di stabile restano ≈ 40 MB (atlante 9 MB, copertura e tela per figurina, geometrie) — **stima mia** |
 | Tempo di cottura per testa | — | 190-330 ms sul banco | una volta per figurina, al caricamento. **Sul telefono non misurato** |
-| Fotogrammi al secondo, CPU ×4 | FPS_MAIN | FPS_470 | banco software: vale solo come confronto fra i bracci |
+| Fotogrammi al secondo, CPU ×4, notte, ingresso in campo | 2,4 | 2,6 | banco software: vale solo come confronto fra i bracci (nessun calo misurabile) |
+| Fotogrammi al secondo, senza freno (tre giri) | 3,3-4,1 | 3,4-4,2 | idem |
 
 Le quattro trame HEAD del pacchetto (2048², ≈ 21 MB l'una in memoria grafica) a regime non servono più, ma **oggi vengono ancora
 caricate**: toglierle è un risparmio da fare quando l'interruttore diventa il default, non prima.
@@ -143,7 +144,14 @@ Esito: **verde 0 prove fallite; rosso 96 prove fallite, 0 non giudicate.** Limit
 Il guardiano **non vede** i cinque difetti del §5 (chioma grigia in cima, attaccatura a chiazze, grana dei ricci, bordo della barba,
 strisce di luce): servono prove nuove, da scrivere insieme alle correzioni.
 
-**Catena del giro** (`node ci-runner.mjs giro teste-470 pelle-240 spalle-146 aspetto-412 tunnel-245`): ESITO_CATENA
+**Catena del giro** (`node ci-runner.mjs giro teste-470 pelle-240 spalle-146 aspetto-412 tunnel-245`): **21 verdi su 22** (2 ore e 20 circa).
+- Verdi: `teste-470`, `pelle-240`, `aspetto-412`, `tunnel-245` e le 17 sentinelle (fra cui `partita-vera`, `career-critical`, `replay`,
+  `save-compat`, `griglia-mobile`, `design-system`).
+- **Rosso: `spalle-146`**, tre volte su tre, braccio verde «con rilievi»: «spalle ALTE da fermi (quota/anche > −0,43): highlight/m0 −0,42».
+  **È rosso anche sulla base**: l'ho rieseguito su `origin/main` 7.999.220 in una copia a parte ed esce rosso («verde con rilievi:
+  spalle/statura fuori da [0,21 · 0,28]»). Il rilievo cambia fra un giro e l'altro, quindi è un guardiano instabile sulle spalle del
+  corpo, non sulla testa; con l'interruttore spento il codice del 470 non gira. Non è nell'elenco dei rossi dichiarati di main: lo
+  segnalo al giro 468 (riparazione dei guardiani) senza toccarlo, come da consegna. **Non posso confermare** la causa: non l'ho indagata.
 
 Altre verifiche: `build-src --check` allineato; `mappa-unica` verde (guardiano nuovo nella riga `src/16`).
 **Non eseguiti**: gate 14/14 completo, guardiani di carriera, prova sul telefono. L'interruttore è spento di default.
