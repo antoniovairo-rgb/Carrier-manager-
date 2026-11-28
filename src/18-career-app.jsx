@@ -8588,8 +8588,8 @@ const getThisWeekMatchday=()=>{
             {pos>=0&&<div className="cpm-num" style={{fontSize:FS.small,fontWeight:FW.semibold,color:TH.muted}}>{pos+1}ª in classifica</div>}
           </div>);
         {/* [PO-302 V2 · V2Home] la prossima partita nel colore del club: stemmi su piastrella chiara, forma V/N/P, comando principale */
-          const _cc=(me&&me.c)||TH.primary,_cf=fondoClub106(_cc),_ink=inkSu945(_cf),_v=(q)=>inkVelo945(_ink,q);/* [giro 106 B] fondo = colore del club smorzato verso la notte (src/01 fondoClub106): col rosso vivo era un muro saturo, rosso __CPM_NO_G106B */
-          const _sfum106=_cf!==_cc?("linear-gradient(170deg, rgba(13,15,20,0) 0%, rgba(13,15,20,0.45) 100%)"):"none";
+          const _cc=(me&&me.c)||TH.primary,_k456=coloriProssima456(_cc,me&&me.c2),_cf=_k456.fondo,_ink=_k456.ink,_v=_k456.velo;/* [giro 456 · PO-667] fondo e inchiostro dai token del tema (src/01 coloriProssima456), il club e' l'accento; rosso __CPM_NO_G456 = giro 106 *//* [giro 106 B] fondo = colore del club smorzato verso la notte (src/01 fondoClub106): col rosso vivo era un muro saturo, rosso __CPM_NO_G106B */
+          const _sfum106=_k456.sfuma?("linear-gradient(170deg, rgba(13,15,20,0) 0%, rgba(13,15,20,0.45) 100%)"):"none";
           const _fo=_naz35?null:(opp.p||null),_fm=(me&&me.p)||(player.club&&player.club.p)||null;
           const _giu=(_fo!=null&&_fm!=null)?(_fo-_fm>=8?"più forte":_fm-_fo>=8?"più debole":"alla pari"):null;
           let _imp=null;const _der=_naz35?null:isDerby(player.club?.id,opp.id||md.opponentId);
@@ -8612,10 +8612,12 @@ const getThisWeekMatchday=()=>{
              con una riga. Le regole (Gioca/Simula e i loro motivi) restano quelle di sempre. Rosso __CPM_NO_G200 = la card di prima. */
           const _sv200=_g200x()&&!_naz35&&(player.proStatus||"u18")==="pro"&&!!player.contractExpired;
           return(
-          <section data-cpm="prossima-v2" data-club106={_cc} data-g131={_nz131?_nz131.kind:"club"} style={{position:"relative",borderRadius:RAD.xl,overflow:"hidden",backgroundColor:_cf,backgroundImage:_sfum106,color:_ink,marginBottom:_sb(9)}}>
+          <section data-cpm="prossima-v2" data-club106={_cc} data-g131={_nz131?_nz131.kind:"club"} style={{position:"relative",borderRadius:RAD.xl,overflow:"hidden",backgroundColor:_cf,backgroundImage:_sfum106,color:_ink,marginBottom:_sb(9),...(_k456.strisce?{}:{border:"1px solid "+TINTE.bordo})}}>
+            {_k456.strisce?<>
             <div aria-hidden="true" style={{position:"absolute",inset:0,background:"repeating-linear-gradient(115deg, rgba(255,255,255,0.05) 0 18px, rgba(255,255,255,0) 18px 36px)"}}/>
             <div aria-hidden="true" style={{position:"absolute",left:"50%",top:0,bottom:0,width:2,marginLeft:-1,background:_v(0.10)}}/>
-            <div aria-hidden="true" style={{position:"absolute",left:"50%",top:"50%",width:148,height:148,margin:"-74px 0 0 -74px",borderRadius:"50%",border:"2px solid "+_v(0.10)}}/>
+            <div aria-hidden="true" style={{position:"absolute",left:"50%",top:"50%",width:148,height:148,margin:"-74px 0 0 -74px",borderRadius:"50%",border:"2px solid "+_v(0.10)}}/></>
+            :<div aria-hidden="true" data-cpm="accento456" style={{position:"absolute",left:0,right:0,top:0,height:4,background:_k456.accento}}/>}{/* [giro 456] niente strisce ne' linee sotto i testi: il club e' il filetto in testa */}
             <div style={{position:"relative",padding:"16px 18px 18px",display:"flex",flexDirection:"column",gap:14}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
                 <span style={{fontSize:FS.caption,fontWeight:FW.bold,letterSpacing:"0.12em",textTransform:"uppercase",color:_v(0.85),minWidth:0}}>{_sv200?"Il club gioca senza di te":"Prossima"} · {comp}{_nz131?(" · "+_nz131.turno):_etichettaTurno957(md)}</span>
