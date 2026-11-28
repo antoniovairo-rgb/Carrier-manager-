@@ -17807,7 +17807,7 @@ function ThreeMatchView(props){
       const _corp412=(proc,appr)=>{const f=_fig412(proc);return f?Object.assign({},appr||{},{girth:f.girth}):appr;};
       const _chi240=(visual,proc,ruolo)=>{try{if(visual&&proc)visual.userData.chi240={nome:proc._nf||null,ruolo:ruolo||null};}catch(_e){}};
       const _pelleFig240=(visual,appearance)=>{try{const fg=appearance&&appearance._fig240;if(!fg||!fg.p||typeof _pelle225!=='function')return;_pelle225(visual,fg.p,'auto',_resaViva240,renderer.outputEncoding===THREE.sRGBEncoding,ESP240,fg.k);}catch(_e){}};
-      const _applyCgtraderNativeHair=(visual,appearance)=>{_applyCgtraderNativeHair0(visual,appearance);try{if(visual&&!(visual.userData.cpmNativeHair&&visual.userData.cpmNativeHair.pending))_pelleFig240(visual,appearance);}catch(_e){}};/* la pelle DOPO la testa: la mappa dei capelli sostituisce il materiale */
+      const _applyCgtraderNativeHair=(visual,appearance)=>{_applyCgtraderNativeHair0(visual,appearance);try{if(visual&&!(visual.userData.cpmNativeHair&&visual.userData.cpmNativeHair.pending))_pelleFig240(visual,appearance);}catch(_e){}try{if(typeof window!=='undefined'&&window.__CPM_TESTE466&&visual&&appearance&&appearance._fig240&&!visual.userData.t466p){visual.userData.t466p=1;const fg=Object.assign({},appearance._fig240);try{const r=VOLTI23.idx&&VOLTI23.idx.g.find(x=>x.n===fg.n);if(r)fg.e=r.e;const Z=window.__CPM_TESTE466;const ch=visual.userData.chi240;if(Z&&typeof Z==='object'&&ch&&Z[ch.nome]){const q=VOLTI23.idx.g.find(x=>x.n===Z[ch.nome]);if(q)Object.assign(fg,{n:q.n,k:q.k,h:q.h,p:q.p,e:q.e,hair:_CAP225[q.h]||null});}}catch(_e){}teste466(visual,fg,'giocatore',[_resaViva240.x,_resaViva240.y,_resaViva240.z]);}}catch(_e){}/* [giro 466] prototipo teste nostre, spento di default */};/* la pelle DOPO la testa: la mappa dei capelli sostituisce il materiale */
       const _applyCgtraderNativeHair0=(visual,appearance)=>{if(!_cgtraderAnyReview||!visual)return;const variant=_cgtraderHairVariant(appearance&&appearance.hair),texture=_cgtraderHairTexture(variant);if(!(typeof window!=='undefined'&&window.__CPM_NO_GLB232)&&!texture._ok232&&!texture._ko232){const L=_testePend232.get(variant)||[];L.push([visual,appearance]);_testePend232.set(variant,L);try{if(sr.current)sr.current._testePend232=(sr.current._testePend232|0)+1;}catch(_e){}visual.userData.cpmNativeHair={variant,applied:0,pending:true};return;}if(texture._ko232)return;let applied=0;visual.traverse(mesh=>{if(!mesh.isMesh||!mesh.material)return;const source=Array.isArray(mesh.material)?mesh.material:[mesh.material];const next=source.map(base=>{if(!base||base.name!=='Material.002')return base;const key=[base.uuid,variant].join('|');let material=_cgtraderHairMaterialCache.get(key);if(!material){material=base.clone();material.name='KorwardNativeHair_'+variant;material.map=texture;material.color.set(0xffffff);material.needsUpdate=true;_cgtraderHairMaterialCache.set(key,material);}applied++;return material;});mesh.material=Array.isArray(mesh.material)?next:next[0];});visual.userData.cpmNativeHair={variant,applied};};
       /* La testa è già corretta nel GLB; qui varia soltanto la larghezza del corpo. */
       const _applyHyperBuild=cgCorporatura;/* [giro 142] stessa funzione delle cerimonie */
@@ -18098,7 +18098,7 @@ function ThreeMatchView(props){
         }catch(_e){try{console.warn('[CPM-293] corpo panchina fail',_e&&_e.message);}catch(_ee){}}});
         if(made.length>=Math.ceil(benchFigs.length/2)){benchGlbAvatars=made;try{if(sr.current)sr.current._benchGlbOn904=true;}catch(_e){}}
         else{made.forEach(a=>{try{if(a.root.parent)a.root.parent.remove(a.root);}catch(_e){}});benchFigs.forEach(f=>{if(f._nasc293){f.visible=true;f._nasc293=false;}});throw new Error('bench293: solo '+made.length+' corpi');}
-        try{window.__CPM_BENCH293={corpi:made.length,sedutiN:made.filter(a=>a._seated904).length,lod:pkg._cgLod||null};}catch(_e){}
+        try{window.__CPM_BENCH293={corpi:made.length,sedutiN:made.filter(a=>a._seated904).length,lod:pkg._cgLod||null};}catch(_e){}try{if(window.__CPM_TESTE466||(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_COACH_SPIA466))window.__CPM_COACH466=made.filter(a=>a._isCoach904).map(a=>a.visualRoot||a.root);}catch(_e){}/* [giro 466] solo col prototipo acceso: i mister della panchina per la sonda delle foto */
         return made;
       };
       const _replaceMascotsWithHyper=(pkg,mascots)=>{
@@ -49361,6 +49361,79 @@ function figurina240(av,chiave,scena,ruolo){try{if(!av)return null;av.userData.c
   av.userData.fig240=fg;av.userData.scena240=scena;if(fg.hair){try{cgCapelli142(av,{hair:fg.hair});}catch(_e){}}if(fg.p)_pelle225(av,fg.p,true,resa240(scena,null,ruolo),true,ESP240,fg.k);return fg;/* come la serata: materiali in lineare (_linMat178) + compensazione delle luci della scena */}catch(_e){return null;}}
 /* la mappa dei capelli puo' arrivare dopo e sostituire il materiale della testa: si richiama ogni tanto (costa un confronto) */
 function rifaiPelle240(av){try{const u=av&&av.userData;if(u&&u.fig240&&u.fig240.p)_pelle225(av,u.fig240.p,true,resa240(u.scena240,null,u.chi240&&u.chi240.ruolo),true,ESP240,u.fig240.k);}catch(_e){}}
+/* ════════════════════════════════════════════════════════════════════════
+   [giro 466 · PO-700 «non devono essere mostriciattoli, trova una soluzione definitiva»] TESTE NOSTRE — PROTOTIPO, SPENTO.
+   Si accende SOLO con window.__CPM_TESTE466 (vero, oppure {nome:numeroFigurina} per dare una figurina a un nome dal banco).
+   Spento = il gioco e' identico a main: nessuna richiesta di rete, nessun oggetto creato.
+   Cosa fa: la testa CGTrader (maglia «Material.002», sola lettura) NON viene modificata ne' cancellata: si sposta su un livello che la
+   camera non disegna (layers 31). Al suo posto, legata alle STESSE ossa con la stessa bindMatrix, una testa NOSTRA costruita offline da
+   tools/teste-466.py sulla mesh base MakeHuman (CC0): capelli, barba, occhi e sopracciglia sono maglie adattate a quella testa (file .mhclo),
+   quindi non galleggiano e non hanno bordi da nascondere. La forma del viso e l'eta' sono morph (dalla figurina: eta' e = anni, carnagione k,
+   taglio t e barba b del manifest), i colori di pelle, capelli e barba dalla figurina. Licenze: docs/sviluppo/LICENZE-teste-466.md e assets/teste466/LICENZE.json.
+   ════════════════════════════════════════════════════════════════════════ */
+const TESTE466={stato:0,base:'./assets/teste466/',glb:{},tex:{},meta:null,fig:null,attesa:[]};
+const _ibrido466=()=>{try{const z=window.__CPM_TESTE466;return !!(z&&typeof z==='object'&&z.__ibrido);}catch(_e){return false;}};/* variante di prova: solo capelli con volume sul viso CGTrader */
+const _on466=()=>{try{return typeof window!=='undefined'&&!!window.__CPM_TESTE466;}catch(_e){return false;}};
+const _TAGLIO466={'stempiati e corti':'capelli-stempiati','scuri stempiati e corti':'capelli-stempiati','corti mossi':'capelli-corti','corti lisci':'capelli-corti','corti':'capelli-corti','corti ondulati':'capelli-corti','corti con tempie brizzolate':'capelli-corti',
+  'rasati a zero':'capelli-rasati','scuri rasati a zero':'capelli-rasati','rasati':'capelli-rasati','ricci corti':'capelli-ricci','ricci medi':'capelli-ricci','afro corti':'capelli-ricci','corti ricci':'capelli-ricci','scuri ricci corti':'capelli-ricci','scuri ricci medi':'capelli-ricci','ricci lunghi':'capelli-ricci',
+  'lunghi raccolti':'capelli-lunghi','scuri lunghi raccolti':'capelli-lunghi','lunghi mossi':'capelli-lunghi','caschetto liscio':'capelli-lunghi'};
+const _BARBA466={'baffi sottili':'barba-baffi','barba piena curata':'barba-folta','barba corta':'barba-folta','corta':'barba-folta','piena corta':'barba-folta','pizzetto':'barba-pizzetto','piena':'barba-folta'};
+const _PELLE466={c:'chiara',s:'scura',o:'olivastra',a:'olivastra'};
+/* capelli: VOLUME (maglia adattata) solo per i tagli che hanno volume; i rasati e gli stempiati sono DIPINTI sulla nostra pelle (maschera), come le barbe */
+const _VOLUME466={'capelli-corti':1,'capelli-ricci':1,'capelli-lunghi':1};
+/* quote delle maschere (PNG solo RGB): capelli=(normali, stempiato, rasato) · barba=(piena, corta, pizzetto) · baffi=(baffi,-,-) */
+const _SCALPO466={'capelli-corti':[0.9,0,0],'capelli-ricci':[0.95,0,0],'capelli-lunghi':[0.9,0,0],'capelli-stempiati':[0,0.95,0],'capelli-rasati':[0,0,0.62]};
+const _MENTO466={'barba-folta':[[0.9,0,0],[0,0,0]],'barba-pizzetto':[[0,0,0.92],[0,0,0]],'barba-baffi':[[0,0,0],[0.92,0,0]]};
+function _carica466(){if(TESTE466.stato)return TESTE466.pronto;TESTE466.stato=1;
+  const B=TESTE466.base,j=u=>fetch(B+u).then(r=>r.ok?r.json():null).catch(()=>null);
+  TESTE466.pronto=Promise.all([j('teste466.json'),j('figurine466.json'),loadGLB(B+'testa466.glb')]).then(([m,f,g])=>{TESTE466.meta=m;TESTE466.fig=f;TESTE466.glb.testa=g;TESTE466.stato=2;}).catch(()=>{TESTE466.stato=3;});
+  return TESTE466.pronto;}
+function _tex466(nome,srgb){const T=THREE;let t=TESTE466.tex[nome];if(t)return t;t=new T.TextureLoader().load(TESTE466.base+nome);t.flipY=false;if(srgb!==false)t.encoding=T.sRGBEncoding;t.anisotropy=4;TESTE466.tex[nome]=t;return t;}
+function _parte466(nome){if(TESTE466.glb[nome])return Promise.resolve(TESTE466.glb[nome]);return loadGLB(TESTE466.base+nome+'.glb').then(g=>(TESTE466.glb[nome]=g));}
+/* figurina -> scheda: taglio, barba, colori, eta', carnagione, forma del viso (seme del numero della figurina) */
+function scheda466(fg,ruolo){try{const F=TESTE466.fig;if(!F||!fg)return null;const L=ruolo==='mister'||ruolo==='staff'?F.s:F.g;const r=L[String(fg.n)]||F.g[String(fg.n)]||F.s[String(fg.n)];if(!r)return null;
+  const t=r[0]!=null?F.dt[r[0]]:null,b=r[1]!=null?F.db[r[1]]:null,e=r[4]||fg.e||26;let s=(fg.n*2654435761)>>>0;const rnd=()=>{s=(s^(s<<13))>>>0;s=(s^(s>>>17))>>>0;s=(s^(s<<5))>>>0;return s/4294967296;};
+  const forme=['ovale','tondo','quadro','rettangolo','triangolo'],fa=forme[Math.floor(rnd()*5)],fb=forme[Math.floor(rnd()*5)];
+  const m={};m[fa]=(m[fa]||0)+0.35+0.4*rnd();m[fb]=(m[fb]||0)+0.25*rnd();m.mento=rnd()*0.6;m.mascella=rnd()*0.6;m.naso_largo=rnd()*0.7;m.naso_lungo=rnd()*0.5;m.zigomi=rnd()*0.6;
+  if(rnd()<0.3)m.magro=0.3+0.4*rnd();else if(rnd()<0.3)m.grasso=0.2+0.3*rnd();
+  m.eta=Math.max(0,Math.min(1,(e-24)/66))*1.15;if(fg.k==='s')m.africano=0.85;if(fg.k==='a')m.asiatico=0.55;if(fg.k==='o')m.asiatico=0.12;
+  return {n:fg.n,taglio:t,barba:b,capelli:t?(_TAGLIO466[t]||'capelli-corti'):'capelli-corti',barbaFile:b?(_BARBA466[b]||null):null,pelle:_PELLE466[fg.k]||'chiara',p:fg.p||null,hc:r[2]||null,bn:r[3]||null,hair:fg.hair||null,e,morph:m};}catch(_e){return null;}}
+const _lin466=(hex)=>{const c=new THREE.Color('#'+String(hex).replace('#',''));return c.convertSRGBToLinear();};
+/* applica la testa nostra a un corpo CGTrader gia' montato. Ritorna una promessa (vera se applicata). */
+function teste466(av,fg,ruolo,resa){if(!_on466()||!av||!fg)return Promise.resolve(false);
+  return _carica466().then(()=>{if(TESTE466.stato!==2)return false;const sc=scheda466(fg,ruolo);if(!sc)return false;
+    const parti=['testa'];if(sc.capelli&&_VOLUME466[sc.capelli])parti.push(sc.capelli);
+    return Promise.all(parti.slice(1).map(p=>_parte466(p).catch(()=>null))).then(()=>{try{return _monta466(av,sc,resa);}catch(e){try{window.__CPM_ERR466=String(e&&e.message||e);}catch(_e){}return false;}});});}
+/* la pelle della testa nostra: trama CC0 tinta dalla figurina + capelli e barba DIPINTI con le maschere (fili = rumore nostro) */
+function _pelleDipinta466(sc,kPelle,hc,bc){const T=THREE;const m=new T.MeshStandardMaterial({map:_tex466('pelle-'+sc.pelle+'.jpg'),color:kPelle,roughness:0.62,metalness:0});
+  const s1=(_SCALPO466[sc.capelli]||[0.9,0,0]).slice(),M=_MENTO466[sc.barbaFile]||[[0,0.12,0],[0,0,0]];const b1=M[0],b2=M[1];
+  const U={uMa:{value:_tex466('maschere466-capelli.png',false)},uMb:{value:_tex466('maschere466-barba.png',false)},uMc:{value:_tex466('maschere466-baffi.png',false)},uFi:{value:(()=>{const t=_tex466('fili466.png',false);t.wrapS=t.wrapT=T.RepeatWrapping;return t;})()},
+    uSc:{value:new T.Vector3(...s1)},uB1:{value:new T.Vector3(...b1)},uB2:{value:new T.Vector3(...b2)},uHc:{value:hc.clone()},uBc:{value:bc.clone()},uDbg:{value:(typeof window!=='undefined'&&window.__CPM_DBG466)?1:0}};/* uDbg: solo collaudo */
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.fragmentShader='uniform sampler2D uMa;uniform sampler2D uMb;uniform sampler2D uMc;uniform sampler2D uFi;uniform vec3 uSc;uniform vec3 uB1;uniform vec3 uB2;uniform vec3 uHc;uniform vec3 uBc;uniform float uDbg;\n'+sh.fragmentShader.replace('#include <map_fragment>',
+    '#include <map_fragment>\n{vec3 ma=texture2D(uMa,vUv).rgb;vec3 mb=texture2D(uMb,vUv).rgb;vec3 mc=texture2D(uMc,vUv).rgb;float nz=texture2D(uFi,vUv*1.6).r;float nz2=texture2D(uFi,vUv*3.1+0.37).r;/* ripetizione bassa: a distanza di gioco la mipmap altrimenti appiattisce i fili */'+'float ac=clamp(dot(ma,uSc),0.0,1.0);float ab=clamp(dot(mb,uB1)+dot(mc,uB2),0.0,1.0);'+/* copertura piena dentro la maschera (bordo morbido), i fili variano il COLORE e solo sul bordo la copertura */'float kc=smoothstep(0.22,0.7,ac+(nz-0.5)*0.45)*min(1.0,ac*1.6);float kb=smoothstep(0.18,0.6,ab+(nz2-0.5)*0.5)*(0.8+0.2*nz)*min(1.0,ab*1.8);'+'diffuseColor.rgb=mix(diffuseColor.rgb,uHc*(0.4+1.2*nz2),kc);diffuseColor.rgb=mix(diffuseColor.rgb,uBc*(0.35+1.3*nz),kb);if(uDbg>0.5)diffuseColor.rgb=vec3(ac,ab,0.0);}');};
+  m.customProgramCacheKey=()=>'pelle466';return m;}
+function _monta466(av,sc,resa){const T=THREE;const teste=[];av.traverse(m=>{if(!m.isSkinnedMesh||!m.material||m.userData.parte466)return;const ms=Array.isArray(m.material)?m.material:[m.material];if(ms.some(x=>x&&(x.name==='Material.002'||/^KorwardNativeHair_/.test(x.name||''))))teste.push(m);});
+  if(!teste.length)return false;const R=resa||[1,1,1];
+  (av.userData.t466||[]).forEach(o=>{try{o.parent&&o.parent.remove(o);}catch(_e){}});av.userData.t466=[];
+  const pm=TESTE466.meta.pelle_media[sc.pelle]||[200,150,120],pl=_lin466(sc.p||'d09a78'),ml=new T.Color(pm[0]/255,pm[1]/255,pm[2]/255).convertSRGBToLinear();
+  const kPelle=new T.Color(Math.min(2.2,pl.r/ml.r)*R[0],Math.min(2.2,pl.g/ml.g)*R[1],Math.min(2.2,pl.b/ml.b)*R[2]);{const l=(kPelle.r+kPelle.g+kPelle.b)/3;kPelle.lerp(new T.Color(l,l,l),0.45).multiplyScalar(0.9);}/* la trama CC0 e' gia' calda: tinta a meta' strada verso il grigio (misurato a occhio sulle foto, vedi rapporto) */
+  let hcHex=sc.hc||(sc.hair?String(sc.hair).replace('#',''):'2a1d14');if(!sc.hc&&hcHex==='dcb64c')hcHex='a8905e';/* senza colore misurato: il «biondi» della classe e' giallo pieno */
+  if(sc.e>=45){const g=new T.Color('#'+hcHex).lerp(new T.Color('#8c8884'),Math.min(0.7,(sc.e-40)/25));hcHex=g.getHexString();}/* brizzolati dall'eta' della figurina */
+  const hc=_lin466(hcHex).multiplyScalar(0.55),bc=_lin466(sc.bn||hcHex).multiplyScalar(0.6);/* il colore «a colpo d'occhio» della figurina mescola capelli e cuoio: i fili dipinti vanno piu' scuri (giro 461, dubbio 6) */
+  const ibr=_ibrido466();
+  for(const h of teste){if(!ibr){h.layers.set(31);h.userData.nascosta466=true;}
+    const mk=(src,mat)=>{src.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,mc=mat.clone();if(mat.onBeforeCompile){mc.onBeforeCompile=mat.onBeforeCompile;mc.customProgramCacheKey=mat.customProgramCacheKey;}const sm=new T.SkinnedMesh(g,mc);sm.name=o.name+'_466';sm.userData.parte466=o.name;sm.frustumCulled=false;sm.castShadow=h.castShadow;
+      sm.material.skinning=true;if(g.morphAttributes&&g.morphAttributes.position){sm.material.morphTargets=true;sm.updateMorphTargets();const d=sm.morphTargetDictionary||{};for(const k in sc.morph){if(k in d)sm.morphTargetInfluences[d[k]]=sc.morph[k];}}
+      sm.position.copy(h.position);sm.quaternion.copy(h.quaternion);sm.scale.copy(h.scale);h.parent.add(sm);sm.bind(h.skeleton,h.bindMatrix);av.userData.t466.push(sm);});};
+    const G=ibr?new T.Group():TESTE466.glb.testa.scene;/* ibrido: nessuna testa nostra, il viso resta quello CGTrader */
+    const pelle=_pelleDipinta466(sc,kPelle,hc,bc);
+    G.traverse(o=>{if(!o.isMesh)return;let mat;if(o.name==='testa466')mat=pelle;else if(o.name==='occhi466')mat=new T.MeshStandardMaterial({map:_tex466('occhi466.jpg'),color:new T.Color(0.62,0.6,0.58),roughness:0.35});/* sclera meno bianca: lo «sguardo fisso» del primo piano */else mat=new T.MeshStandardMaterial({map:_tex466('sopracciglia466.png'),color:hc.clone().multiplyScalar(0.6),transparent:true,depthWrite:false,roughness:0.9});
+      const tmp=new T.Group();const mm=new T.Mesh(o.geometry);mm.name=o.name;tmp.add(mm);mk(tmp,mat);});
+    const capelli=(file,col)=>{const g=TESTE466.glb[file];if(!g)return;const mat=new T.MeshStandardMaterial({map:_tex466(file+'.png'),color:col,alphaTest:0.4,side:T.DoubleSide,roughness:0.85,metalness:0});mk(g.scene,mat);};
+    if(_VOLUME466[sc.capelli])capelli(sc.capelli,hc);}
+  av.userData.scheda466=sc;try{(window.__CPM_T466=window.__CPM_T466||[]).push({n:sc.n,taglio:sc.taglio,barba:sc.barba,capelli:sc.capelli,barbaFile:sc.barbaFile,teste:teste.length});}catch(_e){}
+  return true;}
+try{if(typeof window!=='undefined'){window.__CPM_TESTE466_APPLICA=(av,n,ruolo)=>{const F=TESTE466;const r=VOLTI23.idx&&(VOLTI23.idx.g.find(x=>x.n===n)||VOLTI23.idx.s.find(x=>x.n===n));return teste466(av,r?{n,k:r.k,h:r.h,p:r.p,e:r.e,hair:_CAP225[r.h]||null}:null,ruolo);};window.__CPM_SCHEDA466=(n,ruolo)=>{const r=VOLTI23.idx&&(VOLTI23.idx.g.find(x=>x.n===n)||VOLTI23.idx.s.find(x=>x.n===n));return _carica466().then(()=>scheda466(r?{n,k:r.k,h:r.h,p:r.p,e:r.e}:null,ruolo));};}}catch(_e){}
 /* TESTIMONE (solo con window.__CPM_G240W={chiedi:true}, armato dalla sonda/guardiano pelle-240): per ogni corpo CGTrader visibile della
    scena, chi e' (userData.chi240 sul corpo o su un genitore), che testa ha (variante dei capelli) e il COLORE RESO del viso: primo piano
    del viso con le luci e lo sviluppo della scena, mediana dei pixel di pelle al centro. Sola lettura: un fotogramma di prova per corpo. */

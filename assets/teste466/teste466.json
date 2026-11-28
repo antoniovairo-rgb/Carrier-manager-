@@ -1,0 +1,56 @@
+{
+ "scala": 0.13373370211392857,
+ "offset": [
+  -1.7484174463788804e-07,
+  0.5139283104288048,
+  -0.0724191330808402
+ ],
+ "morph": [
+  "eta",
+  "africano",
+  "asiatico",
+  "ovale",
+  "tondo",
+  "quadro",
+  "rettangolo",
+  "triangolo",
+  "grasso",
+  "magro",
+  "mento",
+  "mascella",
+  "naso_largo",
+  "naso_lungo",
+  "zigomi"
+ ],
+ "peso": {
+  "capelli-corti": [
+   523412,
+   3344
+  ],
+  "capelli-ricci": [
+   559444,
+   2192
+  ],
+  "capelli-lunghi": [
+   1008596,
+   5352
+  ]
+ },
+ "pelle_media": {
+  "chiara": [
+   226,
+   167,
+   133
+  ],
+  "scura": [
+   74,
+   48,
+   35
+  ],
+  "olivastra": [
+   204,
+   159,
+   129
+  ]
+ }
+}

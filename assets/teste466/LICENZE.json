@@ -1,0 +1,124 @@
+{
+ "_nota": "Registro delle licenze delle teste del prototipo 466 (PO-700). Nessun asset CGTrader modificato. Generato a mano dal giro 466; la riga nei Crediti (docs/governo/CREDITI-fonti.md) spetta a un giro di governo.",
+ "sorgenti": {
+  "mesh base": {
+   "file": "makehuman/data/3dobjs/base.obj (anche in MPFB 2.0.18: data/3dobjs/base.obj, identico per dimensione 1.749.303 byte)",
+   "da": "https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data/3dobjs/base.obj",
+   "licenza": "CC0 1.0 (LICENSE.md del repository: «These assets have been released under CC0 1.0 Universal» — base mesh, proxies, targets, textures, clothes)",
+   "letta": "28/11/2026"
+  },
+  "target": {
+   "file": "add-on-mpfb-v2.0.18.zip: data/targets/{macrodetails,head,chin,nose,cheek}",
+   "da": "https://extensions.blender.org/add-ons/mpfb/",
+   "sha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+   "licenza": "CC0 (intestazione di ogni .target: «This asset was explicitly released as CC0 in september 2020»; LICENSE.ASSETS.md di MPFB2 = CC0 1.0)",
+   "letta": "28/11/2026"
+  },
+  "capelli, occhi, sopracciglia, pelli": {
+   "file": "makehuman_system_assets_cc0.zip: hair/short02, hair/afro01, hair/ponytail01, eyes/low-poly, eyes/materials/brown_eye.png, eyebrows/eyebrow001, skins/young_{caucasian,african,asian}_male",
+   "da": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip (pagina https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html: ogni voce «CC0»)",
+   "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+   "licenza": "CC0 1.0 (pagina del pacchetto + intestazione dei .mhclo/.mhmat)",
+   "letta": "28/11/2026"
+  },
+  "barbe (provate e non usate nel prototipo finale)": {
+   "file": "bodyparts05_cc0.zip: wdg_scruffy_beard, rehmanpolanski_moustache_viking",
+   "da": "https://files.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip",
+   "sha256": "262bba42246f85b2a91f493dd920296b258a3b4544eb495c91c4d08e57c528fd",
+   "licenza": "CC0 (pagina dei pacchetti di asset: «Bodyparts 05» CC0)",
+   "letta": "28/11/2026"
+  }
+ },
+ "file": {
+  "capelli-corti.glb": {
+   "origine": "derivato da asset MakeHuman CC0 con tools/teste-466.py (adattamento, ritaglio, scala, grigio per i capelli)",
+   "licenza": "CC0 1.0 (derivato)",
+   "byte": 523412
+  },
+  "capelli-corti.png": {
+   "origine": "derivato da asset MakeHuman CC0 con tools/teste-466.py (adattamento, ritaglio, scala, grigio per i capelli)",
+   "licenza": "CC0 1.0 (derivato)",
+   "byte": 227329
+  },
+  "capelli-lunghi.glb": {
+   "origine": "derivato da asset MakeHuman CC0 con tools/teste-466.py (adattamento, ritaglio, scala, grigio per i capelli)",
+   "licenza": "CC0 1.0 (derivato)",
+   "byte": 1008596
+  },
+  "capelli-lunghi.png": {
+   "origine": "derivato da asset MakeHuman CC0 con tools/teste-466.py (adattamento, ritaglio, scala, grigio per i capelli)",
+   "licenza": "CC0 1.0 (derivato)",
+   "byte": 305086
+  },
+  "capelli-ricci.glb": {
+   "origine": "derivato da asset MakeHuman CC0 con tools/teste-466.py (adattamento, ritaglio, scala, grigio per i capelli)",
+   "licenza": "CC0 1.0 (derivato)",
+   "byte": 559444
+  },
+  "capelli-ricci.png": {
+   "origine": "derivato da asset MakeHuman CC0 con tools/teste-466.py (adattamento, ritaglio, scala, grigio per i capelli)",
+   "licenza": "CC0 1.0 (derivato)",
+   "byte": 580451
+  },
+  "figurine466.json": {
+   "origine": "NOSTRO: taglio/barba/colori/eta' dal manifest delle figurine (assets/portraits/ai/indice.json del ramo sviluppo/giro461-stempiati, campi t,b,hc,bn,e)",
+   "licenza": "nostro",
+   "byte": 31905
+  },
+  "fili466.png": {
+   "origine": "NOSTRO: calcolato da tools/teste-466.py (maschere disegnate sulla geometria, rumore con seme fisso 466)",
+   "licenza": "nostro",
+   "byte": 181680
+  },
+  "maschere466-baffi.png": {
+   "origine": "NOSTRO: calcolato da tools/teste-466.py (maschere disegnate sulla geometria, rumore con seme fisso 466)",
+   "licenza": "nostro",
+   "byte": 4099
+  },
+  "maschere466-barba.png": {
+   "origine": "NOSTRO: calcolato da tools/teste-466.py (maschere disegnate sulla geometria, rumore con seme fisso 466)",
+   "licenza": "nostro",
+   "byte": 33418
+  },
+  "maschere466-capelli.png": {
+   "origine": "NOSTRO: calcolato da tools/teste-466.py (maschere disegnate sulla geometria, rumore con seme fisso 466)",
+   "licenza": "nostro",
+   "byte": 30097
+  },
+  "occhi466.jpg": {
+   "origine": "derivato da asset MakeHuman CC0 con tools/teste-466.py (adattamento, ritaglio, scala, grigio per i capelli)",
+   "licenza": "CC0 1.0 (derivato)",
+   "byte": 7185
+  },
+  "pelle-chiara.jpg": {
+   "origine": "derivato da asset MakeHuman CC0 con tools/teste-466.py (adattamento, ritaglio, scala, grigio per i capelli)",
+   "licenza": "CC0 1.0 (derivato)",
+   "byte": 82831
+  },
+  "pelle-olivastra.jpg": {
+   "origine": "derivato da asset MakeHuman CC0 con tools/teste-466.py (adattamento, ritaglio, scala, grigio per i capelli)",
+   "licenza": "CC0 1.0 (derivato)",
+   "byte": 75768
+  },
+  "pelle-scura.jpg": {
+   "origine": "derivato da asset MakeHuman CC0 con tools/teste-466.py (adattamento, ritaglio, scala, grigio per i capelli)",
+   "licenza": "CC0 1.0 (derivato)",
+   "byte": 60899
+  },
+  "sopracciglia466.png": {
+   "origine": "derivato da asset MakeHuman CC0 con tools/teste-466.py (adattamento, ritaglio, scala, grigio per i capelli)",
+   "licenza": "CC0 1.0 (derivato)",
+   "byte": 24533
+  },
+  "testa466.glb": {
+   "origine": "derivato da asset MakeHuman CC0 con tools/teste-466.py (adattamento, ritaglio, scala, grigio per i capelli)",
+   "licenza": "CC0 1.0 (derivato)",
+   "byte": 1284312
+  },
+  "teste466.json": {
+   "origine": "NOSTRO: calcolato da tools/teste-466.py (maschere disegnate sulla geometria, rumore con seme fisso 466)",
+   "licenza": "nostro",
+   "byte": 627
+  }
+ }
+}
