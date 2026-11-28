@@ -63,8 +63,9 @@ import fs from 'node:fs';
 export const SOGLIE454 = { gradiniU: 0.027, atMedU: 0.09, atP90U: 0.18, tempieU: 0.11, atMed: 4, atP90: 8, tempie: 5, cov: 0.25, dens: [0.5, 1.6], dE: 15, top: 0.15, larg: 0.12, chiazze: 0.05, Ltempie: 5, gradini: 1.2 };
 export const GRI454 = (() => { const g = []; for (let el = -70; el <= 84; el += 1) for (let az = -60; az <= 60; az += 1) g.push([az, el]); return g; })();
 const IX = (az, el) => (el + 70) * 121 + (az + 60);
-export async function scatta454(p, nome) {
-  return p.evaluate(async ([nome, G]) => {
+export async function scatta454(p, nome, dist = 1) {
+  /* [giro 461] dist: distanza della camera in metri, con l'apertura ristretta per tenere la stessa inquadratura (1 = misura del 454) */
+  return p.evaluate(async ([nome, G, dist]) => {
     const T = THREE, D = window.__CPM3D, S = D.scene, R = D.renderer; let o = null;
     S.traverseVisible(x => { if (!o && x.userData && x.userData.chi240 && x.userData.chi240.nome === nome) o = x; }); if (!o) return null;
     let mesh = null; o.traverse(m => { if (!mesh && m.isSkinnedMesh && m.material && /^(Material\.002|KorwardNativeHair_)/.test((Array.isArray(m.material) ? m.material[0] : m.material).name || '')) mesh = m; }); if (!mesh) return null;
@@ -74,7 +75,7 @@ export async function scatta454(p, nome) {
     const pW = (azd, eld, f) => { const az = azd * Math.PI / 180, el = eld * Math.PI / 180; return new T.Vector3(RT.C[0] + Math.sin(az) * Math.cos(el) * f, RT.C[1] + Math.sin(el) * f, RT.C[2] + Math.cos(az) * Math.cos(el) * f).applyMatrix4(BW); };
     const cen = pW(0, 0, 0), fw = pW(0, 0, 1).sub(cen).normalize(), hp = pW(0, 8, rDi(0, 8) * 0.5);
     const gl = R.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
-    const cam = new T.PerspectiveCamera(22, W / H, 0.3, 60); cam.position.copy(hp).addScaledVector(fw, 1.0); { const up = pW(0, 90, 1).sub(cen).normalize(); cam.up.copy(up); } cam.lookAt(hp); cam.updateMatrixWorld(true);
+    const cam = new T.PerspectiveCamera(2 * Math.atan(Math.tan(11 * Math.PI / 180) / dist) * 180 / Math.PI, W / H, 0.3, 60); cam.position.copy(hp).addScaledVector(fw, dist); { const up = pW(0, 90, 1).sub(cen).normalize(); cam.up.copy(up); } cam.lookAt(hp); cam.updateMatrixWorld(true);
     const v = new T.Vector3(), proj = new Float32Array(G.length * 2);
     for (let i = 0; i < G.length; i++) { const r = rDi(G[i][0], G[i][1]); if (!(r > 0)) { proj[i * 2] = -1; proj[i * 2 + 1] = -1; continue; } v.copy(pW(G[i][0], G[i][1], r)).project(cam); proj[i * 2] = (v.x + 1) / 2 * W; proj[i * 2 + 1] = (v.y + 1) / 2 * H; }
     const pP = (az, el, f) => { v.copy(pW(az, el, f)).project(cam); return [(v.x + 1) / 2 * W, (v.y + 1) / 2 * H]; };
@@ -102,7 +103,7 @@ export async function scatta454(p, nome) {
     let bers = null; try { let mc = null; o.traverse(m => { if (!mc && /^Calotta432_/.test(m.name || '') && m.userData.al445) mc = m; }); if (mc) { const al = mc.userData.al445; bers = []; for (let azd = -40; azd <= 40; azd += 4) { const a = Math.min(NA432 - 1, Math.floor((azd / 360 + 0.5) * NA432)); let elh = null; for (let e = Math.floor(NE432 * 0.5); e < NE432; e++) if (al[e * NA432 + a] >= 0.5) { elh = ((e + 0.5) / NE432 - 0.5) * 180; break; } if (elh == null) { bers.push(null); continue; } const pp = pP(azd, elh, rDi(azd, elh)); bers.push([+(((pp[0] - occhi[0]) / (occhi[1] - bocca[1])).toFixed(2)), +(((pp[1] - occhi[1]) / (occhi[1] - bocca[1])).toFixed(2))]); } } } catch (e) {}
     const g = o.userData.g432 || {}; let tri = 0; o.traverse(m => { if (m.userData && m.userData.g432 && m.geometry && m.geometry.index && m.visible) tri += m.geometry.index.count / 3; });
     return { bers, W, H, viso: b64(viso), viso0: b64(viso0), id: b64(id), png, pngId, proj: Array.from(proj), occhi, bocca, fig: fig ? b64(new Uint8Array(fig.buffer)) : null, figFile: fg && fg.file, t: fg && fg.t, b: fg && fg.b, hc: fg && fg.hc, p: fg && fg.p, cal: g.calotta || null, bar: g.barba || null, tri: Math.round(tri) };
-  }, [nome, GRI454]);
+  }, [nome, GRI454, dist]);
 }
 const dec = s => Buffer.from(s, 'base64');
 const med = A => { const s = A.filter(x => x != null && !isNaN(x)).sort((a, b) => a - b); return s.length ? s[s.length >> 1] : null; };
