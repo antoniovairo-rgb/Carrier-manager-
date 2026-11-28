@@ -546,7 +546,7 @@
     "serata-314": "node serata-314.mjs",
     "misura-261": "node misura-261.mjs",
     "pelle-240": "node pelle-240.mjs",
-    "teste-470": "node teste-470-guardiano.mjs && CPM_ROSSO=1 node teste-470-guardiano.mjs && CPM_NO474=1 node teste-470-guardiano.mjs",
+    "teste-470": "node teste-470-guardiano.mjs && CPM_ROSSO=1 node teste-470-guardiano.mjs && CPM_NO474=1 node teste-470-guardiano.mjs && CPM_NO478=1 node teste-470-guardiano.mjs",
     "pelle-scura-433": "node pelle-scura-433.mjs",
     "misura-433": "node misura-433.mjs",
     "aspetto-412": "node aspetto-412.mjs",

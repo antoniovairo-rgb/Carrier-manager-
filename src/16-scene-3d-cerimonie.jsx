@@ -1450,6 +1450,8 @@ const TESTE470={S:512,RL:512,stato:0,attese:[],dati:null,pelle:null,atl:null,geo
   LOD:{4866:'lod0',1825:'lod1',680:'lod2'}};
 /* [giro 474] rosso dei cinque difetti: con window.__CPM_NO_G474 la testa torna a quella del giro 470 */
 function _v474(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G474);}catch(_e){return true;}}
+/* [giro 478] rosso dei ricci: con window.__CPM_NO_G478 i ricci tornano la trama cotta del giro 474 (niente riccioli di geometria) */
+function _v478(){try{return _v474()&&!(typeof window!=='undefined'&&window.__CPM_NO_G478);}catch(_e){return false;}}
 function _g470(){try{return typeof window!=='undefined'&&!!window.__CPM_TESTE470;}catch(_e){return false;}}
 const _ss470=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
 const _h470=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s);};
@@ -1560,6 +1562,13 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
       /* colore dei capelli «pieni»: media dentro la chioma (bordo escluso) e quanto varia la loro luce (serve alla grana cotta) */
       const dentro=scat(c4,3);let s0=0,s1=0,s2=0,nn=0,sl=0,sl2=0;for(let i=0;i<NN;i++){if(dentro[i]<0.97)continue;s0+=d[i*4];s1+=d[i*4+1];s2+=d[i*4+2];const l=K4.lum[i];sl+=l;sl2+=l*l;nn++;}
       if(nn>90){ca[0]=s0/nn;ca[1]=s1/nn;ca[2]=s2/nn;K4.var=Math.sqrt(Math.max(0,sl2/nn-(sl/nn)*(sl/nn)))/Math.max(8,sl/nn);}else K4.var=0.25;K4.nPieni=nn;
+      /* [giro 478] IL GRIGIO DEL MISTER USCIVA BEIGE. La media dentro la chioma prende anche la pelle che si vede fra i capelli radi e i
+         riflessi caldi: su una chioma GRIGIA (chiara e poco satura) il colore diventa quello dei pixel meno saturi della chioma (il 40 %
+         piu' neutro: i fili grigi), con la loro luce. Vale solo per i grigi: le altre chiome non cambiano di un bit. */
+      if(_v478()&&nn>90){const mx=Math.max(ca[0],ca[1],ca[2]),mn=Math.min(ca[0],ca[1],ca[2]),lu=(ca[0]*299+ca[1]*587+ca[2]*114)/1000,sat=(mx-mn)/Math.max(1,mx);K4.grigio=0;
+        if(lu>95&&sat<0.34){const sv=[];for(let i=0;i<NN;i++){if(dentro[i]<0.97)continue;const r=d[i*4],g=d[i*4+1],b=d[i*4+2],M2=Math.max(r,g,b);sv.push((M2-Math.min(r,g,b))/Math.max(1,M2));}sv.sort((p,q)=>p-q);const tg=sv[Math.floor(sv.length*0.4)];let t0=0,t1=0,t2=0,tn=0;
+          for(let i=0;i<NN;i++){if(dentro[i]<0.97)continue;const r=d[i*4],g=d[i*4+1],b=d[i*4+2],M2=Math.max(r,g,b);if((M2-Math.min(r,g,b))/Math.max(1,M2)>tg)continue;t0+=r;t1+=g;t2+=b;tn++;}
+          if(tn>40){K4.grigio=1;K4.ca474=[ca[0],ca[1],ca[2]];const ln=(t0*299+t1*587+t2*114)/1000/tn,kl=Math.min(1,lu*1.06/Math.max(1,ln));/* la TINTA dei fili grigi, la LUCE della chioma intera (i fili neutri da soli sono i piu' chiari: usciva argento) */ca[0]=t0/tn*kl;ca[1]=t1/tn*kl;ca[2]=t2/tn*kl;}}}
       for(let i=0;i<NN;i++)cap0[i]=c4[i];cap=scat(scat(c4,3),3);
       if(typeof window!=='undefined'&&window.__LAB_TIENI470){try{const cv=document.createElement('canvas');cv.width=cv.height=L;const g=cv.getContext('2d'),O=g.createImageData(L,L);for(let i=0;i<NN;i++){const h=c4[i],v=K4.volto[i];O.data[i*4]=d[i*4]*(h?0.45:1)+(h?140:0);O.data[i*4+1]=d[i*4+1]*(v?0.6:(h?0.45:1))+(v?100:0);O.data[i*4+2]=d[i*4+2]*(h?0.45:1)+(h?140:0);O.data[i*4+3]=255;}g.putImageData(O,0,0);K4.dbg=cv.toDataURL('image/png');}catch(_e){}}}
     /* LA LUCE DEL RITRATTO. Ogni ritratto ha la sua luce (spesso da un lato: una guancia a 235, l'altra a 160): cotta cosi' sulla testa
@@ -1568,7 +1577,7 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
        (pieghe, occhi, barba) restano, la luce di studio no. */
     if(!K4){const lpe=pe[0]*0.3+pe[1]*0.59+pe[2]*0.11,lu=new Float32Array(NN),mk=new Float32Array(NN);for(let i=0;i<NN;i++){if(bg[i]||cap0[i]>0.3)continue;const R0=d[i*4],G0=d[i*4+1],B0=d[i*4+2],l=R0*0.3+G0*0.59+B0*0.11;if(l<lpe*0.45||R0<G0)continue;const kk=l/lpe,e0=R0-pe[0]*kk,e1=G0-pe[1]*kk,e2=B0-pe[2]*kk;if(e0*e0+e1*e1+e2*e2>38*38)continue;lu[i]=l;mk[i]=1;}
       let a=scat(lu,24),m=scat(mk,24);a=scat(a,24);m=scat(m,24);for(let i=0;i<NN;i++){if(bg[i]||m[i]<0.04)continue;const g=Math.pow(Math.min(1.6,Math.max(0.62,lpe/(a[i]/m[i]))),0.55*(1-nonPelle(i)));/* solo la pelle: capelli e barba non si schiariscono */d[i*4]=Math.min(255,d[i*4]*g);d[i*4+1]=Math.min(255,d[i*4+1]*g);d[i*4+2]=Math.min(255,d[i*4+2]*g);}}
-    const R={ok:true,n,L,d,bg,val,cap,pe,ca,riga};if(K4){R.ps=K4.ps;R.volto=K4.volto;R.val2=scat(fgf,16);R.lim=new Float32Array(L*2);for(let y=0;y<L;y++){let a=0;while(a<L&&val[y*L+a]<0.9)a++;let b2=L-1;while(b2>a&&val[y*L+b2]<0.9)b2--;R.lim[y*2]=a+1;R.lim[y*2+1]=b2-1;}R.k4={var:K4.var,ml:K4.ml,nCap:K4.nCap,nPieni:K4.nPieni};R.dbg474=K4.dbg||null;R.note474={ca:ca.map(Math.round),varc:+K4.var.toFixed(3),nCap:K4.nCap,pelle:[K4.mr,K4.mg,K4.ml].map(v=>+v.toFixed(3))};}
+    const R={ok:true,n,L,d,bg,val,cap,pe,ca,riga};if(K4){R.ps=K4.ps;R.volto=K4.volto;R.val2=scat(fgf,16);R.lim=new Float32Array(L*2);for(let y=0;y<L;y++){let a=0;while(a<L&&val[y*L+a]<0.9)a++;let b2=L-1;while(b2>a&&val[y*L+b2]<0.9)b2--;R.lim[y*2]=a+1;R.lim[y*2+1]=b2-1;}R.k4={var:K4.var,ml:K4.ml,nCap:K4.nCap,nPieni:K4.nPieni};R.dbg474=K4.dbg||null;R.note474={grigio:K4.grigio||0,ca474:K4.ca474?K4.ca474.map(Math.round):null,ca:ca.map(Math.round),varc:+K4.var.toFixed(3),nCap:K4.nCap,pelle:[K4.mr,K4.mg,K4.ml].map(v=>+v.toFixed(3))};}
     /* allineamento ritratto ↔ testa: una scala, dalla distanza occhi-bocca */
     const o=riga[0],iod=o[1]-o[0];R.cxo=(o[0]+o[1])/2;R.oy=o[2];R.sy=(riga[1]-o[2])/(S.EY-S.MY);R.iod=iod;
     /* SOPRA le sopracciglia la scala verticale e' un'altra (R.syS, fissata dal modello): nei ritratti la calotta e' piu' bassa, rispetto a
@@ -1641,7 +1650,7 @@ function _modello470(R){const S=TESTE470,riga=R.riga,ang=(S.dati&&S.dati.ang)||[
   M.spess=(px,py,pz,cop,dentro)=>{if(cop<=0.02||V[1]<=0)return 0;const dx=px-S.CX,dy=py-S.CY,dz=pz-S.CZ,f=Math.atan2(dx,Math.max(dy,-0.03))*180/Math.PI,jx=Math.min(ang.length-1.001,Math.max(0,(f-ang[0])/10)),j0=jx|0;
     let t=T[j0]*(1-(jx-j0))+T[j0+1]*(jx-j0);const r=Math.hypot(dx,dy,dz)||1,uz=dz/r;
     t=t*(1-_ss470(0.2,0.9,Math.abs(uz)))+tm*_ss470(0.2,0.9,Math.abs(uz))*(uz<0?0.9:0.8);/* davanti e dietro la sagoma non parla: vale lo spessore medio */
-    if(R.lim&&V[3]>=0.9){const w=_ciocche474(px,py,pz,M.passo);t+=(w[0]-0.5)*1.0*V[2]/1000+(_n470(px*45,py*45,pz*45)-0.5)*1.2*V[2]/1000;}
+    if(R.lim&&V[3]>=0.9){const w=_ciocche474(px,py,pz,M.passo);t+=(w[0]-0.5)*1.0*V[2]/1000+(_n470(px*45,py*45,pz*45)-0.5)*1.2*V[2]/1000;if(_v478())t=Math.max(V[0]/1000*0.6,t-0.2*M.passo*1.5);/* [giro 478] le punte dei riccioli stanno in media 0,2 lati di ciocca fuori: il fondo arretra di altrettanto, la sagoma resta quella della figurina */}
     else if(V[2]>0.4)t+=(_n470(px*70,py*70,pz*70)-0.5)*2*V[2]/1000+(V[3]>0.5?(_n470(px*160,py*160,pz*160)-0.5)*V[2]/1000:0);
     /* [giro 474 · difetto 2] lo spessore sale in ~12 mm dal bordo dell'attaccatura verso l'interno: salendo di colpo fra due vertici (6 mm)
        lasciava sull'attaccatura uno scalino di geometria a gradini (non erano texel: misurati 1,0-1,6 mm) */
@@ -1767,7 +1776,7 @@ function _cuoci470(M,pelleHex){const S=TESTE470,A=S.atl,N=S.S,R=M.R,L=A.lista,pe
         const fili=_n470(th*46,el*5,1.7)*0.6+_n470(th*120,el*9,4.1)*0.4,ricci=_ss470(0.25,0.75,_n470(px*120,py*120,pz*120))*0.6+_n470(px*330,py*330,pz*330)*0.4,gr=fili*(1-grana)+ricci*grana;
         let lum=(0.70-0.16*grana)+(0.62+0.34*grana)*gr;
         if(R.lim){const kv=Math.min(0.6,Math.max(0.2,(R.k4&&R.k4.var)||0.3)),ux=dx/r,uy=dy/r,uz=dz/r;
-          if(grana>=0.9){const w=_ciocche474(px,py,pz,M.passo),cl=w[0],sopra=w[1],hh=w[2];const w2=_ciocche474(px+0.31,py+0.17,pz+0.23,M.passo*0.48)[0];lum=(0.66+0.40*cl+0.10*(w2-0.5))*(1+0.12*sopra*cl)*(0.92+0.16*hh);lum=1+(lum-0.95)*(0.7+0.7*kv);}
+          if(grana>=0.9){const w=_ciocche474(px,py,pz,M.passo),cl=w[0],sopra=w[1],hh=w[2];const w2=_ciocche474(px+0.31,py+0.17,pz+0.23,M.passo*0.48)[0];lum=(0.66+0.40*cl+0.10*(w2-0.5))*(1+0.12*sopra*cl)*(0.92+0.16*hh);lum=1+(lum-0.95)*(0.7+0.7*kv);if(_v478())lum=0.74+(lum-0.95)*0.42;/* [giro 478] sotto i riccioli di geometria la trama e' il FONDO in ombra: piu' scura e con meno contrasto (i ciottoli erano questi) */}
           else{const gf=_fili474(ux,uy,uz,grana>0.2?1:0),amp=0.10+0.30*kv;lum=1+(gf-0.5)*2*amp+0.06*Math.cos((_flusso474(ux,uy,uz)[1]-0.95)*3.2);
             if(grana>0.2){const w=_ciocche474(px,py,pz,0.017);lum*=0.90+0.16*w[0];}}}
         const ka=Math.min(1,c*(0.90+0.20*_n470(px*260,py*260,pz*260)));m0=m0*(1-ka)+ca[0]*lum*ka;m1=m1*(1-ka)+ca[1]*lum*ka;m2=m2*(1-ka)+ca[2]*lum*ka;}}
@@ -1830,7 +1839,7 @@ const _lin470=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)
 /* il materiale: quello della testa gia' tinto dal giro 225/240 (stessa compensazione delle luci), con la trama cotta al posto di quella del pacchetto */
 function _materiale470(base,U){const S=TESTE470,T=THREE,gia=S.fatti.get(base);if(gia&&gia.n===U.n)return base;const sotto=(gia&&gia.sotto)||base,c=sotto.clone();c.userData=Object.assign({},sotto.userData||{});S.fatti.set(c,{n:U.n,sotto});
   const pg=U.rit.pe,tg=[_lin470(pg[0]),_lin470(pg[1]),_lin470(pg[2])],u225=sotto.userData&&sotto.userData.u225,bs=[203,133,109],fb=(sotto.userData&&sotto.userData.lin240===false)?(v=>v/255):_lin470;
-  const pm=u225?[fb(bs[0])*u225.x,fb(bs[1])*u225.y,fb(bs[2])*u225.z]:tg,K=new T.Vector3(pm[0]/Math.max(tg[0],1e-3),pm[1]/Math.max(tg[1],1e-3),pm[2]/Math.max(tg[2],1e-3));
+  const pm=u225?[fb(bs[0])*u225.x,fb(bs[1])*u225.y,fb(bs[2])*u225.z]:tg,K=new T.Vector3(pm[0]/Math.max(tg[0],1e-3),pm[1]/Math.max(tg[1],1e-3),pm[2]/Math.max(tg[2],1e-3));S.fatti.get(c).K=K;
   const prima=sotto.onBeforeCompile,chiave=sotto.customProgramCacheKey?sotto.customProgramCacheKey():'';c.map=U.tex;if(c.color)c.color.set(0xffffff);
   c.onBeforeCompile=(sh,r)=>{try{if(prima)prima.call(sotto,sh,r);}catch(_e){}sh.uniforms.uK470={value:K};sh.uniforms.uResa470=sh.uniforms.uResa240||{value:new T.Vector3(1,1,1)};
     sh.fragmentShader='uniform vec3 uK470;\nuniform vec3 uResa470;\n'+sh.fragmentShader.replace('#include <color_fragment>','{vec3 t470=texture2D(map,vUv).rgb;diffuseColor.rgb=pow(t470,vec3(2.2))*uK470*uResa470;diffuseColor.a=1.0;}\n#include <color_fragment>');};
@@ -1840,7 +1849,7 @@ function _veste470(av){try{const U=av&&av.userData&&av.userData.testa470;if(!U||
       const nx=src.map(b=>{if(!b)return b;const nome=(b.userData&&b.userData.base225)||(/^KorwardNativeHair_/.test(b.name)?'Material.002':b.name);if(nome!=='Material.002')return b;testa=true;return _materiale470(b,U);});
       if(!testa)return;m.material=Array.isArray(m.material)?nx:nx[0];fatti++;
       if(!m.userData.geo0_470)m.userData.geo0_470=m.geometry;const lod=S.LOD[m.userData.geo0_470.attributes.position.count];if(!lod||m.userData.chioma470===U.n)return;m.userData.chioma470=U.n;
-      _geo470(lod,geo=>{const U2=av.userData.testa470;if(!U2||U2.n!==U.n)return;try{m.geometry=_chioma470(geo,U2.mod);U2.geo=(U2.geo||0)+1;if(lod!=='lod2')_nodo470(av,m,U2);}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}});});
+      _geo470(lod,geo=>{const U2=av.userData.testa470;if(!U2||U2.n!==U.n)return;try{m.geometry=_chioma470(geo,U2.mod);U2.geo=(U2.geo||0)+1;if(lod!=='lod2')_nodo470(av,m,U2);_ricci478(av,m,U2,lod);}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}});});
     return fatti;}catch(_e){try{if(typeof window!=='undefined')window.__CPM_ERR470=String(_e&&_e.stack||_e);}catch(_e2){}return 0;}}
 /* «lunghi raccolti»: il NODO dietro la testa. Geometria nostra (icosfera con rilievo di ciocche, 320 triangoli), figlia dell'osso della testa. */
 function _nodo470(av,sm,U){try{const S=TESTE470,T=THREE;if(!U.mod||U.mod.cls!=='L'||!sm.isSkinnedMesh||!sm.skeleton)return;const i=sm.skeleton.bones.findIndex(b=>/^head$/i.test(b.name));if(i<0)return;const osso=sm.skeleton.bones[i];
@@ -1851,6 +1860,73 @@ function _nodo470(av,sm,U){try{const S=TESTE470,T=THREE;if(!U.mod||U.mod.cls!=='
     g.setAttribute('color',new T.BufferAttribute(col,3));g.computeVertexNormals();
     const me=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:0.85,metalness:0}));me.userData.nodo470=true;me.frustumCulled=false;
     const r=0.026,M=new T.Matrix4().makeTranslation(S.CX,S.CY+0.034,S.CZ-0.098);M.multiply(new T.Matrix4().makeRotationX(-0.5)).multiply(new T.Matrix4().makeScale(r,r,r));me.matrixAutoUpdate=false;me.matrix.copy(sm.skeleton.boneInverses[i]).multiply(M);osso.add(me);}catch(_e){}}
+/* [giro 478 · PO-700] I RICCI SONO GEOMETRIA. Nel 474 i ricci erano celle dipinte nella trama (1,4 mm per texel in cima): da vicino un
+   selciato di ciottoli. Qui sopra il cranio ripulito (e sopra la chioma spostata del 474, che resta come fondo in ombra) si posano
+   RICCIOLI veri: lamine piccole (una ciocca = un quadrilatero di 12-20 mm, due facce), sparse sul cuoio capelluto dove la cottura dice
+   «capelli», ognuna inclinata a caso fra 18° e 62° sul cranio (la punta sta 3-11 mm fuori: rilievo e sagoma mossa) e ritagliata
+   col disegno di un ricciolo (fili che girano a spirale, atlante 256² in grigio + alfa, UNO per tutto il gioco: il colore e' per vertice).
+   Le normali sono quelle del cranio piegate verso la lamina e verso i bordi: la ciocca prende luce come un volume, non come un foglio.
+   Figlie dell'osso della testa (come il nodo dei raccolti). Costo sul lod0: 1.400-2.200 ciocche secondo il taglio (5.600-8.900 triangoli); lod1 quattro decimi, lod2 meno di due decimi (piu' grandi);
+   una chiamata di disegno e una lettura di trama in piu' per testa riccia. Solo classi C · M · A. */
+function _atl478(){const S=TESTE470;if(S.atl478)return S.atl478;const T=THREE,N=256,C=64,cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d');g.clearRect(0,0,N,N);g.lineCap='round';g.lineJoin='round';
+  /* 16 disegni: ricciolo chiuso (spirale), ricciolo aperto (arco a C), onda a S. Ogni ciocca = un corpo in ombra + 3-5 fili chiari che
+     seguono la stessa linea, piu' stretti verso le due punte */
+  for(let k=0;k<16;k++){const ox=(k%4)*C,oy=(k>>2)*C,h=i=>_h470(k*7.31+i*1.7,i*3.13+k*0.9,5.5+i),tipo=k%4,nf=3+(k%3),lf=2.1,verso=h(2)<0.5?1:-1,a0=h(3)*6.283,cx=32+(h(5)-0.5)*4,cy=32+(h(6)-0.5)*4,pt=[];
+    for(let s=0;s<=44;s++){const t=s/44;let x,y;
+      if(tipo<2){const giri=0.80+0.55*h(1),R0=20+3*h(4),R1=R0*(0.34+0.2*h(7)),an=a0+verso*t*giri*6.283,r=R0+(R1-R0)*t;x=cx+Math.cos(an)*r;y=cy+Math.sin(an)*r;}
+      else if(tipo===2){const giri=0.42+0.2*h(1),R0=21+3*h(4),an=a0+verso*t*giri*6.283;x=cx+Math.cos(an)*R0-Math.cos(a0+verso*giri*3.1416)*R0*0.55;y=cy+Math.sin(an)*R0-Math.sin(a0+verso*giri*3.1416)*R0*0.55;}
+      else{const u=(t-0.5)*46,w=Math.sin(t*6.283*(0.9+0.3*h(1)))*(8+4*h(4)),c0=Math.cos(a0),s0=Math.sin(a0);x=32+u*c0-w*s0;y=32+u*s0+w*c0;}
+      pt.push([ox+x,oy+y]);}
+    g.save();g.beginPath();g.rect(ox+2,oy+2,C-4,C-4);g.clip();
+    const tratto=(off,i0,i1,lw,st)=>{g.beginPath();for(let i=i0;i<=i1;i++){const p=pt[i],q=pt[Math.min(44,i+1)],o=pt[Math.max(0,i-1)],dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy)||1,x=p[0]-dy/l*off,y=p[1]+dx/l*off;i===i0?g.moveTo(x,y):g.lineTo(x,y);}g.lineWidth=lw;g.strokeStyle=st;g.stroke();};
+    const punta=i=>0.35+0.65*_ss470(0,0.22,i/44)*_ss470(0,0.22,1-i/44);
+    for(let i=0;i<44;i+=2)tratto(0,i,Math.min(44,i+3),(nf*lf+1.2)*punta(i+1),'rgb(128,128,128)');
+    for(let f=0;f<nf;f++){const u=(f+0.5)/nf,luce=205+50*Math.sin(u*3.1416)+26*(h(10+f)-0.5);
+      for(let i=0;i<44;i+=4){const l=Math.max(150,Math.min(255,luce*(0.86+0.26*h(20+f*5+i))))|0;tratto((u-0.5)*nf*lf*punta(i+2),i,Math.min(44,i+5),lf*0.62,'rgb('+l+','+l+','+l+')');}}
+    g.restore();}
+  const t=new T.CanvasTexture(cv);t.flipY=false;t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;S.atl478=t;S.cv478=cv;return t;}
+/* il materiale dei riccioli: lo STESSO della testa (stessa tinta 225, stessa compensazione delle luci 240, stessa correzione uK470), con
+   l'atlante al posto della trama cotta, il colore per vertice e il ritaglio per alfa */
+function _matRicci478(mt){const S=TESTE470,T=THREE,gia=S.fatti.get(mt);if(!gia||!gia.sotto)return null;if(gia.ricci)return gia.ricci;const sotto=gia.sotto,c=sotto.clone();c.userData=Object.assign({},sotto.userData||{});
+  const prima=sotto.onBeforeCompile,chiave=sotto.customProgramCacheKey?sotto.customProgramCacheKey():'';c.map=_atl478();if(c.color)c.color.set(0xffffff);c.vertexColors=true;c.alphaTest=0.42;c.transparent=false;c.side=T.FrontSide;if('skinning' in c)c.skinning=false;if('morphTargets' in c)c.morphTargets=false;c.normalMap=null;
+  c.onBeforeCompile=(sh,r)=>{try{if(prima)prima.call(sotto,sh,r);}catch(_e){}sh.uniforms.uK470={value:gia.K||new T.Vector3(1,1,1)};sh.uniforms.uResa470=sh.uniforms.uResa240||{value:new T.Vector3(1,1,1)};
+    sh.fragmentShader='uniform vec3 uK470;\nuniform vec3 uResa470;\n'+sh.fragmentShader.replace('#include <color_fragment>','{vec4 t478=texture2D(map,vUv);diffuseColor.rgb=pow(t478.rgb,vec3(2.2))*uK470*uResa470;diffuseColor.a=t478.a;}\n#include <color_fragment>');};
+  c.customProgramCacheKey=()=>chiave+'|r478';c.needsUpdate=true;gia.ricci=c;return c;}
+function _ricci478(av,sm,U,lod){try{const S=TESTE470,T=THREE,M=U.mod;if(!sm.isSkinnedMesh||!sm.skeleton)return;const io=sm.skeleton.bones.findIndex(b=>/^head$/i.test(b.name));if(io<0)return;const osso=sm.skeleton.bones[io];
+    osso.children.filter(c=>c.userData&&c.userData.ricci478).forEach(c=>{osso.remove(c);try{c.geometry.dispose();}catch(_e){}});
+    if(!_v478()||!M||!(M.V[3]>=0.9)||!M.R.cotta||!M.R.cotta.cov8)return;
+    const mt0=Array.isArray(sm.material)?sm.material.find(b=>b&&S.fatti.get(b)&&S.fatti.get(b).sotto):sm.material,mat=_matRicci478(mt0);if(!mat)return;
+    const geo=sm.geometry,P=geo.attributes.position.array,Nr=geo.attributes.normal.array,UV=geo.attributes.uv.array,I=geo.index.array,C8=M.R.cotta.cov8,NN=S.S,ca=U.rit.ca;
+    /* la ciocca segue il TAGLIO: ricci medi (M) lunghi e alzati; ricci corti (C) e afro corti (A) piccoli, fitti e bassi — e tutti si
+       accorciano se la sagoma della figurina e' piu' sottile del tipico della classe (misurato in partita: sugli «afro corti» le ciocche
+       dei ricci medi facevano una chioma arruffata che la figurina non ha) */
+    const cls=M.cls,kt=Math.min(1.1,Math.max(0.6,M.tm/((M.V[0]+M.V[1])/2000))),latoC=(cls==='M'?0.020:(cls==='C'?0.0125:0.0095)),lato0=latoC*kt,th0=cls==='M'?14:(cls==='C'?10:6),th1=cls==='M'?38:(cls==='C'?28:22),fitto=cls==='M'?0.375:(cls==='C'?0.5:0.62);
+    const dens=lod==='lod0'?1:(lod==='lod1'?0.4:0.18),kd=lod==='lod0'?1:(lod==='lod1'?1.3:1.5),passo=M.passo,lato=lato0*kd,perM2=dens/Math.pow(latoC*fitto,2);/* la fittezza NON segue kt: una chioma piu' corta non ha piu' ciocche (misurato: 7.000 ciocche su un afro corto) */
+    const cv=i=>{const tx=Math.min(NN-1,Math.max(0,Math.floor(UV[i*2]*NN))),ty=Math.min(NN-1,Math.max(0,Math.floor(UV[i*2+1]*NN)));return C8[ty*NN+tx]/255;};
+    /* DAVANTI la ciocca non deve cadere sulla pelle (fronte, tempie): la sua punta si controlla contro la copertura del vertice piu' vicino */
+    const FV=[];for(let i=0,n=P.length/3;i<n;i++){if(Nr[i*3+2]>-0.1&&P[i*3+1]>1.60)FV.push(P[i*3],P[i*3+1],P[i*3+2],cv(i));}
+    const sulla=(x,y,z)=>{let bd=1e9,bc=1;for(let j=0;j<FV.length;j+=4){const d=(FV[j]-x)*(FV[j]-x)+(FV[j+1]-y)*(FV[j+1]-y)+(FV[j+2]-z)*(FV[j+2]-z);if(d<bd){bd=d;bc=FV[j+3];}}return bc;};
+    const pos=[],nor=[],uv=[],col=[],ind=[];let nc=0,alt=0,altMax=0;const cl=[_lin470(ca[0]),_lin470(ca[1]),_lin470(ca[2])];
+    for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2],ca0=cv(a),cb0=cv(b),cc0=cv(c);if(ca0<0.2&&cb0<0.2&&cc0<0.2)continue;
+      const ax=P[a*3],ay=P[a*3+1],az=P[a*3+2],e1x=P[b*3]-ax,e1y=P[b*3+1]-ay,e1z=P[b*3+2]-az,e2x=P[c*3]-ax,e2y=P[c*3+1]-ay,e2z=P[c*3+2]-az,area=0.5*Math.hypot(e1y*e2z-e1z*e2y,e1z*e2x-e1x*e2z,e1x*e2y-e1y*e2x);
+      const att=area*perM2,n=Math.floor(att+_h470(t*0.37,1.3,7.7));if(!n)continue;
+      /* sul bordo dell'attaccatura la ciocca punta VERSO la chioma (dove la copertura cresce), non sulla pelle: la fronte resta quella del ritratto */
+      const gm=(ca0+cb0+cc0)/3,gx=(ca0-gm)*ax+(cb0-gm)*P[b*3]+(cc0-gm)*P[c*3],gy=(ca0-gm)*ay+(cb0-gm)*P[b*3+1]+(cc0-gm)*P[c*3+1],gz=(ca0-gm)*az+(cb0-gm)*P[b*3+2]+(cc0-gm)*P[c*3+2],gl=Math.hypot(gx,gy,gz),bordo=Math.min(1,(Math.max(ca0,cb0,cc0)-Math.min(ca0,cb0,cc0))*2.5);
+      for(let k=0;k<n;k++){const h=j=>_h470(t*0.173+k*5.1,j*2.71+k,j*0.91+3.3);let r1=Math.sqrt(h(1)),r2=h(2);const wa=1-r1,wb=r1*(1-r2),wc=r1*r2;
+        const u0=UV[a*2]*wa+UV[b*2]*wb+UV[c*2]*wc,v0=UV[a*2+1]*wa+UV[b*2+1]*wb+UV[c*2+1]*wc,co=C8[Math.min(NN-1,Math.max(0,Math.floor(v0*NN)))*NN+Math.min(NN-1,Math.max(0,Math.floor(u0*NN)))]/255;if(co<0.55)continue;
+        const px=ax+e1x*wb+e2x*wc,py=ay+e1y*wb+e2y*wc,pz=az+e1z*wb+e2z*wc;let nx=Nr[a*3]*wa+Nr[b*3]*wb+Nr[c*3]*wc,ny=Nr[a*3+1]*wa+Nr[b*3+1]*wb+Nr[c*3+1]*wc,nz=Nr[a*3+2]*wa+Nr[b*3+2]*wb+Nr[c*3+2]*wc,l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+        /* tangente a caso nel piano del cranio */
+        let tx=h(3)-0.5,ty=h(4)-0.5,tz=h(5)-0.5;if(gl>1e-7&&bordo>0.15){const k=bordo*2.2/gl;tx+=gx*k;ty+=gy*k;tz+=gz*k;}let d=tx*nx+ty*ny+tz*nz;tx-=d*nx;ty-=d*ny;tz-=d*nz;l=Math.hypot(tx,ty,tz);if(l<1e-4)continue;tx/=l;ty/=l;tz/=l;
+        const bx=ny*tz-nz*ty,by=nz*tx-nx*tz,bz=nx*ty-ny*tx,th=(th0+th1*h(6))*Math.PI/180,cs=Math.cos(th),sn=Math.sin(th),axx=tx*cs+nx*sn,axy=ty*cs+ny*sn,axz=tz*cs+nz*sn;
+        const sc=0.55+0.45*_ss470(0.55,0.9,co),L=lato*(0.8+0.45*h(7))*sc,W=L*(0.85+0.3*h(8)),fx=nx*cs-tx*sn,fy=ny*cs-ty*sn,fz=nz*cs-tz*sn;
+        let mx=nx*0.55+fx*0.45,my=ny*0.55+fy*0.45,mz=nz*0.55+fz*0.45;const cel=cls==='A'?(Math.floor(h(9)*4)%4)*4+(h(12)<0.5?0:1)/* afro: solo riccioli chiusi */:Math.floor(h(9)*16)%16,cu=(cel%4)/4,cw=(cel>>2)/4,lv=(0.84+0.32*h(10)),tin=1+(h(11)-0.5)*0.10,b0=nc*4;
+        const rt=(gl>1e-7?bordo*0.55*L/gl:0),ox=gx*rt,oy=gy*rt,oz=gz*rt;if(nz>0.1&&py>1.60){let fuori=0;for(const e of [-0.5,0,0.5])if(sulla(px+ox+axx*L*0.74+bx*W*e,py+oy+axy*L*0.74+by*W*e,pz+oz+axz*L*0.74+bz*W*e)<0.5)fuori++;if(sulla(px+ox-axx*L*0.26,py+oy-axy*L*0.26,pz+oz-axz*L*0.26)<0.5)fuori++;if(fuori)continue;}/* la ciocca di bordo arretra dentro la chioma di mezza lunghezza */
+        for(let q=0;q<4;q++){const su=q>>1,dx=(q&1)?0.5:-0.5,la=su?0.74:-0.26,x=px+ox+axx*L*la+bx*W*dx+nx*0.0008,y=py+oy+axy*L*la+by*W*dx+ny*0.0008,z=pz+oz+axz*L*la+bz*W*dx+nz*0.0008;pos.push(x,y,z);
+          let qx=mx+bx*dx*0.55+axx*(su?0.3:-0.3),qy=my+by*dx*0.55+axy*(su?0.3:-0.3),qz=mz+bz*dx*0.55+axz*(su?0.3:-0.3),ql=Math.hypot(qx,qy,qz)||1;nor.push(qx/ql,qy/ql,qz/ql);
+          uv.push(cu+((q&1)?0.25:0),cw+(su?0:0.25));const lu=lv*(su?1.22:0.90)*1.75;col.push(cl[0]*lu*tin,cl[1]*lu,cl[2]*lu*(2-tin));}
+        ind.push(b0,b0+1,b0+2,b0+1,b0+3,b0+2,b0,b0+2,b0+1,b0+1,b0+2,b0+3);nc++;const hp=L*0.74*sn;alt+=hp;if(hp>altMax)altMax=hp;}}
+    if(!nc)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(nor),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setAttribute('color',new T.BufferAttribute(new Float32Array(col),3));g.setIndex(ind);g.computeBoundingSphere();
+    const me=new T.Mesh(g,mat);me.userData.ricci478={n:nc,tri:nc*4,altMm:+(alt/nc*1000).toFixed(2),altMaxMm:+(altMax*1000).toFixed(2),lod};me.frustumCulled=false;me.matrixAutoUpdate=false;me.matrix.copy(sm.skeleton.boneInverses[io]);osso.add(me);U.ricci=me.userData.ricci478;}catch(_e){try{window.__CPM_ERR470=String(_e&&_e.stack||_e);}catch(_e2){}}}
 /* testa470(corpo, figurina, opzioni): figurina = {n, file, p} (aspettoFigurina225) oppure {n, file, p} dato a mano (banco). Asincrona. */
 function testa470(av,fig,opz){try{if(!av||!fig||typeof THREE==='undefined'||typeof document==='undefined')return false;const n=typeof fig==='object'?fig.n:fig;if(n==null)return false;
     const gia=av.userData.testa470;if(gia&&gia.n===n){_veste470(av);return true;}
@@ -1860,7 +1936,7 @@ function testa470(av,fig,opz){try{if(!av||!fig||typeof THREE==='undefined'||type
           if(!R.tex){const c=_cuoci470(R.mod,U.pelle),t=new THREE.CanvasTexture(c.cv);t.flipY=false;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;R.tex=t;R.cotta={cov8:c.cov8,den8:c.den8,cv:(typeof window!=='undefined'&&window.__LAB_TIENI470)?c.cv:null,lato:c.lato,bc:c.bc,bMento:c.bMento};R.d=R.val=R.cap=R.bg=R.ps=R.val2=R.volto=null;/* il ritratto letto non serve piu': resta la copertura (262 KB) */}
           U.tex=R.tex;_veste470(av);U.pronta=true;}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}});});
     return true;}catch(_e){return false;}}
-function via470(av){try{if(!av)return;const L=[];av.traverse(o=>{if(o.userData&&o.userData.nodo470)L.push(o);});L.forEach(o=>o.parent&&o.parent.remove(o));delete av.userData.testa470;
+function via470(av){try{if(!av)return;const L=[];av.traverse(o=>{if(o.userData&&(o.userData.nodo470||o.userData.ricci478))L.push(o);});L.forEach(o=>o.parent&&o.parent.remove(o));delete av.userData.testa470;
     av.traverse(m=>{if(!m.isMesh||!m.material)return;if(m.userData.geo0_470){m.geometry=m.userData.geo0_470;delete m.userData.chioma470;}const f=b=>{const g=b&&TESTE470.fatti.get(b);return (g&&g.sotto)||b;};m.material=Array.isArray(m.material)?m.material.map(f):f(m.material);});}catch(_e){}}
 /*TESTE470-FINE*/
 /* asse della cerniera del gomito destro e posa di riferimento dell'avambraccio, letti dalla clip (running, altrimenti walk): due campioni
