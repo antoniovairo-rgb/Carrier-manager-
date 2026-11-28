@@ -67,7 +67,7 @@ async function partita({ rosso = false, tocchi = false, foto = false } = {}) {
       F.push({ nome: '2d', file: path.join(FOTO, '476-2d-pulsante.png'), quando: s => s.f === 'playing' && !s.v && s.m >= 6 && s.m < 10 });
       F.push({ nome: 'hl', file: path.join(FOTO, '476-dopo-tocco-highlight.png'), quando: s => { if (s.f === 'hl_choose' && s.m > 10 && s.m < 50) { fotoS = s.m; return true; } return false; } });
       F.push({ nome: 'ritorno', file: path.join(FOTO, '476-ritorno-2d.png'), quando: s => fotoS != null && s.f === 'playing' && !s.v && s.m >= fotoS + 3 && s.m < 50 }); }
-    r = await gioca166(A.page, 'intera', { seme: SEME, tetto: 600000, fermaAlMinuto: rosso ? 20 : 0, foto: F.length ? F : null });
+    r = await gioca166(A.page, 'intera', { seme: SEME, tetto: +(process.env.CPM_G476_TETTO || 1500000), fermaAlMinuto: rosso ? 20 : 0, foto: F.length ? F : null });
     if (tocchi) O = await A.page.evaluate(() => window.__O476 || null).catch(() => null);
     if (!rosso) r.area = O && O.tocchi.length ? O.tocchi[0].area : null;
   } finally { try { await A.b.close(); } catch (e) {} try { A.srv.close(); } catch (e) {} }
