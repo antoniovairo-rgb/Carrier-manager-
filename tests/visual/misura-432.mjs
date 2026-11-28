@@ -44,7 +44,8 @@ export async function scatta432(p, nome, ang) {
     o.traverse(m => { if (!m.isMesh || !m.material) return; const L = Array.isArray(m.material) ? m.material : [m.material];
       const nx = L.map(mt => { const n = (mt && mt.name) || ''; const testa = /^(Material\.002|KorwardNativeHair_)/.test(n), strato = !!(m.userData && m.userData.g432), barba = /^Barba432/.test(m.name || '');
         const b = new T.MeshBasicMaterial({ color: strato ? (barba ? 0xff00ff : 0xffff00) : (testa ? 0xffffff : 0x000000), map: testa ? window.__G414LAB : (strato && mt.map ? mt.map : null), fog: false, toneMapped: false });
-        if (strato && mt.map) { b.alphaTest = 0.25; b.color.setRGB(barba ? 1 : 1, barba ? 0 : 1, barba ? 1 : 0); b.map = mt.map; b.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=diffuse;'); }; }
+        if (testa && mt.userData && mt.userData.rip454) { b.map = null; b.color.setRGB(0, 1, 0); } /* [giro 454] testa ridipinta: i capelli dipinti sono pelle nello shader */
+        if (strato && mt.map) { b.alphaTest = 0.25; b.color.setRGB(barba ? 1 : 1, barba ? 0 : 1, barba ? 1 : 0); b.map = mt.map; if (mt.alphaMap) b.alphaMap = mt.alphaMap; /* [giro 454] l'alfa sta nella trama d'alfa per giocatore */ b.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=diffuse;'); }; }
         b.skinning = !!m.isSkinnedMesh; b.side = mt ? mt.side : T.FrontSide; return b; });
       scambi.push([m, m.material]); m.material = Array.isArray(m.material) ? nx : nx[0]; });
     const enc = R.outputEncoding, tm = R.toneMapping; R.outputEncoding = T.LinearEncoding; R.toneMapping = T.NoToneMapping;

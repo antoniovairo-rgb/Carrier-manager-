@@ -38,7 +38,7 @@ async function capelli(b, port) {
   const { ctx, p, ok } = await apriEPronti(b, port, [], 'night', null, FORZA);
   try {
     if (!ok) { R.errore = 'ingresso non raggiunto'; return R; }
-    R.corpi = await p.evaluate(() => { const S = window.__CPM3D.scene, o = {}; S.traverseVisible(x => { const c = x.userData && x.userData.chi240, g = x.userData && x.userData.g432; if (c && c.nome && g) o[c.nome] = { cal: g.calotta, strati: (g.strati || []).slice(), stempia: g.stempia440 || 0 }; }); return o; });
+    R.corpi = await p.evaluate(() => { const S = window.__CPM3D.scene, o = {}; S.traverseVisible(x => { const c = x.userData && x.userData.chi240, g = x.userData && x.userData.g432; if (c && c.nome && g) o[c.nome] = { cal: g.calotta, strati: (g.strati || []).slice(), stempia: g.stempia440 || 0, v454: g.v454 || null }; }); return o; });
     const chignon = () => p.evaluate(() => { const T = THREE, S = window.__CPM3D.scene; S.updateMatrixWorld(true); let n = 0, dentro = 0, vist = 0; const v = new T.Vector3(), c = new T.Vector3();
       S.traverseVisible(o => { const ch = o.userData && o.userData.chi240; if (!ch || !ch.nome) return; let cm = null; o.traverse(m => { if (!cm && /^Chignon440/.test(m.name || '')) cm = m; }); if (!cm) return; n++;
         cm.geometry.computeBoundingSphere(); const bs = cm.geometry.boundingSphere; c.copy(bs.center).applyMatrix4(cm.matrixWorld); const sc = new T.Vector3().setFromMatrixScale(cm.matrixWorld); const rr = bs.radius * Math.max(sc.x, sc.y, sc.z);
@@ -90,7 +90,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (out.capelli) { const C = out.capelli, cp = C.corpi || {};
     const lr = Object.keys(FORZA).map(n => cp[n]).filter(Boolean); const st = ['Keith Carr', 'Noah Marshall'].map(n => cp[n]).filter(Boolean);
     (lr.length >= 5 && lr.every(x => x.cal === 'lunghi-raccolti' && x.strati.some(s => /^Calotta432_lunghi/.test(s)) && x.strati.some(s => /^Chignon440/.test(s))) ? OK : KO)(`capelli: «lunghi raccolti» con calotta e chignon ${lr.filter(x => x.strati.some(s => /^Chignon440/.test(s))).length}/${lr.length} (forzati ${Object.keys(FORZA).length})`);
-    (st.length === 2 && st.every(x => x.cal === 'stempiato' && x.stempia > 0 && x.strati.some(s => /^Fondo432_stempiato/.test(s))) ? OK : KO)(`capelli: «stempiati e corti» con le tempie scoperte ${st.map(x => x.stempia + ' celle').join(' · ')}`);
+    /* [giro 454] col 454 acceso le tempie non sono piu' la «M» fissa del 440 ma l'attaccatura della figurina (giudicata da somiglianza-454):
+       qui si controlla che lo stempiato abbia la calotta con l'attaccatura della SUA figurina e nessun guscio di fondo */
+    if (st.some(x => x.v454)) (st.length === 2 && st.every(x => x.cal === 'stempiato' && x.v454 && x.v454.ha === 'figurina' && x.strati.some(s => /^Calotta432_stempiato/.test(s)) && !x.strati.some(s => /^Fondo432_/.test(s))) ? OK : KO)(`capelli: «stempiati e corti» con l'attaccatura della figurina (454) ${st.map(x => (x.v454 ? x.v454.ha : 'senza 454')).join(' · ')}`);
+    else (st.length === 2 && st.every(x => x.cal === 'stempiato' && x.stempia > 0 && x.strati.some(s => /^Fondo432_stempiato/.test(s))) ? OK : KO)(`capelli: «stempiati e corti» con le tempie scoperte ${st.map(x => x.stempia + ' celle').join(' · ')}`);
     (!C.errore && C.scene >= 4 && C.campioni >= 8 && C.dentro === 0 ? OK : KO)(`capelli: chignon e collo/spalle, ${C.dentro} vertici del corpo dentro lo chignon (ingresso + ${C.campioni} campioni in ${C.scene} scene hl_*, ${C.vertCorpo} vertici del corpo controllati all'ingresso)${C.errore ? ' · ' + C.errore : ''}`);
     (C.vert > 0 && C.buchi === 0 ? OK : KO)(`capelli: in movimento ${C.buchi} vertici della testa fuori dagli strati su ${C.vert}`);
   }
