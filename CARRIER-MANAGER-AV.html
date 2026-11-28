@@ -49275,10 +49275,12 @@ function via467(av){try{if(!av)return;av.traverse(o=>{if(o.userData&&o.userData.
         loro nodo dietro. E' la maglia di QUESTO cranio (stessi vertici, stessi pesi delle ossa): nessun guscio, nessuna griglia.
    Costo a regime: una lettura di trama per pixel (come la testa di prima), zero triangoli in piu' (nodo dei raccolti: 320). */
 const TESTE470={S:512,RL:512,stato:0,attese:[],dati:null,pelle:null,atl:null,geo:{},rit:{},fatti:(typeof WeakMap!=='undefined'?new WeakMap():null),
-  EY:1.6385,MY:1.5665,CX:0.003,CY:1.662,CZ:-0.004,MENTO:1.5247,CIMA:1.7525,YSOPR:1.6605,RIF:[202,132,109],
+  EY:1.6385,MY:1.5665,IOD:0.060,CX:0.003,CY:1.662,CZ:-0.004,MENTO:1.5247,CIMA:1.7525,YSOPR:1.6605,RIF:[202,132,109],
   /* classe di volume → [spessore minimo, massimo (mm), rilievo delle ciocche (mm), grana: 0 fili · 1 ricci] */
   VOL:{R:[0,0,0,0],S:[1.5,7,0.3,0],D:[4,13,0.5,0],W:[5,16,1.6,0.4],C:[8,24,3.6,1],M:[12,36,5.5,1],A:[14,45,3.6,1],L:[2.5,8,0.3,0],F:[6,18,1.0,0.3]},
   LOD:{4866:'lod0',1825:'lod1',680:'lod2'}};
+/* [giro 474] rosso dei cinque difetti: con window.__CPM_NO_G474 la testa torna a quella del giro 470 */
+function _v474(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G474);}catch(_e){return true;}}
 function _g470(){try{return typeof window!=='undefined'&&!!window.__CPM_TESTE470;}catch(_e){return false;}}
 const _ss470=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
 const _h470=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s);};
@@ -49310,6 +49312,57 @@ function _geo470(lod,poi){const S=TESTE470,g=S.geo[lod];if(g&&g.isBufferGeometry
   _glb470(_base470()+'assets/teste470/testa-'+lod+'.glb').then(geo=>{const q=S.geo[lod].q;S.geo[lod]=geo;q.forEach(f=>{try{f(geo);}catch(_e){}});}).catch(()=>{delete S.geo[lod];});}
 /* zona dei capelli di una testa qualunque (0..1): sopra la linea anatomica dell'attaccatura (tabella di tools/teste-470.py, in figurine.json) */
 function _zona470(px,py,pz){const S=TESTE470,a=S.dati.att[0],y=S.dati.att[1],az=Math.atan2(Math.abs(px-S.CX),pz-S.CZ)*180/Math.PI;let k=0;while(k<a.length-2&&az>a[k+1])k++;const t=Math.min(1,Math.max(0,(az-a[k])/(a[k+1]-a[k])));return _ss470(-0.004,0.004,py-(y[k]*(1-t)+y[k+1]*t));}
+/* [giro 474 · difetti 1 e 2] QUALI PIXEL DEL RITRATTO SONO CAPELLI. Il giro 470 lo decideva per luminosita' lungo la retta pelle→capelli:
+   i capelli grigi (chiari come la pelle) sparivano e i riflessi dei capelli neri diventavano chiazze di pelle. Qui si decide in tre passi:
+     a) un MODELLO DELLA PELLE del ritratto stesso (zigomi e naso: tinta = cromaticita' r,g · luce · TESSITURA = contrasto fine), con
+        mediana e scarto robusti; un pixel e' pelle se ha quella tinta E quella grana liscia (un riflesso sulla fronte e' chiaro e
+        slavato ma liscio: resta pelle; un capello grigio ha la luce della pelle ma un'altra tinta e la grana dei fili: non lo e');
+     b) la pelle e' cio' che e' COLLEGATO al volto (allagamento dagli zigomi, dopo un'erosione che taglia i ponti sottili);
+     c) i capelli sono cio' che e' collegato alla SAGOMA alta della testa passando per pixel non-pelle; un riflesso color pelle chiuso
+        dentro la chioma non e' collegato al volto → e' capelli; una ruga chiusa nella fronte non e' collegata alla sagoma → e' pelle.
+   Niente chiazze per costruzione: le due regioni sono connesse. Restituisce {cap0 (0/1), pelle (0..1), ...statistiche}. */
+function _capelli474(d,bg,L,riga,scat){const NN=L*L,o=riga[0],k=L/1000,xl=o[0]*k,xr=o[1]*k,oy=o[2]*k,iod=xr-xl,cx=(xl+xr)/2;
+  const lum=new Float32Array(NN),cr=new Float32Array(NN),cg=new Float32Array(NN);
+  for(let i=0;i<NN;i++){const R=d[i*4],G=d[i*4+1],B=d[i*4+2],s=R+G+B+1;lum[i]=R*0.3+G*0.59+B*0.11;cr[i]=R/s;cg[i]=G/s;}
+  const l1=scat(lum,1),hp=new Float32Array(NN);for(let i=0;i<NN;i++)hp[i]=Math.abs(lum[i]-l1[i]);const hb=scat(hp,3),lb=scat(lum,3),te=new Float32Array(NN);for(let i=0;i<NN;i++)te[i]=hb[i]/Math.max(24,lb[i]);
+  const camp=[],ret=(x0,x1,y0,y1)=>{for(let y=Math.max(0,Math.round(y0));y<Math.min(L,y1);y++)for(let x=Math.max(0,Math.round(x0));x<Math.min(L,x1);x++){const i=y*L+x;if(!bg[i])camp.push(i);}};
+  ret(xl-0.05*iod,xr+0.05*iod,oy+0.28*iod,oy+0.62*iod);
+  const med=f=>{const a=camp.map(f).sort((p,q)=>p-q);return a.length?a[a.length>>1]:0;},mad=(f,m)=>{const a=camp.map(i=>Math.abs(f(i)-m)).sort((p,q)=>p-q);return a.length?a[a.length>>1]*1.4826:0;};
+  const mr=med(i=>cr[i]),mg=med(i=>cg[i]),ml=med(i=>lum[i]),mt=med(i=>te[i]),sr=Math.max(0.011,mad(i=>cr[i],mr)),sg=Math.max(0.008,mad(i=>cg[i],mg)),st=Math.max(0.004,mad(i=>te[i],mt));
+  const ps=new Float32Array(NN);
+  for(let i=0;i<NN;i++){if(bg[i])continue;const lr=lum[i]/Math.max(1,ml),dc=Math.hypot((cr[i]-mr)/sr,(cg[i]-mg)/sg),tx=_ss470(2.5,6.5,(te[i]-mt)/st);
+    let p=(1-_ss470(2.4,4.8,dc))*_ss470(0.36,0.60,lr)*(1-0.6*tx);
+    /* riflesso sulla pelle: piu' chiaro della pelle, slavato VERSO IL BIANCO (r scende, g sale poco), liscio */
+    if(lr>1.04){const versoBianco=(cr[i]<mr+sr&&cr[i]>0.325&&Math.abs(cg[i]-(mg+(0.333-mg)*((mr-cr[i])/Math.max(0.02,mr-0.333))))<0.022)?1:0;p=Math.max(p,versoBianco*_ss470(1.04,1.18,lr)*(1-tx));}
+    ps[i]=p;}
+  const pb=scat(ps,2),sk=new Uint8Array(NN);for(let i=0;i<NN;i++)sk[i]=(!bg[i]&&pb[i]>0.5)?1:0;
+  /* b) pelle collegata al volto */
+  const skf=new Float32Array(NN);for(let i=0;i<NN;i++)skf[i]=sk[i];const er=scat(skf,2),ske=new Uint8Array(NN);for(let i=0;i<NN;i++)ske[i]=er[i]>0.97?1:0;
+  const allaga=(ok,semi)=>{const f=new Uint8Array(NN),pila=[];for(const i of semi)if(ok[i]&&!f[i]){f[i]=1;pila.push(i);}while(pila.length){const i=pila.pop(),x=i%L,y=(i/L)|0;if(x>0&&ok[i-1]&&!f[i-1]){f[i-1]=1;pila.push(i-1);}if(x<L-1&&ok[i+1]&&!f[i+1]){f[i+1]=1;pila.push(i+1);}if(y>0&&ok[i-L]&&!f[i-L]){f[i-L]=1;pila.push(i-L);}if(y<L-1&&ok[i+L]&&!f[i+L]){f[i+L]=1;pila.push(i+L);}}return f;};
+  const pf0=allaga(ske,camp),pff=new Float32Array(NN);for(let i=0;i<NN;i++)pff[i]=pf0[i];const di=scat(pff,3),volto=new Uint8Array(NN);for(let i=0;i<NN;i++)volto[i]=(!bg[i]&&sk[i]&&di[i]>0.02)?1:0;
+  /* c) capelli collegati alla sagoma alta. Sotto le sopracciglia valgono solo ai lati del volto (tempie e basette): occhi e sopracciglia no */
+  const yB=oy-0.42*iod,yG=oy+0.78*iod,zonaOk=i=>{const x=i%L,y=(i/L)|0;return y<yB||(y<yG&&Math.abs(x-cx)>0.86*iod);};
+  const non=new Uint8Array(NN);for(let i=0;i<NN;i++)non[i]=(!bg[i]&&!volto[i]&&zonaOk(i)&&(((i/L)|0)<yB||!sk[i]))?1:0;/* sotto le sopracciglia (tempie, basette) serve anche il colore: l'orecchio e' pelle staccata dal volto, non capelli */
+  const bgf=new Float32Array(NN);for(let i=0;i<NN;i++)bgf[i]=bg[i];const vb=scat(bgf,3),semi=[];for(let i=0;i<NN;i++)if(non[i]&&!sk[i]&&vb[i]>0.02&&((i/L)|0)<oy+0.2*iod)semi.push(i);
+  const hf=allaga(non,semi),cap0=new Float32Array(NN);let nCap=0;for(let i=0;i<NN;i++){cap0[i]=hf[i];nCap+=hf[i];}
+  return {cap0,ps:pb,volto,lum,te,ml,mr,mg,mt,sr,sg,st,nCap,iod,cx,oy};}
+/* [giro 474 · difetto 3] LA GRANA DEI CAPELLI. Nel 470 i ricci erano un rumore liscio a due toni (letto come «mimetica») e i fili una
+   riga regolare (letta come «maglia di lana»). Qui:
+   · RICCI = CIOCCHE: celle di Worley nello spazio della testa (una ciocca = un ricciolo di 8-14 mm), chiare al colmo e scure nel solco
+     fra una e l'altra, con la luce che viene dall'alto e una tinta appena diversa per ciocca; la STESSA funzione sposta i vertici del
+     cuoio capelluto (rilievo vero: il solco dipinto e il solco della maglia coincidono, per quanto la maglia lo permette);
+   · FILI = ciocche lunghe che scendono dalla rosa (dietro la sommita', non in cima), a tre scale, con contrasto preso dal ritratto. */
+const _w474=[0,0,0,0];
+function _ciocche474(px,py,pz,c){const wx=(_n470(px*38,py*38,pz*38)-0.5)*0.9,wy=(_n470(px*38+7.1,py*38+3.3,pz*38+1.9)-0.5)*0.9,wz=(_n470(px*38+2.7,py*38+9.4,pz*38+5.2)-0.5)*0.9,x=px/c+wx,y=py/c+wy,z=pz/c+wz,ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);let f1=9,f2=9,by=0,bh=0;
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let e=-1;e<=1;e++){const cx=ix+a,cy=iy+b,cz=iz+e,h=_h470(cx,cy,cz),qx=cx+0.15+0.7*h,qy=cy+0.15+0.7*_h470(cx+17.3,cy+5.1,cz+9.7),qz=cz+0.15+0.7*_h470(cx+3.9,cy+29.2,cz+1.3),d=Math.hypot(x-qx,y-qy,z-qz);
+    if(d<f1){f2=f1;f1=d;by=y-qy;bh=h;}else if(d<f2)f2=d;}
+  _w474[0]=0.62*(1-_ss470(0.12,0.66,f1))+0.38*_ss470(0.0,0.34,f2-f1);_w474[1]=Math.max(-1,Math.min(1,by*1.6));_w474[2]=bh;_w474[3]=f1;return _w474;}
+/* coordinate di flusso attorno alla ROSA (asse inclinato di 38° all'indietro): [angolo attorno, distanza angolare dalla rosa] */
+function _flusso474(ux,uy,uz){const cs=0.788,sn=0.616,vy=uy*cs-uz*sn,vz=uy*sn+uz*cs;return [Math.atan2(ux,vz),Math.acos(Math.max(-1,Math.min(1,vy)))];}
+function _fili474(ux,uy,uz,onda){const fl=_flusso474(ux,uy,uz),el=fl[1];let th=fl[0];if(onda>0)th+=onda*Math.sin(el*21+_n470(Math.cos(th)*2,Math.sin(th)*2,el*2)*6.283)*0.05;
+  /* l'angolo entra come punto del cerchio (cos, sin): nessuna cucitura dove l'angolo fa il giro (dietro, al centro della nuca) */
+  const c=Math.cos(th),s=Math.sin(th);return _n470(c*9,s*9,el*2.6)*0.46+_n470(c*20+3.1,s*20,el*4.2)*0.32+_n470(c*41,s*41+7.7,el*7.5)*0.22;}
+function _zona474(px,py,pz,m){const S=TESTE470,a=S.dati.att[0],y=S.dati.att[1],az=Math.atan2(Math.abs(px-S.CX),pz-S.CZ)*180/Math.PI;let k=0;while(k<a.length-2&&az>a[k+1])k++;const t=Math.min(1,Math.max(0,(az-a[k])/(a[k+1]-a[k])));return _ss470(-m,m,py-(y[k]*(1-t)+y[k+1]*t));}
 /* LETTURA DEL RITRATTO (una volta per figurina): testa/sfondo, quanto e' «capelli» ogni pixel, e i campionatori */
 function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]&&S.rit[k].ok){poi(S.rit[k]);return;}if(S.rit[k]){S.rit[k].q.push(poi);return;}S.rit[k]={q:[poi]};
   _img470(file,S.RL).then(D=>{const L=S.RL,d=D.data,NN=L*L,hx=h=>{const v=parseInt(h,16);return [(v>>16)&255,(v>>8)&255,v&255];};
@@ -49333,26 +49386,37 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
     /* il colore dei capelli «pieni»: la media dei pixel piu' sicuramente capelli sopra gli occhi (la mediana del giro 467 comprende i bordi schiariti) */
     {let s0=0,s1=0,s2=0,nn=0;const yM=Math.round((riga[0][2]-0.5*(riga[0][1]-riga[0][0]))*L/1000);for(let y=0;y<yM;y++)for(let x=0;x<L;x++){const i=y*L+x;if(cap0[i]>0.6&&nonPelle(i)>0.6){const w=cap0[i]*cap0[i]*cap0[i];s0+=d[i*4]*w;s1+=d[i*4+1]*w;s2+=d[i*4+2]*w;nn+=w;}}
       if(nn>90){ca[0]=s0/nn;ca[1]=s1/nn;ca[2]=s2/nn;const e0=ca[0]-pe[0],e1=ca[1]-pe[1],e2=ca[2]-pe[2],en=Math.max(900,e0*e0+e1*e1+e2*e2);for(let i=0;i<NN;i++){if(bg[i])continue;cap0[i]=capDi(i,e0,e1,e2,en);}}}
-    const cap=scat(scat(cap0,5),4);
+    let cap=scat(scat(cap0,5),4),K4=null;
+    if(_v474()){K4=_capelli474(d,bg,L,riga,scat);const c4=K4.cap0;
+      /* colore dei capelli «pieni»: media dentro la chioma (bordo escluso) e quanto varia la loro luce (serve alla grana cotta) */
+      const dentro=scat(c4,3);let s0=0,s1=0,s2=0,nn=0,sl=0,sl2=0;/* pesata su quanto il pixel NON e' pelle: nei capelli radi o grigi la cute che traspare scaldava la media (grigio → beige) */
+      for(let i=0;i<NN;i++){if(dentro[i]<0.97)continue;const w=0.05+(1-K4.ps[i])*(1-K4.ps[i]);s0+=d[i*4]*w;s1+=d[i*4+1]*w;s2+=d[i*4+2]*w;const l=K4.lum[i];sl+=l*w;sl2+=l*l*w;nn+=w;}
+      if(nn>90){ca[0]=s0/nn;ca[1]=s1/nn;ca[2]=s2/nn;K4.var=Math.sqrt(Math.max(0,sl2/nn-(sl/nn)*(sl/nn)))/Math.max(8,sl/nn);}else K4.var=0.25;K4.nPieni=nn;
+      for(let i=0;i<NN;i++)cap0[i]=c4[i];cap=scat(scat(c4,3),3);
+      if(typeof window!=='undefined'&&window.__LAB_TIENI470){try{const cv=document.createElement('canvas');cv.width=cv.height=L;const g=cv.getContext('2d'),O=g.createImageData(L,L);for(let i=0;i<NN;i++){const h=c4[i],v=K4.volto[i];O.data[i*4]=d[i*4]*(h?0.45:1)+(h?140:0);O.data[i*4+1]=d[i*4+1]*(v?0.6:(h?0.45:1))+(v?100:0);O.data[i*4+2]=d[i*4+2]*(h?0.45:1)+(h?140:0);O.data[i*4+3]=255;}g.putImageData(O,0,0);K4.dbg=cv.toDataURL('image/png');}catch(_e){}}}
     /* LA LUCE DEL RITRATTO. Ogni ritratto ha la sua luce (spesso da un lato: una guancia a 235, l'altra a 160): cotta cosi' sulla testa
        resterebbe una faccia mezza in ombra sotto le luci dello stadio, e uno scalino dove il volto incontra la pelle dei lati. Si misura
        la luminosita' LARGA della sola pelle (media su ~4 cm) e la si riporta per meta' a quella della carnagione: i tratti del volto
        (pieghe, occhi, barba) restano, la luce di studio no. */
-    {const lpe=pe[0]*0.3+pe[1]*0.59+pe[2]*0.11,lu=new Float32Array(NN),mk=new Float32Array(NN);for(let i=0;i<NN;i++){if(bg[i]||cap0[i]>0.3)continue;const R0=d[i*4],G0=d[i*4+1],B0=d[i*4+2],l=R0*0.3+G0*0.59+B0*0.11;if(l<lpe*0.45||R0<G0)continue;const kk=l/lpe,e0=R0-pe[0]*kk,e1=G0-pe[1]*kk,e2=B0-pe[2]*kk;if(e0*e0+e1*e1+e2*e2>38*38)continue;lu[i]=l;mk[i]=1;}
+    if(!K4){const lpe=pe[0]*0.3+pe[1]*0.59+pe[2]*0.11,lu=new Float32Array(NN),mk=new Float32Array(NN);for(let i=0;i<NN;i++){if(bg[i]||cap0[i]>0.3)continue;const R0=d[i*4],G0=d[i*4+1],B0=d[i*4+2],l=R0*0.3+G0*0.59+B0*0.11;if(l<lpe*0.45||R0<G0)continue;const kk=l/lpe,e0=R0-pe[0]*kk,e1=G0-pe[1]*kk,e2=B0-pe[2]*kk;if(e0*e0+e1*e1+e2*e2>38*38)continue;lu[i]=l;mk[i]=1;}
       let a=scat(lu,24),m=scat(mk,24);a=scat(a,24);m=scat(m,24);for(let i=0;i<NN;i++){if(bg[i]||m[i]<0.04)continue;const g=Math.pow(Math.min(1.6,Math.max(0.62,lpe/(a[i]/m[i]))),0.55*(1-nonPelle(i)));/* solo la pelle: capelli e barba non si schiariscono */d[i*4]=Math.min(255,d[i*4]*g);d[i*4+1]=Math.min(255,d[i*4+1]*g);d[i*4+2]=Math.min(255,d[i*4+2]*g);}}
-    const R={ok:true,n,L,d,bg,val,cap,pe,ca,riga};
+    const R={ok:true,n,L,d,bg,val,cap,pe,ca,riga};if(K4){R.ps=K4.ps;R.volto=K4.volto;R.val2=scat(fgf,16);R.lim=new Float32Array(L*2);for(let y=0;y<L;y++){let a=0;while(a<L&&val[y*L+a]<0.9)a++;let b2=L-1;while(b2>a&&val[y*L+b2]<0.9)b2--;R.lim[y*2]=a+1;R.lim[y*2+1]=b2-1;}R.k4={var:K4.var,ml:K4.ml,nCap:K4.nCap,nPieni:K4.nPieni};R.dbg474=K4.dbg||null;R.note474={ca:ca.map(Math.round),varc:+K4.var.toFixed(3),nCap:K4.nCap,pelle:[K4.mr,K4.mg,K4.ml].map(v=>+v.toFixed(3))};}
     /* allineamento ritratto ↔ testa: una scala, dalla distanza occhi-bocca */
     const o=riga[0],iod=o[1]-o[0];R.cxo=(o[0]+o[1])/2;R.oy=o[2];R.sy=(riga[1]-o[2])/(S.EY-S.MY);R.iod=iod;
     /* SOPRA le sopracciglia la scala verticale e' un'altra (R.syS, fissata dal modello): nei ritratti la calotta e' piu' bassa, rispetto a
        occhi-bocca, di quella della testa 3D (misurato: cima-occhi/occhi-bocca 1,35 nel ritratto 12 contro 1,58 del cranio). La cima del
        ritratto va sulla cima della testa: fronte e chioma si distendono, il volto sotto le sopracciglia resta com'e'. */
+    /* [giro 474 · difetto 5] la scala ORIZZONTALE e' un'altra: gli occhi del ritratto vanno nelle ORBITE della testa (centri a ±30 mm, misurati
+       sulle iridi del modello: distanza 60 mm). Con la sola scala occhi-bocca il ritratto cadeva dal 10 al 26 % piu' stretto della testa (occhi a
+       50-60 mm, mediana 54,5 su 1.000 figurine): occhi dipinti sul fianco del naso, volto «a maschera» e bordo in ombra del viso sulle guance. */
+    R.sx=K4?iod/S.IOD:R.sy;
     R.rigaS=R.oy-(S.YSOPR-S.EY)*R.sy;R.syS=R.sy;
-    R.px=(x,y)=>[(R.cxo+(x-S.CX)*R.sy)*L/1000,(y>S.YSOPR?(R.rigaS-(y-S.YSOPR)*R.syS):(R.oy-(y-S.EY)*R.sy))*L/1000];
-    R.inv=(X,Y)=>[S.CX+(X-R.cxo)/R.sy,Y<R.rigaS?S.YSOPR+(R.rigaS-Y)/R.syS:S.EY+(R.oy-Y)/R.sy];/* dai millesimi del ritratto allo spazio della testa */
+    R.px=(x,y)=>[(R.cxo+(x-S.CX)*R.sx)*L/1000,(y>S.YSOPR?(R.rigaS-(y-S.YSOPR)*R.syS):(R.oy-(y-S.EY)*R.sy))*L/1000];
+    R.inv=(X,Y)=>[S.CX+(X-R.cxo)/R.sx,Y<R.rigaS?S.YSOPR+(R.rigaS-Y)/R.syS:S.EY+(R.oy-Y)/R.sy];/* dai millesimi del ritratto allo spazio della testa */
     R.camp=(arr,fx,fy)=>{fx=Math.min(L-1.001,Math.max(0,fx-0.5));fy=Math.min(L-1.001,Math.max(0,fy-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,i=y*L+x;return (arr[i]*(1-a)+arr[i+1]*a)*(1-b)+(arr[i+L]*(1-a)+arr[i+L+1]*a)*b;};
     R.col=(fx,fy,out)=>{fx=Math.min(L-1.001,Math.max(0,fx-0.5));fy=Math.min(L-1.001,Math.max(0,fy-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,i=(y*L+x)*4;for(let k=0;k<3;k++)out[k]=(d[i+k]*(1-a)+d[i+4+k]*a)*(1-b)+(d[i+L*4+k]*(1-a)+d[i+L*4+4+k]*a)*b;return out;};
     /* la LINEA DI CIMA: per ogni colonna, quanto e' capelli la testa appena sotto la sagoma (64 campioni da -0,10 a +0,10 m) */
-    R.cima=new Float32Array(64);for(let j=0;j<64;j++){const xm=-0.10+0.20*j/63,fx=Math.round((R.cxo+xm*R.sy)*L/1000);let v=0;if(fx>=0&&fx<L){let y=0;while(y<L&&bg[y*L+fx])y++;for(const k of [0.03,0.045,0.06]){const yy=Math.min(L-1,y+Math.round(L*k));if(!bg[yy*L+fx])v=Math.max(v,cap[yy*L+fx]);}}R.cima[j]=v;}
+    R.cima=new Float32Array(64);for(let j=0;j<64;j++){const xm=-0.10+0.20*j/63,fx=Math.round((R.cxo+xm*R.sx)*L/1000);let v=0;if(fx>=0&&fx<L){let y=0;while(y<L&&bg[y*L+fx])y++;for(const k of [0.03,0.045,0.06]){const yy=Math.min(L-1,y+Math.round(L*k));if(!bg[yy*L+fx])v=Math.max(v,cap[yy*L+fx]);}}R.cima[j]=v;}
     for(let g=0;g<2;g++){const t=R.cima.slice();for(let j=1;j<63;j++)R.cima[j]=(t[j-1]+2*t[j]+t[j+1])/4;}
     /* densita' della chioma: quanto sono «capelli» i capelli del ritratto (un rasato a zero ha un'ombra, non una chioma) */
     {const hs=[];const y0=Math.max(0,Math.round(riga[2]*L/1000)),y1=Math.round((R.oy-0.55*iod)*L/1000);for(let y=y0;y<y1;y+=2)for(let x=Math.round((R.cxo-1.6*iod)*L/1000);x<(R.cxo+1.6*iod)*L/1000;x+=2){if(x<0||x>=L||bg[y*L+x])continue;hs.push(cap[y*L+x]);}hs.sort((a,b)=>a-b);R.dens=hs.length?hs[Math.floor(hs.length*0.96)]:0;}
@@ -49372,20 +49436,48 @@ function _modello470(R){const S=TESTE470,riga=R.riga,ang=(S.dati&&S.dati.ang)||[
   for(let g=0;g<2;g++){const t=T.slice();for(let j=0;j<T.length;j++)T[j]=(t[Math.max(0,j-1)]+2*t[j]+t[Math.min(T.length-1,j+1)])/4;}
   let tm=0;for(let j=6;j<=16;j++)tm+=T[j];tm/=11;
   const dens=cls==='R'?Math.min(0.55,R.dens):Math.min(1,R.dens/0.7);
-  const M={R,cls,V,T,tm,dens,ang};
+  const M={R,cls,V,T,tm,dens,ang,passo:cls==='A'?0.0085:(cls==='M'?0.0135:0.0105)};/* passo: larghezza di una ciocca (m) */
   /* copertura dei capelli nel punto p del cranio (zona = attaccatura del pacchetto 0..1, sc = cuoio capelluto 0..1) */
-  M.cop=(px,py,pz,sc,or)=>{if(sc<=0.01||or>=0.99)return 0;const dx=px-S.CX,dy=py-S.CY,dz=pz-S.CZ,r=Math.hypot(dx,dy,dz)||1,uy=dy/r,uz=dz/r;
+  M.cop=(px,py,pz,sc,or)=>{if((sc<=0.01&&!R.lim)||or>=0.99)return 0;const dx=px-S.CX,dy=py-S.CY,dz=pz-S.CZ,r=Math.hypot(dx,dy,dz)||1,uy=dy/r,uz=dz/r;
     const zc=_zona470(px,py,pz),alto=_ss470(0.30,0.62,uy),jx=Math.min(62.999,Math.max(0,(dx+0.10)/0.20*63)),j0=jx|0,cimaV=R.cima[j0]*(1-(jx-j0))+R.cima[j0+1]*(jx-j0);
-    const dietro=zc*(1-alto+alto*_ss470(0.25,0.6,cimaV))*dens;
-    const q2=R.px(px,py),wf=_ss470(0.15,0.45,uz)*_ss470(0.6,0.95,R.camp(R.val,q2[0],q2[1]))*(py>S.EY+0.02?1:0);
-    const davanti=_ss470(0.22,0.50,R.camp(R.cap,q2[0],q2[1]))*(cls==='R'?dens:1);
+    const dietro=zc*(1-alto+alto*_ss470(0.25,0.6,R.lim?Math.max(cimaV,M.cimaC||0):cimaV))*dens;
+    const q2=R.px(px,py);let wf,davanti;
+    if(R.lim){/* [giro 474 · difetto 2] fra il ritratto e la linea anatomica non resta un buco: la linea dei LATI e' quella anatomica spostata
+        di quanto il ritratto mostra alla tempia di QUEL lato (M.dTemp, misurato sotto), e il ritratto comanda solo fin dove vede (~55°) */
+      const qx=M.mx(px,py,pz,q2),xa=0,xb=qx<0?0:1,az=Math.atan2(Math.abs(dx),dz)*180/Math.PI;
+      wf=_ss470(0.15,0.45,uz)*(1-_ss470(50,64,az)*(1-alto))*_ss470(1.596,1.612,py)*(xb>xa?1:0);davanti=_ss470(0.30,0.60,R.camp(R.cap,qx,q2[1]))*(cls==='R'?dens:1)*_ss470(S.YSOPR-0.004,S.YSOPR+0.008,py);/* sotto le sopracciglia il ritratto non decide: la basetta, vista di taglio sul bordo, non si legge di fronte */
+      if(M.dTemp){/* lo spostamento della tempia vale alla tempia e si spegne prima della basetta (74°); il bordo e' piu' morbido sulla basetta e sui rasati */
+        const mz=cls==='R'?0.011:(0.004+0.005*_ss470(64,80,az)*(1-_ss470(96,110,az))),zl=_zona474(px,py-M.dTemp[dx>0?1:0]*(1-_ss470(54,74,az)),pz,mz);return ((zl*(1-alto+alto*_ss470(0.25,0.6,Math.max(cimaV,M.cimaC||0)))*dens)*(1-wf)+davanti*wf)*(1-or);}}
+    else{wf=_ss470(0.15,0.45,uz)*_ss470(0.6,0.95,R.camp(R.val,q2[0],q2[1]))*(py>S.EY+0.02?1:0);davanti=_ss470(0.22,0.50,R.camp(R.cap,q2[0],q2[1]))*(cls==='R'?dens:1);}
+    /* [giro 474 · difetto 2] la maschera del cuoio capelluto e' per VERTICE (gradini di 15 mm sull'attaccatura): nel 474 la copertura la
+       decidono il ritratto e la linea anatomica, che sono funzioni continue; la maschera per vertice resta solo allo spostamento */
+    if(R.lim)return (dietro*(1-wf)+davanti*wf)*(1-or);
     return (dietro*(1-wf)+davanti*wf)*Math.min(1,sc*4)*(1-or);};
+  /* [giro 474] DOVE LEGGERE LA MASCHERA DEI CAPELLI per un punto della testa. Davanti (fino a 35°) vale la proiezione metrica, la stessa del
+     colore. Di lato no: il bordo del ritratto E' il profilo della testa (90°), ma la testa 3D non ha la larghezza di quella del ritratto, e
+     in metri la basetta (che nel ritratto sta sul bordo) cadeva a 55-65°, fra occhio e orecchio. Oltre i 55° la colonna si sceglie in
+     proporzione: seno dell'angolo × mezza larghezza del ritratto a quella quota. */
+  M.mx=(px,py,pz,q2)=>{const dx=px-S.CX,dz=pz-S.CZ,h=Math.hypot(dx,dz)||1,sa=Math.abs(dx)/h,az=Math.atan2(Math.abs(dx),dz)*180/Math.PI,ry=Math.min(R.L-1,Math.max(0,Math.round(q2[1]))),xa=R.lim[ry*2],xb=R.lim[ry*2+1];if(xb<=xa)return -1;
+    const c0=R.cxo*R.L/1000,xn=dx>0?c0+sa*(xb-c0):c0-sa*(c0-xa),t=_ss470(35,55,az);return Math.min(xb,Math.max(xa,q2[0]*(1-t)+xn*t));};
+  /* [giro 474] la TEMPIA del giocatore, per lato: fra 48° e 60° dal davanti, la quota che separa meglio i capelli (sopra) dalla pelle
+     (sotto) nel ritratto, meno la quota della linea anatomica li'. Negativa = capelli piu' bassi sulla tempia, positiva = stempiato. */
+  /* la stempiatura sta DAVANTI: se al centro della linea di cima il ritratto ha capelli, dietro la sommita' la chioma e' piena (gli angoli
+     stempiati non proseguono fino alla nuca); se il centro e' calvo resta il ferro di cavallo, colonna per colonna */
+  if(R.lim){let c0=0;for(let j=24;j<=39;j++)c0+=R.cima[j];M.cimaC=c0/16;}
+  if(R.lim&&S.atl){const A=S.atl,Lz=A.lista,P=[[],[]],att=S.dati.att;for(let a=0;a<Lz.length;a+=3){const i=Lz[a],px=A.pos[i*3],py=A.pos[i*3+1],pz=A.pos[i*3+2];if(py<1.63||py>1.74||A.or[i]>0.1)continue;const dx=px-S.CX,dz=pz-S.CZ,az=Math.atan2(Math.abs(dx),dz)*180/Math.PI;if(az<48||az>60)continue;
+      const q=R.px(px,py),qm=M.mx(px,py,pz,q);if(qm<0)continue;let k=0;while(k<att[0].length-2&&az>att[0][k+1])k++;const t=Math.min(1,Math.max(0,(az-att[0][k])/(att[0][k+1]-att[0][k]))),ya=att[1][k]*(1-t)+att[1][k+1]*t;
+      P[dx>0?1:0].push([py-ya,R.camp(R.cap,qm,q[1])>0.45?1:0]);}
+    M.dTemp=P.map(L2=>{if(L2.length<20)return 0;L2.sort((p,q)=>p[0]-q[0]);let sotto=0,sopraPelle=0;for(const e of L2)if(!e[1])sopraPelle++;let best=sopraPelle,soglia=L2[0][0]-0.002;/* soglia sotto tutto: errori = pelle sopra */
+      for(let k=0;k<L2.length;k++){if(L2[k][1])sotto++;else sopraPelle--;const er=sotto+sopraPelle;if(er<best){best=er;soglia=k+1<L2.length?(L2[k][0]+L2[k+1][0])/2:L2[k][0]+0.002;}}return Math.max(-0.022,Math.min(0.06,soglia));});}
   /* spessore della chioma nel punto (metri), dato quanto e' coperto */
-  M.spess=(px,py,pz,cop)=>{if(cop<=0.02||V[1]<=0)return 0;const dx=px-S.CX,dy=py-S.CY,dz=pz-S.CZ,f=Math.atan2(dx,Math.max(dy,-0.03))*180/Math.PI,jx=Math.min(ang.length-1.001,Math.max(0,(f-ang[0])/10)),j0=jx|0;
+  M.spess=(px,py,pz,cop,dentro)=>{if(cop<=0.02||V[1]<=0)return 0;const dx=px-S.CX,dy=py-S.CY,dz=pz-S.CZ,f=Math.atan2(dx,Math.max(dy,-0.03))*180/Math.PI,jx=Math.min(ang.length-1.001,Math.max(0,(f-ang[0])/10)),j0=jx|0;
     let t=T[j0]*(1-(jx-j0))+T[j0+1]*(jx-j0);const r=Math.hypot(dx,dy,dz)||1,uz=dz/r;
     t=t*(1-_ss470(0.2,0.9,Math.abs(uz)))+tm*_ss470(0.2,0.9,Math.abs(uz))*(uz<0?0.9:0.8);/* davanti e dietro la sagoma non parla: vale lo spessore medio */
-    if(V[2]>0.4)t+=(_n470(px*70,py*70,pz*70)-0.5)*2*V[2]/1000+(V[3]>0.5?(_n470(px*160,py*160,pz*160)-0.5)*V[2]/1000:0);
-    return Math.max(0,t)*_ss470(0.30,0.75,cop);};
+    if(R.lim&&V[3]>=0.9){const w=_ciocche474(px,py,pz,M.passo);t+=(w[0]-0.5)*1.0*V[2]/1000+(_n470(px*45,py*45,pz*45)-0.5)*1.2*V[2]/1000;}
+    else if(V[2]>0.4)t+=(_n470(px*70,py*70,pz*70)-0.5)*2*V[2]/1000+(V[3]>0.5?(_n470(px*160,py*160,pz*160)-0.5)*V[2]/1000:0);
+    /* [giro 474 · difetto 2] lo spessore sale in ~12 mm dal bordo dell'attaccatura verso l'interno: salendo di colpo fra due vertici (6 mm)
+       lasciava sull'attaccatura uno scalino di geometria a gradini (non erano texel: misurati 1,0-1,6 mm) */
+    return Math.max(0,t)*(dentro===undefined?_ss470(0.30,0.75,cop):dentro);};
   return M;}
 /* COTTURA della trama di un giocatore (512²): vedi la costruzione in testa al blocco */
 function _cuoci470(M,pelleHex){const S=TESTE470,A=S.atl,N=S.S,R=M.R,L=A.lista,pe=R.pe,ca=R.ca,rif=S.RIF,cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d'),O=g.createImageData(N,N),o=O.data,tmp=[0,0,0];
@@ -49393,15 +49485,53 @@ function _cuoci470(M,pelleHex){const S=TESTE470,A=S.atl,N=S.S,R=M.R,L=A.lista,pe
   /* peso del ritratto di fronte nel texel i, e punto (spostato dalla chioma) da cui si campiona */
   const NB=56,Y0=1.50,DY=0.004,fc=[new Float32Array(NB*4),new Float32Array(NB*4)];
   const dati=new Float32Array(N*N*2);/* coordinate del ritratto per texel */
+  let dentro=null;
+  if(R.lim){for(let a=0;a<L.length;a++){const i=L[a],py=A.pos[i*3+1];if(py>=1.47)cop[i]=M.cop(A.pos[i*3],py,A.pos[i*3+2],A.sc[i],A.or[i]);}
+    /* «dentro»: la copertura mediata su ~12 mm (media a scatola pesata sui soli texel coperti, due passate) → 0 sul bordo, 1 all'interno */
+    let num=new Float32Array(N*N),den=new Float32Array(N*N);for(let a=0;a<L.length;a++){const i=L[a];num[i]=cop[i]*Math.min(1,A.sc[i]*4);den[i]=1;}
+    const rr=Math.round(N*9/512),pas=(src)=>{const t=new Float32Array(N*N),o2=new Float32Array(N*N);for(let y=0;y<N;y++){let sm=0;const b0=y*N;for(let x=0;x<rr;x++)sm+=src[b0+x];for(let x=0;x<N;x++){if(x+rr<N)sm+=src[b0+x+rr];if(x-rr-1>=0)sm-=src[b0+x-rr-1];t[b0+x]=sm;}}
+      for(let x=0;x<N;x++){let sm=0;for(let y=0;y<rr;y++)sm+=t[y*N+x];for(let y=0;y<N;y++){if(y+rr<N)sm+=t[(y+rr)*N+x];if(y-rr-1>=0)sm-=t[(y-rr-1)*N+x];o2[y*N+x]=sm;}}return o2;};
+    num=pas(pas(num));den=pas(pas(den));dentro=new Float32Array(N*N);for(let a=0;a<L.length;a++){const i=L[a];dentro[i]=_ss470(0.50,0.90,num[i]/Math.max(1e-6,den[i]))*Math.min(1,cop[i]*Math.min(1,A.sc[i]*4)*2);}}
   for(let a=0;a<L.length;a++){const i=L[a],px=A.pos[i*3],py=A.pos[i*3+1],pz=A.pos[i*3+2],nz=A.nor[i*3+2],sc=A.sc[i],or=A.or[i];
     if(py<1.47){wfr[i]=0;continue;}
-    const c=M.cop(px,py,pz,sc,or);cop[i]=c;const sp=M.spess(px,py,pz,c);
+    const c=dentro?cop[i]:M.cop(px,py,pz,sc,or);cop[i]=c;const sp=dentro?M.spess(px,py,pz,c,dentro[i]):M.spess(px,py,pz,c);
     const dx=px-S.CX,dy=py-S.CY,dz=pz-S.CZ,r=Math.hypot(dx,dy,dz)||1,ux=dx/r,uy=dy/r,uz=dz/r,qx=px+ux*sp,qy=py+uy*sp;
     const q=R.px(qx,qy);dati[i*2]=q[0];dati[i*2+1]=q[1];
-    const ks=_ss470(0.3,0.7,sc),nze=nz*(1-ks)+uz*ks;nzE[i]=nze;
-    let w=_ss470(0.30+0.14*ks,0.62+0.14*ks,nze)*_ss470(0.62,0.97,R.camp(R.val,q[0],q[1]))*(1-Math.min(1,or*1.5))*_ss470(S.MENTO-0.004,S.MENTO+0.004,py)*(1-_ss470(0.060,0.066,Math.abs(dx))*(1-ks));wfr[i]=w;
+    /* [giro 474 · difetto 5] sul VOLTO il peso non segue la normale (fianchi del naso e orbite restavano senza ritratto: le «strisce
+       chiare accanto al naso» erano la pelle dei lati che affiorava li') ma la direzione orizzontale del punto: pieno fino a ~46°, zero a 60° (oltre, il ritratto mostra il bordo in ombra del volto e la basetta di taglio) */
+    const ks=_ss470(0.3,0.7,sc),caz=dz/(Math.hypot(dx,dz)||1),nze=(R.lim?(0.30+0.32*_ss470(0.50,0.695,caz)+(caz>0.695?0.4:0)):nz)*(1-ks)+uz*ks;nzE[i]=nze;
+    let w;
+    if(R.lim){/* [giro 474] nessuna maschera PER VERTICE nel peso (lungo la tempia dava toppe a blocchi di ritratto e di pelle): in basso vale
+        l'angolo orizzontale (pieno fino a 46°, zero a 60°), in alto la direzione dal centro della testa; fra i due si passa con la quota */
+      const kA=_ss470(0.15,0.45,uy),dir=_ss470(0.50,0.695,caz)*(1-kA)+_ss470(0.44,0.76,uz)*kA;
+      w=dir*_ss470(0.62,0.97,R.camp(R.val,q[0],q[1]))*(1-(1-_ss470(0.80,0.985,R.camp(R.val2,q[0],q[1])))*(1-kA))*(1-Math.min(1,or*1.5))*_ss470(S.MENTO-0.004,S.MENTO+0.004,py);}
+    else w=_ss470(0.30+0.14*ks,0.62+0.14*ks,nze)*_ss470(0.62,0.97,R.camp(R.val,q[0],q[1]))*(1-Math.min(1,or*1.5))*_ss470(S.MENTO-0.004,S.MENTO+0.004,py)*(1-_ss470(0.060,0.066,Math.abs(dx))*(1-ks));
+    wfr[i]=w;
     /* statistiche sul BORDO UTILE del ritratto (dove il peso vale circa meta'), per quota e per lato: colore visto li' */
     if(sc<0.3&&or<0.1&&nz>0.36&&nz<0.58&&Math.abs(dx)>0.036&&R.camp(R.val,q[0],q[1])>0.9){const b=Math.floor((py-Y0)/DY);if(b>=0&&b<NB){const F=fc[dx>0?1:0];R.col(q[0],q[1],tmp);F[b*4]+=tmp[0];F[b*4+1]+=tmp[1];F[b*4+2]+=tmp[2];F[b*4+3]+=1;}}}
+  /* [giro 474 · difetto 5] ACCORDO DELLA LUCE. Il ritratto ha la sua luce e la sua tinta (di studio, spesso da un lato); la pelle dei lati
+     ha quella del pacchetto nella carnagione del giocatore. Dove si incontrano restava uno scalino, e i riflessi larghi del ritratto
+     restavano strisce chiare. Qui la componente LARGA (oltre ~3 cm) della pelle del ritratto viene portata, canale per canale, a quella
+     della pelle di base nello stesso punto del volto: pieghe, occhi, barba e tratti restano; luce di studio e dominante no. Si lavora
+     nello spazio del ritratto (continuo sulla mezzeria), su una griglia 128². */
+  let acc=null;if(R.lim&&R.ps){const G=128,gk=G/R.L,Bs=new Float32Array(G*G*4),Ps=new Float32Array(G*G*4);
+    for(let a=0;a<L.length;a++){const i=L[a],w=wfr[i];if(w<0.05)continue;const gx=Math.min(G-1,Math.max(0,Math.floor(dati[i*2]*gk))),gy=Math.min(G-1,Math.max(0,Math.floor(dati[i*2+1]*gk))),j=(gy*G+gx)*4;
+      Bs[j]+=pe[0]*S.pelle[i*4]/rif[0]*w;Bs[j+1]+=pe[1]*S.pelle[i*4+1]/rif[1]*w;Bs[j+2]+=pe[2]*S.pelle[i*4+2]/rif[2]*w;Bs[j+3]+=w;}
+    /* solo la pelle COLLEGATA al volto e sopra il collo (la maglia grigia e il collo in ombra non sono «pelle del viso») */
+    const yColl=Math.round((R.riga[1]+0.62*(R.riga[1]-R.riga[0][2]))*R.L/1000);
+    for(let y=0;y<Math.min(R.L,yColl);y++)for(let x=0;x<R.L;x++){const i=y*R.L+x,p=R.ps[i];if(p<0.6||R.bg[i]||!R.volto[i])continue;const j=(Math.floor(y*gk)*G+Math.floor(x*gk))*4;Ps[j]+=R.d[i*4];Ps[j+1]+=R.d[i*4+1];Ps[j+2]+=R.d[i*4+2];Ps[j+3]+=1;}
+    const sf=(A4,r)=>{const t=new Float32Array(G*G*4);for(let giro=0;giro<2;giro++){for(let y=0;y<G;y++)for(let x=0;x<G;x++){const j=(y*G+x)*4;let s0=0,s1=0,s2=0,s3=0;for(let e=-r;e<=r;e++){const xx=x+e;if(xx<0||xx>=G)continue;const q=(y*G+xx)*4;s0+=A4[q];s1+=A4[q+1];s2+=A4[q+2];s3+=A4[q+3];}t[j]=s0;t[j+1]=s1;t[j+2]=s2;t[j+3]=s3;}
+        for(let y=0;y<G;y++)for(let x=0;x<G;x++){const j=(y*G+x)*4;let s0=0,s1=0,s2=0,s3=0;for(let e=-r;e<=r;e++){const yy=y+e;if(yy<0||yy>=G)continue;const q=(yy*G+x)*4;s0+=t[q];s1+=t[q+1];s2+=t[q+2];s3+=t[q+3];}A4[j]=s0;A4[j+1]=s1;A4[j+2]=s2;A4[j+3]=s3;}}return A4;};
+    /* la pelle MEDIA del ritratto (prima della sfocatura): al centro del volto resta quella, cosi' il viso ha il colore della figurina */
+    const pm=[0,0,0];{let pn=0;for(let j=0;j<G*G;j++){pm[0]+=Ps[j*4];pm[1]+=Ps[j*4+1];pm[2]+=Ps[j*4+2];pn+=Ps[j*4+3];}for(let k=0;k<3;k++)pm[k]/=Math.max(1,pn);}
+    sf(Bs,5);sf(Ps,5);const gn=new Float32Array(G*G*6);for(let j=0;j<G*G;j++){const ok=Bs[j*4+3]>1e-3&&Ps[j*4+3]>1e-3;for(let k=0;k<3;k++){const pl=Math.max(1,Ps[j*4+k]/Math.max(1e-6,Ps[j*4+3]));gn[j*6+k]=ok?Math.min(1.9,Math.max(0.5,(Bs[j*4+k]/Bs[j*4+3])/pl)):1;gn[j*6+3+k]=ok?Math.min(1.9,Math.max(0.5,pm[k]/pl)):1;}}
+    /* camp(x, y, out, e): guadagno per canale. e=1 → accordo pieno con la pelle di base (bordo del volto, mento, sommita'); e=0 → solo la luce
+       di studio tolta, la tinta resta quella del ritratto (centro del volto). In mezzo: media geometrica (nessuno scalino, e' una sfumatura larga) */
+    acc={G,gk,gn,pm,camp:(fx,fy,out,e)=>{fx=Math.min(G-1.001,Math.max(0,fx*gk-0.5));fy=Math.min(G-1.001,Math.max(0,fy*gk-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,j=(y*G+x)*6,J=G*6;for(let k=0;k<3;k++){const p=(gn[j+k]*(1-a)+gn[j+6+k]*a)*(1-b)+(gn[j+J+k]*(1-a)+gn[j+J+6+k]*a)*b,q=(gn[j+3+k]*(1-a)+gn[j+9+k]*a)*(1-b)+(gn[j+J+3+k]*(1-a)+gn[j+J+9+k]*a)*b;out[k]=e>=1?p:Math.pow(p,e)*Math.pow(q,1-e);}return out;}};}
+  const tg=[1,1,1];
+  if(acc){/* statistiche del bordo utile rifatte con la luce accordata e sull'angolo vero (44°-58°): cio' che il ritratto mostra dove finisce */
+    for(const F of fc)F.fill(0);for(let a=0;a<L.length;a++){const i=L[a],py=A.pos[i*3+1];if(py<Y0||A.or[i]>0.1||wfr[i]<0.05)continue;const dx=A.pos[i*3]-S.CX,dz=A.pos[i*3+2]-S.CZ,az=Math.atan2(Math.abs(dx),dz)*180/Math.PI;if(az<42||az>57)continue;
+      const b=Math.floor((py-Y0)/DY);if(b<0||b>=NB)continue;R.col(dati[i*2],dati[i*2+1],tmp);acc.camp(dati[i*2],dati[i*2+1],tg,1);const gl=tg[0]*0.3+tg[1]*0.59+tg[2]*0.11,F=fc[dx>0?1:0];F[b*4]+=tmp[0]*gl;F[b*4+1]+=tmp[1]*gl;F[b*4+2]+=tmp[2]*gl;F[b*4+3]+=1;}}
   /* profili del bordo: tinta della pelle e quantita' di barba, quota per quota */
   const lato=[0,1].map(s=>{const F=fc[s],col=[],bar=new Float32Array(NB);for(let b=0;b<NB;b++){const n=F[b*4+3];col.push(n>2?[F[b*4]/n,F[b*4+1]/n,F[b*4+2]/n]:null);}
     /* pelle di riferimento del LATO: la parte piu' chiara del bordo fra mento e occhi. Il ritratto ha una luce sua, spesso da un lato:
@@ -49431,6 +49561,7 @@ function _cuoci470(M,pelleHex){const S=TESTE470,A=S.atl,N=S.S,R=M.R,L=A.lista,pe
        QUANTA, fin dove e di che colore lo dice il ritratto; se il bordo non la mostra netta (barbe chiare), valgono i limiti della mandibola. */
     if(!R.riga[10])mx=0;else if(mx<0.5||top<0){mx=Math.max(mx,0.6);bas=Math.floor((1.530-Y0)/DY);top=Math.floor((1.566-Y0)/DY);for(let b=bas;b<=top;b++)Lt.bar[b]=Math.max(Lt.bar[b],0.6);}
     Lt.forza=mx;Lt.yTop=top>=0?Y0+(top+1)*DY:0;Lt.yBot=bas>=0?Y0+bas*DY:1.552;
+    {let c0=0,c1=0,c2=0,cn=0;for(let b=0;b<NB;b++){const c=Lt.col[b];if(c&&Lt.bar[b]>0.5&&barbaDi(c,Lt.zig)>0.5){c0+=c[0];c1+=c[1];c2+=c[2];cn++;}}Lt.bc=(acc&&cn>=3)?[c0/cn,c1/cn,c2/cn]:null;}
     /* tinta della pelle sul bordo: il colore visto dove e' pelle (niente barba, niente capelli); altrove quella della quota buona piu' vicina */
     Lt.tinta=[];for(let b=0;b<NB;b++){const c=Lt.col[b];Lt.tinta.push(c&&Lt.bar[b]<0.2&&barbaDi(c,Lt.zig)<0.12?c.slice():null);}
     let pr=-1;for(let b=0;b<NB;b++){if(Lt.tinta[b]){if(pr<0)for(let k=0;k<b;k++)Lt.tinta[k]=Lt.tinta[b].slice();else for(let k=pr+1;k<b;k++){const t=(k-pr)/(b-pr);Lt.tinta[k]=[0,1,2].map(q=>Lt.tinta[pr][q]*(1-t)+Lt.tinta[b][q]*t);}pr=b;}}
@@ -49447,27 +49578,75 @@ function _cuoci470(M,pelleHex){const S=TESTE470,A=S.atl,N=S.S,R=M.R,L=A.lista,pe
     m0*=rr[0];m1*=rr[1];m2*=rr[2];
     if(py>1.47){
       /* BARBA lungo la mandibola: dal bordo utile alla basetta, fra due linee anatomiche */
-      let bar=0;if(Lt.forza>0.3&&Lt.yTop>0&&A.or[i]<0.5){const tt=Math.min(1.25,Math.max(0,(az-AZ0)/(AZE-AZ0))),top=Lt.yTop+(YE_T-Lt.yTop)*Math.min(1,tt),bot=Lt.yBot+(YE_B-Lt.yBot)*Math.min(1,tt),v=(py-bot)/Math.max(0.01,top-bot);
+      let bar=0;
+      if(R.lim){if(Lt.forza>0.3&&Lt.yTop>0&&A.or[i]<0.5){/* [giro 474 · difetto 4] IL BORDO DELLA BARBA DI LATO. Nel 470 era una retta fra due punti con un taglio netto
+          (bordo «dritto» sul biondo) e, sotto l'orecchio, un taglio a quota fissa su texel di 2-3 mm (bordo «frastagliato» sul grigio).
+          Qui: il bordo alto e' una CURVA (resta basso sulla guancia, sale alla basetta), la densita' scende in 5 mm (barba piena) o
+          9 mm (barba corta) invece che in un texel, e la quota del bordo e' mossa da un rumore di ±2,5 mm (onda 7 mm): ne' retta ne'
+          gradini. Sotto la mandibola sfuma in 2 cm; verso l'angolo della mandibola finisce prima dell'orecchio, sfumando. */
+        const t1=Math.min(1,Math.max(0,(az-AZ0)/(AZE-AZ0))),top=Lt.yTop+(YE_T-Lt.yTop)*Math.pow(t1,1.7),bot=Lt.yBot+(YE_B-Lt.yBot)*t1;
+        const nb=(_n470(px*140,py*140,pz*140)-0.5)*0.005+(_n470(px*330,py*330,pz*330)-0.5)*0.002,yy=py+nb,mor=Lt.forza>0.75?0.005:0.009;
+        if(yy<top+mor&&yy>bot-0.02){const v=Math.min(1,Math.max(0,(py-bot)/Math.max(0.01,top-bot))),yq=Lt.yBot+v*(Lt.yTop-Lt.yBot),bf=Math.min(NB-1.001,Math.max(0,(yq-Y0)/DY-0.5)),b0=bf|0,prof=Lt.bar[b0]*(1-(bf-b0))+Lt.bar[b0+1]*(bf-b0);
+          bar=Lt.forza*(0.55+0.45*Math.min(1,prof/Math.max(0.3,Lt.forza)))*_ss470(-mor*0.4,mor,top-yy)*_ss470(-0.018,0.004,yy-bot)*(1-_ss470(AZE-16,AZE+5,az+nb*1400))*_ss470(0.016,0.030,Math.abs(dx));}}}
+      else if(Lt.forza>0.3&&Lt.yTop>0&&A.or[i]<0.5){const tt=Math.min(1.25,Math.max(0,(az-AZ0)/(AZE-AZ0))),top=Lt.yTop+(YE_T-Lt.yTop)*Math.min(1,tt),bot=Lt.yBot+(YE_B-Lt.yBot)*Math.min(1,tt),v=(py-bot)/Math.max(0.01,top-bot);
         if(v>-0.6&&v<1.30){const yq=Lt.yBot+v*(Lt.yTop-Lt.yBot),bf=Math.min(NB-1.001,Math.max(0,(yq-Y0)/DY-0.5)),b0=bf|0;let q=v<0?Lt.forza*(1+v/0.6):(Lt.bar[b0]*(1-(bf-b0))+Lt.bar[b0+1]*(bf-b0));q*=1-_ss470(0.88,1.30,v);
           bar=q*(1-_ss470(AZE-4,AZE+10,az))*_ss470(0.016,0.030,Math.abs(dx));}}
       /* sotto il mento, davanti */
       if(bMento>0.3&&az<AZ0+10&&py<S.MENTO+0.006)bar=Math.max(bar,bMento*_ss470(S.MENTO-0.024,S.MENTO-0.002,py)*_ss470(0.02,0.05,pz));
-      if(bar>0.01){const nn=0.82+0.36*(_n470(px*210,py*210,pz*210)*0.6+_n470(px*420,py*420,pz*420)*0.4),ka=Math.min(1,bar*(0.80+0.30*_n470(px*260,py*260,pz*260)));m0=m0*(1-ka)+bc[0]*nn*ka;m1=m1*(1-ka)+bc[1]*nn*ka;m2=m2*(1-ka)+bc[2]*nn*ka;}
+      if(bar>0.01){const nn=0.82+0.36*(_n470(px*210,py*210,pz*210)*0.6+_n470(px*420,py*420,pz*420)*0.4),ka=Math.min(1,bar*(R.lim?1.15:1)*(0.80+0.30*_n470(px*260,py*260,pz*260))),cb=(R.lim&&Lt.bc&&az>AZ0-6)?Lt.bc:bc;m0=m0*(1-ka)+cb[0]*nn*ka;m1=m1*(1-ka)+cb[1]*nn*ka;m2=m2*(1-ka)+cb[2]*nn*ka;}
       /* CAPELLI di lati, nuca e sommita': colore dei capelli del ritratto, con la grana (fili che scendono dalla cima, oppure ricci) */
       const c=cop[i];if(c>0.01){const dy=py-S.CY,r=Math.hypot(dx,dy,dz)||1,el=Math.acos(Math.max(-1,Math.min(1,dy/r))),th=Math.atan2(dx,dz);
         const fili=_n470(th*46,el*5,1.7)*0.6+_n470(th*120,el*9,4.1)*0.4,ricci=_ss470(0.25,0.75,_n470(px*120,py*120,pz*120))*0.6+_n470(px*330,py*330,pz*330)*0.4,gr=fili*(1-grana)+ricci*grana;
-        const lum=(0.70-0.16*grana)+(0.62+0.34*grana)*gr,ka=Math.min(1,c*(0.90+0.20*_n470(px*260,py*260,pz*260)));m0=m0*(1-ka)+ca[0]*lum*ka;m1=m1*(1-ka)+ca[1]*lum*ka;m2=m2*(1-ka)+ca[2]*lum*ka;}}
+        let lum=(0.70-0.16*grana)+(0.62+0.34*grana)*gr;
+        if(R.lim){const kv=Math.min(0.6,Math.max(0.2,(R.k4&&R.k4.var)||0.3)),ux=dx/r,uy=dy/r,uz=dz/r;
+          if(grana>=0.9){const w=_ciocche474(px,py,pz,M.passo),cl=w[0],sopra=w[1],hh=w[2];const w2=_ciocche474(px+0.31,py+0.17,pz+0.23,M.passo*0.48)[0];lum=(0.66+0.40*cl+0.10*(w2-0.5))*(1+0.12*sopra*cl)*(0.92+0.16*hh);lum=1+(lum-0.95)*(0.7+0.7*kv);}
+          else{const gf=_fili474(ux,uy,uz,grana>0.2?1:0),amp=0.10+0.30*kv;lum=1+(gf-0.5)*2*amp+0.06*Math.cos((_flusso474(ux,uy,uz)[1]-0.95)*3.2);
+            if(grana>0.2){const w=_ciocche474(px,py,pz,0.017);lum*=0.90+0.16*w[0];}}}
+        const ka=Math.min(1,c*(0.90+0.20*_n470(px*260,py*260,pz*260)));m0=m0*(1-ka)+ca[0]*lum*ka;m1=m1*(1-ka)+ca[1]*lum*ka;m2=m2*(1-ka)+ca[2]*lum*ka;}}
     const w=wfr[i];if(w>0.003){R.col(dati[i*2],dati[i*2+1],tmp);
+      if(acc){const hz=Math.hypot(dx,dz)||1,r3=Math.hypot(dx,py-S.CY,dz)||1,eA=_ss470(0.94,0.72,dz/hz),eB=1-_ss470(S.MENTO+0.004,S.MENTO+0.035,py),eT=(1-_ss470(0.60,0.92,dz/r3))*_ss470(0.15,0.45,(py-S.CY)/r3);
+        acc.camp(dati[i*2],dati[i*2+1],tg,1-(1-eA)*(1-eB)*(1-eT));const gl=tg[0]*0.3+tg[1]*0.59+tg[2]*0.11,pk=Math.min(1,Math.max(0,R.camp(R.ps,dati[i*2],dati[i*2+1])));/* la luce vale per tutto (anche barba e occhi), la tinta solo per la pelle */
+        tmp[0]*=gl+(tg[0]-gl)*pk;tmp[1]*=gl+(tg[1]-gl)*pk;tmp[2]*=gl+(tg[2]-gl)*pk;}
       m0=m0*(1-w)+tmp[0]*w;m1=m1*(1-w)+tmp[1]*w;m2=m2*(1-w)+tmp[2]*w;}
     o[i*4]=m0>255?255:m0;o[i*4+1]=m1>255?255:m1;o[i*4+2]=m2>255?255:m2;o[i*4+3]=255;}
   /* margine: fuori dalle isole il colore del vicino coperto (6 giri), poi la carnagione */
   {let fatto=A.cop.slice();for(let giro=0;giro<6;giro++){const nx=fatto.slice();for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;if(fatto[i])continue;let s0=0,s1=0,s2=0,n=0;for(const j of [i-1,i+1,i-N,i+N,i-N-1,i-N+1,i+N-1,i+N+1])if(fatto[j]){s0+=o[j*4];s1+=o[j*4+1];s2+=o[j*4+2];n++;}if(n){o[i*4]=s0/n;o[i*4+1]=s1/n;o[i*4+2]=s2/n;o[i*4+3]=255;nx[i]=1;}}fatto=nx;}
     for(let i=0;i<N*N;i++)if(!fatto[i]){o[i*4]=pe[0];o[i*4+1]=pe[1];o[i*4+2]=pe[2];o[i*4+3]=255;}}
-  g.putImageData(O,0,0);const cov8=new Uint8Array(N*N);for(let i=0;i<N*N;i++)cov8[i]=Math.round(Math.min(1,cop[i])*255);return {cv,lato,bc,bMento,cov8};}
+  g.putImageData(O,0,0);const cov8=new Uint8Array(N*N);for(let i=0;i<N*N;i++)cov8[i]=Math.round(Math.min(1,cop[i])*255);let den8=null;if(dentro){den8=new Uint8Array(N*N);for(let i=0;i<N*N;i++)den8[i]=Math.round(dentro[i]*255);}return {cv,lato,bc,bMento,cov8,den8};}
+/* [giro 474 · difetto 5] IL RILIEVO DEL VISO. La testa ripulita conserva l'ESPRESSIONE del modello del pacchetto: arcata sopraccigliare
+   a spigolo e inclinata verso il naso, bocca piegata in giu', e sulla fronte i resti delle ciocche scolpite. Sotto una luce radente
+   (la notte) quel rilievo fa ombra e ogni volto, anche il piu' sereno, sembra accigliato. Qui il rilievo si NEUTRALIZZA nella geometria:
+   lisciatura di Laplace a maschera (fronte e calotta · arcata · bocca), sui vertici saldati (nessuna cucitura), una volta per livello. */
+function _neutro474(geo){if(geo.userData.neu474)return geo.userData.neu474;const S=TESTE470,P=geo.attributes.position,n=P.count;
+  /* il campo si calcola sul livello piu' fitto (lod0) e si RIPORTA sugli altri: sui livelli bassi un passo di Laplace sposta di centimetri
+     (i vicini stanno a 15 mm) e il volto dipinto non cadeva piu' sulla sua geometria (misurato: somiglianza del lod2 da 0,76-0,86 a 0,66-0,78) */
+  const g0=S.geo.lod0;if(g0&&g0.isBufferGeometry&&g0!==geo){const q0=_neutro474(g0),p0=g0.attributes.position.array,n0=g0.attributes.position.count,out=new Float32Array(P.array);
+    for(let i=0;i<n;i++){const x=out[i*3],y=out[i*3+1],z=out[i*3+2];if(y<1.53)continue;let b=1e9,bj=-1;for(let j=0;j<n0;j++){const dx=p0[j*3]-x,dy=p0[j*3+1]-y,dz=p0[j*3+2]-z,d=dx*dx+dy*dy+dz*dz;if(d<b){b=d;bj=j;}}
+      if(bj>=0&&b<0.012*0.012){out[i*3]+=q0[bj*3]-p0[bj*3];out[i*3+1]+=q0[bj*3+1]-p0[bj*3+1];out[i*3+2]+=q0[bj*3+2]-p0[bj*3+2];}}
+    const rp=_salda470(geo);for(let i=0;i<n;i++){const r=rp[i];if(r!==i){out[i*3]=out[r*3];out[i*3+1]=out[r*3+1];out[i*3+2]=out[r*3+2];}}geo.userData.neu474=out;return out;}
+  const rep=_salda470(geo),I=geo.index.array,pos=new Float32Array(P.array),m=new Float32Array(n);
+  const vic=new Array(n);for(let t=0;t<I.length;t+=3){const a=rep[I[t]],b=rep[I[t+1]],c=rep[I[t+2]];for(const [u,v] of [[a,b],[b,c],[c,a]]){(vic[u]||(vic[u]=new Set())).add(v);(vic[v]||(vic[v]=new Set())).add(u);}}
+  const Cc=geo.attributes.color,q=Cc?Cc.itemSize:0;let mx=0;
+  for(let i=0;i<n;i++){if(rep[i]!==i)continue;const x=pos[i*3]-S.CX,y=pos[i*3+1],z=pos[i*3+2]-S.CZ,or=Cc?Cc.array[i*q+1]/255:0;
+    const fronte=_ss470(1.662,1.676,y)*(1-_ss470(0.3,0.6,or)),arcata=_ss470(0.070,0.052,Math.abs(x))*_ss470(1.640,1.648,y)*_ss470(1.678,1.668,y)*_ss470(0.035,0.055,z),bocca=_ss470(0.040,0.028,Math.abs(x))*_ss470(1.544,1.552,y)*_ss470(1.592,1.582,y)*_ss470(0.05,0.065,z);
+    m[i]=Math.max(fronte*0.85,arcata*0.9,bocca*0.75);if(m[i]>0)mx++;}
+  const giri=14,tmp=new Float32Array(n*3);
+  for(let g=0;g<giri;g++){for(let i=0;i<n;i++){if(rep[i]!==i||m[i]<=0||!vic[i]){tmp[i*3]=pos[i*3];tmp[i*3+1]=pos[i*3+1];tmp[i*3+2]=pos[i*3+2];continue;}let sx=0,sy=0,sz=0,k=0;for(const j of vic[i]){sx+=pos[j*3];sy+=pos[j*3+1];sz+=pos[j*3+2];k++;}const w=m[i]*0.6;tmp[i*3]=pos[i*3]+(sx/k-pos[i*3])*w;tmp[i*3+1]=pos[i*3+1]+(sy/k-pos[i*3+1])*w;tmp[i*3+2]=pos[i*3+2]+(sz/k-pos[i*3+2])*w;}
+    for(let i=0;i<n;i++)if(rep[i]===i){pos[i*3]=tmp[i*3];pos[i*3+1]=tmp[i*3+1];pos[i*3+2]=tmp[i*3+2];}}
+  for(let i=0;i<n;i++){const r=rep[i];if(r!==i){pos[i*3]=pos[r*3];pos[i*3+1]=pos[r*3+1];pos[i*3+2]=pos[r*3+2];}}
+  geo.userData.neu474=pos;geo.userData.neuN474=mx;return pos;}
 /* la CHIOMA come geometria: copia della testa ripulita di quel livello, coi vertici del cuoio capelluto spostati; normali ricalcolate saldate */
-function _chioma470(geo,M){const S=TESTE470,T=THREE,P0=geo.attributes.position,Cc=geo.attributes.color,UV=geo.attributes.uv,q=Cc.itemSize,n=P0.count,pos=new Float32Array(P0.array),N=S.S,C8=M.R.cotta.cov8;let mosso=0;
+function _chioma470(geo,M){const S=TESTE470,T=THREE,P0=geo.attributes.position,Cc=geo.attributes.color,UV=geo.attributes.uv,q=Cc.itemSize,n=P0.count,pos=new Float32Array(M.R.lim?_neutro474(geo):P0.array),N=S.S,C8=M.R.cotta.cov8;let mosso=0;
   /* la copertura dei capelli e' quella gia' calcolata nella cottura (letta alla UV del vertice, massimo di 3x3 texel): il ritratto non serve piu' */
-  for(let i=0;i<n;i++){const sc=Cc.array[i*q]/255;if(sc<=0.01)continue;const px=pos[i*3],py=pos[i*3+1],pz=pos[i*3+2];
+  const D8=M.R.cotta.den8;
+  if(D8){/* [giro 474] spessore per vertice, poi UGUALE sui vertici doppi della mezzeria (ognuno legge la sua isola della trama: senza, in cima
+      alla testa restava una tacca) */
+    const rep=_salda470(geo),spv=new Float32Array(n);
+    for(let i=0;i<n;i++){const sc=Cc.array[i*q]/255;if(sc<=0.01)continue;const tx=Math.min(N-2,Math.max(1,Math.floor(UV.getX(i)*N))),ty=Math.min(N-2,Math.max(1,Math.floor(UV.getY(i)*N)));let c8=0,d8=0;for(let a=-1;a<=1;a++)for(let e=-1;e<=1;e++){const j=(ty+a)*N+tx+e;if(C8[j]>c8)c8=C8[j];if(D8[j]>d8)d8=D8[j];}
+      spv[i]=M.spess(pos[i*3],pos[i*3+1],pos[i*3+2],c8/255,d8/255);}
+    for(let i=0;i<n;i++){const r=rep[i];if(r!==i&&spv[i]>spv[r])spv[r]=spv[i];}for(let i=0;i<n;i++)spv[i]=spv[rep[i]];
+    for(let i=0;i<n;i++){const sp=spv[i];if(sp<=0)continue;const px=pos[i*3],py=pos[i*3+1],pz=pos[i*3+2],dx=px-S.CX,dy=py-S.CY,dz=pz-S.CZ,r=Math.hypot(dx,dy,dz)||1;pos[i*3]=px+dx/r*sp;pos[i*3+1]=py+dy/r*sp;pos[i*3+2]=pz+dz/r*sp;mosso++;}}
+  else for(let i=0;i<n;i++){const sc=Cc.array[i*q]/255;if(sc<=0.01)continue;const px=pos[i*3],py=pos[i*3+1],pz=pos[i*3+2];
     const tx=Math.min(N-2,Math.max(1,Math.floor(UV.getX(i)*N))),ty=Math.min(N-2,Math.max(1,Math.floor(UV.getY(i)*N)));let c8=0;for(let a=-1;a<=1;a++)for(let e=-1;e<=1;e++){const v=C8[(ty+a)*N+tx+e];if(v>c8)c8=v;}
     const c=c8/255;let sp=M.spess(px,py,pz,c);if(sp<=0)continue;
     const dx=px-S.CX,dy=py-S.CY,dz=pz-S.CZ,r=Math.hypot(dx,dy,dz)||1;pos[i*3]=px+dx/r*sp;pos[i*3+1]=py+dy/r*sp;pos[i*3+2]=pz+dz/r*sp;mosso++;}
@@ -49510,7 +49689,7 @@ function testa470(av,fig,opz){try{if(!av||!fig||typeof THREE==='undefined'||type
     const U=av.userData.testa470={n,pelle:(opz&&opz.pelle)||(typeof fig==='object'&&fig.p)||null,tex:null,mod:null,rit:null},file=(typeof fig==='object'&&fig.file)||(opz&&opz.file);if(!file)return false;
     _prep470(()=>{const S=TESTE470,riga=S.dati.t[n+''];if(!riga||av.userData.testa470!==U)return;
       _leggi470(n,file,riga,U.pelle,R=>{if(av.userData.testa470!==U)return;try{U.rit=R;if(!R.mod)R.mod=_modello470(R);U.mod=R.mod;
-          if(!R.tex){const c=_cuoci470(R.mod,U.pelle),t=new THREE.CanvasTexture(c.cv);t.flipY=false;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;R.tex=t;R.cotta={cov8:c.cov8,cv:(typeof window!=='undefined'&&window.__LAB_TIENI470)?c.cv:null,lato:c.lato,bc:c.bc,bMento:c.bMento};R.d=R.val=R.cap=R.bg=null;/* il ritratto letto non serve piu': resta la copertura (262 KB) */}
+          if(!R.tex){const c=_cuoci470(R.mod,U.pelle),t=new THREE.CanvasTexture(c.cv);t.flipY=false;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;R.tex=t;R.cotta={cov8:c.cov8,den8:c.den8,cv:(typeof window!=='undefined'&&window.__LAB_TIENI470)?c.cv:null,lato:c.lato,bc:c.bc,bMento:c.bMento};R.d=R.val=R.cap=R.bg=R.ps=R.val2=R.volto=null;/* il ritratto letto non serve piu': resta la copertura (262 KB) */}
           U.tex=R.tex;_veste470(av);U.pronta=true;}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}});});
     return true;}catch(_e){return false;}}
 function via470(av){try{if(!av)return;const L=[];av.traverse(o=>{if(o.userData&&o.userData.nodo470)L.push(o);});L.forEach(o=>o.parent&&o.parent.remove(o));delete av.userData.testa470;

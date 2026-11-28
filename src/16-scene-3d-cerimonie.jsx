@@ -1558,7 +1558,8 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
     let cap=scat(scat(cap0,5),4),K4=null;
     if(_v474()){K4=_capelli474(d,bg,L,riga,scat);const c4=K4.cap0;
       /* colore dei capelli «pieni»: media dentro la chioma (bordo escluso) e quanto varia la loro luce (serve alla grana cotta) */
-      const dentro=scat(c4,3);let s0=0,s1=0,s2=0,nn=0,sl=0,sl2=0;for(let i=0;i<NN;i++){if(dentro[i]<0.97)continue;s0+=d[i*4];s1+=d[i*4+1];s2+=d[i*4+2];const l=K4.lum[i];sl+=l;sl2+=l*l;nn++;}
+      const dentro=scat(c4,3);let s0=0,s1=0,s2=0,nn=0,sl=0,sl2=0;/* pesata su quanto il pixel NON e' pelle: nei capelli radi o grigi la cute che traspare scaldava la media (grigio → beige) */
+      for(let i=0;i<NN;i++){if(dentro[i]<0.97)continue;const w=0.05+(1-K4.ps[i])*(1-K4.ps[i]);s0+=d[i*4]*w;s1+=d[i*4+1]*w;s2+=d[i*4+2]*w;const l=K4.lum[i];sl+=l*w;sl2+=l*l*w;nn+=w;}
       if(nn>90){ca[0]=s0/nn;ca[1]=s1/nn;ca[2]=s2/nn;K4.var=Math.sqrt(Math.max(0,sl2/nn-(sl/nn)*(sl/nn)))/Math.max(8,sl/nn);}else K4.var=0.25;K4.nPieni=nn;
       for(let i=0;i<NN;i++)cap0[i]=c4[i];cap=scat(scat(c4,3),3);
       if(typeof window!=='undefined'&&window.__LAB_TIENI470){try{const cv=document.createElement('canvas');cv.width=cv.height=L;const g=cv.getContext('2d'),O=g.createImageData(L,L);for(let i=0;i<NN;i++){const h=c4[i],v=K4.volto[i];O.data[i*4]=d[i*4]*(h?0.45:1)+(h?140:0);O.data[i*4+1]=d[i*4+1]*(v?0.6:(h?0.45:1))+(v?100:0);O.data[i*4+2]=d[i*4+2]*(h?0.45:1)+(h?140:0);O.data[i*4+3]=255;}g.putImageData(O,0,0);K4.dbg=cv.toDataURL('image/png');}catch(_e){}}}
@@ -1692,7 +1693,6 @@ function _cuoci470(M,pelleHex){const S=TESTE470,A=S.atl,N=S.S,R=M.R,L=A.lista,pe
         for(let y=0;y<G;y++)for(let x=0;x<G;x++){const j=(y*G+x)*4;let s0=0,s1=0,s2=0,s3=0;for(let e=-r;e<=r;e++){const yy=y+e;if(yy<0||yy>=G)continue;const q=(yy*G+x)*4;s0+=t[q];s1+=t[q+1];s2+=t[q+2];s3+=t[q+3];}A4[j]=s0;A4[j+1]=s1;A4[j+2]=s2;A4[j+3]=s3;}}return A4;};
     /* la pelle MEDIA del ritratto (prima della sfocatura): al centro del volto resta quella, cosi' il viso ha il colore della figurina */
     const pm=[0,0,0];{let pn=0;for(let j=0;j<G*G;j++){pm[0]+=Ps[j*4];pm[1]+=Ps[j*4+1];pm[2]+=Ps[j*4+2];pn+=Ps[j*4+3];}for(let k=0;k<3;k++)pm[k]/=Math.max(1,pn);}
-    if(R.note474)R.note474.pm=pm.map(Math.round);
     sf(Bs,5);sf(Ps,5);const gn=new Float32Array(G*G*6);for(let j=0;j<G*G;j++){const ok=Bs[j*4+3]>1e-3&&Ps[j*4+3]>1e-3;for(let k=0;k<3;k++){const pl=Math.max(1,Ps[j*4+k]/Math.max(1e-6,Ps[j*4+3]));gn[j*6+k]=ok?Math.min(1.9,Math.max(0.5,(Bs[j*4+k]/Bs[j*4+3])/pl)):1;gn[j*6+3+k]=ok?Math.min(1.9,Math.max(0.5,pm[k]/pl)):1;}}
     /* camp(x, y, out, e): guadagno per canale. e=1 → accordo pieno con la pelle di base (bordo del volto, mento, sommita'); e=0 → solo la luce
        di studio tolta, la tinta resta quella del ritratto (centro del volto). In mezzo: media geometrica (nessuno scalino, e' una sfumatura larga) */
@@ -1777,7 +1777,6 @@ function _cuoci470(M,pelleHex){const S=TESTE470,A=S.atl,N=S.S,R=M.R,L=A.lista,pe
         acc.camp(dati[i*2],dati[i*2+1],tg,1-(1-eA)*(1-eB)*(1-eT));const gl=tg[0]*0.3+tg[1]*0.59+tg[2]*0.11,pk=Math.min(1,Math.max(0,R.camp(R.ps,dati[i*2],dati[i*2+1])));/* la luce vale per tutto (anche barba e occhi), la tinta solo per la pelle */
         tmp[0]*=gl+(tg[0]-gl)*pk;tmp[1]*=gl+(tg[1]-gl)*pk;tmp[2]*=gl+(tg[2]-gl)*pk;}
       m0=m0*(1-w)+tmp[0]*w;m1=m1*(1-w)+tmp[1]*w;m2=m2*(1-w)+tmp[2]*w;}
-    if(window.__LAB_COP){m0=cop[i]*255;m1=wfr[i]*255;m2=A.sc[i]*255;}/*DBG474*/
     o[i*4]=m0>255?255:m0;o[i*4+1]=m1>255?255:m1;o[i*4+2]=m2>255?255:m2;o[i*4+3]=255;}
   /* margine: fuori dalle isole il colore del vicino coperto (6 giri), poi la carnagione */
   {let fatto=A.cop.slice();for(let giro=0;giro<6;giro++){const nx=fatto.slice();for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;if(fatto[i])continue;let s0=0,s1=0,s2=0,n=0;for(const j of [i-1,i+1,i-N,i+N,i-N-1,i-N+1,i+N-1,i+N+1])if(fatto[j]){s0+=o[j*4];s1+=o[j*4+1];s2+=o[j*4+2];n++;}if(n){o[i*4]=s0/n;o[i*4+1]=s1/n;o[i*4+2]=s2/n;o[i*4+3]=255;nx[i]=1;}}fatto=nx;}
