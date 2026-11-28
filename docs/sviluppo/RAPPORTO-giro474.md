@@ -266,4 +266,11 @@ node tools/volto-474.mjs /percorso/ritratto.jpg --capelli "ricci medi" --barba -
 | `tests/visual/teste-470.mjs`, `teste-470-partita.mjs` | `CPM_SOPRA=470`, `CPM_PRIMA=470`, `CPM_PREF` per le tavole a confronto |
 | **Nuovi** | `tools/volto-474.mjs` · `tests/visual/lab-474.mjs` (sonda di lavoro, non è un guardiano) · `docs/collaudo-po/474-*.png` (36) · questo rapporto |
 
-**Catena del giro**: in corso al momento di questo commit (primo passo `teste-470` verde); l'esito completo arriva col commit successivo.
+**Catena del giro** (`node ci-runner.mjs giro teste-470 pelle-240 aspetto-412 tunnel-245`, sul build finale, 28/11): **21 verdi su 21**, nessun
+passo ripetuto. Verdi: `teste-470` (tre bracci), `pelle-240`, `aspetto-412`, `tunnel-245` e le 17 sentinelle (`mappa-unica`, `test:logic`,
+`save-compat`, `replay`, `migrazione-194`, `design-system`, `tema-unico`, `griglia-mobile`, `render-3d-023`, `tunnel-285`, `home-298`, `web-237`,
+`career-critical`, `battito-264`, `partita-vera`, `gk-dive-sync`, `schermate-97`).
+Una prima corsa l'ho **fermata io** al secondo passo: `teste-470` era uscito rosso (D2 sullo stempiato, 1,57 contro 1,4) per il ritocco al colore dei
+capelli raccontato al §4; ritirato il ritocco, ricomposto il file e rifatte le foto, la catena è ripartita **da capo** ed è questa.
+I file che la catena riscrive da sé (`docs/governo/STABILITA.json`, le schermate di `docs/collaudo-grafico/`) li ho riportati com'erano: non fanno
+parte di questa consegna. `spalle-146` non è nella catena (rosso anche su main, dichiarato).
