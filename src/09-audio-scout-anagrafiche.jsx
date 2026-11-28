@@ -1277,6 +1277,27 @@ function _auditCopyrightSafety(){
      if(typeof DERBIES!=="undefined")scan("DERBY",Object.values(DERBIES).map(d=>d.name));
      Object.values(EURO_COMP_WINNERS||{}).forEach(a=>scan("EURO",a.map(x=>x.club)));
      Object.values(LEAGUE_RECORDS||{}).forEach(v=>scan("REC",[v.allTimeScorer&&v.allTimeScorer.club,v.seasonRecord&&v.seasonRecord.club]));}
+    /* [giro 458 PO-593, foto PO 220-tabellone-ingresso «PRIDE OF SHEFFIELD» — rosso __CPM_NO_G458B] LE SCRITTE DELLO STADIO. Per ogni club:
+       tutti gli striscioni possibili della curva (ogni motto di ogni lingua, riempito col toponimo del NOME MOSTRATO e con l'anno di
+       fondazione che il gioco gli da'), le scritte della coreografia (sigla e nome corto), il nome dello stadio e i cori con [CLUB] (nome
+       mostrato). Si cercano: le parole vere del 453; per i club RINOMINATI dal 453 anche le parole del nome di prima (citta' o
+       soprannome, es. SHEFFIELD) e l'anno di fondazione del club vero. */
+    if(typeof ULTRAS_POOLS458!=="undefined"&&typeof ultrasToken458==="function"){
+      const _n458=t=>" "+String(t||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()+" ";
+      const W458=_CR_ZONE453.map(w=>_n458(w));
+      const _vuote=new Set(["fc","ac","as","sc","cf","the","of","de","di","del","1","2","04","sud","nord","south","north"]);
+      const _cori=[];try{const _add=o=>{if(!o)return;Object.values(o).forEach(v=>{if(Array.isArray(v))v.forEach(x=>{if(typeof x==="string")_cori.push(x);});else if(v&&typeof v==="object")_add(v);});};_add(CROWD_CHANTS);_add(CROWD_CHANTS_LG);_add(CROWD_CHANTS_NAT);_add(LANG_CHANTS);}catch(_e){}
+      const _stad=(id)=>{try{return (typeof CLUB_STADIUMS!=="undefined"&&CLUB_STADIUMS[id])||"";}catch(_e){return "";}};
+      CLUBS.forEach(c=>{const T=ultrasToken458(c.n),Y=String(clubFoundedYear(c.id)),C=(T||"").charAt(0);
+        const testi=[];Object.values(ULTRAS_POOLS458).forEach(L=>L.forEach(t=>testi.push(t.replace(/^[PFMNC]\|/,"").replace(/\{T\}/g,T).replace(/\{Y\}/g,"ANNO").replace(/\{C\}/g,C))));/* l'anno si giudica a parte (riga in fondo): «1919» come parola vale per il nome, non per ogni anno */
+        testi.push(c.a||"",String(c.n||"").replace(/^(FC|AC|AS|SC|CF|CD|US|SS|SV|RC)\s+/i,""),_stad(c.id));_cori.forEach(t=>testi.push(t.replace(/\[CLUB\]/g,c.n)));
+        const vecchie=[];const pr=(typeof _PRIMA453!=="undefined"&&_PRIMA453[c.id]&&!_NO_G453)?_PRIMA453[c.id]:null;
+        if(pr)_n458(pr[0]).trim().split(" ").forEach(w=>{if(w.length>=4&&!_vuote.has(w)&&_n458(c.n).indexOf(w)<0)/* parola gia' dentro il nome nuovo (Emscher → Emschertal): scelta del 453, non un residuo */vecchie.push(" "+w+" ");});
+        const visti=new Set();testi.forEach(t=>{if(!t)return;const x=_n458(t);
+          W458.forEach((nw,i)=>{if(x.indexOf(nw)>=0){const k="Z"+i+"|"+t;if(!visti.has(k)){visti.add(k);hits.push("STADIO-458 ("+c.id+"): \""+t+"\" ~ "+_CR_ZONE453[i]);}}});
+          vecchie.forEach(w=>{if(x.indexOf(w)>=0){const k="V"+w+"|"+t;if(!visti.has(k)){visti.add(k);hits.push("STADIO-458 ("+c.id+"): \""+t+"\" ~ nome di prima «"+pr[0]+"»");}}});});
+        if(pr&&!_NO_G453&&CLUB_FOUNDED[c.id]&&Y===String(CLUB_FOUNDED[c.id]))hits.push("STADIO-458 ("+c.id+"): anno di fondazione del club vero "+Y+" sugli striscioni");});
+    }
     /* [giro 320] il nome dell'eroe dell'intro (didascalia, maglia, suggerimento del campo Nome) non e' mai un calciatore vero */
     {const _n320=String(EROE_INTRO_320.nome||"");if(_CR_FULLNAMES.has(_n320.toLowerCase()))hits.push("INTRO-EROE: \""+_n320+"\"");
      if(_CR_PLAYERS.some(w=>_n320.split(/\s+/).indexOf(w)>=0))hits.push("INTRO-EROE: \""+_n320+"\" ~ nome reale");}

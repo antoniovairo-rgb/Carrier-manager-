@@ -548,7 +548,11 @@ const _surnBG=(n)=>{const t=String(n||"").trim().split(" ").filter(Boolean);let 
 const CLUB_FOUNDED={sal:1919,juve:1897,inter:1908,milan:1899,nap:1926,rom:1927,laz:1900,fio:1926,tor:1906,ata:1907,bol:1909,gen:1893,sam:1946,cag:1920,ven:1907,par:1913,pal:1900,lec:1908,ver:1903,spe:1906,cre:1903,mod:1912,ces:1940,pis:1909,fro:1928,samp:1920,
   rma:1902,bar:1899,atm:1903,sev:1890,val:1919,bet:1907,ath:1898,liv:1892,mun:1878,mcy:1880,che:1905,ars:1886,tot:1882,new:1892,whu:1895,avl:1874,eve:1878,
   bay:1900,bvb:1909,psg:1970,marse:1899,lyon:1950,mon:1924,ben:1904,por:1893,spo:1906,ajax:1900,psv:1913,feye:1908,gal:1905,fenk:1907,bes:1903,tra:1967,and:1908,club:1891};
-const clubFoundedYear=(id)=>CLUB_FOUNDED[id]||(1897+(Math.abs(hashStr("fnd|"+String(id||"club")))%33));
+/* [giro 458 PO-593 — rosso __CPM_NO_G458B] un club RINOMINATO dal giro 453 non porta piu' l'anno di fondazione del club vero
+   (sugli striscioni «DAL 1919», «SINCE 1905»: l'anno e' un riconoscimento quanto il nome — il 453 aveva messo «1919» fra le parole
+   vere). Per quei club vale l'anno di fantasia deterministico che gia' usano gli altri; per tutti gli altri nulla cambia. */
+const _NO_G458B=typeof window!=="undefined"&&!!window.__CPM_NO_G458B;
+const clubFoundedYear=(id)=>((!_NO_G458B&&!_NO_G453&&CLUB_NOMI_453[id])?0:CLUB_FOUNDED[id])||(1897+(Math.abs(hashStr("fnd|"+String(id||"club")))%33));
 /* [giro 296 PO-535 «Nome corto apposta», decisione PO 18/11 20:30] OGNI CLUB HA ANCHE UN NOME CORTO, accanto a nome e sigla.
    MISURA (giro 272 dubbio 3, rimisurato al 296 a 375x667): in cerimonia dopo i rigori la striscia in alto ha ~62-77 px per il nome;
    «Salernum 1919» (71,6 px) non ci sta e la scala NomeSquadra182 scendeva alla sigla: «SLR» scritto accanto allo stemma che dice

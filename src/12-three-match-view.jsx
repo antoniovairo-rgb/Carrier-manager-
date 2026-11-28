@@ -507,7 +507,7 @@ function ThreeMatchView(props){
     let pal;try{pal=getStadiumPalette(club);}catch(e){pal={skyTop:0x050810,skyHorizon:0x0c2050,fog:0x061430,grassA:0x2c6a1d,grassB:0x357a24,ambient:0xd0e4ff,ambInt:0.5,flood:0xffffff};}
     // Atmosfera dinamica: la NOTTE resta IDENTICA alla palette di lega (atmosfera da preservare);
     // solo day/dusk e il meteo modulano cielo, nebbia e intensità luci.
-    const tod=timeOfDay||"night",wfx=weather&&weather.pitchFx; // wfx: null|wind|rain|fog|snow|storm
+    const tod=timeOfDay||"night",wfx=(_CPM_TEST&&typeof window!=="undefined"&&window.__CPM_WFX458)||(weather&&weather.pitchFx); // wfx: null|wind|rain|fog|snow|storm · [giro 458] __CPM_WFX458 (solo banco) forza il meteo del 3D
     let skyCol=pal.skyTop,fogCol=pal.fog,ambInt=pal.ambInt*1.46,sunInt=1.06,sunColor=pal.flood,hemiInt=0.56,fogNear=95,fogFar=260;/* [7.278.0 collaudo PO «live match leggermente piu luminoso, soprattutto di notte»] La notte e il ramo di DEFAULT: torri di luce (sunInt) +22%, ambiente +28% e cielo/prato (hemi) da 0.30 a 0.44 → i giocatori e le linee si leggono senza slavare il manto. */
     if(tod==="day"){skyCol=0x6fa8dc;fogCol=0xbcd0e0;ambInt=0.66;sunInt=0.86;sunColor=0xfff6e8;hemiInt=0.46;fogNear=150;fogFar=360;}/* Sprint 3D-G1: intensità ridotte → niente erba slavata (renderer senza tonemapping) */
     else if(tod==="dusk"){skyCol=0x2a1530;fogCol=0x2c1622;ambInt=0.60;sunInt=0.82;sunColor=0xffb070;hemiInt=0.42;fogNear=110;fogFar=290;}
@@ -2858,10 +2858,52 @@ function ThreeMatchView(props){
        _bY=Math.min(_bY,_dietro-_bH/2);_bY=Math.max(_bY,_piede+_bH/2);
      }catch(_e895){}}
      try{if(typeof window!=="undefined")window.__CPM_JUMBO455={y:+_bY.toFixed(2),h:+_bH.toFixed(2),endH:+_endH455.toFixed(2),lvl:_lvS455,x:55,w:+_bW.toFixed(2),sky:skyCol,tpl:(sr.current._stad455||{}).tpl||null,cap:(sr.current._stad455||{}).cap||null,traliccio:_lvS455<=0,sud:(_sc455&&_sc455.curve&&_sc455.curve.sud)||null};}catch(_e455){}/* [C7] + larghezza, cielo, traliccio e la sagoma della Curva Sud che sta DAVVERO dietro (sola lettura) *//* sonda: il guardiano confronta il bordo basso dello schermo con la sommita' della tribuna */
+     /* [giro 458 PO-593, foto PO 220-tabellone-ingresso «il tabellone delle curve con il risultato e' troppo grande e nasconde parte delle
+        coreografie. Rivedi le dimensioni e posizioni in base alla tipologia di stadio» — rosso __CPM_NO_G458] IL MAXISCHERMO SALE SOPRA LA
+        CURVA. Misurato (sonda-458, camere vere, maschere di render): incastonato nella gradinata al centro della Curva Sud copriva il
+        22-33% della coreografia di casa, e l'11-15% del pannello era coperto dalle file della curva che gli stavano DAVANTI (i «puntini e
+        quadratini bianchi» della foto: tifosi e bandiere, non la trama). L'angolo non va: la tasca libera fra linea di fondo, piede della
+        curva e muro della tribuna e' nulla negli impianti stretti (inglese 0x0, provincia 0x0,24 — misurato per tipologia).
+        PERCHE' SOPRA: la gradinata e' un piano che sale verso il fondo, e ogni camera del gioco sta sopra quel piano prolungato (al
+        centro del campo il piano e' sotto terra); quindi il raggio verso un punto della gradinata arriva alla verticale del bordo alto
+        PIU' IN BASSO del bordo. Un pannello col bordo basso sopra il bordo alto della curva (+ il rialzo della coreografia, 1,3 sul piano
+        + 0,6 di sporgenza) non copre la coreografia da nessuna camera, e davanti non ha piu' nessuna fila.
+        PER TIPOLOGIA: con la copertura il pannello si posa sul TETTO (bordo basso 0,5 sopra il colmo), senza copertura su due montanti che
+        salgono da dietro la gradinata (bordo basso 2,4 sopra il bordo alto). La larghezza va col livello dell'impianto (provincia/borgo
+        12 · medi 13 · grandi 14 · arene 15; rapporto del pannello invariato, 7,7/17): lassu' c'e' cielo, non coreografia. */
+     let _rotY458=-Math.PI/2,_bX458=55,_bZ458=0,_pil458=null;
+     const _cg458=(_sc455&&_sc455.curve)||null;
+     if(_cg458&&_cg458.sud&&!_fissa455&&!(typeof window!=="undefined"&&window.__CPM_NO_G458)){try{
+       const _sd=_cg458.sud,_tetto=_sd.roofTop!=null;
+       const _want=_lvS455<=0?12:_lvS455===1?13:_lvS455===2?14:15;
+       const _k=_want/_bW;_bW=_want;_bH*=_k;
+       /* la sagoma VERA della Curva Sud (riquadro delle sue mesh): la quota stimata del tetto in _sudGeo e' piu' bassa di quella costruita
+          (tedesco: 34,66 stimata, colmo vero 37,8 — la falda copriva il bordo basso del pannello dalle camere basse, misurato col raggio) */
+       let _maxY=-1e9,_roofX=1e9;try{const _g=_sc455.sud458;if(_g){_g.updateMatrixWorld(true);const _bb=new THREE.Box3(),_all=[];
+         _g.traverse(o=>{if(o.isMesh&&o.geometry&&!o.isInstancedMesh){_bb.setFromObject(o);if(isFinite(_bb.max.y)){_all.push([_bb.min.x,_bb.max.y]);if(_bb.max.y>_maxY)_maxY=_bb.max.y;}}});
+         for(const [mx,my] of _all)if(my>_maxY-2.5&&mx<_roofX)_roofX=mx;}}catch(_eb){}
+       const _base=_tetto?Math.max(_sd.top,_sd.roofTop,isFinite(_maxY)?_maxY:-1e9)+0.5:Math.max(_sd.top+2.4,isFinite(_maxY)?_maxY+1.0:-1e9);
+       /* col tetto sul FILO ANTERIORE della copertura: piu' indietro la falda lo nasconde (misurato: tedesco 100% del pannello coperto
+          dal tetto con il pannello sulla verticale del bordo alto) */
+       _bX458=_tetto?(_roofX<1e8?_roofX+0.4:(_sd.roofFrontX!=null?_sd.roofFrontX+0.4:_sd.topX)):_sd.topX;_bY=_base+_bH/2;
+       _pil458={x:_bX458,base:+_base.toFixed(2),maxY:isFinite(_maxY)?+_maxY.toFixed(2):null,roofX:_roofX<1e8?+_roofX.toFixed(2):null,tetto:_tetto,top:_sd.top,roofTop:_sd.roofTop,topX:_sd.topX};
+     }catch(_e458){_bX458=55;_pil458=null;}}
+     try{if(typeof window!=="undefined"&&_pil458&&window.__CPM_JUMBO455){const J=window.__CPM_JUMBO455;J.prima458={y:J.y,h:J.h,w:J.w,x:J.x};J.y=+_bY.toFixed(2);J.h=+_bH.toFixed(2);J.w=+_bW.toFixed(2);J.x=+_bX458.toFixed(2);
+       J.sostegno458={tetto:_pil458.tetto,colmo:_pil458.maxY,base:_pil458.base,montantiDa:_pil458.tetto?Math.max(0,_pil458.base-0.8):0,montantiA:+(_bY-_bH/2).toFixed(2)};}}catch(_e){}/* [giro 458] il testimone del 455/C7 dice dove sta DAVVERO il pannello (prima del 458 restava ai numeri di prima) */
+     try{if(typeof window!=="undefined")window.__CPM_JUMBO458={x:+_bX458.toFixed(2),y:+_bY.toFixed(2),z:+_bZ458.toFixed(2),w:+_bW.toFixed(2),h:+_bH.toFixed(2),ry:+_rotY458.toFixed(3),lvl:_lvS455,angolo:!!_pil458,tasca:_pil458,curva:_cg458?{sideX:_cg458.sideX,sideW:_cg458.sideW,endZ:_cg458.endZ,depthEnd:_cg458.depthEnd,depthHome:_cg458.depthHome,hEnd:_cg458.hEnd}:null,tpl:(sr.current._stad455||{}).tpl||null};}catch(_e){}
      const _board=new THREE.Mesh(new THREE.PlaneGeometry(_bW,_bH),new THREE.MeshBasicMaterial({map:_sbTex,transparent:true,opacity:0.98,side:THREE.DoubleSide}));
-     _board.position.set(55,_bY,0);_board.rotation.y=-Math.PI/2;scene.add(_board);
-     const _frame=new THREE.Mesh(new THREE.BoxGeometry(0.5,_bH*0.96,_bW*1.06),new THREE.MeshLambertMaterial({color:0x0a0f1c}));_frame.position.set(55.3,_bY,0);scene.add(_frame);
-     if(_lvS455<=0){/* traliccio: due montanti e una traversa, dal terreno al telaio */
+     _board.position.set(_bX458,_bY,_bZ458);_board.rotation.y=_rotY458;scene.add(_board);
+     /* il telaio sta 0,3 DIETRO il pannello, lungo la sua normale */
+     const _nX458=Math.sin(_rotY458),_nZ458=Math.cos(_rotY458);
+     const _frame=new THREE.Mesh(new THREE.BoxGeometry(0.5,_bH*0.96,_bW*1.06),new THREE.MeshLambertMaterial({color:0x0a0f1c}));_frame.position.set(_bX458-_nX458*0.3,_bY,_bZ458-_nZ458*0.3);_frame.rotation.y=_rotY458+Math.PI/2;scene.add(_frame);
+     sr.current._jb458={board:_board,frame:_frame,w:_bW,h:_bH};/* [giro 458] i pezzi del maxischermo, per il testimone di copertura (__CPM_COPRE458) */
+     if(_pil458){/* il sostegno: due montanti dal terreno (dentro e dietro la gradinata: si vedono solo sopra il bordo alto o sopra il
+         tetto) fino al telaio, e una traversa sotto il pannello */
+       const _tm=new THREE.MeshLambertMaterial({color:0x353b46});
+       const _y0=_pil458.tetto?Math.max(0,_pil458.base-0.8):0,_lh=Math.max(0.3,_bY-_y0);/* col tetto i montanti partono dalla falda: da terra passerebbero davanti ai tifosi */
+       for(const _o of [-_bW*0.34,_bW*0.34]){const _leg=new THREE.Mesh(new THREE.BoxGeometry(0.45,_lh,0.45),_tm);_leg.position.set(_bX458+0.75,_y0+_lh/2,_o);scene.add(_leg);}
+       const _cr=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,_bW*0.72),_tm);_cr.position.set(_bX458+0.75,_bY-_bH/2-0.15,0);scene.add(_cr);}
+     else if(_lvS455<=0){/* traliccio: due montanti e una traversa, dal terreno al telaio */
        const _tm=new THREE.MeshLambertMaterial({color:0x353b46});
        for(const _tz of [-_bW*0.36,_bW*0.36]){const _leg=new THREE.Mesh(new THREE.BoxGeometry(0.42,_bY,0.42),_tm);_leg.position.set(55.35,_bY/2,_tz);scene.add(_leg);}
        const _cross=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,_bW*0.72),_tm);_cross.position.set(55.35,_bY*0.52,0);scene.add(_cross);}}
@@ -2901,7 +2943,18 @@ function ThreeMatchView(props){
          (texture radiale) + opacità/size ridotte → nevica ma il campo resta leggibile. */
       let _snowTex=null;
       if(isSnow){const _sc=document.createElement('canvas');_sc.width=_sc.height=16;const _sx=_sc.getContext('2d');const _sg=_sx.createRadialGradient(8,8,0,8,8,8);_sg.addColorStop(0,'rgba(255,255,255,0.95)');_sg.addColorStop(0.45,'rgba(255,255,255,0.55)');_sg.addColorStop(1,'rgba(255,255,255,0)');_sx.fillStyle=_sg;_sx.fillRect(0,0,16,16);_snowTex=new THREE.CanvasTexture(_sc);}
-      const wmat=new THREE.PointsMaterial({color:isSnow?0xffffff:0xbcd8ee,size:isSnow?0.48:0.3,map:_snowTex,transparent:true,opacity:isSnow?0.55:0.5,depthWrite:false});
+      /* [giro 458 PO-593, foto PO 220-tabellone-ingresso «quadratini e puntini bianchi sparsi» — rosso __CPM_NO_G458] LA PIOGGIA ERA FATTA
+         DI QUADRATI. Il 6.3.3 aveva dato una trama solo alla neve: le gocce restavano punti SENZA trama, cioe' quadrati pieni (0,3 con
+         l'attenuazione: vicino alla camera grandi come un pugno), sparsi sul maxischermo e sul prato. Misurato con la bisezione della
+         sonda-458: nascosti i soli Points, i pixel del maxischermo coperti da altro passano da 2,2% a 0, e dei tre Points visibili l'unico
+         che si vede e' la pioggia (650 punti, 0xbcd8ee, map assente). Ora ogni goccia e' una STRISCIA verticale sottile e sfumata. */
+      let _rainTex=null;
+      if(!isSnow&&!(typeof window!=='undefined'&&window.__CPM_NO_G458)){const _rc=document.createElement('canvas');_rc.width=_rc.height=16;const _rx=_rc.getContext('2d');
+        const _rg=_rx.createLinearGradient(0,0,0,16);_rg.addColorStop(0,'rgba(255,255,255,0)');_rg.addColorStop(0.5,'rgba(255,255,255,0.9)');_rg.addColorStop(1,'rgba(255,255,255,0)');
+        _rx.fillStyle=_rg;_rx.fillRect(7,0,2,16);_rainTex=new THREE.CanvasTexture(_rc);}
+      try{if(typeof window!=='undefined'){let _op=0;if(_rainTex){const d=_rainTex.image.getContext('2d').getImageData(0,0,16,16).data;for(let i=3;i<d.length;i+=4)if(d[i]>25)_op++;}
+        window.__CPM_PIOGGIA458={meteo:wfx,trama:!!(isSnow?_snowTex:_rainTex),pieni:isSnow||_rainTex?+(_op/256).toFixed(3):1};}}catch(_e){}/* testimone: quota dei texel pieni della goccia (1 = quadrato pieno) */
+      const wmat=new THREE.PointsMaterial({color:isSnow?0xffffff:0xbcd8ee,size:isSnow?0.48:(_rainTex?0.42:0.3),map:isSnow?_snowTex:_rainTex,transparent:true,opacity:isSnow?0.55:0.5,depthWrite:false});
       const wpts=new THREE.Points(wgeo,wmat);scene.add(wpts);
       wParticles={pts:wpts,pos:wpos,N,vy:isSnow?6:(wfx==="storm"?72:50),snow:isSnow};
     }
@@ -3001,7 +3054,7 @@ function ThreeMatchView(props){
     const _tHCol=sHome,_tACol=sAway;
     const _hc2=homeClub?.c2||"#f0f0f0",_ac2=(!(typeof window!=='undefined'&&window.__CPM_NO_G171)&&stadiumAwayCol2)||"#f0f0f0";/* [giro 171 PO-368] bandiere, sciarpe e teli ospiti col SECONDO colore sociale del club ospite (era un bianco fisso). Rosso __CPM_NO_G171 */
     const _tifoSeed=(_adSeed44>>>0)||1;/* seed per-match (deterministico) per disegni bandiere/nomi gruppi */
-    const _ultrasToken=(nm)=>{const t=String(nm||"").replace(/\b(FC|AC|AS|US|SS|SC|CF|CD|SD|RC|AT|KV|BV|SV|VF[BL]|Real|Athletic|Atletico|Sporting|Racing|Club|Deportivo|United|City|Town|County|Calcio|U18)\b/gi," ").trim().split(/\s+/).filter(Boolean).sort((a,b)=>b.length-a.length)[0]||"";return t.toUpperCase();};
+    const _ultrasToken=ultrasToken458;/* [giro 458] stessa regola, ora globale (src/10): la usa anche l'audit delle scritte dello stadio */
     /* [7.174.0 collaudo PO «perché le bandiere hanno la F?»] l iniziale era charAt(0) del nome GREZZO («FC Parmense» → F
        di FC, senza significato): ora è l iniziale del TOPONIMO (_ultrasToken → P di PARMENSE, S di SALERNUM). */
     const _fhPool=[0,1,2,3].map(d=>_mkFlagTex(_tHCol,_hc2,d,String(stadiumHomeAbbr||homeClub?.a||_ultrasToken(stadiumHomeName||homeClub?.n||"").slice(0,3)).toUpperCase()));/* [7.175.0] sigla intera (SAL/PAR/NRZ) */
@@ -3083,24 +3136,7 @@ function ThreeMatchView(props){
       /* FR — régions avec article + adjectifs */ MORBIHAN:"E",DOUBS:"E",HAVRE:"E",VALENCIEN:"M",RENNESE:"E",NANTESE:"E",LILLESE:"E",REMENSE:"E",
       /* PT */ "LEÕES":"N",PANTERAS:"N",AVES:"N",MINHOTO:"M",VIMARANENSE:"E",VERDE:"E",FARENSE:"E",
     };
-    const _ULTRAS_POOLS={
-        it:["P|FEDELISSIMI {T}","F|GRADINATA {T}","P|FIGLI DI {T}","M|CUORE {T}","FORZA {T}","SEMPRE {T}","GENERAZIONE {Y}","M|GRUPPO {T} {Y}","F|CURVA {T} {Y}","C|{T} SIAMO NOI",
-            "UN SOLO GRIDO","NOI CON VOI","UNA SOLA VOCE","I NOSTRI COLORI","DAL {Y} CON TE","FINO ALL'ULTIMO MINUTO","{T} SEMPRE CON TE","{T} NEL CUORE","F|PASSIONE {T}","F|ANIMA {T}","M|ORGOGLIO {T}","SETTORE {C} {Y}","{T} FINO ALLA FINE"],
-        de:["SZENE {T}","KURVE {T}","NORDTRIBÜNE {T}","HERZBLUT {T}","FÜR IMMER {T}","GENERATION {Y}","BLOCK {C} {Y}","JUNGS DER KURVE","P|STOLZ VON {T}","P|AUS LIEBE ZU {T}",
-            "IMMER TREU","UNSERE FARBEN","SEIT {Y} DABEI","BIS ZUM ENDE","EINE STADT EIN VEREIN","FREUNDE DER KURVE","MIT HERZ UND STIMME","TREU SEIT {Y}"],
-        en:["{T} FAITHFUL","P|SONS OF {T}","N|SONS OF THE {T}","P|PRIDE OF {T}","N|PRIDE OF THE {T}","THE TERRACE {Y}","GENERATION {Y}","{T} YOUTH {Y}","{C} END {Y}","SPIRIT OF {Y}",
-            "ALWAYS THERE","VOICE OF THE TERRACE","TRUE COLOURS","SINCE {Y}","P|STAND UP FOR {T}","N|UP THE {T}","{T} TILL THE END","THROUGH THICK AND THIN","ONE CLUB ONE CITY","COME ON {T}"],
-        es:["F|PEÑA {T}","F|GRADA {T}","M|FONDO {T} {Y}","P|FIELES DE {T}","P|HIJOS DE {T}","SIEMPRE {T}","VAMOS {T}","GENERACIÓN {Y}","M|FONDO {C} {Y}","F|AFICIÓN {T} {Y}",
-            "P|ORGULLO DE {T}","P|ALMA DE {T}","P|CORAZÓN DE {T}","P|GENTE DE {T}","DESDE {Y}","NUESTROS COLORES","UNA SOLA VOZ","HASTA EL FINAL","{T} HASTA EL FINAL","{T} EN EL CORAZÓN"],
-        fr:["VIRAGE {T}","F|JEUNESSE {T}","F|TRIBUNE {T}","P|ENFANTS DE {T}","KOP {T} {Y}","ALLEZ {T}","TOUJOURS {T}","GÉNÉRATION {Y}","FIDÈLES {Y}","TRIBUNE {C} {Y}",
-            "P|CŒUR DE {T}","P|FIERTÉ DE {T}","P|ÂME DE {T}","DEPUIS {Y}","NOS COULEURS","UNE SEULE VOIX","JUSQU'AU BOUT","{T} DANS LE CŒUR","TOUJOURS LÀ","KOP {C} {Y}"],
-        pt:["F|BANCADA {T}","F|NAÇÃO {T}","FORÇA {T}","P|FILHOS DE {T}","GERAÇÃO {Y}","SEMPRE {T}","{T} NO CORAÇÃO","F|BANCADA {T} {Y}","BANCADA {C} {Y}","P|ORGULHO DE {T}",
-            "P|PAIXÃO POR {T}","N|PAIXÃO PELOS {T}","SEMPRE FIÉIS","DESDE {Y}","AS NOSSAS CORES","UMA SÓ VOZ","P|ALMA DE {T}","ATÉ AO FIM","{T} ATÉ AO FIM"],
-        nl:["P|JONGENS VAN {T}","SUPPORTERS {T}","NOORDTRIBUNE {Y}","ZUIDTRIBUNE {T}","P|TROTS VAN {T}","GENERATIE {Y}","TROUWE AANHANG {Y}","ÉÉN STEM {T}","TRIBUNE {C} {Y}","P|HART VAN {T}",
-            "ALTIJD TROUW","ONZE KLEUREN","SINDS {Y}","P|ZIEL VAN {T}","TOT HET EINDE","SAMEN STERK","VOOR ALTIJD {T}"],
-        tr:["{T} TARAFTARI","{T} ÇOCUKLARI","TRİBÜN {T}","TRİBÜN {Y}","{Y} KUŞAĞI","{T} YÜREĞİ","{T} SEVDASI","{T} GURURU","TRİBÜN {C} {Y}","HAYDİ {T}",
-            "SONSUZ AŞK","TEK YÜREK","RENKLERİMİZ","{Y} YILINDAN BERİ","SONUNA KADAR","TEK SES","AŞKIMIZ {T}","HEP BİRLİKTE"],
-      };
+    const _ULTRAS_POOLS=ULTRAS_POOLS458;/* [giro 458] il catalogo vive in src/10 (globale): l'audit del copyright lo legge senza aprire una partita */
     const _UID=10;// quanti template iniziali sono NOMI DI GRUPPO (identità) — il resto sono motti
     const _ultrasName=(nm,seed,slot,nat,fid)=>{const T=_ultrasToken(nm);const yr=clubFoundedYear(fid||nm);const L=_ultrasLang(nat);
       const P0=_ULTRAS_POOLS[L]||_ULTRAS_POOLS.it;
@@ -3134,7 +3170,7 @@ function ThreeMatchView(props){
       return _fill(cand[_k%cand.length]);};
     if(_CPM_TEST&&typeof window!=='undefined'){window.__CPM_ULTRAS=(nm,seed,slot,nat,fid)=>_ultrasName(nm,seed,slot,nat,fid);window.__CPM_ULTRAS.cls=(nm)=>({t:_ultrasToken(nm),c:_TOK_CLASS[_ultrasToken(nm)]||"P"});}/* [7.191.0] classe grammaticale del token esposta alla probe *//* [7.187.0] hook test-only per la probe identità/collisioni (spento in store build) *//* [7.174.0 collaudo PO «c è quasi sempre BRIGATA»] causa VERA: adSeed deriva dal club dell EROE+stagione → identico in ogni gara, e il nome del club NON entrava nell indice → ogni stadio mostrava la stessa struttura (BRIGATA <città>). Ora il nome è nell hash (+ avalanche _mix32) → gruppo diverso per club, stabile nella stagione. *//* [7.174.0 collaudo PO «c è quasi sempre BRIGATA»] l indice senza avalanche collassava: i seed hashStr di club/slot simili condividono il residuo mod 11 → stesso nome ovunque. _mix32 decorrelALL i bucket. */
     const _dkTifo=(h,f)=>{try{const n=parseInt(String(h).replace('#',''),16);return 'rgb('+Math.round(((n>>16)&255)*f)+','+Math.round(((n>>8)&255)*f)+','+Math.round((n&255)*f)+')';}catch(e){return '#20242c';}};
-    const _mkStriscione=(cx,z,rotY,c1Hex,c2Hex,text,yPos,led657,ledW,ledH)=>{const sc=document.createElement("canvas");sc.width=1024;sc.height=110;const sx=sc.getContext("2d");
+    const _mkStriscione=(cx,z,rotY,c1Hex,c2Hex,text,yPos,led657,ledW,ledH)=>{const sc=document.createElement("canvas");try{if(_CPM_TEST&&typeof window!=="undefined")(window.__CPM_SCRITTE458=window.__CPM_SCRITTE458||[]).push(String(text||""));}catch(_e458){}/* [giro 458] testimone: le scritte davvero disegnate */sc.width=1024;sc.height=110;const sx=sc.getContext("2d");
       /* [7.657.0 - IL CARTELLONE DEL NOME E' UN LED PICCOLO CHE SCORRE. Collaudo PO (screenshot):
          "il pannello/cartellone con il nome dello stadio deve essere molto piu' piccolo e con led
          a scorrimento". In modalita' led657: fondo quasi nero, testo color LED con scanline,
@@ -3321,7 +3357,7 @@ function ThreeMatchView(props){
           x.strokeStyle='rgba(0,0,0,0.20)';x.lineWidth=1;for(let gx=0;gx<=W;gx+=cs){x.beginPath();x.moveTo(gx+0.5,0);x.lineTo(gx+0.5,H);x.stroke();}
           for(let gy=0;gy<=H;gy+=cs){x.beginPath();x.moveTo(0,gy+0.5);x.lineTo(W,gy+0.5);x.stroke();}
           const tx=new THREE.CanvasTexture(cv);if(THREE.sRGBEncoding!=null)tx.encoding=THREE.sRGBEncoding;return tx;};
-        const _txt=(x,t,cx,cy,mw,fs,col)=>{const L=String(t||"").toUpperCase();if(!L)return;x.font="900 "+fs+"px Arial, sans-serif";const w=x.measureText(L).width;if(w>mw){fs=Math.max(18,Math.floor(fs*mw/w));x.font="900 "+fs+"px Arial, sans-serif";}
+        const _txt=(x,t,cx,cy,mw,fs,col)=>{const L=String(t||"").toUpperCase();if(!L)return;try{if(_CPM_TEST&&typeof window!=="undefined")(window.__CPM_SCRITTE458=window.__CPM_SCRITTE458||[]).push(L);}catch(_e458){}x.font="900 "+fs+"px Arial, sans-serif";const w=x.measureText(L).width;if(w>mw){fs=Math.max(18,Math.floor(fs*mw/w));x.font="900 "+fs+"px Arial, sans-serif";}
           x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=Math.max(4,fs*0.09);x.strokeStyle="rgba(0,0,0,0.45)";x.strokeText(L,cx,cy);x.fillStyle=col;x.fillText(L,cx,cy);};
         /* i disegni: x = contesto, ox = origine orizzontale (la «gira» ne affianca due), a/b = i due colori */
         const D={
@@ -3402,6 +3438,53 @@ function ThreeMatchView(props){
         const pts=new THREE.Points(g,new THREE.PointsMaterial({size:0.26,vertexColors:true,transparent:true,opacity:0,depthWrite:false,sizeAttenuation:true}));
         pts.visible=false;pts.frustumCulled=false;scene.add(pts);G.cori=pts;G.nC=n;}
       return G;}catch(_e206){try{if(typeof window!=='undefined')window.__CPM_ING206ERR=String(_e206&&_e206.message||_e206);}catch(_e){}return null;}})();
+    /* [giro 458 PO-593] TESTIMONE (solo banco): quanta parte della COREOGRAFIA copre il maxischermo dalla camera di questo momento.
+       Tre maschere col renderer vero e la camera vera (stessa proiezione dello schermo): (1) la coreografia sola, (2) il maxischermo solo
+       (pannello + telaio), (3) la scena intera col pannello tinto di un colore-firma: i pixel del pannello che NON hanno la firma sono
+       coperti da qualcos'altro (gradinate, tifosi, bandiere = i «puntini bianchi» della foto del PO). Copertura = |1 ∩ 2| / |1|.
+       Leggibilita': altezza in px CSS delle cifre del punteggio (cap-height di 92 px su 232 della tela = 0,284 del pannello) e quota del
+       pannello dentro il quadro. Nessuna allocazione nel ciclo: gira solo quando la sonda lo chiama. */
+    if(_CPM_TEST&&typeof window!=='undefined'){window.__CPM_COPRE458=()=>{try{
+      const jb=sr.current._jb458;const co=(_G206&&_G206.coreo)?_G206.coreo.filter(m=>m&&m.userData&&m.userData.coreo206==='casa'):[];
+      const cw=renderer.domElement.clientWidth||renderer.domElement.width,ch=renderer.domElement.clientHeight||renderer.domElement.height;
+      const W=Math.max(64,Math.round(cw/2)),H=Math.max(64,Math.round(ch/2));
+      const rt=new THREE.WebGLRenderTarget(W,H);const buf=new Uint8Array(W*H*4);
+      const om=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,fog:false});
+      const cc=new THREE.Color();renderer.getClearColor(cc);const ca=renderer.getClearAlpha(),bg=scene.background,cm=camera.layers.mask;
+      const mask=(objs)=>{const sv=objs.map(o=>[o,o.visible]);for(const o of objs){o.layers.enable(30);o.visible=true;}
+        camera.layers.set(30);scene.overrideMaterial=om;scene.background=null;renderer.setRenderTarget(rt);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(scene,camera);
+        renderer.readRenderTargetPixels(rt,0,0,W,H,buf);const m=new Uint8Array(W*H);for(let i=0;i<W*H;i++)m[i]=buf[i*4]>127?1:0;
+        for(const [o,v] of sv){o.layers.disable(30);o.visible=v;}camera.layers.mask=cm;scene.overrideMaterial=null;scene.background=bg;renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);return m;};
+      const out={W,H,coreo:co.length};
+      const mC=co.length?mask(co):null;const mB=jb?mask([jb.board]):null;
+      let nC=0,nB=0,nI=0;for(let i=0;i<W*H;i++){if(mC&&mC[i])nC++;if(mB&&mB[i]){nB++;if(mC&&mC[i])nI++;}}
+      out.pxCoreo=nC;out.pxBoard=nB;out.pxCopre=nI;out.copre=nC?+(nI/nC).toFixed(4):null;
+      /* artefatti: la scena intera col pannello tinto di magenta pieno; dentro la maschera del pannello, quanti pixel non sono magenta */
+      if(jb&&nB){const m0=jb.board.material,mg=new THREE.MeshBasicMaterial({color:0xff00ff,side:THREE.DoubleSide,fog:false,toneMapped:false,transparent:m0.transparent,depthWrite:m0.depthWrite});
+        /* fumogeni e coriandoli dell'ingresso passano davanti di proposito e per pochi secondi, la pioggia e' meteo: non sono ostacoli fissi, si tolgono dalla misura */
+        const fx=[];try{if(_G206){for(const f of _G206.fumo)fx.push([f,f.visible]);if(_G206.cori)fx.push([_G206.cori,_G206.cori.visible]);}if(wParticles&&wParticles.pts)fx.push([wParticles.pts,wParticles.pts.visible]);}catch(_e){}/* + la pioggia: e' meteo, si giudica a parte (__CPM_PIOGGIA458) */for(const [o] of fx)o.visible=false;
+        jb.board.material=mg;renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,camera);renderer.readRenderTargetPixels(rt,0,0,W,H,buf);renderer.setRenderTarget(null);jb.board.material=m0;mg.dispose();
+        for(const [o,v] of fx)o.visible=v;
+        let nA=0;const pc=[];for(let i=0;i<W*H;i++){if(!mB[i])continue;const r=buf[i*4],g=buf[i*4+1],b=buf[i*4+2];if(!(r>200&&g<60&&b>200)){nA++;if(pc.length<400&&(nA%3===1))pc.push([((i%W)+0.5)/W*2-1,(Math.floor(i/W)+0.5)/H*2-1]);}}sr.current._pc458=pc;
+        out.pxCoperti=nA;out.coperti=+(nA/nB).toFixed(4);}
+      /* leggibilita': altezza del pannello e delle cifre in px CSS, e quota del pannello dentro il quadro */
+      if(jb){const p=jb.board.position,hh=jb.h/2,hw=jb.w/2,ry=jb.board.rotation.y,cs=Math.cos(ry),sn=Math.sin(ry);
+        const pr=(dx,dy)=>{const v=new THREE.Vector3(p.x+dx*cs,p.y+dy,p.z-dx*sn).project(camera);return v;};
+        const a=pr(0,hh),b2=pr(0,-hh),l=pr(-hw,0),r=pr(hw,0);
+        out.boardHpx=+(Math.abs(a.y-b2.y)/2*ch).toFixed(1);out.cifrePx=+(out.boardHpx*0.284).toFixed(1);out.dietro=(a.z>1||b2.z>1);
+        out.boardWpx=+(Math.abs(l.x-r.x)/2*cw).toFixed(1);out.inQuadro=+(nB/Math.max(1,(out.boardHpx/ch*H)*(out.boardWpx/cw*W))).toFixed(3);
+        out.pos={x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),w:+jb.w.toFixed(2),h:+jb.h.toFixed(2),ry:+ry.toFixed(3)};}
+      rt.dispose();om.dispose();return out;}catch(e){return {errore:String(e&&e.message||e)};}};}
+    /* [giro 458] testimone: CHI sta davanti al pannello (raggi dalla camera su una griglia 12x6 di punti del pannello) */
+    if(_CPM_TEST&&typeof window!=='undefined'){window.__CPM_CHI458=()=>{try{const jb=sr.current._jb458;if(!jb)return null;const rc=new THREE.Raycaster();rc.camera=camera;
+      const p=jb.board.position,ry=jb.board.rotation.y,cs=Math.cos(ry),sn=Math.sin(ry),cam=camera.position,cnt={};let n=0;
+      const pts=[];if(sr.current._pc458&&sr.current._pc458.length){for(const [nx,ny] of sr.current._pc458)pts.push(["px",nx,ny]);}else for(let i=0;i<12;i++)for(let j=0;j<6;j++)pts.push(["g",i,j]);
+      for(const P0 of pts){let q;if(P0[0]==="px"){rc.setFromCamera({x:P0[1],y:P0[2]},camera);const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(sn,0,cs),p);q=new THREE.Vector3();if(!rc.ray.intersectPlane(pl,q))continue;}
+        else{const dx=(P0[1]/11-0.5)*jb.w*0.95,dy=(P0[2]/5-0.5)*jb.h*0.95;q=new THREE.Vector3(p.x+dx*cs,p.y+dy,p.z-dx*sn);}
+        const d=q.clone().sub(cam);const L=d.length();rc.set(cam,d.normalize());rc.far=L-0.05;
+        const hs=rc.intersectObjects(scene.children,true).filter(h=>h.object.visible&&h.object!==jb.board&&h.object!==jb.frame&&!(h.object.userData&&h.object.userData.fumo206)&&!(_G206&&h.object===_G206.cori));n++;
+        for(const h of hs.slice(0,1)){const o=h.object;let k=o.type+"|"+(o.name||"")+"|"+Object.keys(o.userData||{}).slice(0,3).join(",")+"|"+((o.material&&o.material.type)||"")+"|"+(o.parent&&o.parent.type)+"|"+((o.geometry&&o.geometry.type)||"")+"|"+(o.geometry&&o.geometry.parameters?JSON.stringify(o.geometry.parameters).slice(0,60):"")+"|hit "+h.point.x.toFixed(1)+","+h.point.y.toFixed(1)+","+h.point.z.toFixed(1)+"|cam "+cam.x.toFixed(0)+","+cam.y.toFixed(0)+","+cam.z.toFixed(0);cnt[k]=(cnt[k]||0)+1;}}
+      return {n,cnt};}catch(e){return {errore:String(e&&e.message||e)};}};}
     /* un passo per fotogramma dell'ingresso: t = tempo di coreografia, WD = fine della camminata (prima dell'inno), TOT = fine dell'ingresso */
     const _tick206=(t,WD,TOT,dt,vivo)=>{const G=_G206;if(!G)return;
       if(!vivo){if(G.on){G.on=false;for(const m of G.coreo)m.visible=false;for(const s of G.fumo)s.visible=false;if(G.cori)G.cori.visible=false;G.nF=0;}try{if(typeof window!=='undefined'&&window.__CPM_INNO206ON)window.__CPM_INNO206ON=false;}catch(_e){}return;}
