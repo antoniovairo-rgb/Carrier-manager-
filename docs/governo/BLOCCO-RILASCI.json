@@ -1,92 +1,35 @@
 {
  "_": "giro 317 (PO-604): BLOCCO DEI RILASCI AUTOMATICI. Lo scrive il treno grande (notte o a mano) di .github/workflows/verifica-guardiani.yml; la decisione del rilascio (tools/rilascio-vagone-312.mjs decidi) lo legge da main (giro 338) e si ferma finche' «rossi» contiene un guardiano che non sta in ROSSI-DICHIARATI. Si sblocca da solo quando un treno grande successivo non ha piu' quel rosso, oppure quando il PO mette il guardiano in ROSSI-DICHIARATI.",
- "attivo": true,
- "rossi": [
-  {
-   "guardiano": "coppa-mani-191",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "esultanza-420",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "consegna-103",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "linee-61",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "testata-209",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "scelte-197",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "difetti-373",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "prestacco-422",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "rassegna-202",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "cross-218",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "grafica-v2",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "parata-258",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "prepartita-287",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "gioca-188",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "popup-224",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "pre-188",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "posa-sollevamento-191",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "statura-eroe-431",
-   "classe": "rosso_nuovo"
-  }
- ],
+ "attivo": false,
+ "rossi": [],
  "sbloccati": [
-  "tiro-caricato",
-  "rilascio-312"
+  "coppa-mani-191",
+  "esultanza-420",
+  "consegna-103",
+  "linee-61",
+  "testata-209",
+  "scelte-197",
+  "difetti-373",
+  "prestacco-422",
+  "rassegna-202",
+  "cross-218",
+  "grafica-v2",
+  "parata-258",
+  "prepartita-287",
+  "gioca-188",
+  "popup-224",
+  "pre-188",
+  "posa-sollevamento-191",
+  "statura-eroe-431"
  ],
- "quando": "2026-11-28T05:29:30.842Z",
- "commit": "b14d8ade0f614ba50534be289199bd61e53a40cd",
+ "quando": "2026-11-28T13:49:43.101Z",
+ "commit": "34adcbf00278294b4398b7f1552b8af34c52a7db",
  "ramo": "lavoro/204",
- "corsa": "46091643062",
- "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/46091643062",
+ "corsa": "46135604830",
+ "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/46135604830",
  "treno": {
   "guardiani": 411,
-  "verdi": 364,
+  "verdi": 382,
   "parti": "33/33"
  },
  "storia": [
@@ -106,6 +49,31 @@
    "rossi": [
     "tiro-caricato",
     "rilascio-312"
+   ]
+  },
+  {
+   "quando": "2026-11-28T05:29:30.842Z",
+   "commit": "b14d8ade0f614ba50534be289199bd61e53a40cd",
+   "corsa": "46091643062",
+   "rossi": [
+    "coppa-mani-191",
+    "esultanza-420",
+    "consegna-103",
+    "linee-61",
+    "testata-209",
+    "scelte-197",
+    "difetti-373",
+    "prestacco-422",
+    "rassegna-202",
+    "cross-218",
+    "grafica-v2",
+    "parata-258",
+    "prepartita-287",
+    "gioca-188",
+    "popup-224",
+    "pre-188",
+    "posa-sollevamento-191",
+    "statura-eroe-431"
    ]
   }
  ]
