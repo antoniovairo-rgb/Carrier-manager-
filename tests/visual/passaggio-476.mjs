@@ -64,7 +64,7 @@ async function partita({ rosso = false, tocchi = false, foto = false } = {}) {
     if (tocchi) await A.page.evaluate(OSSERVA);
     let fotoS = null; const F = [];
     if (foto && FOTO) { fs.mkdirSync(FOTO, { recursive: true });
-      F.push({ nome: '2d', file: path.join(FOTO, '476-2d-pulsante.png'), quando: s => s.f === 'playing' && !s.v && s.m >= 6 && s.m < 10 });
+      F.push({ nome: '2d', file: path.join(FOTO, '476-2d-pulsante.png'), quando: s => s.f === 'playing' && !s.v && s.m >= 8 && s.m < 10 });
       F.push({ nome: 'hl', file: path.join(FOTO, '476-dopo-tocco-highlight.png'), quando: s => { if (s.f === 'hl_choose' && s.m > 10 && s.m < 50) { fotoS = s.m; return true; } return false; } });
       F.push({ nome: 'ritorno', file: path.join(FOTO, '476-ritorno-2d.png'), quando: s => fotoS != null && s.f === 'playing' && !s.v && s.m >= fotoS + 3 && s.m < 50 }); }
     r = await gioca166(A.page, 'intera', { seme: SEME, tetto: +(process.env.CPM_G476_TETTO || 1500000), fermaAlMinuto: rosso ? 20 : 0, foto: F.length ? F : null });
@@ -104,7 +104,7 @@ function giudica(R, P, rosso) {
   ok('D minuto e punteggio mai all\'indietro (campioni ogni 5 ms), continui al tocco', S.length > 50 && !indietro.length && alTocco.length === 4 && alTocco.every(Boolean),
     `${S.length} campioni · indietro ${indietro.length ? indietro.slice(0, 4).join(', ') : 0} · al tocco ${T.map(t => `${t.min}'→${t.dopo && t.dopo.min}' ${JSON.stringify(t.score)}`).join(' · ')}`);
   const a = JSON.stringify(seq166(R.r.ev)), b = JSON.stringify(seq166(P.r.ev));
-  let diff = ''; if (a !== b) { const x = seq166(R.r.ev), y = seq166(P.r.ev); for (let i = 0; i < Math.max(x.length, y.length); i++) if (JSON.stringify(x[i]) !== JSON.stringify(y[i])) { diff = `prima differenza alla voce ${i}: ${JSON.stringify(x[i]).slice(0, 90)} | ${JSON.stringify(y[i]).slice(0, 90)}`; break; } }
+  let diff = ''; if (a !== b) { const x = seq166(R.r.ev), y = seq166(P.r.ev); for (let i = 0; i < Math.max(x.length, y.length); i++) if (JSON.stringify(x[i]) !== JSON.stringify(y[i])) { diff = `prima differenza alla voce ${i}/${x.length}|${y.length}: ${String(JSON.stringify(x[i])).slice(0, 140)} | ${String(JSON.stringify(y[i])).slice(0, 140)}`; break; } }
   ok('E sequenza identica alla partita tutta in 2D (libro mastro e risultato), fischio raggiunto', R.r.finita && P.r.finita && R.r.ev.length > 10 && a === b && JSON.stringify(R.r.score) === JSON.stringify(P.r.score) && (P.r.scene | 0) >= 2,
     `riferimento ${R.r.ev.length} voci ${JSON.stringify(R.r.score)} ${R.r.minMax}' · passaggi ${P.r.ev.length} voci ${JSON.stringify(P.r.score)} ${P.r.minMax}' · scene ${P.r.scene} · ${a === b ? 'identiche' : diff}`);
   ok('nessun errore di pagina', !R.errs.length && !P.errs.length, [...R.errs, ...P.errs].slice(0, 3).join(' | ') || 'zero');
@@ -116,6 +116,7 @@ console.log(`Giro 476 · passaggio 2D <-> salienti · partita «${NOME}» seme $
 const R = await partita({}); console.log(`  riferimento: finita ${R.r.finita} · ${R.r.ev.length} voci · ${JSON.stringify(R.r.score)} · ${Math.round((R.r.tPartita || 0) / 1000)} s ${(R.r.note || []).join(' | ')}`);
 const P = await partita({ tocchi: true, foto: true }); console.log(`  con i passaggi: finita ${P.r.finita} · ${P.r.ev.length} voci · ${JSON.stringify(P.r.score)} · ${Math.round((P.r.tPartita || 0) / 1000)} s ${(P.r.note || []).join(' | ')}`);
 const Q = await partita({ rosso: true, tocchi: true }); console.log(`  rosso: fermata al ${Q.r.minMax}' ${(Q.r.note || []).join(' | ')}`);
+try { fs.writeFileSync(path.join(process.env.CPM_G476_DUMP || 'out', 'passaggio-476.json'), JSON.stringify({ R: { r: R.r, errs: R.errs }, P: { r: P.r, O: P.O, errs: P.errs }, Q: { r: { minMax: Q.r.minMax, note: Q.r.note }, O: Q.O } })); } catch (e) {}
 const V = giudica(R, P, false), X = giudica(R, Q, true);
 const verde = V.length >= 6 && V.every(x => x.ok), rossoCade = (Q.r.minMax | 0) >= 15 && X.length === 2 && X.every(x => !x.ok);/* rosso giudicato solo su una partita davvero giocata */
 console.log(`\nbraccio ROSSO (window.__CPM_NO_G476): devono cadere A e B`); for (const x of X) console.log(`  ${x.ok ? '✓' : '✗'} ${x.nome} — ${x.info}`);

@@ -12389,18 +12389,21 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
               </div>}
               {/* [giro 476 · PO-706] il pulsante del passaggio a caldo 2D <-> momenti salienti. Stessa famiglia dei comandi della testata
                  (giro 475): fondo TINTE.tasto, testo TINTE.testo, raggio RAD.xs, stato attivo in oro; alto 44 (area di tocco piena con ogni
-                 puntatore, senza trucchi). Durante una scena la scelta non si interrompe: il cambio vale dal prossimo gioco fluido e lo dice. */}
+                 puntatore, senza trucchi). Durante una scena la scelta non si interrompe: il cambio vale dal prossimo gioco fluido e lo dice.
+                 Nel 2D sta in basso a destra (in alto c'e' il pannello Statistiche/Pagelle, di altezza variabile: misurato in foto, lo copriva),
+                 nelle scene in alto a destra (in basso c'e' il pannello della giocata). */}
               {_g476&&!_so214&&["playing","hl_intro","hl_move","hl_choose","hl_result"].includes(phase)&&!(phase==="playing"&&vis204)&&(()=>{const _sc=phase!=="playing";
                 return(<button data-cpm="salienti476" data-modo={_solo166?"salienti":"2d"} data-pausa417ok="" aria-pressed={_solo166?"true":"false"}
                   onClick={()=>{const _n=!_solo166;salienti476Ref.current=_n;setSalienti476(_n);if(_CPM_TEST){try{(window.__CPM_G476=window.__CPM_G476||[]).push({min:clockRef.current|0,a:_n?"salienti":"2d",fase:String(phaseRef.current)});}catch(_e){}}/* testimone di sola sonda: fuori dal libro mastro, che deve restare identico */}}
-                  aria-label={_solo166?("Torna al campo 2D con la cronaca"+(_sc?" (dopo questa scena)":"")):("Passa ai soli momenti salienti"+(_sc?" (dopo questa scena)":""))}
+                  aria-label={_sc?(_solo166?"Dopo la scena: soli momenti salienti. Tocca per restare sul campo 2D":"Dopo la scena: campo 2D con la cronaca. Tocca per passare ai soli momenti salienti"):(_solo166?"Torna al campo 2D con la cronaca":"Passa ai soli momenti salienti")}
                   title={_solo166?"Torna al campo 2D con la cronaca":"Salta il gioco fluido: solo i momenti salienti"}
-                  style={{position:"absolute",top:SP.sm,right:SP.sm,zIndex:26,minHeight:44,minWidth:44,boxSizing:"border-box",padding:"0 12px",border:"none",borderRadius:RAD.xs,cursor:"pointer",
+                  style={{position:"absolute",...(_sc?{top:SP.sm}:{bottom:SP.sm}),right:SP.sm,zIndex:26,minHeight:44,minWidth:44,boxSizing:"border-box",padding:"0 12px",border:"none",borderRadius:RAD.xs,cursor:"pointer",
                     display:"inline-flex",alignItems:"center",gap:6,background:_solo166?TINTE.oro:TINTE.tasto,color:_solo166?TINTE.bg:TINTE.testo,fontFamily:FONT_TV,fontSize:FS.small,fontWeight:800,lineHeight:1.1,boxShadow:"0 2px 8px rgba(0,0,0,0.35)",textAlign:"left"}}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{_solo166
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{(_sc?!_solo166:_solo166)
                     ?<><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.6"/></>
                     :<><path d="M5 6l7 6-7 6z" fill="currentColor"/><path d="M12 6l7 6-7 6z" fill="currentColor"/></>}</svg>
-                  <span style={{display:"flex",flexDirection:"column"}}><span>{_solo166?"Campo 2D":"Salienti"}</span>{_sc&&<span style={{fontSize:FS.caption,fontWeight:700,opacity:0.85}}>dopo la scena</span>}</span>
+                  {/* in gioco fluido la scritta dice dove porta il tocco; durante una scena dice il modo che arrivera' dopo (misurato in foto: «Salienti · dopo la scena» si leggeva al contrario) */}
+                  <span style={{display:"flex",flexDirection:"column"}}>{_sc&&<span style={{fontSize:FS.caption,fontWeight:700,opacity:0.85}}>Dopo la scena</span>}<span>{_sc?(_solo166?"Salienti":"Campo 2D"):(_solo166?"Campo 2D":"Salienti")}</span></span>
                 </button>);})()}
               {momentum<=12&&show3D&&<div style={{position:"absolute",inset:0,zIndex:2,pointerEvents:"none",borderRadius:RAD.xs,animation:"pressureBorderRed 2.6s ease-in-out infinite"}}/>}
               {momentum>=88&&show3D&&<div style={{position:"absolute",inset:0,zIndex:2,pointerEvents:"none",borderRadius:RAD.xs,animation:"pressureBorderHome 2.8s ease-in-out infinite","--ph-col":(c=>{try{const h=String(c||"#2563eb").replace("#","");const x=h.length===3?h.split("").map(q=>q+q).join(""):h;const n=parseInt(x,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},0.16)`;}catch(e){return "rgba(37,99,235,0.16)";}})(scoreHomeCol||homeKitCol)}}/>}{/* [6.74.0 3D-14] alpha 0.16 come il lato rosso: prima il colore kit PIENO → pulse casa molto più marcato di quello che il PO aveva chiesto di attenuare (6.72.0) */}
