@@ -37,28 +37,16 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 27,
+    "nTesto": 14,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 17,
+    "nMisurati": 8,
     "nSotto": 0,
     "nGradiente": 5,
-    "nEmoji": 5,
+    "nEmoji": 1,
     "peggiori": [
-     {
-      "testo": "#9aa3b2",
-      "fondo": "#1a1e27",
-      "fs": 12,
-      "fw": 400,
-      "rap": 6.56,
-      "soglia": 4.5,
-      "n": 3,
-      "svg": false,
-      "sel": "li:nth-child(1)>span:nth-child(2)>span:nth-child(2)",
-      "esempio": "nome, aspetto e piede: ti "
-     },
      {
       "testo": "#9aa3b2",
       "fondo": "#1a1e27",
@@ -75,25 +63,13 @@
       "testo": "#9aa3b2",
       "fondo": "#1a1e27",
       "fs": 12,
-      "fw": 700,
+      "fw": 400,
       "rap": 6.56,
       "soglia": 4.5,
       "n": 1,
       "svg": false,
-      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>div:nth-child(1)",
-      "esempio": "Come si inizia"
-     },
-     {
-      "testo": "#0d0f14",
-      "fondo": "#fbbf24",
-      "fs": 12,
-      "fw": 800,
-      "rap": 11.48,
-      "soglia": 4.5,
-      "n": 3,
-      "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(1)>span:nth-child(1)",
-      "esempio": "1"
+      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>p:nth-child(1)",
+      "esempio": "Crea il tuo calciatore, su"
      },
      {
       "testo": "#f4f1ea",
@@ -106,12 +82,36 @@
       "svg": false,
       "sel": "div:nth-child(4)>button.cpm-press.cpm-focus>span:nth-child(1)",
       "esempio": "ℹ️"
+     },
+     {
+      "testo": "#0d0f14",
+      "fondo": "#f4f1ea",
+      "fs": 15,
+      "fw": 800,
+      "rap": 16.99,
+      "soglia": 3,
+      "n": 1,
+      "svg": false,
+      "sel": "div.cpm-piena.cpm-home284>div.cpm-slots>button.cpm-press.cpm-focus",
+      "esempio": "Nuova carriera"
+     },
+     {
+      "testo": "#0d0f14",
+      "fondo": "#f4f1ea",
+      "fs": 12,
+      "fw": 700,
+      "rap": 16.99,
+      "soglia": 4.5,
+      "n": 1,
+      "svg": false,
+      "sel": "div.cpm-nav-tabs>button.cpm-tab-act>div:nth-child(1)",
+      "esempio": "Home"
      }
     ],
     "nMarca": 0,
     "marca": [],
     "nColTesto": 3,
-    "nFondi": 4,
+    "nFondi": 3,
     "nCorpi": 3,
     "nRaggi": 6,
     "nPesi": 4,
@@ -130,12 +130,12 @@
     ],
     "famiglie": [
      {
-      "f": "Barlow",
-      "n": 12
-     },
-     {
       "f": "Barlow Condensed",
       "n": 5
+     },
+     {
+      "f": "Barlow",
+      "n": 3
      }
     ],
     "nFamiglie": 2,
@@ -145,19 +145,19 @@
     "tinteTesto": [
      {
       "c": "#9aa3b2",
-      "n": 7,
+      "n": 4,
       "fs": 12,
-      "esempio": "Come si inizia"
+      "esempio": "Crea il tuo calciatore, su"
      },
      {
       "c": "#0d0f14",
-      "n": 5,
+      "n": 2,
       "fs": 15,
       "esempio": "Nuova carriera"
      },
      {
       "c": "#f4f1ea",
-      "n": 5,
+      "n": 2,
       "fs": 13,
       "esempio": "ℹ️"
      }
@@ -165,9 +165,9 @@
     "corpiDet": [
      {
       "fs": 12,
-      "n": 14,
-      "esempio": "Come si inizia",
-      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>div:nth-child(1)"
+      "n": 5,
+      "esempio": "Crea il tuo calciatore, su",
+      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>p:nth-child(1)"
      },
      {
       "fs": 13,
@@ -187,14 +187,10 @@
     "schermate": 0.87,
     "scorritore": "documento",
     "blocchi": [],
-    "etichette": {
-     "Gol": 1,
-     "Assist": 1
-    },
-    "nEmojiChar": 3,
+    "etichette": {},
+    "nEmojiChar": 2,
     "doveEmoji": [
      "Si scende in campo! ⚽",
-     "🔊",
      "⚽",
      "ℹ️"
     ],
@@ -208,7 +204,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 800,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    },
@@ -222,28 +218,16 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 27,
+    "nTesto": 14,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 17,
+    "nMisurati": 8,
     "nSotto": 0,
     "nGradiente": 5,
-    "nEmoji": 5,
+    "nEmoji": 1,
     "peggiori": [
-     {
-      "testo": "#9aa3b2",
-      "fondo": "#1a1e27",
-      "fs": 12,
-      "fw": 400,
-      "rap": 6.56,
-      "soglia": 4.5,
-      "n": 3,
-      "svg": false,
-      "sel": "li:nth-child(1)>span:nth-child(2)>span:nth-child(2)",
-      "esempio": "nome, aspetto e piede: ti "
-     },
      {
       "testo": "#9aa3b2",
       "fondo": "#1a1e27",
@@ -260,25 +244,13 @@
       "testo": "#9aa3b2",
       "fondo": "#1a1e27",
       "fs": 12,
-      "fw": 700,
+      "fw": 400,
       "rap": 6.56,
       "soglia": 4.5,
       "n": 1,
       "svg": false,
-      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>div:nth-child(1)",
-      "esempio": "Come si inizia"
-     },
-     {
-      "testo": "#0d0f14",
-      "fondo": "#fbbf24",
-      "fs": 12,
-      "fw": 800,
-      "rap": 11.48,
-      "soglia": 4.5,
-      "n": 3,
-      "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(1)>span:nth-child(1)",
-      "esempio": "1"
+      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>p:nth-child(1)",
+      "esempio": "Crea il tuo calciatore, su"
      },
      {
       "testo": "#f4f1ea",
@@ -291,12 +263,36 @@
       "svg": false,
       "sel": "div:nth-child(4)>button.cpm-press.cpm-focus>span:nth-child(1)",
       "esempio": "ℹ️"
+     },
+     {
+      "testo": "#0d0f14",
+      "fondo": "#f4f1ea",
+      "fs": 15,
+      "fw": 800,
+      "rap": 16.99,
+      "soglia": 3,
+      "n": 1,
+      "svg": false,
+      "sel": "div.cpm-piena.cpm-home284>div.cpm-slots>button.cpm-press.cpm-focus",
+      "esempio": "Nuova carriera"
+     },
+     {
+      "testo": "#0d0f14",
+      "fondo": "#f4f1ea",
+      "fs": 12,
+      "fw": 700,
+      "rap": 16.99,
+      "soglia": 4.5,
+      "n": 1,
+      "svg": false,
+      "sel": "div.cpm-nav-tabs>button.cpm-tab-act>div:nth-child(1)",
+      "esempio": "Home"
      }
     ],
     "nMarca": 0,
     "marca": [],
     "nColTesto": 3,
-    "nFondi": 4,
+    "nFondi": 3,
     "nCorpi": 3,
     "nRaggi": 6,
     "nPesi": 4,
@@ -315,12 +311,12 @@
     ],
     "famiglie": [
      {
-      "f": "Barlow",
-      "n": 12
-     },
-     {
       "f": "Barlow Condensed",
       "n": 5
+     },
+     {
+      "f": "Barlow",
+      "n": 3
      }
     ],
     "nFamiglie": 2,
@@ -330,19 +326,19 @@
     "tinteTesto": [
      {
       "c": "#9aa3b2",
-      "n": 7,
+      "n": 4,
       "fs": 12,
-      "esempio": "Come si inizia"
+      "esempio": "Crea il tuo calciatore, su"
      },
      {
       "c": "#0d0f14",
-      "n": 5,
+      "n": 2,
       "fs": 15,
       "esempio": "Nuova carriera"
      },
      {
       "c": "#f4f1ea",
-      "n": 5,
+      "n": 2,
       "fs": 13,
       "esempio": "ℹ️"
      }
@@ -350,9 +346,9 @@
     "corpiDet": [
      {
       "fs": 12,
-      "n": 14,
-      "esempio": "Come si inizia",
-      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>div:nth-child(1)"
+      "n": 5,
+      "esempio": "Crea il tuo calciatore, su",
+      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>p:nth-child(1)"
      },
      {
       "fs": 13,
@@ -370,16 +366,12 @@
     "nSvgTesto": 0,
     "altezzaPx": 667,
     "schermate": 0.73,
-    "scorritore": "div#root>div.cpm-root>div.cpm-scroll",
+    "scorritore": "documento",
     "blocchi": [],
-    "etichette": {
-     "Gol": 1,
-     "Assist": 1
-    },
-    "nEmojiChar": 3,
+    "etichette": {},
+    "nEmojiChar": 2,
     "doveEmoji": [
      "Si scende in campo! ⚽",
-     "🔊",
      "⚽",
      "ℹ️"
     ],
@@ -393,7 +385,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 667,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    },
@@ -407,28 +399,16 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 27,
+    "nTesto": 14,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 17,
+    "nMisurati": 8,
     "nSotto": 0,
     "nGradiente": 5,
-    "nEmoji": 5,
+    "nEmoji": 1,
     "peggiori": [
-     {
-      "testo": "#9aa3b2",
-      "fondo": "#1a1e27",
-      "fs": 12,
-      "fw": 400,
-      "rap": 6.56,
-      "soglia": 4.5,
-      "n": 3,
-      "svg": false,
-      "sel": "li:nth-child(1)>span:nth-child(2)>span:nth-child(2)",
-      "esempio": "nome, aspetto e piede: ti "
-     },
      {
       "testo": "#9aa3b2",
       "fondo": "#1a1e27",
@@ -445,25 +425,13 @@
       "testo": "#9aa3b2",
       "fondo": "#1a1e27",
       "fs": 12,
-      "fw": 700,
+      "fw": 400,
       "rap": 6.56,
       "soglia": 4.5,
       "n": 1,
       "svg": false,
-      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>div:nth-child(1)",
-      "esempio": "Come si inizia"
-     },
-     {
-      "testo": "#0d0f14",
-      "fondo": "#fbbf24",
-      "fs": 12,
-      "fw": 800,
-      "rap": 11.48,
-      "soglia": 4.5,
-      "n": 3,
-      "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(1)>span:nth-child(1)",
-      "esempio": "1"
+      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>p:nth-child(1)",
+      "esempio": "Crea il tuo calciatore, su"
      },
      {
       "testo": "#f4f1ea",
@@ -476,12 +444,36 @@
       "svg": false,
       "sel": "div:nth-child(4)>button.cpm-press.cpm-focus>span:nth-child(1)",
       "esempio": "ℹ️"
+     },
+     {
+      "testo": "#0d0f14",
+      "fondo": "#f4f1ea",
+      "fs": 15,
+      "fw": 800,
+      "rap": 16.99,
+      "soglia": 3,
+      "n": 1,
+      "svg": false,
+      "sel": "div.cpm-piena.cpm-home284>div.cpm-slots>button.cpm-press.cpm-focus",
+      "esempio": "Nuova carriera"
+     },
+     {
+      "testo": "#0d0f14",
+      "fondo": "#f4f1ea",
+      "fs": 12,
+      "fw": 700,
+      "rap": 16.99,
+      "soglia": 4.5,
+      "n": 1,
+      "svg": false,
+      "sel": "div.cpm-nav-tabs>button.cpm-tab-act>div:nth-child(1)",
+      "esempio": "Home"
      }
     ],
     "nMarca": 0,
     "marca": [],
     "nColTesto": 3,
-    "nFondi": 4,
+    "nFondi": 3,
     "nCorpi": 3,
     "nRaggi": 6,
     "nPesi": 4,
@@ -500,12 +492,12 @@
     ],
     "famiglie": [
      {
-      "f": "Barlow",
-      "n": 12
-     },
-     {
       "f": "Barlow Condensed",
       "n": 5
+     },
+     {
+      "f": "Barlow",
+      "n": 3
      }
     ],
     "nFamiglie": 2,
@@ -515,19 +507,19 @@
     "tinteTesto": [
      {
       "c": "#9aa3b2",
-      "n": 7,
+      "n": 4,
       "fs": 12,
-      "esempio": "Come si inizia"
+      "esempio": "Crea il tuo calciatore, su"
      },
      {
       "c": "#0d0f14",
-      "n": 5,
+      "n": 2,
       "fs": 15,
       "esempio": "Nuova carriera"
      },
      {
       "c": "#f4f1ea",
-      "n": 5,
+      "n": 2,
       "fs": 13,
       "esempio": "ℹ️"
      }
@@ -535,9 +527,9 @@
     "corpiDet": [
      {
       "fs": 12,
-      "n": 14,
-      "esempio": "Come si inizia",
-      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>div:nth-child(1)"
+      "n": 5,
+      "esempio": "Crea il tuo calciatore, su",
+      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>p:nth-child(1)"
      },
      {
       "fs": 13,
@@ -557,14 +549,10 @@
     "schermate": 0.92,
     "scorritore": "documento",
     "blocchi": [],
-    "etichette": {
-     "Gol": 1,
-     "Assist": 1
-    },
-    "nEmojiChar": 3,
+    "etichette": {},
+    "nEmojiChar": 2,
     "doveEmoji": [
      "Si scende in campo! ⚽",
-     "🔊",
      "⚽",
      "ℹ️"
     ],
@@ -578,7 +566,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 844,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    },
@@ -592,28 +580,16 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 27,
+    "nTesto": 14,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 17,
+    "nMisurati": 8,
     "nSotto": 0,
     "nGradiente": 5,
-    "nEmoji": 5,
+    "nEmoji": 1,
     "peggiori": [
-     {
-      "testo": "#9aa3b2",
-      "fondo": "#1a1e27",
-      "fs": 12,
-      "fw": 400,
-      "rap": 6.56,
-      "soglia": 4.5,
-      "n": 3,
-      "svg": false,
-      "sel": "li:nth-child(1)>span:nth-child(2)>span:nth-child(2)",
-      "esempio": "nome, aspetto e piede: ti "
-     },
      {
       "testo": "#9aa3b2",
       "fondo": "#1a1e27",
@@ -630,25 +606,13 @@
       "testo": "#9aa3b2",
       "fondo": "#1a1e27",
       "fs": 12,
-      "fw": 700,
+      "fw": 400,
       "rap": 6.56,
       "soglia": 4.5,
       "n": 1,
       "svg": false,
-      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>div:nth-child(1)",
-      "esempio": "Come si inizia"
-     },
-     {
-      "testo": "#0d0f14",
-      "fondo": "#fbbf24",
-      "fs": 12,
-      "fw": 800,
-      "rap": 11.48,
-      "soglia": 4.5,
-      "n": 3,
-      "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(1)>span:nth-child(1)",
-      "esempio": "1"
+      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>p:nth-child(1)",
+      "esempio": "Crea il tuo calciatore, su"
      },
      {
       "testo": "#f4f1ea",
@@ -661,12 +625,36 @@
       "svg": false,
       "sel": "div:nth-child(4)>button.cpm-press.cpm-focus>span:nth-child(1)",
       "esempio": "ℹ️"
+     },
+     {
+      "testo": "#0d0f14",
+      "fondo": "#f4f1ea",
+      "fs": 15,
+      "fw": 800,
+      "rap": 16.99,
+      "soglia": 3,
+      "n": 1,
+      "svg": false,
+      "sel": "div.cpm-piena.cpm-home284>div.cpm-slots>button.cpm-press.cpm-focus",
+      "esempio": "Nuova carriera"
+     },
+     {
+      "testo": "#0d0f14",
+      "fondo": "#f4f1ea",
+      "fs": 12,
+      "fw": 700,
+      "rap": 16.99,
+      "soglia": 4.5,
+      "n": 1,
+      "svg": false,
+      "sel": "div.cpm-nav-tabs>button.cpm-tab-act>div:nth-child(1)",
+      "esempio": "Home"
      }
     ],
     "nMarca": 0,
     "marca": [],
     "nColTesto": 3,
-    "nFondi": 4,
+    "nFondi": 3,
     "nCorpi": 3,
     "nRaggi": 6,
     "nPesi": 4,
@@ -685,12 +673,12 @@
     ],
     "famiglie": [
      {
-      "f": "Barlow",
-      "n": 12
-     },
-     {
       "f": "Barlow Condensed",
       "n": 5
+     },
+     {
+      "f": "Barlow",
+      "n": 3
      }
     ],
     "nFamiglie": 2,
@@ -700,19 +688,19 @@
     "tinteTesto": [
      {
       "c": "#9aa3b2",
-      "n": 7,
+      "n": 4,
       "fs": 12,
-      "esempio": "Come si inizia"
+      "esempio": "Crea il tuo calciatore, su"
      },
      {
       "c": "#0d0f14",
-      "n": 5,
+      "n": 2,
       "fs": 15,
       "esempio": "Nuova carriera"
      },
      {
       "c": "#f4f1ea",
-      "n": 5,
+      "n": 2,
       "fs": 13,
       "esempio": "ℹ️"
      }
@@ -720,9 +708,9 @@
     "corpiDet": [
      {
       "fs": 12,
-      "n": 14,
-      "esempio": "Come si inizia",
-      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>div:nth-child(1)"
+      "n": 5,
+      "esempio": "Crea il tuo calciatore, su",
+      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>p:nth-child(1)"
      },
      {
       "fs": 13,
@@ -742,14 +730,10 @@
     "schermate": 1,
     "scorritore": "documento",
     "blocchi": [],
-    "etichette": {
-     "Gol": 1,
-     "Assist": 1
-    },
-    "nEmojiChar": 3,
+    "etichette": {},
+    "nEmojiChar": 2,
     "doveEmoji": [
      "Si scende in campo! ⚽",
-     "🔊",
      "⚽",
      "ℹ️"
     ],
@@ -763,7 +747,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 915,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    },
@@ -777,28 +761,16 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 27,
+    "nTesto": 14,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 17,
+    "nMisurati": 8,
     "nSotto": 0,
     "nGradiente": 5,
-    "nEmoji": 5,
+    "nEmoji": 1,
     "peggiori": [
-     {
-      "testo": "#9aa3b2",
-      "fondo": "#1a1e27",
-      "fs": 12,
-      "fw": 400,
-      "rap": 6.56,
-      "soglia": 4.5,
-      "n": 3,
-      "svg": false,
-      "sel": "li:nth-child(1)>span:nth-child(2)>span:nth-child(2)",
-      "esempio": "nome, aspetto e piede: ti "
-     },
      {
       "testo": "#9aa3b2",
       "fondo": "#1a1e27",
@@ -815,25 +787,13 @@
       "testo": "#9aa3b2",
       "fondo": "#1a1e27",
       "fs": 12,
-      "fw": 700,
+      "fw": 400,
       "rap": 6.56,
       "soglia": 4.5,
       "n": 1,
       "svg": false,
-      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>div:nth-child(1)",
-      "esempio": "Come si inizia"
-     },
-     {
-      "testo": "#0d0f14",
-      "fondo": "#fbbf24",
-      "fs": 12,
-      "fw": 800,
-      "rap": 11.48,
-      "soglia": 4.5,
-      "n": 3,
-      "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(1)>span:nth-child(1)",
-      "esempio": "1"
+      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>p:nth-child(1)",
+      "esempio": "Crea il tuo calciatore, su"
      },
      {
       "testo": "#f4f1ea",
@@ -846,12 +806,36 @@
       "svg": false,
       "sel": "div:nth-child(4)>button.cpm-press.cpm-focus>span:nth-child(1)",
       "esempio": "ℹ️"
+     },
+     {
+      "testo": "#0d0f14",
+      "fondo": "#f4f1ea",
+      "fs": 15,
+      "fw": 800,
+      "rap": 16.99,
+      "soglia": 3,
+      "n": 1,
+      "svg": false,
+      "sel": "div.cpm-piena.cpm-home284>div.cpm-slots>button.cpm-press.cpm-focus",
+      "esempio": "Nuova carriera"
+     },
+     {
+      "testo": "#0d0f14",
+      "fondo": "#f4f1ea",
+      "fs": 12,
+      "fw": 700,
+      "rap": 16.99,
+      "soglia": 4.5,
+      "n": 1,
+      "svg": false,
+      "sel": "div.cpm-nav-tabs>button.cpm-tab-act>div:nth-child(1)",
+      "esempio": "Home"
      }
     ],
     "nMarca": 0,
     "marca": [],
     "nColTesto": 3,
-    "nFondi": 4,
+    "nFondi": 3,
     "nCorpi": 3,
     "nRaggi": 6,
     "nPesi": 4,
@@ -870,12 +854,12 @@
     ],
     "famiglie": [
      {
-      "f": "Barlow",
-      "n": 12
-     },
-     {
       "f": "Barlow Condensed",
       "n": 5
+     },
+     {
+      "f": "Barlow",
+      "n": 3
      }
     ],
     "nFamiglie": 2,
@@ -885,19 +869,19 @@
     "tinteTesto": [
      {
       "c": "#9aa3b2",
-      "n": 7,
+      "n": 4,
       "fs": 12,
-      "esempio": "Come si inizia"
+      "esempio": "Crea il tuo calciatore, su"
      },
      {
       "c": "#0d0f14",
-      "n": 5,
+      "n": 2,
       "fs": 15,
       "esempio": "Nuova carriera"
      },
      {
       "c": "#f4f1ea",
-      "n": 5,
+      "n": 2,
       "fs": 13,
       "esempio": "ℹ️"
      }
@@ -905,9 +889,9 @@
     "corpiDet": [
      {
       "fs": 12,
-      "n": 14,
-      "esempio": "Come si inizia",
-      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>div:nth-child(1)"
+      "n": 5,
+      "esempio": "Crea il tuo calciatore, su",
+      "sel": "div.cpm-piena.cpm-home284>div:nth-child(3)>p:nth-child(1)"
      },
      {
       "fs": 13,
@@ -927,14 +911,10 @@
     "schermate": 1.02,
     "scorritore": "documento",
     "blocchi": [],
-    "etichette": {
-     "Gol": 1,
-     "Assist": 1
-    },
-    "nEmojiChar": 3,
+    "etichette": {},
+    "nEmojiChar": 2,
     "doveEmoji": [
      "Si scende in campo! ⚽",
-     "🔊",
      "⚽",
      "ℹ️"
     ],
@@ -948,7 +928,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 932,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    }
@@ -1966,15 +1946,15 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 576,
+    "nTesto": 566,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 816,
+    "nMisurati": 807,
     "nSotto": 0,
     "nGradiente": 1,
-    "nEmoji": 11,
+    "nEmoji": 10,
     "peggiori": [
      {
       "testo": "#8f98a8",
@@ -1987,6 +1967,18 @@
       "svg": false,
       "sel": "div.cpm-create>div:nth-child(1)>div:nth-child(1)",
       "esempio": "👤 Identità"
+     },
+     {
+      "testo": "#9aa3b2",
+      "fondo": "#16233b",
+      "fs": 12,
+      "fw": 400,
+      "rap": 6.17,
+      "soglia": 4.5,
+      "n": 1,
+      "svg": false,
+      "sel": "div:nth-child(2)>div:nth-child(2)>div:nth-child(2)",
+      "esempio": "3 provini → offerte dalle "
      },
      {
       "testo": "#8f98a8",
@@ -2007,10 +1999,10 @@
       "fw": 400,
       "rap": 6.56,
       "soglia": 4.5,
-      "n": 9,
+      "n": 10,
       "svg": false,
-      "sel": "div:nth-child(1)>div:nth-child(2)>label:nth-child(1)",
-      "esempio": "Come ti chiami? (obbligato"
+      "sel": "div:nth-child(1)>div:nth-child(3)>label:nth-child(1)",
+      "esempio": "Aspetto calciatore"
      },
      {
       "testo": "#9aa3b2",
@@ -2023,26 +2015,14 @@
       "svg": false,
       "sel": "div:nth-child(1)>div:nth-child(4)>div.cpm-num",
       "esempio": "170 cm · 63 kg"
-     },
-     {
-      "testo": "#8f98a8",
-      "fondo": "#0d0f14",
-      "fs": 13,
-      "fw": 400,
-      "rap": 6.59,
-      "soglia": 4.5,
-      "n": 1,
-      "svg": false,
-      "sel": "div:nth-child(1)>div:nth-child(1)>button.cpm-press.cpm-focus",
-      "esempio": "← Home"
      }
     ],
     "nMarca": 0,
     "marca": [],
-    "nColTesto": 7,
+    "nColTesto": 6,
     "nFondi": 7,
     "nCorpi": 5,
-    "nRaggi": 5,
+    "nRaggi": 4,
     "nPesi": 4,
     "corpi": [
      12,
@@ -2055,13 +2035,12 @@
      6,
      8,
      12,
-     16,
-     50
+     16
     ],
     "famiglie": [
      {
       "f": "Barlow",
-      "n": 814
+      "n": 805
      },
      {
       "f": "Barlow Condensed",
@@ -2079,16 +2058,16 @@
     ],
     "tinteTesto": [
      {
-      "c": "#f4f1ea",
-      "n": 260,
-      "fs": 32,
-      "esempio": "Crea il tuo calciatore"
-     },
-     {
       "c": "#ffffff",
       "n": 260,
       "fs": 27,
       "esempio": "CFM"
+     },
+     {
+      "c": "#f4f1ea",
+      "n": 259,
+      "fs": 32,
+      "esempio": "Crea il tuo calciatore"
      },
      {
       "c": "#8f98a8",
@@ -2098,33 +2077,27 @@
      },
      {
       "c": "#9aa3b2",
-      "n": 25,
+      "n": 21,
       "fs": 12,
       "esempio": "Nuova carriera · chi sei"
      },
      {
       "c": "#e8b44a",
-      "n": 9,
+      "n": 10,
       "fs": 12,
       "esempio": "Destro"
      },
      {
-      "c": "#fcd34d",
-      "n": 4,
-      "fs": 12,
-      "esempio": "Passo"
-     },
-     {
       "c": "#0d0f14",
-      "n": 3,
+      "n": 2,
       "fs": 15,
-      "esempio": "Inizia i provini →"
+      "esempio": "Inizia i provini"
      }
     ],
     "corpiDet": [
      {
       "fs": 12,
-      "n": 560,
+      "n": 551,
       "esempio": "Nuova carriera · chi sei",
       "sel": "div:nth-child(1)>div:nth-child(1)>span:nth-child(1)"
      },
@@ -2137,8 +2110,8 @@
      {
       "fs": 15,
       "n": 1,
-      "esempio": "Inizia i provini →",
-      "sel": "div:nth-child(1)>div:nth-child(5)>button.cpm-focus"
+      "esempio": "Inizia i provini",
+      "sel": "div.cpm-create>div:nth-child(2)>button.cpm-focus"
      },
      {
       "fs": 17,
@@ -2154,8 +2127,8 @@
      }
     ],
     "nSvgTesto": 252,
-    "altezzaPx": 1223,
-    "schermate": 1.34,
+    "altezzaPx": 1261,
+    "schermate": 1.38,
     "scorritore": "div#root>div.cpm-root>div.cpm-scroll",
     "blocchi": [],
     "etichette": {
@@ -2164,9 +2137,9 @@
     "nEmojiChar": 5,
     "doveEmoji": [
      "Si scende in campo! ⚽",
-     "🔊",
      "👤 Identità",
      "🗺️ Percorso",
+     "📋 Percorso carriera",
      "⭐ Club dei sogni (facoltativo)",
      "⚡ Modalità Sfida (facoltativa:",
      "🏔️",
@@ -2184,7 +2157,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 800,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    },
@@ -2198,15 +2171,15 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 576,
+    "nTesto": 566,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 816,
+    "nMisurati": 807,
     "nSotto": 0,
     "nGradiente": 1,
-    "nEmoji": 11,
+    "nEmoji": 10,
     "peggiori": [
      {
       "testo": "#8f98a8",
@@ -2219,6 +2192,18 @@
       "svg": false,
       "sel": "div.cpm-create>div:nth-child(1)>div:nth-child(1)",
       "esempio": "👤 Identità"
+     },
+     {
+      "testo": "#9aa3b2",
+      "fondo": "#16233b",
+      "fs": 12,
+      "fw": 400,
+      "rap": 6.17,
+      "soglia": 4.5,
+      "n": 1,
+      "svg": false,
+      "sel": "div:nth-child(2)>div:nth-child(2)>div:nth-child(2)",
+      "esempio": "3 provini → offerte dalle "
      },
      {
       "testo": "#8f98a8",
@@ -2239,10 +2224,10 @@
       "fw": 400,
       "rap": 6.56,
       "soglia": 4.5,
-      "n": 9,
+      "n": 10,
       "svg": false,
-      "sel": "div:nth-child(1)>div:nth-child(2)>label:nth-child(1)",
-      "esempio": "Come ti chiami? (obbligato"
+      "sel": "div:nth-child(1)>div:nth-child(3)>label:nth-child(1)",
+      "esempio": "Aspetto calciatore"
      },
      {
       "testo": "#9aa3b2",
@@ -2255,26 +2240,14 @@
       "svg": false,
       "sel": "div:nth-child(1)>div:nth-child(4)>div.cpm-num",
       "esempio": "170 cm · 63 kg"
-     },
-     {
-      "testo": "#8f98a8",
-      "fondo": "#0d0f14",
-      "fs": 13,
-      "fw": 400,
-      "rap": 6.59,
-      "soglia": 4.5,
-      "n": 1,
-      "svg": false,
-      "sel": "div:nth-child(1)>div:nth-child(1)>button.cpm-press.cpm-focus",
-      "esempio": "← Home"
      }
     ],
     "nMarca": 0,
     "marca": [],
-    "nColTesto": 7,
+    "nColTesto": 6,
     "nFondi": 7,
     "nCorpi": 5,
-    "nRaggi": 5,
+    "nRaggi": 4,
     "nPesi": 4,
     "corpi": [
      12,
@@ -2287,13 +2260,12 @@
      6,
      8,
      12,
-     16,
-     50
+     16
     ],
     "famiglie": [
      {
       "f": "Barlow",
-      "n": 814
+      "n": 805
      },
      {
       "f": "Barlow Condensed",
@@ -2311,16 +2283,16 @@
     ],
     "tinteTesto": [
      {
-      "c": "#f4f1ea",
-      "n": 260,
-      "fs": 32,
-      "esempio": "Crea il tuo calciatore"
-     },
-     {
       "c": "#ffffff",
       "n": 260,
       "fs": 27,
       "esempio": "CFM"
+     },
+     {
+      "c": "#f4f1ea",
+      "n": 259,
+      "fs": 32,
+      "esempio": "Crea il tuo calciatore"
      },
      {
       "c": "#8f98a8",
@@ -2330,33 +2302,27 @@
      },
      {
       "c": "#9aa3b2",
-      "n": 25,
+      "n": 21,
       "fs": 12,
       "esempio": "Nuova carriera · chi sei"
      },
      {
       "c": "#e8b44a",
-      "n": 9,
+      "n": 10,
       "fs": 12,
       "esempio": "Destro"
      },
      {
-      "c": "#fcd34d",
-      "n": 4,
-      "fs": 12,
-      "esempio": "Passo"
-     },
-     {
       "c": "#0d0f14",
-      "n": 3,
+      "n": 2,
       "fs": 15,
-      "esempio": "Inizia i provini →"
+      "esempio": "Inizia i provini"
      }
     ],
     "corpiDet": [
      {
       "fs": 12,
-      "n": 560,
+      "n": 551,
       "esempio": "Nuova carriera · chi sei",
       "sel": "div:nth-child(1)>div:nth-child(1)>span:nth-child(1)"
      },
@@ -2369,8 +2335,8 @@
      {
       "fs": 15,
       "n": 1,
-      "esempio": "Inizia i provini →",
-      "sel": "div:nth-child(1)>div:nth-child(5)>button.cpm-focus"
+      "esempio": "Inizia i provini",
+      "sel": "div.cpm-create>div:nth-child(2)>button.cpm-focus"
      },
      {
       "fs": 17,
@@ -2386,8 +2352,8 @@
      }
     ],
     "nSvgTesto": 252,
-    "altezzaPx": 1206,
-    "schermate": 1.32,
+    "altezzaPx": 1261,
+    "schermate": 1.38,
     "scorritore": "div#root>div.cpm-root>div.cpm-scroll",
     "blocchi": [],
     "etichette": {
@@ -2396,9 +2362,9 @@
     "nEmojiChar": 5,
     "doveEmoji": [
      "Si scende in campo! ⚽",
-     "🔊",
      "👤 Identità",
      "🗺️ Percorso",
+     "📋 Percorso carriera",
      "⭐ Club dei sogni (facoltativo)",
      "⚡ Modalità Sfida (facoltativa:",
      "🏔️",
@@ -2416,7 +2382,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 667,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    },
@@ -2430,15 +2396,15 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 576,
+    "nTesto": 566,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 816,
+    "nMisurati": 807,
     "nSotto": 0,
     "nGradiente": 1,
-    "nEmoji": 11,
+    "nEmoji": 10,
     "peggiori": [
      {
       "testo": "#8f98a8",
@@ -2451,6 +2417,18 @@
       "svg": false,
       "sel": "div.cpm-create>div:nth-child(1)>div:nth-child(1)",
       "esempio": "👤 Identità"
+     },
+     {
+      "testo": "#9aa3b2",
+      "fondo": "#16233b",
+      "fs": 12,
+      "fw": 400,
+      "rap": 6.17,
+      "soglia": 4.5,
+      "n": 1,
+      "svg": false,
+      "sel": "div:nth-child(2)>div:nth-child(2)>div:nth-child(2)",
+      "esempio": "3 provini → offerte dalle "
      },
      {
       "testo": "#8f98a8",
@@ -2471,10 +2449,10 @@
       "fw": 400,
       "rap": 6.56,
       "soglia": 4.5,
-      "n": 9,
+      "n": 10,
       "svg": false,
-      "sel": "div:nth-child(1)>div:nth-child(2)>label:nth-child(1)",
-      "esempio": "Come ti chiami? (obbligato"
+      "sel": "div:nth-child(1)>div:nth-child(3)>label:nth-child(1)",
+      "esempio": "Aspetto calciatore"
      },
      {
       "testo": "#9aa3b2",
@@ -2487,26 +2465,14 @@
       "svg": false,
       "sel": "div:nth-child(1)>div:nth-child(4)>div.cpm-num",
       "esempio": "170 cm · 63 kg"
-     },
-     {
-      "testo": "#8f98a8",
-      "fondo": "#0d0f14",
-      "fs": 13,
-      "fw": 400,
-      "rap": 6.59,
-      "soglia": 4.5,
-      "n": 1,
-      "svg": false,
-      "sel": "div:nth-child(1)>div:nth-child(1)>button.cpm-press.cpm-focus",
-      "esempio": "← Home"
      }
     ],
     "nMarca": 0,
     "marca": [],
-    "nColTesto": 7,
+    "nColTesto": 6,
     "nFondi": 7,
     "nCorpi": 5,
-    "nRaggi": 5,
+    "nRaggi": 4,
     "nPesi": 4,
     "corpi": [
      12,
@@ -2519,13 +2485,12 @@
      6,
      8,
      12,
-     16,
-     50
+     16
     ],
     "famiglie": [
      {
       "f": "Barlow",
-      "n": 814
+      "n": 805
      },
      {
       "f": "Barlow Condensed",
@@ -2543,16 +2508,16 @@
     ],
     "tinteTesto": [
      {
-      "c": "#f4f1ea",
-      "n": 260,
-      "fs": 32,
-      "esempio": "Crea il tuo calciatore"
-     },
-     {
       "c": "#ffffff",
       "n": 260,
       "fs": 27,
       "esempio": "CFM"
+     },
+     {
+      "c": "#f4f1ea",
+      "n": 259,
+      "fs": 32,
+      "esempio": "Crea il tuo calciatore"
      },
      {
       "c": "#8f98a8",
@@ -2562,33 +2527,27 @@
      },
      {
       "c": "#9aa3b2",
-      "n": 25,
+      "n": 21,
       "fs": 12,
       "esempio": "Nuova carriera · chi sei"
      },
      {
       "c": "#e8b44a",
-      "n": 9,
+      "n": 10,
       "fs": 12,
       "esempio": "Destro"
      },
      {
-      "c": "#fcd34d",
-      "n": 4,
-      "fs": 12,
-      "esempio": "Passo"
-     },
-     {
       "c": "#0d0f14",
-      "n": 3,
+      "n": 2,
       "fs": 15,
-      "esempio": "Inizia i provini →"
+      "esempio": "Inizia i provini"
      }
     ],
     "corpiDet": [
      {
       "fs": 12,
-      "n": 560,
+      "n": 551,
       "esempio": "Nuova carriera · chi sei",
       "sel": "div:nth-child(1)>div:nth-child(1)>span:nth-child(1)"
      },
@@ -2601,8 +2560,8 @@
      {
       "fs": 15,
       "n": 1,
-      "esempio": "Inizia i provini →",
-      "sel": "div:nth-child(1)>div:nth-child(5)>button.cpm-focus"
+      "esempio": "Inizia i provini",
+      "sel": "div.cpm-create>div:nth-child(2)>button.cpm-focus"
      },
      {
       "fs": 17,
@@ -2618,8 +2577,8 @@
      }
     ],
     "nSvgTesto": 252,
-    "altezzaPx": 1206,
-    "schermate": 1.32,
+    "altezzaPx": 1261,
+    "schermate": 1.38,
     "scorritore": "div#root>div.cpm-root>div.cpm-scroll",
     "blocchi": [],
     "etichette": {
@@ -2628,9 +2587,9 @@
     "nEmojiChar": 5,
     "doveEmoji": [
      "Si scende in campo! ⚽",
-     "🔊",
      "👤 Identità",
      "🗺️ Percorso",
+     "📋 Percorso carriera",
      "⭐ Club dei sogni (facoltativo)",
      "⚡ Modalità Sfida (facoltativa:",
      "🏔️",
@@ -2648,7 +2607,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 844,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    },
@@ -2662,15 +2621,15 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 576,
+    "nTesto": 566,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 816,
+    "nMisurati": 807,
     "nSotto": 0,
     "nGradiente": 1,
-    "nEmoji": 11,
+    "nEmoji": 10,
     "peggiori": [
      {
       "testo": "#8f98a8",
@@ -2683,6 +2642,18 @@
       "svg": false,
       "sel": "div.cpm-create>div:nth-child(1)>div:nth-child(1)",
       "esempio": "👤 Identità"
+     },
+     {
+      "testo": "#9aa3b2",
+      "fondo": "#16233b",
+      "fs": 12,
+      "fw": 400,
+      "rap": 6.17,
+      "soglia": 4.5,
+      "n": 1,
+      "svg": false,
+      "sel": "div:nth-child(2)>div:nth-child(2)>div:nth-child(2)",
+      "esempio": "3 provini → offerte dalle "
      },
      {
       "testo": "#8f98a8",
@@ -2703,10 +2674,10 @@
       "fw": 400,
       "rap": 6.56,
       "soglia": 4.5,
-      "n": 9,
+      "n": 10,
       "svg": false,
-      "sel": "div:nth-child(1)>div:nth-child(2)>label:nth-child(1)",
-      "esempio": "Come ti chiami? (obbligato"
+      "sel": "div:nth-child(1)>div:nth-child(3)>label:nth-child(1)",
+      "esempio": "Aspetto calciatore"
      },
      {
       "testo": "#9aa3b2",
@@ -2719,26 +2690,14 @@
       "svg": false,
       "sel": "div:nth-child(1)>div:nth-child(4)>div.cpm-num",
       "esempio": "170 cm · 63 kg"
-     },
-     {
-      "testo": "#8f98a8",
-      "fondo": "#0d0f14",
-      "fs": 13,
-      "fw": 400,
-      "rap": 6.59,
-      "soglia": 4.5,
-      "n": 1,
-      "svg": false,
-      "sel": "div:nth-child(1)>div:nth-child(1)>button.cpm-press.cpm-focus",
-      "esempio": "← Home"
      }
     ],
     "nMarca": 0,
     "marca": [],
-    "nColTesto": 7,
+    "nColTesto": 6,
     "nFondi": 7,
     "nCorpi": 5,
-    "nRaggi": 5,
+    "nRaggi": 4,
     "nPesi": 4,
     "corpi": [
      12,
@@ -2751,13 +2710,12 @@
      6,
      8,
      12,
-     16,
-     50
+     16
     ],
     "famiglie": [
      {
       "f": "Barlow",
-      "n": 814
+      "n": 805
      },
      {
       "f": "Barlow Condensed",
@@ -2775,16 +2733,16 @@
     ],
     "tinteTesto": [
      {
-      "c": "#f4f1ea",
-      "n": 260,
-      "fs": 32,
-      "esempio": "Crea il tuo calciatore"
-     },
-     {
       "c": "#ffffff",
       "n": 260,
       "fs": 27,
       "esempio": "CFM"
+     },
+     {
+      "c": "#f4f1ea",
+      "n": 259,
+      "fs": 32,
+      "esempio": "Crea il tuo calciatore"
      },
      {
       "c": "#8f98a8",
@@ -2794,33 +2752,27 @@
      },
      {
       "c": "#9aa3b2",
-      "n": 25,
+      "n": 21,
       "fs": 12,
       "esempio": "Nuova carriera · chi sei"
      },
      {
       "c": "#e8b44a",
-      "n": 9,
+      "n": 10,
       "fs": 12,
       "esempio": "Destro"
      },
      {
-      "c": "#fcd34d",
-      "n": 4,
-      "fs": 12,
-      "esempio": "Passo"
-     },
-     {
       "c": "#0d0f14",
-      "n": 3,
+      "n": 2,
       "fs": 15,
-      "esempio": "Inizia i provini →"
+      "esempio": "Inizia i provini"
      }
     ],
     "corpiDet": [
      {
       "fs": 12,
-      "n": 560,
+      "n": 551,
       "esempio": "Nuova carriera · chi sei",
       "sel": "div:nth-child(1)>div:nth-child(1)>span:nth-child(1)"
      },
@@ -2833,8 +2785,8 @@
      {
       "fs": 15,
       "n": 1,
-      "esempio": "Inizia i provini →",
-      "sel": "div:nth-child(1)>div:nth-child(5)>button.cpm-focus"
+      "esempio": "Inizia i provini",
+      "sel": "div.cpm-create>div:nth-child(2)>button.cpm-focus"
      },
      {
       "fs": 17,
@@ -2850,8 +2802,8 @@
      }
     ],
     "nSvgTesto": 252,
-    "altezzaPx": 1206,
-    "schermate": 1.32,
+    "altezzaPx": 1261,
+    "schermate": 1.38,
     "scorritore": "div#root>div.cpm-root>div.cpm-scroll",
     "blocchi": [],
     "etichette": {
@@ -2860,9 +2812,9 @@
     "nEmojiChar": 5,
     "doveEmoji": [
      "Si scende in campo! ⚽",
-     "🔊",
      "👤 Identità",
      "🗺️ Percorso",
+     "📋 Percorso carriera",
      "⭐ Club dei sogni (facoltativo)",
      "⚡ Modalità Sfida (facoltativa:",
      "🏔️",
@@ -2880,7 +2832,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 915,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    },
@@ -2894,15 +2846,15 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 576,
+    "nTesto": 566,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 816,
+    "nMisurati": 807,
     "nSotto": 0,
     "nGradiente": 1,
-    "nEmoji": 11,
+    "nEmoji": 10,
     "peggiori": [
      {
       "testo": "#8f98a8",
@@ -2915,6 +2867,18 @@
       "svg": false,
       "sel": "div.cpm-create>div:nth-child(1)>div:nth-child(1)",
       "esempio": "👤 Identità"
+     },
+     {
+      "testo": "#9aa3b2",
+      "fondo": "#16233b",
+      "fs": 12,
+      "fw": 400,
+      "rap": 6.17,
+      "soglia": 4.5,
+      "n": 1,
+      "svg": false,
+      "sel": "div:nth-child(2)>div:nth-child(2)>div:nth-child(2)",
+      "esempio": "3 provini → offerte dalle "
      },
      {
       "testo": "#8f98a8",
@@ -2935,10 +2899,10 @@
       "fw": 400,
       "rap": 6.56,
       "soglia": 4.5,
-      "n": 9,
+      "n": 10,
       "svg": false,
-      "sel": "div:nth-child(1)>div:nth-child(2)>label:nth-child(1)",
-      "esempio": "Come ti chiami? (obbligato"
+      "sel": "div:nth-child(1)>div:nth-child(3)>label:nth-child(1)",
+      "esempio": "Aspetto calciatore"
      },
      {
       "testo": "#9aa3b2",
@@ -2951,26 +2915,14 @@
       "svg": false,
       "sel": "div:nth-child(1)>div:nth-child(4)>div.cpm-num",
       "esempio": "170 cm · 63 kg"
-     },
-     {
-      "testo": "#8f98a8",
-      "fondo": "#0d0f14",
-      "fs": 13,
-      "fw": 400,
-      "rap": 6.59,
-      "soglia": 4.5,
-      "n": 1,
-      "svg": false,
-      "sel": "div:nth-child(1)>div:nth-child(1)>button.cpm-press.cpm-focus",
-      "esempio": "← Home"
      }
     ],
     "nMarca": 0,
     "marca": [],
-    "nColTesto": 7,
+    "nColTesto": 6,
     "nFondi": 7,
     "nCorpi": 5,
-    "nRaggi": 5,
+    "nRaggi": 4,
     "nPesi": 4,
     "corpi": [
      12,
@@ -2983,13 +2935,12 @@
      6,
      8,
      12,
-     16,
-     50
+     16
     ],
     "famiglie": [
      {
       "f": "Barlow",
-      "n": 814
+      "n": 805
      },
      {
       "f": "Barlow Condensed",
@@ -3007,16 +2958,16 @@
     ],
     "tinteTesto": [
      {
-      "c": "#f4f1ea",
-      "n": 260,
-      "fs": 32,
-      "esempio": "Crea il tuo calciatore"
-     },
-     {
       "c": "#ffffff",
       "n": 260,
       "fs": 27,
       "esempio": "CFM"
+     },
+     {
+      "c": "#f4f1ea",
+      "n": 259,
+      "fs": 32,
+      "esempio": "Crea il tuo calciatore"
      },
      {
       "c": "#8f98a8",
@@ -3026,33 +2977,27 @@
      },
      {
       "c": "#9aa3b2",
-      "n": 25,
+      "n": 21,
       "fs": 12,
       "esempio": "Nuova carriera · chi sei"
      },
      {
       "c": "#e8b44a",
-      "n": 9,
+      "n": 10,
       "fs": 12,
       "esempio": "Destro"
      },
      {
-      "c": "#fcd34d",
-      "n": 4,
-      "fs": 12,
-      "esempio": "Passo"
-     },
-     {
       "c": "#0d0f14",
-      "n": 3,
+      "n": 2,
       "fs": 15,
-      "esempio": "Inizia i provini →"
+      "esempio": "Inizia i provini"
      }
     ],
     "corpiDet": [
      {
       "fs": 12,
-      "n": 560,
+      "n": 551,
       "esempio": "Nuova carriera · chi sei",
       "sel": "div:nth-child(1)>div:nth-child(1)>span:nth-child(1)"
      },
@@ -3065,8 +3010,8 @@
      {
       "fs": 15,
       "n": 1,
-      "esempio": "Inizia i provini →",
-      "sel": "div:nth-child(1)>div:nth-child(5)>button.cpm-focus"
+      "esempio": "Inizia i provini",
+      "sel": "div.cpm-create>div:nth-child(2)>button.cpm-focus"
      },
      {
       "fs": 17,
@@ -3082,8 +3027,8 @@
      }
     ],
     "nSvgTesto": 252,
-    "altezzaPx": 1206,
-    "schermate": 1.32,
+    "altezzaPx": 1261,
+    "schermate": 1.38,
     "scorritore": "div#root>div.cpm-root>div.cpm-scroll",
     "blocchi": [],
     "etichette": {
@@ -3092,9 +3037,9 @@
     "nEmojiChar": 5,
     "doveEmoji": [
      "Si scende in campo! ⚽",
-     "🔊",
      "👤 Identità",
      "🗺️ Percorso",
+     "📋 Percorso carriera",
      "⭐ Club dei sogni (facoltativo)",
      "⚡ Modalità Sfida (facoltativa:",
      "🏔️",
@@ -3112,7 +3057,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 932,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    }
@@ -3128,15 +3073,15 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 44,
+    "nTesto": 33,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 38,
+    "nMisurati": 30,
     "nSotto": 0,
     "nGradiente": 0,
-    "nEmoji": 9,
+    "nEmoji": 6,
     "peggiori": [
      {
       "testo": "#9aa3b2",
@@ -3171,41 +3116,41 @@
       "soglia": 4.5,
       "n": 7,
       "svg": false,
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(2)>p:nth-child(2)",
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>p:nth-child(3)",
       "esempio": "3"
      },
      {
-      "testo": "#9aa3b2",
-      "fondo": "#0d0f14",
-      "fs": 12,
-      "fw": 600,
-      "rap": 7.54,
+      "testo": "#f4f1ea",
+      "fondo": "#262b37",
+      "fs": 13,
+      "fw": 400,
+      "rap": 12.55,
       "soglia": 4.5,
       "n": 2,
       "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(1)>span:nth-child(2)",
-      "esempio": "Crea il calciatore"
+      "sel": "div:nth-child(2)>div:nth-child(1)>button.cpm-press.cpm-focus",
+      "esempio": "Scegli →"
      },
      {
-      "testo": "#0d0f14",
-      "fondo": "#fbbf24",
-      "fs": 12,
-      "fw": 800,
-      "rap": 11.48,
-      "soglia": 4.5,
-      "n": 1,
-      "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(3)>span:nth-child(1)",
-      "esempio": "3"
+      "testo": "#f4f1ea",
+      "fondo": "#1a1e27",
+      "fs": 27,
+      "fw": 900,
+      "rap": 14.79,
+      "soglia": 3,
+      "n": 2,
+      "svg": true,
+      "sel": "div:nth-child(1)>svg:nth-child(1)>text:nth-child(3)",
+      "esempio": "NRZ"
      }
     ],
     "nMarca": 0,
     "marca": [],
-    "nColTesto": 4,
-    "nFondi": 6,
+    "nColTesto": 3,
+    "nFondi": 5,
     "nCorpi": 4,
-    "nRaggi": 4,
-    "nPesi": 5,
+    "nRaggi": 3,
+    "nPesi": 4,
     "corpi": [
      12,
      13,
@@ -3215,13 +3160,12 @@
     "raggi": [
      8,
      12,
-     16,
-     50
+     16
     ],
     "famiglie": [
      {
       "f": "Barlow",
-      "n": 37
+      "n": 29
      },
      {
       "f": "Barlow Condensed",
@@ -3235,25 +3179,19 @@
     "tinteTesto": [
      {
       "c": "#9aa3b2",
-      "n": 21,
+      "n": 19,
       "fs": 12,
-      "esempio": "Crea il calciatore"
+      "esempio": "3"
      },
      {
       "c": "#f4f1ea",
-      "n": 11,
+      "n": 10,
       "fs": 27,
       "esempio": "RSN"
      },
      {
-      "c": "#fcd34d",
-      "n": 4,
-      "fs": 12,
-      "esempio": "Passo"
-     },
-     {
       "c": "#0d0f14",
-      "n": 2,
+      "n": 1,
       "fs": 15,
       "esempio": "Scegli →"
      }
@@ -3261,9 +3199,9 @@
     "corpiDet": [
      {
       "fs": 12,
-      "n": 28,
-      "esempio": "Passo",
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>div:nth-child(1)"
+      "n": 20,
+      "esempio": "3",
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>p:nth-child(3)"
      },
      {
       "fs": 13,
@@ -3281,7 +3219,7 @@
       "fs": 17,
       "n": 1,
       "esempio": "Offerte ricevute",
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(2)>h1:nth-child(1)"
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>h1:nth-child(2)"
      }
     ],
     "nSvgTesto": 3,
@@ -3294,10 +3232,9 @@
      "Assist": 1,
      "Punti": 1
     },
-    "nEmojiChar": 1,
+    "nEmojiChar": 0,
     "doveEmoji": [
-     "Si scende in campo! ⚽",
-     "🔊"
+     "Si scende in campo! ⚽"
     ],
     "hVoce": 0,
     "hSostieni": 0,
@@ -3309,7 +3246,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 800,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    },
@@ -3323,15 +3260,15 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 44,
+    "nTesto": 33,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 38,
+    "nMisurati": 30,
     "nSotto": 0,
     "nGradiente": 0,
-    "nEmoji": 9,
+    "nEmoji": 6,
     "peggiori": [
      {
       "testo": "#9aa3b2",
@@ -3366,41 +3303,41 @@
       "soglia": 4.5,
       "n": 7,
       "svg": false,
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(2)>p:nth-child(2)",
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>p:nth-child(3)",
       "esempio": "3"
      },
      {
-      "testo": "#9aa3b2",
-      "fondo": "#0d0f14",
-      "fs": 12,
-      "fw": 600,
-      "rap": 7.54,
+      "testo": "#f4f1ea",
+      "fondo": "#262b37",
+      "fs": 13,
+      "fw": 400,
+      "rap": 12.55,
       "soglia": 4.5,
       "n": 2,
       "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(1)>span:nth-child(2)",
-      "esempio": "Crea il calciatore"
+      "sel": "div:nth-child(2)>div:nth-child(1)>button.cpm-press.cpm-focus",
+      "esempio": "Scegli →"
      },
      {
-      "testo": "#0d0f14",
-      "fondo": "#fbbf24",
-      "fs": 12,
-      "fw": 800,
-      "rap": 11.48,
-      "soglia": 4.5,
-      "n": 1,
-      "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(3)>span:nth-child(1)",
-      "esempio": "3"
+      "testo": "#f4f1ea",
+      "fondo": "#1a1e27",
+      "fs": 27,
+      "fw": 900,
+      "rap": 14.79,
+      "soglia": 3,
+      "n": 2,
+      "svg": true,
+      "sel": "div:nth-child(1)>svg:nth-child(1)>text:nth-child(3)",
+      "esempio": "NRZ"
      }
     ],
     "nMarca": 0,
     "marca": [],
-    "nColTesto": 4,
-    "nFondi": 6,
+    "nColTesto": 3,
+    "nFondi": 5,
     "nCorpi": 4,
-    "nRaggi": 4,
-    "nPesi": 5,
+    "nRaggi": 3,
+    "nPesi": 4,
     "corpi": [
      12,
      13,
@@ -3410,13 +3347,12 @@
     "raggi": [
      8,
      12,
-     16,
-     50
+     16
     ],
     "famiglie": [
      {
       "f": "Barlow",
-      "n": 37
+      "n": 29
      },
      {
       "f": "Barlow Condensed",
@@ -3430,25 +3366,19 @@
     "tinteTesto": [
      {
       "c": "#9aa3b2",
-      "n": 21,
+      "n": 19,
       "fs": 12,
-      "esempio": "Crea il calciatore"
+      "esempio": "3"
      },
      {
       "c": "#f4f1ea",
-      "n": 11,
+      "n": 10,
       "fs": 27,
       "esempio": "RSN"
      },
      {
-      "c": "#fcd34d",
-      "n": 4,
-      "fs": 12,
-      "esempio": "Passo"
-     },
-     {
       "c": "#0d0f14",
-      "n": 2,
+      "n": 1,
       "fs": 15,
       "esempio": "Scegli →"
      }
@@ -3456,9 +3386,9 @@
     "corpiDet": [
      {
       "fs": 12,
-      "n": 28,
-      "esempio": "Passo",
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>div:nth-child(1)"
+      "n": 20,
+      "esempio": "3",
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>p:nth-child(3)"
      },
      {
       "fs": 13,
@@ -3476,7 +3406,7 @@
       "fs": 17,
       "n": 1,
       "esempio": "Offerte ricevute",
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(2)>h1:nth-child(1)"
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>h1:nth-child(2)"
      }
     ],
     "nSvgTesto": 3,
@@ -3489,10 +3419,9 @@
      "Assist": 1,
      "Punti": 1
     },
-    "nEmojiChar": 1,
+    "nEmojiChar": 0,
     "doveEmoji": [
-     "Si scende in campo! ⚽",
-     "🔊"
+     "Si scende in campo! ⚽"
     ],
     "hVoce": 0,
     "hSostieni": 0,
@@ -3504,7 +3433,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 667,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    },
@@ -3518,15 +3447,15 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 44,
+    "nTesto": 33,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 38,
+    "nMisurati": 30,
     "nSotto": 0,
     "nGradiente": 0,
-    "nEmoji": 9,
+    "nEmoji": 6,
     "peggiori": [
      {
       "testo": "#9aa3b2",
@@ -3561,41 +3490,41 @@
       "soglia": 4.5,
       "n": 7,
       "svg": false,
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(2)>p:nth-child(2)",
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>p:nth-child(3)",
       "esempio": "3"
      },
      {
-      "testo": "#9aa3b2",
-      "fondo": "#0d0f14",
-      "fs": 12,
-      "fw": 600,
-      "rap": 7.54,
+      "testo": "#f4f1ea",
+      "fondo": "#262b37",
+      "fs": 13,
+      "fw": 400,
+      "rap": 12.55,
       "soglia": 4.5,
       "n": 2,
       "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(1)>span:nth-child(2)",
-      "esempio": "Crea il calciatore"
+      "sel": "div:nth-child(2)>div:nth-child(1)>button.cpm-press.cpm-focus",
+      "esempio": "Scegli →"
      },
      {
-      "testo": "#0d0f14",
-      "fondo": "#fbbf24",
-      "fs": 12,
-      "fw": 800,
-      "rap": 11.48,
-      "soglia": 4.5,
-      "n": 1,
-      "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(3)>span:nth-child(1)",
-      "esempio": "3"
+      "testo": "#f4f1ea",
+      "fondo": "#1a1e27",
+      "fs": 27,
+      "fw": 900,
+      "rap": 14.79,
+      "soglia": 3,
+      "n": 2,
+      "svg": true,
+      "sel": "div:nth-child(1)>svg:nth-child(1)>text:nth-child(3)",
+      "esempio": "NRZ"
      }
     ],
     "nMarca": 0,
     "marca": [],
-    "nColTesto": 4,
-    "nFondi": 6,
+    "nColTesto": 3,
+    "nFondi": 5,
     "nCorpi": 4,
-    "nRaggi": 4,
-    "nPesi": 5,
+    "nRaggi": 3,
+    "nPesi": 4,
     "corpi": [
      12,
      13,
@@ -3605,13 +3534,12 @@
     "raggi": [
      8,
      12,
-     16,
-     50
+     16
     ],
     "famiglie": [
      {
       "f": "Barlow",
-      "n": 37
+      "n": 29
      },
      {
       "f": "Barlow Condensed",
@@ -3625,25 +3553,19 @@
     "tinteTesto": [
      {
       "c": "#9aa3b2",
-      "n": 21,
+      "n": 19,
       "fs": 12,
-      "esempio": "Crea il calciatore"
+      "esempio": "3"
      },
      {
       "c": "#f4f1ea",
-      "n": 11,
+      "n": 10,
       "fs": 27,
       "esempio": "RSN"
      },
      {
-      "c": "#fcd34d",
-      "n": 4,
-      "fs": 12,
-      "esempio": "Passo"
-     },
-     {
       "c": "#0d0f14",
-      "n": 2,
+      "n": 1,
       "fs": 15,
       "esempio": "Scegli →"
      }
@@ -3651,9 +3573,9 @@
     "corpiDet": [
      {
       "fs": 12,
-      "n": 28,
-      "esempio": "Passo",
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>div:nth-child(1)"
+      "n": 20,
+      "esempio": "3",
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>p:nth-child(3)"
      },
      {
       "fs": 13,
@@ -3671,7 +3593,7 @@
       "fs": 17,
       "n": 1,
       "esempio": "Offerte ricevute",
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(2)>h1:nth-child(1)"
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>h1:nth-child(2)"
      }
     ],
     "nSvgTesto": 3,
@@ -3684,10 +3606,9 @@
      "Assist": 1,
      "Punti": 1
     },
-    "nEmojiChar": 1,
+    "nEmojiChar": 0,
     "doveEmoji": [
-     "Si scende in campo! ⚽",
-     "🔊"
+     "Si scende in campo! ⚽"
     ],
     "hVoce": 0,
     "hSostieni": 0,
@@ -3699,7 +3620,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 844,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    },
@@ -3713,15 +3634,15 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 44,
+    "nTesto": 33,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 38,
+    "nMisurati": 30,
     "nSotto": 0,
     "nGradiente": 0,
-    "nEmoji": 9,
+    "nEmoji": 6,
     "peggiori": [
      {
       "testo": "#9aa3b2",
@@ -3756,41 +3677,41 @@
       "soglia": 4.5,
       "n": 7,
       "svg": false,
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(2)>p:nth-child(2)",
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>p:nth-child(3)",
       "esempio": "3"
      },
      {
-      "testo": "#9aa3b2",
-      "fondo": "#0d0f14",
-      "fs": 12,
-      "fw": 600,
-      "rap": 7.54,
+      "testo": "#f4f1ea",
+      "fondo": "#262b37",
+      "fs": 13,
+      "fw": 400,
+      "rap": 12.55,
       "soglia": 4.5,
       "n": 2,
       "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(1)>span:nth-child(2)",
-      "esempio": "Crea il calciatore"
+      "sel": "div:nth-child(2)>div:nth-child(1)>button.cpm-press.cpm-focus",
+      "esempio": "Scegli →"
      },
      {
-      "testo": "#0d0f14",
-      "fondo": "#fbbf24",
-      "fs": 12,
-      "fw": 800,
-      "rap": 11.48,
-      "soglia": 4.5,
-      "n": 1,
-      "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(3)>span:nth-child(1)",
-      "esempio": "3"
+      "testo": "#f4f1ea",
+      "fondo": "#1a1e27",
+      "fs": 27,
+      "fw": 900,
+      "rap": 14.79,
+      "soglia": 3,
+      "n": 2,
+      "svg": true,
+      "sel": "div:nth-child(1)>svg:nth-child(1)>text:nth-child(3)",
+      "esempio": "NRZ"
      }
     ],
     "nMarca": 0,
     "marca": [],
-    "nColTesto": 4,
-    "nFondi": 6,
+    "nColTesto": 3,
+    "nFondi": 5,
     "nCorpi": 4,
-    "nRaggi": 4,
-    "nPesi": 5,
+    "nRaggi": 3,
+    "nPesi": 4,
     "corpi": [
      12,
      13,
@@ -3800,13 +3721,12 @@
     "raggi": [
      8,
      12,
-     16,
-     50
+     16
     ],
     "famiglie": [
      {
       "f": "Barlow",
-      "n": 37
+      "n": 29
      },
      {
       "f": "Barlow Condensed",
@@ -3820,25 +3740,19 @@
     "tinteTesto": [
      {
       "c": "#9aa3b2",
-      "n": 21,
+      "n": 19,
       "fs": 12,
-      "esempio": "Crea il calciatore"
+      "esempio": "3"
      },
      {
       "c": "#f4f1ea",
-      "n": 11,
+      "n": 10,
       "fs": 27,
       "esempio": "RSN"
      },
      {
-      "c": "#fcd34d",
-      "n": 4,
-      "fs": 12,
-      "esempio": "Passo"
-     },
-     {
       "c": "#0d0f14",
-      "n": 2,
+      "n": 1,
       "fs": 15,
       "esempio": "Scegli →"
      }
@@ -3846,9 +3760,9 @@
     "corpiDet": [
      {
       "fs": 12,
-      "n": 28,
-      "esempio": "Passo",
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>div:nth-child(1)"
+      "n": 20,
+      "esempio": "3",
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>p:nth-child(3)"
      },
      {
       "fs": 13,
@@ -3866,7 +3780,7 @@
       "fs": 17,
       "n": 1,
       "esempio": "Offerte ricevute",
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(2)>h1:nth-child(1)"
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>h1:nth-child(2)"
      }
     ],
     "nSvgTesto": 3,
@@ -3879,10 +3793,9 @@
      "Assist": 1,
      "Punti": 1
     },
-    "nEmojiChar": 1,
+    "nEmojiChar": 0,
     "doveEmoji": [
-     "Si scende in campo! ⚽",
-     "🔊"
+     "Si scende in campo! ⚽"
     ],
     "hVoce": 0,
     "hSostieni": 0,
@@ -3894,7 +3807,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 915,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    },
@@ -3908,15 +3821,15 @@
     "fuori": [],
     "nContenuti": 0,
     "contenuti": [],
-    "nTesto": 44,
+    "nTesto": 33,
     "nSottoPav": 0,
     "nPiccoli": 0,
     "minFs": 12,
     "sottoPav": [],
-    "nMisurati": 38,
+    "nMisurati": 30,
     "nSotto": 0,
     "nGradiente": 0,
-    "nEmoji": 9,
+    "nEmoji": 6,
     "peggiori": [
      {
       "testo": "#9aa3b2",
@@ -3951,41 +3864,41 @@
       "soglia": 4.5,
       "n": 7,
       "svg": false,
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(2)>p:nth-child(2)",
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>p:nth-child(3)",
       "esempio": "3"
      },
      {
-      "testo": "#9aa3b2",
-      "fondo": "#0d0f14",
-      "fs": 12,
-      "fw": 600,
-      "rap": 7.54,
+      "testo": "#f4f1ea",
+      "fondo": "#262b37",
+      "fs": 13,
+      "fw": 400,
+      "rap": 12.55,
       "soglia": 4.5,
       "n": 2,
       "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(1)>span:nth-child(2)",
-      "esempio": "Crea il calciatore"
+      "sel": "div:nth-child(2)>div:nth-child(1)>button.cpm-press.cpm-focus",
+      "esempio": "Scegli →"
      },
      {
-      "testo": "#0d0f14",
-      "fondo": "#fbbf24",
-      "fs": 12,
-      "fw": 800,
-      "rap": 11.48,
-      "soglia": 4.5,
-      "n": 1,
-      "svg": false,
-      "sel": "ol:nth-child(2)>li:nth-child(3)>span:nth-child(1)",
-      "esempio": "3"
+      "testo": "#f4f1ea",
+      "fondo": "#1a1e27",
+      "fs": 27,
+      "fw": 900,
+      "rap": 14.79,
+      "soglia": 3,
+      "n": 2,
+      "svg": true,
+      "sel": "div:nth-child(1)>svg:nth-child(1)>text:nth-child(3)",
+      "esempio": "NRZ"
      }
     ],
     "nMarca": 0,
     "marca": [],
-    "nColTesto": 4,
-    "nFondi": 6,
+    "nColTesto": 3,
+    "nFondi": 5,
     "nCorpi": 4,
-    "nRaggi": 4,
-    "nPesi": 5,
+    "nRaggi": 3,
+    "nPesi": 4,
     "corpi": [
      12,
      13,
@@ -3995,13 +3908,12 @@
     "raggi": [
      8,
      12,
-     16,
-     50
+     16
     ],
     "famiglie": [
      {
       "f": "Barlow",
-      "n": 37
+      "n": 29
      },
      {
       "f": "Barlow Condensed",
@@ -4015,25 +3927,19 @@
     "tinteTesto": [
      {
       "c": "#9aa3b2",
-      "n": 21,
+      "n": 19,
       "fs": 12,
-      "esempio": "Crea il calciatore"
+      "esempio": "3"
      },
      {
       "c": "#f4f1ea",
-      "n": 11,
+      "n": 10,
       "fs": 27,
       "esempio": "RSN"
      },
      {
-      "c": "#fcd34d",
-      "n": 4,
-      "fs": 12,
-      "esempio": "Passo"
-     },
-     {
       "c": "#0d0f14",
-      "n": 2,
+      "n": 1,
       "fs": 15,
       "esempio": "Scegli →"
      }
@@ -4041,9 +3947,9 @@
     "corpiDet": [
      {
       "fs": 12,
-      "n": 28,
-      "esempio": "Passo",
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>div:nth-child(1)"
+      "n": 20,
+      "esempio": "3",
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>p:nth-child(3)"
      },
      {
       "fs": 13,
@@ -4061,7 +3967,7 @@
       "fs": 17,
       "n": 1,
       "esempio": "Offerte ricevute",
-      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(2)>h1:nth-child(1)"
+      "sel": "div.cpm-piena.cpm-pc289>div:nth-child(1)>h1:nth-child(2)"
      }
     ],
     "nSvgTesto": 3,
@@ -4074,10 +3980,9 @@
      "Assist": 1,
      "Punti": 1
     },
-    "nEmojiChar": 1,
+    "nEmojiChar": 0,
     "doveEmoji": [
-     "Si scende in campo! ⚽",
-     "🔊"
+     "Si scende in campo! ⚽"
     ],
     "hVoce": 0,
     "hSostieni": 0,
@@ -4089,7 +3994,7 @@
       "lum": 0.005,
       "fondo": "#0d0f14",
       "px": 932,
-      "txt": "🔊 *{box-sizing:border-box;} @keyf"
+      "txt": "*{box-sizing:border-box;} @keyfram"
      }
     ]
    }
