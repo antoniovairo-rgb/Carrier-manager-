@@ -26450,6 +26450,11 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
            interamente muta. Ora il cronometro non parte finche' il piano non c'e', con un'attesa massima
            di 1,2 s oltre la quale si procede comunque: meglio l'esultanza povera di ieri che nessuna. */
         sr.current._ctx152=P.ceremony?'cer':(celebT>=0?'cel':null);/* [giro 152 PO-355] contesto dell'esultanza per il testimone __CPM_G152W (solo collaudo) */
+        /* [giro 473] PROVOCAZIONE DI COLLAUDO (solo cpmtest/sit, __CPM_PROVA473_ESULTA): il piano d'esultanza che arriva in tempo reale prima che
+           il colpo di testa si monti, come sul banco lento. Una volta per scena, al primo fotogramma d'esito di una scena di testa col gesto non
+           ancora montato: il guardiano prestacco-422 cosi' non dipende dal carico della macchina per provare il caso. */
+        if(typeof window!=='undefined'&&window.__CPM_PROVA473_ESULTA&&(_CPM_TEST||_SIT_TEST)&&isResult&&P.hlType==='header'&&!actType&&sr.current._pv473!==P.hlSitKey){
+          sr.current._pv473=P.hlSitKey;celebT=0;sr.current._celAt392=now;sr.current._celPlan393={id:'prova473',dur:2.4,delay:0,jump:1.2,run:0};try{window.__CPM_PV473=(window.__CPM_PV473||0)+1;}catch(_e){}}
         if(celebT>=0){celebT+=aDt;
           if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{/* [7.384.0] i canali CORPOREI misurati dove accadono: spostamento percorso e quota massima. Senza, «l'esultanza non si vede» resta un giudizio. */
             const _pp84=window.__CPM_CELPOS;if(_pp84){const _st84=Math.hypot(hero.position.x-_pp84[0],hero.position.z-_pp84[1]);window.__CPM_CELDX=(window.__CPM_CELDX||0)+_st84;window.__CPM_CELSTEP=Math.max(window.__CPM_CELSTEP||0,_st84);}
@@ -26461,7 +26466,17 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           /* [giro 342 PO-629] l'esultanza non taglia il colpo di testa: MISURATO (testa-342) su 7 gol di testa su 16 la clip di gioia partiva
              0,09-0,19 s di scena dopo il contatto, a pallone ancora in volo, e il corpo cadeva di colpo dall'apice (35-50 u/s). Il piano arriva
              in tempo reale, il gesto vive in tempo di scena: finche' il colpo di testa e' vivo il cronometro dell'esultanza aspetta. */
-          const _h342=_g342On()&&isResult&&((actType==='header'&&actT<gwOf('header','vita'))||(!actType&&sr.current._pre33&&!sr.current._pre33.picco&&sr.current._pre33.k===P.hlSitKey));if(_h342)celebT=0;/* trattenuto da capo: MISURATO col solo blocco del cronometro, un piano arrivato durante il pre-stacco faceva ripartire l'esultanza a meta' salto (y 0 → 1,04 in un fotogramma) */
+          /* [giro 473, rosso __CPM_NO_G473] ...E NEANCHE PRIMA CHE IL COLPO DI TESTA SI MONTI. MISURATO (prestacco-422 braccio lento, CPU x4 + zavorra
+             90 ms, tre pagine in parallelo; testimone __CPM_Y473 su chi scrive hero.position.y): gi48 PROVA 2 volte su 3 col picco a -0,22 s. Lo
+             stacco «prima del gesto» del D2 (rapporto 452) e' il SALTO DELL'ESULTANZA (riga del salto qui sotto): quota 0,024 → 0,144 → 0,263 →
+             0,378 in quattro fotogrammi con actType nullo, poi il gesto si monta, la trattenuta 342 rimette celebT a 0 e il ramo 422 il corpo a
+             terra in un fotogramma (scatto della testa 15-35 u/s). La trattenuta copriva il gesto vivo e il pre-stacco della costruzione, ma non
+             la finestra fra l'inizio dell'esito e il montaggio del gesto quando il pre-stacco non c'e' (rimbalzo, sponda: il caso del 422): su
+             una macchina lenta il piano, che arriva in tempo REALE, cade proprio li'. Ora l'esultanza aspetta anche li', finche' il colpo non e'
+             partito, con un tetto di 3 s di SCENA (un colpo di testa che non si monta mai non toglie l'esultanza). */
+          const _S473=sr.current;if(_S473._k473!==P.hlSitKey){_S473._k473=P.hlSitKey;_S473._t473=0;}
+          const _h473=!(typeof window!=='undefined'&&window.__CPM_NO_G473)&&_g342On()&&isResult&&P.hlType==='header'&&!actType&&!(_S473._w146k===P.hlSitKey&&_S473._l146)&&_S473._t473<3;if(_h473)_S473._t473+=aDt;
+          const _h342=_g342On()&&isResult&&((actType==='header'&&actT<gwOf('header','vita'))||(!actType&&sr.current._pre33&&!sr.current._pre33.picco&&sr.current._pre33.k===P.hlSitKey)||_h473);if(_h342)celebT=0;/* trattenuto da capo: MISURATO col solo blocco del cronometro, un piano arrivato durante il pre-stacco faceva ripartire l'esultanza a meta' salto (y 0 → 1,04 in un fotogramma) */
           const _act=celebT>=_cdel&&!_h342;/* §9: prima si lascia finire il follow-through del tiro */
           const _cp1=Math.min(Math.max(celebT-_cdel,0)/0.5,1),_cp3=Math.min(Math.max(celebT-(_cdur-0.6),0)/0.6,1);
           /* [7.373.0 direttiva PO §7 «NON rendere automaticamente l'eroe protagonista di ogni gol»]
