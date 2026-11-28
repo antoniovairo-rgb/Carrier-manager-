@@ -3,7 +3,11 @@
 
    A · NOMI CORTI (statico, dalla pagina): ogni club ha un nome corto (tabella CLUB_CORTI_296 + regola, src/02): non vuoto, al massimo
        10 caratteri, unico fra tutti i club, diverso dalla sigla; e la scala dei nomi (NomeSquadra182) lo mette prima della sigla.
-       ROSSO __CPM_NO_G296: la scala di «FC Salernum 1919» torna senza «Salernum».
+       ROSSO __CPM_NO_G296: la scala del club di prova torna senza il suo nome corto.
+       [giro 462] Il CLUB DI PROVA (parte A e club dell'eroe nella parte B) non e' piu' scritto a mano: e' letto dai dati del gioco
+       (CLUBS + __CPM_CORTI296) come il club di Lega A/B col nome senza sigla societaria piu' lungo (> 10 caratteri, quindi con la
+       sua riga in CLUB_CORTI_296). Era «FC Salernum 1919», rinominato al giro 453 in «FC Costiera»: «Costiera» sta nella striscia
+       anche senza nome corto, e il rosso B5 non poteva piu' vedere la sigla doppia.
 
    B · CERIMONIA DELLA COPPA DOPO I RIGORI (finale 1-1, serie vinta dall'eroe). Durata misurata sull'OROLOGIO DELLA PAGINA (registro
        dei cambi di fase a 25 ms dentro la pagina + testimone del gioco __CPM_CER296), non su quello della sonda. Quattro corse verdi:
@@ -30,6 +34,18 @@ import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harne
 import { apriLotteria296 } from './sonda-296.mjs';
 const PARTI = (process.env.CPM_PARTI || 'A,B,C').split(','); const g = []; const riepilogo = {};
 const srv = await startServer(); const port = srv.address().port; const browser = await launchBrowser();
+/* [giro 462] club di prova dai dati del gioco (letto senza __CPM_NO_G296, che svuota i nomi corti) */
+async function clubDiProva462() { const pg = await browser.newPage(); await installCdnRoutes(pg);
+  await pg.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });
+  await pg.waitForFunction(() => typeof window.__CPM_CORTI296 === 'function', null, { timeout: 90000 });
+  const c = await pg.evaluate(() => { const nudo = n => n.replace(/^[A-Z]{2}\s+/, '');
+    const L = window.__CPM_CORTI296().filter(x => /^Lega [AB]$/.test(x.lg) && x.corto && nudo(x.n).length > 10 && x.corto !== nudo(x.n));
+    L.sort((a, b) => nudo(b.n).length - nudo(a.n).length || (a.id < b.id ? -1 : 1)); const k = L[0]; if (!k) return null;
+    const t = CLUBS.find(x => x.id === k.id); return { corto: k.corto, club: { id: t.id, n: t.n, a: t.a, p: t.p, c: t.c, c2: t.c2, nat: t.nat, lg: t.lg } }; });
+  await pg.close(); return c; }
+const PROVA = await clubDiProva462();
+if (!PROVA) { console.log('❌ rigori-296: nessun club di Lega A/B con nome lungo e nome corto: non giudicato'); await browser.close(); srv.close(); process.exit(1); }
+console.log(`club di prova (dai dati del gioco): ${PROVA.club.n} [${PROVA.club.a}] nome corto «${PROVA.corto}»`);
 
 /* ---------- A ---------- */
 if (PARTI.includes('A')) {
@@ -37,20 +53,20 @@ if (PARTI.includes('A')) {
     const pg = await browser.newPage(); await installCdnRoutes(pg); await pg.addInitScript(r => { if (r) window.__CPM_NO_G296 = 1; }, rosso);
     await pg.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });
     await pg.waitForFunction(() => typeof window.__CPM_CORTI296 === 'function' && !!window.__CPM_NOMI182, null, { timeout: 90000 });
-    const r = await pg.evaluate(() => { const L = window.__CPM_CORTI296(); const cnt = {}; L.forEach(c => { cnt[c.corto] = (cnt[c.corto] || 0) + 1; });
+    const r = await pg.evaluate((P) => { const L = window.__CPM_CORTI296(); const cnt = {}; L.forEach(c => { cnt[c.corto] = (cnt[c.corto] || 0) + 1; });
       return { n: L.length, vuoti: L.filter(c => !c.corto).map(c => c.n), lunghi: L.filter(c => c.corto.length > 10).map(c => c.corto), doppi: Object.keys(cnt).filter(k => k && cnt[k] > 1), siglaUguale: L.filter(c => c.corto && c.corto.toUpperCase() === String(c.a).toUpperCase() && c.n.replace(/^[A-Z]{2}\s+/, '').toUpperCase() !== c.corto.toUpperCase()).map(c => c.n),/* «FC Pau» si chiama Pau: li' nome corto e sigla coincidono perche' il nome E' di tre lettere, non perche' la tabella abbia messo una sigla */
         nonPrima: L.filter(c => { const k = window.__CPM_NOMI182.candidati({ n: c.n, a: c.a }); const i = k.indexOf(c.corto); return !(i >= 0 && i < k.length - 1 && k[k.length - 1] === c.a); }).map(c => c.n).slice(0, 8),
-        scalaSal: window.__CPM_NOMI182.candidati({ n: 'FC Salernum 1919', a: 'SLR' }), scalaU19: window.__CPM_NOMI182.candidati({ n: 'FC Salernum 1919 Primavera', a: 'SLR' }) }; });
+        scalaSal: window.__CPM_NOMI182.candidati({ n: P.n, a: P.a }), scalaU19: window.__CPM_NOMI182.candidati({ n: P.n + ' Primavera', a: P.a }) }; }, PROVA.club);
     await pg.close();
-    if (!rosso) { riepilogo.A = { club: r.n, scalaSal: r.scalaSal, scalaU19: r.scalaU19 };
+    if (!rosso) { riepilogo.A = { club: r.n, prova: PROVA.club.n, corto: PROVA.corto, scalaSal: r.scalaSal, scalaU19: r.scalaU19 };
       if (r.n < 200) g.push(`A verde: solo ${r.n} club letti: non giudicato`);
       if (r.vuoti.length) g.push(`A verde: club senza nome corto: ${r.vuoti.slice(0, 6).join(', ')}`);
       if (r.lunghi.length) g.push(`A verde: nomi corti oltre 10 caratteri: ${r.lunghi.join(', ')}`);
       if (r.doppi.length) g.push(`A verde: nomi corti non unici: ${r.doppi.join(', ')}`);
       if (r.siglaUguale.length) g.push(`A verde: nome corto uguale alla sigla: ${r.siglaUguale.join(', ')}`);
       if (r.nonPrima.length) g.push(`A verde: il nome corto non sta nella scala prima della sigla: ${r.nonPrima.join(', ')}`);
-      if (!(r.scalaSal.includes('Salernum') && r.scalaU19.includes('Salernum'))) g.push(`A verde: «Salernum» non e' nella scala ${JSON.stringify(r.scalaSal)} / ${JSON.stringify(r.scalaU19)}`);
-    } else { riepilogo.Arosso = { scalaSal: r.scalaSal }; if (r.scalaSal.includes('Salernum')) g.push(`A rosso: il difetto non si vede (la scala ha ancora «Salernum»: ${JSON.stringify(r.scalaSal)})`); }
+      if (!(r.scalaSal.includes(PROVA.corto) && r.scalaU19.includes(PROVA.corto))) g.push(`A verde: «${PROVA.corto}» non e' nella scala ${JSON.stringify(r.scalaSal)} / ${JSON.stringify(r.scalaU19)}`);
+    } else { riepilogo.Arosso = { scalaSal: r.scalaSal }; if (r.scalaSal.includes(PROVA.corto)) g.push(`A rosso: il difetto non si vede (la scala ha ancora «${PROVA.corto}»: ${JSON.stringify(r.scalaSal)})`); }
   }
 }
 
@@ -65,7 +81,7 @@ const leggiStriscia = (pg) => pg.evaluate(() => { const ph = window.__CPM_PHASE 
 async function stabile(pg) { let a = await leggiStriscia(pg); for (let k = 0; k < 6; k++) { await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); const b = await leggiStriscia(pg); if (JSON.stringify(a) === JSON.stringify(b)) return b; a = b; } return null; }
 async function corsaB(id) { const c = CORSE[id]; const vp = c.tel ? { width: 375, height: 667 } : { width: 1366, height: 768 };
   const ctx = await browser.newContext({ viewport: vp, hasTouch: !!c.tocco, isMobile: !!c.tocco });
-  const pg = await apriLotteria296(ctx, port, { trasferta: c.trasferta, rosso: !!c.rosso, viewport: vp });
+  const pg = await apriLotteria296(ctx, port, { trasferta: c.trasferta, rosso: !!c.rosso, viewport: vp, club: PROVA.club });
   const letture = { shootout: [], ceremony: [] }; const tS = Date.now(); let saltato = false;
   for (;;) { const ph = await pg.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE());
     if (ph !== 'shootout' && ph !== 'ceremony') break; if (Date.now() - tS > 300000) break;
