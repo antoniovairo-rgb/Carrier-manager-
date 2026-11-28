@@ -510,6 +510,7 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
     const _sn=p.season||1, _fresco=!!p.loan||((p.history||[]).some(h=>h&&(h.season||0)>=_sn));
     return _fresco?{...p,presentedClub:"__nuovo__"}:{...p,presentedClub:(p.club.id||p.club.n||"")}; }); }catch(_e){} },[]);
   const[showSettings,setShowSettings]=useState(false);/* [7.92.0] menu Impostazioni dedicato */
+  const[,setRiv471]=useState(0);useEffect(()=>{const f=()=>setRiv471(x=>x+1);try{window.addEventListener("cpm-strumenti471",f);}catch(_e){}return()=>{try{window.removeEventListener("cpm-strumenti471",f);}catch(_e){}};},[]);/* [giro 471] sblocco/blocco degli strumenti dal gesto in Opzioni: ridisegna la card 🐞 */
   useEffect(()=>{document.body.style.background=TH.bg;},[]);/* [PO-302 tappa 4] un tema solo (src/01): niente piu' Object.assign del tema a ogni render */
   const[notif,setNotif]=useState(null);
   const[weekEvent,setWeekEvent]=useState(null);
@@ -7131,7 +7132,7 @@ const getThisWeekMatchday=()=>{
           {/* [7.342.0] interruttore SEMPRE visibile: la card degli appunti compare solo quando ce n'è almeno
               uno, quindi su un telefono appena aggiornato non ci sarebbe stato nulla da cui accendere o
               spegnere il taccuino. Da qui si vede anche se il ⚠️ è attivo in partita. */}
-          <Card style={{padding:"7px 12px"}} shadow={false}>
+          {collaudoAperto471()/* [giro 471 · PO-701] la card 🐞 solo a strumenti sbloccati dal PO (gesto in Opzioni) o sul banco */&&<Card style={{padding:"7px 12px"}} shadow={false}>
             <div style={{display:"flex",alignItems:"center",gap:9}}>
               <span style={{fontSize:FS.bodyLg}}>🐞</span>
               <div style={{flex:1,minWidth:0}}>
@@ -7145,7 +7146,7 @@ const getThisWeekMatchday=()=>{
                   transform:devToolsOn()?"translateX(20px)":"translateX(0)",transition:"transform .15s",boxShadow:"0 1px 3px rgba(0,0,0,0.3)"}}/>
               </button>
             </div>
-          </Card>
+          </Card>}
           {devToolsOn()&&!_g298()/* [giro 298 PO-572] riga «Tempo della partita simulata» tolta dagli Strumenti di collaudo */&&<Card style={{padding:"7px 12px"}} shadow={false}>
             {/* [7.999.4 passo 2] il PO misura sul SUO telefono il costo della simulazione col motore (limite scelto: 0,3 s a partita) */}
             <div style={{display:"flex",alignItems:"center",gap:9}}>

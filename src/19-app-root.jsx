@@ -717,7 +717,7 @@ function IntroCinematic({onDone,nome,riascolto,avatarId}){
    3D realistici) + 🎧 AUDIO completo (riusa AudioSettings: volumi per categoria, musica, effetti, pubblico,
    arbitro, muto totale, VIBRAZIONE, debug). Un unico posto per tutte le preferenze. */
 /* [7.999.49 parte A] strumenti di sviluppo (revisione azioni, debug audio) solo con ?dev=1 nell'indirizzo */
-function _cpmDev49(){try{return typeof window!=='undefined'&&/[?&]dev=1(&|$)/.test(window.location.search||"");}catch(_e){return false;}}
+function _cpmDev49(){try{return typeof window!=='undefined'&&/[?&]dev=1(&|$)/.test(window.location.search||"")&&collaudoAperto471()/* [giro 471] */;}catch(_e){return false;}}
 /* [giro 134 PO-334 «Dentro l'app», decisione PO 09/11] L'INFORMATIVA SULLA PRIVACY SI LEGGE DENTRO IL GIOCO. Prima la voce di Opzioni apriva
    privacy.html fuori dall'app (nell'app Android TWA usciva nel browser). Ora apre questa finestra standard (Modal del gioco, token TH/FS/FW/SP,
    come i Crediti) col testo di PRIVACY134 — generato da privacy.html, mai scritto a mano (tools/privacy-testo.mjs, controllo in check-src.mjs).
@@ -744,6 +744,10 @@ function Privacy134({onClose}){
 }
 function SettingsScreen({onClose,onExitToMenu,strumenti}){
   const[privacy134,setPrivacy134]=useState(false);/* [giro 134 PO-334] */
+  /* [giro 471 · PO-701] GESTO NASCOSTO DEL PO: 7 tocchi su «Versione» entro 4 s aprono la conferma; lo sblocco vale sul dispositivo. */
+  const[po471,setPo471]=useState(()=>strumentiPO471());const[chiedi471,setChiedi471]=useState(false);const tocchi471=useRef([]);
+  const tocca471=()=>{if(!_g471()||po471)return;const t=Date.now();const L=tocchi471.current.filter(x=>t-x<4000);L.push(t);tocchi471.current=L;if(L.length>=7){tocchi471.current=[];setChiedi471(true);}};
+  const imposta471=(on)=>{setStrumentiPO471(on);setPo471(on);setChiedi471(false);};
   useEffect(()=>{if(!_pctab292()||!onClose)return;const f=e=>{if(e.key==="Escape"&&!(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))){e.preventDefault();onClose();}};document.addEventListener("keydown",f);return()=>document.removeEventListener("keydown",f);},[onClose]);/* [giro 90 PO-292 D8] Esc chiude Opzioni. Rosso __CPM_NO_PCTAB292 */
   const Seg=({active,label,onClick})=>(
     <button onClick={onClick} className="cpm-press" style={{flex:1,padding:'10px 6px',borderRadius:RAD.md,border:`1.5px solid ${active?TH.primary:TH.cardBorder}`,background:active?(TH.primaryTint||TH.track):'transparent',color:active?TH.brandText:TH.text,cursor:'pointer',fontFamily:'inherit',fontSize:FS.small,fontWeight:active?FW.bold:FW.regular}}>{label}</button>
@@ -777,9 +781,28 @@ function SettingsScreen({onClose,onExitToMenu,strumenti}){
             :<a data-cpm="privacy118" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" onClick={e=>{e.preventDefault();openPrivacy();}} className="cpm-press cpm-focus" style={{display:'flex',alignItems:'center',justifyContent:'center',minHeight:44,padding:'10px 12px',borderRadius:RAD.md,border:`1px solid ${TH.cardBorder}`,color:TH.brandText,fontWeight:FW.bold,fontSize:FS.body,textDecoration:'none',boxSizing:'border-box'}}>Informativa sulla privacy</a>}
           </Card>)}
         <div style={{fontSize:FS.caption,color:TH.faint,textAlign:'center',padding:'2px 0 8px'}}>Le impostazioni si salvano automaticamente.</div>
-        {_g234()&&<div data-cpm="versione234" className="cpm-num" style={{fontSize:FS.caption,color:TH.faint,textAlign:'center',padding:'0 0 10px'}}>Versione {GAME_VERSION}</div>}{/* [giro 234 PO-459 · G195-15] la versione si legge anche qui, dove la cerca chi deve segnalarla */}
+        {_g471()&&po471&&(
+          <Card style={{padding:'10px 14px'}}>
+            <div data-cpm="collaudo471-on" style={{display:'flex',alignItems:'center',gap:10}}>
+              <span style={{fontSize:FS.bodyLg}}>🐞</span>
+              <div style={{flex:1,minWidth:0,fontSize:FS.caption,color:TH.muted,lineHeight:1.4}}>Strumenti di collaudo sbloccati su questo dispositivo.</div>
+              <Btn v="ghost" onClick={()=>imposta471(false)} style={{flexShrink:0}}>Nascondi</Btn>
+            </div>
+          </Card>)}
+        {_g234()&&<div data-cpm="versione234" className="cpm-num" onClick={tocca471} style={{fontSize:FS.caption,color:TH.faint,textAlign:'center',padding:'0 0 10px',userSelect:'none',WebkitUserSelect:'none'}}>Versione {GAME_VERSION}</div>}{/* [giro 234 PO-459 · G195-15] la versione si legge anche qui, dove la cerca chi deve segnalarla */}
       </div>
       {privacy134&&<Privacy134 onClose={()=>setPrivacy134(false)}/>}
+      {chiedi471&&<Modal open onClose={()=>setChiedi471(false)} width={360} z={10000}>
+        <div data-cpm="collaudo471-chiedi" style={{textAlign:'center'}}>
+          <div style={{fontSize:FS.display,marginBottom:SP.sm}}>🐞</div>
+          <div style={{fontSize:FS.body,fontWeight:FW.black,color:TH.text,marginBottom:SP.sm}}>Attivare gli strumenti di collaudo?</div>
+          <div style={{fontSize:FS.small,color:TH.muted,lineHeight:1.45,marginBottom:SP.lg}}>Servono a chi sviluppa il gioco per segnalare difetti durante le partite. Si possono nascondere di nuovo da qui.</div>
+          <div style={{display:'flex',gap:8}}>
+            <Btn v="ghost" fw onClick={()=>setChiedi471(false)}>Annulla</Btn>
+            <Btn v="primary" fw onClick={()=>imposta471(true)}>Attiva</Btn>
+          </div>
+        </div>
+      </Modal>}
     </div>
   );
 }
@@ -1004,7 +1027,7 @@ function App(){
        ci arrivava mai — cioe' funzionava solo su un dispositivo senza partita in corso, che e' l'unico caso in
        cui non serve. (E il mio test girava senza salvataggio: per questo non l'ha visto.) */
     const _rvJump=(function(){try{const m=/[?&]review=([0-9]+)\.([0-9]+)\.([01])/.exec((typeof window!=="undefined"&&window.location&&window.location.search)||"");
-      return (m&&!window.__CPM_STORE_BUILD)?{gi:+m[1],ai:+m[2],ok:m[3]==="1"}:null;}catch(_e){return null;}})();
+      return (m&&!window.__CPM_STORE_BUILD&&collaudoAperto471()/* [giro 471] */)?{gi:+m[1],ai:+m[2],ok:m[3]==="1"}:null;}catch(_e){return null;}})();
     if(_rvJump){try{window.__CPM_REVIEW_JUMP=_rvJump;}catch(_e){}setPhase("review");refreshSlots().catch(()=>{});return;}
     refreshSlots().catch(()=>{}).then(async()=>{
       if(!_test){
@@ -1283,7 +1306,7 @@ function App(){
       {phase==="home"&&<HomeNavBar onImport={importSave} onSettings={()=>setShowSettings(true)}/>}{/* [7.134.0 collaudo PO «riproporre la navbar anche in home con pulsanti diversi»] */}
     </div>
   );
-  {const _m=(typeof window!=='undefined'&&(window.location.search||"").match(/[?&]sit=(\d+)/));if(_m)return wrap(<SitTest sitN={parseInt(_m[1],10)}/>);}// 5.43.1: ?sit=N → Situation Test Mode (bypassa il flow normale)
+  {const _m=(typeof window!=='undefined'&&(window.location.search||"").match(/[?&]sit=(\d+)/));if(_m&&collaudoAperto471()/* [giro 471] */)return wrap(<SitTest sitN={parseInt(_m[1],10)}/>);}// 5.43.1: ?sit=N → Situation Test Mode (bypassa il flow normale)
   /* [7.211.0] WIZARD DI REVISIONE: il flag va acceso PRIMA che LiveMatch monti (gli hook di forzatura si
      registrano nel suo useEffect) → si imposta qui, nel render del padre, e si spegne all'uscita. */
   if(phase==="review"){try{window.__CPM_REVIEW=true;if(typeof AudioMgr!=="undefined")AudioMgr.setSuspended(true);}catch(_e){}/* [7.243.0 direttiva PO] il wizard e MUTO: sospende anche l audio gia in corso (musica menu) */
