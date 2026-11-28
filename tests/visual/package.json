@@ -339,6 +339,7 @@
     "volo-75": "node volo-75.mjs",
     "stat-77": "node stat-77.mjs",
     "mister-77": "node mister-77.mjs",
+    "mister-457": "node mister-457.mjs",
     "mister-77:rosso": "CPM_ROSSO77=1 node mister-77.mjs",
     "mister-77:manichino": "CPM_GLB=0 node mister-77.mjs",
     "taccuino-79": "CPM_CASI=151,5 node taccuino-79.mjs",

@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep } from './lib/harness.mjs';
 const GLB = process.env.CPM_GLB !== '0';
 const ROSSO = !!process.env.CPM_ROSSO77;
-const TAG = (GLB ? 'glb' : 'lp') + (ROSSO ? '-rosso' : '');
+const TAG = (GLB ? 'glb' : 'lp') + (ROSSO ? '-rosso' : '') + (process.env.CPM_NO_G457 ? '-prima457' : '');/* [giro 457] CPM_NO_G457=1: il mister di prima, per le foto di confronto */
 const KINDS = (process.env.CPM_ONLY || 'league,cup,int,promo,bigwin,light').split(',');
 const OUT = 'out/mister77'; fs.mkdirSync(OUT, { recursive: true });
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
@@ -22,7 +22,11 @@ function misura(f) {
   const lat = nrm([f.sR[0] - f.sL[0], 0, f.sR[2] - f.sL[2]]);           /* da sinistra a destra del corpo */
   const fwdG = [Math.sin(f.ry), 0, Math.cos(f.ry)];                     /* avanti del GRUPPO */
   let fwdA = null; if (f.pe && f.tL && f.tR) fwdA = nrm([(f.tL[0] + f.tR[0]) / 2 - f.pe[0], 0, (f.tL[2] + f.tR[2]) / 2 - f.pe[2]]);
-  const fwd = fwdA || fwdG;
+  /* [giro 457] il riquadro del busto segue il BUSTO: davanti = perpendicolare alla linea delle spalle (verso dal gruppo). Il davanti
+     dai piedi (bacino→punte) resta solo come scartoAvanti: col corpo animato la clip idle appoggia i piedi asimmetrici (20-50° dal
+     busto, misurato) e il riquadro ruotato contava «dentro il busto» avambracci che stanno davanti al petto. Soglie invariate. */
+  let fwdS = null; { const l = [f.sR[0] - f.sL[0], 0, f.sR[2] - f.sL[2]]; const c = nrm([-l[2], 0, l[0]]); if (len(l) > 1e-3) fwdS = dot(c, fwdG) >= 0 ? c : [-c[0], 0, -c[2]]; }
+  const fwd = process.env.CPM_AVANTI77 === 'piedi' ? (fwdA || fwdG) : (fwdS || fwdA || fwdG);
   const lx = p => dot(sub(p, mid), lat), fz = p => dot(sub(p, mid), fwd);
   const r = { mani: +len(sub(f.hL, f.hR)).toFixed(3),
     /* attraversamento: la mano sinistra dovrebbe stare a lx<0; quanto va oltre la mediana dal lato sbagliato */
@@ -45,7 +49,7 @@ const tutto = {};
 const DUR = { light: 9500, int: 26500, cup: 17500, promo: 19500, league: 23500, bigwin: 23500 };/* i timer della cerimonia in src/15 */
 for (const kind of KINDS) {
   const p = await b.newPage({ viewport: { width: 412, height: 915 } }); await installCdnRoutes(p);
-  await p.addInitScript(([g, r]) => { window.__CPM_GLB = g; window.__CPM_REC = 1; window.__CPM_CER_HOLD = 1; if (r) window.__CPM_NO_BRACCIA77 = 1; }, [GLB, ROSSO]);
+  await p.addInitScript(([g, r, n457]) => { window.__CPM_GLB = g; window.__CPM_REC = 1; window.__CPM_CER_HOLD = 1; if (r) window.__CPM_NO_BRACCIA77 = 1; if (n457) window.__CPM_NO_G457 = 1; }, [GLB, ROSSO, !!process.env.CPM_NO_G457]);
   await openMatch(p, port, { skipLoadAll: true, name: 'Mister77' }); await sleep(1200);
   if (GLB) await p.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 60000 }).catch(() => {});
   await p.addStyleTag({ content: '[data-cpm="voci"],button{visibility:hidden!important}' }).catch(() => {});
