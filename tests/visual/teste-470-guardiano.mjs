@@ -23,6 +23,8 @@ const SOGGETTI = [29, 3, 5, 9, 12, 15, 32, 6, 773, 273];
    di main sul banco non ha strati sopra); resta come tetto. Le soglie stanno a meta' strada fra i due bracci dove li separano. */
 const S = { corr: 0.75, de: 12, pelleLato: 8, barbaSi: 8, barbaNo: 3, capelli: 10, cucitura: 14, riquadro: 50, gradino: 2.6 };
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const ctx = await b.newContext({ viewport: { width: 700, height: 700 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
+if (process.env.CPM_LABFLAG) await p.addInitScript(k => { window[k] = 1; }, process.env.CPM_LABFLAG);
+if (process.env.CPM_NO474 === '1') await p.addInitScript(() => { window.__CPM_NO_G474 = 1; });
 await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 });
 const righe = []; let rossi = 0, nonGiud = 0;
 for (const n of SOGGETTI) { if (SOLO && !SOLO.includes(n)) continue; const v = MAN.find(x => +x.id.replace(/\D/g, '') === n);
