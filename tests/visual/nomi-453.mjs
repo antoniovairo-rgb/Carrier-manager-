@@ -1,6 +1,6 @@
 /* [giro 453 PO-694] GUARDIANO «nomi dei club di fantasia» — PO 28/11, foto docs/collaudo-po/220-championship-nomi.jpg:
    «Controlla i nomi delle squadre di championship, alcuni sono troppo vicini alla realta'».
-   A · i 40 club rinominati hanno nome e sigla nuovi (tabella CLUB_NOMI_453 di src/02), sigla diversa da quella di prima, nome corto
+   A · i club rinominati (40 al giro 453, 26 dal giro 460) hanno nome e sigla nuovi (tabella CLUB_NOMI_453 di src/02), sigla diversa da quella di prima, nome corto
        (nomeCorto296) di 10 caratteri al massimo e unico; stadi e derby rinominati.
    B · AUDIT: window._auditCopyright() a 0 hit (lista _CR_ZONE453 di citta', soprannomi, stadi e nomi veri compresa).
    C · MIGRAZIONE: un salvataggio coi nomi di prima (251 e mkT, anche con Primavera/U19, sigle accanto) esce coi nomi nuovi, in un
@@ -21,6 +21,9 @@ const DUMP = fx('save-c177-s5w20.json');
 const NU = {"che": ["FC Kingsreach", "KGR"], "avl": ["FC Heathmoor", "HTM"], "whu": ["FC Eastwharf", "EWF"], "eve": ["FC Northdock", "NDK"], "lei": ["FC Soarvale", "SRV"], "ful": ["FC Millbourne", "MLB"], "bre": ["FC Bransholt", "BHT"], "atm": ["FC Meseta Sur", "MSU"], "vill": ["FC Naranjal", "NRJ"], "rsoc": ["FC Donostiarra", "DNS"], "esp": ["FC Tibidabo", "TBD"], "bay": ["FC Alpenland", "APL"], "kol": ["FC Rheinbogen", "RHB"], "mon": ["FC Rocher", "ROC"], "farense": ["FC Algarvio", "AGV"], "ant": ["FC Schelde", "SCD"], "kas": ["FC Haliç", "HLC"], "sal": ["FC Costiera", "CST"], "bres": ["FC Cidneo", "CDN"], "lut": ["FC Dunmere", "DMR"], "mid": ["FC Ironmouth", "IRM"], "cov": ["FC Spirewell", "SPW"], "swn": ["FC Gowerhaven", "GWH"], "shu": ["FC Forgeham", "FGH"], "ips": ["FC Orwick", "ORK"], "lee": ["FC Wharfholm", "WHM"], "bur": ["FC Pendleby", "PDY"], "nor": ["FC Broadmere", "BMR"], "wba": ["FC Tipworth", "TPW"], "bri": ["FC Brigport", "BGP"], "milw": ["FC Riverlane", "RVL"], "bla": ["FC Cottonford", "CTF"], "pre": ["FC Ribblemead", "RBM"], "car": ["FC Llanmere", "LMR"], "wat": ["FC Colnemead", "CNM"], "sto": ["FC Kilnford", "KLF"], "qpr": ["FC Whitlock", "WTK"], "s04": ["FC Emschertal", "EMT"], "pau": ["FC Béarnais", "BEA"], "vld": ["FC Vallisoletano", "VLS"]};
 const PR = {"che": ["FC Stamford", "STA"], "avl": ["FC Aston", "AST"], "whu": ["FC Hammers", "HAM"], "eve": ["FC Goodison", "GDS"], "lei": ["FC Foxshire", "FOX"], "ful": ["FC Craven", "CRA"], "bre": ["FC Griffin", "GRI"], "atm": ["AT Manzanares", "ATM"], "vill": ["FC Submarino", "SUB"], "rsoc": ["FC Sociedad", "SOC"], "esp": ["FC Sarrià", "SRR"], "bay": ["FC Munchen", "MUC"], "kol": ["FC Koln", "KLN"], "mon": ["FC Monaco", "MCO"], "farense": ["FC Farense", "FAR"], "ant": ["FC Antwerp", "ANT"], "kas": ["FC Kasimpasa", "KAS"], "sal": ["FC Salernum 1919", "SLR"], "bres": ["FC Leonessa", "LNS"], "lut": ["FC Luton", "LUT"], "mid": ["FC Teesside", "TES"], "cov": ["FC Coventry", "COV"], "swn": ["FC Swansea", "SWS"], "shu": ["FC Sheffield South", "SHS"], "ips": ["FC Ipswich", "IPS"], "lee": ["FC Leeds", "LEE"], "bur": ["FC Burnley", "BNL"], "nor": ["FC Norwich", "NRW"], "wba": ["FC West Bromwich", "WBR"], "bri": ["FC Bristol", "BRS"], "milw": ["FC Bermondsey", "BMD"], "bla": ["FC Blackburn", "BBR"], "pre": ["FC Preston", "PRE"], "car": ["FC Cardiff", "CDF"], "wat": ["FC Hornets", "HOR"], "sto": ["FC Stoke", "SKE"], "qpr": ["FC Queensway", "QUE"], "s04": ["FC Emscher 04", "EMS"], "pau": ["FC Pau", "PAU"], "vld": ["FC Pucela", "PUC"]};
 const LG = {"che": "Premier Division", "avl": "Premier Division", "whu": "Premier Division", "eve": "Premier Division", "lei": "Premier Division", "ful": "Premier Division", "bre": "Premier Division", "atm": "Liga Ibérica", "vill": "Liga Ibérica", "rsoc": "Liga Ibérica", "esp": "Liga Ibérica", "bay": "Deutsche Liga", "kol": "Deutsche Liga", "mon": "Ligue Nationale", "farense": "Liga Lusitana", "ant": "Liga Belga", "kas": "Liga Anatolica", "sal": "Lega B", "bres": "Lega B", "lut": "Championship", "mid": "Championship", "cov": "Championship", "swn": "Championship", "shu": "Championship", "ips": "Championship", "lee": "Championship", "bur": "Championship", "nor": "Championship", "wba": "Championship", "bri": "Championship", "milw": "Championship", "bla": "Championship", "pre": "Championship", "car": "Championship", "wat": "Championship", "sto": "Championship", "qpr": "Championship", "s04": "Deutsche Liga 2", "pau": "Ligue Nationale 2", "vld": "Liga Ibérica 2"};
+/* [giro 460 PO-695] i 14 club della classe B tornano al nome di prima (decisione PO 28/11): li giudica soprannomi-460.mjs, qui restano i 26 */
+const RIT460 = ['wat', 'whu', 'eve', 'lei', 'ful', 'bre', 'che', 'vill', 'vld', 'esp', 'bres', 'qpr', 'milw', 'mid'];
+for (const id of RIT460) { delete NU[id]; delete PR[id]; }
 const DERBY_PRIMA = ['Der Klassiker', 'Derbi Madrileño', 'El Clásico', 'Le Classique', 'De Klassieker'];
 const STADI_PRIMA = ['Stadio Salernum', 'Aston Park', 'München Arena'];
 const fails = [], oks = [], note = [];
@@ -71,7 +74,7 @@ try {
        calendario in due passi anche col rosso, cioe' senza il giro 453 (misurato): la prova d'idempotenza giudicherebbe quello */
     costruito.archivio453 = ids.map((id, k) => ({ season: 1, week: 1 + (k % 30), opponent: PR[id][0] + (k % 4 === 1 ? ' Primavera' : k % 4 === 2 ? ' U19' : ''), oppAbbr: PR[id][1], ris: '1-0', _g453: id }));
     costruito.diary = [...(costruito.diary || []), { t: 'Visti: ' + ids.map(i => PR[i][0]).join(' · ') + ' · ' + STADI_PRIMA.join(' · ') }];
-    costruito._club453 = { id: 'wat', n: PR.wat[0], a: PR.wat[1] }; /* oggetto club generico (n + sigla accanto): non si cambia il club dell'eroe, la migrazione rigenererebbe rosa e calendario */
+    costruito._club453 = { id: 'lut', n: PR.lut[0], a: PR.lut[1] }; /* oggetto club generico (n + sigla accanto): non si cambia il club dell'eroe, la migrazione rigenererebbe rosa e calendario */
     const salvati = { costruito, c177: p0 };
     const m = await page.evaluate(([salvati]) => { const M = window.__CPM_MIGRATE; const un = r => (r && r.player) || r; const out = {};
       const stringhe = o => { const a = []; const w = x => { if (typeof x === 'string') a.push(x); else if (x && typeof x === 'object') for (const k in x) w(x[k]); }; w(o); return a.join('\n'); };
@@ -86,7 +89,7 @@ try {
     const c = m.costruito.coppie; const sb = c.filter(([id, n, a]) => n.replace(/ (Primavera|U18|U19)$/, '') !== NU[id][0] || a !== NU[id][1]);
     if (sb.length) note.push('righe: ' + JSON.stringify(sb.slice(0, 4)));
     giudica(c.length === ids.length && sb.length === 0, `C · costruito: nome e sigla nuovi in ${c.length - sb.length}/${c.length} righe (anche Primavera/U19)`, `C · costruito: ${sb.length}/${c.length} righe con nome o sigla di prima`);
-    giudica(m.costruito.club[0] === NU.wat[0] && m.costruito.club[1] === NU.wat[1], `C · oggetto club (nome + sigla): «${m.costruito.club.join(' / ')}»`, `C · oggetto club non migrato: «${m.costruito.club.join(' / ')}»`);
+    giudica(m.costruito.club[0] === NU.lut[0] && m.costruito.club[1] === NU.lut[1], `C · oggetto club (nome + sigla): «${m.costruito.club.join(' / ')}»`, `C · oggetto club non migrato: «${m.costruito.club.join(' / ')}»`);
     if (!m.costruito.idem) note.push('seconda passata: ' + m.costruito.diff2.join(' | '));
     ok(m.costruito.idem && m.c177.idem, `C · seconda applicazione senza modifiche: costruito ${m.costruito.idem}, c177 ${m.c177.idem}`);
     ok(m.c177.nmh === m.c177.nmh0 && m.costruito.nmh === m.costruito.nmh0, `C · nessuna riga persa: c177 ${m.c177.nmh}/${m.c177.nmh0}, costruito ${m.costruito.nmh}/${m.costruito.nmh0}`);
@@ -94,7 +97,7 @@ try {
     await page.context().close();
   }
   /* D · una classifica per paese (lega con club rinominati) a 360 px; Liga Oranje non ha club rinominati */
-  for (const [lega, eroe] of [['Championship', 'wat']].concat(process.env.CPM_SOLO453 ? [] : [['Premier Division', 'che'], ['Liga Ibérica', 'vill'], ['Deutsche Liga', 'bay'], ['Lega B', 'sal'], ['Liga Belga', 'ant'], ['Liga Lusitana', 'farense'], ['Liga Anatolica', 'kas'], ['Ligue Nationale', 'mon']])) {
+  for (const [lega, eroe] of [['Championship', 'lut']].concat(process.env.CPM_SOLO453 ? [] : [['Premier Division', 'avl'], ['Liga Ibérica', 'rsoc'], ['Deutsche Liga', 'bay'], ['Lega B', 'sal'], ['Liga Belga', 'ant'], ['Liga Lusitana', 'farense'], ['Liga Anatolica', 'kas'], ['Ligue Nationale', 'mon']])) {
     const { page, errs } = await apri(b, port, 360, { h: 900, flags });
     await page.evaluate(([lega, eroe]) => { const la = CLUBS.filter(c => c.lg === lega); const st = initStandings(la).map(r => { const g = 19, w = Math.round(g * r.p / 140), dr = Math.min(g - w, 5); return { ...r, played: g, wins: w, draws: dr, losses: g - w - dr, gf: w * 2 + dr, ga: (g - w) * 1, gd: w * 2 + dr - (g - w), pts: w * 3 + dr }; });
       const me = la.find(c => c.id === eroe); window.__CPM_CAREER.patch({ club: { ...me, isU18: false }, standings: st }); }, [lega, eroe]);

@@ -73,6 +73,16 @@ const CLUB_NOMI_453={
   sal:["FC Costiera","CST"],bres:["FC Cidneo","CDN"],ant:["FC Schelde","SCD"],farense:["FC Algarvio","AGV"],kas:["FC Haliç","HLC"],
   pau:["FC Béarnais","BEA"],mon:["FC Rocher","ROC"],
 };
+/* [giro 460 PO-695 — decisione PO 28/11: «Torno a FC Hornets», «I soprannomi vanno bene», «Tutti i 14»; rischio a carico del PO,
+   come per le citta' del 17/11] I 14 club della classe B del rapporto 453 (soprannome, stadio o quartiere veri) TORNANO al nome e
+   alla sigla del 7.999.220: si tolgono da CLUB_NOMI_453, quindi valgono di nuovo la tabella 251 o la riga mkT. Gli id non cambiano.
+   La migrazione (src/09, _DEF460) riporta al nome di prima chi ha salvato col nome del 453; l'audit li ammette come ECCEZIONE
+   DICHIARATA (_CR_ECC460, solo la parola del proprio club). Rosso window.__CPM_NO_G460 = nomi del giro 453. */
+const _NO_G460=typeof window!=="undefined"&&!!window.__CPM_NO_G460;
+const SOPRANNOMI_460={wat:"Hornets",whu:"Hammers",eve:"Goodison",lei:"Foxshire",ful:"Craven",bre:"Griffin",che:"Stamford",
+  vill:"Submarino",vld:"Pucela",esp:"Sarrià",bres:"Leonessa",qpr:"Queensway",milw:"Bermondsey",mid:"Teesside"};
+const _RIT460={};/* id → [nome, sigla] del giro 453 tolti: la migrazione li porta al nome di prima */
+if(!_NO_G460)Object.keys(SOPRANNOMI_460).forEach(id=>{_RIT460[id]=CLUB_NOMI_453[id];delete CLUB_NOMI_453[id];});
 const _PRIMA453={};/* id → [nome, sigla] effettivi del 7.999.219 (251 se c'era, altrimenti mkT): la migrazione li porta al nome nuovo */
 const _NOMI_OGGI_251={};/* id → [nome, sigla] delle righe mkT (prima della tabella): la migrazione li porta al nome definitivo */
 const _nomi251=(arr)=>arr.map(c=>{const t=CLUB_NOMI_251[c.id];let r=c;if(t){_NOMI_OGGI_251[c.id]=[c.n,c.a];if(!_NO_G251)r={...c,n:t[0],a:t[1]};}
@@ -561,7 +571,7 @@ const CLUB_CORTI_296={
   lazio:"Celesti",sam:"Sampierd.",mun:"Rovers",wol:"Wolverh.",cel:"Ría Vigo",ray:"Madrid E.",mgb:"Niederrh.",ber:"Köpenick",psg:"Paris IdF",
   mtp:"Montpell.",spo:"Lisboa N.",casa:"Lisboa O.",vsc:"Vimaran.",rioave:"Vila Conde",bav:"Foz Douro",fama:"Famalic.",spa:"Spangen",
   exc:"Kralingen",usj:"Brux. Sud",stu2:"St-Truiden",bch:"Anversa S.",bas:"Ist. Ovest",cat:"Catanzar.",sal:_NO_G453?"Salernum":"Costiera",shu:_NO_G453?"Sheffield":"Forgeham",
-  wba:_NO_G453?"West Brom.":"Tipworth",rsoc:_NO_G453?"":"Donostia.",vld:_NO_G453?"":"Valliso.",bla:_NO_G453?"":"Cottonford",stp:"Hafen",brn:"Braunschw.",val2:"Valencien.",lev:"Val. Nord",
+  wba:_NO_G453?"West Brom.":"Tipworth",rsoc:_NO_G453?"":"Donostia.",vld:(_NO_G453||!_NO_G460)?"":"Valliso."/* [giro 460] torna «FC Pucela» */,bla:_NO_G453?"":"Cottonford",stp:"Hafen",brn:"Braunschw.",val2:"Valencien.",lev:"Val. Nord",
 };
 const CORTO_MAX_296=10;
 const _PREF_SOC296=/^(?:FC|AC|CF|AT|SC|SS|US|AS|U\.S\.|A\.C\.|A\.S\.)\s+(?=\S)/;
