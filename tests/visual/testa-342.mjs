@@ -147,6 +147,7 @@ export async function scena(b, port, gi, k, esito, opt = {}) {
       if (st.ph && !/^hl_/.test(st.ph) && st.n > 0) break;
     }
     W = await page.evaluate(() => window.__CPM_G342W || null);
+    if (opt.y473) opt.y473.v = await page.evaluate(() => ({ y: window.__CPM_Y473 || null, scenet: window.__CPM_SCENET || null, ph: window.__CPM_PHASE && window.__CPM_PHASE() }));/* [giro 473] sonda misura-473.mjs: chi scrive la quota dell'eroe */
     if (opt.w422) opt.w422.v = await page.evaluate(() => window.__CPM_W422 || null);
     if (opt.cattura) opt.cattura.v = await page.evaluate(() => ({ t274: window.__CPM_TESTA274 || null, t146: (window.__CPM_TESTA146 || []).slice(-40), fps: window.__CPM_FPS708 || null }));/* [giro 452] sonda misura-452.mjs: volo 274 e attesa 146 della scena *//* [giro 422] testimone del pre-stacco nell'attesa (prestacco-422.mjs) */
   } catch (e) { W = W || { err: String(e && e.message || e).slice(0, 120) }; } finally { await page.close().catch(() => {}); }

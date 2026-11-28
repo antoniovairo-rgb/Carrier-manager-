@@ -1019,6 +1019,10 @@ function ThreeMatchView(props){
     // Protagonista (ring dorato)
     const hero=mkP(heroKitCol||homeCol||'#22c55e',true,99);hero._isHero=true;hero._nf=(props&&props.heroName)||"eroe";/* [giro 240 PO-500] */// Step C: l'eroe mantiene risposta CRISP (controllo diretto), niente inerzia off-ball
     hero.position.set(G2X(playerX||50),0,G2Z(playerY||50));hero._px=hero.position.x;hero._pz=hero.position.z;scene.add(hero);
+    /* [giro 473] STRUMENTO DI MISURA (solo __CPM_Y473_REC, solo collaudo): chi scrive la quota dell'eroe. Ogni scrittura che cambia
+       hero.position.y di oltre 0,01 u lascia valore e riga di chi l'ha scritta (anello di 400). Spento: nessuna proprieta' ridefinita. */
+    if(typeof window!=='undefined'&&window.__CPM_Y473_REC&&(_CPM_TEST||_SIT_TEST)){try{let _y473=hero.position.y;const _W473=(window.__CPM_Y473=[]);
+      Object.defineProperty(hero.position,'y',{configurable:true,enumerable:true,get(){return _y473;},set(v){if(Math.abs(v-_y473)>0.01){const st=(new Error().stack||'').split('\n');_W473.push([Math.round(performance.now()),+(+v).toFixed(3),st[2]||'',st[3]||'']);if(_W473.length>400)_W473.shift();}_y473=v;}});}catch(_e473){}}
     const _heroSurn=(((typeof _surnBG==="function"&&_surnBG(props.heroName||""))||(props.heroName||"").trim().split(/\s+/).pop())||"").toUpperCase();// [7.130.0] cognome dell'eroe · [7.304.0] particella inclusa («De Luca», non «Luca»)
     hero._num=_heroN;hero._name=_heroSurn;{const _hnp=_mkNumPlane(_heroN,_heroSurn);_hnp.position.set(0,1.16,-0.2);_hnp.rotation.y=Math.PI;hero.add(_hnp);}// [7.132.0] NUMERO dell'eroe sulla schiena
     // Sprint 3D-6b: marcatore eroe — diamante soft sopra la testa (cono a 4 lati: simmetrico → billboard naturale)
