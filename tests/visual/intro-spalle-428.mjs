@@ -36,7 +36,12 @@ const SEG = `window.__seg428 = (root) => { try { const T = THREE; root.updateMat
   const W = n => o[n] ? o[n].getWorldPosition(new T.Vector3()) : null; const d = (a, b) => { const p = W(a), q = W(b); return p && q ? p.distanceTo(q) : null; };
   const m = (a, b) => (a == null || b == null) ? null : (a + b) / 2;
   let vis = null; root.traverse(x => { if (!vis && x.isSkinnedMesh) vis = x; }); const ws = new T.Vector3(); (vis || root).matrixWorld.decompose(new T.Vector3(), new T.Quaternion(), ws);
-  return { coscia: m(d('thigh_l', 'calf_l'), d('thigh_r', 'calf_r')), gamba: m(d('calf_l', 'foot_l'), d('calf_r', 'foot_r')), busto: d('pelvis', 'neck_01'), sx: +(ws.x / ws.y).toFixed(4), sz: +(ws.z / ws.y).toFixed(4) }; } catch (e) { return { errore: String(e.message || e) }; } };`;
+  /* [giro 479] le stesse lunghezze nel riferimento del CORPO (inversa della matrice del corpo visibile, che porta la scala della corporatura
+     0,97 su x e z): nel mondo un osso rigido misura da 0,97 a 1 secondo come e' orientato (max/min fino a 1/0,97 = 1,031, sopra la soglia 1,03),
+     quindi lo spread nel mondo misurava la POSA e non il corpo. La scala del corpo la giudica a parte il controllo della corporatura (sx, sz). */
+  const inv = (vis || root).matrixWorld.clone().invert(); const Wl = n => { const p = W(n); return p ? p.applyMatrix4(inv) : null; }; const dl = (a, b) => { const p = Wl(a), q = Wl(b); return p && q ? p.distanceTo(q) : null; };
+  const L = { ua: m(dl('upperarm_l', 'lowerarm_l'), dl('upperarm_r', 'lowerarm_r')), fa: m(dl('lowerarm_l', 'hand_l'), dl('lowerarm_r', 'hand_r')), coscia: m(dl('thigh_l', 'calf_l'), dl('thigh_r', 'calf_r')), gamba: m(dl('calf_l', 'foot_l'), dl('calf_r', 'foot_r')), busto: dl('pelvis', 'neck_01'), Aj: dl('thigh_l', 'thigh_r') };
+  return { coscia: m(d('thigh_l', 'calf_l'), d('thigh_r', 'calf_r')), gamba: m(d('calf_l', 'foot_l'), d('calf_r', 'foot_r')), busto: d('pelvis', 'neck_01'), sx: +(ws.x / ws.y).toFixed(4), sz: +(ws.z / ws.y).toFixed(4), L }; } catch (e) { return { errore: String(e.message || e) }; } };`;
 
 async function giro(vw, vh, app, rosso) {
   const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1 }); await installCdnRoutes(ctx); const page = await ctx.newPage();
@@ -82,14 +87,15 @@ function giudica(R, nome) {
   const girth = 0.97 + ((AVATAR * 131) % 100) / 100 * 0.10, gOk = Math.max(0.90, Math.min(1.08, girth));
   const gB = E.filter(x => !(Math.abs(x.eroe.sx - gOk) <= GIRTH_TOL && Math.abs(x.eroe.sz - gOk) <= GIRTH_TOL));
   if (gB.length) ko.push(`corporatura: scala x/y ${E[0] && E[0].eroe.sx}, z/y ${E[0] && E[0].eroe.sz} contro il girth dell'eroe in partita ${gOk.toFixed(3)} su ${gB.length}/${E.length} campioni`);
-  const spread = {}; for (const k of ['ua', 'fa', 'coscia', 'gamba', 'busto']) { const v = E.map(x => x.eroe[k] / x.eroe.Aj).filter(Number.isFinite); if (v.length) spread[k + 'Aj'] = r3(Math.max(...v) / Math.min(...v)); else ko.push('non giudicato: segmento ' + k); }
+  /* [giro 479] spread nel riferimento del corpo (L, vedi __seg428); quello nel mondo resta stampato (spreadMondo), non giudica */
+  const spread = {}, spreadMondo = {}; for (const k of ['ua', 'fa', 'coscia', 'gamba', 'busto']) { const v = E.map(x => x.eroe.L && x.eroe.L[k] / x.eroe.L.Aj).filter(Number.isFinite), w = E.map(x => x.eroe[k] / x.eroe.Aj).filter(Number.isFinite); if (w.length) spreadMondo[k + 'Aj'] = r3(Math.max(...w) / Math.min(...w)); if (v.length >= MIN_EROE) spread[k + 'Aj'] = r3(Math.max(...v) / Math.min(...v)); else ko.push('non giudicato: segmento ' + k + ' nel riferimento del corpo (' + v.length + ' campioni)'); }
   for (const [k, v] of Object.entries(spread)) if (!(v <= SPREAD)) ko.push(`corporatura non uniforme: ${k} max/min ${v} > ${SPREAD}`);
   if (!R.n146 || !(R.n146[0] + R.n146[1] > E.length)) ko.push(`regola delle spalle non passata sul corpo (__CPM_N146 ${JSON.stringify(R.n146)})`);
   if (R.errs.length) ko.push('errori di pagina: ' + R.errs.slice(0, 2).join(' | '));
   const med = a => { a = a.filter(Number.isFinite).sort((p, q) => p - q); return a.length ? a[Math.floor(a.length / 2)] : null; };
   const rias = { campioni: E.length, battute: [...battute].sort(), SjAj: { min: r3(Math.min(...E.map(x => x.eroe.SjAj))), med: r3(med(E.map(x => x.eroe.SjAj))), max: r3(Math.max(...E.map(x => x.eroe.SjAj))) },
     SjH: r3(med(E.map(x => x.eroe.SjH))), uaH: r3(med(E.map(x => x.eroe.uaH))), faH: r3(med(E.map(x => x.eroe.faH))), uaAj: r3(med(E.map(x => x.eroe.ua / x.eroe.Aj))), cosciaAj: r3(med(E.map(x => x.eroe.coscia / x.eroe.Aj))), gambaAj: r3(med(E.map(x => x.eroe.gamba / x.eroe.Aj))), bustoAj: r3(med(E.map(x => x.eroe.busto / x.eroe.Aj))),
-    scala: E[0] ? [E[0].eroe.sx, E[0].eroe.sz] : null, spread, gkSjAj: G.length ? r3(med(G.map(x => x.gk.SjAj))) : null, gkMin: G.length ? r3(Math.min(...G.map(x => x.gk.SjAj))) : null, gkFuoriBattute: [...new Set(gf.map(x => x.beat))], n146: R.n146 };
+    scala: E[0] ? [E[0].eroe.sx, E[0].eroe.sz] : null, spread, spreadMondo, gkSjAj: G.length ? r3(med(G.map(x => x.gk.SjAj))) : null, gkMin: G.length ? r3(Math.min(...G.map(x => x.gk.SjAj))) : null, gkFuoriBattute: [...new Set(gf.map(x => x.beat))], n146: R.n146 };
   return { nome, rias, ko };
 }
 

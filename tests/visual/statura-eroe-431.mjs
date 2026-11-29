@@ -31,6 +31,7 @@ const FOTODIR = new URL('../../docs/collaudo-po/', import.meta.url).pathname;
 async function pagina(flags, vp) {
   const ctx = await b.newContext({ viewport: vp || { width: 800, height: 450 }, serviceWorkers: 'block' }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = [];
   p.on('pageerror', e => err.push(String(e.message).slice(0, 160)));
+  if (+process.env.CPM_CPU442 > 1) { const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPM_CPU442 }); }/* [giro 479] sonda: processore rallentato via CDP (CPM_CPU442=4, il runner lento), solo misura */
   await p.addInitScript(([o, f]) => { window.__CPM_GLB = true; window.__CPM_PRESENT = 1; window.__CPM_TOD = 'night'; for (const k of f) window[k] = 1; localStorage.setItem('cpm-v3', JSON.stringify(o)); localStorage.setItem('cpm-intro-seen', '1'); }, [SAVE, flags]);
   await p.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1&cpmwx=partly`, { waitUntil: 'load', timeout: 120000 });
   await p.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 90000 }); await sleep(1200);
@@ -73,9 +74,23 @@ async function braccio(nome, flags) {
            +0,107, uguale nei due bracci). Una sola lettura per braccio confrontava due istanti del passo (in CI verde 0,101 contro rosso
            -0,015). Ora fino a 40 letture ravvicinate per tutto il walkout (almeno 12: 16 letture, circa 5 s, davano ancora -0,090 contro -0,068
            sul banco, pochi appoggi del passo): vale la suola PIU' BASSA (il piede in appoggio), la statura piu' alta. */
+        /* [giro 479] la suola dell'eroe si legge a OGNI FOTOGRAMMA del walkout, dentro la pagina (solo l'eroe, stessi vertici di leggi()).
+           MISURATO: le 12-40 letture da fuori (22 corpi a lettura, ~0,15 s + il tempo della lettura fra l'una e l'altra) colgono l'appoggio
+           del piede solo a volte: treno 221, stesso codice, verde -0,091 nella prima corsa e -0,054 nella seconda (rosso -0,094/-0,095);
+           sul banco con un altro processo accanto -0,077 contro -0,098. Ogni fotogramma disegnato e' un campione: la suola piu' bassa e'
+           il piede in appoggio, quale che sia la velocita' della macchina. Servono almeno 40 fotogrammi (altrimenti non giudicato). */
+        await p.evaluate(() => { const T = THREE, S = window.__CPM3D && window.__CPM3D.scene; let E = null; if (S) S.traverseVisible(o => { if (!E && o.userData && o.userData.alt431 && ((o.userData.chi240 || {}).ruolo === 'eroe' || o.userData.alt431.eroe)) E = o; });
+          const st = window.__S479 = { n: 0, min: Infinity, max: -Infinity, eroe: !!E }; if (!E) return; const v = new T.Vector3();
+          const f = () => { if (st.stop) return; if (window.__CPM_PHASE && window.__CPM_PHASE() !== 'walkout') { st.fine = 1; return; }
+            try { E.updateMatrixWorld(true); let sole = Infinity; E.traverseVisible(m => { if (!m.isSkinnedMesh || !m.geometry || !m.geometry.attributes.position) return; const pa = m.geometry.attributes.position, sp = Math.max(1, Math.floor(pa.count / 3000)); for (let i = 0; i < pa.count; i += sp) { v.fromBufferAttribute(pa, i); if (m.boneTransform) m.boneTransform(i, v); v.applyMatrix4(m.matrixWorld); if (v.y < sole) sole = v.y; } });
+              if (isFinite(sole)) { st.n++; if (sole < st.min) st.min = sole; if (sole > st.max) st.max = sole; } } catch (e) { st.err = String(e.message || e).slice(0, 80); }
+            requestAnimationFrame(f); };
+          requestAnimationFrame(f); }).catch(() => {});
         let L = await leggi(p, 'partita'), nIng = L && L.corpi ? 1 : 0; for (let k = 0; k < 39 && L && L.corpi; k++) { await sleep(150); if (await fase(p) !== 'walkout') break; const D = await leggi(p, 'partita'); if (D && D.corpi) { nIng++; for (const c of L.corpi) { const d = D.corpi.find(x => x.nome === c.nome && x.eroe === c.eroe); if (d && d.alt3d > c.alt3d) c.alt3d = d.alt3d; if (d && d.suola < c.suola) c.suola = d.suola; } } }
         if (L) L.nIng = nIng;
-        R.scene.ingresso = sintesi(L, 'vertici'); if (R.scene.ingresso && !R.scene.ingresso.errore) R.scene.ingresso.letture = L.nIng; if (R.scene.ingresso && !R.scene.ingresso.errore && !(L.nIng >= 12)) R.scene.ingresso = { errore: `ingresso: solo ${L.nIng} letture in walkout (servono 12 per la suola)` }; R.tabIngresso = L && L.corpi ? L.corpi.map(c => `${c.eroe ? '*' : ' '}${(c.nome || '?').padEnd(20)} h ${c.h} 3D ${Math.round(c.alt3d * 100)} cm`) : null;
+        const F479 = await p.evaluate(() => { const st = window.__S479 || {}; st.stop = 1; return { n: st.n || 0, min: isFinite(st.min) ? +st.min.toFixed(3) : null, max: isFinite(st.max) ? +st.max.toFixed(3) : null, eroe: !!st.eroe, err: st.err || null }; }).catch(() => ({ n: 0 }));
+        if (L && L.corpi) { const e = L.corpi.find(c => c.eroe); L.f479 = F479; if (e && F479.min != null && F479.min < e.suola) e.suola = F479.min; }
+        R.scene.ingresso = sintesi(L, 'vertici'); if (R.scene.ingresso && !R.scene.ingresso.errore) { R.scene.ingresso.letture = L.nIng; R.scene.ingresso.fotogrammi = L.f479; } if (R.scene.ingresso && !R.scene.ingresso.errore && !(L.f479 && L.f479.n >= 40)) R.scene.ingresso = { errore: `ingresso: suola dell'eroe letta su ${L.f479 ? L.f479.n : 0} fotogrammi (servono 40)` }; if (R.scene.ingresso && !R.scene.ingresso.errore && !(L.nIng >= 12)) R.scene.ingresso = { errore: `ingresso: solo ${L.nIng} letture in walkout (servono 12 per la suola)` }; R.tabIngresso = L && L.corpi ? L.corpi.map(c => `${c.eroe ? '*' : ' '}${(c.nome || '?').padEnd(20)} h ${c.h} 3D ${Math.round(c.alt3d * 100)} cm`) : null;
         if (FOTO) { await p.screenshot({ path: `${FOTODIR}431-${tag}-ingresso.png` });
           /* primo piano di confronto: l'eroe fra i due compagni a lui piu' vicini, CLONATI nella posa del momento (SkeletonUtils) in una scena
              a parte, affiancati alla stessa distanza dalla camera, suola sul pavimento; righe a 1,8 · 1,9 · 2,0 m; sotto ogni corpo nome,
@@ -137,7 +152,7 @@ fs.writeFileSync('out/g431/statura-eroe-431.json', JSON.stringify(out, null, 1))
 const SC = ['ingresso', 'highlight', 'premiazione', 'serata', 'parata'];
 for (const nome of ['verde', 'rosso']) { const R = out[nome]; if (!R) continue; console.log(nome.toUpperCase());
   for (const s of SC) { const S = R.scene[s]; if (!S || S.errore) { console.log(`  ${s.padEnd(12)} NON GIUDICATO: ${S ? S.errore : 'assente'}`); continue; }
-    console.log(`  ${s.padEnd(12)} figurina ${S.cm} cm/${S.kg} kg (corp ${S.girthFig}) · eroe dichiarato ${S.eroe.h} corp ${S.eroe.girth} · 3D vertici ${Math.round(S.eroe.alt3d * 100)} cm (altri ${Math.round(S.altMin * 100)}-${Math.round(S.altMax * 100)}, ${S.altri}) · rapporto eroe/mediana ${S.rapEroe}${S.piuAlto ? ' · IL PIU\' ALTO' : ''} · suola ${S.eroe.suola}${S.campioni ? ' · campioni ' + S.campioni : ''}`); }
+    console.log(`  ${s.padEnd(12)} figurina ${S.cm} cm/${S.kg} kg (corp ${S.girthFig}) · eroe dichiarato ${S.eroe.h} corp ${S.eroe.girth} · 3D vertici ${Math.round(S.eroe.alt3d * 100)} cm (altri ${Math.round(S.altMin * 100)}-${Math.round(S.altMax * 100)}, ${S.altri}) · rapporto eroe/mediana ${S.rapEroe}${S.piuAlto ? ' · IL PIU\' ALTO' : ''} · suola ${S.eroe.suola}${S.campioni ? ' · campioni ' + S.campioni : ''}${S.fotogrammi ? ' · letture ' + S.letture + ' · fotogrammi ' + S.fotogrammi.n + ' (suola ' + S.fotogrammi.min + '..' + S.fotogrammi.max + ')' : ''}`); }
   if (MISURA && R.tabIngresso) R.tabIngresso.forEach(x => console.log('     ' + x)); if (R.err.length) console.log('  errori: ' + JSON.stringify(R.err)); }
 if (MISURA) process.exit(0);
 const g = [];
