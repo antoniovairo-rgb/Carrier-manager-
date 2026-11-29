@@ -1,5 +1,7 @@
 # Giro 487 — `home-opening` rosso su main: era lo strumento
 
+**Esito: chiuso.** Causa nello strumento, non nel gioco; guardiano corretto con verde e rosso; catena 18/18 verde.
+
 Ramo `sviluppo/giro487-home-opening` (da main `2ca2f72`). Non toccati: main, `lavoro/**`, `GAME_VERSION`, `docs/governo`, il gioco (`src/`).
 
 ## 1. Causa (misurata)
@@ -43,11 +45,17 @@ Criteri del wizard (`SETTIMANA DI APERTURA|Passo 1 di` o un titolo d'apertura a 
   - `home-riquadri` **rosso** (3 rilievi) e `numeri-home` **rosso** (cifre a 32 px sopra il tetto di 24 a 360/412 px):
     entrambi **già dichiarati** in `docs/governo/ROSSI-DICHIARATI.json` («già rosso nel treno della 7.999.200»). Nessuno dei due usa
     il clic sulla CTA: non hanno la stessa causa. Lasciati fuori ambito.
-- Catena di chiusura `node ci-runner.mjs giro home-opening`: vedi §4.
+- Catena di chiusura `node ci-runner.mjs giro home-opening`: **18/18 verdi** (§4).
 
 ## 4. Catena di chiusura
 
-ESITO_CATENA
+`node ci-runner.mjs giro home-opening` (29/11, sul ramo, build 7.999.220): **18/18 verdi**, nessun passo instabile —
+home-opening · mappa-unica · test:logic · save-compat · replay · migrazione-194 · design-system · tema-unico · griglia-mobile ·
+render-3d-023 · tunnel-285 · home-298 · web-237 · career-critical · battito-264 · partita-vera · gk-dive-sync · schermate-97.
+
+Il runner ha scritto il giro in `docs/governo/STABILITA.json`: **non committato** (regola del giro: `docs/governo` non si tocca).
+Le foto e i censimenti riscritti dai guardiani lanciati (`docs/sviluppo/giro199|giro335|foto/home066`, `docs/collaudo-grafico/g0`,
+`tests/character-lab/home-riquadri-30.png`) sono stati ripristinati: sono uscite di prova, non modifiche del giro.
 
 ## 5. Ramo e commit
 
