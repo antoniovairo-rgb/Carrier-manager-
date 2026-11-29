@@ -399,6 +399,36 @@ def impagina488(out, pagina):
     mini = out['_mini']
     if mini.any():
         buoni = np.where(in_testa & ~mini)[0]; _, ii = cKDTree(P[buoni]).query(P[mini]); UV[mini] = UV[buoni[ii]]
+    # [giro 488] LA TRAMA SI CUOCE SUL LOD0: ogni texel e' un punto della superficie del lod0. I livelli bassi hanno uno sviluppo UV loro
+    # (decimati a parte): lo stesso punto della testa cadeva su un altro texel, e il volto dipinto scivolava di qualche millimetro rispetto
+    # alla geometria (labbra gonfie sul lod2). Qui ogni vertice dei livelli bassi prende la UV del punto del lod0 PIU' VICINO sulla
+    # superficie della stessa mezza testa (entro 6 mm; oltre resta la sua): stesso punto, stesso texel, su tutti e tre i livelli.
+    if 'lod0_488' not in pagina:
+        tt = np.array([t for t in F if in_testa[t].all() and mezza[t[0]] in ('sx', 'dx')]); pagina['lod0_488'] = {'P': P.copy(), 'UV': UV.copy(), 'T': tt, 'mz': np.array([mezza[t[0]] for t in tt])}
+    else:
+        L0 = pagina['lod0_488']; spost = []
+        for nome in ('sx', 'dx'):
+            T0 = L0['T'][L0['mz'] == nome]; A0, B0, C0 = L0['P'][T0[:, 0]], L0['P'][T0[:, 1]], L0['P'][T0[:, 2]]; albero = cKDTree((A0 + B0 + C0) / 3)
+            for v in np.where(in_testa & (mezza == nome) & ~mini)[0]:
+                p = P[v]; _, cand = albero.query(p, k=min(24, len(T0))); best = None
+                for ti in np.atleast_1d(cand):
+                    a, b, c = A0[ti], B0[ti], C0[ti]; ab, ac, ap = b - a, c - a, p - a
+                    d1, d2 = ab @ ap, ac @ ap; d00, d01, d11 = ab @ ab, ab @ ac, ac @ ac; den = d00 * d11 - d01 * d01
+                    if abs(den) < 1e-18: continue
+                    vv, ww = (d11 * d1 - d01 * d2) / den, (d00 * d2 - d01 * d1) / den
+                    # punto piu' vicino SUL triangolo: se la proiezione cade fuori, si riporta sul bordo
+                    if vv < 0 or ww < 0 or vv + ww > 1:
+                        opz = []
+                        for (q0, q1, i0, i1) in ((a, b, 0, 1), (a, c, 0, 2), (b, c, 1, 2)):
+                            e = q1 - q0; t = np.clip(((p - q0) @ e) / max(e @ e, 1e-18), 0, 1); w3 = [0.0, 0.0, 0.0]; w3[i0] = 1 - t; w3[i1] = t; opz.append((np.linalg.norm(q0 + e * t - p), w3))
+                        dist, w3 = min(opz, key=lambda o: o[0])
+                    else:
+                        w3 = [1 - vv - ww, vv, ww]; dist = np.linalg.norm(a + ab * vv + ac * ww - p)
+                    if best is None or dist < best[0]: best = (dist, ti, w3)
+                if best is not None and best[0] < 0.006:
+                    tri = T0[best[1]]; nuova = sum(wk * L0['UV'][tri[k]] for k, wk in enumerate(best[2])); spost.append(float(np.linalg.norm(nuova - UV[v]) * 512)); UV[v] = nuova
+        pagina.setdefault('riporto488', []).append({'vertici': len(spost), 'spostamento_mediano_texel': round(float(np.median(spost)), 2) if spost else None, 'spostamento_p90_texel': round(float(np.quantile(spost, 0.9)), 2) if spost else None})
+        print('   UV riportate dal lod0:', pagina['riporto488'][-1])
     out['TEXCOORD_1'] = np.clip(UV, 0.002, 0.998).astype(np.float32)
 
 
@@ -491,7 +521,7 @@ def main():
         sp = importlib.util.spec_from_file_location('pelle470', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'teste-470-pelle.py'))
         if os.path.exists(sp.origin):
             md = importlib.util.module_from_spec(sp); sp.loader.exec_module(md); diversi += md.fai(sys.modules[__name__], H, controlla, rapporto, maglie['lod0'])
-    rapporto['impaginazione'] = pagina.get('trasf'); rapporto['impaginazione488'] = {'trasf': pagina.get('trasf488'), 'angolo': pagina.get('angolo488')}
+    rapporto['impaginazione'] = pagina.get('trasf'); rapporto['impaginazione488'] = {'trasf': pagina.get('trasf488'), 'angolo': pagina.get('angolo488'), 'riporto_dal_lod0': pagina.get('riporto488')}
     if not controlla: json.dump(rapporto, open(os.path.join(FUORI, 'derivazione.json'), 'w'), indent=1)
     if controlla:
         print('file diversi da quelli su disco:', diversi); sys.exit(1 if diversi else 0)

@@ -25,7 +25,7 @@
   "cima_prima": 1.7576,
   "cima_dopo": 1.7527,
   "byte": 143420,
-  "sha256": "296e3d35341d7e5f"
+  "sha256": "1a25197260a0463c"
  },
  "lod2": {
   "vertici": 744,
@@ -39,7 +39,7 @@
   "cima_prima": 1.7577,
   "cima_dopo": 1.7528,
   "byte": 56180,
-  "sha256": "5703901a0714c21a"
+  "sha256": "616122fb361ce4a1"
  },
  "pelle": {
   "lato": 1024,
@@ -166,6 +166,18 @@
    0.004,
    0.8631875,
    0.1328125
+  ],
+  "riporto_dal_lod0": [
+   {
+    "vertici": 1319,
+    "spostamento_mediano_texel": 0.43,
+    "spostamento_p90_texel": 2.45
+   },
+   {
+    "vertici": 469,
+    "spostamento_mediano_texel": 0.91,
+    "spostamento_p90_texel": 4.28
+   }
   ]
  }
 }
