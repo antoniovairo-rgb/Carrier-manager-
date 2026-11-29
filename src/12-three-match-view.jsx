@@ -1166,7 +1166,7 @@ function ThreeMatchView(props){
         return out;}
       const corpi=[];_A.forEach((a,i)=>{if(!a||!a.root)return;let vis=true;for(let o=a.root;o;o=o.parent)if(!o.visible){vis=false;break;}
         let gett=false;try{a.root.traverse(o=>{if(o.isMesh&&o.castShadow&&o.visible)gett=true;});}catch(_e){}
-        if(!a._hd366)a._hd366=_findBone904(a.root,/head$/i);if(!a._mn482)a._mn482=[_findBone904(a.root,/lefthand$/i),_findBone904(a.root,/righthand$/i)];/* [giro 482] mani: le braccia si misurano sulle ossa disegnate */
+        if(!a._hd366)a._hd366=_findBone904(a.root,/head$/i);if(!a._mn482)a._mn482=[_findBone904(a.root,/(^|:)hand_l$|lefthand$/i),_findBone904(a.root,/(^|:)hand_r$|righthand$/i)];/* [giro 482] mani: le braccia si misurano sulle ossa disegnate */
         corpi.push({i,sq:a._team||null,gk:!!a._isGk,arb:!!a._isRef,eroe:!!(a.proc&&a.proc._isHero),vis,gett,r:[+a.root.position.x.toFixed(3),+a.root.position.y.toFixed(3),+a.root.position.z.toFixed(3)],
           py:a.proc?+a.proc.position.y.toFixed(3):null,vy:a.visualRoot?+a.visualRoot.position.y.toFixed(3):null,sc:a.root.scale?+a.root.scale.y.toFixed(3):null,
           fl:_P(a._footL),fr:_P(a._footR),bl:_P(a._ballL),br:_P(a._ballR),hd:_P(a._hd366),mani:[_P(a._mn482[0]),_P(a._mn482[1])].map(v=>v?v[1]:null),g:a._gName||'',gw:a._gw!=null?+a._gw.toFixed(2):0,
