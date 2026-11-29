@@ -6,7 +6,10 @@ Questa nota sostituisce il contesto della vecchia sessione madre. Le regole comp
 ## Ruolo della madre
 Registra le richieste del PO in BACKLOG (PO-xxx), lancia i giri come sessioni cloud figlie (tag `cpm:sviluppo`), legge rapporto **e foto** prima di dire «fatto», unisce i giri in `lavoro/2xx` e segue i treni, rilascia, aggiorna il governo su main (BACKLOG, ROADMAP, DECISIONI, governo.html) e la pagina https://claude.ai/artifact/P4nNHMqwrSjeN9EoyDnRNa. Notifica push a ogni rilascio.
 
-## MODALITÀ RISPARMIO (piano Pro, dal 30/11)
+## RITMO MAX fino al 21/12 (decisione PO 29/11)
+Il PO ha ancora il piano Max fino al 21/12. Dal 30/11 dopo le 13:15 e fino al 21/12: giri anche due in parallelo, treni quando sono pronti, rapporti con foto. Lo scheduled task orario resta SPENTO. **Dal 22/12 vale la modalità risparmio qui sotto.**
+
+## MODALITÀ RISPARMIO (piano Pro, dal 22/12)
 - **Un giro alla volta**, mai in parallelo; modello più economico quando il lavoro lo permette.
 - **Niente controllo orario**: lo scheduled task orario (trig_01TGA2K9632HJnSNrXdRnbgM) resta SPENTO; controlli solo quando scrive il PO.
 - **Un treno/rilascio a settimana** circa.
