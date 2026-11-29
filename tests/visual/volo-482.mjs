@@ -31,7 +31,7 @@ function giudica(nome, rosso, R) {
   if (!R.ch || !R.ch.acts || !R.ch.acts.length || String(R.ch.acts[0]).indexOf(SCELTE[nome]) !== 0) m.push('non giudicato: la catena non ha proposto la scelta');
   if (!R.tocco) m.push('non giudicato: pugno al picco non raggiunto');
   /* l'azione: dalla scena del tiro alla fine del gesto (esultanza esclusa); le braccia si giudicano sulla corsa prima del contatto */
-  const fr = [], corsa = []; let visto = false; for (const r of R.righe) { if (!r.catena) continue; if (String(r.fase).indexOf('hl_') !== 0 || r.g === 'lift') break;
+  const fr = [], corsa = []; let visto = false, cel0 = null; for (const r of R.righe) { if (!r.catena) continue; if (cel0 == null) cel0 = r.cel; if (String(r.fase).indexOf('hl_') !== 0 || r.g === 'lift' || r.cel > cel0) break;/* l'esultanza (contatore del gioco __CPM_CELN) chiude l'azione */
     if (r.at) visto = true; if (visto && !r.at && !r.g) break; fr.push(r); if (!visto) corsa.push(r); }
   const py = fr.map(r => r.py || 0), su = fr.map(r => r.su).filter(x => x != null);
   const mani = corsa.filter(r => r.mani && r.hdy != null).map(r => Math.max(...r.mani.filter(x => x != null)) - r.hdy);

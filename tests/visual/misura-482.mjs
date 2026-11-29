@@ -32,21 +32,22 @@ export async function misura482(b, port, { gi, scelta, esito = 'success', rosso 
   const t0 = Date.now(); const righe = []; let ch = null, sk0 = null, fotoFatta = false, toccato = !attesa, risolto = !attesa, tocco = null;
   while (Date.now() - t0 < 70000) { await sleep(200);
     const r = await page.evaluate(() => { const s = window.__CPM_VOLA366 && window.__CPM_VOLA366(); const g = window.__CPM_GST || {}; if (!s) return null; const e = s.corpi.find(c => c.eroe); if (!e) return null;
-      const st = window.__CPM_STATE && window.__CPM_STATE(); return { fase: s.fase, sk: s.sk, hp: s.hp, lsk: s.lsk, su: e.su, r1: e.r[1], py: e.py, vy: e.vy, hd: e.hd && e.hd[1], g: e.g, gw: e.gw, cl: e.cl, at: g.at, aT: g.aT, ch: !!window.__CH482, out: st && st.outcome ? (st.outcome.key || st.outcome.k || '') : '', mani: e.mani || null, hdy: e.hd && e.hd[1] }; });
+      const st = window.__CPM_STATE && window.__CPM_STATE(); return { fase: s.fase, sk: s.sk, hp: s.hp, lsk: s.lsk, su: e.su, r1: e.r[1], py: e.py, vy: e.vy, hd: e.hd && e.hd[1], g: e.g, gw: e.gw, cl: e.cl, at: g.at, aT: g.aT, ch: !!window.__CH482, cel: window.__CPM_CELN | 0, out: st && st.outcome ? (st.outcome.key || st.outcome.k || '') : '', mani: e.mani || null, hdy: e.hd && e.hd[1] }; });
     if (!r) continue; if (sk0 == null) sk0 = r.sk; r.catena = r.sk !== sk0; r.t = Date.now() - t0; righe.push(r);
     if (!toccato && (attesa === 'picco' ? (r.hp && r.hp[1] === 'fist' && r.hp[0] >= 0.75) : r.t >= attesa)) { tocco = { t: r.t, py: r.py, hp: r.hp }; toccato = true; await page.evaluate(() => { const bt = document.querySelector('[data-cpm="continua-hl-v2"]'); if (bt) bt.click(); else { const e = document.querySelector('[data-cpm="esito"]'); if (e) e.click(); } }); }
     if (!risolto && r.catena && (r.fase === 'hl_choose' || r.fase === 'hl_move')) { risolto = true; await sleep(800); await page.evaluate(([e]) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(0); }, [esito]); }
     if (foto && !fotoFatta && r.catena && r.at === 'shot') { fotoFatta = true; await page.evaluate(() => { window.__CPM_FROZEN = true; }); await sleep(300); const cv = await page.$('canvas'); try { await (cv || page).screenshot({ path: foto, timeout: 60000 }); } catch (_e) {} await page.evaluate(() => { window.__CPM_FROZEN = false; }); }
     if (r.catena && r.fase && r.fase.indexOf('hl_') !== 0) break; }
-  ch = await page.evaluate(() => window.__CH482); if (process.env.CPM_TRAP) console.log((await page.evaluate(() => window.__TR482 || [])).join('\n'));
+  ch = await page.evaluate(() => window.__CH482);
+  const risolte = await page.evaluate(() => { try { return (window.__CPM_TIMELINE() || []).filter(e => e && (e.type === 'ActionResolved' || e.t === 'ActionResolved' || e.ev === 'ActionResolved')).map(e => ({ label: (e.data && e.data.label) || e.label || null, variant: e.hlVariant || null, ok: e.ok, key: (e.data && e.data.key) || e.key || null })); } catch (_e) { return null; } }); if (process.env.CPM_TRAP) console.log((await page.evaluate(() => window.__TR482 || [])).join('\n'));
   await page.close();
   if (log) for (const r of righe) console.log(`${r.catena ? 'C' : 'D'} ${(r.t/1000).toFixed(1)}s ${r.fase} sk=${r.sk}/${r.lsk} hp=${r.hp} su=${r.su} mani=${r.mani} root=${r.r1} py=${r.py} vy=${r.vy} testa=${r.hd} at=${r.at}@${r.aT} g=${r.g}:${r.gw} | ${r.cl}`);
-  return { gi, sitTxt, ch, righe, errs, tocco };
+  return { gi, sitTxt, ch, righe, errs, tocco, risolte };
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const gi = +(process.argv[2] || 0); const scelta = process.env.CPM_SCELTA || '🌀 Punta il portiere e piazzala';
   const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
   const R = await misura482(b, port, { gi, scelta, esito: process.env.CPM_ESITO || 'success', rosso: !!process.env.CPM_ROSSO, foto: process.env.CPM_FOTO || null, log: true, attesa: process.env.CPM_ATTESA === 'picco' ? 'picco' : +(process.env.CPM_ATTESA || 0) });
-  console.log(JSON.stringify({ gi: R.gi, sit: R.sitTxt, catena: R.ch, errori: R.errs, errore: R.errore }));
+  console.log(JSON.stringify({ gi: R.gi, sit: R.sitTxt, catena: R.ch, risolte: R.risolte, errori: R.errs, errore: R.errore }));
   await Promise.race([b.close(), new Promise(r => setTimeout(r, 5000))]); srv.close(); setTimeout(() => process.exit(0), 200);
 }
