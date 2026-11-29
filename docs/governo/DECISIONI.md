@@ -2308,3 +2308,4 @@ Verifica 190: ball-alive ROSSO (fermo 14,5 s) e bg-rhythm ROSSO (1,13×). Rieseg
 - 29/11 11:45 UTC — 7.999.221 online (sito verificato). Tolte le dichiarazioni «solo per la 221». Rilascio senza tag (push di tag bloccato).
 - 29/11 12:00 UTC — PO-675 ricomparso in gioco: il giro 409 era consegnato dal 26/11 ma mai unito (errore di tracciamento della madre). In coda per il primo treno del 30/11. Da fare domani: controllare se altri rami consegnati sono rimasti fuori.
 - 29/11 12:00 UTC — Giro 488 consegnato (teste: occhi, bocca, cucitura migliorati, catena 21/21), archiviato; foto e 4 domande al PO domani dopo le 13. Nessun giro attivo fino ad allora.
+- 29/11 12:15 UTC — PO sulle teste del 488: «alcuni visi sono deformati» → teste restano spente; PO-713 dal ramo del 488, domani dopo le 13, con misura su tutte le figurine.
