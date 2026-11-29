@@ -74,3 +74,11 @@ Guardate da me: prima = intervista dopo la firma, dopo = intervista col club vec
 - Nella foto `483-dopo-W1` la domanda settimanale e' «Stagione finita…» alla settimana 4: viene dal gancio `forceInterview`
   (sorteggio senza la memoria del giro 183); se capiti anche nel sorteggio vero **non posso confermarlo**, fuori ambito.
 - Non eseguita la catena completa (`npm run ci` / treno): la giudica il trenino del vagone.
+
+## Esito di intervista-231
+Eseguito da solo sul ramo (≈ 32 min): **non giudicato**. In tutti e quattro i bracci, rosso compreso, la partita si ferma fra l'82'
+e l'84' al tetto di 400 s della sonda, quindi l'intervista non puo' comparire. E' il rosso gia' dichiarato in
+`docs/governo/ROSSI-DICHIARATI.json` (giro 344: «sul banco NON GIUDICATO identico… le quattro partite si fermano fra 65' e 86' al
+tetto di 400 s»). Che la modifica di questo giro sia neutra per quel guardiano lo ricavo dal codice (tocca solo l'ordine
+offerta/intervista e la firma; senza offerta il rendering dell'intervista e' identico), non da una misura: **non posso confermarlo**
+sul banco. Lo giudica il runner del treno.
