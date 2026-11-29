@@ -8,7 +8,8 @@
    ORA: l'offerta aspetta l'intervista gia' in coda (l'intervista e' del club che si sta per lasciare: va PRIMA della firma) e alla
    firma ogni intervista ancora in coda che non sia la presentazione al club nuovo si annulla (rete di sicurezza).
    Due scene, con carriera di prova (fixture save-190, mai dati del PO), offerta di prestito a FC Alanya:
-     P = intervista post partita in coda + offerta · W = intervista della settimana in coda + offerta.
+     P = intervista post partita in coda + offerta · W = intervista della settimana in coda + offerta ·
+     N = rete alla firma (firma dal gancio con l'intervista ancora in coda: dopo la firma non deve comparire).
    VERDE: in entrambe l'ordine e' «intervista (club vecchio) → offerta → firma» e dopo la firma nessuna intervista che non sia la
    presentazione. ROSSO (__CPM_NO_G483 = codice di prima): l'intervista del club vecchio compare DOPO la firma.
    Uso: node sequenza-483.mjs   (un braccio: node sequenza-483.mjs uno [rosso] [foto-prefisso]) */
@@ -18,14 +19,15 @@ if (!process.argv[2]) {
   const es = {};
   for (const r of ['verde', 'rosso']) {
     let o = ''; try { o = execFileSync(process.execPath, [new URL(import.meta.url).pathname, 'uno', r], { encoding: 'utf8', timeout: 400000, env: process.env }); } catch (e) { o = String(e.stdout || '') + String(e.message || ''); }
-    es[r] = {}; for (const sc of ['P', 'W']) { const m = o.match(new RegExp('SEQ ' + sc + ' (\\[.*\\])')); es[r][sc] = m ? JSON.parse(m[1]) : null; }
+    es[r] = {}; for (const sc of ['P', 'W', 'N']) { const m = o.match(new RegExp('SEQ ' + sc + ' (\\[.*\\])')); es[r][sc] = m ? JSON.parse(m[1]) : null; }
     console.log(r.toUpperCase(), JSON.stringify(es[r]));
   }
   const g = [];
   const dopoFirma = (s) => { const i = s.findIndex(e => e.ev === 'firma'); return i < 0 ? null : s.slice(i + 1).filter(e => e.ev === 'intervista' && e.ctx !== 'presentazione'); };
-  for (const sc of ['P', 'W']) {
+  for (const sc of ['P', 'W', 'N']) {
     const v = es.verde[sc], rr = es.rosso[sc];
     if (!v) { g.push('verde ' + sc + ': non giudicato (sequenza non letta)'); continue; }
+    if (sc === 'N') { const d = dopoFirma(v), dr = rr && dopoFirma(rr); if (!d) g.push('verde N: firma mai avvenuta'); else if (d.length) g.push('verde N: ' + d.length + ' interviste dopo la firma diretta'); if (!(dr && dr.length)) g.push('rosso N: il difetto non si vede'); continue; }
     const iI = v.findIndex(e => e.ev === 'intervista'), iF = v.findIndex(e => e.ev === 'firma');
     if (iF < 0) g.push('verde ' + sc + ': firma mai avvenuta');
     if (iI < 0 || iI > iF) g.push('verde ' + sc + ': intervista non prima della firma');
@@ -56,7 +58,9 @@ const scena = async (SC) => {
   await page.evaluate((sc) => window.__CPM_CAREER.forceInterview(sc === 'P' ? 'win' : 'weekly'), SC); await sleep(80);
   await page.evaluate(() => { const c = CLUBS.find(x => x.id === 'ala'); window.__CPM_CAREER.setOffer({ club: c, type: 'prestito secco', minutaggio: 70, moralBonus: 8, growthBonus: 8, prestigeRatio: 1, wage: 900, duration: 1, buyClause: null }); });
   await sleep(1500);
-  const seq = []; let n = 0, foto = 0;
+  const seq = [];
+  /* N = rete alla firma: si firma dal gancio (come farebbe un percorso che non passa dalla finestra) con l'intervista ancora in coda */
+  if (SC === 'N') { await page.evaluate(() => window.__CPM_CAREER.acceptOffer()); seq.push({ ev: 'firma' }); await sleep(1500); } let n = 0, foto = 0;
   const shot = async (tag) => { if (FOTO && foto < 3) { foto++; await page.screenshot({ path: FOTO + '-' + SC + foto + '-' + tag + '.png' }); } };
   for (let k = 0; k < 40 && n < 6; k++) {
     const st = await page.evaluate(() => {
@@ -84,5 +88,5 @@ const scena = async (SC) => {
   console.log('SEQ ' + SC + ' ' + JSON.stringify(seq));
   await ctx.close();
 };
-await scena('P'); await scena('W');
+await scena('P'); await scena('W'); await scena('N');
 await b.close(); srv.close();
