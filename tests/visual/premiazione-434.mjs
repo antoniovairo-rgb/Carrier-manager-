@@ -39,6 +39,11 @@ async function giraBeat(pg, foto) {
   const iL = c.beats.indexOf('lap'), iC = c.beats.indexOf('curva');
   if (iL >= 0) { await pg.evaluate(x => { window.__CPM_CERT_SET = x; }, st.lap + c.beatsD[iL] * 0.15); await sleep(3500); }
   if (iC >= 0) { await pg.evaluate(x => { window.__CPM_CERT_SET = x; }, st.curva + c.beatsD[iC] * 0.2); await sleep(3500);
+    /* [giro 486] si attende l'EVENTO, non un tempo fisso: che l'eroe nel giro/sotto la curva si sia spostato di almeno 4 u dal punto in cui
+       il beat l'ha preso (in qualunque verso: il verso lo giudica giudica()), tetto 20 s. MISURATO, treno 221: stessa scena (trasferta,
+       promozione, stadio girato), verso giusto, corsa 46185034874 7,21 -> 12,1 in 15 fotogrammi, corsa 46209635380 7,27 -> 9,99 in 11:
+       in 3,5 s reali l'eroe fa la strada che gli fps gli concedono (velocita' x intervallo) e 2,72 u stanno sotto la soglia di 3. */
+    await pg.waitForFunction(() => { const e = (window.__CPM_G434W || []).__e; return !!(e && e.xC0 != null && e.xCurva != null && Math.abs(e.xCurva - e.xC0) >= 4); }, null, { timeout: 20000, polling: 200 }).catch(() => {});
     if (foto) await pg.screenshot({ path: foto }); }
   if (iL < 0 && iC < 0) { await sleep(3500); if (foto) await pg.screenshot({ path: foto }); }
   return { beats: c.beats, kind: c.kind };
@@ -55,6 +60,7 @@ async function lato(rosso, trasferta) {
   if (process.env.CPM_SOLO_VERE === '1') casi.splice(0, casi.length - 1); /* solo misura: la sola premiazione vera */
   for (const caso of casi) {
     const pg = await apriLotteria296(b, port, { trasferta, rosso: false, senzaForza: true, nome: trasferta ? 'Premio Fuori' : 'Premio Casa', viewport: { width: 412, height: 600 } });
+    if (+process.env.CPM_CPU442 > 1) { const cdp = await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPM_CPU442 }); }/* [giro 486] solo misura: processore rallentato via CDP (la macchina del treno disegna meno fotogrammi del banco) */
     await pg.evaluate(([r, t]) => { window.__CPM_GLB = true; window.__CPM_PRESENT = 1; window.__CPM_REC = true; window.__CPM_G434W = []; if (r) window.__CPM_NO_G434 = 1; if (t) window.__CPM_TEMPO420 = t; }, [rosso, caso.tempo || 0]);
     await pg.evaluate(() => { try { window.__CPM_LOAD_ALL && window.__CPM_LOAD_ALL(); } catch (e) {} }); await sleep(800);
     await pg.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 60000 }).catch(() => {});
