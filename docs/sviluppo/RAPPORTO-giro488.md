@@ -211,3 +211,17 @@ Ho applicato l'opzione consigliata in tutte; rispondi solo se vuoi cambiare.
 | `tests/visual/teste-488-volti.mjs` · `teste-488-soglie.json` · `vicino-488.mjs` | nuovi (guardiano, soglie, sonda) |
 | `tests/visual/teste-470-guardiano.mjs` · `teste-470.mjs` · `teste-470-partita.mjs` · `package.json` | corrispondenze della testa resa, braccio «senza 488», braccio 478 nelle sonde, inquadratura della sonda di partita |
 | `docs/collaudo-po/488-*.png` · questo rapporto | nuovi |
+
+**Catena di chiusura** (`node ci-runner.mjs giro teste-470 pelle-240 aspetto-412 tunnel-245`, 29/11, sul codice del commit `a712ea5`;
+dopo quel commit sono cambiati solo questo rapporto e nessun file di gioco): **21 verdi su 21**, nessun passo ripetuto.
+Verdi: `teste-470` (tutti i bracci, compresi «senza 488», `teste-488-volti` verde e rosso, `volto-478`; 346 s), `pelle-240`,
+`aspetto-412`, `tunnel-245` e le 17 sentinelle (`mappa-unica`, `test:logic`, `save-compat`, `replay`, `migrazione-194`,
+`design-system`, `tema-unico`, `griglia-mobile`, `render-3d-023`, `tunnel-285`, `home-298`, `web-237`, `career-critical`,
+`battito-264`, `partita-vera`, `gk-dive-sync`, `schermate-97`).
+I file che la catena riscrive da sé (`docs/governo/STABILITA.json`, le schermate di `docs/collaudo-grafico/`) li ho riportati com'erano.
+
+**Non eseguiti**: gate 14/14 completo, guardiani di carriera, `spalle-146` (dichiarato rosso su main nel 470), prova sul telefono,
+treno su GitHub (il ramo è `sviluppo/**`, non `lavoro/**`).
+
+**Ramo**: `sviluppo/giro488-teste-volti-partita`. **Ultimo commit**: quello che porta questo paragrafo (vedi `git log -1`); il codice
+di gioco è fermo al commit `a712ea5`.
