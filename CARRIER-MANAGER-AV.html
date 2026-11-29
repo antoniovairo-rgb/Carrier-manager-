@@ -18882,7 +18882,11 @@ function ThreeMatchView(props){
     const _G485=!(typeof window!=='undefined'&&window.__CPM_NO_G485);
     const _cg485=sr.current._curveGeo||null,_tn485=sr.current._tun46||null;
     const _fw485=_cg485?(_cg485.endZ-(_cg485.depthEnd+3)/2):_fez;/* |z| della faccia della tribuna Ovest */
-    const _Y485=4.2;/* sopra il muretto: gli striscioni del muro arrivano a 4,12 */
+    /* dove la faccia della tribuna cade dentro la profondita' delle panchine (pensilina fino a z -39,95, tetto a 3,11: stadi mattoni,
+       provincia) il muretto e la pensilina si incrociano: drappi del muro, sciarpe e bandiere salgono sopra il tetto della panchina */
+    const _banc485=_G485&&_fw485<40.25;
+    const _Ym485=_banc485?4.95:null;/* centro dei drappi del muro Ovest (alti 3,4: da 3,25 a 6,65) */
+    const _Y485=_banc485?6.73:4.2;/* sopra il muretto: gli striscioni del muro arrivano a 4,12 (6,65 se rialzati) */
     const _fuori485=(x,r)=>!_tn485||Math.abs(x-_tn485.x)>=3.35+r;/* fuori dalla colonna del tunnel, con r = quanto si allarga il pezzo */
     if(_tifoHome)[-24,-16,-8,0,8,16,24].forEach((ox,fi)=>{if(_G485){if(_fuori485(ox,2.9))_mkFlag(ox,-(_fw485+1.2),_fhPool[(fi+_tifoSeed)%4],true,_Y485);}else _mkFlag(_fx411(ox),-(_fez-2),_fhPool[(fi+_tifoSeed)%4],true);_mkFlag(ox,_fez-2,_fhPool[(fi+1+_tifoSeed)%4],true);});
     // 3DV-11: striscioni grandi — davanti faccia tribuna, testo curva leggibile
@@ -19099,7 +19103,7 @@ function ThreeMatchView(props){
     const _muroX=(home)=>home?(_sideX-_muroD(true)-0.14):(-_sideX+_muroD(false)+0.14),_muroY=2.42;/* centrato sul muro ma sopra i cartelloni (alti ~1.3): appeso al parapetto e interamente leggibile */
     const _trZ=_cg185?Math.max(34.2,_cg185.endZ-(_cg185.depthEnd+3)/2-0.14):(_fez-3);
     const _s411=!(typeof window!=='undefined'&&(window.__CPM_NO_G411||window.__CPM_NO_STADI246||window.__CPM_NO_G245));/* [giro 411 PO-677] i due drappi del muro Ovest (x ±12, larghi 23) arrivavano a x ±0,5: coprivano la parte alta della bocca del tunnel. Ora da x ±3,4 a ±23,4 */
-    if(_tifoHome){_mkStriscione(_s411?-13.4:-12,-_trZ,0,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,0,_stadHNat,_stadHId),_muroY,false,_s411?20:23);_mkStriscione(_s411?13.4:12,-_trZ,0,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,1,_stadHNat,_stadHId),_muroY,false,_s411?20:23);/* [7.658.0 REVOCA della 7.657: «non gli striscioni dei tifosi» (parole PO) — i drappi ultras tornano stoffa com'erano; il LED e' del cartellone col NOME DELLO STADIO qui sotto */
+    if(_tifoHome){_mkStriscione(_s411?-13.4:-12,-_trZ,0,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,0,_stadHNat,_stadHId),_Ym485||_muroY,false,_s411?20:23);_mkStriscione(_s411?13.4:12,-_trZ,0,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,1,_stadHNat,_stadHId),_Ym485||_muroY,false,_s411?20:23);/* [giro 485] rialzati sopra la pensilina dove muretto e panchina si incrociano *//* [7.658.0 REVOCA della 7.657: «non gli striscioni dei tifosi» (parole PO) — i drappi ultras tornano stoffa com'erano; il LED e' del cartellone col NOME DELLO STADIO qui sotto */
       _mkStriscione(-12,_trZ,Math.PI,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,2,_stadHNat,_stadHId),_muroY,false,23);_mkStriscione(12,_trZ,Math.PI,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,3,_stadHNat,_stadHId),_muroY,false,23);}
     /* [7.562.0 richiesta PO «puoi togliere quel tabellone dalla tribuna est con il nome della competizione»]
        RIMOSSO — item 8 (5.49.2), il CARTELLONE COMPETIZIONE sulla tribuna est: un pannello 40x9,4 sospeso a
