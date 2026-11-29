@@ -3910,6 +3910,7 @@ function ThreeMatchView(props){
        per-fotogramma (il pallone parte nel fotogramma in cui la clip passa il contatto), posizione dell'eroe sul piazzato.
        Fuori ambito, dichiarato: serie dei rigori (ha la sua macchina), punizione e passaggio corto (vedi _g177Keys e il rapporto). */
     const _g177On=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G177);
+    const _q482=()=>!!(hero&&hero._glbDriven)&&_g177On()&&!(typeof window!=='undefined'&&window.__CPM_NO_G482);/* [giro 482, PO-709] tiri a terra col corpo 3D: quota dalla clip, non dal salto procedurale */
     /* [giro 342 PO-629] interruttore dei colpi di testa: __CPM_NO_G342 = comportamento di prima del giro (rosso del guardiano testa-342) */
     const _g342On=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G342);
     /* [giro 422 PO-640, decisione PO del giro 342 dubbio D «Tutte le consigliate»] interruttore del pre-stacco esteso all'attesa del
@@ -10080,7 +10081,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           }catch(_e220){}}
           if(actType==="shot"){
             if(P.hlVariant==="shot_chip"){// pallonetto: corpo indietro, tocco leggero di punta, salto all'indietro
-              hero._lR.rotation.x=-1.6*sw;hero._lL.rotation.x=0.5*sw;hero._aL.rotation.x=1.5*sw;hero._aR.rotation.x=-0.8*sw;hero.position.y=sw*0.38;if(hero._torso){hero._torso.rotation.x=-sw*0.35;hero._torso.rotation.y=sw*0.15;}
+              hero._lR.rotation.x=-1.6*sw;hero._lL.rotation.x=0.5*sw;hero._aL.rotation.x=1.5*sw;hero._aR.rotation.x=-0.8*sw;hero.position.y=_q482()?0:sw*0.38;/* [giro 482] col corpo 3D la quota la porta la clip (regola del giro 177): il pallonetto e' un calcio a terra, il corpo non vola */if(hero._torso){hero._torso.rotation.x=-sw*0.35;hero._torso.rotation.y=sw*0.15;}
             }else if(P.hlVariant==="shot_volley"){// volée/sforbiciata: forbice acrobatica, salto alto, entrambe le gambe
               /* [7.551.0 — collaudo PO «rovesciata al contrario», TERZA segnalazione · rosso __CPM_NO575]
                  IL CORPO NON SI ROVESCIAVA. Il gesto alzava l'eroe di 1,5 e portava le gambe all'indietro, ma la sola
@@ -10257,7 +10258,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
             }else if(P.hlVariant==="shot_first_time"){// colpo di prima/tap-in: kick breve e immediato, nessun caricamento
               hero._lR.rotation.x=-2.0*sw;hero._lL.rotation.x=0.4*sw;hero._aL.rotation.x=0.6*sw;hero._aR.rotation.x=-0.3*sw;if(hero._torso)hero._torso.rotation.y=sw*0.12;
             }else if(P.hlVariant==="shot_one_on_one"){// 1v1: tiro piazzato controllato, leggero avanzamento verso portiere
-              hero._lR.rotation.x=-2.4*sw;hero._lL.rotation.x=0.6*sw;hero._aL.rotation.x=1.0*sw;hero._aR.rotation.x=-0.4*sw;hero.position.y=sw*0.1;if(hero._torso)hero._torso.rotation.y=sw*0.2;
+              hero._lR.rotation.x=-2.4*sw;hero._lL.rotation.x=0.6*sw;hero._aL.rotation.x=1.0*sw;hero._aR.rotation.x=-0.4*sw;hero.position.y=_q482()?0:sw*0.1;/* [giro 482] idem: «piazzato basso» e 1 contro 1 */if(hero._torso)hero._torso.rotation.y=sw*0.2;
             }else{// shot_power default: kick potente, pieno follow-through
               hero._lR.rotation.x=-2.8*sw;hero._lL.rotation.x=0.7*sw;hero._aL.rotation.x=1.1*sw;hero._aR.rotation.x=-0.5*sw;if(hero._torso)hero._torso.rotation.y=sw*0.25;
             }

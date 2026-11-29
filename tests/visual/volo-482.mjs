@@ -10,7 +10,11 @@
    Per ogni scelta del secondo tempo del dribbling (P6_SEGUITO.dopo_dribbling: corsa, piazzato, punta, pallonetto, scarico), pagina nuova:
    scena del motore «Finta e cambio di passo» riuscita → si ASPETTA il pugno al picco (heroPostT >= 0,75 s di scena, evento) → tocco del
    tasto vero CONTINUA → catena → si sceglie l'azione (riuscita) → si legge la scena del tiro fino all'esultanza esclusa.
-     VERDE  ogni scelta: quota del corpo py <= 0,02 u in ogni fotogramma · suola mediana <= 0,08 u · nessuna mano sopra la testa.
+     L'AZIONE = dalla scena del tiro alla fine del gesto (prima dell'esultanza, che dopo il gol e' giusta); LA CORSA = prima del contatto.
+     VERDE  ogni scelta: quota del corpo py <= 0,02 u in ogni fotogramma dell'azione · suola mediana <= 0,08 u · nessuna mano sopra la
+            testa nella corsa (il follow-through della clip del calcio porta il braccio in alto dopo il contatto: e' il gesto, non si giudica).
+            Comprende il secondo scrittore trovato col guardiano: pallonetto (shot_chip, +0,38 u) e «piazzato basso» (shot_one_on_one,
+            +0,10 u) alzavano ancora il corpo 3D durante il calcio; ora la quota la porta la clip (regola del giro 177).
      ROSSO  (__CPM_NO_G482) ogni scelta: py >= 0,15 u in almeno l'80% dei fotogrammi.
    Servono almeno 6 fotogrammi della scena del tiro e il tocco al picco: sotto, NON GIUDICATO = rosso. Una scelta rossa si rifa' UNA
    volta su pagina nuova (ripetizione dichiarata, PROCESSO «Controlli instabili»).
@@ -26,13 +30,15 @@ function giudica(nome, rosso, R) {
   if (R.errs && R.errs.length) m.push('errore di pagina: ' + R.errs[0]);
   if (!R.ch || !R.ch.acts || !R.ch.acts.length || String(R.ch.acts[0]).indexOf(SCELTE[nome]) !== 0) m.push('non giudicato: la catena non ha proposto la scelta');
   if (!R.tocco) m.push('non giudicato: pugno al picco non raggiunto');
-  const fr = []; for (const r of R.righe) { if (!r.catena) continue; if (r.g === 'lift') break; if (String(r.fase).indexOf('hl_') !== 0) break; fr.push(r); }
+  /* l'azione: dalla scena del tiro alla fine del gesto (esultanza esclusa); le braccia si giudicano sulla corsa prima del contatto */
+  const fr = [], corsa = []; let visto = false; for (const r of R.righe) { if (!r.catena) continue; if (String(r.fase).indexOf('hl_') !== 0 || r.g === 'lift') break;
+    if (r.at) visto = true; if (visto && !r.at && !r.g) break; fr.push(r); if (!visto) corsa.push(r); }
   const py = fr.map(r => r.py || 0), su = fr.map(r => r.su).filter(x => x != null);
-  const mani = fr.filter(r => r.mani && r.hdy != null).map(r => Math.max(...r.mani.filter(x => x != null)) - r.hdy);
-  const riga = `${fr.length} fotogrammi · tocco a py ${f(R.tocco && R.tocco.py)} · py max ${f(Math.max(...py, 0))} · py>=0,15 ${fr.length ? Math.round(100 * py.filter(x => x >= 0.15).length / fr.length) : 0}% · suola mediana ${f(med(su))} max ${f(su.length ? Math.max(...su) : null)} · mano-testa max ${f(mani.length ? Math.max(...mani) : null)}`;
-  if (fr.length < 6) m.push(`non giudicato: ${fr.length} fotogrammi della scena del tiro (servono 6)`);
+  const mani = corsa.filter(r => r.mani && r.hdy != null).map(r => Math.max(...r.mani.filter(x => x != null)) - r.hdy);
+  const riga = `${fr.length} fotogrammi · tocco a py ${f(R.tocco && R.tocco.py)} · py max ${f(Math.max(...py, 0))} · py>=0,15 ${fr.length ? Math.round(100 * py.filter(x => x >= 0.15).length / fr.length) : 0}% · suola mediana ${f(med(su))} max ${f(su.length ? Math.max(...su) : null)} · mano-testa (corsa, ${corsa.length}) max ${f(mani.length ? Math.max(...mani) : null)}`;
+  if (fr.length < 6 || corsa.length < 3 || !visto) m.push(`non giudicato: ${fr.length} fotogrammi della scena del tiro, ${corsa.length} della corsa, gesto ${visto ? 'visto' : 'mai visto'} (servono 6 · 3 · visto)`);
   else if (!rosso) { if (Math.max(...py) > 0.02) m.push(`l'eroe vola: quota del corpo ${f(Math.max(...py))} u (tetto 0,02)`);
-    if (med(su) > 0.08) m.push(`suola mediana ${f(med(su))} u (tetto 0,08)`); if (mani.length && Math.max(...mani) > 0) m.push(`una mano sopra la testa (${f(Math.max(...mani))} u)`); }
+    if (med(su) > 0.08) m.push(`suola mediana ${f(med(su))} u (tetto 0,08)`); if (mani.length && Math.max(...mani) > 0) m.push(`una mano sopra la testa nella corsa (${f(Math.max(...mani))} u)`); }
   else if (py.filter(x => x >= 0.15).length < 0.8 * fr.length) m.push('il rosso non riproduce: quota del corpo >= 0,15 u in meno dell\'80% dei fotogrammi');
   return { m, riga };
 }
