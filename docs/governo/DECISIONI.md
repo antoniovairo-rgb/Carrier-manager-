@@ -2282,3 +2282,4 @@ Verifica 190: ball-alive ROSSO (fermo 14,5 s) e bg-rhythm ROSSO (1,13×). Rieseg
 - 28/11 23:45 UTC — PO-709 (eroe a braccia alzate che vola in un'azione «Punta il portiere e piazzala» negli highlight): registrata, giro 482 sulla correzione; sale sul primo treno libero quando è pronta.
 - 29/11 00:00 UTC — PO-710 (intervista col vecchio club dopo aver accettato l'offerta): registrata, giro 483 sulla correzione.
 - 29/11 00:00 UTC — PO-711 (card di presentazione al club nuovo in primo piano nella Home subito dopo il cambio squadra): registrata e affidata al giro 484 (ordine della Home), separato dal giro 483 (coda eventi di PO-710). Foto del PO non salvata nel repo (mostra il nome del suo eroe).
+- 29/11 00:05 UTC — PO-712 (bandiere e sciarpe della tribuna dentro il tunnel all'ingresso in campo): registrata, foto in docs/collaudo-po/220-tunnel-bandiere.jpg, giro 485.
