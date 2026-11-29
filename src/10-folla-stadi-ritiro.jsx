@@ -254,6 +254,28 @@ if(typeof window!=='undefined')window.__CPM_settori141=settoriFolla141;
    template architettonici + resolver puro/seedato + capienza REALISTICA e STABILE per club che alimenta
    computeCrowdContext e la MatchdayCard (prima la capienza cambiava a OGNI partita: seed con week/season).
    Nessun cambiamento visivo allo stadio 3D in questa slice (assemblatore modulare in S2). */
+/* [giro 458 PO-593] LE SCRITTE DELLA CURVA (striscioni dei gruppi e motti), spostate qui da ThreeMatchView senza cambiare una
+   parola: {T} = toponimo/soprannome dal NOME MOSTRATO del club (ultrasToken458), {Y} = anno di fondazione (clubFoundedYear), {C} =
+   iniziale del toponimo. Globali perche' l'audit del copyright (src/09) le controlla club per club senza aprire una partita. */
+const ultrasToken458=(nm)=>{const t=String(nm||"").replace(/\b(FC|AC|AS|US|SS|SC|CF|CD|SD|RC|AT|KV|BV|SV|VF[BL]|Real|Athletic|Atletico|Sporting|Racing|Club|Deportivo|United|City|Town|County|Calcio|U18)\b/gi," ").trim().split(/\s+/).filter(Boolean).sort((a,b)=>b.length-a.length)[0]||"";return t.toUpperCase();};
+const ULTRAS_POOLS458={
+        it:["P|FEDELISSIMI {T}","F|GRADINATA {T}","P|FIGLI DI {T}","M|CUORE {T}","FORZA {T}","SEMPRE {T}","GENERAZIONE {Y}","M|GRUPPO {T} {Y}","F|CURVA {T} {Y}","C|{T} SIAMO NOI",
+            "UN SOLO GRIDO","NOI CON VOI","UNA SOLA VOCE","I NOSTRI COLORI","DAL {Y} CON TE","FINO ALL'ULTIMO MINUTO","{T} SEMPRE CON TE","{T} NEL CUORE","F|PASSIONE {T}","F|ANIMA {T}","M|ORGOGLIO {T}","SETTORE {C} {Y}","{T} FINO ALLA FINE"],
+        de:["SZENE {T}","KURVE {T}","NORDTRIBÜNE {T}","HERZBLUT {T}","FÜR IMMER {T}","GENERATION {Y}","BLOCK {C} {Y}","JUNGS DER KURVE","P|STOLZ VON {T}","P|AUS LIEBE ZU {T}",
+            "IMMER TREU","UNSERE FARBEN","SEIT {Y} DABEI","BIS ZUM ENDE","EINE STADT EIN VEREIN","FREUNDE DER KURVE","MIT HERZ UND STIMME","TREU SEIT {Y}"],
+        en:["{T} FAITHFUL","P|SONS OF {T}","N|SONS OF THE {T}","P|PRIDE OF {T}","N|PRIDE OF THE {T}","THE TERRACE {Y}","GENERATION {Y}","{T} YOUTH {Y}","{C} END {Y}","SPIRIT OF {Y}",
+            "ALWAYS THERE","VOICE OF THE TERRACE","TRUE COLOURS","SINCE {Y}","P|STAND UP FOR {T}","N|UP THE {T}","{T} TILL THE END","THROUGH THICK AND THIN","ONE CLUB ONE CITY","COME ON {T}"],
+        es:["F|PEÑA {T}","F|GRADA {T}","M|FONDO {T} {Y}","P|FIELES DE {T}","P|HIJOS DE {T}","SIEMPRE {T}","VAMOS {T}","GENERACIÓN {Y}","M|FONDO {C} {Y}","F|AFICIÓN {T} {Y}",
+            "P|ORGULLO DE {T}","P|ALMA DE {T}","P|CORAZÓN DE {T}","P|GENTE DE {T}","DESDE {Y}","NUESTROS COLORES","UNA SOLA VOZ","HASTA EL FINAL","{T} HASTA EL FINAL","{T} EN EL CORAZÓN"],
+        fr:["VIRAGE {T}","F|JEUNESSE {T}","F|TRIBUNE {T}","P|ENFANTS DE {T}","KOP {T} {Y}","ALLEZ {T}","TOUJOURS {T}","GÉNÉRATION {Y}","FIDÈLES {Y}","TRIBUNE {C} {Y}",
+            "P|CŒUR DE {T}","P|FIERTÉ DE {T}","P|ÂME DE {T}","DEPUIS {Y}","NOS COULEURS","UNE SEULE VOIX","JUSQU'AU BOUT","{T} DANS LE CŒUR","TOUJOURS LÀ","KOP {C} {Y}"],
+        pt:["F|BANCADA {T}","F|NAÇÃO {T}","FORÇA {T}","P|FILHOS DE {T}","GERAÇÃO {Y}","SEMPRE {T}","{T} NO CORAÇÃO","F|BANCADA {T} {Y}","BANCADA {C} {Y}","P|ORGULHO DE {T}",
+            "P|PAIXÃO POR {T}","N|PAIXÃO PELOS {T}","SEMPRE FIÉIS","DESDE {Y}","AS NOSSAS CORES","UMA SÓ VOZ","P|ALMA DE {T}","ATÉ AO FIM","{T} ATÉ AO FIM"],
+        nl:["P|JONGENS VAN {T}","SUPPORTERS {T}","NOORDTRIBUNE {Y}","ZUIDTRIBUNE {T}","P|TROTS VAN {T}","GENERATIE {Y}","TROUWE AANHANG {Y}","ÉÉN STEM {T}","TRIBUNE {C} {Y}","P|HART VAN {T}",
+            "ALTIJD TROUW","ONZE KLEUREN","SINDS {Y}","P|ZIEL VAN {T}","TOT HET EINDE","SAMEN STERK","VOOR ALTIJD {T}"],
+        tr:["{T} TARAFTARI","{T} ÇOCUKLARI","TRİBÜN {T}","TRİBÜN {Y}","{Y} KUŞAĞI","{T} YÜREĞİ","{T} SEVDASI","{T} GURURU","TRİBÜN {C} {Y}","HAYDİ {T}",
+            "SONSUZ AŞK","TEK YÜREK","RENKLERİMİZ","{Y} YILINDAN BERİ","SONUNA KADAR","TEK SES","AŞKIMIZ {T}","HEP BİRLİKTE"],
+      };
 const STADIUM_TEMPLATES={
   provincia:   {rings:1,standH:0.70,dist:1.02,corner:"open",  roof:"none",   tower:"traliccio",    fence:"metal",mod:0.15},
   comunale:    {rings:1,standH:0.85,dist:1.04,corner:"open",  roof:"west",   tower:"perimetrali",  fence:"metal",mod:0.30},

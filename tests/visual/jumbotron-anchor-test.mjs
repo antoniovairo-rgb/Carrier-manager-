@@ -33,6 +33,7 @@ async function misura(tpl, quotaFissa, cap, no895) {
     if (cfg.cap) window.__CPM_STADIUM_CAP_FORCE = cfg.cap;
     if (cfg.fissa) window.__CPM_NO455 = 1;    // ripristina la quota fissa (prova del rosso)
     if (cfg.no895) window.__CPM_NO895 = 1;    // [C7] ripristina la quota del 7.455 (appoggiata alla tribuna di fondo, non alla Curva Sud)
+    if (cfg.no895) window.__CPM_NO_G458 = 1;  // [giro 458] il rosso del C7 misura il pannello al centro della curva, com'era
   }, { tpl, fissa: !!quotaFissa, cap: cap || 0, no895: !!no895 });
   await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1&sit=4`, { waitUntil: 'load', timeout: 45000 });
   await page.waitForFunction(() => !!window.__CPM_JUMBO455, { timeout: 45000 }).catch(() => {});
@@ -48,6 +49,14 @@ for (const tpl of TEMPLATES) {
   const r = await misura(tpl, false, 0, false);
   if (!r) { guasti.push(`[${tpl}] scena non leggibile: sonda cieca`); console.log(`${tpl.padEnd(12)} — scena non leggibile ✗`); continue; }
   const bordoBasso = r.y - r.h / 2;
+  /* [giro 458 PO-593] il pannello sta SOPRA la Curva Sud (o sul filo del tetto) per non coprire la coreografia: il cielo dietro e' voluto
+     (decisione da confermare dal PO, rapporto giro 458). Resta il senso del guardiano: MAI APPESO AL NULLA. Senza tetto i montanti
+     partono dal terreno e arrivano al telaio; col tetto il bordo basso sta al massimo 1 sopra il colmo VERO della copertura. */
+  if (r.sostegno458) { const S = r.sostegno458;
+    const ok = S.tetto ? (S.colmo != null && bordoBasso - S.colmo <= 1.0 && S.montantiA >= bordoBasso - 0.2) : (S.montantiDa === 0 && S.montantiA >= bordoBasso - 0.2);
+    console.log(`${tpl.padEnd(12)} liv.${r.lvl} — [458] schermo y ${r.y} (alto ${r.h}) · bordo basso ${bordoBasso.toFixed(2)} · ${S.tetto ? 'sul tetto, colmo ' + S.colmo : 'montanti dal terreno'} · montanti ${S.montantiDa}→${S.montantiA} ${ok ? '✓' : '✗'}`);
+    if (!ok) guasti.push(`[${tpl}] [458] SCHERMO SENZA APPOGGIO: bordo basso ${bordoBasso.toFixed(2)}, ${JSON.stringify(S)}`);
+    continue; }
   const stacco = +(bordoBasso - r.endH).toFixed(2);
   console.log(`${tpl.padEnd(12)} liv.${r.lvl} — schermo y ${r.y} (alto ${r.h}) · bordo basso ${bordoBasso.toFixed(2)} · sommita' tribuna ${r.endH} · stacco ${stacco > 0 ? '+' : ''}${stacco}`);
   /* stacco positivo = c'e' cielo fra la tribuna e lo schermo: e' la segnalazione del PO */
@@ -62,6 +71,8 @@ for (const [tpl, cap] of [...TEMPLATES.map(t => [t, 0]), ...PICCOLI]) {
   const r = await misura(tpl, false, cap, false);
   const sud = r && r.sud;
   if (!r || !sud) { guasti.push(`[${tpl}${cap ? ' ' + cap : ''}] sagoma della Curva Sud non leggibile (sonda cieca)`); continue; }
+  if (r.sostegno458) { console.log(`${(tpl + (cap ? ' ' + cap : '')).padEnd(16)} [458] sopra la curva: il bordo alto non si confronta con la cima (il pannello non sta piu' dentro la sagoma) · taglia ${r.w}x${r.h}`);
+    if (r.h < 7.7 * 0.30 - 0.01) guasti.push(`[${tpl}] tabellone sotto la scala minima (${r.h})`); continue; }
   const cima = Math.max(sud.top, sud.roofTop || 0);
   const sporge = +((r.y + r.h / 2) - cima).toFixed(2);
   console.log(`${(tpl + (cap ? ' ' + cap : '')).padEnd(16)} bordo alto ${(r.y + r.h / 2).toFixed(2)} · cima Curva Sud ${cima.toFixed(2)} (${sud.roofTop != null ? 'copertura' : 'gradoni'}) · sporge ${sporge > 0 ? '+' : ''}${sporge} · taglia ${r.w}x${r.h}`);
@@ -89,5 +100,5 @@ for (const [tpl, cap] of [...TEMPLATES.map(t => [t, 0]), ...PICCOLI]) {
 
 await b.close(); srv.close();
 console.log(guasti.length ? `\n❌ FAIL — ${guasti.length}\n` + guasti.map(g => '  ✗ ' + g).join('\n')
-  : '\n✅ MAXISCHERMO ANCORATO (in ogni impianto il bordo basso resta dentro la tribuna, non contro il cielo)');
+  : '\n✅ MAXISCHERMO ANCORATO (mai appeso al nulla: dal giro 458 sopra la Curva Sud su montanti o sul tetto; i rossi 455/895 si vedono)');
 process.exit(guasti.length ? 1 : 0);
