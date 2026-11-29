@@ -76,7 +76,7 @@ for (const rosso of [false, true]) {
       /* [7.493.0] alla settimana 1 la CTA si chiama «Avvia Stagione»: il guardiano deve accettare
          entrambe le diciture, altrimenti la release che rinomina il bottone lo fa diventare rosso per un
          motivo che non c'entra con cio' che giudica. */
-      const cand = [...document.querySelectorAll('button,[role=button],div,a')].filter(x => /Vivi la Settimana|Avvia Stagione/i.test(x.textContent || ''));
+      const cand = [...document.querySelectorAll('button,[role=button],div,a')].filter(x => /Vivi la Settimana|Avvia Stagione/i.test(x.textContent || '') && !/prima vivi la settimana|prima avvia/i.test(x.textContent || ''));/* [giro 489] MISURATO: l'ultimo elemento col testo era il tasto «Simula — prima vivi la settimana» (sotto la CTA), che non apre il wizard: era la causa del rosso dichiarato al giro 481 */
       const clic = cand.filter(x => x.tagName === 'BUTTON' || x.getAttribute('role') === 'button' || getComputedStyle(x).cursor === 'pointer');
       const t = clic.length ? clic[clic.length - 1] : null;
       if (!t) return 'nessun elemento cliccabile con quel testo';
