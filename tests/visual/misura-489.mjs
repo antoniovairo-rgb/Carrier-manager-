@@ -46,11 +46,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     await sleep(3000); if (FOTO) { await page.screenshot({ path: `${DOVE}489-vivo-${ora}-${vn}.png` }); console.log('  foto vivo'); }
     if (!(await vaiAllaFoto(page))) console.log('  scheda della foto NON raggiunta');
     await sleep(3500); if (FOTO) await page.screenshot({ path: `${DOVE}489-foto-${ora}-${vn}.png` });
-    if (PELLE) { await page.evaluate(() => { window.__CPM_G240W = { chiedi: true, scena: 'ritiro', esiti: [], raggio: 0.18, foto: [], fotoMax: 14 }; });
+    if (PELLE) { await page.evaluate(() => { window.__CPM_G240W = { chiedi: true, scena: 'ritiro', esiti: [], raggio: 0.18, foto: [], fotoMax: 14, tutti: false }; });
       await page.waitForFunction(() => window.__CPM_G240W.esiti.length > 0, null, { timeout: 30000 }).catch(() => {});
       const E = await page.evaluate(() => { const W = window.__CPM_G240W; const E = W.esiti[0]; if (!E) return null; return { corpi: E.corpi.map(c => ({ ...c, fig: (window.__CPM_FIG240 && c.nome) ? window.__CPM_FIG240(c.nome, c.ruolo === 'mister' ? 'mister' : undefined) : null })), foto: W.foto }; });
       fs.writeFileSync(`out/g489/pelle-${ora}-${vn}.json`, JSON.stringify(E, null, 1));
       if (E) E.corpi.forEach(c => console.log(`   ${String(c.nome).padEnd(20)} ${String(c.ruolo).padEnd(9)} fig ${c.fig ? c.fig.p + ' ' + c.fig.h : '-'} · testa ${c.capelli} · reso ${c.reso}`)); }
+    const info = async () => page.evaluate(() => { const D = window.__CPM_R481_DBG; if (!D || !D.renderer) return null; const i = D.renderer.info; return { chiamate: i.render.calls, triangoli: i.render.triangles, geometrie: i.memory.geometries, texture: i.memory.textures, programmi: (i.programs || []).length, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }; });
+    console.log('  peso (foto)', JSON.stringify(await info()));
+    if (PELLE && FOTO && vn === 'telefono') {/* confronto: ritratto della figurina accanto al primo piano del viso 3D (testimone misuraPelle240) */
+      const E = JSON.parse(fs.readFileSync(`out/g489/pelle-${ora}-${vn}.json`)); const C = (E && E.corpi || []).map((c, i) => ({ nome: c.nome, ruolo: c.ruolo, file: c.fig && c.fig.file, viso: E.foto && E.foto[i] })).filter(c => c.file && c.viso).slice(0, 12);
+      const html = `<html><body style="margin:0;background:#0c1622;font:600 13px sans-serif;color:#eee"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px">${C.map(c => `<div style="background:#16212e;border-radius:8px;padding:6px;text-align:center"><div style="display:flex;gap:4px"><img src="${c.file}" style="width:50%;aspect-ratio:1;object-fit:cover;border-radius:4px"><img src="${c.viso}" style="width:50%;aspect-ratio:1;object-fit:cover;border-radius:4px"></div><div style="margin-top:4px">${c.nome}</div><div style="color:#9ab;font-weight:400">${c.ruolo} · figurina | 3D</div></div>`).join('')}</div></body></html>`;
+      const pg = await ctx.newPage(); await pg.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'domcontentloaded' }).catch(() => {}); await pg.setContent(html); await sleep(2500); await pg.screenshot({ path: `${DOVE}489-confronto-figurine-${ora}.png`, fullPage: true }); await pg.close(); console.log('  confronto', C.length); }
     await clicca(page, 'Scatta'); await sleep(2500); if (FOTO) await page.screenshot({ path: `${DOVE}489-cartolina-${ora}-${vn}.png` });
     for (let k = 0; k < 4; k++) { if (!(await clicca(page, '^Avanti →$'))) break; await sleep(700); }
     await clicca(page, 'Testa bassa'); await sleep(1500);
