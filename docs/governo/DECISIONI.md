@@ -2284,3 +2284,4 @@ Verifica 190: ball-alive ROSSO (fermo 14,5 s) e bg-rhythm ROSSO (1,13×). Rieseg
 - 29/11 00:00 UTC — PO-711 (card di presentazione al club nuovo in primo piano nella Home subito dopo il cambio squadra): registrata e affidata al giro 484 (ordine della Home), separato dal giro 483 (coda eventi di PO-710). Foto del PO non salvata nel repo (mostra il nome del suo eroe).
 - 29/11 00:05 UTC — PO-712 (bandiere e sciarpe della tribuna dentro il tunnel all'ingresso in campo): registrata, foto in docs/collaudo-po/220-tunnel-bandiere.jpg, giro 485.
 - 29/11 00:25 UTC — Consegnati giro 480 (PO-707) e giro 484 (PO-711), foto guardate dalla madre: in coda per il treno 223.
+- 29/11 00:50 UTC — Giro 481 (PO-708) consegnato: 8 idee per il 3D nel ritiro, 2 bozze spente; foto guardate dalla madre. Scelta del PO da chiedere dopo le 07:00. Segnalato dal 481: guardiano home-opening rosso anche sulla base (non dichiarato), da passare a un giro guardiani.
