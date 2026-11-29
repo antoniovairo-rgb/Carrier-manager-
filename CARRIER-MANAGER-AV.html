@@ -19125,7 +19125,7 @@ function ThreeMatchView(props){
     const _fhPool=[0,1,2,3].map(d=>_mkFlagTex(_tHCol,_hc2,d,String(stadiumHomeAbbr||homeClub?.a||_ultrasToken(stadiumHomeName||homeClub?.n||"").slice(0,3)).toUpperCase()));/* [7.175.0] sigla intera (SAL/PAR/NRZ) */
     const _faPool=[0,1,2,3].map(d=>_mkFlagTex(_tACol,_ac2,d,String(stadiumAwayAbbr||_ultrasToken(stadiumAwayName||"").slice(0,3)).toUpperCase()));
     const _fhTex=_fhPool[0],_faTex=_faPool[0];/* retro-compat per i tag _home */
-    const _mkFlag=(x,z,tex,home)=>{const fg=new THREE.Group();
+    const _mkFlag=(x,z,tex,home,y485)=>{const fg=new THREE.Group();
       const pm=new THREE.MeshLambertMaterial({color:0x8f95a0});/* [7.171.0] asta scura (le aste bianche leggevano come palette) */
       const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,4.2,6),pm);pole.position.y=2.1;fg.add(pole);
       /* [7.182.0 collaudo PO «le bandiere non sono attaccate alle aste!»] la stoffa ruotava attorno al PROPRIO
@@ -19134,7 +19134,7 @@ function ThreeMatchView(props){
       const piv=new THREE.Group();piv.position.set(0,4.0,0);
       const fl=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.4),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
       const _fsc=0.86+((Math.abs(Math.round(x*7+z*13))+_tifoSeed)%7)*0.045;fl.scale.set(_fsc,_fsc,1);
-      fl.position.set(1.2*_fsc,0,0);piv.add(fl);fg.add(piv);fg._fl=piv;fg._home=home!==undefined?home:(tex===_fhTex);fg.position.set(x,0,z);(sr.current.stadiumRoot||scene).add(fg);flagGroups.push(fg);};// 5.45.2: tag lato
+      fl.position.set(1.2*_fsc,0,0);piv.add(fl);fg.add(piv);fg._fl=piv;fg._home=home!==undefined?home:(tex===_fhTex);fg.position.set(x,y485||0,z);fg._y485=y485||0;fg.userData.tifo485='bandiera';(sr.current.stadiumRoot||scene).add(fg);flagGroups.push(fg);};// 5.45.2: tag lato
     // CROWD 2.0 (§5/§7/§8): la SCENOGRAFIA tifo (bandiere/striscioni/sciarpe) segue il contesto folla —
     // niente coreografie a stadio freddo/vuoto (provini/amichevoli scarse); il lato ospite dipende da awayFill.
     /* [7.573.0 collaudo PO «gli striscioni, sciarpe e bandiere della tifoseria ospite non ci sono» — rosso
@@ -19161,7 +19161,25 @@ function ThreeMatchView(props){
     // 3DV-11: flags a 2u davanti alla faccia frontale della tribuna (visibili, non sepolti nella geometria)
     // §5: le TRIBUNE (z±) sono di casa/famiglie → bandiere di CASA su entrambe (gli ospiti stanno in Curva Nord)
     const _fx411=(ox)=>(ox===0&&!(typeof window!=='undefined'&&(window.__CPM_NO_G411||window.__CPM_NO_STADI246||window.__CPM_NO_G245)))?3.3:ox;/* [giro 411 PO-677] l'asta di centro della Tribuna Ovest stava nel corridoio del tunnel: si sposta di lato */
-    if(_tifoHome)[-24,-16,-8,0,8,16,24].forEach((ox,fi)=>{_mkFlag(_fx411(ox),-(_fez-2),_fhPool[(fi+_tifoSeed)%4],true);_mkFlag(ox,_fez-2,_fhPool[(fi+1+_tifoSeed)%4],true);});
+    /* [giro 485 PO-712, foto PO 7.999.220 «All'ingresso dal tunnel, le bandiere e sciarpe entrano nel tunnel» — rosso __CPM_NO_G485]
+       LA SCENOGRAFIA DELLA TRIBUNA OVEST STA IN TRIBUNA, MAI NELLA STRISCIA DEL TUNNEL E DELLE PANCHINE. Bandiere e sciarpe di questa
+       tribuna avevano la profondita' da `_fez`, cioe' dal PRESTIGIO del club (38/42/46/50), non dalla tribuna vera: con FC Alanya (62)
+       stavano a z -40/-39,5, nella striscia fra cartelloni e faccia della tribuna dove vivono il tubo del tunnel (x ±3,3, fino a z -42,5)
+       e le due panchine (x ±7,25..±20,75, z -37..-40); la sciarpa larga 26 centrata a x -13 arrivava a x 0 e attraversava il tunnel
+       (misura-485: 18 pezzi nel volume del tunnel e 20 dentro panchine e pareti del tunnel nello stadio comunale). Ora: profondita' dalla
+       faccia VERA della tribuna (`_curveGeo`, la stessa formula della bocca del tunnel) + 1,2 dentro le file, quota sopra il muretto
+       degli striscioni (4,2), e nessun pezzo nella colonna del tunnel (x bocca ± 3,35 piu' l'ampiezza della stoffa). La tribuna Est
+       non cambia. */
+    const _G485=!(typeof window!=='undefined'&&window.__CPM_NO_G485);
+    const _cg485=sr.current._curveGeo||null,_tn485=sr.current._tun46||null;
+    const _fw485=_cg485?(_cg485.endZ-(_cg485.depthEnd+3)/2):_fez;/* |z| della faccia della tribuna Ovest */
+    /* dove la faccia della tribuna cade dentro la profondita' delle panchine (pensilina fino a z -39,95, tetto a 3,11: stadi mattoni,
+       provincia) il muretto e la pensilina si incrociano: drappi del muro, sciarpe e bandiere salgono sopra il tetto della panchina */
+    const _banc485=_G485&&_fw485<40.25;
+    const _Ym485=_banc485?4.95:null;/* centro dei drappi del muro Ovest (alti 3,4: da 3,25 a 6,65) */
+    const _Y485=_banc485?6.73:4.2;/* sopra il muretto: gli striscioni del muro arrivano a 4,12 (6,65 se rialzati) */
+    const _fuori485=(x,r)=>!_tn485||Math.abs(x-_tn485.x)>=3.35+r;/* fuori dalla colonna del tunnel, con r = quanto si allarga il pezzo */
+    if(_tifoHome)[-24,-16,-8,0,8,16,24].forEach((ox,fi)=>{if(_G485){if(_fuori485(ox,2.9))_mkFlag(ox,-(_fw485+1.2),_fhPool[(fi+_tifoSeed)%4],true,_Y485);}else _mkFlag(_fx411(ox),-(_fez-2),_fhPool[(fi+_tifoSeed)%4],true);_mkFlag(ox,_fez-2,_fhPool[(fi+1+_tifoSeed)%4],true);});
     // 3DV-11: striscioni grandi — davanti faccia tribuna, testo curva leggibile
     /* [7.171.0 TIFO 2.0] STRISCIONI DEI GRUPPI ULTRAS — via le bande anonime: telo scuro nel colore sociale con
        il NOME del gruppo (di fantasia, seedato per club: mai nomi di gruppi reali) in slab bianco contornato,
@@ -19311,7 +19329,7 @@ function ThreeMatchView(props){
       if(text){let fs=62;sx.font="900 "+fs+"px Arial, sans-serif";const mw=850;let w=sx.measureText(text).width;if(w>mw){fs=Math.max(30,Math.floor(fs*mw/w));sx.font="900 "+fs+"px Arial, sans-serif";}
         sx.textAlign="center";sx.textBaseline="middle";sx.lineWidth=9;sx.lineJoin="round";sx.strokeStyle="rgba(0,0,0,0.6)";sx.strokeText(text,512,57);sx.fillStyle="#f4f4f6";sx.fillText(text,512,57);
         sx.fillStyle=c2Hex;[64,960].forEach(x0=>{sx.save();sx.translate(x0,55);sx.rotate(Math.PI/4);sx.fillRect(-14,-14,28,28);sx.restore();});}
-      const stex=_tex758(sc,4);const sm=new THREE.Mesh(new THREE.PlaneGeometry(ledW||30,3.4),/* [7.751.0 collaudo PO «gli striscioni in tribuna si accavallano»: due drappi larghi 30 con i centri a ±12 si coprivano per 6u — la larghezza ora e' un parametro, e la tribuna lunga li chiede a 23 */new THREE.MeshBasicMaterial({map:stex,side:THREE.FrontSide,transparent:true,opacity:0.97,depthWrite:false}));/* [7.171.0] FrontSide: da dietro (camera set-piece oltre la curva) il retro mostrava la scritta SPECCHIATA */sm.position.set(cx,yPos!=null?yPos:5.5,z);sm.rotation.y=rotY;(sr.current.stadiumRoot||scene).add(sm);};
+      const stex=_tex758(sc,4);const sm=new THREE.Mesh(new THREE.PlaneGeometry(ledW||30,3.4),/* [7.751.0 collaudo PO «gli striscioni in tribuna si accavallano»: due drappi larghi 30 con i centri a ±12 si coprivano per 6u — la larghezza ora e' un parametro, e la tribuna lunga li chiede a 23 */new THREE.MeshBasicMaterial({map:stex,side:THREE.FrontSide,transparent:true,opacity:0.97,depthWrite:false}));/* [7.171.0] FrontSide: da dietro (camera set-piece oltre la curva) il retro mostrava la scritta SPECCHIATA */sm.position.set(cx,yPos!=null?yPos:5.5,z);sm.rotation.y=rotY;sm.userData.tifo485='striscione';(sr.current.stadiumRoot||scene).add(sm);};
     /* [7.658.0 - IL CARTELLONE COL NOME DELLO STADIO, PICCOLO E A LED. Precisazione PO (collaudo):
        «non gli striscioni/cartelloni dei tifosi devono essere led piccoli ma il cartellone con il
        nome dello stadio, es. Stadio Meneghino dei Rossoneri». Il nome VERO arriva dalla prop
@@ -19359,7 +19377,7 @@ function ThreeMatchView(props){
     const _muroX=(home)=>home?(_sideX-_muroD(true)-0.14):(-_sideX+_muroD(false)+0.14),_muroY=2.42;/* centrato sul muro ma sopra i cartelloni (alti ~1.3): appeso al parapetto e interamente leggibile */
     const _trZ=_cg185?Math.max(34.2,_cg185.endZ-(_cg185.depthEnd+3)/2-0.14):(_fez-3);
     const _s411=!(typeof window!=='undefined'&&(window.__CPM_NO_G411||window.__CPM_NO_STADI246||window.__CPM_NO_G245));/* [giro 411 PO-677] i due drappi del muro Ovest (x ±12, larghi 23) arrivavano a x ±0,5: coprivano la parte alta della bocca del tunnel. Ora da x ±3,4 a ±23,4 */
-    if(_tifoHome){_mkStriscione(_s411?-13.4:-12,-_trZ,0,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,0,_stadHNat,_stadHId),_muroY,false,_s411?20:23);_mkStriscione(_s411?13.4:12,-_trZ,0,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,1,_stadHNat,_stadHId),_muroY,false,_s411?20:23);/* [7.658.0 REVOCA della 7.657: «non gli striscioni dei tifosi» (parole PO) — i drappi ultras tornano stoffa com'erano; il LED e' del cartellone col NOME DELLO STADIO qui sotto */
+    if(_tifoHome){_mkStriscione(_s411?-13.4:-12,-_trZ,0,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,0,_stadHNat,_stadHId),_Ym485||_muroY,false,_s411?20:23);_mkStriscione(_s411?13.4:12,-_trZ,0,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,1,_stadHNat,_stadHId),_Ym485||_muroY,false,_s411?20:23);/* [giro 485] rialzati sopra la pensilina dove muretto e panchina si incrociano *//* [7.658.0 REVOCA della 7.657: «non gli striscioni dei tifosi» (parole PO) — i drappi ultras tornano stoffa com'erano; il LED e' del cartellone col NOME DELLO STADIO qui sotto */
       _mkStriscione(-12,_trZ,Math.PI,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,2,_stadHNat,_stadHId),_muroY,false,23);_mkStriscione(12,_trZ,Math.PI,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,3,_stadHNat,_stadHId),_muroY,false,23);}
     /* [7.562.0 richiesta PO «puoi togliere quel tabellone dalla tribuna est con il nome della competizione»]
        RIMOSSO — item 8 (5.49.2), il CARTELLONE COMPETIZIONE sulla tribuna est: un pannello 40x9,4 sospeso a
@@ -19687,7 +19705,7 @@ function ThreeMatchView(props){
       const _sw84=(typeof _scW==="number"&&_scW>0)?_scW:26;
       const tex=_mkScarfTex535(c1Hex,c2Hex,Math.max(0.25,Math.round((_sw84/26)*4)/4));/* [7.184.0] striscia allargabile a TUTTA la curva: celle-sciarpa a taglia costante via repeat · [7.535.0] repeat quantizzato = texture condivisa */
       const m=new THREE.Mesh(new THREE.PlaneGeometry(_sw84,1.7),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,transparent:true,opacity:0.9,depthWrite:false}));
-      m.position.set(x,y||3.0,z);m.rotation.y=rotY;m._home=(c1Hex===_tHCol);m._baseY=y||3.0;(sr.current.stadiumRoot||scene).add(m);scarfMs.push(m);};// 5.45.2: tag lato + baseY · [6.5.1] tag su colore sociale
+      m.position.set(x,y||3.0,z);m.rotation.y=rotY;m.userData.tifo485='sciarpa';m._home=(c1Hex===_tHCol);m._baseY=y||3.0;(sr.current.stadiumRoot||scene).add(m);scarfMs.push(m);};// 5.45.2: tag lato + baseY · [6.5.1] tag su colore sociale
     // [7.124.0] MURO DI SCIARPE più alto: 5 file a quote diverse per curva + 2 sulla tribuna casa · gate dal contesto (§7/§8)
     //   l'onda è coordinata nel render-loop (traveling wave verticale → il muro ondeggia insieme)
     /* [7.185.0] SCIARPATE lungo la pendenza: ogni fila sta SULLA gradinata (x,y dal profilo reale della curva),
@@ -19709,7 +19727,12 @@ function ThreeMatchView(props){
         _z+=_w+(1.6+((_h>>3)%5)*0.9);// stacco tra un gruppo e l'altro
         _k++;
       }});/* [7.125.0] file scalate dal tier */
-    if(_tifoHome){_mkScarf(-13,-(_fez-2.5),0,_tHCol,_hc2,3.2);_mkScarf(13,-(_fez-2.5),0,_tHCol,_hc2,4.4);}
+    if(_tifoHome){if(_G485){/* [giro 485 PO-712] le due sciarpate della tribuna Ovest: in tribuna (faccia vera + 0,6), sopra il muretto, spezzate
+         sulla colonna del tunnel (da 26 a 26 meno la colonna e 0,4 di aria) */
+        const _tx485=_tn485?_tn485.x:0,_g485=_tn485?3.75:0,_zs485=-(_fw485+0.6);
+        const _L0=-26,_L1=_tx485-_g485,_R0=_tx485+_g485,_R1=26;
+        if(_L1-_L0>2)_mkScarf((_L0+_L1)/2,_zs485,0,_tHCol,_hc2,_Y485+0.95,_L1-_L0);if(_R1-_R0>2)_mkScarf((_R0+_R1)/2,_zs485,0,_tHCol,_hc2,_Y485+2.15,_R1-_R0);}
+      else{_mkScarf(-13,-(_fez-2.5),0,_tHCol,_hc2,3.2);_mkScarf(13,-(_fez-2.5),0,_tHCol,_hc2,4.4);}}
     // [7.124.0] TELO COREOGRAFICO — grande drappo bicolore con l'abbreviazione del club sulla curva di casa (e ospiti se
     //   pieno): plane SEGMENTATO → onda reale (traveling wave sui vertici) nel render-loop, si accende al gol/ingresso.
     const teloMs=[];
@@ -19722,7 +19745,7 @@ function ThreeMatchView(props){
       return new THREE.CanvasTexture(tc);};
     const _mkTelo=(x,z,rotY,c1Hex,c2Hex,label,isHome)=>{const w=30,h=7;const geo=new THREE.PlaneGeometry(w,h,20,6);
       const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:_mkTeloTex(c1Hex,c2Hex,label),side:THREE.FrontSide,transparent:true,opacity:0.97,depthWrite:false})/* [7.171.0] il telo a 0.9 leggeva come lastra slavata sopra la folla */);
-      m.position.set(x,4.8,z);/* [7.171.0] telo più basso (sopra la folla bassa) → lo striscione del gruppo vive sull anello alto senza sovrapporsi */m.rotation.y=rotY;m._home=isHome;m._base=geo.attributes.position.array.slice();(sr.current.stadiumRoot||scene).add(m);teloMs.push(m);};
+      m.position.set(x,4.8,z);m.userData.tifo485='telo';/* [7.171.0] telo più basso (sopra la folla bassa) → lo striscione del gruppo vive sull anello alto senza sovrapporsi */m.rotation.y=rotY;m._home=isHome;m._base=geo.attributes.position.array.slice();(sr.current.stadiumRoot||scene).add(m);teloMs.push(m);};
     // [7.125.0] TELO solo tier≥2 (le partite sobrie NON hanno il drappo → alternanza per importanza); la scritta
     //   ALTERNA per seed tra abbreviazione del club, una parola-coro e solo-colori → varia tra una partita e l'altra.
     const _teloWords=["ULTRAS","FEDELI","ORGOGLIO","CUORE","LA NOSTRA CASA"];
@@ -30181,7 +30204,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
       }
       // Sprint 3D-H3 MT-5: bandiere — ampiezza 2.5× al gol, ritorno graduale in 2.5s
       // 3DV-8: bandiere — onde sequenziali più veloci al gol, ampiezza 2.5×
-      {const _gsB=goalBurstT>=0?(goalBurstStadHome?1:-1):0;const _olaP=_olaOn?(-32+((now*_olaSpd)%1)*64):-999;/* [7.125.0] ola: fronte che spazza z da -32 a +32 */flagGroups.forEach((fg,fi)=>{const mine=_gsB===0?0:((fg._home&&_gsB>0)||(!fg._home&&_gsB<0)?1:-1);const _ex=Math.max(mine>0?_goalExcite:0,_walkExc),_fAmp=0.55+_ex*1.50,_fSpd=0.003+_ex*0.006;fg._fl.rotation.y=Math.sin(now*_fSpd+fi*0.72)*_fAmp;let _ola=0;if(_olaOn){const _dz=fg.position.z-_olaP;_ola=Math.exp(-_dz*_dz/22)*0.6;}/* onda messicana: bump gaussiano che segue il fronte */fg._fl.rotation.x=(mine<0?-0.5*_goalExcite:0)+Math.sin(now*_fSpd*0.65+fi*0.55)*(0.08+_ex*0.24)-_ola;fg.position.y=_ola*0.5;});}// 5.45.2: esultanza per LATO; item 7: tifo pre-partita su ENTRAMBI i lati · [7.125.0] +ola tier≥2
+      {const _gsB=goalBurstT>=0?(goalBurstStadHome?1:-1):0;const _olaP=_olaOn?(-32+((now*_olaSpd)%1)*64):-999;/* [7.125.0] ola: fronte che spazza z da -32 a +32 */flagGroups.forEach((fg,fi)=>{const mine=_gsB===0?0:((fg._home&&_gsB>0)||(!fg._home&&_gsB<0)?1:-1);const _ex=Math.max(mine>0?_goalExcite:0,_walkExc),_fAmp=0.55+_ex*1.50,_fSpd=0.003+_ex*0.006;fg._fl.rotation.y=Math.sin(now*_fSpd+fi*0.72)*_fAmp;let _ola=0;if(_olaOn){const _dz=fg.position.z-_olaP;_ola=Math.exp(-_dz*_dz/22)*0.6;}/* onda messicana: bump gaussiano che segue il fronte */fg._fl.rotation.x=(mine<0?-0.5*_goalExcite:0)+Math.sin(now*_fSpd*0.65+fi*0.55)*(0.08+_ex*0.24)-_ola;fg.position.y=(fg._y485||0)+_ola*0.5;});}// 5.45.2: esultanza per LATO; item 7: tifo pre-partita su ENTRAMBI i lati · [7.125.0] +ola tier≥2
       // 3DV-TIFO: onda sciarpe sulle curve — saliscendi lento, ampiezza maggiore al gol
       {const _gsB=goalBurstT>=0?(goalBurstStadHome?1:-1):0;scarfMs.forEach((m,si)=>{const mine=_gsB===0?0:((m._home&&_gsB>0)||(!m._home&&_gsB<0)?1:-1);const _ex=Math.max(mine>0?_goalExcite:0,_walkExc),_scA=0.28+_ex*0.9,by=m._baseY||3.0;m.position.y=(mine<0?by-0.5*_goalExcite:by)+Math.sin(now*0.0026+si*0.85)*_scA;m.rotation.z=Math.sin(now*0.0017+si)*0.05;});}// 5.45.2: esultanza per LATO; item 7: tifo pre-partita · [7.124.0] onda coordinata (phase più stretta → muro che ondeggia insieme)
       // [7.124.0] TELO COREOGRAFICO — onda traveling sui vertici (drappo appeso in alto → ondeggia sul bordo basso), si accende al gol/ingresso
