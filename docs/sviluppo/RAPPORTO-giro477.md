@@ -52,7 +52,7 @@ senza velo al gioco fluido); minuto e punteggio mai all'indietro fra un passo e 
 D il disegno non copre testata, voci, linguette, tasti della giocata · E (PC) H cambia il modo e lo riporta.
 «Non giudicato» = rosso. Rosso `__CPM_NO_G477` sul PC: devono cadere E e il fuoco.
 
-Esito (12–13 minuti di misura in due bracci, ~4 min):
+Esito (due bracci, circa 3-4 minuti):
 - verde: **passa** — tel 2D 82×44 c12,55 · scena 109×44 · dopo il tocco velo in gioco fluido 5 campioni e scena raggiunta; PC
   tastiera `2d → salienti → 2d`; fuoco `solid 2px rgb(232, 180, 74)` su entrambe le viste;
 - rosso: **cade come deve** — tasto H `2d → 2d → 2d`, fuoco `rgb(142, 31, 51)`.
@@ -64,7 +64,34 @@ corso) resta nella MAPPA e non è stato rigiocato in questo giro: non posso conf
 
 `node ci-runner.mjs giro pulsante-477 testata-475 partita2d-297 salienti-243` + 17 sentinelle (21 passi).
 
-ESITO: (vedi sotto, scritto a catena finita)
+ESITO: **21/21 verdi** sul build del ramo (GAME_VERSION ancora 7.999.220, il bump lo fa il rilascio), nessun passo instabile:
+
+```
+✅ pulsante-477 (168s)
+✅ testata-475 (127s)
+✅ mappa-unica (0s)
+✅ test:logic (3s)
+✅ save-compat (1s)
+✅ replay (50s)
+✅ migrazione-194 (27s)
+✅ design-system (1s)
+✅ tema-unico (15s)
+✅ griglia-mobile (193s)
+✅ render-3d-023 (37s)
+✅ tunnel-285 (191s)
+✅ home-298 (121s)
+✅ web-237 (60s)
+✅ partita2d-297 (144s)
+✅ salienti-243 (217s)
+✅ career-critical (326s)
+✅ battito-264 (404s)
+✅ partita-vera (693s)
+✅ gk-dive-sync (164s)
+✅ schermate-97 (119s)
+✅ catena giro su 7.999.220: 21/21 verdi
+```
+
+`docs/governo/STABILITA.json` scritto dal runner NON è stato committato (docs/governo non si tocca dal ramo di sviluppo).
 
 ## 6. Foto (`docs/collaudo-po/477-*.png`, deviceScaleFactor 2) — guardate
 
@@ -88,4 +115,4 @@ ESITO: (vedi sotto, scritto a catena finita)
 
 ## Ramo e ultimo commit
 
-`sviluppo/giro477-2d-salienti` — ultimo commit: vedi in fondo dopo la catena.
+`sviluppo/giro477-2d-salienti` — ultimo commit: questo stesso rapporto («Giro 477: rapporto con la catena 21/21»); il commit del codice è `a846e11` + il fuoco in `src/00` nel commit successivo.
