@@ -71,7 +71,7 @@ dalla scena del tiro alla fine del gesto (esultanza esclusa, contatore del gioco
 | `npm run volano-366` | ✅ verde + rosso |
 | `npm run esultanza-420` | ✅ verde (bracci verde + rosso) |
 | `npm run esultanza-braccia` | ✅ PASS (4 gol, braccia al cielo nell'esultanza 29/29 fotogrammi) |
-| `npm run dribbling-226` | ESITO_226 |
+| `npm run dribbling-226` | ✅ verde 22/22 senza violazioni (0 instabili) · rosso: finta nel vuoto in 5/12 (minimo 3) · 733 s |
 
 Non eseguiti in questo giro: gate completo e catena completa (li giudica il treno sul vagone).
 
@@ -82,7 +82,9 @@ Non eseguiti in questo giro: gate completo e catena completa (li giudica il tren
   sono alzate.
 
 ## Ramo e commit
-`sviluppo/giro482-volo-braccia` — ultimo commit: vedi `git log -1` sul ramo (riportato nella consegna).
+`sviluppo/giro482-volo-braccia`. Commit del giro: `1f2f183` (correzione all'uscita da hl_result) · `f7395e0` (guardiano, testimone mani)
+· `82e0f7e` (pallonetto e piazzato basso) · `24976cd`/`d0e6e69` (taglio dell'azione e criterio del rosso) · `c055577` (foto, rapporto)
+· l'ultimo è il commit che contiene questa riga (`git log -1 origin/sviluppo/giro482-volo-braccia`).
 
 ## Residui
 1. **Braccia alzate per tutta l'azione** sul corpo 3D: Non posso confermarlo (vedi sopra). Se il PO lo rivede dopo questa
