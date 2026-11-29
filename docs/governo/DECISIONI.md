@@ -2300,3 +2300,4 @@ Verifica 190: ball-alive ROSSO (fermo 14,5 s) e bg-rhythm ROSSO (1,13×). Rieseg
 - 29/11 08:37 UTC — PO-713 registrata (nasone uguale per tutti nelle teste PO-700): giro dopo il 488, partendo dal suo ramo.
 - 29/11 08:39 UTC — PO (commenti): tasto Salienti in 2D «Ok»; nelle scene 3D «troppo invasivo» → giro 490 lo rende discreto (stile testata), dal ramo del 477. Il 477 sale sul treno solo insieme al 490.
 - 29/11 08:39 UTC — PO (commenti sulla pagina di revisione): OK su 480 classifica, 482 volo, 483 intervista/offerta, 484 presentazione Home, 477 tasto 2D. Tutti per il treno 223 (477 insieme al 490).
+- 29/11 09:40 UTC — Consegnati 485b (PO-712, bandiere fuori dal tunnel) e 490 (PO-706, tasto Salienti discreto nelle scene), foto guardate dalla madre; treno 223.
