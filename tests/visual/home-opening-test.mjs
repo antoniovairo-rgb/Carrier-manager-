@@ -53,7 +53,11 @@ for (const rosso of [false, true]) {
   const page = await b.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2 });
   await installCdnRoutes(page);
   page.on('pageerror', e => console.log('PE', String(e.message).slice(0, 120)));
-  await page.addInitScript(o => { localStorage.setItem('cpm-v3', JSON.stringify(o.s)); if (o.r) window.__CPM_HOMECARDS = 1; }, { s: save, r: rosso });
+  await page.addInitScript(o => { localStorage.setItem('cpm-v3', JSON.stringify(o.s)); if (o.r) window.__CPM_HOMECARDS = 1;
+    /* [giro 487] PROVA DEL ROSSO DEL SECONDO CONTROLLO (CPM_ROSSO487=1): la sonda inghiotte il clic sulla CTA prima che arrivi a
+       React — e' il difetto che il guardiano sorveglia («la CTA non apre il wizard»), provocato senza toccare il gioco. */
+    if (o.w) document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && /Vivi la Settimana|Avvia Stagione/i.test(b.textContent || '')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }, { s: save, r: rosso, w: !!process.env.CPM_ROSSO487 });
   await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 60000 });
   await page.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 90000 });
   await sleep(2500);
@@ -76,11 +80,18 @@ for (const rosso of [false, true]) {
       /* [7.493.0] alla settimana 1 la CTA si chiama «Avvia Stagione»: il guardiano deve accettare
          entrambe le diciture, altrimenti la release che rinomina il bottone lo fa diventare rosso per un
          motivo che non c'entra con cio' che giudica. */
-      const cand = [...document.querySelectorAll('button,[role=button],div,a')].filter(x => /Vivi la Settimana|Avvia Stagione/i.test(x.textContent || ''));
-      const clic = cand.filter(x => x.tagName === 'BUTTON' || x.getAttribute('role') === 'button' || getComputedStyle(x).cursor === 'pointer');
+      /* [giro 487] si giudica il TITOLO del tasto, non tutto il suo testo, e mai un tasto spento: dal
+         7.999.220 il tasto «Simula» accanto alla CTA, spento a settimana non vissuta, ha come sottotitolo
+         «prima vivi la settimana». Prendere l'ultimo nodo che conteneva la frase colpiva lui: il clic su un
+         tasto disabilitato non fa nulla e il guardiano era rosso su un gioco sano (misurato su main 2ca2f72:
+         candidati «🏁 Avvia Stagione» [avanza23] e «Simula · prima vivi la settimana» [simula-v2]). */
+      const tit = x => ((x.querySelector('[data-p263=titolo]') || x).textContent || '');
+      const cand = [...document.querySelectorAll('button,[role=button],div,a')].filter(x => /Vivi la Settimana|Avvia Stagione/i.test(tit(x)));
+      const clic = cand.filter(x => (x.tagName === 'BUTTON' || x.getAttribute('role') === 'button' || getComputedStyle(x).cursor === 'pointer')
+        && !x.disabled && x.getAttribute('aria-disabled') !== 'true');
       const t = clic.length ? clic[clic.length - 1] : null;
       if (!t) return 'nessun elemento cliccabile con quel testo';
-      t.click(); return 'cliccato <' + t.tagName.toLowerCase() + '>';
+      t.click(); return 'cliccato <' + t.tagName.toLowerCase() + (t.dataset.cpm ? ' data-cpm=' + t.dataset.cpm : '') + '> «' + tit(t).replace(/\s+/g, ' ').trim().slice(0, 40) + '»';
     });
     await sleep(1800);
     const dopo = await page.evaluate(() => document.body.innerText || '');

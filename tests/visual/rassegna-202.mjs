@@ -13,6 +13,8 @@
    ROSSO window.__CPM_NO_G202 (dall'avvio, stessa partita e stessi eventi): tabellino nella scheda 4 e piede in fondo alla pagina →
    DEVE essere bocciato. «Non giudicato» (partita non finita, scheda o piede non trovati, meno di 3 momenti chiave) = rosso.
    Verde e rosso stampati per ultimi. Foto in docs/sviluppo/giro202/.
+   [giro 472] avversario con nome FISSO (scenario-472.mjs) e scenario controllato (3-1, «Sostituito al 92'», «Fuochi»): una rinomina
+   non cambia piu' la partita; secondo rosso window.__CPM_NO_G472 (riquadro a tre righe impilate) → a 360x640 oltre il tetto. Soglie invariate.
    [giro 224] i momenti chiave si contano dovunque stiano: dal giro 224 sono nella scheda 2 (decisione PO sulla foto 195). Soglie invariate.
    Uso: cd tests/visual && CPM_CHROME=/opt/pw-browsers/chromium node rassegna-202.mjs */
 import fs from 'node:fs';
@@ -20,6 +22,7 @@ import path from 'node:path';
 import { ROOT, sleep } from './lib/harness.mjs';
 import { apriCarriera166, apriPrompt166, gioca166 } from './lib/partita-166.mjs';
 import { festa } from './misura-202.mjs';
+import { fissaAvversario472, leggiScenario472, scenarioOk472 } from './scenario-472.mjs';
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
 const FOTO = path.join(ROOT, 'docs', 'sviluppo', 'giro202'); fs.mkdirSync(FOTO, { recursive: true });
 const TETTO = 1.3, MOBILI = [[360, 640], [375, 667], [390, 844]], PC = [1366, 768];
@@ -70,6 +73,7 @@ async function giudica(page, w, h, braccio, fotoNome) {
 const SEME = 7304;
 async function preparaPartita(pc, init, provoca = 0) {
   const A = await apriCarriera166({ vp: pc ? { width: PC[0], height: PC[1] } : { width: 375, height: 667 }, mobile: !pc, init, nome: 'Collaudo Salienti' });
+  A.fx = await fissaAvversario472(A.page);/* [giro 472] avversario con nome fisso: una rinomina non cambia piu' la partita */
   await apriPrompt166(A.page); const g = await gioca166(A.page, 'solo', { seme: SEME }); await sleep(1200);
   let provocati = 0;
   if (g.finita) {
@@ -78,10 +82,13 @@ async function preparaPartita(pc, init, provoca = 0) {
     const EV = [['goal', '⚽ Gol di Rossi'], ['opp_yellow', '🟨 Ammonito Bianchi per il fallo su di te'], ['yellow', '🟨 Ammonizione'], ['sub', '🔁 Sostituzione: Collaudo Salienti esce — scelta tecnica.'], ['opp_goal', '😨 Gol di Verdi'], ['player_goal', '⚽ Tuo gol (assist di Neri)'], ['post', '🔩 Palo/traversa'], ['opp_red', '🟥 Espulso Gialli per il fallo su di te'], ['miss', '😱 Gol clamorosamente sprecato'], ['player_assist', '🎯 Assist per Rossi'], ['goal', '⚽ Gol di Marroni'], ['red', '🟥 Espulsione avversaria']];
     for (let i = 0; i < provoca; i++) { const r = await A.page.evaluate(({ i, e }) => window.__CPM_PUSH_MEV202 ? window.__CPM_PUSH_MEV202(20 + i * 5, e[0], e[1]) : false, { i, e: EV[i % EV.length] }); if (r) provocati++; }
     await sleep(500); await festa(A.page);
-    A.n0 = n0;
+    A.n0 = n0; A.sc = await leggiScenario472(A.page);
   }
   return { A, g, provocati };
 }
+/* [giro 472] lo scenario fisso (3-1, «Sostituito al 92'», «Fuochi d'artificio»): se la partita non lo produce piu' il caso peggiore non e' misurato → non giudicato = rosso */
+const scen = (A) => `scenario fisso ${A.fx && A.fx.ok ? A.fx.prima + '→' + A.fx.dopo : 'NON fissato ' + JSON.stringify(A.fx)} · ${A.sc ? A.sc.mio + '-' + A.sc.loro : '?'} · riquadro «${A.sc ? A.sc.testo.replace(/^.*?(VITTORIA|PAREGGIO|SCONFITTA)/, '$1').slice(0, 110) : '?'}»`;
+const scenOk = (A) => !!(A.fx && A.fx.ok && scenarioOk472(A.sc));
 
 /* ---------- A. verde: mobile ---------- */
 console.log('A) verde — mobile 360x640 · 375x667 · 390x844');
@@ -89,6 +96,7 @@ console.log('A) verde — mobile 360x640 · 375x667 · 390x844');
   const { A, g } = await preparaPartita(false, {});
   try {
     ok(verde, g.finita && A.n0 >= 3, `partita finita (${JSON.stringify(g.score)}) · momenti chiave ${A.n0} (attesi almeno 3: la partita vera con piu' eventi)`);
+    ok(verde, scenOk(A), scen(A));
     for (const [w, h] of MOBILI) { const r = await giudica(A.page, w, h, 'verde', 'dopo'); ok(verde, r.passa, r.msg); }
     ok(verde, A.errs.length === 0, `zero errori di pagina ${A.errs.length ? JSON.stringify(A.errs.slice(0, 2)) : ''}`);
     /* informativo, non giudicato: il tetto della lista (12 momenti) provocato sulla stessa pagina */
@@ -107,6 +115,7 @@ console.log('B) verde — PC 1366x768');
   const { A, g } = await preparaPartita(true, {});
   try {
     ok(verde, g.finita && A.n0 >= 3, `partita finita (${JSON.stringify(g.score)}) · momenti chiave ${A.n0}`);
+    ok(verde, scenOk(A), scen(A));
     const r = await giudica(A.page, PC[0], PC[1], 'verde', 'dopo'); ok(verde, r.passa, r.msg);
     ok(verde, A.errs.length === 0, `zero errori di pagina ${A.errs.length ? JSON.stringify(A.errs.slice(0, 2)) : ''}`);
   } catch (e) { ok(verde, false, 'non giudicato: ' + String(e.message).slice(0, 160)); }
@@ -134,13 +143,24 @@ console.log('R) rosso __CPM_NO_G202');
   try {
     const esiti = [];
     for (const [w, h] of [[360, 640], [375, 667]]) { const r = await giudica(A.page, w, h, 'rosso', 'prima'); esiti.push(r); console.log('    ' + r.msg); }
-    const giudicato = g.finita && A.n0 >= 3 && esiti.every(r => r.S);
+    const giudicato = g.finita && A.n0 >= 3 && esiti.every(r => r.S) && scenOk(A); console.log('    ' + scen(A));
     ok(rosso, giudicato && esiti.every(r => !r.passa), `rosso bocciato su ${esiti.filter(r => !r.passa).length}/${esiti.length} viewport (giudicato ${giudicato})`);
+  } catch (e) { ok(rosso, false, 'non giudicato: ' + String(e.message).slice(0, 160)); }
+  await A.b.close(); A.srv.close();
+}
+/* ---------- R2. rosso: __CPM_NO_G472 (riquadro del risultato a tre righe impilate, com'era fino al giro 468) ---------- */
+console.log('R2) rosso __CPM_NO_G472');
+{
+  const { A, g } = await preparaPartita(false, { __CPM_NO_G472: true });
+  try {
+    const r = await giudica(A.page, 360, 640, 'rosso472', 'prima472'); console.log('    ' + r.msg); console.log('    ' + scen(A));
+    const giudicato = g.finita && A.n0 >= 3 && !!r.S && scenOk(A);
+    ok(rosso, giudicato && !r.passa && r.S[0].schermi > TETTO, `rosso 472 bocciato a 360x640: scheda 1 ${r.S ? r.S[0].schermi : '?'} schermi oltre il tetto ${TETTO} (giudicato ${giudicato})`);
   } catch (e) { ok(rosso, false, 'non giudicato: ' + String(e.message).slice(0, 160)); }
   await A.b.close(); A.srv.close();
 }
 const vOk = verde.length > 0 && verde.every(x => x[0]); const rOk = rosso.length > 0 && rosso.every(x => x[0]);
 console.log(`\nVERDE: ${verde.filter(x => x[0]).length}/${verde.length} ${vOk ? '✓' : '✗'}`);
-console.log(`ROSSO __CPM_NO_G202 bocciato: ${rOk ? '✓' : '✗'}`);
+console.log(`ROSSO __CPM_NO_G202 + __CPM_NO_G472 bocciati: ${rOk ? '✓' : '✗'}`);
 console.log(vOk && rOk ? '✓ rassegna-202 VERDE' : '✗ rassegna-202 ROSSO');
 process.exit(vOk && rOk ? 0 : 1);

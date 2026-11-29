@@ -303,15 +303,15 @@ const DERBIES={
   "ata-bres":{name:"Derby della Pianura Est",e:"🦁"},"bres-ata":{name:"Derby della Pianura Est",e:"🦁"},
   "fio-bol":{name:"Derby del Crinale Lungo",e:"⛰️"},"bol-fio":{name:"Derby del Crinale Lungo",e:"⛰️"},
   "cag-pal":{name:"Derby dell'Arcipelago Minore",e:"🏝️"},"pal-cag":{name:"Derby dell'Arcipelago Minore",e:"🏝️"},
-  "rma-bar":{name:"El Clásico",e:"👑"},"bar-rma":{name:"El Clásico",e:"👑"},
-  "rma-atm":{name:"Derbi Madrileño",e:"🌆"},"atm-rma":{name:"Derbi Madrileño",e:"🌆"},
+  "rma-bar":{name:_g453("El Duelo del Siglo","El Clásico"),e:"👑"},"bar-rma":{name:_g453("El Duelo del Siglo","El Clásico"),e:"👑"},
+  "rma-atm":{name:_g453("Derbi de la Meseta","Derbi Madrileño"),e:"🌆"},"atm-rma":{name:_g453("Derbi de la Meseta","Derbi Madrileño"),e:"🌆"},
   "mun-mcy":{name:"Derby del Fiume Grigio",e:"🌹"},"mcy-mun":{name:"Derby del Fiume Grigio",e:"🌹"},
   "mun-liv":{name:"Derby della Brughiera Rossa",e:"🥀"},"liv-mun":{name:"Derby della Brughiera Rossa",e:"🥀"},/* [giro 159 PO-359, decisione PO 11/11 «inventare anche i luoghi»] nome tutto inventato, come gli altri derby del mondo del gioco */
   "ars-tot":{name:"Derby della Città Alta",e:"🔫"},"tot-ars":{name:"Derby della Città Alta",e:"🔫"},
-  "bay-bvb":{name:"Der Klassiker",e:"🦁"},"bvb-bay":{name:"Der Klassiker",e:"🦁"},
-  "psg-marse":{name:"Le Classique",e:"🗼"},"marse-psg":{name:"Le Classique",e:"🗼"},
+  "bay-bvb":{name:_g453("Der Gipfel","Der Klassiker"),e:"🦁"},"bvb-bay":{name:_g453("Der Gipfel","Der Klassiker"),e:"🦁"},
+  "psg-marse":{name:_g453("Le Grand Choc","Le Classique"),e:"🗼"},"marse-psg":{name:_g453("Le Grand Choc","Le Classique"),e:"🗼"},
   "gal-fenk":{name:"Derby del Canale Scuro",e:"🌙"},"fenk-gal":{name:"Derby del Canale Scuro",e:"🌙"},
-  "ajax-feye":{name:"De Klassieker",e:"🌷"},"feye-ajax":{name:"De Klassieker",e:"🌷"},
+  "ajax-feye":{name:_g453("De Grote Strijd","De Klassieker"),e:"🌷"},"feye-ajax":{name:_g453("De Grote Strijd","De Klassieker"),e:"🌷"},
 };
 function isDerby(aId,bId){const d=DERBIES[`${aId}-${bId}`]||DERBIES[`${bId}-${aId}`]||null;
   /* [giro 155 · PO-359] «Derby dell'Ovest Lontano» non aveva legame coi due club: il nome ora viene dalle citta' nei loro nomi (FC
@@ -1073,7 +1073,18 @@ if(typeof window!=="undefined"&&!window.__CPM_NO_PERSIST167){
    del taccuino, che è una funzione del proprietario, non una porta di servizio.
    ⚠️ PRIMA DELLA PUBBLICAZIONE SULLO STORE: portare DEVTOOLS_DEFAULT a false (checklist production-ready). */
 const DEVTOOLS_DEFAULT=true;
-const devToolsOn=()=>{try{const v=safeLS.get("cpm-devtools");return v==null?DEVTOOLS_DEFAULT:v==="1";}catch(_e){return DEVTOOLS_DEFAULT;}};
+/* [giro 471 · PO-701, foto 220-strumenti-collaudo: «Togli gli strumenti di collaudo in produzione»] GLI STRUMENTI DEL PO SONO
+   NASCOSTI AL GIOCATORE. Prima: il ⚠️ in testata, la card 🐞 in Opzioni e il registro delle scene erano accesi per TUTTI quelli che
+   aprivano il sito (DEVTOOLS_DEFAULT=true, nessuna altra condizione). Ora, fuori dal banco (`?cpmtest=1`), valgono solo se il PO li
+   ha SBLOCCATI con il gesto nascosto: 7 tocchi su «Versione x.y.z» in fondo a Opzioni, poi conferma (preferenza `cpm-collaudo471`
+   in localStorage, mai nel salvataggio: nessun SAVE bump). Da sbloccati c'e' anche il tasto per richiuderli. Sul banco tutto
+   resta com'era (i guardiani del taccuino e della bozza automatica non cambiano). Dallo stesso sblocco dipendono le modalita' da
+   indirizzo `?sit=`, `?review=` e `?dev=1` (src/19). Rosso __CPM_NO_G471 = tutto visibile come prima. Guardiano `npm run collaudo-471`. */
+const _g471=()=>!(typeof window!=="undefined"&&window.__CPM_NO_G471);
+const strumentiPO471=()=>{try{return safeLS.get("cpm-collaudo471")==="1";}catch(_e){return false;}};
+const setStrumentiPO471=(on)=>{try{safeLS.set("cpm-collaudo471",on?"1":"0");}catch(_e){}try{window.dispatchEvent(new CustomEvent("cpm-strumenti471"));}catch(_e){}};
+const collaudoAperto471=()=>!_g471()||(typeof _CPM_TEST!=="undefined"&&_CPM_TEST)||strumentiPO471();
+const devToolsOn=()=>{if(!collaudoAperto471())return false;try{const v=safeLS.get("cpm-devtools");return v==null?DEVTOOLS_DEFAULT:v==="1";}catch(_e){return DEVTOOLS_DEFAULT;}};
 const setDevTools=(on)=>{try{safeLS.set("cpm-devtools",on?"1":"0");}catch(_e){}};
 /* [giro 163 · PO-356, progetto PRIMAVERA-153 §3 — F] L'INDICE PRIMAVERA. Funzione PURA: legge solo dati gia' salvati
    (matchHistory, forma, fiducia, OVR, prestigio del club madre), non scrive niente, nessun campo nuovo nel salvataggio.

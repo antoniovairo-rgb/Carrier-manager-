@@ -7,19 +7,19 @@
    Opzioni: { pc, trasferta, rosso (__CPM_NO_G296), carico: true = durante la serie fa le stesse foto a coppie di sonda-214 (il carico
    che al 272 ritardava le letture) e riporta anche «quando la sonda ha visto» la cerimonia, radice: altra cartella da servire }. */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
-export function salva296({ trasferta = false, nome = 'Lotteria Probe' } = {}) {
+export function salva296({ trasferta = false, nome = 'Lotteria Probe', club = null } = {}) {/* [giro 462] club: il club dell'eroe preso dai dati del gioco (rigori-296); senza, quello di sempre */
   return { phase: 'career', player: { name: nome, nation: 'Italia', avatarId: 0, proStatus: 'pro', season: 4, week: 12, weekLived: true, age: 24, ovr: 80, tutorialDone: true, campDone: true, jerseyNumSeason: 4, presidentModalSeason: 4, seasonPledge: { season: 4, tone: 'equilibrato' }, drawSeen: 4, coachPactSeason: 4, bondEv: { s: 4, w: 11 }, sponsorDecl: { tier: 'tecnico', season: 4 }, matches: 8, goals: 5,
     cup: { active: true, round: 4, eliminated: false, champion: false, results: [{ round: 1, name: 'Sedicesimi', opponent: 'FC Rovigo', homeScore: 2, awayScore: 0, won: true }] },
     calendar: [{ matchday: 992, week: 12, opponentId: 'inter', opponentName: 'FC Internazionale', isHome: !trasferta, played: false, result: null, type: 'cup', competition: 'Coppa Nazionale', cupRound: 4, cupRoundName: 'Finale' }],
-    club: { id: 'sal', n: 'FC Salernum', a: 'SAL', p: 55, c: '#6c1f2e', c2: '#f5f5f5', nat: '🇮🇹', lg: 'Lega B' },
+    club: club || { id: 'sal', n: 'FC Salernum', a: 'SAL', p: 55, c: '#6c1f2e', c2: '#f5f5f5', nat: '🇮🇹', lg: 'Lega B' },
     stats: { 'velocità': 80, tecnica: 79, fisico: 78, 'mentalità': 80, tiro: 82, passaggio: 79, dribbling: 81, posizionamento: 80 }, form: 70, fatigue: 10, morale: 68, contract: { duration: 3, wage: 12000, expiresAtSeason: 7 } } };
 }
 /* apre la finale e porta la partita alla lotteria dei rigori; ritorna la pagina */
-export async function apriLotteria296(browser, port, { pc = false, trasferta = false, rosso = false, nome, viewport, senzaForza = false } = {}) {
+export async function apriLotteria296(browser, port, { pc = false, trasferta = false, rosso = false, nome, viewport, senzaForza = false, club = null } = {}) {
   const pg = await browser.newPage({ viewport: viewport || (pc ? { width: 1366, height: 768 } : { width: 375, height: 667 }) }); await installCdnRoutes(pg);
   pg.__errs = []; pg.on('pageerror', e => pg.__errs.push(String(e.message).slice(0, 160)));
   await pg.addInitScript(([s, r]) => { if (r) window.__CPM_NO_G296 = 1; localStorage.setItem('cpm-v3', JSON.stringify(s));
-    const L = (window.__FASI296 = []); let u = null; setInterval(() => { let p = null; try { p = window.__CPM_PHASE ? window.__CPM_PHASE() : null; } catch (e) {} if (p !== u) { u = p; L.push([p, Math.round(performance.now())]); } }, 25); }, [salva296({ trasferta, nome }), rosso]);
+    const L = (window.__FASI296 = []); let u = null; setInterval(() => { let p = null; try { p = window.__CPM_PHASE ? window.__CPM_PHASE() : null; } catch (e) {} if (p !== u) { u = p; L.push([p, Math.round(performance.now())]); } }, 25); }, [salva296({ trasferta, nome, club }), rosso]);
   await pg.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });
   await pg.waitForFunction(() => document.getElementById('root')?.children.length > 0, null, { timeout: 90000 }); await sleep(1500);
   try { await pg.getByText('Continua', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {}

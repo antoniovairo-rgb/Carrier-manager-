@@ -79,6 +79,14 @@ function clubIntervista94(player,context){
   if(!(typeof window!=='undefined'&&window.__CPM_NO_C3D7)&&/^(national|nazionale|nationsCup|euroMondiale)/.test(String(context||''))&&typeof NAT_CLUB_DATA!=='undefined'){
     const n=(player&&player.nation)||'Italia';return {...(NAT_CLUB_DATA[n]||{a:String(n).slice(0,3).toUpperCase(),c:'#1e3a8a',c2:'#fff'}),n,name:n};}
   return (player&&player.club)||null;}
+/* [giro 483 · PO-710 «È arrivata l'offerta, l'ho accettata e poi dopo ho fatto l'intervista con la vecchia squadra, sequenza
+   sbagliata»] l'intervista nasce nel contesto del club di quel momento (post partita o della settimana). Se nello stesso passaggio
+   arriva un'offerta, prima la regola «coda23» la metteva DIETRO l'offerta: si firmava, si passava dalla presentazione e poi si
+   parlava da giocatore del club appena lasciato. Ora (1) l'offerta ASPETTA l'intervista gia' in coda: si parla col vecchio club
+   PRIMA di decidere; (2) alla firma ogni intervista ancora in coda che non sia la presentazione al club nuovo si annulla.
+   Rosso __CPM_NO_G483 = ordine di prima. Guardiano tests/visual/sequenza-483.mjs. */
+const _g483=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G483);
+const _ivPrimaOfferta483=(iv)=>!!iv&&_g483();
 /* [7.999.49 parte A] importi all'italiana per Club, Procuratore e Ufficio: «€11,4 mln», «€450 mila», «€800» */
 const _eur49=(v,dec)=>{v=Math.round(+v||0);const a=Math.abs(v),sg=v<0?"\u2212":"";
   if(a>=1e6)return sg+"\u20ac"+(a/1e6).toLocaleString("it-IT",{maximumFractionDigits:dec==null?1:dec})+" mln";
@@ -510,6 +518,7 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
     const _sn=p.season||1, _fresco=!!p.loan||((p.history||[]).some(h=>h&&(h.season||0)>=_sn));
     return _fresco?{...p,presentedClub:"__nuovo__"}:{...p,presentedClub:(p.club.id||p.club.n||"")}; }); }catch(_e){} },[]);
   const[showSettings,setShowSettings]=useState(false);/* [7.92.0] menu Impostazioni dedicato */
+  const[,setRiv471]=useState(0);useEffect(()=>{const f=()=>setRiv471(x=>x+1);try{window.addEventListener("cpm-strumenti471",f);}catch(_e){}return()=>{try{window.removeEventListener("cpm-strumenti471",f);}catch(_e){}};},[]);/* [giro 471] sblocco/blocco degli strumenti dal gesto in Opzioni: ridisegna la card 🐞 */
   useEffect(()=>{document.body.style.background=TH.bg;},[]);/* [PO-302 tappa 4] un tema solo (src/01): niente piu' Object.assign del tema a ogni render */
   const[notif,setNotif]=useState(null);
   const[weekEvent,setWeekEvent]=useState(null);
@@ -6722,6 +6731,7 @@ const getThisWeekMatchday=()=>{
           salto323:{...(p.salto323||{s:p.season||1,w:tc.salto323.w}),accettato:true,tipo:tc.salto323.tipo,club:tc.club.n,aperta:null,coda:[]}}:{}),log:[..._compLog7,`🔄 ${tc.type}: ${tc.club.n} (${tc.club.lg||tc.club.nat})!`,...(p.log||[])].slice(0,60),standings:newStandings,calendar:[...newCalendar,..._keptComp7].sort((x,y)=>(x.week||0)-(y.week||0)),cup:_updCup7,euro:_updEuro7,worldMemory:oldClubMem,rival:newRival,fanLegend:updFL,teammates:newTeammates,justRecovered:false};
     });
     setTransferOffer(null);
+    if(_g483())setInterviewModal(m=>(m&&m.matchCtx!=="presentazione")?null:m);/* [giro 483 · PO-710] firmato: nessuna intervista del vecchio club resta in coda */
     setPresentationData({club:tc.club,contractType:tc.type,playerName:player.name});
     setScreen("clubPresentation");
     // S11.7: record transfer bonus (OVR≥85 to prestige≥90 club)
@@ -7089,6 +7099,28 @@ const getThisWeekMatchday=()=>{
           </div>
         </Card>);};
   _sc199.sponsor=(tab==="dashboard"&&_g335()&&_sponsorCard335(true))||null;
+  /* [giro 484 · PO-711, PO «Deve essere in primo piano appena cambio squadra!»] la card della presentazione al club nuovo e' UNA
+     funzione: col verde sta in CIMA alla Home (prima cosa sotto la testata, sopra «Da decidere», il tasto principale, la prossima
+     partita e la scheda giocatore) finche' presentedClub non e' il club attuale; rosso __CPM_NO_G484 = dov'era (dopo forma/fiducia). */
+  const _g484=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G484);
+  const _pres484=()=>{
+        const pv=presentazioneView(player);if(!pv)return null;
+        const _c=pv.club||{};
+        return(
+        <Card data-cpm="presentazione484" style={{marginBottom:8,padding:"7px 12px",background:_n30(`linear-gradient(150deg,${_c.c||TH.primary}22,${TH.card})`,TH.card),border:_n30(`1px solid ${_c.c||TH.primary}66`,"1px solid "+TH.cardBorder)}}>
+          <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:2,marginBottom:8}}>Presentazione · {_c.n||"nuovo club"}</div>
+          <div style={{display:"flex",gap:9,alignItems:"center",marginBottom:8}}>
+            <TeamBadge team={_c} size={44}/>
+            <JerseyIcon color={_c.c||"#3b82f6"} color2={_c.c2} pattern={typeof kitPatternFor==="function"?kitPatternFor(_c):null} number={pv.num} name={player.name} size={46}/>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontSize:FS.small,fontWeight:900,color:TH.text,marginBottom:2}}>Il flash dei fotografi</div>
+              <div style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.5}}>{pv.occhiello} Alzi la maglia numero <strong style={{color:TH.text}}>{pv.num}</strong> e ti siedi al tavolo.</div>
+            </div>
+          </div>
+          <div style={{display:"flex",flexDirection:"column",gap:6}}>
+            {(typeof window!=='undefined'&&window.__CPM_NO_PRES214)?PRES_TONI.map((t,i)=>(<Btn key={t.k} v={i===0?"outline":"ghost"} fw onClick={()=>doPresentazione(t)}>{t.e} {t.l}</Btn>)):(<Btn v="primary" fw onClick={()=>setInterviewModal(presIntervista214(player,null))}>🎙️ Vai in sala stampa</Btn>)}
+          </div>
+        </Card>);};
   const _sc199ok={saga:(()=>{const sg=player.transferSaga;if(!sg||sg.delivered||sg.season!==(player.season||1))return false;const d=(player.week||1)-(sg.week||1);return (d===1&&!sg.tone)||d>=2;})(),
     shooting:true,riconquista:true,allenamento:true,rinnovo:true,sponsor:true};
   const _sc199N=Object.keys(_sc199ok).filter(k=>_sc199ok[k]&&_sc199[k]);
@@ -7131,7 +7163,7 @@ const getThisWeekMatchday=()=>{
           {/* [7.342.0] interruttore SEMPRE visibile: la card degli appunti compare solo quando ce n'è almeno
               uno, quindi su un telefono appena aggiornato non ci sarebbe stato nulla da cui accendere o
               spegnere il taccuino. Da qui si vede anche se il ⚠️ è attivo in partita. */}
-          <Card style={{padding:"7px 12px"}} shadow={false}>
+          {collaudoAperto471()/* [giro 471 · PO-701] la card 🐞 solo a strumenti sbloccati dal PO (gesto in Opzioni) o sul banco */&&<Card style={{padding:"7px 12px"}} shadow={false}>
             <div style={{display:"flex",alignItems:"center",gap:9}}>
               <span style={{fontSize:FS.bodyLg}}>🐞</span>
               <div style={{flex:1,minWidth:0}}>
@@ -7145,7 +7177,7 @@ const getThisWeekMatchday=()=>{
                   transform:devToolsOn()?"translateX(20px)":"translateX(0)",transition:"transform .15s",boxShadow:"0 1px 3px rgba(0,0,0,0.3)"}}/>
               </button>
             </div>
-          </Card>
+          </Card>}
           {devToolsOn()&&!_g298()/* [giro 298 PO-572] riga «Tempo della partita simulata» tolta dagli Strumenti di collaudo */&&<Card style={{padding:"7px 12px"}} shadow={false}>
             {/* [7.999.4 passo 2] il PO misura sul SUO telefono il costo della simulazione col motore (limite scelto: 0,3 s a partita) */}
             <div style={{display:"flex",alignItems:"center",gap:9}}>
@@ -7457,7 +7489,7 @@ const getThisWeekMatchday=()=>{
 
       {/* == Sprint 15 — Interview Modal == */}
       {(typeof window!=='undefined'&&(window.__CPM_IVBLK231=interviewModal?[transferOffer&&'mercato',weekLiveModal&&'settimana',careerMomentModal&&'momento',monthlyReviewModal&&'mese'].filter(Boolean).join(','):null),null)}
-      {interviewModal&&!(salta163&&salta163.fase==="corsa"&&interviewModal.matchCtx==="weekly"&&!(typeof window!=='undefined'&&window.__CPM_NO_G194A))/* [giro 194] la risposta da sola non lampeggia a schermo */&&((typeof window!=='undefined'&&window.__CPM_NO_CODA23)||!(transferOffer||weekLiveModal||careerMomentModal||monthlyReviewModal||(!(typeof window!=='undefined'&&window.__CPM_NO_IV243)&&nationsCupModal)))&&(()=>{/* [7.999.49 parte A] l'intervista e' l'ultima della coda: risultato, momento, mister, poi i giornalisti *//* [24/09 POC] l'intervista aspetta che il procuratore/l'offerta abbiano finito: mai due finestre impilate. Rosso __CPM_NO_CODA23 */const _iv3d=["win","draw","loss"].includes(interviewModal.matchCtx||"")||(interviewModal.matchCtx==="presentazione"&&!(typeof window!=="undefined"&&window.__CPM_NO_PRES214));/* [7.999.135 PO-214] la presentazione nella sala stampa del post partita *//* [7.48.1 collaudo PO «la scena 3D è completamente ricoperta dalle opzioni!»] con la mixed zone montata il modal diventa un BOTTOM-SHEET: card ancorata in basso (max 58vh, scroll interno) → la fascia alta resta libera per la scena 3D (che inquadra eroe+giornalista lassù); pre-partita/settimanali (senza 3D) restano centrati */
+      {interviewModal&&!(salta163&&salta163.fase==="corsa"&&interviewModal.matchCtx==="weekly"&&!(typeof window!=='undefined'&&window.__CPM_NO_G194A))/* [giro 194] la risposta da sola non lampeggia a schermo */&&((typeof window!=='undefined'&&window.__CPM_NO_CODA23)||!((transferOffer&&!_ivPrimaOfferta483(interviewModal))/* [giro 483] l'intervista gia' in coda passa prima dell'offerta */||weekLiveModal||careerMomentModal||monthlyReviewModal||(!(typeof window!=='undefined'&&window.__CPM_NO_IV243)&&nationsCupModal)))&&(()=>{/* [7.999.49 parte A] l'intervista e' l'ultima della coda: risultato, momento, mister, poi i giornalisti *//* [24/09 POC] l'intervista aspetta che il procuratore/l'offerta abbiano finito: mai due finestre impilate. Rosso __CPM_NO_CODA23 */const _iv3d=["win","draw","loss"].includes(interviewModal.matchCtx||"")||(interviewModal.matchCtx==="presentazione"&&!(typeof window!=="undefined"&&window.__CPM_NO_PRES214));/* [7.999.135 PO-214] la presentazione nella sala stampa del post partita *//* [7.48.1 collaudo PO «la scena 3D è completamente ricoperta dalle opzioni!»] con la mixed zone montata il modal diventa un BOTTOM-SHEET: card ancorata in basso (max 58vh, scroll interno) → la fascia alta resta libera per la scena 3D (che inquadra eroe+giornalista lassù); pre-partita/settimanali (senza 3D) restano centrati */
     /* [7.302.0 collaudo PO «ci sono scritte erroneamente sovrapposte»] il modal viveva DENTRO `.cpm-scroll`,
        che porta `zoom:1.12` (fix zoom mobile): un ancestor con zoom diventa BLOCCO CONTENITORE dei
        discendenti `position:fixed` e apre un contesto di impilamento → su alcuni browser mobili le righe
@@ -7473,6 +7505,7 @@ const getThisWeekMatchday=()=>{
               dell'intervista, larga 100%, veniva schiacciata e spinta a destra, tagliata fuori schermo, col
               testo che andava a capo ogni due parole. E' la terza volta che questa trappola morde in questo
               file: il commento sta DENTRO le graffe, sempre. (Il rosso __CPM_NO963 rimette la mixed zone 3D.) */}
+          <Intervista416 attiva={_iv3d}>{/* [giro 416 PO-680] su PC scena e domanda composte insieme, sfondo coperto (src/16); telefono: i due figli come prima */}
           {_iv3d&&<InterviewScena2D eroe={player.name||""} testate={(player.journalists||[]).map(j=>({c:j.color||"#475569",s:String(j.paper||j.name||"").split(/\s+/).map(w=>w[0]).join("").slice(0,3).toUpperCase()}))} partita={interviewModal.partita24||null} opp={interviewModal.opponent||null} avatarId={player.avatarId||0} club={((interviewModal&&interviewModal.club)||player.club)||null} ctx={interviewModal.matchCtx} seed={typeof hashStr==="function"?hashStr((player.name||"H")+"|"+(player.season||1)+"|"+(player.week||1)+"|"+((interviewModal.paper&&interviewModal.paper.name)||"")):7} jName={(interviewModal.paper&&interviewModal.paper.name)||null}/>}{/* [7.43.0] la mixed zone 3D SOLO per le interviste post-partita */}
           <Card className="cpm-pan150" style={_iv3d?{maxWidth:560,width:"100%",padding:"11px 15px",position:"relative",zIndex:1,borderRadius:"18px 18px 0 0",maxHeight:(typeof window!=="undefined"&&window.__CPM_NO_IV25)?"58vh":(typeof window!=="undefined"&&window.__CPM_NO_IV12)?"62vh":"71vh",...((typeof window!=="undefined"&&(window.__CPM_NO_IV12||window.__CPM_NO_IV25))?{}:{minHeight:"69vh"})/* [7.999.12 collaudo PO «schermata scrollabile, rimpicciolisci qualcosa»] scena 40% → 31%, riquadro 62 → 71vh */,overflowY:"auto",boxShadow:"0 -12px 40px rgba(0,0,0,0.45)",...((finestraOn230()&&!(typeof window!=="undefined"&&window.__CPM_NO_MOD230))?{background:TH.surface3,border:`1px solid ${TH.divider}`,borderRadius:`${RAD.xl}px ${RAD.xl}px 0 0`}:{})/* [7.999.162 PO-230] foglio dal basso (la scena 3D sta sopra): fondo, filo e raggio della cornice standard */}:{maxWidth:420,width:"100%",padding:"20px",position:"relative",zIndex:1,...((finestraOn230()&&!(typeof window!=="undefined"&&window.__CPM_NO_MOD230))?finestraStd():{})}}>
             {/* Header */}
@@ -7565,6 +7598,7 @@ const getThisWeekMatchday=()=>{
             <div style={{fontSize:FS.caption,color:TH.faint,marginTop:10,textAlign:"center"}}>Scegli il tono della risposta: gli effetti li vedrai subito dopo.</div>{/* [7.999.49 parte A] gli effetti restano nascosti per scelta (6.5.4), la frase lo dice */}
             </>)}
           </Card>
+          </Intervista416>
         </div>
       ),document.body);})()}
 
@@ -7782,7 +7816,7 @@ const getThisWeekMatchday=()=>{
       )}
 
       {/* req #13: transfer offer modal */}
-      {transferOffer&&(
+      {transferOffer&&!_ivPrimaOfferta483(interviewModal)/* [giro 483 · PO-710] l'offerta aspetta l'intervista gia' in coda */&&(
         /* [24/09 POC — commento PO «standardizza e uniforma la schermata e fai in modo che il player possa vedere il club offerente
            in che posizione sta, qual e' la situazione del club prima di accettare o rifiutare»] Modal del kit + SCHEDA DEL CLUB dai
            dati veri del gioco: posizione, punti e partite nella sua lega (classifica del mondo, override-aware), prestigio. */
@@ -8396,6 +8430,7 @@ const getThisWeekMatchday=()=>{
         <Tabs /* [23/09 POC — collaudo PO «tab troppo semplici e poco uniformi»] il segmented control del kit */ items={[{id:"profile",icon:"👤",label:"Profilo"},{id:"nazionale",icon:"🌍",label:"Nazionale"}]} value={tab} onChange={goTab} style={{marginBottom:_sb(SP.md)}}/>
       )}
 
+      {tab==="dashboard"&&_g484()&&_pres484()}{/* [giro 484 · PO-711] la presentazione al club nuovo per prima: sopra «Da decidere» e il tasto principale */}
       {_g335()&&_cima335}{/* [giro 335 · PO-615, decisione PO: le decisioni in sospeso in un'unica sezione in cima alla Home, sotto la testata e sopra i tasti] */}
       {/* [6.5.4 collaudo PO] CTA PRIMARIA STICKY in cima al dashboard — «vivi settimana / gioca / avanza» sempre
           visibile senza scorrere (prima era in fondo alla prima card, sotto stats/forma → serviva scorrere). */}
@@ -8404,7 +8439,7 @@ const getThisWeekMatchday=()=>{
         {let _md302=null;try{_md302=getThisWeekMatchday();}catch(_e){_md302=null;}if(_md302)return null;}/* [PO-302 V2] con la partita della settimana il comando vive nel riquadro della prossima partita (stesso handler, stesso data-cpm) */
         return(
           <div style={(typeof window!=='undefined'&&window.__CPM_NO_CTA23)?{position:"sticky",top:0,zIndex:8,margin:"-14px -12px 12px",padding:"14px 12px 10px",background:TH.bg,
-            boxShadow:"0 6px 12px -8px rgba(15,23,42,0.35)"}:((typeof window!=="undefined"&&window.__CPM_NO_CTA24)?{position:"sticky",top:0,zIndex:8,margin:"-14px 0 12px",padding:"14px 0 10px",background:TH.bg}:{position:"sticky",top:4,zIndex:8,margin:(_cimaN335?"0":"-"+_sb(10)+"px")+" 0 "+_sb(12)+"px",padding:"0",background:"transparent"})}>{/* [giro 335] con «Da decidere» sopra il tasto non risale sul blocco */}{/* [7.998.0 PO «il pulsante Gioca vs / Vivi la settimana ha un bordo di sfondo non trasparente»] la striscia appiccicata ora e' trasparente: resta solo il bottone. Rosso __CPM_NO_CTA24. */}{/* [23/09 POC — collaudo PO «il box Gioca vs e' piu' lungo degli altri box»] la striscia appiccicata
+            boxShadow:"0 6px 12px -8px rgba(15,23,42,0.35)"}:((typeof window!=="undefined"&&window.__CPM_NO_CTA24)?{position:"sticky",top:0,zIndex:8,margin:"-14px 0 12px",padding:"14px 0 10px",background:TH.bg}:{position:"sticky",top:4,zIndex:8,margin:((_cimaN335||(_g484()&&tab==="dashboard"&&!!presentazioneView(player)))?"0":"-"+_sb(10)+"px")/* [giro 484] con la presentazione sopra, il tasto non le sale addosso */+" 0 "+_sb(12)+"px",padding:"0",background:"transparent"})}>{/* [giro 335] con «Da decidere» sopra il tasto non risale sul blocco */}{/* [7.998.0 PO «il pulsante Gioca vs / Vivi la settimana ha un bordo di sfondo non trasparente»] la striscia appiccicata ora e' trasparente: resta solo il bottone. Rosso __CPM_NO_CTA24. */}{/* [23/09 POC — collaudo PO «il box Gioca vs e' piu' lungo degli altri box»] la striscia appiccicata
             sporgeva di 12 px per lato oltre le card, con un'ombra che ne disegnava il bordo: ora ha la stessa larghezza
             delle card e nessun bordo visibile. Rosso __CPM_NO_CTA23 */}
             {/* [7.971 — collaudo PO dal suo Android, «la home e' ancora incasinata»] LA BARRA APPICCICATA
@@ -8588,8 +8623,8 @@ const getThisWeekMatchday=()=>{
             {pos>=0&&<div className="cpm-num" style={{fontSize:FS.small,fontWeight:FW.semibold,color:TH.muted}}>{pos+1}ª in classifica</div>}
           </div>);
         {/* [PO-302 V2 · V2Home] la prossima partita nel colore del club: stemmi su piastrella chiara, forma V/N/P, comando principale */
-          const _cc=(me&&me.c)||TH.primary,_cf=fondoClub106(_cc),_ink=inkSu945(_cf),_v=(q)=>inkVelo945(_ink,q);/* [giro 106 B] fondo = colore del club smorzato verso la notte (src/01 fondoClub106): col rosso vivo era un muro saturo, rosso __CPM_NO_G106B */
-          const _sfum106=_cf!==_cc?("linear-gradient(170deg, rgba(13,15,20,0) 0%, rgba(13,15,20,0.45) 100%)"):"none";
+          const _cc=(me&&me.c)||TH.primary,_k456=coloriProssima456(_cc,me&&me.c2),_cf=_k456.fondo,_ink=_k456.ink,_v=_k456.velo;/* [giro 456 · PO-667] fondo e inchiostro dai token del tema (src/01 coloriProssima456), il club e' l'accento; rosso __CPM_NO_G456 = giro 106 *//* [giro 106 B] fondo = colore del club smorzato verso la notte (src/01 fondoClub106): col rosso vivo era un muro saturo, rosso __CPM_NO_G106B */
+          const _sfum106=_k456.sfuma?("linear-gradient(170deg, rgba(13,15,20,0) 0%, rgba(13,15,20,0.45) 100%)"):"none";
           const _fo=_naz35?null:(opp.p||null),_fm=(me&&me.p)||(player.club&&player.club.p)||null;
           const _giu=(_fo!=null&&_fm!=null)?(_fo-_fm>=8?"più forte":_fm-_fo>=8?"più debole":"alla pari"):null;
           let _imp=null;const _der=_naz35?null:isDerby(player.club?.id,opp.id||md.opponentId);
@@ -8612,10 +8647,12 @@ const getThisWeekMatchday=()=>{
              con una riga. Le regole (Gioca/Simula e i loro motivi) restano quelle di sempre. Rosso __CPM_NO_G200 = la card di prima. */
           const _sv200=_g200x()&&!_naz35&&(player.proStatus||"u18")==="pro"&&!!player.contractExpired;
           return(
-          <section data-cpm="prossima-v2" data-club106={_cc} data-g131={_nz131?_nz131.kind:"club"} style={{position:"relative",borderRadius:RAD.xl,overflow:"hidden",backgroundColor:_cf,backgroundImage:_sfum106,color:_ink,marginBottom:_sb(9)}}>
+          <section data-cpm="prossima-v2" data-club106={_cc} data-g131={_nz131?_nz131.kind:"club"} style={{position:"relative",borderRadius:RAD.xl,overflow:"hidden",backgroundColor:_cf,backgroundImage:_sfum106,color:_ink,marginBottom:_sb(9),...(_k456.strisce?{}:{border:"1px solid "+TINTE.bordo})}}>
+            {_k456.strisce?<>
             <div aria-hidden="true" style={{position:"absolute",inset:0,background:"repeating-linear-gradient(115deg, rgba(255,255,255,0.05) 0 18px, rgba(255,255,255,0) 18px 36px)"}}/>
             <div aria-hidden="true" style={{position:"absolute",left:"50%",top:0,bottom:0,width:2,marginLeft:-1,background:_v(0.10)}}/>
-            <div aria-hidden="true" style={{position:"absolute",left:"50%",top:"50%",width:148,height:148,margin:"-74px 0 0 -74px",borderRadius:"50%",border:"2px solid "+_v(0.10)}}/>
+            <div aria-hidden="true" style={{position:"absolute",left:"50%",top:"50%",width:148,height:148,margin:"-74px 0 0 -74px",borderRadius:"50%",border:"2px solid "+_v(0.10)}}/></>
+            :<div aria-hidden="true" data-cpm="accento456" style={{position:"absolute",left:0,right:0,top:0,height:4,background:_k456.accento}}/>}{/* [giro 456] niente strisce ne' linee sotto i testi: il club e' il filetto in testa */}
             <div style={{position:"relative",padding:"16px 18px 18px",display:"flex",flexDirection:"column",gap:14}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
                 <span style={{fontSize:FS.caption,fontWeight:FW.bold,letterSpacing:"0.12em",textTransform:"uppercase",color:_v(0.85),minWidth:0}}>{_sv200?"Il club gioca senza di te":"Prossima"} · {comp}{_nz131?(" · "+_nz131.turno):_etichettaTurno957(md)}</span>
@@ -8985,25 +9022,8 @@ const getThisWeekMatchday=()=>{
             <Btn v={_pass?"primary":"ghost"} fw onClick={()=>setPlayer(p=>({...p,newCoachExam:null,coachTrust:clamp((p.coachTrust||60)+_es372.dT,0,100),diary:capDiary([...(p.diary||[]),{season:p.season||1,week:p.week||1,type:"story",e:_es372.e,headline:_es372.h,body:_es372.b,color:_n30(_pass?TH.txGreen:"#b45309",_pass?TH.txGreen:semTesto945("#b45309"))}]),log:[_es372.lg,...(p.log||[])].slice(0,60)}))}>{_es372.bt}</Btn>
           </Card>);
       })()}
-      {/* [7.283.0] LA PRESENTAZIONE AL NUOVO CLUB — foto con la maglia + conferenza, a ogni cambio di squadra */}
-      {tab==="dashboard"&&(()=>{
-        const pv=presentazioneView(player);if(!pv)return null;
-        const _c=pv.club||{};
-        return(
-        <Card style={{marginBottom:8,padding:"7px 12px",background:_n30(`linear-gradient(150deg,${_c.c||TH.primary}22,${TH.card})`,TH.card),border:_n30(`1px solid ${_c.c||TH.primary}66`,"1px solid "+TH.cardBorder)}}>
-          <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:2,marginBottom:8}}>Presentazione · {_c.n||"nuovo club"}</div>
-          <div style={{display:"flex",gap:9,alignItems:"center",marginBottom:8}}>
-            <TeamBadge team={_c} size={44}/>
-            <JerseyIcon color={_c.c||"#3b82f6"} color2={_c.c2} pattern={typeof kitPatternFor==="function"?kitPatternFor(_c):null} number={pv.num} name={player.name} size={46}/>
-            <div style={{flex:1,minWidth:0}}>
-              <div style={{fontSize:FS.small,fontWeight:900,color:TH.text,marginBottom:2}}>Il flash dei fotografi</div>
-              <div style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.5}}>{pv.occhiello} Alzi la maglia numero <strong style={{color:TH.text}}>{pv.num}</strong> e ti siedi al tavolo.</div>
-            </div>
-          </div>
-          <div style={{display:"flex",flexDirection:"column",gap:6}}>
-            {(typeof window!=='undefined'&&window.__CPM_NO_PRES214)?PRES_TONI.map((t,i)=>(<Btn key={t.k} v={i===0?"outline":"ghost"} fw onClick={()=>doPresentazione(t)}>{t.e} {t.l}</Btn>)):(<Btn v="primary" fw onClick={()=>setInterviewModal(presIntervista214(player,null))}>🎙️ Vai in sala stampa</Btn>)}
-          </div>
-        </Card>);})()}
+      {/* [7.283.0] LA PRESENTAZIONE AL NUOVO CLUB — foto con la maglia + conferenza, a ogni cambio di squadra · [giro 484] col verde sta in cima (rosso __CPM_NO_G484: qui) */}
+      {tab==="dashboard"&&!_g484()&&_pres484()}
       {/* [7.28.0 ONDA 3 — §S6] IL PROGETTO CLUB — l'annuncio della transizione di stato */}
       {tab==="dashboard"&&(player.week||1)>=2&&(()=>{
         const pj=clubProject(player);if(!pj)return null;
@@ -10337,11 +10357,18 @@ const getThisWeekMatchday=()=>{
                     const my=selLg===myLeague&&(t.id===player.club?.id||t.n===player.club?.n);
                     const zone=zoneOf(i);
                     const zc=zone?ZONE_COLORS[zone]:null;
-                    return<tr key={t.id||t.n} data-cpm={my?"riga-mia-v2":undefined} style={{background:my?veloClub168(player.club?.c||"#8e1f33",0.28)/* [giro 168] colore del club, non il velo dell'inchiostro */:(i%2?TH.surface2:"transparent")}}>
+                    /* [giro 480 PO-707] I COLORI DELLE ZONE SONO DELLE ZONE. La riga tua aveva barra e cerchio nel cremisi del marchio (TH.primary
+                       #8e1f33, a 11 gradi dal rosso della retrocessione) e il fondo nel colore del club (giro 168: con un club rosso la riga
+                       sembrava retrocessa). Ora il segno «mia» e' NEUTRO: fondo del tasto del tema (TINTE.tasto, piu' chiaro delle righe),
+                       numero in un anello bianco, nome in oro con la ★; la barra c'e' solo se la squadra e' in zona, ed e' quella della zona.
+                       Rosso __CPM_NO_G480: barra e cerchio cremisi + velo del club come prima. */
+                    const _g480=!(typeof window!=='undefined'&&window.__CPM_NO_G480);
+                    const _bgMio480=_g480?TINTE.tasto:veloClub168(player.club?.c||"#8e1f33",0.28);
+                    return<tr key={t.id||t.n} data-cpm={my?"riga-mia-v2":undefined} data-zona480={zone||"nessuna"} style={{background:my?_bgMio480/* [giro 168 → 480] */:(i%2?TH.surface2:"transparent")}}>
                       {/* [7.73.0 UI Kit] barra accento: zona → colore zona, altrimenti riga eroe → brand */}
-                      <td style={{width:4,padding:0}}><div style={{width:4,height:30,background:zc||(my?TH.primary:"transparent"),borderRadius:RAD.pill}}/></td>
+                      <td style={{width:4,padding:0}}><div data-cpm="barra480" style={{width:4,height:30,background:zc||(my&&!_g480?TH.primary:"transparent"),borderRadius:RAD.pill}}/></td>
                       {/* [7.73.0 UI Kit] posizione a MEDAGLIA (top-3, stessa terna dei capocannonieri) · pill brand per l'eroe · numero semplice altrimenti */}
-                      <td style={{textAlign:"center",padding:"6px 3px"}}>{(()=>{const mBg=i===0?"#f59e0b":i===1?"#9ca3af":i===2?"#b45309":null;if(mBg)return<span className="cpm-num" style={{display:"inline-flex",width:20,height:20,borderRadius:RAD.pill,background:mBg,color:i===2?"#fff":TH.bg,alignItems:"center",justifyContent:"center",fontSize:FS.caption,fontWeight:FW.black}}>{i+1}</span>;if(my)return<span className="cpm-num" style={{display:"inline-flex",width:20,height:20,borderRadius:RAD.pill,background:TH.primary,color:"#fff",alignItems:"center",justifyContent:"center",fontSize:FS.caption,fontWeight:FW.black}}>{i+1}</span>;return<span className="cpm-num" style={{color:zone?(_g110(11)?NUMZ110[zone]:legCol944(zc)):TH.muted,fontWeight:zone?FW.bold:FW.regular}}>{i+1}</span>;})()}</td>
+                      <td style={{textAlign:"center",padding:"6px 3px"}}>{(()=>{const mBg=i===0?"#f59e0b":i===1?"#9ca3af":i===2?"#b45309":null;if(mBg)return<span className="cpm-num" data-cpm="pos480" style={{display:"inline-flex",width:20,height:20,borderRadius:RAD.pill,background:mBg,color:i===2?"#fff":TH.bg,alignItems:"center",justifyContent:"center",fontSize:FS.caption,fontWeight:FW.black,...(my&&_g480?{boxShadow:"0 0 0 2px "+TINTE.testo}:{})}}>{i+1}</span>;if(my&&!_g480)return<span className="cpm-num" data-cpm="pos480" style={{display:"inline-flex",width:20,height:20,borderRadius:RAD.pill,background:TH.primary,color:"#fff",alignItems:"center",justifyContent:"center",fontSize:FS.caption,fontWeight:FW.black}}>{i+1}</span>;if(my)return<span className="cpm-num" data-cpm="pos480" style={{display:"inline-flex",width:20,height:20,boxSizing:"border-box",borderRadius:RAD.pill,background:"transparent",border:"2px solid "+TINTE.testo,color:zone?(_g110(11)?NUMZ110[zone]:legCol944(zc)):TINTE.testo,alignItems:"center",justifyContent:"center",fontSize:FS.caption,fontWeight:FW.black}}>{i+1}</span>;return<span className="cpm-num" data-cpm="pos480" style={{color:zone?(_g110(11)?NUMZ110[zone]:legCol944(zc)):TH.muted,fontWeight:zone?FW.bold:FW.regular}}>{i+1}</span>;})()}</td>
                       <td style={{padding:"6px 3px",fontWeight:my?FW.bold:FW.regular,color:my?TH.brandText:TH.text,whiteSpace:"nowrap"}}><span style={{display:"inline-flex",width:18,height:18,marginRight:6,verticalAlign:"middle"}}><TeamBadge team={t} size={18}/></span>{t.a||t.abbr||t.n||t.name}{my&&" ★"}</td>
                       <td style={{textAlign:"center",padding:"6px 3px",color:TH.muted}}>{t.played}</td>
                       <td style={{textAlign:"center",padding:"6px 3px",color:TH.winFg}}>{t.wins}</td>
@@ -10350,7 +10377,7 @@ const getThisWeekMatchday=()=>{
                       <td style={{textAlign:"center",padding:"6px 3px",color:TH.muted}}>{t.gf}</td>
                       <td style={{textAlign:"center",padding:"6px 3px",color:TH.muted}}>{t.ga}</td>
                       <td style={{textAlign:"center",padding:"6px 3px",color:t.gd>0?TH.winFg:t.gd<0?TH.lossFg:TH.muted}}>{t.gd>0?"+":""}{t.gd}</td>
-                      <td style={{textAlign:"center",padding:"6px 3px",fontWeight:FW.black,fontSize:FS.body,color:my?TH.brandText:TH.text,..._pt234(my?veloClub168(player.club?.c||"#8e1f33",0.28):(i%2?TH.surface2:null))}}>{t.pts}</td>
+                      <td style={{textAlign:"center",padding:"6px 3px",fontWeight:FW.black,fontSize:FS.body,color:my?TH.brandText:TH.text,..._pt234(my?_bgMio480:(i%2?TH.surface2:null))}}>{t.pts}</td>
                     </tr>;
                   })}
                 </tbody>

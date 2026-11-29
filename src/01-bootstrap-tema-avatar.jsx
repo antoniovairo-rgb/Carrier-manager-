@@ -248,6 +248,20 @@ function veloClub168(col,q){
     let h=String(fondoClub106(col)||'').trim();if(h[0]!=='#')return inkVelo945(col,q);h=h.slice(1);if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
     const v=[0,2,4].map(i=>parseInt(h.substr(i,2),16));if(h.length!==6||v.some(isNaN))return inkVelo945(col,q);
     return 'rgba('+v.join(',')+','+q+')'; }catch(_e){ return inkVelo945(col,q); }}
+/* [giro 456 · PO-667, foto 215 «Evitiamo colori così brutti»] LA CARD «PROSSIMA» NEI TOKEN DEL TEMA. Dal giro 106 il fondo era il
+   colore sociale smorzato verso la notte (fondoClub106) con strisce bianche al 5%: un rosso diventava granata, ma un oro o un
+   arancio diventava MARRONE (foto: rgb ~85,60,20) e le strisce passavano sotto i testi. Ora il fondo e' TINTE.sup, l'inchiostro
+   TINTE.testo e i veli sono quell'inchiostro trasparente; il club resta come ACCENTO (filetto in testa coi due colori sociali,
+   stemmi). coloriProssima456(c,c2) e' l'unica sorgente: la usa la card (src/18) e la misura il guardiano prossima-456 su ogni club.
+   Rosso __CPM_NO_G456 = i colori del giro 106 (fondo smorzato, inchiostro del kit, strisce). */
+function _rgbaTesto456(q){const h=String(TINTE.testo||'#f4f1ea').replace('#','');return 'rgba('+[0,2,4].map(i=>parseInt(h.substr(i,2),16)).join(',')+','+q+')';}
+function coloriProssima456(col,col2){
+  const c=(col&&String(col)[0]==='#')?col:(typeof TH!=='undefined'&&TH&&TH.primary)||TINTE.oro;
+  if(typeof window!=='undefined'&&window.__CPM_NO_G456){const cf=fondoClub106(c),ink=inkSu945(cf);
+    return {fondo:cf,ink,velo:q=>inkVelo945(ink,q),strisce:true,sfuma:cf!==c,accento:null,club:c};}
+  const c2=(col2&&String(col2)[0]==='#')?col2:c;
+  return {fondo:TINTE.sup,ink:TINTE.testo,velo:_rgbaTesto456,strisce:false,sfuma:false,club:c,
+    accento:'linear-gradient(90deg,'+c+' 0%,'+c+' 50%,'+c2+' 50%,'+c2+' 100%)'};}
 const FONT_TV="'Barlow Condensed','Barlow','Segoe UI',sans-serif";/* titoli e numeri grandi: gia' incorporato in src/00 (600/700, OFL) */
 
 /* ===== UX/UI OVERHAUL · scale del Design System (FASE 1) =====

@@ -21,9 +21,13 @@ const esiti = []; const metti = (parte, giudicato, verde, msg) => { esiti.push({
 const PC = [[1366, 768, 'pc'], [1366, 657, 'pc-browser'], [1280, 720, 'pc-720'], [1180, 820, 'tablet-orizz']];
 const FERMI = [[390, 844, 'telefono'], [820, 1180, 'tablet']];
 for (const v of PC) {
-  const m = await misuraIntervista(b, port, v, ROSSO, false);
-  if (m.manca || m.risposte !== 3) { metti('A ' + v[2], false, false, 'intervista non aperta o risposte ≠ 3 ' + JSON.stringify(m)); continue; }
-  metti('A ' + v[2], true, m.visibili === 3 && !m.scorre, `risposte visibili ${m.visibili}/3 · contenuto ${m.contenuto} in ${m.visibile} · finestra ${m.pannello}`);
+  /* [giro 468] Dal giro 416 su questi quattro formati l'intervista ha l'impaginazione da PC (scena accanto alla finestra, finestra alta
+     al piu' lo schermo): col rosso del solo 373 la finestra sta nello schermo lo stesso e il difetto non si vedeva piu' (treno 221).
+     ROSSO = gioco di prima di ENTRAMBI (__CPM_NO_G373A + __CPM_NO_G416). VERDE = due misure, tutte e due verdi: il gioco com'e' e il
+     373 da solo (416 spento), cosi' la correzione del 373 resta provata anche senza l'impaginazione del 416. */
+  const ms = ROSSO ? [await misuraIntervista(b, port, v, true, false, true)] : [await misuraIntervista(b, port, v, false, false), await misuraIntervista(b, port, v, false, false, true)];
+  if (ms.some(m => m.manca || m.risposte !== 3)) { metti('A ' + v[2], false, false, 'intervista non aperta o risposte ≠ 3 ' + JSON.stringify(ms)); continue; }
+  metti('A ' + v[2], true, ms.every(m => m.visibili === 3 && !m.scorre), ms.map((m, i) => `${ROSSO ? 'prima di 373 e 416' : i ? 'solo 373 (416 spento)' : 'com\'e\''}: risposte visibili ${m.visibili}/3 · contenuto ${m.contenuto} in ${m.visibile} · finestra ${m.pannello}`).join(' | '));
 }
 for (const v of FERMI) {
   const m = await misuraIntervista(b, port, v, ROSSO, false), r = await misuraIntervista(b, port, v, true, false);

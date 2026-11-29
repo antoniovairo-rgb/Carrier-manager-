@@ -7,10 +7,10 @@ import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harne
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.json', import.meta.url)));
 export const IV = process.env.CPM_IV373 || 'lunga';
 export const VISTE = [[1366, 768, 'pc'], [1366, 657, 'pc-browser'], [1280, 720, 'pc-720'], [390, 844, 'telefono'], [820, 1180, 'tablet'], [1180, 820, 'tablet-orizz']];
-export async function misuraIntervista(b, port, [w, h, nome], rosso, foto) {
+export async function misuraIntervista(b, port, [w, h, nome], rosso, foto, senza416 = false) {/* [giro 468] senza416: spegne anche l'impaginazione da PC del giro 416 (__CPM_NO_G416), che su PC ha sostituito la finestra misurata qui */
   const ctx = await b.newContext({ viewport: { width: w, height: h } }); const page = await ctx.newPage(); await installCdnRoutes(page);
-  await page.addInitScript(([s, r]) => { window.__CPM_GLB = false; if (r) window.__CPM_NO_G373A = 1;
-    for (const k of ['cpm-v3']) localStorage.setItem(k, JSON.stringify(s)); localStorage.setItem('cpm-active', 'cpm-v3'); }, [save, rosso]);
+  await page.addInitScript(([s, r, n416]) => { window.__CPM_GLB = false; if (r) window.__CPM_NO_G373A = 1; if (n416) window.__CPM_NO_G416 = 1;
+    for (const k of ['cpm-v3']) localStorage.setItem(k, JSON.stringify(s)); localStorage.setItem('cpm-active', 'cpm-v3'); }, [save, rosso, senza416]);
   await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1&iv373=${IV}`, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 60000 }); await sleep(1200);
   try { await page.getByText('Continua', { exact: false }).first().click({ timeout: 5000 }); } catch (e) {}

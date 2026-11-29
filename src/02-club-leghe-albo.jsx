@@ -52,9 +52,53 @@ const CLUB_NOMI_251={
   bre:["FC Griffin","GRI"],che:["FC Stamford","STA"],cry:["FC Croydon","CYD"],eve:["FC Goodison","GDS"],ful:["FC Craven","CRA"],lei:["FC Foxshire","FOX"],
   mun:["Manchester Rovers","MCR"],whu:["FC Hammers","HAM"],alm2:["FC Murciano","MRC"],
 };
+/* [giro 453 PO-694 — PO 28/11, foto 220-championship-nomi: «Controlla i nomi delle squadre di championship, alcuni sono troppo
+   vicini alla realta'»] NOMI DI FANTASIA sopra le scelte del 251. Misura (rapporto giro 453): citta' vera + sigla vera (tutta la
+   Championship), soprannome o stadio veri (Hornets, Hammers, Goodison, Foxshire, Craven, Griffin, Stamford, Submarino, Pucela,
+   Sarrià, Leonessa), nome vero del club o quasi (Aston, Sociedad, Munchen, Koln, Antwerp, Farense, Kasimpasa, Pau, Monaco,
+   Manzanares + ATM, «04», «1919»). Gli id NON cambiano (salvataggi). La tabella 251 resta com'era: questa la sovrascrive al
+   caricamento e la migrazione porta ogni nome di prima (mkT, 251) al nome nuovo (src/09, _DEF251/_DEF453).
+   Rosso window.__CPM_NO_G453 = nomi e sigle del 7.999.219. */
+const _NO_G453=typeof window!=="undefined"&&!!window.__CPM_NO_G453;
+const _g453=(nuovo,prima)=>_NO_G453?prima:nuovo;
+const CLUB_NOMI_453={
+  lut:["FC Dunmere","DMR"],mid:["FC Ironmouth","IRM"],cov:["FC Spirewell","SPW"],swn:["FC Gowerhaven","GWH"],shu:["FC Forgeham","FGH"],
+  ips:["FC Orwick","ORK"],lee:["FC Wharfholm","WHM"],bur:["FC Pendleby","PDY"],nor:["FC Broadmere","BMR"],wba:["FC Tipworth","TPW"],
+  bri:["FC Brigport","BGP"],milw:["FC Riverlane","RVL"],bla:["FC Cottonford","CTF"],pre:["FC Ribblemead","RBM"],car:["FC Llanmere","LMR"],
+  wat:["FC Colnemead","CNM"],sto:["FC Kilnford","KLF"],qpr:["FC Whitlock","WTK"],
+  che:["FC Kingsreach","KGR"],whu:["FC Eastwharf","EWF"],eve:["FC Northdock","NDK"],lei:["FC Soarvale","SRV"],ful:["FC Millbourne","MLB"],
+  bre:["FC Bransholt","BHT"],avl:["FC Heathmoor","HTM"],
+  vill:["FC Naranjal","NRJ"],rsoc:["FC Donostiarra","DNS"],vld:["FC Vallisoletano","VLS"],esp:["FC Tibidabo","TBD"],atm:["FC Meseta Sur","MSU"],
+  bay:["FC Alpenland","APL"],kol:["FC Rheinbogen","RHB"],s04:["FC Emschertal","EMT"],
+  sal:["FC Costiera","CST"],bres:["FC Cidneo","CDN"],ant:["FC Schelde","SCD"],farense:["FC Algarvio","AGV"],kas:["FC Haliç","HLC"],
+  pau:["FC Béarnais","BEA"],mon:["FC Rocher","ROC"],
+};
+/* [giro 460 PO-695 — decisione PO 28/11: «Torno a FC Hornets», «I soprannomi vanno bene», «Tutti i 14»; rischio a carico del PO,
+   come per le citta' del 17/11] I 14 club della classe B del rapporto 453 (soprannome, stadio o quartiere veri) TORNANO al nome e
+   alla sigla del 7.999.220: si tolgono da CLUB_NOMI_453, quindi valgono di nuovo la tabella 251 o la riga mkT. Gli id non cambiano.
+   La migrazione (src/09, _DEF460) riporta al nome di prima chi ha salvato col nome del 453; l'audit li ammette come ECCEZIONE
+   DICHIARATA (_CR_ECC460, solo la parola del proprio club). Rosso window.__CPM_NO_G460 = nomi del giro 453. */
+const _NO_G460=typeof window!=="undefined"&&!!window.__CPM_NO_G460;
+const SOPRANNOMI_460={wat:"Hornets",whu:"Hammers",eve:"Goodison",lei:"Foxshire",ful:"Craven",bre:"Griffin",che:"Stamford",
+  vill:"Submarino",vld:"Pucela",esp:"Sarrià",bres:"Leonessa",qpr:"Queensway",milw:"Bermondsey",mid:"Teesside"};
+const _RIT460={};/* id → [nome, sigla] del giro 453 tolti: la migrazione li porta al nome di prima */
+if(!_NO_G460)Object.keys(SOPRANNOMI_460).forEach(id=>{_RIT460[id]=CLUB_NOMI_453[id];delete CLUB_NOMI_453[id];});
+/* [giro 464 PO-698 — PO 28/11: «FC Salernum 1919 andava benissimo», «vanno cambiati solo i nomi palesemente uguali es. Stoke,
+   Norwich», «Solo la Championship»] Restano di fantasia SOLO i club della Championship (classe C del rapporto 453 + wba e sto,
+   che il PO cita: «Stoke»). Tutti gli altri club toccati dal 453 (classe A fuori dalla Championship) TORNANO a nome, sigla,
+   stadio e nome corto del 7.999.220, come i 14 del 460. Migrazione src/09 _DEF464; audit: eccezione dichiarata _CR_ECC464
+   (parola del proprio club + il suo stadio). Rosso window.__CPM_NO_G464 = stato del giro 460. */
+const _NO_G464=typeof window!=="undefined"&&!!window.__CPM_NO_G464;
+const _g464=(nuovo,prima)=>(_NO_G453||!_NO_G464)?prima:nuovo;
+const NOMI_VERI_464={avl:"Aston",rsoc:"Sociedad",atm:"Manzanares",bay:"Munchen",kol:"Koln",s04:"Emscher 04",mon:"Monaco",pau:"FC Pau",
+  farense:"Farense",ant:"Antwerp",kas:"Kasimpasa",sal:"1919"};
+const _RIT464={};/* id → [nome, sigla] del giro 453 tolti: la migrazione li porta al nome di prima */
+if(!_NO_G464)Object.keys(NOMI_VERI_464).forEach(id=>{_RIT464[id]=CLUB_NOMI_453[id];delete CLUB_NOMI_453[id];});
+const _PRIMA453={};/* id → [nome, sigla] effettivi del 7.999.219 (251 se c'era, altrimenti mkT): la migrazione li porta al nome nuovo */
 const _NOMI_OGGI_251={};/* id → [nome, sigla] delle righe mkT (prima della tabella): la migrazione li porta al nome definitivo */
-const _nomi251=(arr)=>arr.map(c=>{const t=CLUB_NOMI_251[c.id];if(!t)return c;_NOMI_OGGI_251[c.id]=[c.n,c.a];return _NO_G251?c:{...c,n:t[0],a:t[1]};});
-const _nc251=(id,oggi)=>(!_NO_G251&&CLUB_NOMI_251[id])?CLUB_NOMI_251[id][0]:oggi;
+const _nomi251=(arr)=>arr.map(c=>{const t=CLUB_NOMI_251[c.id];let r=c;if(t){_NOMI_OGGI_251[c.id]=[c.n,c.a];if(!_NO_G251)r={...c,n:t[0],a:t[1]};}
+  const t4=CLUB_NOMI_453[c.id];if(t4){if(!t)_NOMI_OGGI_251[c.id]=[c.n,c.a];_PRIMA453[c.id]=[r.n,r.a];if(!_NO_G453)r={...r,n:t4[0],a:t4[1]};}return r;});/* [giro 453] sopra il 251 */
+const _nc251=(id,oggi)=>(!_NO_G453&&CLUB_NOMI_453[id])?CLUB_NOMI_453[id][0]:(!_NO_G251&&CLUB_NOMI_251[id])?CLUB_NOMI_251[id][0]:oggi;/* [giro 453] il nome finale */
 const CLUBS=_nomi251([
   // -- ITALIA Lega A --
   mkT("juve","Torino Athletic","TAT",95,"#f5f5f5","#0f0f0f","🇮🇹","Lega A"),
@@ -361,7 +405,7 @@ const LEAGUE_RECORDS={
     ]
   },
   "Liga Ibérica 2":{
-    allTimeScorer:{name:"Andrés Cobeña",goals:208,club:_g248("FC Sarrià","FC Pelvanni"),era:"1990–2006"},
+    allTimeScorer:{name:"Andrés Cobeña",goals:208,club:_nc251("esp",_g248("FC Sarrià","FC Pelvanni")),era:"1990–2006"},
     seasonRecord:{name:"Iker Zubiaga",goals:30,club:_nc251("cel",_g248("FC Vigués","FC Oriolan")),season:"2012-13"},
     topScorers:[
       {name:"Andrés Cobeña",goals:208},{name:"Manolo Ledesmar",goals:182},
@@ -378,7 +422,7 @@ const LEAGUE_RECORDS={
   },
   "Premier Division":{
     allTimeScorer:{name:"Alan Fothergill",goals:292,club:"FC Manchester",era:"1992–2014"},
-    seasonRecord:{name:"Jamie Perkins",goals:41,club:"FC Stamford",season:"2011-12"},
+    seasonRecord:{name:"Jamie Perkins",goals:41,club:_nc251("che","FC Stamford"),season:"2011-12"},
     topScorers:[
       {name:"Alan Fothergill",goals:292},{name:"Wayne Dobbins",goals:254},
       {name:"Frank Mclaren",goals:219},{name:"Terry Blackwood",goals:187},{name:"Steve Hodgson",goals:162},
@@ -450,7 +494,7 @@ const LEAGUE_RECORDS={
   },
   "Championship":{
     allTimeScorer:{name:"Dean Whitfield",goals:163,club:_nc251("nor","FC Canaries"),era:"1988–2006"},
-    seasonRecord:{name:"Billy Horton",goals:34,club:"FC Foxshire",season:"2013-14"},
+    seasonRecord:{name:"Billy Horton",goals:34,club:_nc251("lei","FC Foxshire"),season:"2013-14"},
     topScorers:[
       {name:"Dean Whitfield",goals:163},{name:"Gary Pemberton",goals:141},
       {name:"Billy Horton",goals:119},{name:"Steve Charlton",goals:88},{name:"Tony Bainbridge",goals:72},
@@ -482,18 +526,18 @@ const compLbl=x=>{const v=String(x==null?"":x);if(typeof window!=="undefined"&&w
 const EURO_COMP_WINNERS={
   UCL:[
     {s:2024,club:"CF Madrid",nat:"🇪🇸"},{s:2023,club:"FC Manchester",nat:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},
-    {s:2022,club:"CF Madrid",nat:"🇪🇸"},{s:2021,club:"FC Stamford",nat:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},
+    {s:2022,club:"CF Madrid",nat:"🇪🇸"},{s:2021,club:_nc251("che","FC Stamford"),nat:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},
     {s:2020,club:_nc251("bay",_g248("FC Isar","FC Valdenau")),nat:"🇩🇪"},{s:2019,club:"FC Merseyside",nat:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},
     {s:2018,club:"CF Madrid",nat:"🇪🇸"},
   ],
   UEL:[
     {s:2024,club:"FC Bergamo",nat:"🇮🇹"},{s:2023,club:"FC Hispalense",nat:"🇪🇸"},
-    {s:2022,club:"FC Frankfurt",nat:"🇩🇪"},{s:2021,club:"FC Submarino",nat:"🇪🇸"},
-    {s:2020,club:"FC Hispalense",nat:"🇪🇸"},{s:2019,club:"FC Stamford",nat:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},
-    {s:2018,club:"AT Manzanares",nat:"🇪🇸"},
+    {s:2022,club:"FC Frankfurt",nat:"🇩🇪"},{s:2021,club:_nc251("vill","FC Submarino"),nat:"🇪🇸"},
+    {s:2020,club:"FC Hispalense",nat:"🇪🇸"},{s:2019,club:_nc251("che","FC Stamford"),nat:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},
+    {s:2018,club:_nc251("atm","AT Manzanares"),nat:"🇪🇸"},
   ],
   UECL:[
-    {s:2024,club:"FC Stamford",nat:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},{s:2023,club:"FC Hammers",nat:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},
+    {s:2024,club:_nc251("che","FC Stamford"),nat:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},{s:2023,club:_nc251("whu","FC Hammers"),nat:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},
     {s:2022,club:"FC Capitale",nat:"🇮🇹"},
   ],
 };
@@ -525,7 +569,11 @@ const _surnBG=(n)=>{const t=String(n||"").trim().split(" ").filter(Boolean);let 
 const CLUB_FOUNDED={sal:1919,juve:1897,inter:1908,milan:1899,nap:1926,rom:1927,laz:1900,fio:1926,tor:1906,ata:1907,bol:1909,gen:1893,sam:1946,cag:1920,ven:1907,par:1913,pal:1900,lec:1908,ver:1903,spe:1906,cre:1903,mod:1912,ces:1940,pis:1909,fro:1928,samp:1920,
   rma:1902,bar:1899,atm:1903,sev:1890,val:1919,bet:1907,ath:1898,liv:1892,mun:1878,mcy:1880,che:1905,ars:1886,tot:1882,new:1892,whu:1895,avl:1874,eve:1878,
   bay:1900,bvb:1909,psg:1970,marse:1899,lyon:1950,mon:1924,ben:1904,por:1893,spo:1906,ajax:1900,psv:1913,feye:1908,gal:1905,fenk:1907,bes:1903,tra:1967,and:1908,club:1891};
-const clubFoundedYear=(id)=>CLUB_FOUNDED[id]||(1897+(Math.abs(hashStr("fnd|"+String(id||"club")))%33));
+/* [giro 458 PO-593 — rosso __CPM_NO_G458B] un club RINOMINATO dal giro 453 non porta piu' l'anno di fondazione del club vero
+   (sugli striscioni «DAL 1919», «SINCE 1905»: l'anno e' un riconoscimento quanto il nome — il 453 aveva messo «1919» fra le parole
+   vere). Per quei club vale l'anno di fantasia deterministico che gia' usano gli altri; per tutti gli altri nulla cambia. */
+const _NO_G458B=typeof window!=="undefined"&&!!window.__CPM_NO_G458B;
+const clubFoundedYear=(id)=>((!_NO_G458B&&!_NO_G453&&CLUB_NOMI_453[id])?0:CLUB_FOUNDED[id])||(1897+(Math.abs(hashStr("fnd|"+String(id||"club")))%33));
 /* [giro 296 PO-535 «Nome corto apposta», decisione PO 18/11 20:30] OGNI CLUB HA ANCHE UN NOME CORTO, accanto a nome e sigla.
    MISURA (giro 272 dubbio 3, rimisurato al 296 a 375x667): in cerimonia dopo i rigori la striscia in alto ha ~62-77 px per il nome;
    «Salernum 1919» (71,6 px) non ci sta e la scala NomeSquadra182 scendeva alla sigla: «SLR» scritto accanto allo stemma che dice
@@ -537,8 +585,8 @@ const clubFoundedYear=(id)=>CLUB_FOUNDED[id]||(1897+(Math.abs(hashStr("fnd|"+Str
 const CLUB_CORTI_296={
   lazio:"Celesti",sam:"Sampierd.",mun:"Rovers",wol:"Wolverh.",cel:"Ría Vigo",ray:"Madrid E.",mgb:"Niederrh.",ber:"Köpenick",psg:"Paris IdF",
   mtp:"Montpell.",spo:"Lisboa N.",casa:"Lisboa O.",vsc:"Vimaran.",rioave:"Vila Conde",bav:"Foz Douro",fama:"Famalic.",spa:"Spangen",
-  exc:"Kralingen",usj:"Brux. Sud",stu2:"St-Truiden",bch:"Anversa S.",bas:"Ist. Ovest",cat:"Catanzar.",sal:"Salernum",shu:"Sheffield",
-  wba:"West Brom.",stp:"Hafen",brn:"Braunschw.",val2:"Valencien.",lev:"Val. Nord",
+  exc:"Kralingen",usj:"Brux. Sud",stu2:"St-Truiden",bch:"Anversa S.",bas:"Ist. Ovest",cat:"Catanzar.",sal:(_NO_G453||!_NO_G464)?"Salernum":"Costiera"/* [giro 464] */,shu:_NO_G453?"Sheffield":"Forgeham",
+  wba:_NO_G453?"West Brom.":"Tipworth",rsoc:(_NO_G453||!_NO_G464)?"":"Donostia.",vld:(_NO_G453||!_NO_G460)?"":"Valliso."/* [giro 460] torna «FC Pucela» */,bla:_NO_G453?"":"Cottonford",stp:"Hafen",brn:"Braunschw.",val2:"Valencien.",lev:"Val. Nord",
 };
 const CORTO_MAX_296=10;
 const _PREF_SOC296=/^(?:FC|AC|CF|AT|SC|SS|US|AS|U\.S\.|A\.C\.|A\.S\.)\s+(?=\S)/;
