@@ -15,12 +15,15 @@
    eventi del giro 202), festa forzata; classifica e storico di stagione riempiti dal banco (18 squadre con punti, 5 partite con voto).
    ROSSO window.__CPM_NO_G224 (dall'avvio, stessa partita): la rassegna del giro 202 → DEVE essere bocciato.
    «Non giudicato» (partita non finita, rassegna/tabellino/scheda non trovati) = rosso. Verde e rosso stampati per ultimi.
+   [giro 472] avversario con nome FISSO (scenario-472.mjs) e scenario controllato (3-1, «Sostituito al 92'», «Fuochi»): una rinomina
+   non cambia piu' la partita (prima del 472 il 453 l'aveva portata da 1-1 a 3-1 e il 464 di nuovo a 1-1, senza che il guardiano lo dicesse).
    Foto in docs/sviluppo/giro224/. Uso: cd tests/visual && CPM_CHROME=/opt/pw-browsers/chromium node rassegna-224.mjs */
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, sleep } from './lib/harness.mjs';
 import { apriCarriera166, apriPrompt166, gioca166 } from './lib/partita-166.mjs';
 import { festa } from './misura-202.mjs';
+import { fissaAvversario472, leggiScenario472, scenarioOk472 } from './scenario-472.mjs';
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
 const FOTO = path.join(ROOT, 'docs', 'sviluppo', 'giro224'); fs.mkdirSync(FOTO, { recursive: true });
 const TETTO = 1.3, PIENA = 0.75, GAP = 8, FMIN = 12, MOBILI = [[360, 640], [375, 667], [390, 844]], PC = [1366, 768], SEME = 7304;
@@ -119,10 +122,13 @@ async function giudica(page, w, h, braccio, foto) {
 }
 async function prepara(pc, init) {
   const A = await apriCarriera166({ vp: pc ? { width: PC[0], height: PC[1] } : { width: 375, height: 667 }, mobile: !pc, init, nome: 'Collaudo Salienti' });
+  A.fx = await fissaAvversario472(A.page);/* [giro 472] avversario con nome fisso: una rinomina non cambia piu' la partita */
   await apriPrompt166(A.page); const g = await gioca166(A.page, 'solo', { seme: SEME }); await sleep(1200);
-  let n = 0; if (g.finita) { n = await riempi(A.page); await sleep(600); await festa(A.page); }
+  let n = 0; if (g.finita) { n = await riempi(A.page); await sleep(600); await festa(A.page); A.sc = await leggiScenario472(A.page); }
   return { A, g, n };
 }
+const scen = (A) => `scenario fisso ${A.fx && A.fx.ok ? A.fx.prima + '→' + A.fx.dopo : 'NON fissato ' + JSON.stringify(A.fx)} · ${A.sc ? A.sc.mio + '-' + A.sc.loro : '?'} · riquadro «${A.sc ? A.sc.testo.replace(/^.*?(VITTORIA|PAREGGIO|SCONFITTA)/, '$1').slice(0, 110) : '?'}»`;
+const scenOk = (A) => !!(A.fx && A.fx.ok && scenarioOk472(A.sc));
 
 console.log('S) accordi dei momenti chiave (statico)');
 const st = accordiStatici();
@@ -133,6 +139,7 @@ console.log('A) verde — mobile 360x640 · 375x667 · 390x844');
   const { A, g, n } = await prepara(false, {});
   try {
     ok(verde, g.finita && n >= 16, `partita finita ${JSON.stringify(g.score)} · classifica del banco ${n} squadre`);
+    ok(verde, scenOk(A), scen(A));
     const acc = await A.page.evaluate(() => typeof momentoPiazzato224 === 'function' ? [momentoPiazzato224('rigore', 9), momentoPiazzato224('punizione', 18)] : null);
     ok(verde, acc && acc.every(x => !MALE_T(x)) && /Tuo gol su punizione al 18'/.test(acc[1]), `momento del gol su palla ferma: ${JSON.stringify(acc)}`);
     for (const [w, h] of MOBILI) { const r = await giudica(A.page, w, h, 'verde', 'dopo'); ok(verde, r.passa, r.msg); }
@@ -146,6 +153,7 @@ console.log('B) verde — PC 1366x768');
   const { A, g } = await prepara(true, {});
   try {
     ok(verde, g.finita, `partita finita ${JSON.stringify(g.score)}`);
+    ok(verde, scenOk(A), scen(A));
     const r = await giudica(A.page, PC[0], PC[1], 'verde', 'dopo'); ok(verde, r.passa, r.msg);
     ok(verde, A.errs.length === 0, `zero errori di pagina ${A.errs.length ? JSON.stringify(A.errs.slice(0, 2)) : ''}`);
   } catch (e) { ok(verde, false, 'non giudicato: ' + String(e.message).slice(0, 160)); }
@@ -159,7 +167,7 @@ console.log('R) rosso __CPM_NO_G224');
     for (const [w, h] of [[360, 640], [375, 667], [390, 844]]) { const r = await giudica(A.page, w, h, 'rosso', 'prima'); esiti.push(r); console.log('    ' + r.msg); }
     const acc = await A.page.evaluate(() => typeof momentoPiazzato224 === 'function' ? momentoPiazzato224('punizione', 18) : null);
     console.log(`    momento del gol su punizione: ${JSON.stringify(acc)}`);
-    const giudicato = g.finita && esiti.every(r => r.S) && acc != null;
+    const giudicato = g.finita && esiti.every(r => r.S) && acc != null && scenOk(A); console.log('    ' + scen(A));
     ok(rosso, giudicato && esiti.every(r => !r.passa) && MALE_T(acc), `rosso bocciato su ${esiti.filter(r => !r.passa).length}/${esiti.length} viewport · accordo sbagliato ${MALE_T(acc || '')} (giudicato ${giudicato})`);
   } catch (e) { ok(rosso, false, 'non giudicato: ' + String(e.message).slice(0, 160)); }
   await A.b.close(); A.srv.close();

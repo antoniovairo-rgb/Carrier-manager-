@@ -45673,6 +45673,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
      (prime 5, la tua zona, ultime 3, zone colorate), i tuoi numeri di stagione e l'anteprima della prossima partita, tutto letto dal
      salvataggio (se un dato manca la riga non compare). Rosso __CPM_NO_G224 = la rassegna del giro 202. */
   const _g224=()=>_g202()&&_g224x();
+  const _g472=()=>_g202()&&!(typeof window!=='undefined'&&window.__CPM_NO_G472);/* [giro 472] riquadro del risultato a chip (scheda 1 entro 1,3 schermi a 360x640). Rosso __CPM_NO_G472 */
   const _T200=_g224()?["Risultato e statistiche","Voto e giocate","I giornali","Classifica e prossima partita"]:["Risultato e voto","Le tue giocate","I giornali","Classifica e prossima partita"],_C200=_g224()?["Risultato","Voto e giocate","Giornali","Classifica"]:["Risultato","Giocate","Giornali","Classifica"];
   /* [giro 239 · PO-507b, dal giro 232 dubbio 6 — rosso __CPM_NO_G239] dopo una gara a eliminazione diretta la scheda 4 mostra il
      TABELLONE (rassegnaComp232 tipo "tabellone"), non una classifica: l'etichetta in basso lo dice («4/4 · Tabellone», e il puntino
@@ -47850,11 +47851,17 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                     <div data-cpm="barra286-dx" style={{height:3,borderRadius:RAD.pill,background:_c286h.dx||scoreAwayCol||"#ef4444",marginTop:4,width:"56%"}}/>
                   </div>
                 </div>
+                {_g472()?(<div data-cpm="riq472" style={{display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",rowGap:SP.xs,columnGap:SP.xs+2,marginTop:SP.xs}}>{/* [giro 472] la scheda 1 a 360x640 sforava il tetto di 1,3 schermi (1,32) con «Sostituito» e «Fuochi» insieme: esito e minuti diventano due chip sulla stessa fila (a capo solo se non ci stanno), la festa resta una riga di testo sotto, senza cornice (in chip andava su due righe e costava piu' di quanto si risparmiava: misurato 1,327 contro 1,317). Stesse parole, nessuna informazione tolta. Rosso __CPM_NO_G472 = tre righe impilate */}
+                  <div data-cpm="riq472-esito" style={{padding:"4px 14px",borderRadius:RAD.xl,fontSize:FS.caption,fontWeight:800,letterSpacing:1,lineHeight:1.3,background:_hWon?"rgba(34,197,94,0.16)":_hDrew?"rgba(245,158,11,0.14)":"rgba(239,68,68,0.14)",border:`1px solid ${_hWon?"#22c55e":_hDrew?"#f59e0b":"#ef4444"}55`,color:_hWon?"#4ade80":_hDrew?"#fbbf24":"#f87171"}}>{winning?"VITTORIA":_hDrew?(_drawShootout?(_shootoutWon?"VITTORIA AI RIGORI":"SCONFITTA AI RIGORI"):"PAREGGIO"):"SCONFITTA"}</div>
+                  {(subbedOff||benchStart)&&<div data-cpm="riq472-min" style={{padding:"4px 10px",borderRadius:RAD.xl,fontSize:FS.caption,fontWeight:700,lineHeight:1.3,background:"rgba(255,255,255,0.07)",border:"1px solid rgba(255,255,255,0.14)",color:"rgba(255,255,255,0.72)"}}>⏱ {(_g253&&benchStart&&onBench&&!subbedOff)?"Non entrato · 0' giocati"/* [giro 253] mai entrato dalla panchina: la riga non puo' dire «Entrato al 60'» */:benchStart?`Entrato al ${benchMinute}' · ${Math.max(0,90-(benchMinute||60))}' giocati`:`Sostituito al ${subOffMinRef.current}' · ${subOffMinRef.current}' giocati`}</div>}
+                  {_celebTier>=1&&<div data-cpm="riq472-festa" style={{flexBasis:"100%",fontSize:FS.caption,fontWeight:700,lineHeight:1.3,color:"#ffe9b0"}}>{_celebTier>=3?"🏆 Fuochi d'artificio: la squadra alza il trofeo sotto la curva!":_celebTier>=2?"🎆 Che notte! Tutti sotto la curva ad abbracciare i tifosi!":"🎉 La squadra festeggia sotto la curva!"}</div>}
+                </div>):(<>
                 <div style={{display:"inline-block",marginTop:_g202()?4:10,padding:"4px 14px",borderRadius:RAD.xl,fontSize:FS.caption,fontWeight:800,letterSpacing:1,background:_hWon?"rgba(34,197,94,0.16)":_hDrew?"rgba(245,158,11,0.14)":"rgba(239,68,68,0.14)",border:`1px solid ${_hWon?"#22c55e":_hDrew?"#f59e0b":"#ef4444"}55`,color:_hWon?"#4ade80":_hDrew?"#fbbf24":"#f87171"}}>{winning?"VITTORIA":_hDrew?(_drawShootout?(_shootoutWon?"VITTORIA AI RIGORI":"SCONFITTA AI RIGORI"):"PAREGGIO"):"SCONFITTA"}</div>
                 {(subbedOff||benchStart)&&<div style={{marginTop:8,fontSize:FS.caption,fontWeight:700,color:"rgba(255,255,255,0.6)"}}>{/* [7.38.0 Sezione 8] minuti giocati quando non è un 90' pieno */}
                   ⏱ {(_g253&&benchStart&&onBench&&!subbedOff)?"Non entrato · 0' giocati"/* [giro 253] mai entrato dalla panchina: la riga non puo' dire «Entrato al 60'» */:benchStart?`Entrato al ${benchMinute}' · ${Math.max(0,90-(benchMinute||60))}' giocati`:`Sostituito al ${subOffMinRef.current}' · ${subOffMinRef.current}' giocati`}
                 </div>}
                 {_celebTier>=1&&<div style={{marginTop:_g202()?4:10,fontSize:FS.caption,fontWeight:700,color:"#ffe9b0"}}>{_celebTier>=3?"🏆 Fuochi d'artificio: la squadra alza il trofeo sotto la curva!":_celebTier>=2?"🎆 Che notte! Tutti sotto la curva ad abbracciare i tifosi!":"🎉 La squadra festeggia sotto la curva!"}</div>}
+                </>)}
               </div>
             </div>);
           })()}
