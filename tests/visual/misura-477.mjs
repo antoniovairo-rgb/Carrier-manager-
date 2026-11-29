@@ -50,7 +50,16 @@ function misuraDom() {
     aria: b.getAttribute('aria-label') || '', testo: (b.textContent || '').trim(), svg: !!b.querySelector('svg'),
     forma: { raggio: cs.borderTopLeftRadius, font: cs.fontFamily, fondo: cs.backgroundColor, bordo: cs.borderTopWidth + ' ' + cs.borderTopStyle, classe: b.className || '' },
     pausa: pcs ? { raggio: pcs.borderTopLeftRadius, font: pcs.fontFamily, fondo: pcs.backgroundColor, bordo: pcs.borderTopWidth + ' ' + pcs.borderTopStyle, classe: pz.className || '' } : null,
-    tocca };
+    tocca, g490: (() => { /* [giro 490] ingombro nella scena: area, fondo trasparente, bordo/puntino oro, contrasto nel caso peggiore, centro della scena */
+      const c = b.offsetParent ? b.offsetParent.getBoundingClientRect() : null;
+      const cen = c ? { left: c.left + c.width * 0.25, right: c.left + c.width * 0.75, top: c.top + c.height * 0.25, bottom: c.top + c.height * 0.75 } : null;
+      const sopraCentro = cen ? !(r.right <= cen.left || r.left >= cen.right || r.bottom <= cen.top || r.top >= cen.bottom) : null;
+      const comp = (f, sotto) => ({ r: f.r * f.a + sotto * (1 - f.a), g: f.g * f.a + sotto * (1 - f.a), b: f.b * f.a + sotto * (1 - f.a) });
+      const contPeggio = ink && bg ? +Math.min(ratio(ink, comp(bg, 255)), ratio(ink, comp(bg, 0))).toFixed(2) : null;
+      return { discreto: b.getAttribute('data-discreto490') === '1', area: Math.round(r.width * r.height), fondoA: bg ? bg.a : null, fondo: cs.backgroundColor,
+        bordo: cs.borderTopWidth + ' ' + cs.borderTopStyle + ' ' + cs.borderTopColor, puntino: !!b.querySelector('[data-cpm="puntino490"]'),
+        contPeggio, sopraCentro, contenitore: c ? [Math.round(c.width), Math.round(c.height)] : null };
+    })() };
 }
 
 async function tocca(page, v) {
@@ -59,15 +68,16 @@ async function tocca(page, v) {
   if (v.mobile) await page.touchscreen.tap(r.x, r.y); else await page.mouse.click(r.x, r.y);
   return true;
 }
-const scatta = async (page, foto, nome) => { if (!foto) return null; fs.mkdirSync(DIRF, { recursive: true }); const p = path.join(DIRF, `477-${nome}.png`); await page.screenshot({ path: p }); return p; };
+const PREF = process.env.CPM_FOTO_PREFISSO || '477'; const FSOLO = process.env.CPM_FOTO_SOLO ? new RegExp(process.env.CPM_FOTO_SOLO) : null;
+const scatta = async (page, foto, nome) => { if (!foto || (FSOLO && !FSOLO.test(nome))) return null; fs.mkdirSync(DIRF, { recursive: true }); const p = path.join(DIRF, `${PREF}-${nome}.png`); await page.screenshot({ path: p }); return p; };
 
 async function vista(browser, port, v, o) {
   const ctx = await browser.newContext({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: o.foto ? 2 : 1, isMobile: !!v.mobile, hasTouch: !!v.mobile });
   const page = await ctx.newPage(); await installCdnRoutes(page);
   const errs = []; page.on('pageerror', e => errs.push(String(e && e.message || e).slice(0, 160)));
-  await page.addInitScript(([r, n]) => { window.__CPM_GLB = false; if (r) window.__CPM_NO_G476 = 1; if (n) window.__CPM_NO_G477 = 1;
+  await page.addInitScript(([r, n, q]) => { window.__CPM_GLB = false; if (r) window.__CPM_NO_G476 = 1; if (n) window.__CPM_NO_G477 = 1; if (q) window.__CPM_NO_G490 = 1;
     if (sessionStorage.getItem('seme477')) return; sessionStorage.setItem('seme477', '1');
-    for (const [k, x] of Object.entries({ 'cpm-devtools': '0', 'cpm-match-speed': '1', 'cpm-intro-seen': '1' })) { try { localStorage.setItem(k, x); } catch (e) {} } }, [!!o.rosso476, !!o.rosso]);
+    for (const [k, x] of Object.entries({ 'cpm-devtools': '0', 'cpm-match-speed': '1', 'cpm-intro-seen': '1' })) { try { localStorage.setItem(k, x); } catch (e) {} } }, [!!o.rosso476, !!o.rosso, !!o.rosso490]);
   const R = { err: null, passi: [] };
   const M = async (nome) => { const m = await page.evaluate(misuraDom); m.nome = nome; R.passi.push(m); if (o.foto && o.foto !== 'no') await scatta(page, true, `${v.k}-${nome}`); return m; };
   try {
@@ -109,7 +119,9 @@ async function vista(browser, port, v, o) {
       } else R.err = 'pulsante assente per il ritorno';
       /* una scena forzata: il pulsante nelle scene */
       const ok = await page.evaluate(() => { try { window.__CPM_FORCE_SIT(3); return true; } catch (e) { return false; } });
-      if (ok) { await page.waitForFunction(() => /^hl_/.test(window.__CPM_PHASE && window.__CPM_PHASE() || ''), null, { timeout: 20000 }).catch(() => {}); await sleep(1200); await M('scena'); }
+      if (ok) { await page.waitForFunction(() => /^hl_/.test(window.__CPM_PHASE && window.__CPM_PHASE() || ''), null, { timeout: 20000 }).catch(() => {}); await sleep(1200); await M('scena');
+        /* [giro 490] lo stato acceso dentro una scena: un tocco e si misura di nuovo */
+        if (await tocca(page, v)) { await sleep(300); await M('scena-accesa'); } }
     }
     /* tastiera (solo PC): H due volte, il modo cambia e torna */
     if (!v.mobile) { const modo = () => page.evaluate(() => { const b = document.querySelector('[data-cpm="salienti476"]'); return b ? b.getAttribute('data-modo') : null; });
@@ -122,14 +134,14 @@ async function vista(browser, port, v, o) {
   R.errs = errs; await ctx.close(); return R;
 }
 
-export async function misura477({ rosso = false, rosso476 = false, viste = VISTE, foto = '', log = () => {} } = {}) {
+export async function misura477({ rosso = false, rosso476 = false, rosso490 = false, viste = VISTE, foto = '', log = () => {} } = {}) {
   const server = await startServer(); const port = server.address().port;
   const browser = await launchBrowser(); const out = {};
-  try { for (const v of viste) { log(`${v.k} ${v.w}x${v.h}`); out[v.k] = await vista(browser, port, v, { rosso, rosso476, foto }); } }
+  try { for (const v of viste) { log(`${v.k} ${v.w}x${v.h}`); out[v.k] = await vista(browser, port, v, { rosso, rosso476, rosso490, foto }); } }
   finally { await browser.close(); server.close(); }
   return out;
 }
 if (process.argv[1] && process.argv[1].endsWith('misura-477.mjs')) {
-  const r = await misura477({ rosso: process.env.CPM_ROSSO === '1', foto: process.env.CPM_FOTO || '', log: s => console.error('· ' + s) });
+  const r = await misura477({ rosso: process.env.CPM_ROSSO === '1', rosso490: process.env.CPM_ROSSO490 === '1', foto: process.env.CPM_FOTO || '', log: s => console.error('· ' + s) });
   console.log(JSON.stringify(r, null, 1));
 }

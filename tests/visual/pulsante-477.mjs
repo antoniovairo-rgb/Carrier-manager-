@@ -12,14 +12,19 @@
      E  (solo PC) tasto H: il modo cambia e torna.
    «Non giudicato» (pagina non montata, pulsante mai trovato, errore di pagina) = ROSSO.
    ROSSO window.__CPM_NO_G477 (PC): devono cadere E (H non fa niente) e il fuoco di B. Uscita 0 solo se verde E rosso tornano.
-   CPM_SOLO=verde|rosso per un braccio solo (diagnosi). */
+   [giro 490 · PO-706 «troppo invasivo nella scena 3D»] G = ingombro del tasto nelle SCENE (fasi hl_*): area <= 48x48 (2304 px²),
+   fondo scuro semitrasparente (alfa < 1, mai oro pieno), solo icona (nessuna scritta), acceso = bordo oro + puntino oro, contrasto
+   dell'icona >= 4,5 nel caso peggiore (fondo composto sopra bianco e sopra nero), nessuna sovrapposizione con la testata/tabellone (D)
+   ne' col centro della scena (meta' centrale del contenitore in larghezza e in altezza). Nel 2D B resta com'era (tasto approvato).
+   ROSSO window.__CPM_NO_G490 (telefono): torna la pillola grande e G deve cadere.
+   CPM_SOLO=verde|rosso|rosso490 per un braccio solo (diagnosi). */
 import { misura477, VISTE } from './misura-477.mjs';
 const SOLO = process.env.CPM_SOLO || '';
 const log = s => console.log(s);
 const ORO = 'rgb(232, 180, 74)';
 
 function giudica(r) {
-  const ko = { A: [], B: [], C: [], D: [], E: [], F: [], NG: [] };
+  const ko = { A: [], B: [], C: [], D: [], E: [], F: [], G: [], NG: [] };
   for (const [v, R] of Object.entries(r)) {
     if (R.err) ko.NG.push(`${v}: ${R.err}`);
     if (R.errs && R.errs.length) ko.NG.push(`${v} errori di pagina: ${R.errs.join(' | ')}`);
@@ -38,11 +43,19 @@ function giudica(r) {
       else {
         if (p.forma.raggio !== p.pausa.raggio) ko.B.push(`${n} raggio ${p.forma.raggio} ≠ pausa ${p.pausa.raggio}`);
         if (p.forma.font !== p.pausa.font) ko.B.push(`${n} carattere diverso dalla testata`);
-        if (p.modo === '2d' && p.forma.fondo !== p.pausa.fondo) ko.B.push(`${n} fondo a riposo ${p.forma.fondo} ≠ pausa ${p.pausa.fondo}`);
-        if (p.modo === 'salienti' && p.forma.fondo !== ORO) ko.B.push(`${n} acceso con fondo ${p.forma.fondo} (atteso oro)`);
+        if (!/^hl_/.test(p.f || '') && p.modo === '2d' && p.forma.fondo !== p.pausa.fondo) ko.B.push(`${n} fondo a riposo ${p.forma.fondo} ≠ pausa ${p.pausa.fondo}`);
+        if (!/^hl_/.test(p.f || '') && p.modo === 'salienti' && p.forma.fondo !== ORO) ko.B.push(`${n} acceso con fondo ${p.forma.fondo} (atteso oro)`);
       }
       if (p.tocca.length) ko.D.push(`${n} copre ${p.tocca.join(', ')}`);
+      if (/^hl_/.test(p.f || '')) { const g = p.g490 || {};
+        if (!(g.area <= 2304)) ko.G.push(`${n} area ${g.area} px² (${p.w}x${p.h}) > 2304`);
+        if (!(g.fondoA < 1) || g.fondo === ORO) ko.G.push(`${n} fondo ${g.fondo} (atteso scuro semitrasparente)`);
+        if (p.testo) ko.G.push(`${n} scritta «${p.testo}» (attesa sola icona)`);
+        if (g.sopraCentro !== false) ko.G.push(`${n} sopra il centro della scena (${g.sopraCentro})`);
+        if (!(g.contPeggio >= 4.5)) ko.G.push(`${n} contrasto nel caso peggiore ${g.contPeggio}`);
+        if (p.modo === 'salienti' && !(g.puntino && /rgb\(232, 180, 74\)/.test(g.bordo || ''))) ko.G.push(`${n} acceso senza bordo/puntino oro (bordo ${g.bordo}, puntino ${g.puntino})`); }
     }
+    if (!P.some(p => /^hl_/.test(p.f || '') && !p.assente && p.modo === 'salienti')) ko.NG.push(`${v}: stato acceso mai misurato in una scena`);
     const f = R.fuoco;
     if (!f || !f.focusVisible || !/^solid 2px rgb\(232, 180, 74\)/.test(f.outline)) ko.F.push(`${v} fuoco da tastiera: ${f ? f.outline + (f.focusVisible ? '' : ' (non :focus-visible)') : 'non misurato'}`);
     /* C */
@@ -64,22 +77,29 @@ function giudica(r) {
 }
 const conta = ko => Object.values(ko).reduce((s, a) => s + a.length, 0);
 const stampa = (tag, ko) => { for (const [k, a] of Object.entries(ko)) for (const x of a) log(`  ✗ ${tag} ${k}: ${x}`); };
-const riassunto = r => { for (const [v, R] of Object.entries(r)) { log(`  [${v}] ` + (R.passi || []).map(p => `${p.nome}:${p.f}@${p.min}' ${p.assente ? 'ASSENTE' : `${p.modo} ${p.tw}x${p.th} c${p.cont}${p.velo ? ' velo' : ''}${p.campo ? ' campo' : ''}`}`).join(' · '));
+const riassunto = r => { for (const [v, R] of Object.entries(r)) { log(`  [${v}] ` + (R.passi || []).map(p => `${p.nome}:${p.f}@${p.min}' ${p.assente ? 'ASSENTE' : `${p.modo} ${p.tw}x${p.th} c${p.cont}${p.velo ? ' velo' : ''}${p.campo ? ' campo' : ''}${/^hl_/.test(p.f || '') && p.g490 ? ` [disegno ${p.w}x${p.h}=${p.g490.area}px² fondo ${p.g490.fondo} bordo ${p.g490.bordo}${p.g490.puntino ? ' puntino' : ''} cPeggio ${p.g490.contPeggio} centro ${p.g490.sopraCentro}]` : ''}`}`).join(' · '));
   log(`  [${v}] dopo il tocco ${JSON.stringify(R.dopoTocco)} · fuoco ${JSON.stringify(R.fuoco)} · tastiera ${JSON.stringify(R.tastiera || null)}`); } };
 
 let esito = true;
-if (SOLO !== 'rosso') {
+if (SOLO === '' || SOLO === 'verde') {
   const r = await misura477({ log: s => log('[verde] ' + s) }); riassunto(r);
   const ko = giudica(r); stampa('verde', ko);
   const ok = conta(ko) === 0; esito = esito && ok;
-  log(`${ok ? '✓' : '✗'} verde: ${ok ? 'A presente, area >=44, contrasto, SVG · B famiglia della testata, oro, fuoco · C passa e torna, minuto e punteggio mai indietro · D non copre niente · E tasto H' : conta(ko) + ' rilievi'}`);
+  log(`${ok ? '✓' : '✗'} verde: ${ok ? 'A presente, area >=44, contrasto, SVG · B famiglia della testata, oro, fuoco · C passa e torna, minuto e punteggio mai indietro · D non copre niente · E tasto H · G discreto nelle scene' : conta(ko) + ' rilievi'}`);
 }
-if (SOLO !== 'verde') {
+if (SOLO === '' || SOLO === 'rosso') {
   const r = await misura477({ rosso: true, viste: [VISTE[1]], log: s => log('[rosso] ' + s) }); riassunto(r);
   const ko = giudica(r); stampa('rosso', ko);
   const ok = !ko.NG.length && ko.E.length > 0 && ko.F.length > 0;
   esito = esito && ok;
   log(`${ok ? '✓' : '✗'} rosso (__CPM_NO_G477, PC): ${ok ? 'riproduce: H non fa niente, nessun contorno al fuoco' : 'NON riproduce (E ' + ko.E.length + ', fuoco ' + ko.F.length + (ko.NG.length ? '; non giudicato: ' + ko.NG.join(' | ') : '') + ')'}`);
+}
+if (SOLO === '' || SOLO === 'rosso490') {
+  const r = await misura477({ rosso490: true, viste: [VISTE[0]], log: s => log('[rosso490] ' + s) }); riassunto(r);
+  const ko = giudica(r); stampa('rosso490', ko);
+  const ok = !ko.NG.length && ko.G.length > 0;
+  esito = esito && ok;
+  log(`${ok ? '✓' : '✗'} rosso (__CPM_NO_G490, telefono): ${ok ? 'riproduce: torna la pillola grande (' + ko.G.length + ' rilievi di ingombro)' : 'NON riproduce (G ' + ko.G.length + (ko.NG.length ? '; non giudicato: ' + ko.NG.join(' | ') : '') + ')'}`);
 }
 log(esito ? 'PULSANTE-477 VERDE' : 'PULSANTE-477 ROSSO');
 process.exit(esito ? 0 : 1);
