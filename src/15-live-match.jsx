@@ -11718,6 +11718,33 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
      in oro, i comandi su tasto V2. Stesso markup della barra 7.901 (data-cpm, specchio, filo): cambiano solo i colori. Tema unico dalla tappa 4. */
   const _fx3=(t)=>{const c=(t&&(t.col||t.c))||"#2563eb";return{c,ink:inkSu945(c)};};const _fH3=_fx3(homeTeamObj),_fA3=_fx3(awayTeamObj);
   const _strisciaV2=(f,lato)=>({background:f.c,backgroundImage:"repeating-linear-gradient(115deg, rgba(255,255,255,0.07) 0 10px, rgba(255,255,255,0) 10px 20px)",alignSelf:"stretch",margin:"8px 0",padding:"0 8px",borderRadius:RAD.sm});
+  /* [giro 475 · PO-705, 28/11 «migliora i pulsanti in testata», foto 471-dopo-partita] I COMANDI DELLA TESTATA DELLA PARTITA SONO UNA
+     FAMIGLIA SOLA. Misurato prima (misura-475.mjs): pausa e altoparlante erano emoji senza riquadro (14x34 e 23x34, colore deciso
+     dall'emoji), la velocita' un quadratino 22x20: due stili; sul PC (puntatore fine) l'area di tocco era 11x28 · 23x28 · 22x20 (l'area
+     da 44 del giro 96b valeva solo col dito); il riquadro trasparente di pausa e audio saliva sul punteggio. Ora pausa · velocita' ·
+     audio (· taccuino in collaudo) sono quadrati UGUALI da _LATO475 px, alti quanto il punteggio e ai suoi lati (due a sinistra, due a
+     destra: il punteggio resta al centro, la riga del minuto torna solo minuto e meteo), icone SVG col colore del tema, area di tocco
+     44x44 con ogni puntatore (::after, classe cpm-t475 in src/00) e centri a 44 px l'uno dall'altro, cosi' nessuno ruba il dito al
+     vicino. Stato attivo in oro (TINTE.oro, icona TINTE.bg): pausa attiva (mostra ▶), audio spento (altoparlante barrato), velocita'
+     diversa da 1x; aria-label che dice lo stato, aria-pressed su pausa e audio. data-pausa417ok su pausa e audio: il giro 417 (in pausa
+     i comandi di gioco si spengono) li lascia vivi e spegne la velocita'. Rosso window.__CPM_NO_G475 = testata di prima. */
+  const _g475=!(typeof window!=='undefined'&&window.__CPM_NO_G475);
+  const _LATO475=28,_GAP475=44-_LATO475;
+  const _fasiCmd475=["playing","hl_intro","hl_move","hl_choose","hl_result"].includes(phase);
+  const _muto475=(()=>{try{return !!AudioMgr.getCfg().mute;}catch(_e){return false;}})();
+  const _sty475=(on)=>({width:_LATO475,height:_LATO475,flex:"0 0 auto",boxSizing:"border-box",padding:0,margin:0,border:"none",borderRadius:RAD.xs,cursor:"pointer",
+    display:"inline-flex",alignItems:"center",justifyContent:"center",background:on?TINTE.oro:TINTE.tasto,color:on?TINTE.bg:TINTE.testo,lineHeight:1,fontFamily:FONT_TV,fontSize:FS.body,fontWeight:800,fontVariantNumeric:"tabular-nums"});
+  const _ico475=(d)=><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{d}</svg>;
+  const _vel475=matchSpeed===1.5?"1,5×":matchSpeed+"×";
+  const _velDopo475=(()=>{const _i=MATCH_SPEEDS.indexOf(matchSpeed);const _n=MATCH_SPEEDS[(_i<0?0:(_i+1)%MATCH_SPEEDS.length)];return _n===1.5?"1,5×":_n+"×";})();
+  const _tPausa475=<button className="cpm-t475" data-cpm="pausa475" data-pausa417ok="" onClick={()=>setPaused(v=>!v)} aria-pressed={paused?"true":"false"} aria-label={paused?"Partita in pausa. Riprendi (P)":"Metti in pausa (P)"} title={paused?"Riprendi (P)":"Pausa (P)"} style={_sty475(paused)}>
+    {paused?_ico475(<path d="M8 5.5v13l10-6.5z" fill="currentColor"/>):_ico475(<><rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none"/></>)}</button>;
+  const _tVel475=<button className="cpm-t475" data-cpm="velocita475" onClick={()=>{const _i=MATCH_SPEEDS.indexOf(matchSpeed);const _n=MATCH_SPEEDS[(_i<0?0:(_i+1)%MATCH_SPEEDS.length)];setMatchSpeed(_n);try{localStorage.setItem("cpm-match-speed",String(_n));}catch(_e){}}}
+    aria-label={"Velocità della partita: "+_vel475+". Tocca per passare a "+_velDopo475+"."} title={"Velocità della partita — tocca per passare a "+_velDopo475} style={{..._sty475(matchSpeed!==1),fontSize:matchSpeed===1.5?FS.caption:FS.body,letterSpacing:matchSpeed===1.5?-.3:0}}>{_vel475}</button>;
+  const _tAudio475=<button className="cpm-t475" data-cpm="audio-partita" data-pausa417ok="" onClick={_apriAudio172} aria-pressed={_muto475?"true":"false"} aria-label={_muto475?"Audio della partita spento. Apri le impostazioni audio":"Audio della partita acceso. Apri le impostazioni audio"} title="Audio (mette in pausa)" style={_sty475(_muto475)}>
+    {_ico475(<><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>{_muto475?<><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/></>:<><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.2 6.5a7.5 7.5 0 0 1 0 11"/></>}</>)}</button>;
+  const _tNota475=<button className="cpm-t475" data-pausa417ok="" onClick={()=>{setPaused(true);const _c=_pickDefaultScene();let _d="";try{_d=(typeof draftBugNote==="function")?draftBugNote((window.__CPM_WATCH_SNAP&&window.__CPM_WATCH_SNAP())||null,_c):"";}catch(_e){}setBugNote({ctx:_c,txt:_d,auto:!!_d});}} aria-label="Segna un'azione sbagliata (mette in pausa)" title="Segna un'azione sbagliata (mette in pausa)" style={{..._sty475(false),color:TINTE.giallo}}>
+    {_ico475(<><path d="M12 4l9 16H3z"/><path d="M12 10v4.5"/><path d="M12 17.4v.1"/></>)}</button>;
   const _aVal901=_so214?(isMatchHome?soState.as:soState.hs):isMatchHome?score.away:score.home,_aCol901=(typeof window!=='undefined'&&window.__CPM_NO_SCORE23)?((isMatchHome?losing:winning)?"#4ade80":(isMatchHome?winning:losing)?"#f87171":"#f1f5f9"):"#f1f5f9";
   return(
     <div style={{width:"100%",maxWidth:isNarrow?undefined:((_largo292()&&(show3D||phase==="walkout"))?undefined:1100),marginLeft:"auto",marginRight:"auto",...((phase==="ended")?{flex:1,minHeight:0,display:"flex",flexDirection:"column"}:(phase==="matchday"&&!showScout&&_g114())?{flex:"1 0 auto",display:"flex",flexDirection:"column",...((_g253&&context==="trial")?{paddingLeft:SP.lg,paddingRight:SP.lg,boxSizing:"border-box"}:{})}/* [giro 114 G184-01] il pre-partita riempie l'area utile *//* [giro 253] nel provino 16 px di margine (il contenitore del provino non ne ha) */:(_g253&&context==="trial"&&phase==="formations")?{paddingLeft:SP.lg,paddingRight:SP.lg,boxSizing:"border-box"}:(isNarrow&&(show3D||phase==="walkout"))?{flex:1,minHeight:0,display:"flex",flexDirection:"column",background:"#050810"}:{})}}>
@@ -11865,23 +11892,27 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
               {/* Centro — risultato UNICO, minuto col puntino, etichetta di competizione piccola sotto */}
               {!(typeof window!=='undefined'&&window.__CPM_NO_G96B_D15)&&<style>{'@media(pointer:coarse){.cpm-t40m:not([style*="position"]){position:relative;z-index:1;}.cpm-t40m::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,'+(_no108("13")?42:44)+'px);height:max(100%,'+(_no108("13")?42:44)+'px);transform:translate(-50%,-50%);}}'}</style>}{/* [giro 108 G180-13] l'area di tocco allargata passa da 42 a 44 px (la soglia del collaudo). Rosso __CPM_NO_G108_13 */}
               <div style={{display:"flex",flexDirection:"column",alignItems:"center",flex:"0 0 auto",padding:"0 6px",minWidth:0}}>
-                <div data-cpm="risultato-v2" style={{fontSize:FS.h,fontWeight:900,lineHeight:1,letterSpacing:.4,fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap",background:TINTE.testo,borderRadius:RAD.xs,padding:"2px 9px",fontFamily:FONT_TV,fontWeight:800}}>
+                <div data-cpm="comandi475" style={_g475?{display:"flex",alignItems:"center",gap:8}:{display:"contents"}}>
+                {_g475&&<div style={{display:"flex",gap:_GAP475}}>{_fasiCmd475&&_tPausa475}{_fasiCmd475&&!_sh173&&_tVel475}</div>}
+                <div data-cpm="risultato-v2" style={{fontSize:FS.h,fontWeight:900,lineHeight:1,letterSpacing:.4,fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap",background:TINTE.testo,borderRadius:RAD.xs,padding:"2px 9px",fontFamily:FONT_TV,fontWeight:800,..._g475?{height:_LATO475,boxSizing:"border-box",display:"flex",alignItems:"center"}:{}}}>
                   <span style={{color:TINTE.bg}}>{_swap893?_aVal901:_hVal901}</span>
                   <span style={{color:"rgba(13,15,20,0.72)",padding:"0 5px"}}>–</span>
                   <span style={{color:TINTE.bg}}>{_swap893?_hVal901:_aVal901}</span>
                 </div>
-                <div style={{display:"flex",alignItems:"center",gap:3,marginTop:2}}>
+                {_g475&&<div style={{display:"flex",gap:_GAP475}}>{_g172&&_fasiAudio294.includes(phase)?_tAudio475:<span aria-hidden="true" style={{width:_LATO475}}/>}{devToolsOn()&&["playing","hl_intro","hl_move","hl_choose","hl_result","ended","ceremony"].includes(phase)?_tNota475:<span aria-hidden="true" style={{width:_LATO475}}/>}</div>}
+                </div>
+                <div style={{display:"flex",alignItems:"center",gap:3,marginTop:_g475?1:2,..._g475?{lineHeight:1.05}:{}}}>{/* [giro 475] colonna nei 60 px della barra: era alta 64 e il punteggio toccava il bordo */}
                   {phase==="playing"&&!paused&&<div style={{width:6,height:6,borderRadius:"50%",background:"#ef4444",boxShadow:"0 0 6px #ef4444",animation:"pulse 1s infinite",flexShrink:0}}/>}
                   {paused&&["playing","hl_intro","hl_move","hl_choose","hl_result"].includes(phase)&&<div style={{width:6,height:6,borderRadius:"50%",background:"#f59e0b",flexShrink:0}}/>}
                   <div data-cpm="minuto-v2" style={{fontSize:FS.small,fontWeight:800,color:TINTE.oro,letterSpacing:.3,fontVariantNumeric:"tabular-nums",fontFamily:FONT_TV,fontSize:FS.bodyLg}}>{_so214?"RIGORI":phase==="walkout"?"🏃":phase==="ceremony"?((ceremony&&ceremony.light)?"FT":"🏆"):phase==="ended"?"FT":`${clock}'`}</div>
                   <div style={{fontSize:FS.caption}} title={weatherNightDisp(weather,timeOfDay==="night")?.name}>{weatherNightDisp(weather,timeOfDay==="night")?.e||(timeOfDay==="day"?"☀️":"🌙")}</div>
-                  {["playing","hl_intro","hl_move","hl_choose","hl_result"].includes(phase)&&(
+                  {!_g475&&["playing","hl_intro","hl_move","hl_choose","hl_result"].includes(phase)&&(
                     <button className="cpm-t40m" onClick={()=>setPaused(v=>!v)} style={{background:"none",border:"none",cursor:"pointer",fontSize:FS.caption,padding:"11px 4px",margin:"-9px -3px",color:"rgba(255,255,255,0.6)",lineHeight:1,...(_hbV2108?{..._hbV2108,margin:"-14px -3px"}:{}),...(_t40m108?{marginLeft:10,marginRight:_no108("13")?22:26}:{})}} title={paused?"Riprendi (P)":"Pausa (P)"}>{paused?"▶":"⏸"}</button>
                   )}
-                  {_g172&&_fasiAudio294.includes(phase)&&(
+                  {!_g475&&_g172&&_fasiAudio294.includes(phase)&&(
                     <button data-cpm="audio-partita" className="cpm-t40m" onClick={_apriAudio172} aria-label="Audio della partita" title="Audio (mette in pausa)" style={{background:"none",border:"none",cursor:"pointer",fontSize:FS.caption,padding:"11px 4px",margin:"-9px -3px",color:"rgba(255,255,255,0.75)",lineHeight:1,...(_hbV2108?{..._hbV2108,margin:"-14px -3px"}:{}),...(_t40m108?{marginRight:_no108("13")?22:26}:{})}}>{_icoAudio172()}</button>
                   )}
-                  {["playing","hl_intro","hl_move","hl_choose","hl_result"].includes(phase)&&!_sh173/* [giro 173] */&&(
+                  {!_g475&&["playing","hl_intro","hl_move","hl_choose","hl_result"].includes(phase)&&!_sh173/* [giro 173] */&&(
                     <button className="cpm-t40m"
                       onClick={()=>{const _i=MATCH_SPEEDS.indexOf(matchSpeed);const _n=MATCH_SPEEDS[(_i<0?0:(_i+1)%MATCH_SPEEDS.length)];setMatchSpeed(_n);try{localStorage.setItem("cpm-match-speed",String(_n));}catch(_e){}}}
                       title={"Velocità della partita — tocca per passare a "+((()=>{const _i=MATCH_SPEEDS.indexOf(matchSpeed);const _n=MATCH_SPEEDS[(_i<0?0:(_i+1)%MATCH_SPEEDS.length)];return _n===1.5?"1,5×":_n+"×";})())}
@@ -11890,12 +11921,12 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                       {matchSpeed===1.5?"1,5×":matchSpeed+"×"}
                     </button>
                   )}
-                  {devToolsOn()&&["playing","hl_intro","hl_move","hl_choose","hl_result","ended","ceremony"].includes(phase)&&(
+                  {!_g475&&devToolsOn()&&["playing","hl_intro","hl_move","hl_choose","hl_result","ended","ceremony"].includes(phase)&&(
                     <button onClick={()=>{setPaused(true);const _c=_pickDefaultScene();let _d="";try{_d=(typeof draftBugNote==="function")?draftBugNote((window.__CPM_WATCH_SNAP&&window.__CPM_WATCH_SNAP())||null,_c):"";}catch(_e){}setBugNote({ctx:_c,txt:_d,auto:!!_d});}} className="cpm-t40m" style={{background:"none",border:"none",cursor:"pointer",fontSize:FS.caption,padding:"11px 4px",margin:"-9px -3px",color:TINTE.sec,lineHeight:1,...(_hb292?{..._hb292,margin:"-14px -3px"}:{})}} title="Segna un'azione sbagliata (mette in pausa)">⚠️</button>
                   )}
                 </div>
-                <div style={{position:"relative",marginTop:1}}>
-                  <div style={{fontSize:FS.caption,color:TINTE.sec,letterSpacing:.5,textTransform:"uppercase",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",maxWidth:118}}>{_compTag901}</div>
+                <div style={{position:"relative",marginTop:_g475?0:1}}>
+                  <div style={{fontSize:FS.caption,color:TINTE.sec,letterSpacing:.5,textTransform:"uppercase",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",maxWidth:118,..._g475?{lineHeight:1.15}:{}}}>{_compTag901}</div>
                   {(_swap893||(_fisse297&&_ripresa297&&!(typeof window!=='undefined'&&window.__CPM_NO893)))&&(clock|0)<=50&&<div data-cpm="cambio-campo" style={{position:"absolute",inset:0,textAlign:"center",fontSize:FS.caption,fontWeight:800,letterSpacing:.6,textTransform:"uppercase",color:"#fbbf24",background:"#0d1a33",borderRadius:RAD.xs,whiteSpace:"nowrap",animation:"cpmCambio905 3s ease forwards"}}>cambio campo</div>}
                 </div>
               </div>
