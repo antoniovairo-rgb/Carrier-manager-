@@ -29,7 +29,7 @@ def una(m):
             k = 1000.0 / im.size[0]; (a, b) = r['punti']['iridi']; return n, [round(a[0] * k), round(a[1] * k), round(b[0] * k), round(b[1] * k), round(r['punti']['bocca'][1] * k), 1], None
         # [rifiutate] i controlli della lettura robusta sono tarati per NON consegnare un selfie dubbio; sulle figurine nostre un rifiuto
         # per «proporzioni» o «fondo» (chiome lunghe, volti femminili dello staff) si rilegge coi margini larghi: i punti si guardano poi
-        # sul foglio di controllo (docs/collaudo-po/488-punti-rifiutate.png). fonte 2 = riletta coi margini larghi.
+        # sul foglio di controllo (docs/collaudo-po/488-punti-riletti.png). fonte 2 = riletta coi margini larghi.
         m0, v.MARGINE = v.MARGINE, 50.0
         try: r2 = v.leggi_robusta(im, capelli=m['capelli'], barba=('barba' in m['barba']), forza_nuova=True)
         finally: v.MARGINE = m0

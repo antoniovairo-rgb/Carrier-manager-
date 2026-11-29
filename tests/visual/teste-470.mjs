@@ -11,6 +11,8 @@ export const SOGGETTI = [[29, 'stempiato'], [3, 'lunghi-raccolti'], [5, 'ricci']
 const SOLO = process.env.CPM_SOLO ? process.env.CPM_SOLO.split(',').map(Number) : null, LOD = process.env.CPM_LOD || 'lod0', FUORI = process.env.CPM_FUORI || new URL('../../docs/collaudo-po', import.meta.url).pathname, L = +(process.env.CPM_LATO || 340), ORE = (process.env.CPM_ORE || 'giorno,notte').split(','), PREF = process.env.CPM_PREF || '470', SOPRA = process.env.CPM_SOPRA || '';
 const VISTE = [['davanti', 0, 2], ['di lato', 90, 2], ['tre quarti', 45, 2], ['da dietro', 180, 4]];
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const ctx = await b.newContext({ viewport: { width: 700, height: 700 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
+/* [giro 488] CPM_LABFLAG=__CPM_NO_G488: la riga bassa e' il codice del giro 478 (serve a rifare le tavole «478» con cui confrontare) */
+if (process.env.CPM_LABFLAG) await p.addInitScript(k => { window[k] = 1; }, process.env.CPM_LABFLAG);
 await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 }); { const e = await p.evaluate(() => window.LAB_ERR); if (e) { console.log(e); process.exit(1); } }
 const png = u => PNG.sync.read(Buffer.from(u.split(',')[1], 'base64'));
 const out = []; const elenco = SOLO ? SOLO.map(n => SOGGETTI.find(s => s[0] === n) || [n, 'fig' + n]) : SOGGETTI;
