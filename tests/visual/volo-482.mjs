@@ -15,7 +15,8 @@
             testa nella corsa (il follow-through della clip del calcio porta il braccio in alto dopo il contatto: e' il gesto, non si giudica).
             Comprende il secondo scrittore trovato col guardiano: pallonetto (shot_chip, +0,38 u) e «piazzato basso» (shot_one_on_one,
             +0,10 u) alzavano ancora il corpo 3D durante il calcio; ora la quota la porta la clip (regola del giro 177).
-     ROSSO  (__CPM_NO_G482) ogni scelta: py >= 0,15 u in almeno l'80% dei fotogrammi.
+     ROSSO  (__CPM_NO_G482) ogni scelta: py >= 0,15 u in almeno l'80% dei fotogrammi della CORSA (nel calcio di pallonetto e piazzato
+            basso il gesto procedurale riscrive la quota in assoluto, quindi li' il congelamento non si vede: misurato, 47% sull'azione intera).
    Servono almeno 6 fotogrammi della scena del tiro e il tocco al picco: sotto, NON GIUDICATO = rosso. Una scelta rossa si rifa' UNA
    volta su pagina nuova (ripetizione dichiarata, PROCESSO «Controlli instabili»).
    Uso: node volo-482.mjs · CPM_SOLO=verde|rosso · CPM_SCELTE=punta,corsa · CPM_PAR=2 */
@@ -30,16 +31,17 @@ function giudica(nome, rosso, R) {
   if (R.errs && R.errs.length) m.push('errore di pagina: ' + R.errs[0]);
   if (!R.ch || !R.ch.acts || !R.ch.acts.length || String(R.ch.acts[0]).indexOf(SCELTE[nome]) !== 0) m.push('non giudicato: la catena non ha proposto la scelta');
   if (!R.tocco) m.push('non giudicato: pugno al picco non raggiunto');
+  { const ul = (R.risolte || []).slice(-1)[0]; if (!ul || String(ul.label).indexOf(SCELTE[nome]) !== 0 || ul.key !== 'goal' && nome !== 'scarico') m.push(`non giudicato: risolta ${ul ? ul.label + ' → ' + ul.key : 'nessuna azione'}`); }
   /* l'azione: dalla scena del tiro alla fine del gesto (esultanza esclusa); le braccia si giudicano sulla corsa prima del contatto */
   const fr = [], corsa = []; let visto = false, cel0 = null; for (const r of R.righe) { if (!r.catena) continue; if (cel0 == null) cel0 = r.cel; if (String(r.fase).indexOf('hl_') !== 0 || r.g === 'lift' || r.cel > cel0) break;/* l'esultanza (contatore del gioco __CPM_CELN) chiude l'azione */
     if (r.at) visto = true; if (visto && !r.at && !r.g) break; fr.push(r); if (!visto) corsa.push(r); }
   const py = fr.map(r => r.py || 0), su = fr.map(r => r.su).filter(x => x != null);
   const mani = corsa.filter(r => r.mani && r.hdy != null).map(r => Math.max(...r.mani.filter(x => x != null)) - r.hdy);
-  const riga = `${fr.length} fotogrammi · tocco a py ${f(R.tocco && R.tocco.py)} · py max ${f(Math.max(...py, 0))} · py>=0,15 ${fr.length ? Math.round(100 * py.filter(x => x >= 0.15).length / fr.length) : 0}% · suola mediana ${f(med(su))} max ${f(su.length ? Math.max(...su) : null)} · mano-testa (corsa, ${corsa.length}) max ${f(mani.length ? Math.max(...mani) : null)}`;
+  const riga = `${fr.length} fotogrammi · tocco a py ${f(R.tocco && R.tocco.py)} · py max ${f(Math.max(...py, 0))} · py>=0,15 azione ${fr.length ? Math.round(100 * py.filter(x => x >= 0.15).length / fr.length) : 0}% corsa ${corsa.length ? Math.round(100 * corsa.filter(r => (r.py || 0) >= 0.15).length / corsa.length) : 0}% · suola mediana ${f(med(su))} max ${f(su.length ? Math.max(...su) : null)} · mano-testa (corsa, ${corsa.length}) max ${f(mani.length ? Math.max(...mani) : null)}`;
   if (fr.length < 6 || corsa.length < 3 || !visto) m.push(`non giudicato: ${fr.length} fotogrammi della scena del tiro, ${corsa.length} della corsa, gesto ${visto ? 'visto' : 'mai visto'} (servono 6 · 3 · visto)`);
   else if (!rosso) { if (Math.max(...py) > 0.02) m.push(`l'eroe vola: quota del corpo ${f(Math.max(...py))} u (tetto 0,02)`);
     if (med(su) > 0.08) m.push(`suola mediana ${f(med(su))} u (tetto 0,08)`); if (mani.length && Math.max(...mani) > 0) m.push(`una mano sopra la testa nella corsa (${f(Math.max(...mani))} u)`); }
-  else if (py.filter(x => x >= 0.15).length < 0.8 * fr.length) m.push('il rosso non riproduce: quota del corpo >= 0,15 u in meno dell\'80% dei fotogrammi');
+  else { const pc = corsa.map(r => r.py || 0); if (pc.filter(x => x >= 0.15).length < 0.8 * corsa.length) m.push('il rosso non riproduce: quota del corpo >= 0,15 u in meno dell\'80% dei fotogrammi della corsa'); }
   return { m, riga };
 }
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const finali = []; let esito = 0;
