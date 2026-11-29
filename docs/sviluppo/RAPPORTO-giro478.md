@@ -87,7 +87,64 @@ Limiti dello strumento, detti chiari:
 
 ## 4. Lettura robusta del ritratto (PO-702 · PO-703)
 
-LETTURA_ROBUSTA
+**Il difetto della madre** (occhi letti a y≈399 con cima 301 e bocca 484) è riprodotto sulle figurine: la lettura del 474, su una figurina
+ingrandita o con la luce di lato, mette gli occhi **sulle sopracciglia o sulla fronte** e consegna lo stesso (ultima riga della tavola:
+errore 125 e 435 millesimi).
+
+**Cura**: `tools/volto-478.py` (solo numpy e Pillow, nessuna libreria nuova, nessuna rete neurale), usato di default da `tools/volto-474.mjs`:
+1. **trova il volto** senza assumere fondo né inquadratura: correlazione sul contrasto locale contro il **volto medio di 935 figurine nostre**
+   (`tools/volto-478-media.png`, 3,8 KB, rigenerabile con `--costruisci`), a più scale e inclinazioni;
+2. **affina le iridi** (scuro rispetto alla guancia sotto quell'occhio, pesato col contrasto orizzontale) e **decide occhi o sopracciglia**: se
+   sotto il punto trovato c'è un'altra coppia «da occhi», gli occhi sono quella;
+3. **normalizza da solo**: porta gli occhi alla posizione e alla scala delle figurine (immagine 512², anche da un ritratto non quadrato) e se la
+   chioma tocca il bordo alto rifà tutto più piccolo;
+4. **sostituisce il fondo** con chiaro uniforme: 5 colori presi dal bordo, tiene solo ciò che è collegato al volto (i quadri spariscono);
+5. legge la riga con lo stesso codice del catalogo (`teste-467.leggi`, ora con due argomenti facoltativi: senza, il catalogo dà risultati
+   identici — verificato su 40 figurine su 40), forzando asse, occhi e finestra della bocca;
+6. **rifiuta** con un messaggio in italiano («scatta più frontale…») per: volto non trovato o tagliato, cima tagliata, testa inclinata oltre 10°,
+   luce troppo di lato, occhi o bocca non affidabili, proporzioni fuori dagli intervalli misurati su 500 figurine (allargati del 10 %), fondo che
+   entra nella testa. Al rifiuto `volto-474.mjs` esce con codice 3 e **non produce tavole**. `--vecchia` dà la lettura del 474.
+
+**Prove** (solo figurine del repo trasformate al volo; nulla salvato tranne la tavola): 64 figurine × 14 casi = 896 letture per braccio.
+Casi lievi: originale · spostata e ingrandita · muro con quadri e felpa scura · luce di lato · dal basso · «selfie» (tutto insieme, 3:4).
+Casi forti: testa tagliata · luce forte · dal basso forte · inclinata 20° · mezzo volto fuori · nessun volto.
+
+| | Verde | Rosso (`CPM_NO_G478=1`: lettura del 474, senza controlli) |
+|---|---|---|
+| **Accettate sbagliate (il mostro)** | **0** | **507** |
+| Casi lievi letti giusti (su 512) | 506 (98,8 %) | 244 (47,7 %) |
+| Casi lievi rifiutati | 6 (4 selfie, 1 dal basso, 1 quadri e felpa) | 72 |
+| Casi forti rifiutati (su 384) | 330 | 65 |
+| Casi forti accettati e giusti | 54 (53 «luce forte», 1 «dal basso forte») | 8 |
+| Errore delle accettate (millesimi) | mediano 4,3-5,2 · massimo 15,0 | mediano 46,6 · massimo 435 |
+
+Soglie (fissate dopo la misura dei due bracci): errore ≤ 22 millesimi (fra il massimo verde, 15, e il primo mostro, oltre 26) · giuste sui
+lievi ≥ 90 % · rifiuti sui lievi ≤ 10 % (il rifiuto non può essere la scappatoia) · accettate sbagliate = 0 · meno di 60 figurine = rosso.
+Guardiano: `npm run volto-478` (statico, senza browser, 3 min 52 s per i due bracci), **in coda a `npm run teste-470`**. Rieseguito da me sul
+build finale: verde col verde, rosso col rosso.
+
+**La tavola** `docs/collaudo-po/478-robustezza.png` (guardata): 5 figurine × 9 casi; cerchi verdi sugli occhi e riga rossa sulla bocca in
+tutte le caselle accettate (errore 2-7); «testa tagliata» e «dal basso forte» sempre col velo rosso; la figurina scura è **rifiutata anche in
+«dal basso» e «selfie» lievi** (proporzioni): è un rifiuto prudente, non un errore, ma è un limite. Ultima riga: la lettura vecchia sugli stessi
+casi. (Lì la casella «dal basso forte» dice «sbagliata · errore 2»: gli occhi sono giusti, è la scala a uscire dal 25 %.)
+
+**Prova col banco**: `volto-474.mjs` su un «selfie» finto della figurina 120 (480×640, in una cartella temporanea): accettato, occhi nelle
+orbite, nessun occhio sulla fronte; la versione «dal basso forte» è rifiutata. Nel repo non viene scritto nulla. Questa prova l'ha fatta il
+processo parallelo che ha scritto lo strumento; io ho rieseguito il guardiano e guardato la tavola, **non** ho rifatto la prova col banco.
+
+**Limiti, detti chiari**:
+- **nessun selfie vero è stato provato**: solo figurine trasformate. La prospettiva è un'omografia, la luce una rampa lineare. Occhiali, capelli
+  sul viso, ombre dure, fondi scuri o affollati dietro la testa **non sono provati**. Non posso confermare che il selfie della madre ora passi;
+- la luce di lato moderata **non viene tolta**: la lettura regge (lavora sul contrasto locale), ma il ritratto arriva al 3D con la sua luce;
+  «luce forte» viene per lo più accettata (53 su 64, tutte lette giuste);
+- la «verità» delle prove è il catalogo **solo dove concorda** con la lettura robusta dell'originale (64 figurine tenute su 108): è una
+  circolarità parziale.
+
+**Un fatto nuovo, fuori da questo giro ma importante**: confrontando le due letture su 318 figurine, il catalogo
+(`assets/aspetto/teste-467.json`) ha la riga degli occhi **più alta** della lettura robusta di oltre 20 millesimi in 102 figurine e di oltre
+40 in 43; mai più bassa. Su un foglio di 32 guardate, la lettura robusta sta sugli occhi e il catalogo su sopracciglia o fronte (52, 188, 392,
+443, 460); la bocca del catalogo a volte sale su baffi o naso (59, 290, 763, 884). Le teste 3D delle figurine oggi usano quelle righe.
+**Non l'ho verificato io sulle teste 3D** e non ho rigenerato il catalogo: vedi la domanda 4.
 
 ---
 
@@ -140,7 +197,12 @@ mister più chiaro e uniforme della figurina; i riccioli di notte sui capelli ne
 3. Lasciar perdere le tempie brizzolate (12 figurine circa) e chiudere solo il dente.
 
 **4 — Il selfie.**
-DOMANDA_SELFIE
+1. **La madre riprova il selfie del PO con lo strumento nuovo e mi dice l'esito: accettato (con la tavola) o rifiutato (col motivo)
+   (consigliata).** È l'unica prova vera: io ho solo figurine trasformate.
+2. **Rigenerare il catalogo delle 1.000 figurine con la lettura robusta**, in un giro dedicato: circa un terzo delle figurine ha oggi la riga
+   degli occhi sulle sopracciglia. Cambia i file derivati e le teste di tutti: va fatto con le foto prima e dopo.
+3. Aggiungere la correzione della luce di lato moderata (oggi la lettura regge ma il ritratto resta con la sua luce).
+4. Lasciare lo strumento com'è.
 
 **5 — Accendo?**
 1. **No: prima guardi queste foto (consigliata, già applicata: interruttore spento).**
@@ -157,7 +219,20 @@ DOMANDA_SELFIE
 | `CARRIER-MANAGER-AV.html` | ricomposto (`build-src`, `check-src` allineati) |
 | `tests/visual/teste-470-guardiano.mjs`, `package.json` | D6, D7, braccio rosso 478 |
 | `tests/visual/teste-470-partita.mjs` | `CPM_PRIMA=474`, `CPM_RICCI=1`, conteggio dei riccioli |
-FILE_FORK
+| `tools/teste-467.py` | `leggi(voce, im=None, forza=None)`: due argomenti facoltativi, catalogo identico senza |
+| `tools/volto-474.mjs` | lettura robusta di default, rifiuto con codice 3, `--vecchia` |
+| **Nuovi (lettura)** | `tools/volto-478.py` · `tools/volto-478-media.png` · `tests/visual/volto-478-prove.py` · `tests/visual/volto-478-guardiano.mjs` · `docs/collaudo-po/478-robustezza.png` |
 | **Nuovi** | `docs/collaudo-po/478-*.png` · questo rapporto |
 
-ESITO_CATENA
+**Catena del giro** (`node ci-runner.mjs giro teste-470 pelle-240 aspetto-412 tunnel-245`, sul build finale, notte fra 28 e 29/11):
+**21 verdi su 21**, nessun passo ripetuto. Verdi: `teste-470` (quattro bracci), `pelle-240`, `aspetto-412`, `tunnel-245` e le 17 sentinelle
+(`mappa-unica`, `test:logic`, `save-compat`, `replay`, `migrazione-194`, `design-system`, `tema-unico`, `griglia-mobile`, `render-3d-023`,
+`tunnel-285`, `home-298`, `web-237`, `career-critical`, `battito-264`, `partita-vera`, `gk-dive-sync`, `schermate-97`).
+
+Due cose da sapere su questa catena:
+- il guardiano della lettura (`volto-478`) è stato agganciato a `npm run teste-470` **dopo** la catena, perché lo strumento è arrivato mentre la
+  catena girava. L'ho eseguito a parte sul build finale (verde e rosso come devono) e ho rieseguito `mappa-unica` dopo aver toccato
+  `package.json` (verde). Il file di gioco non è cambiato fra la catena e il commit;
+- i file che la catena riscrive da sé (`docs/governo/STABILITA.json`, le schermate di `docs/collaudo-grafico/`) li ho riportati com'erano.
+
+**Non eseguiti**: gate 14/14 completo, guardiani di carriera, `spalle-146` (rosso anche su main, dichiarato nel 470), prova sul telefono.

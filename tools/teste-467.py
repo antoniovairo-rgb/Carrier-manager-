@@ -41,9 +41,12 @@ def sfondo(a):
     return m, bg
 
 
-def leggi(voce):
+def leggi(voce, im=None, forza=None):
+    """[giro 478] im = immagine gia' aperta (ritratto esterno normalizzato da tools/volto-478.py) al posto del file; forza = {'cx','iod0','occhi','pupille','bocca'} in pixel
+    a 512: asse, distanza attesa fra le pupille e riga degli occhi gia' trovati altrove (la ricerca degli occhi qui sotto scambia le sopracciglia
+    per gli occhi su un selfie). Senza i due argomenti il risultato e' quello di prima, bit per bit."""
     n = int(re.sub(r'\D', '', voce['id']))
-    im = Image.open(os.path.join(BASE, voce['file'])).convert('RGB')
+    im = (im if im is not None else Image.open(os.path.join(BASE, voce['file']))).convert('RGB')
     if im.size != (512, 512): im = im.resize((512, 512), Image.LANCZOS)
     a = np.asarray(im).astype(np.float32); H, W, _ = a.shape
     bgm, bg = sfondo(a); fg = ~bgm
@@ -69,7 +72,9 @@ def leggi(voce):
     gx = np.abs(np.diff(lum, axis=1))
     scuro = np.clip(skl * 0.92 - lum, 0, None)
     def finestra(arr, y, xa, xb): return arr[y, int(max(0, xa)):int(min(W - 1, xb))]
+    if forza: cx = float(forza.get('cx', cx))
     iod0 = alt * 0.235  # distanza attesa fra le pupille (misurata a vista sui primi ritratti; poi si affina)
+    if forza and forza.get('iod0'): iod0 = float(forza['iod0'])
     en = np.zeros(H)
     for y in range(y0, y1):
         l = finestra(gx, y, cx - iod0 * .85, cx - iod0 * .22); r = finestra(gx, y, cx + iod0 * .22, cx + iod0 * .85)
@@ -80,6 +85,7 @@ def leggi(voce):
     cand = [y for y in range(y0 + 3, y1 - 3) if ens[y] >= ens[y - 3:y + 4].max() - 1e-6 and ens[y] > 0.55 * ens[y0:y1].max()]
     var = lambda y: liscia(np.array([min(finestra(gx, yy, cx - iod0 * .85, cx - iod0 * .22).mean(), finestra(gx, yy, cx + iod0 * .22, cx + iod0 * .85).mean()) for yy in range(y - 4, y + 5)]), 3).max()
     occhi = max(cand, key=lambda y: var(y) + 0.02 * (y - y0)) if cand else int((y0 + y1) / 2)
+    if forza and forza.get('occhi') is not None: occhi = int(round(forza['occhi']))
     # pupille: baricentro dello scuro nelle due finestre, attorno alla riga degli occhi
     def pupilla(xa, xb):
         z = scuro[occhi - 5:occhi + 6, int(xa):int(xb)] ** 2; s = z.sum()
@@ -87,9 +93,11 @@ def leggi(voce):
         xs = np.arange(int(xa), int(xb)); ys = np.arange(occhi - 5, occhi + 6)
         return float((z.sum(axis=0) * xs).sum() / s), float((z.sum(axis=1) * ys).sum() / s)
     pl = pupilla(cx - iod0 * .80, cx - iod0 * .25); pr = pupilla(cx + iod0 * .25, cx + iod0 * .80)
+    if forza and forza.get('pupille'): pl, pr = [tuple(float(v) for v in p) for p in forza['pupille']]
     iod = pr[0] - pl[0]; oy = (pl[1] + pr[1]) / 2.0; cxo = (pl[0] + pr[0]) / 2.0
     # BOCCA: la linea fra le labbra = minimo di luminanza (rispetto alle righe vicine) nella finestra centrale, fra 1,13 e 1,47 distanze-pupille (misurato sui primi 16: 1,20-1,34; la base del naso sta a 1,0) sotto gli occhi
     m0, m1 = int(oy + iod * 1.13), int(oy + iod * 1.47)
+    if forza and forza.get('bocca'): m0, m1 = int(oy + iod * forza['bocca'][0]), int(oy + iod * forza['bocca'][1])
     cen = np.array([lum[y, int(cxo - iod * .28):int(cxo + iod * .28)].mean() for y in range(H)])
     ros = np.array([(a[y, int(cxo - iod * .22):int(cxo + iod * .22), 0] - a[y, int(cxo - iod * .22):int(cxo + iod * .22), 1]).mean() for y in range(H)])
     loc = liscia(cen, 21) - liscia(cen, 3)      # quanto la riga e' piu' scura dell'intorno

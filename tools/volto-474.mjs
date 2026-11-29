@@ -17,11 +17,16 @@
      --pelle rrggbb       carnagione del corpo. Senza: misurata sul ritratto come nel giro 225 (riquadro di guance e naso).
      --lod lod0|lod1|lod2 livello di dettaglio (lod0). --lato px (420). --ore giorno,notte. --470 rende col codice del giro 470 (confronto).
      --con-ritratto       mette il ritratto nella prima casella della tavola (la tavola resta fuori dal repo).
+     --vecchia            la lettura del giro 474 (teste-467 sull'immagine cosi' com'e', nessun controllo): solo per confronto.
+   [giro 478 · PO-702/703] LETTURA ROBUSTA di default (tools/volto-478.py): il volto viene cercato dovunque sia e di qualunque misura, il
+   ritratto viene raddrizzato, portato alla posizione e alla scala delle figurine, il fondo sostituito col chiaro delle figurine; al banco
+   va l'immagine NORMALIZZATA (in memoria, mai scritta). Il ritratto puo' non essere quadrato. Se la lettura non e' affidabile lo strumento
+   RIFIUTA con un messaggio («scatta piu' frontale…») ed esce con codice 3, senza produrre tavole.
    Serve: python3 con numpy e Pillow (misura del ritratto) e il browser del banco (CPM_CHROME, come per i guardiani). */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const QUI = path.dirname(fileURLToPath(import.meta.url)), REPO = path.resolve(QUI, '..');
 const arg = process.argv.slice(2), opz = { capelli: 'corti', barba: false, lod: 'lod0', lato: 420, ore: 'giorno,notte' }; let ritratto = null;
-for (let i = 0; i < arg.length; i++) { const a = arg[i]; if (a === '--barba') opz.barba = true; else if (a === '--misure') opz.misure = true; else if (a === '--470') opz.v470 = true; else if (a === '--con-ritratto') opz.conRitratto = true; else if (/^--(capelli|pelle|lod|lato|ore|fuori)$/.test(a)) opz[a.slice(2)] = arg[++i]; else if (!a.startsWith('--') && !ritratto) ritratto = a; else { console.error('opzione sconosciuta:', a); process.exit(2); } }
+for (let i = 0; i < arg.length; i++) { const a = arg[i]; if (a === '--barba') opz.barba = true; else if (a === '--misure') opz.misure = true; else if (a === '--470') opz.v470 = true; else if (a === '--con-ritratto') opz.conRitratto = true; else if (a === '--vecchia') opz.vecchia = true; else if (/^--(capelli|pelle|lod|lato|ore|fuori)$/.test(a)) opz[a.slice(2)] = arg[++i]; else if (!a.startsWith('--') && !ritratto) ritratto = a; else { console.error('opzione sconosciuta:', a); process.exit(2); } }
 if (!ritratto) { console.error('uso: node tools/volto-474.mjs /percorso/ritratto.png [--capelli "ricci medi"] [--barba] [--fuori cartella] (vedi la testa del file)'); process.exit(2); }
 const dentro = p => { const r = path.relative(REPO, path.resolve(p)); return !r.startsWith('..') && !path.isAbsolute(r); };
 ritratto = path.resolve(ritratto); if (!fs.existsSync(ritratto)) { console.error('ritratto non trovato:', ritratto); process.exit(2); }
@@ -38,21 +43,30 @@ base, f, cap, barba = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 def carica(nome, file):
     sp = importlib.util.spec_from_file_location(nome, os.path.join(base, 'tools', file)); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 t467 = carica('t467', 'teste-467.py'); fig = carica('fig', 'teste-470-figurine.py')
-r = t467.leggi({'id': '0', 'file': f, 'capelli': cap, 'barba': barba})
-im = Image.open(f).convert('RGB'); w, h = im.size
-a = np.asarray(im.crop((int(w * .40), int(h * .36), int(w * .60), int(h * .50)))).reshape(-1, 3).astype(float); m = np.median(a, axis=0)
-print(json.dumps({'riga': [r['o'], r['b'], r['c'], r['a'], r['q'], r['s'], r['h'], r['f'], fig.classe(cap), r['j'], 1 if barba == '1' else 0], 'pelle': '%02x%02x%02x' % tuple(int(round(v)) for v in m), 'lato': [w, h]}))
+vecchia = sys.argv[5] == '1'
+v478 = carica('v478', 'volto-478.py')
+e = v478.leggi_robusta(Image.open(f), cap, barba == '1', vecchia)
+if not e['ok']:
+    print(json.dumps({'rifiuto': e['messaggio'], 'motivo': e['motivo'], 'misure': e['misure']})); sys.exit(3)
+r = e['riga']; im = Image.open(f).convert('RGB'); w, h = im.size; n = im if vecchia else e['img']; nw, nh = n.size; b64 = None
+if not vecchia:
+    import io, base64
+    b = io.BytesIO(); n.save(b, 'PNG'); b64 = base64.b64encode(b.getvalue()).decode()
+a = np.asarray(n.crop((int(nw * .40), int(nh * .36), int(nw * .60), int(nh * .50)))).reshape(-1, 3).astype(float); m = np.median(a, axis=0)
+print(json.dumps({'riga': r[:8] + [fig.classe(cap), r[9], 1 if barba == '1' else 0], 'pelle': '%02x%02x%02x' % tuple(int(round(v)) for v in m), 'lato': [w, h], 'fiducia': e['fiducia'], 'misure': e['misure'], 'png': b64}))
 `;
-const mis = spawnSync('python3', ['-B', '-c', py, REPO, ritratto, opz.capelli, opz.barba ? '1' : '0'], { encoding: 'utf8' });
+const mis = spawnSync('python3', ['-B', '-c', py, REPO, ritratto, opz.capelli, opz.barba ? '1' : '0', opz.vecchia ? '1' : '0'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+if (mis.status === 3) { let R = {}; try { R = JSON.parse(mis.stdout.trim().split('\n').pop()); } catch (e) {} console.error('RITRATTO RIFIUTATO — ' + (R.rifiuto || 'lettura non affidabile') + (opz.misure ? '\n' + JSON.stringify(R.misure) : '') + '\n(nessuna tavola prodotta; --vecchia per la lettura del giro 474, senza controlli)'); process.exit(3); }
 if (mis.status !== 0) { console.error('misura del ritratto fallita (servono python3, numpy, Pillow; il ritratto dev\'essere un mezzo busto di fronte su fondo chiaro):\n' + (mis.stderr || '').split('\n').slice(-4).join('\n')); process.exit(1); }
 const M = JSON.parse(mis.stdout.trim().split('\n').pop()); if (opz.pelle) M.pelle = opz.pelle.replace('#', '');
-if (opz.misure) console.log('misure (millesimi del lato): occhi', M.riga[0], '· bocca', M.riga[1], '· cima', M.riga[2], '· capelli #' + M.riga[6], '· classe', M.riga[8], '· barba sulla mandibola', M.riga[10], '· carnagione #' + M.pelle, '· immagine', M.lato.join('×'));
-if (M.lato[0] !== M.lato[1]) console.log('⚠️ il ritratto non e\' quadrato (' + M.lato.join('×') + '): viene letto come quadrato, il volto puo\' uscire deformato');
+if (opz.misure) console.log('misure (millesimi del lato): occhi', M.riga[0], '· bocca', M.riga[1], '· cima', M.riga[2], '· capelli #' + M.riga[6], '· classe', M.riga[8], '· barba sulla mandibola', M.riga[10], '· carnagione #' + M.pelle, '· immagine', M.lato.join('×'), opz.vecchia ? '' : '· controlli ' + JSON.stringify(M.misure));
+if (opz.vecchia && M.lato[0] !== M.lato[1]) console.log('⚠️ il ritratto non e\' quadrato (' + M.lato.join('×') + '): viene letto come quadrato, il volto puo\' uscire deformato');
 /* 2) il banco, col ritratto servito in memoria */
 const { startServer, launchBrowser, installCdnRoutes } = await import(path.join(REPO, 'tests/visual/lib/harness.mjs'));
 const { PNG } = await import(path.join(REPO, 'tests/visual/node_modules/pngjs/lib/png.js')).then(m => m.default || m);
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const ctx = await b.newContext({ viewport: { width: 700, height: 700 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
-const corpo = fs.readFileSync(ritratto), tipo = /\.jpe?g$/i.test(ritratto) ? 'image/jpeg' : /\.webp$/i.test(ritratto) ? 'image/webp' : 'image/png';
+const corpo = M.png ? Buffer.from(M.png, 'base64') : fs.readFileSync(ritratto), tipo = M.png ? 'image/png' : /\.jpe?g$/i.test(ritratto) ? 'image/jpeg' : /\.webp$/i.test(ritratto) ? 'image/webp' : 'image/png';
+if (!opz.vecchia) console.log('lettura robusta: accettata (fiducia ' + M.fiducia + '); al banco va il ritratto normalizzato' + (opz.conRitratto ? ' (e\' quello della prima casella)' : ''));
 await p.route('**/__volto474__', r => r.fulfill({ status: 200, contentType: tipo, body: corpo }));
 if (opz.v470) await p.addInitScript(() => { window.__CPM_NO_G474 = 1; });
 await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 }); { const e = await p.evaluate(() => window.LAB_ERR); if (e) { console.error(e); process.exit(1); } }
