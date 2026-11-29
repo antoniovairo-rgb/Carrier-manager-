@@ -69,6 +69,7 @@ def scrivi_glb(dove, m):
     parti = [('POSITION', m['POSITION'].astype('<f4'), 5126, 'VEC3', False), ('NORMAL', m['NORMAL'].astype('<f4'), 5126, 'VEC3', False),
              ('TEXCOORD_0', m['TEXCOORD_0'].astype('<f4'), 5126, 'VEC2', False), ('JOINTS_0', m['JOINTS_0'].astype(np.uint8), 5121, 'VEC4', False),
              ('WEIGHTS_0', m['WEIGHTS_0'].astype('<f4'), 5126, 'VEC4', False), ('COLOR_0', m['COLOR_0'].astype(np.uint8), 5121, 'VEC4', True)]
+    if 'TEXCOORD_1' in m: parti.append(('TEXCOORD_1', m['TEXCOORD_1'].astype('<f4'), 5126, 'VEC2', False))   # [giro 488] seconda impaginazione
     idx = m['idx'].astype('<u2' if len(m['POSITION']) < 65536 else '<u4').ravel()
     buf = bytearray(); views = []; accs = []; attr = {}
     for nome, a, ct, tp, norm in parti:
@@ -322,7 +323,83 @@ def impagina(out, pagina):
     if mini.any():
         buoni = np.where(in_testa & ~mini)[0]; _, ii = cKDTree(Pn2[buoni]).query(Pn2[mini]); UV[mini] = UV[buoni[ii]]
     out['TEXCOORD_0'] = np.clip(UV, 0.002, 0.998).astype(np.float32)
+    out['_in_testa'] = in_testa; out['_mezza'] = mezza; out['_mini'] = mini
+    impagina488(out, pagina)
     return int(len(doppi))
+
+
+def impagina488(out, pagina):
+    """[giro 488] SECONDA IMPAGINAZIONE (attributo TEXCOORD_1; la prima resta identica per i bracci rossi dei giri prima).
+    Misurato nel 488: con la prima il volto ha ~1,0 mm per texel a 512², mentre la figurina ne porta 0,63 (512 pixel, 3,1 millesimi per
+    millimetro): la cottura buttava via un terzo abbondante della nitidezza, e mento e sottomento (sul bordo della lente radiale) stavano
+    a 2-3 mm per texel (striature). Qui: (1) le due mezze teste usano TUTTA l'altezza della trama (collo e petto, che sono pelle a tinta
+    unita, vanno in un angolo libero); (2) la lente non e' piu' un cono attorno a un punto ma un PIANORO ellittico che copre tutto il
+    mezzo volto (dal sottomento all'attaccatura, dalla mezzeria a ~55° di lato) a densita' piena, e scende dolcemente a DENS_FUORI
+    verso orecchio, nuca e sommita'. Mappa radiale monotona nello spazio dell'ellisse: nessun triangolo si ribalta."""
+    P = out['POSITION'].astype(np.float64); F = out['idx']; U0 = out['UV0'].astype(np.float64); in_testa = out['_in_testa']; mezza = out['_mezza']; n2 = len(P)
+    RX, RY, RHO2, DENS_FUORI = 0.058, 0.108, 1.8, 0.33
+    ALLUNGO = 1.45
+    def profilo(rho):
+        # raggio trasformato: pendenza 1 fino a 1, poi scende (coseno) a DENS_FUORI entro RHO2, poi costante
+        t = np.clip((rho - 1) / (RHO2 - 1), 0, 1); w = RHO2 - 1
+        dentro = np.minimum(rho, 1.0)
+        mezzo = w * (t - (1 - DENS_FUORI) * (t / 2 - np.sin(np.pi * t) / (2 * np.pi)))
+        fuori = np.maximum(rho - RHO2, 0) * DENS_FUORI
+        return dentro + np.where(rho > 1, mezzo, 0) + fuori
+    def lente(q, c, M):
+        e = (q - c) @ M.T; rho = np.linalg.norm(e, axis=1); r2 = profilo(rho); e2 = e * (r2 / np.maximum(rho, 1e-9))[:, None]
+        return c + e2 @ np.linalg.inv(M).T
+    if 'trasf488' not in pagina:
+        pagina['trasf488'] = {}
+        for nome in ('sx', 'dx'):
+            k = in_testa & (mezza == nome); sg = 1 if nome == 'dx' else -1
+            # sviluppo locale del mezzo volto: UV ≈ c0 + J·[x, y] sui vertici davanti (minimi quadrati)
+            az = np.degrees(np.arctan2(np.abs(P[:, 0] - C[0]), P[:, 2] - C[2])); fr = k & (az < 40) & (P[:, 1] > MY - 0.03) & (P[:, 1] < EY + 0.04)
+            A = np.c_[np.ones(fr.sum()), P[fr, 0], P[fr, 1]]; sol, *_ = np.linalg.lstsq(A, U0[fr], rcond=None); J = sol[1:].T   # d(uv)/d(x,y)
+            bers = np.array([C[0] + sg * 0.030, (EY + MY) / 2 + 0.008, 0.085]); iv = np.where(k)[0][np.argmin(((P[k] - bers) ** 2).sum(1))]; cen = U0[iv].copy()
+            M = np.diag([1 / RX, 1 / RY]) @ np.linalg.inv(J)
+            q = lente(U0[k], cen, M); best = None
+            for g in range(0, 180):
+                t = np.radians(g); R = np.array([[np.cos(t), -np.sin(t)], [np.sin(t), np.cos(t)]]); r = q @ R.T; lo, hi = r.min(0), r.max(0); wh = hi - lo
+                # la cella (mezza trama, tutta l'altezza) si riempie nei DUE versi: scala diversa in larghezza e in altezza (texel non
+                # quadrati sulla testa, al piu' ALLUNGO volte); fra le rotazioni vince quella che da' piu' texel in tutto
+                sx_, sy_ = (0.5 - 0.016) / wh[0], (1.0 - 0.016) / wh[1]; sx_, sy_ = min(sx_, sy_ * ALLUNGO), min(sy_, sx_ * ALLUNGO)
+                if best is None or sx_ * sy_ > best[0]: best = (sx_ * sy_, g, lo, wh, sx_, sy_)
+            _, g, lo, wh, sx_, sy_ = best; x0 = 0.5 if nome == 'dx' else 0.0
+            pagina['trasf488'][nome] = {'centro': [float(cen[0]), float(cen[1])], 'M': [[float(v) for v in r] for r in M], 'gradi': int(g), 'scala': [float(sx_), float(sy_)], 'da': [float(lo[0]), float(lo[1])], 'wh': [float(wh[0]), float(wh[1])], 'x0': x0}
+        # stessa scala per le due meta' (la piu' piccola per verso): stessa densita' a destra e a sinistra della mezzeria
+        scm = [min(pagina['trasf488'][nm]['scala'][i] for nm in ('sx', 'dx')) for i in (0, 1)]
+        for nm in ('sx', 'dx'):
+            tr = pagina['trasf488'][nm]; tr['scala'] = scm; tr['a'] = [float(tr['x0'] + (0.5 - tr['wh'][0] * scm[0]) / 2), float((1.0 - tr['wh'][1] * scm[1]) / 2)]
+    UV = np.zeros((n2, 2))
+    for nome in ('sx', 'dx'):
+        tr = pagina['trasf488'][nome]; t = np.radians(tr['gradi']); R = np.array([[np.cos(t), -np.sin(t)], [np.sin(t), np.cos(t)]]); k = in_testa & (mezza == nome)
+        UV[k] = ((lente(U0[k], np.array(tr['centro']), np.array(tr['M'])) @ R.T) - np.array(tr['da'])) * tr['scala'] + np.array(tr['a'])
+    # collo e petto: nell'angolo libero piu' grande (cercato sul lod0 su una griglia 128², riusato sugli altri livelli)
+    if 'angolo488' not in pagina:
+        G = 128; occ = np.zeros((G, G), bool)
+        for tri in F:
+            if not in_testa[tri].all(): continue
+            p = UV[tri] * G; lo = np.floor(p.min(0)).astype(int) - 1; hi = np.ceil(p.max(0)).astype(int) + 1
+            occ[max(0, lo[1]):min(G, hi[1] + 1), max(0, lo[0]):min(G, hi[0] + 1)] = True   # riquadro del triangolo: prudente
+        best = (0, 0, 0)
+        for cy in (0, 1):
+            for cx in (0, 1):
+                L_ = 1
+                while L_ < G // 2:
+                    ys = slice(0, L_ + 1) if cy == 0 else slice(G - L_ - 1, G); xs = slice(0, L_ + 1) if cx == 0 else slice(G - L_ - 1, G)
+                    if occ[ys, xs].any(): break
+                    L_ += 1
+                if L_ > best[0]: best = (L_, cx, cy)
+        L_, cx, cy = best; lato = (L_ - 2) / G; pagina['angolo488'] = [float(0.004 if cx == 0 else 1 - lato - 0.004), float(0.004 if cy == 0 else 1 - lato - 0.004), float(lato)]
+    ax, ay, al = pagina['angolo488']; fuori = ~in_testa
+    if fuori.any():
+        if 'corpo488' not in pagina: lo = U0[fuori].min(0); hi = U0[fuori].max(0); pagina['corpo488'] = [float(lo[0]), float(lo[1]), float(max(hi - lo))]
+        b0, b1, bw = pagina['corpo488']; UV[fuori] = (U0[fuori] - np.array([b0, b1])) / bw * al + np.array([ax, ay])
+    mini = out['_mini']
+    if mini.any():
+        buoni = np.where(in_testa & ~mini)[0]; _, ii = cKDTree(P[buoni]).query(P[mini]); UV[mini] = UV[buoni[ii]]
+    out['TEXCOORD_1'] = np.clip(UV, 0.002, 0.998).astype(np.float32)
 
 
 def deriva(lod, H, cranio=None, pagina=None):
@@ -414,7 +491,7 @@ def main():
         sp = importlib.util.spec_from_file_location('pelle470', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'teste-470-pelle.py'))
         if os.path.exists(sp.origin):
             md = importlib.util.module_from_spec(sp); sp.loader.exec_module(md); diversi += md.fai(sys.modules[__name__], H, controlla, rapporto, maglie['lod0'])
-    rapporto['impaginazione'] = pagina.get('trasf')
+    rapporto['impaginazione'] = pagina.get('trasf'); rapporto['impaginazione488'] = {'trasf': pagina.get('trasf488'), 'angolo': pagina.get('angolo488')}
     if not controlla: json.dump(rapporto, open(os.path.join(FUORI, 'derivazione.json'), 'w'), indent=1)
     if controlla:
         print('file diversi da quelli su disco:', diversi); sys.exit(1 if diversi else 0)
