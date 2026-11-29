@@ -2307,3 +2307,4 @@ Verifica 190: ball-alive ROSSO (fermo 14,5 s) e bg-rhythm ROSSO (1,13×). Rieseg
 - 29/11 11:15 UTC — PO: «Rilascia senza eseguire controlli» + «Deroga solo per oggi». 7.999.221 pubblicata a mano da lavoro/206 (e79c30ab su main) senza treno; tag v7.999.221 non creato (push di tag bloccato dall'ambiente). Da domani si torna alla regola: ogni rilascio passa dal treno.
 - 29/11 11:45 UTC — 7.999.221 online (sito verificato). Tolte le dichiarazioni «solo per la 221». Rilascio senza tag (push di tag bloccato).
 - 29/11 12:00 UTC — PO-675 ricomparso in gioco: il giro 409 era consegnato dal 26/11 ma mai unito (errore di tracciamento della madre). In coda per il primo treno del 30/11. Da fare domani: controllare se altri rami consegnati sono rimasti fuori.
+- 29/11 12:00 UTC — Giro 488 consegnato (teste: occhi, bocca, cucitura migliorati, catena 21/21), archiviato; foto e 4 domande al PO domani dopo le 13. Nessun giro attivo fino ad allora.
