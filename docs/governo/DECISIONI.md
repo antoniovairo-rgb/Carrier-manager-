@@ -2297,3 +2297,4 @@ Verifica 190: ball-alive ROSSO (fermo 14,5 s) e bg-rhythm ROSSO (1,13×). Rieseg
 - 29/11 08:36 UTC — PO (commento sulla pagina di revisione): ritiro 3D ok con aspetto dalle figurine come nelle altre scene 3D → giro 489 (foto di squadra + campo vivo, poi tiri); effetti piccoli applicati come consigliati, in attesa di conferma.
 - 29/11 08:36 UTC — PO (secondo commento): seduta di tiri → se segni guadagni un po' di fiducia del mister; aspetto dalle figurine anche lì. Va nel giro dei tiri dopo il 489.
 - 29/11 08:37 UTC — PO (commento «migliora» sulla foto del tiro): seduta di tiri da rifare (regia, tuffo, pallone, compagni ed esultanza, sera, figurine, +fiducia se segni). Giro dedicato in coda dopo il 489, partendo dal suo ramo (stessa scena RitiroStage481).
+- 29/11 08:37 UTC — PO-713 registrata (nasone uguale per tutti nelle teste PO-700): giro dopo il 488, partendo dal suo ramo.
