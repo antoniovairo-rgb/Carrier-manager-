@@ -144,7 +144,6 @@ tarato sulla clip (il destro colpisce a 0,68 s, misurato). Cosa **non** ho verif
   render-3d-023, tunnel-285, home-298, web-237, career-critical, battito-264, partita-vera, gk-dive-sync, schermate-97.
   **Rosso: `home-opening`** («Vivi la Settimana non apre il wizard d'apertura»). **Non dipende da questo giro**: l'ho rilanciato due volte
   sulla base senza le mie modifiche (frammenti e file ricomposto messi da parte) ed è rosso uguale, 2 su 2, con lo stesso messaggio.
-  In più il guardiano stampa il rosso ma esce con codice 0 sulla base (visto: «uscita base 0»): l'uscita che ho stampato è quella del filtro, non del guardiano, quindi questo dettaglio non lo posso confermare.
   Cosa ho visto: sulla home c'è una scheda «Offerta di sponsor» e il clic del guardiano non apre il wizard; la mia sonda, che clicca il
   tasto «🏁 Avvia Stagione», il wizard lo apre (foto `481-oggi-2-wizard.png`). Quindi il percorso nel gioco funziona e il difetto sembra
   del guardiano (quale elemento clicca), ma la causa esatta non l'ho misurata. `home-opening` non è in `ROSSI-DICHIARATI.json`.
