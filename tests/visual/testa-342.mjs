@@ -130,12 +130,13 @@ export async function scena(b, port, gi, k, esito, opt = {}) {
   if (+process.env.CPM_CPU442 > 1) { try { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPM_CPU442 }); } catch (e) {} }/* [giro 442] sonda: CPU rallentata via CDP (CPM_CPU442=4), solo misura */
   if (+process.env.CPM_ZAVORRA452 > 0) await page.addInitScript(ms => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => raf(t => { const t0 = performance.now(); while (performance.now() - t0 < ms) {} cb(t); }); }, +process.env.CPM_ZAVORRA452);/* [giro 452] sonda: zavorra fissa a fotogramma (ms di lavoro in piu' prima del disegno), per un fotogramma lungo come sul runner. Solo misura: il gioco non sa niente */
   await page.addInitScript(([rosso, passo, extra]) => { window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; window.__CPM_GLB = true; window.__CPM_G342_REC = 1; if (passo === 'reale') window.__CPM_DTREAL = 1; else if (passo !== 'nativo') window.__CPM_DT60 = 1; if (rosso) rosso.split(',').forEach(x => { if (x) window[x] = 1; }); (extra || []).forEach(x => { window[x] = 1; }); }, [ROSSO, PASSO, opt.extra || []]);
-  let W = null; const foto = [];
+  let W = null, diag = null; const foto = [];
   try {
     await openMatch(page, port, { skipLoadAll: true, name: 'Testa 342' }); await sleep(1200);
     await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 120000 }).catch(() => {});
     await page.evaluate(g => { window.__CPM_G342W = null; window.__CPM_FORCE_SIT(g, false); window.__CPM_FROZEN = false; }, gi);
-    await page.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_choose', null, { timeout: 40000 }).catch(() => {});
+    const ZAV = +process.env.CPM_ZAVORRA452 > 0;
+    await page.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_choose', null, { timeout: ZAV ? 180000 : 40000 }).catch(() => {});/* [giro 473] col fotogramma lungo l'apertura della scena puo' superare 40 s d'orologio: si aspetta l'evento (tetto 180 s), mai risolvere fuori da hl_choose */
     await sleep(700);
     await page.evaluate(([a, e]) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(a); }, [k, esito]);
     /* fine scena = il testimone non cresce piu' (evento, non tempo fisso) oppure ha superato il contatto di 1,5 s di scena */
@@ -147,10 +148,13 @@ export async function scena(b, port, gi, k, esito, opt = {}) {
       if (st.ph && !/^hl_/.test(st.ph) && st.n > 0) break;
     }
     W = await page.evaluate(() => window.__CPM_G342W || null);
+    diag = await page.evaluate(() => ({ ph: window.__CPM_PHASE && window.__CPM_PHASE(), scenet: window.__CPM_SCENET != null ? +(+window.__CPM_SCENET).toFixed(2) : null })).catch(() => null);
+    if (opt.y473) opt.y473.v = await page.evaluate(() => ({ y: window.__CPM_Y473 || null, scenet: window.__CPM_SCENET || null, ph: window.__CPM_PHASE && window.__CPM_PHASE() }));/* [giro 473] sonda misura-473.mjs: chi scrive la quota dell'eroe */
     if (opt.w422) opt.w422.v = await page.evaluate(() => window.__CPM_W422 || null);
-    if (opt.cattura) opt.cattura.v = await page.evaluate(() => ({ t274: window.__CPM_TESTA274 || null, t146: (window.__CPM_TESTA146 || []).slice(-40), fps: window.__CPM_FPS708 || null }));/* [giro 452] sonda misura-452.mjs: volo 274 e attesa 146 della scena *//* [giro 422] testimone del pre-stacco nell'attesa (prestacco-422.mjs) */
+    if (opt.cattura) opt.cattura.v = await page.evaluate(() => ({ t274: window.__CPM_TESTA274 || null, t146: (window.__CPM_TESTA146 || []).slice(-40), fps: window.__CPM_FPS708 || null, pv473: window.__CPM_PV473 || 0 }));/* [giro 452] sonda misura-452.mjs: volo 274 e attesa 146 della scena *//* [giro 422] testimone del pre-stacco nell'attesa (prestacco-422.mjs) */
   } catch (e) { W = W || { err: String(e && e.message || e).slice(0, 120) }; } finally { await page.close().catch(() => {}); }
   const r = (W && W.err && !W.f) ? { err: W.err } : analizza(W);
+  if (r.err && diag) r.diag = diag;/* [giro 473] testimone vuoto: fase e tempo di scena dichiarati */
   if (opt.foto && W && W.f && !r.err) { /* fotogrammi piu' vicini a -0,30 -0,15 0 +0,15 +0,35 s di scena dal contatto */
     const F = W.f, tc = r.tc; const dir = path.join(OUT, 'foto-' + ETI); fs.mkdirSync(dir, { recursive: true });
     for (const off of [-0.45, -0.25, -0.1, 0, 0.12, 0.3, 0.6]) { let bi = 0; for (let i = 1; i < F.length; i++) if (Math.abs(F[i][0] - tc - off) < Math.abs(F[bi][0] - tc - off)) bi = i; const trT = F[bi][1]; let bf = null; for (const f of foto) if (!bf || Math.abs(f.tr - trT) < Math.abs(bf.tr - trT)) bf = f;
