@@ -1280,7 +1280,7 @@ function Riga918({et,sx,dx,colSx,colDx,fmt,fitta}){
 function Pagella918({r,u,colTeam}){
   return(
     <div style={{display:"flex",alignItems:"center",gap:6,padding:"2px 4px",borderRadius:RAD.xs,
-      background:r.eroe?(_no108("22")?"rgba(142,31,51,0.38)":fondoClub106(colTeam||TINTE.sup)):"transparent",boxShadow:(r.eroe&&!_no108("22"))?"inset 2px 0 0 "+TINTE.oro:"none"}}>{/* [giro 108 G180-22] la riga dell'eroe nel colore del club smorzato (fondoClub106) col filo d'oro, non nel granata V1 */}
+      background:r.eroe?(_no108("22")?"rgba(142,31,51,0.38)":((typeof window!=="undefined"&&window.__CPM_NO_G456)?fondoClub106(colTeam||TINTE.sup):TINTE.tasto/* [giro 456 · PO-667] la riga dell'eroe sul tasto del tema, non sul colore del club smorzato (un oro diventava marrone): resta il filo d'oro */)):"transparent",boxShadow:(r.eroe&&!_no108("22"))?"inset 2px 0 0 "+TINTE.oro:"none"}}>{/* [giro 108 G180-22] la riga dell'eroe nel colore del club smorzato (fondoClub106) col filo d'oro, non nel granata V1 */}
       <span style={{width:15,textAlign:"center",fontSize:FS.caption,fontWeight:FW.bold,color:_sigla970(colTeam),fontVariantNumeric:"tabular-nums"}}>{u.num}</span>
       <span style={{flex:1,minWidth:0,fontSize:FS.caption,fontWeight:r.eroe?FW.bold:FW.medium,color:_COL918.testo,
         overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{u.nome||("n. "+u.num)}</span>

@@ -600,6 +600,20 @@ function veloClub168(col,q){
     let h=String(fondoClub106(col)||'').trim();if(h[0]!=='#')return inkVelo945(col,q);h=h.slice(1);if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
     const v=[0,2,4].map(i=>parseInt(h.substr(i,2),16));if(h.length!==6||v.some(isNaN))return inkVelo945(col,q);
     return 'rgba('+v.join(',')+','+q+')'; }catch(_e){ return inkVelo945(col,q); }}
+/* [giro 456 · PO-667, foto 215 «Evitiamo colori così brutti»] LA CARD «PROSSIMA» NEI TOKEN DEL TEMA. Dal giro 106 il fondo era il
+   colore sociale smorzato verso la notte (fondoClub106) con strisce bianche al 5%: un rosso diventava granata, ma un oro o un
+   arancio diventava MARRONE (foto: rgb ~85,60,20) e le strisce passavano sotto i testi. Ora il fondo e' TINTE.sup, l'inchiostro
+   TINTE.testo e i veli sono quell'inchiostro trasparente; il club resta come ACCENTO (filetto in testa coi due colori sociali,
+   stemmi). coloriProssima456(c,c2) e' l'unica sorgente: la usa la card (src/18) e la misura il guardiano prossima-456 su ogni club.
+   Rosso __CPM_NO_G456 = i colori del giro 106 (fondo smorzato, inchiostro del kit, strisce). */
+function _rgbaTesto456(q){const h=String(TINTE.testo||'#f4f1ea').replace('#','');return 'rgba('+[0,2,4].map(i=>parseInt(h.substr(i,2),16)).join(',')+','+q+')';}
+function coloriProssima456(col,col2){
+  const c=(col&&String(col)[0]==='#')?col:(typeof TH!=='undefined'&&TH&&TH.primary)||TINTE.oro;
+  if(typeof window!=='undefined'&&window.__CPM_NO_G456){const cf=fondoClub106(c),ink=inkSu945(cf);
+    return {fondo:cf,ink,velo:q=>inkVelo945(ink,q),strisce:true,sfuma:cf!==c,accento:null,club:c};}
+  const c2=(col2&&String(col2)[0]==='#')?col2:c;
+  return {fondo:TINTE.sup,ink:TINTE.testo,velo:_rgbaTesto456,strisce:false,sfuma:false,club:c,
+    accento:'linear-gradient(90deg,'+c+' 0%,'+c+' 50%,'+c2+' 50%,'+c2+' 100%)'};}
 const FONT_TV="'Barlow Condensed','Barlow','Segoe UI',sans-serif";/* titoli e numeri grandi: gia' incorporato in src/00 (600/700, OFL) */
 
 /* ===== UX/UI OVERHAUL · scale del Design System (FASE 1) =====
@@ -35595,7 +35609,7 @@ function Riga918({et,sx,dx,colSx,colDx,fmt,fitta}){
 function Pagella918({r,u,colTeam}){
   return(
     <div style={{display:"flex",alignItems:"center",gap:6,padding:"2px 4px",borderRadius:RAD.xs,
-      background:r.eroe?(_no108("22")?"rgba(142,31,51,0.38)":fondoClub106(colTeam||TINTE.sup)):"transparent",boxShadow:(r.eroe&&!_no108("22"))?"inset 2px 0 0 "+TINTE.oro:"none"}}>{/* [giro 108 G180-22] la riga dell'eroe nel colore del club smorzato (fondoClub106) col filo d'oro, non nel granata V1 */}
+      background:r.eroe?(_no108("22")?"rgba(142,31,51,0.38)":((typeof window!=="undefined"&&window.__CPM_NO_G456)?fondoClub106(colTeam||TINTE.sup):TINTE.tasto/* [giro 456 · PO-667] la riga dell'eroe sul tasto del tema, non sul colore del club smorzato (un oro diventava marrone): resta il filo d'oro */)):"transparent",boxShadow:(r.eroe&&!_no108("22"))?"inset 2px 0 0 "+TINTE.oro:"none"}}>{/* [giro 108 G180-22] la riga dell'eroe nel colore del club smorzato (fondoClub106) col filo d'oro, non nel granata V1 */}
       <span style={{width:15,textAlign:"center",fontSize:FS.caption,fontWeight:FW.bold,color:_sigla970(colTeam),fontVariantNumeric:"tabular-nums"}}>{u.num}</span>
       <span style={{flex:1,minWidth:0,fontSize:FS.caption,fontWeight:r.eroe?FW.bold:FW.medium,color:_COL918.testo,
         overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{u.nome||("n. "+u.num)}</span>
@@ -63627,8 +63641,8 @@ const getThisWeekMatchday=()=>{
             {pos>=0&&<div className="cpm-num" style={{fontSize:FS.small,fontWeight:FW.semibold,color:TH.muted}}>{pos+1}ª in classifica</div>}
           </div>);
         {/* [PO-302 V2 · V2Home] la prossima partita nel colore del club: stemmi su piastrella chiara, forma V/N/P, comando principale */
-          const _cc=(me&&me.c)||TH.primary,_cf=fondoClub106(_cc),_ink=inkSu945(_cf),_v=(q)=>inkVelo945(_ink,q);/* [giro 106 B] fondo = colore del club smorzato verso la notte (src/01 fondoClub106): col rosso vivo era un muro saturo, rosso __CPM_NO_G106B */
-          const _sfum106=_cf!==_cc?("linear-gradient(170deg, rgba(13,15,20,0) 0%, rgba(13,15,20,0.45) 100%)"):"none";
+          const _cc=(me&&me.c)||TH.primary,_k456=coloriProssima456(_cc,me&&me.c2),_cf=_k456.fondo,_ink=_k456.ink,_v=_k456.velo;/* [giro 456 · PO-667] fondo e inchiostro dai token del tema (src/01 coloriProssima456), il club e' l'accento; rosso __CPM_NO_G456 = giro 106 *//* [giro 106 B] fondo = colore del club smorzato verso la notte (src/01 fondoClub106): col rosso vivo era un muro saturo, rosso __CPM_NO_G106B */
+          const _sfum106=_k456.sfuma?("linear-gradient(170deg, rgba(13,15,20,0) 0%, rgba(13,15,20,0.45) 100%)"):"none";
           const _fo=_naz35?null:(opp.p||null),_fm=(me&&me.p)||(player.club&&player.club.p)||null;
           const _giu=(_fo!=null&&_fm!=null)?(_fo-_fm>=8?"più forte":_fm-_fo>=8?"più debole":"alla pari"):null;
           let _imp=null;const _der=_naz35?null:isDerby(player.club?.id,opp.id||md.opponentId);
@@ -63651,10 +63665,12 @@ const getThisWeekMatchday=()=>{
              con una riga. Le regole (Gioca/Simula e i loro motivi) restano quelle di sempre. Rosso __CPM_NO_G200 = la card di prima. */
           const _sv200=_g200x()&&!_naz35&&(player.proStatus||"u18")==="pro"&&!!player.contractExpired;
           return(
-          <section data-cpm="prossima-v2" data-club106={_cc} data-g131={_nz131?_nz131.kind:"club"} style={{position:"relative",borderRadius:RAD.xl,overflow:"hidden",backgroundColor:_cf,backgroundImage:_sfum106,color:_ink,marginBottom:_sb(9)}}>
+          <section data-cpm="prossima-v2" data-club106={_cc} data-g131={_nz131?_nz131.kind:"club"} style={{position:"relative",borderRadius:RAD.xl,overflow:"hidden",backgroundColor:_cf,backgroundImage:_sfum106,color:_ink,marginBottom:_sb(9),...(_k456.strisce?{}:{border:"1px solid "+TINTE.bordo})}}>
+            {_k456.strisce?<>
             <div aria-hidden="true" style={{position:"absolute",inset:0,background:"repeating-linear-gradient(115deg, rgba(255,255,255,0.05) 0 18px, rgba(255,255,255,0) 18px 36px)"}}/>
             <div aria-hidden="true" style={{position:"absolute",left:"50%",top:0,bottom:0,width:2,marginLeft:-1,background:_v(0.10)}}/>
-            <div aria-hidden="true" style={{position:"absolute",left:"50%",top:"50%",width:148,height:148,margin:"-74px 0 0 -74px",borderRadius:"50%",border:"2px solid "+_v(0.10)}}/>
+            <div aria-hidden="true" style={{position:"absolute",left:"50%",top:"50%",width:148,height:148,margin:"-74px 0 0 -74px",borderRadius:"50%",border:"2px solid "+_v(0.10)}}/></>
+            :<div aria-hidden="true" data-cpm="accento456" style={{position:"absolute",left:0,right:0,top:0,height:4,background:_k456.accento}}/>}{/* [giro 456] niente strisce ne' linee sotto i testi: il club e' il filetto in testa */}
             <div style={{position:"relative",padding:"16px 18px 18px",display:"flex",flexDirection:"column",gap:14}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
                 <span style={{fontSize:FS.caption,fontWeight:FW.bold,letterSpacing:"0.12em",textTransform:"uppercase",color:_v(0.85),minWidth:0}}>{_sv200?"Il club gioca senza di te":"Prossima"} · {comp}{_nz131?(" · "+_nz131.turno):_etichettaTurno957(md)}</span>
