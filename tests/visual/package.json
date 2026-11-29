@@ -94,6 +94,7 @@
     "volano-366": "node volano-366.mjs",
     "pattinamento-451": "node pattinamento-451.mjs",
     "ferma-455": "node ferma-455.mjs",
+    "volo-482": "node volo-482.mjs",
     "tiri-367": "node tiri-367.mjs",
     "prossima-456": "node prossima-456.mjs && CPM_ROSSO=1 node prossima-456.mjs",
     "profilo-369": "node profilo-369.mjs",
