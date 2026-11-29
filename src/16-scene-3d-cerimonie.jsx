@@ -4081,7 +4081,8 @@ function RitiroStage481({club=null,avatarId=0,plan=null,idea="tiri",modo="vivo",
     const terra=new T.Mesh(new T.PlaneGeometry(700,700),new T.MeshStandardMaterial({color:sera?0x3d6a2c:0x4b8a35,roughness:1}));terra.rotation.x=-Math.PI/2;terra.position.y=-0.02;scene.add(terra);
     {const c=document.createElement("canvas");c.width=440;c.height=600;const g=c.getContext("2d");
       for(let k=0;k<12;k++){g.fillStyle=k%2?"#3f8a2c":"#48992f";g.fillRect(0,k*50,440,50);}
-      if(campoV)for(let i=0;i<5200;i++){const l=R(7000+i);g.fillStyle=l<0.5?"rgba(24,58,18,0.22)":"rgba(160,210,110,0.16)";g.fillRect(R(13000+i)*440,R(21000+i)*600,1+R(29000+i)*1.6,2+R(37000+i)*3);}/* [giro 489] grana: il prato in primo piano non e' piu' una tinta piatta */
+      if(campoV){let q=(seme^0x9e3779b9)>>>0;const rn=()=>{q=(q+0x6D2B79F5)>>>0;let t=q;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};/* generatore SEQUENZIALE: R(n) su indici consecutivi mette i punti in fila lungo una diagonale (misurato: una striscia scura attraverso il primo piano della foto) */
+        for(let i=0;i<5200;i++){g.fillStyle=rn()<0.5?"rgba(24,58,18,0.22)":"rgba(160,210,110,0.16)";g.fillRect(rn()*440,rn()*600,1+rn()*1.6,2+rn()*3);}}/* [giro 489] grana: il prato in primo piano non e' piu' una tinta piatta */
       g.strokeStyle="#f2f6f8";g.lineWidth=1.6;g.strokeRect(4,2,432,594);
       g.strokeRect(220-201.5,2,403,165);g.strokeRect(220-91.5,2,183,55);
       g.fillStyle="#f2f6f8";g.beginPath();g.arc(220,110,1.2,0,Math.PI*2);g.fill();
@@ -4144,15 +4145,15 @@ function RitiroStage481({club=null,avatarId=0,plan=null,idea="tiri",modo="vivo",
       pos.forEach(p=>{const m=new T.Mesh(gc,mc);m.position.set(p[0],0.15,p[1]);scene.add(m);});
       (idea==="foto"?[[0,1.0]]:campoV?[[7.6,15.2],[8.1,15.6],[7.2,15.8],[-7.5,9.5],[-1.5,5.0],[1.6,5.3],[-3.6,6.3],[3.9,6.5],[0.7,6.4]]:[[7.6,15.2],[8.1,15.6],[7.2,15.8],[-7.5,9.5]]).forEach(p=>faiPalla(p[0],p[1]));
       if(campoV){/* primo piano della foto: la sacca a rete coi palloni e la cassa delle borracce */
-        const sacca=new T.Group();sacca.position.set(-2.4,0,5.5);scene.add(sacca);
+        const sacca=new T.Group();sacca.position.set(-1.95,0,6.3);scene.add(sacca);
         for(let i=0;i<7;i++){const b=new T.Mesh(geoPalla,matPalla);const a=i/7*Math.PI*2;b.position.set(i<6?Math.cos(a)*0.13:0,i<6?0.13:0.33,i<6?Math.sin(a)*0.13:0);b.scale.setScalar(1.05);sacca.add(b);}
         const nc=document.createElement("canvas");nc.width=32;nc.height=32;const ng=nc.getContext("2d");ng.strokeStyle="rgba(20,20,24,0.95)";ng.lineWidth=3;ng.beginPath();ng.moveTo(0,0);ng.lineTo(32,32);ng.moveTo(32,0);ng.lineTo(0,32);ng.stroke();
         const nt=new T.CanvasTexture(nc);nt.wrapS=nt.wrapT=T.RepeatWrapping;nt.repeat.set(6,4);
-        const rete=new T.Mesh(new T.SphereGeometry(0.34,14,10),new T.MeshStandardMaterial({map:nt,transparent:true,alphaTest:0.3,roughness:1,side:T.DoubleSide}));rete.scale.set(1,0.9,1);rete.position.y=0.27;sacca.add(rete);ombra(-2.4,5.5,0.9);
-        const cassa=new T.Group();cassa.position.set(2.6,0,5.7);cassa.rotation.y=-0.35;scene.add(cassa);
+        const rete=new T.Mesh(new T.SphereGeometry(0.34,14,10),new T.MeshStandardMaterial({map:nt,transparent:true,alphaTest:0.3,roughness:1,side:T.DoubleSide}));rete.scale.set(1,0.9,1);rete.position.y=0.27;sacca.add(rete);ombra(-1.95,6.3,0.9);
+        const cassa=new T.Group();cassa.position.set(2.05,0,6.5);cassa.rotation.y=-0.35;scene.add(cassa);
         const cm=new T.Mesh(new T.BoxGeometry(0.62,0.22,0.42),new T.MeshStandardMaterial({color:sera?0x2a3550:0x2f56a8,roughness:0.7}));cm.position.y=0.11;cassa.add(cm);
         const bg=new T.CylinderGeometry(0.045,0.05,0.26,10),bm=new T.MeshStandardMaterial({color:homeHex,roughness:0.5}),tm=new T.MeshStandardMaterial({color:0xf2f2f2,roughness:0.5});
-        for(let i=0;i<6;i++){const b=new T.Mesh(bg,i%2?bm:tm);b.position.set(-0.2+(i%3)*0.2,0.35,i<3?-0.1:0.1);cassa.add(b);}ombra(2.6,5.7,0.8);
+        for(let i=0;i<6;i++){const b=new T.Mesh(bg,i%2?bm:tm);b.position.set(-0.2+(i%3)*0.2,0.35,i<3?-0.1:0.1);cassa.add(b);}ombra(2.05,6.5,0.8);
         S.pfoto=faiPalla(0.05,4.05);S.pfoto.visible=false;/* il pallone ai piedi dell'eroe seduto, solo nella foto */}}
     const palla=idea==="tiri"?(()=>{const b=new T.Mesh(geoPalla,matPalla);b.position.set(0,0.11,11);scene.add(b);return b;})():null;
     const ombraPalla=palla?ombra(0,11,0.3):null;
@@ -4287,8 +4288,8 @@ function RitiroStage481({club=null,avatarId=0,plan=null,idea="tiri",modo="vivo",
       if(typeof _spalle146==='function'&&typeof _ossa23==='function')for(let i=0;i<uomini.length;i++){try{_spalle146(_ossa23(uomini[i].av));}catch(_e){}}
       if(S.guarda)cam.lookAt(S.guarda);
       renderer.render(scene,cam);
-      if(a489){try{if(typeof window!=='undefined'&&window.__CPM_G240W&&typeof misuraPelle240==='function')misuraPelle240(ora489+'-'+(modoAtt||'x'),renderer,scene,cam);}catch(_e){}
-        if((fot%20)===0||fot<90)for(const u of uomini){try{rifaiPelle240(u.av);}catch(_e){}}}
+      if(campoV){try{if(typeof window!=='undefined'&&window.__CPM_G240W&&typeof misuraPelle240==='function')misuraPelle240(ora489+'-'+(modoAtt||'x'),renderer,scene,cam);}catch(_e){}/* il testimone misura anche il rosso: e' li' che il difetto deve vedersi */
+        if(a489&&((fot%20)===0||fot<90))for(const u of uomini){try{rifaiPelle240(u.av);}catch(_e){}}}
       if((idea==="foto"||(campoV&&modoAtt==="foto"))&&cmd&&cmd.tipo==="scatto"&&!scattato){scattato=true;stato.fase="scattata";try{const url=renderer.domElement.toDataURL("image/jpeg",0.86);if(st.current.onFoto)st.current.onFoto(url);}catch(_e){}}
     };
     tick();
