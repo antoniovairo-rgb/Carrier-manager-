@@ -87,7 +87,22 @@ meno di 40 punti della bocca in quadro. Il guardiano è nella riga della MAPPA d
 `tunnel-411`) e in `LENTI`. `mappa-unica` è verde col verde e rossa con la mappa vecchia.
 
 ## Non-regressione (guardiani dell'ingresso)
-`check-src` è allineato. I risultati sono nella tabella in fondo, aggiornata a fine giro.
+`check-src` è allineato (`build-src` → `CARRIER-MANAGER-AV.html` uguale a HEAD). Tutti i guardiani sono stati girati sul codice
+finale (commit feb3014), uno alla volta, ciascuno col suo braccio verde e il suo braccio rosso:
+
+| Guardiano | Esito | Durata |
+|---|---|---|
+| `tunnel-485` (nuovo) | verde 10/10 · rosso 4/4 | ~20 + ~8 min |
+| `tunnel-285` | verde · rosso visto in 5/5 stadi | 183 s |
+| `tunnel-245` | verde 20 stadi · rosso 245 visto 3/3 · rosso 255 visto | 1119 s |
+| `tunnel-304` | verde (uscita 0) | 572 s |
+| `tunnel-411` | verde · rosso visto 3/3 | 291 s |
+| `ingresso-206` | verde e rosso visto | 1292 s |
+| `coreografie-252` | verde 18/20 normali con coreografia · rosso 6 senza | 908 s |
+| `coreografie-244` (PO-412) | verde: 12 coreografie distinte su 30 partite, mai la stessa di fila, 4 che si muovono · rosso visto | 1275 s |
+
+Una prima corsa di `tunnel-304` era stata interrotta a metà dal tetto di 30 minuti del sottofondo: non conta, ed è stata
+rifatta da capo (quella in tabella).
 
 ## Foto (guardate)
 `docs/collaudo-po/`:
