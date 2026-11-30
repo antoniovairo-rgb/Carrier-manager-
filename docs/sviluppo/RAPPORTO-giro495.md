@@ -113,7 +113,7 @@ Misure singole (in questo turno, sul build del ramo): tutti gli esiti sopra.
 Catena del runner: `node ci-runner.mjs giro nomi-190 nomi-182 nomi-248 nomi-251 nomi-453 soprannomi-460 grafica-v2 pc-tablet-292
 testata-475 griglia-mobile design-system` (+ 17 sentinelle, 26 passi) — esito qui sotto.
 
-ESITO_CATENA
+**Esito: «catena giro su 7.999.221: 26/26 verdi»** (nessun passo instabile): nomi-190 (42s) · nomi-182 (272s) · nomi-248 (47s) · nomi-251 (46s) · nomi-453 (21s) · soprannomi-460 (129s) · grafica-v2 (157s) · testata-475 (124s) · griglia-mobile (183s) · design-system (0s) · mappa-unica (0s) · test:logic (3s) · save-compat (1s) · replay (44s) · migrazione-194 (25s) · tema-unico (14s) · render-3d-023 (36s) · tunnel-285 (185s) · home-298 (120s) · web-237 (53s) · pc-tablet-292 (653s) · career-critical (356s) · battito-264 (398s) · partita-vera (670s) · gk-dive-sync (198s) · schermate-97 (125s).
 
 `docs/governo/STABILITA.json` scritto dal runner NON è committato (governo fuori ambito).
 
