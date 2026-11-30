@@ -1455,6 +1455,14 @@ function _v478(){try{return _v474()&&!(typeof window!=='undefined'&&window.__CPM
 /* [giro 488] rosso dei volti in partita: con window.__CPM_NO_G488 il volto torna allineato sui punti del catalogo 467 (giro 478) */
 function _v488(){try{return _v478()&&!(typeof window!=='undefined'&&window.__CPM_NO_G488);}catch(_e){return false;}}
 function _g470(){try{return typeof window!=='undefined'&&!!window.__CPM_TESTE470;}catch(_e){return false;}}
+/* [giro 491 · PO-713] rosso dei visi deformati: con window.__CPM_NO_G491 la testa torna quella del giro 488 */
+function _v491(){try{return _v488()&&!(typeof window!=='undefined'&&window.__CPM_NO_G491);}catch(_e){return false;}}
+/* [giro 491 · PO-713] LA CORPORATURA NON DEFORMA LA TESTA. cgCorporatura (src/12) allarga o stringe il corpo INTERO solo in x e z
+   (girth 0,90-1,08): la testa lo seguiva. Misurato in partita vera (misura-491-partita.mjs, 22 corpi): larghezza/altezza della testa
+   fino a 1,08 (figurina 858: «viso stirato in larghezza»), 0,94 (84). Qui il fattore per asse della maglia, letto dalla sua matrice di
+   mondo: la geometria della testa si costruisce col fattore inverso, cosi' resa e' proporzionata come la testa di partenza. */
+function _corp491(m){try{if(!_v491()||!m||!m.matrixWorld)return null;if(m.updateWorldMatrix)m.updateWorldMatrix(true,false);const e=m.matrixWorld.elements,lx=Math.hypot(e[0],e[1],e[2]),ly=Math.hypot(e[4],e[5],e[6]),lz=Math.hypot(e[8],e[9],e[10]);if(!(ly>1e-6))return null;
+  const kx=lx/ly,kz=lz/ly;if(Math.abs(kx-1)<0.003&&Math.abs(kz-1)<0.003)return null;return {kx:+kx.toFixed(4),kz:+kz.toFixed(4)};}catch(_e){return null;}}
 const _ss470=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
 const _h470=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s);};
 function _n470(x,y,z){const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);let fx=x-ix,fy=y-iy,fz=z-iz;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);fz=fz*fz*(3-2*fz);
@@ -1901,7 +1909,7 @@ function _neutro474(geo){if(geo.userData.neu474)return geo.userData.neu474;const
   for(let i=0;i<n;i++){const r=rep[i];if(r!==i){pos[i*3]=pos[r*3];pos[i*3+1]=pos[r*3+1];pos[i*3+2]=pos[r*3+2];}}
   geo.userData.neu474=pos;geo.userData.neuN474=mx;return pos;}
 /* la CHIOMA come geometria: copia della testa ripulita di quel livello, coi vertici del cuoio capelluto spostati; normali ricalcolate saldate */
-function _chioma470(geo,M){const S=TESTE470,T=THREE,P0=geo.attributes.position,Cc=geo.attributes.color,UV=geo.attributes.uv,q=Cc.itemSize,n=P0.count,pos=new Float32Array(M.R.lim?_neutro474(geo):P0.array),N=S.S,C8=M.R.cotta.cov8;let mosso=0;
+function _chioma470(geo,M,kf){const S=TESTE470,T=THREE,P0=geo.attributes.position,Cc=geo.attributes.color,UV=geo.attributes.uv,q=Cc.itemSize,n=P0.count,pos=new Float32Array(M.R.lim?_neutro474(geo):P0.array),N=S.S,C8=M.R.cotta.cov8;let mosso=0;
   /* [giro 488] le orbite vanno dove sono gli occhi del ritratto (stessa funzione usata dalla proiezione: geometria e volto dipinto coincidono) */
   if(M.R.dOrb)for(let i=0;i<n;i++){const y=pos[i*3+1];if(y<1.58||y>1.71)continue;pos[i*3]+=M.R.orb(pos[i*3],y,pos[i*3+2]);}
   /* [giro 488] IL NASO del pacchetto sporge 26 mm dalla base e 30 dalla radice (misurato sul profilo di mezzeria del lod0): di tre quarti e di
@@ -1920,6 +1928,8 @@ function _chioma470(geo,M){const S=TESTE470,T=THREE,P0=geo.attributes.position,C
     const tx=Math.min(N-2,Math.max(1,Math.floor(UV.getX(i)*N))),ty=Math.min(N-2,Math.max(1,Math.floor(UV.getY(i)*N)));let c8=0;for(let a=-1;a<=1;a++)for(let e=-1;e<=1;e++){const v=C8[(ty+a)*N+tx+e];if(v>c8)c8=v;}
     const c=c8/255;let sp=M.spess(px,py,pz,c);if(sp<=0)continue;
     const dx=px-S.CX,dy=py-S.CY,dz=pz-S.CZ,r=Math.hypot(dx,dy,dz)||1;pos[i*3]=px+dx/r*sp;pos[i*3+1]=py+dy/r*sp;pos[i*3+2]=pz+dz/r*sp;mosso++;}
+  /* [giro 491] il fattore inverso della corporatura (_corp491): pieno dal mento in su, nullo alla base del collo (la cucitura col corpo resta dov'e') */
+  if(kf){const fx=1/kf.kx,fz=1/kf.kz;for(let i=0;i<n;i++){const t=_ss470(1.43,1.52,pos[i*3+1]);if(t<=0)continue;pos[i*3]=S.CX+(pos[i*3]-S.CX)*(1+(fx-1)*t);pos[i*3+2]=S.CZ+(pos[i*3+2]-S.CZ)*(1+(fz-1)*t);}}
   const g=new T.BufferGeometry();g.setIndex(geo.index);g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',geo.attributes.uv);g.setAttribute('skinIndex',geo.attributes.skinIndex);g.setAttribute('skinWeight',geo.attributes.skinWeight);
   /* i vertici doppi restano coincidenti (stessa funzione, stessa posizione): le normali si sommano sul rappresentante */
   const rep=_salda470(geo),nor=new Float32Array(n*3),I=geo.index.array;
@@ -1942,7 +1952,7 @@ function _veste470(av){try{const U=av&&av.userData&&av.userData.testa470;if(!U||
       const nx=src.map(b=>{if(!b)return b;const nome=(b.userData&&b.userData.base225)||(/^KorwardNativeHair_/.test(b.name)?'Material.002':b.name);if(nome!=='Material.002')return b;testa=true;return _materiale470(b,U);});
       if(!testa)return;m.material=Array.isArray(m.material)?nx:nx[0];fatti++;
       if(!m.userData.geo0_470)m.userData.geo0_470=m.geometry;const lod=S.LOD[m.userData.geo0_470.attributes.position.count];if(!lod||m.userData.chioma470===U.n)return;m.userData.chioma470=U.n;
-      _geo470(lod,geo=>{const U2=av.userData.testa470;if(!U2||U2.n!==U.n)return;try{m.geometry=_chioma470(geo,U2.mod);U2.geo=(U2.geo||0)+1;if(lod!=='lod2')_nodo470(av,m,U2);_ricci478(av,m,U2,lod);}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}});});
+      _geo470(lod,geo=>{const U2=av.userData.testa470;if(!U2||U2.n!==U.n)return;try{const kf491=_corp491(m);m.geometry=_chioma470(geo,U2.mod,kf491);U2.g491=kf491||U2.g491||null;U2.geo=(U2.geo||0)+1;if(lod!=='lod2')_nodo470(av,m,U2);_ricci478(av,m,U2,lod);}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}});});
     return fatti;}catch(_e){try{if(typeof window!=='undefined')window.__CPM_ERR470=String(_e&&_e.stack||_e);}catch(_e2){}return 0;}}
 /* «lunghi raccolti»: il NODO dietro la testa. Geometria nostra (icosfera con rilievo di ciocche, 320 triangoli), figlia dell'osso della testa. */
 function _nodo470(av,sm,U){try{const S=TESTE470,T=THREE;if(!U.mod||U.mod.cls!=='L'||!sm.isSkinnedMesh||!sm.skeleton)return;const i=sm.skeleton.bones.findIndex(b=>/^head$/i.test(b.name));if(i<0)return;const osso=sm.skeleton.bones[i];
