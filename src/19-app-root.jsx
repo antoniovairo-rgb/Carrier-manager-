@@ -1493,7 +1493,17 @@ const TIENI213=120,ROTELLA213=300,TETTO213=4000,GUARDIA213=1500;
     const st=document.createElement('style');st.id='cpm-tg400';
     st.textContent='.cpm-tg400 .cpm-mom400{white-space:normal!important;overflow-wrap:anywhere}.cpm-tg400 .cpm-momn400{flex-shrink:1!important;min-width:0;text-align:right}'
       /* barra di navigazione: le voci tengono la larghezza del loro nome (a 200% si accavallavano: HOME·STAGIONE·CLUB…) e la barra scorre */
-      +'.cpm-tg400 .cpm-nav-tabs{overflow-x:auto}.cpm-tg400 .cpm-nav-tabs>button{flex-shrink:0!important;min-width:auto!important;padding-left:8px!important;padding-right:8px!important}';
+      +'.cpm-tg400 .cpm-nav-tabs{overflow-x:auto}.cpm-tg400 .cpm-nav-tabs>button{flex-shrink:0!important;min-width:auto!important;padding-left:8px!important;padding-right:8px!important}'
+      /* [giro 494] testata della partita (giro 475, arrivata dopo la base del giro 400): barra alta 60, punteggio e tasti in quadrati da
+         28 px FISSI. A 200% il punteggio (24 -> 48 px) usciva di 8 px dal suo riquadro e copriva il minuto (37%), «1,5×» usciva di 16 px
+         dal tasto. Con il testo ingrandito le tre misure diventano minime: la barra e i riquadri crescono col testo. A 100% invariato. */
+      +'.cpm-tg400 [data-cpm="barra"]{height:auto!important;min-height:60px;padding-top:4px!important;padding-bottom:4px!important}'
+      +'.cpm-tg400 [data-cpm="risultato-v2"]{height:auto!important;min-height:28px}'
+      +'.cpm-tg400 .cpm-t475{width:auto!important;height:auto!important;min-width:28px;min-height:28px;padding:2px 4px!important}'
+      /* [giro 494] titolo dell'highlight (interlinea 1,05, al massimo 2 righe): provocato su 191 situations a 430 px, a 130% 70 titoli
+         su 123 sbordavano di 2 px (l'emoji non sta in 1,05 righe), a 200% tutti e 123; a 360 px i piu' lunghi chiedono 5 righe. Col testo
+         ingrandito il titolo non ha tetto di righe: interlinea 1,2, intero. Sonda misura-494 (anche scelte sullo schermo e non coperte). */
+      +'.cpm-tg400 [data-cpm="titolo-hl-v2"]{line-height:1.2!important;display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}';
     document.head.appendChild(st);
     const box=document.createElement('div');box.setAttribute('aria-hidden','true');
     box.style.cssText='position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none';
