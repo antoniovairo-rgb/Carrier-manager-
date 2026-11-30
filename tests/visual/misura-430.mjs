@@ -26,7 +26,7 @@ const AGGANCIO430 = () => {
   const O = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...x) { L.osc++; L.oscT.push(Math.round(performance.now() - L.t0)); return O.apply(this, x); };
   const P = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { L.media.push({ t: Math.round(performance.now() - L.t0), src: this.currentSrc || this.src }); return P.apply(this, arguments); };
   const guad = (n, seen) => { if (n instanceof AudioDestinationNode) return 1; if (seen.has(n)) return 0; seen.add(n); const a = edges.get(n) || []; let m = 0;
-    for (const d of a) { const g = guad(d, seen); if (g > m) m = g; } seen.delete(n); return m * (n instanceof GainNode ? n.gain.value : 1); };
+    for (const d of a) { const g = guad(d, seen); if (g > m) m = g; } seen.delete(n); return m * (n instanceof GainNode ? n.gain.value : n instanceof DynamicsCompressorNode ? Math.pow(10, 0.6 * Math.abs(n.threshold.value) * (1 - 1 / n.ratio.value) / 20) : 1); };/* [giro 494] makeup del compressore, come in musica-avvio-430 */
   window.__A430R = () => ({ ora: Math.round(performance.now() - L.t0), osc: L.osc, oscUltimi5s: L.oscT.filter(t => t > performance.now() - L.t0 - 5000).length, media: L.media.slice(),
     src: L.src.map(e => ({ t: e.t, file: e.file ? e.file.replace(/^.*assets\/audio\//, '') : `(buffer generato ${e.dur} s)`, dur: e.dur, loop: e.loop, finito: e.finito, tFine: e.tFine || null,
       guadagno: e.finito ? null : +guad(e.node, new Set()).toFixed(4) })) });

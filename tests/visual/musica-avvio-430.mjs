@@ -35,7 +35,10 @@ const AGGANCIO = () => {
   const O = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...x) { L.osc++; return O.apply(this, x); };
   const P = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { L.media.push(this.currentSrc || this.src); return P.apply(this, arguments); };
   const guad = (n, seen) => { if (n instanceof AudioDestinationNode) return 1; if (seen.has(n)) return 0; seen.add(n); let m = 0;
-    for (const d of edges.get(n) || []) { const g = guad(d, seen); if (g > m) m = g; } seen.delete(n); return m * (n instanceof GainNode ? n.gain.value : 1); };
+    for (const d of edges.get(n) || []) { const g = guad(d, seen); if (g > m) m = g; } seen.delete(n); return m * (n instanceof GainNode ? n.gain.value : n instanceof DynamicsCompressorNode ? Math.pow(10, 0.6 * Math.abs(n.threshold.value) * (1 - 1 / n.ratio.value) / 20) : 1); };
+  /* [giro 494] il DynamicsCompressor applica da se' un guadagno di makeup (0,6·|soglia|·(1−1/rapporto) dB) che il limitatore del giro 402
+     annulla con un GainNode di compensazione: contando solo la compensazione la sonda leggeva 0,697 dove l'uscita vera e' 1,000
+     (misurato con OfflineAudioContext, sinusoide 0,05/0,165/0,33 → 0,04999/0,16499/0,32999). Qui il compressore vale il suo makeup. */
   window.__A430R = () => ({ osc: L.osc, media: L.media.slice(), src: L.src.map(e => ({ id: e.id, t: e.t, file: e.file ? e.file.replace(/^.*assets\/audio\//, '').replace(/\.(ogg|mp3|wav)$/, '') : null,
     dur: e.dur, loop: e.loop, finito: e.finito, g: e.finito ? 0 : +guad(e.node, new Set()).toFixed(4) })) });
   window.__A430J = (id) => { const e = L.src[id]; const b = e && e.node.buffer; if (!b) return null; const N = b.length, ch = []; for (let c = 0; c < b.numberOfChannels; c++) ch.push(b.getChannelData(c));

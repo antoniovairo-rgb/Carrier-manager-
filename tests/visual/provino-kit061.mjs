@@ -9,7 +9,19 @@ import { startServer, launchBrowser, installCdnRoutes } from './lib/harness.mjs'
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const src = fs.readFileSync(path.join(ROOT, 'src/12-three-match-view.jsx'), 'utf8');
 const a = src.indexOf('/*KIT061*/'), b = src.indexOf('/*/KIT061*/'); if (a < 0 || b < 0) { console.log('marcatori KIT061 assenti'); process.exit(2); }
-const kitCode = src.slice(a, b);
+/* [giro 494] dal giro 489 (PO-708) il codice delle maglie e' la funzione di modulo kitCG489 (src/12) e fra i marcatori resta la
+   chiamata: senza la funzione la pagina del provino moriva con «kitCG489 is not defined» e il guardiano aspettava 120 s. Si copia
+   anche la funzione, sempre dal sorgente vero: i suoi confini li da' l'albero sintattico di Babel (una graffa in colonna 0 c'e'
+   anche dentro la funzione, a riga ~1219, e il taglio a mano dava «Unexpected end of input»). */
+let f489 = null;
+if (src.slice(a, b).includes('kitCG489(')) {
+  const { createRequire } = await import('node:module'); const B = createRequire(import.meta.url)('@babel/standalone');
+  const ast = B.transform(src, { presets: ['react'], ast: true, code: false, sourceType: 'script' }).ast;
+  const n = ast.program.body.find(x => x.type === 'FunctionDeclaration' && x.id && x.id.name === 'kitCG489');
+  if (!n) { console.log('funzione kitCG489 non trovata'); process.exit(2); }
+  f489 = src.slice(n.start, n.end);
+}
+const kitCode = (f489 ? f489 + '\n' : '') + src.slice(a, b);
 const NOME = process.argv[2] || 'provino-kit'; const LOD = process.argv[3] || 'lod1'; const ROSSO = process.env.CPM_ROSSO === '1';
 const VICINO = process.env.CPM_VICINO === '1';
 const html = `<!doctype html><html><head><meta charset="utf-8"><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
