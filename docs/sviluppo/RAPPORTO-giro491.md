@@ -91,4 +91,16 @@ foglio, riga 6 a destra); naso ancora uguale nella forma per tutti; l'attaccatur
 | `tests/visual/visi-491.mjs` · `visi-491-soglie.json` · `misura-491-partita.mjs` | nuovi (guardiano, soglie, sonda) |
 | `tests/visual/teste-488-volti.mjs` · `teste-470-partita.mjs` · `vicino-488.mjs` · `teste-470.html` · `package.json` · `ci-runner.mjs` | campionamento con lo spostamento del 491; braccio 488 e scelta delle figurine nelle sonde; camera più bassa sul banco; script e riga della mappa |
 
-**Catena** (`node ci-runner.mjs giro teste-470 visi-491 pelle-240 aspetto-412 tunnel-245` + 17 sentinelle): esito in fondo, scritto a catena finita.
+| `tests/visual/teste-470-guardiano.mjs` | la batteria 470-478 campiona la resa dove il gioco mette il vertice (orbite + forma del 491), come per le orbite nel 488 |
+
+**Catena** (`node ci-runner.mjs giro teste-470 visi-491 pelle-240 aspetto-412 tunnel-245` + 17 sentinelle, 30/11, sul codice di gioco
+del commit `d4d5466`, che dopo non e' cambiato): **21 verdi su 22**, nessun passo ripetuto. Rosso: `teste-470`, braccio verde, figurina
+6 (fianchi del naso 0,696 · somiglianza lod2 0,732 · colore lod2 12,2): la batteria del 470 campionava la resa sulla testa NON deformata.
+Corretta la sonda (non il gioco, nessuna soglia toccata) e rifatto `npm run teste-470` per intero: **tutti i bracci come attesi** (verde
+0 fallite · rosso 129 · rosso 474 D1-D5 · rosso 478 D6 D7 · verde senza 488 · volti 488 verde e rosso · volto-478).
+Verdi: `visi-491`, `pelle-240`, `aspetto-412`, `tunnel-245` e le 17 sentinelle (`mappa-unica`, `test:logic`, `save-compat`, `replay`,
+`migrazione-194`, `design-system`, `tema-unico`, `griglia-mobile`, `render-3d-023`, `tunnel-285`, `home-298`, `web-237`,
+`career-critical`, `battito-264`, `partita-vera`, `gk-dive-sync`, `schermate-97`). I file che la catena riscrive da se'
+(`docs/governo/STABILITA.json`, schermate di `docs/collaudo-grafico/`) riportati com'erano.
+
+**Non eseguiti**: gate 14/14 completo, guardiani di carriera oltre a `career-critical`, prova sul telefono, treno su GitHub (ramo `sviluppo/**`).
