@@ -1461,6 +1461,23 @@ function _v491(){try{return _v488()&&!(typeof window!=='undefined'&&window.__CPM
    (girth 0,90-1,08): la testa lo seguiva. Misurato in partita vera (misura-491-partita.mjs, 22 corpi): larghezza/altezza della testa
    fino a 1,08 (figurina 858: «viso stirato in larghezza»), 0,94 (84). Qui il fattore per asse della maglia, letto dalla sua matrice di
    mondo: la geometria della testa si costruisce col fattore inverso, cosi' resa e' proporzionata come la testa di partenza. */
+/* [giro 491 · PO-713] la deformazione del volto di una figurina (riga di visi-491.json): {d(x,y,z) → [dx,dy,dz] in metri, note}. Pura: la usa
+   _leggi470 (geometria e proiezione) e il guardiano visi-491 sulle 1.000 figurine. Vedi il commento in _leggi470. */
+function _forma491(V){const S=TESTE470,ok=(v,a,b)=>typeof v==='number'&&v>a&&v<b,cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+      const fz=cl(ok(V[0],0.80,1.35)?V[0]:1.03,0.92,1.15),fb=cl(ok(V[1],0.80,1.35)?V[1]:1.036,0.92,1.20),fm=cl(ok(V[2],0.85,1.40)?V[2]:Math.min(fb,1.15)*1.10,0.95,1.22);
+      /* naso: fattore di lunghezza dalla punta (sempre) e dalla base (solo sotto 0,74: oltre e' il baffo, letto come base) */
+      const kt=ok(V[3],0.38,0.70)?V[3]/0.535:0.92,kb=ok(V[4],0.55,0.74)?V[4]/0.715:null,kn=cl(kb?(kt+kb)/2:kt,0.84,1.04);
+      const YZ=S.EY-0.45*(S.EY-S.MY),YB=S.MY,YM=S.MY-0.022,QY=[1.470,1.515,YM,YB,YZ,S.EY-0.010],QF=[1,fm,fm,fb,fz,1];
+      const fy=y=>{if(y<=QY[0]||y>=QY[5])return 1;let i=0;while(i<4&&y>QY[i+1])i++;const t=_ss470(0,1,(y-QY[i])/(QY[i+1]-QY[i]));return QF[i]+(QF[i+1]-QF[i])*t;};
+      /* labbro inferiore: quanto la mezzeria va avanti (mm) alle quote 1,540…1,585 (il solco misurato: 91,8 mm a 1,560 contro 98,8 della retta mento-labbro superiore) */
+      const LY=[1.540,1.545,1.550,1.555,1.560,1.565,1.570,1.575,1.580,1.585],LZ=[0,0,3.5,6.4,7.2,4.0,4.0,3.0,1.2,0],lz=y=>{if(y<=LY[0]||y>=LY[9])return 0;let i=0;while(y>LY[i+1])i++;return (LZ[i]+(LZ[i+1]-LZ[i])*(y-LY[i])/(LY[i+1]-LY[i]))/1000;};
+      const d=(x,y,z)=>{const ax=Math.abs(x-S.CX),zz=z===undefined?0.09:z;let dx=0,dy=0,dz=0;
+        const f=fy(y);if(f!==1)dx=(x-S.CX)*(f-1)*_ss470(-0.045,-0.015,zz);
+        const wn=(1-_ss470(0.016,0.030,ax))*_ss470(1.574,1.586,y)*(1-_ss470(1.632,1.650,y))*_ss470(0.080,0.095,zz);if(wn>0){dy=wn*(1-kn)*(S.EY-y);if(zz>0.098)dz=wn*(kn-1)*(zz-0.098);}
+        const wl=(1-_ss470(0.014,0.028,ax))*_ss470(0.060,0.075,zz);if(wl>0)dz+=wl*lz(y);
+        return [dx,dy,dz];};
+      return {d,note:{fz:+fz.toFixed(3),fb:+fb.toFixed(3),fm:+fm.toFixed(3),kn:+kn.toFixed(3)}};
+}
 function _corp491(m){try{if(!_v491()||!m||!m.matrixWorld)return null;if(m.updateWorldMatrix)m.updateWorldMatrix(true,false);const e=m.matrixWorld.elements,lx=Math.hypot(e[0],e[1],e[2]),ly=Math.hypot(e[4],e[5],e[6]),lz=Math.hypot(e[8],e[9],e[10]);if(!(ly>1e-6))return null;
   const kx=lx/ly,kz=lz/ly;if(Math.abs(kx-1)<0.003&&Math.abs(kz-1)<0.003)return null;return {kx:+kx.toFixed(4),kz:+kz.toFixed(4)};}catch(_e){return null;}}
 const _ss470=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -1487,8 +1504,8 @@ function _atlante470(geo){const S=TESTE470.S,P=geo.attributes.position,N=geo.att
       const q=Cc.itemSize;A.sc[i]=(w0*Cc.array[a*q]+w1*Cc.array[b*q]+w2*Cc.array[c*q])/255;A.or[i]=(w0*Cc.array[a*q+1]+w1*Cc.array[b*q+1]+w2*Cc.array[c*q+1])/255;}}
   const L=[];for(let i=0;i<S*S;i++)if(A.cop[i])L.push(i);A.lista=new Uint32Array(L);return A;}
 function _prep470(poi){const S=TESTE470;if(S.stato===2){poi();return;}S.attese.push(poi);if(S.stato===1)return;S.stato=1;const b=_base470();
-  Promise.all([fetch(b+'assets/teste470/figurine.json').then(r=>r.json()),_img470(b+'assets/teste470/pelle.webp',_v488()?1024:S.S),_glb470(b+'assets/teste470/testa-lod0.glb'),_v488()?fetch(b+'assets/teste470/volti-488.json').then(r=>r.json()).catch(()=>null):Promise.resolve(null)])
-    .then(([j,pelle,geo,volti])=>{S.dati=j;S.volti=(volti&&volti.t)||null;S.pelle=pelle.data;S.geo.lod0=geo;S.atl=_atlante470(geo);
+  Promise.all([fetch(b+'assets/teste470/figurine.json').then(r=>r.json()),_img470(b+'assets/teste470/pelle.webp',_v488()?1024:S.S),_glb470(b+'assets/teste470/testa-lod0.glb'),_v488()?fetch(b+'assets/teste470/volti-488.json').then(r=>r.json()).catch(()=>null):Promise.resolve(null),_v491()?fetch(b+'assets/teste470/visi-491.json').then(r=>r.json()).catch(()=>null):Promise.resolve(null)])
+    .then(([j,pelle,geo,volti,visi])=>{S.dati=j;S.volti=(volti&&volti.t)||null;S.visi=(visi&&visi.t)||null;S.pelle=pelle.data;S.geo.lod0=geo;S.atl=_atlante470(geo);
       if(S.atl.uv1){/* pelle.webp e' disegnata nella PRIMA impaginazione: si riporta nella seconda, texel per texel (bilineare sul 1024²) */const N=S.S,W=pelle.width,d=pelle.data,o=new Uint8ClampedArray(N*N*4),A=S.atl;for(let a=0;a<A.lista.length;a++){const i=A.lista[a],fx=Math.min(W-1.001,Math.max(0,A.uv1[i*2]*W-0.5)),fy=Math.min(W-1.001,Math.max(0,A.uv1[i*2+1]*W-0.5)),x=fx|0,y=fy|0,u=fx-x,v=fy-y,j=(y*W+x)*4;for(let k=0;k<4;k++)o[i*4+k]=(d[j+k]*(1-u)+d[j+4+k]*u)*(1-v)+(d[j+W*4+k]*(1-u)+d[j+W*4+4+k]*u)*v;}S.pelle=o;A.uv1=null;}S.stato=2;S.attese.splice(0).forEach(f=>{try{f();}catch(_e){}});})
     .catch(e=>{S.stato=0;S.attese.length=0;try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}});}
 function _geo470(lod,poi){const S=TESTE470,g=S.geo[lod];if(g&&g.isBufferGeometry){poi(g);return;}if(g&&g.q){g.q.push(poi);return;}S.geo[lod]={q:[poi]};
@@ -1626,6 +1643,20 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
     R.rigaS=R.oy-(S.YSOPR-S.EY)*R.sy;R.syS=R.sy;
     R.px=iri?((x,y,z)=>{const X=(x+R.orb(x,y,z)-S.CX)*R.sx,Y=(y>S.YSOPR?(R.rigaS-(y-S.YSOPR)*R.syS):(R.oy-(y-S.EY)*R.sy))-R.oy;return [(R.cxo+X*R.cr-Y*R.sr)*L/1000,(R.oy+X*R.sr+Y*R.cr)*L/1000];})
       :((x,y)=>[(R.cxo+(x-S.CX)*R.sx)*L/1000,(y>S.YSOPR?(R.rigaS-(y-S.YSOPR)*R.syS):(R.oy-(y-S.EY)*R.sy))*L/1000]);
+    /* [giro 491 · PO-713] LA FORMA DEL VOLTO SEGUE LA FIGURINA. La testa 3D e' una sola per tutti; misurato su tutte le 1.000 figurine
+       (tools/visi-491.py → assets/teste470/visi-491.json, con la stessa scala occhi-bocca del gioco):
+         · la MASCELLA della testa 3D (102 mm) e' piu' stretta della figurina in 830 su 1.000 (mediana ×1,142): il contorno del viso finiva
+           dipinto fuori dalla testa e il volto «stretto e lungo» sopra una mascella che non e' la sua; alla bocca ×1,036, agli zigomi ×1,030;
+         · il NASO 3D e' piu' lungo: punta a 0,535 e base a 0,715 della distanza occhi-bocca, nelle figurine 0,490 e 0,680 (mediane): il
+           naso dipinto finiva sopra la punta di geometria, e di tre quarti e di profilo si vedeva un naso piu' lungo del suo;
+         · sotto la riga della bocca la testa aveva un SOLCO di 7 mm (labbro inferiore assente, misurato sul profilo di mezzeria costruito):
+           con la luce dall'alto il solco e' una «macchia scura sotto il labbro» (mister 1) e di profilo baffi e labbro superiore sporgono
+           staccati sopra un mento piu' avanti di loro (84).
+       Una sola deformazione, funzione continua della posizione (uguale sui tre livelli), usata sia dalla geometria (_chioma470) sia dalla
+       proiezione del ritratto (R.px): geometria e volto dipinto coincidono, come per le orbite del giro 488. Restituisce [dx, dy, dz] (m). */
+    R.d491=null;
+    if(_v491()&&iri&&S.visi&&S.visi[k]){const F=_forma491(S.visi[k]);R.d491=F.d;R.note491=F.note;
+      const px0=R.px;R.px=(x,y,z)=>{const d=R.d491(x,y,z);return px0(x+d[0],y+d[1],z);};}
     R.inv=(X,Y)=>[S.CX+(X-R.cxo)/R.sx,Y<R.rigaS?S.YSOPR+(R.rigaS-Y)/R.syS:S.EY+(R.oy-Y)/R.sy];/* dai millesimi del ritratto allo spazio della testa */
     R.camp=(arr,fx,fy)=>{fx=Math.min(L-1.001,Math.max(0,fx-0.5));fy=Math.min(L-1.001,Math.max(0,fy-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,i=y*L+x;return (arr[i]*(1-a)+arr[i+1]*a)*(1-b)+(arr[i+L]*(1-a)+arr[i+L+1]*a)*b;};
     R.col=(fx,fy,out)=>{fx=Math.min(L-1.001,Math.max(0,fx-0.5));fy=Math.min(L-1.001,Math.max(0,fy-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,i=(y*L+x)*4;for(let k=0;k<3;k++)out[k]=(d[i+k]*(1-a)+d[i+4+k]*a)*(1-b)+(d[i+L*4+k]*(1-a)+d[i+L*4+4+k]*a)*b;return out;};
@@ -1912,6 +1943,8 @@ function _neutro474(geo){if(geo.userData.neu474)return geo.userData.neu474;const
 function _chioma470(geo,M,kf){const S=TESTE470,T=THREE,P0=geo.attributes.position,Cc=geo.attributes.color,UV=geo.attributes.uv,q=Cc.itemSize,n=P0.count,pos=new Float32Array(M.R.lim?_neutro474(geo):P0.array),N=S.S,C8=M.R.cotta.cov8;let mosso=0;
   /* [giro 488] le orbite vanno dove sono gli occhi del ritratto (stessa funzione usata dalla proiezione: geometria e volto dipinto coincidono) */
   if(M.R.dOrb)for(let i=0;i<n;i++){const y=pos[i*3+1];if(y<1.58||y>1.71)continue;pos[i*3]+=M.R.orb(pos[i*3],y,pos[i*3+2]);}
+  /* [giro 491] la forma del volto della figurina (mascella, naso, labbro inferiore): la stessa funzione della proiezione (R.d491) */
+  if(M.R.d491)for(let i=0;i<n;i++){const d=M.R.d491(pos[i*3],pos[i*3+1],pos[i*3+2]);pos[i*3]+=d[0];pos[i*3+1]+=d[1];pos[i*3+2]+=d[2];}
   /* [giro 488] IL NASO del pacchetto sporge 26 mm dalla base e 30 dalla radice (misurato sul profilo di mezzeria del lod0): di tre quarti e di
      profilo ogni volto aveva lo stesso naso lungo e a punta. Si accorcia del 18 % la sola sporgenza (oltre il piano z = 0,098), su tutti. */
   if(M.R.lim&&_v488())for(let i=0;i<n;i++){const y=pos[i*3+1],z=pos[i*3+2];if(z<=0.098||y<1.583||y>1.648)continue;const k=(1-_ss470(0.014,0.024,Math.abs(pos[i*3]-S.CX)))*_ss470(1.583,1.590,y)*(1-_ss470(1.635,1.648,y));pos[i*3+2]=0.098+(z-0.098)*(1-0.18*k);}
