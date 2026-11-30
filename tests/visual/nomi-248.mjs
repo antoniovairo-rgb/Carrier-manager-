@@ -57,7 +57,7 @@ try {
       const cl = {}; for (const id in NUOVI) { const c = CLUBS.find(x => x.id === id); cl[id] = c ? [c.n, c.a] : null; }
       const st = {}; for (const id in STADI) st[id] = CLUB_STADIUMS[id] || null;
       const testo = JSON.stringify([CLUBS.map(c => c.n), U18_CLUBS.map(c => c.n || c.name), U18_CLUBS_P2.map(c => c.n || c.name), STADIUM_POOLS, CLUB_STADIUMS, LEAGUE_RECORDS, EURO_COMP_WINNERS]);
-      return { cl, st, testo, hits: window._auditCopyright().filter(h => !/-453: /.test(h)) /* [giro 453] le parole del 453 le giudica nomi-453 */ };
+      return { cl, st, testo, hits: window._auditCopyright().filter(h => !/-453: /.test(h) && !(/^STADIO-458 /.test(h) && _CR_ZONE453.some(w => h.endsWith(' ~ ' + w)))) /* [giro 453] le parole del 453 le giudica nomi-453. [giro 495] anche negli striscioni (righe STADIO-458 del giro 458, che chiudono con «~ parola della lista 453»): questo guardiano spegne il 453 apposta, quindi li' tornano le citta' vere; nomi-453 le giudica a 0 col 453 acceso. Le righe 458 «nome di prima» e «anno di fondazione» restano giudicate qui. */ };
     }, [NUOVI, STADI]);
     const sbagliati = Object.keys(NUOVI).filter(id => !d.cl[id] || d.cl[id][0] !== NUOVI[id][0] || d.cl[id][1] !== NUOVI[id][1]);
     giudica(sbagliati.length === 0, `A · 16/16 club col nome e la sigla del PO`, `A · i club NON hanno i nomi del PO (${sbagliati.length}/16 diversi, es. ${sbagliati.slice(0, 2).map(i => i + '=' + (d.cl[i] || []).join('/')).join(', ')})`);

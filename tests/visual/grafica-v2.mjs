@@ -6,7 +6,8 @@
    FONT caratteri: Barlow Condensed caricato (document.fonts) e usato dai numeri grandi della home (>= 30 px);
    NAV  barra: classe V2; sotto i 900 px fascia a tutta larghezza (giro 97 D1), pillola chiara #f4f1ea sulla scheda attiva, voci >= 40x40;
         da 900 px barra laterale (alta quanto lo schermo, < 320 px) con Sostieni/Idee in fondo e larghe almeno il 90% della barra (giro 97 D17);
-   HOME riquadro della prossima partita nel colore del club (con stemmi, forma V/N/P e comando), figurina piccola con due anelli,
+   HOME riquadro della prossima partita sul token TINTE.sup col club come filetto in testa (giro 456; prima del 495 chiedeva il fondo nel
+        colore del club, tolto apposta dal 456 — rosso CPM_ROSSO456=1) (con stemmi, forma V/N/P e comando), figurina piccola con due anelli,
         spazio fra i riquadri V2 della home fra 5 e 12 px a schermo (giro 91: ~8 px);
    CARR Carriera › Profilo: figurina grande con cornice d'oro (l'eroe del banco ha OVR 86), sei attributi, grafico dei gol con il record in oro;
    TXT  nessun testo tagliato nei riquadri V2 e nella barra, nessuno scorrimento orizzontale;
@@ -25,7 +26,8 @@ import { armaTemaRosso } from './lib/tema-prova.mjs';
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH) process.env.PLAYWRIGHT_BROWSERS_PATH = '/opt/pw-browsers';
 const ROSSO = !!process.env.CPM_PROVA_ROSSO;
-const ROSSO269 = !!process.env.CPM_ROSSO269;/* [giro 269] braccio rosso della misura dei gradini del Club: __CPM_NO_G235 (anelli di prima) deve cadere in ogni formato */
+const ROSSO269 = !!process.env.CPM_ROSSO269;
+const ROSSO456 = !!process.env.CPM_ROSSO456;/* [giro 495] braccio rosso della card «Prossima»: __CPM_NO_G456 (card nel colore del club del giro 106) deve far cadere HOME in ogni formato *//* [giro 269] braccio rosso della misura dei gradini del Club: __CPM_NO_G235 (anelli di prima) deve cadere in ogni formato */
 const FORMATI = {
   tel: { k: 'tel', w: 412, h: 915, touch: true }, tabv: { k: 'tabv', w: 820, h: 1180, touch: true },
   tabo: { k: 'tabo', w: 1180, h: 820, touch: true }, pc: { k: 'pc', w: 1440, h: 900, touch: false },
@@ -73,7 +75,7 @@ function STATO() {
     W: innerWidth, H: innerHeight, v2nav: !!document.querySelector('.cpm-v2nav'), bodyBg: P(getComputedStyle(document.body).backgroundColor),
     nav: r(nb), cont: r(sc && sc.firstElementChild), tabs, strisce,
     font: document.fonts.check('700 20px "Barlow Condensed"'), numTV: num.filter(cs => /Barlow Condensed/.test(cs.fontFamily)).length, numTot: num.length,
-    pros: pros ? { bg: P(getComputedStyle(pros).backgroundColor), stemmi: pros.querySelectorAll('svg,img').length, forma: !!pros.querySelector('[data-cpm="forma-v2"]'), cmd: !!pros.querySelector('[data-cpm="avanza23"]') } : null,
+    pros: pros ? { bg: P(getComputedStyle(pros).backgroundColor), stemmi: pros.querySelectorAll('svg,img').length, forma: !!pros.querySelector('[data-cpm="forma-v2"]'), cmd: !!pros.querySelector('[data-cpm="avanza23"]'), acc: (() => { const a = pros.querySelector('[data-cpm="accento456"]'); if (!a) return null; const cs = getComputedStyle(a); return { h: a.getBoundingClientRect().height, img: cs.backgroundImage, bg: P(cs.backgroundColor) }; })(), strisce: /repeating-linear-gradient/.test(getComputedStyle(pros).backgroundImage) } : null,
     eroe: eroe ? { bg: P(getComputedStyle(eroe).backgroundColor), fig: !!eroe.querySelector('[data-cpm="figurina-v2"]'), anelli: eroe.querySelectorAll('[data-cpm="anello-v2"]').length } : null,
     gaps: [gap(pros), gap(eroe)].filter(x => x != null),
     ox: Math.max((sc ? sc.scrollWidth - sc.clientWidth : 0), document.documentElement.scrollWidth - innerWidth),
@@ -94,7 +96,7 @@ for (const f of SCELTI) {
   const opt = { viewport: { width: f.w, height: f.h }, deviceScaleFactor: 1 }; if (f.touch) { opt.isMobile = true; opt.hasTouch = true; }
   const ctx = await b.newContext(opt); const page = await ctx.newPage(); await installCdnRoutes(page);
   page.on('pageerror', e => errs.push(`${f.k} · ${String(e.message).slice(0, 120)}`));
-  await page.addInitScript(INIT, { seme: 4242, tema: 'chiaro', rossi: ROSSO269 ? ['__CPM_NO_G235'] : [], save: SAVE });
+  await page.addInitScript(INIT, { seme: 4242, tema: 'chiaro', rossi: ROSSO269 ? ['__CPM_NO_G235'] : ROSSO456 ? ['__CPM_NO_G456'] : [], save: SAVE });
   if (ROSSO) await armaTemaRosso(page);
   await page.addInitScript(() => { try { const v = sessionStorage.getItem('v2s'); if (v) localStorage.setItem('cpm-v3', v); } catch (e) {} });
   await page.addInitScript(() => { const s = document.createElement('style'); s.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s)); });
@@ -132,7 +134,12 @@ for (const f of SCELTI) {
     if (s.strisce.length < 2 || sotto.length < s.strisce.length) KO('NAV', f, 'Sostieni/Idee non in fondo alla barra laterale'); if (strette.length) KO('NAV', f, `strisce strette ${strette.map(x => Math.round(x.r.w)).join(', ')} su ${Math.round(s.nav.w)}`); }
   /* HOME */ visti.HOME++;
   if (!s.pros) KO('HOME', f, 'manca il riquadro della prossima partita V2');
-  else { if (['26,30,39', '13,15,20', '255,255,255'].includes(s.pros.bg)) KO('HOME', f, 'prossima partita non nel colore del club (' + s.pros.bg + ')'); if (s.pros.stemmi < 2 || !s.pros.forma || !s.pros.cmd) KO('HOME', f, `prossima partita incompleta (stemmi ${s.pros.stemmi}, forma ${s.pros.forma}, comando ${s.pros.cmd})`); }
+  /* [giro 495 · PO-718] dal giro 456 (PO-667 «Evitiamo colori così brutti», rapporto docs/sviluppo/RAPPORTO-giro456.md) la card ha il fondo
+     TINTE.sup (26,30,39) per TUTTI i club e il club e' l'ACCENTO: filetto in testa (data-cpm="accento456") nei colori c/c2, niente strisce.
+     Il controllo di prima («fondo nel colore del club, mai 26,30,39») chiedeva il disegno che il 456 ha tolto apposta. Rosso CPM_ROSSO456. */
+  else { if (s.pros.bg !== '26,30,39') KO('HOME', f, 'prossima partita: fondo ' + s.pros.bg + ' invece del token TINTE.sup 26,30,39 (giro 456)');
+    if (!s.pros.acc || s.pros.acc.h < 2 || !(/gradient|rgb/.test(s.pros.acc.img) || (s.pros.acc.bg && s.pros.acc.bg !== '26,30,39'))) KO('HOME', f, 'prossima partita senza il filetto del club (giro 456): ' + JSON.stringify(s.pros.acc));
+    if (s.pros.strisce) KO('HOME', f, 'prossima partita con le strisce sotto i testi (tolte dal giro 456)'); if (s.pros.stemmi < 2 || !s.pros.forma || !s.pros.cmd) KO('HOME', f, `prossima partita incompleta (stemmi ${s.pros.stemmi}, forma ${s.pros.forma}, comando ${s.pros.cmd})`); }
   if (!s.eroe || !s.eroe.fig || s.eroe.anelli !== 3) KO('HOME', f, 'figurina piccola o anelli (Forma, Morale, Fatica) mancanti: ' + (s.eroe && s.eroe.anelli));/* [tappa 2] la Fatica e' scesa dalla testata */
   /* TEST [tappa 2] */ visti.TEST++;
   const te = await page.evaluate(() => { const h = document.querySelector('[data-cpm="testata-v2"]'); if (!h) return null; const r = x => { const b = x.getBoundingClientRect(); return { w: b.width, h: b.height }; };
@@ -188,7 +195,10 @@ if (errs.length) console.log('errori di pagina: ' + errs.slice(0, 4).join(' | ')
 if (mancanti.length) console.log('non raggiunte: ' + mancanti.join(', '));
 for (const [k, v] of Object.entries(fail)) v.forEach(x => console.log(`  ✗ ${k} ${x}`));
 let esito;
-if (ROSSO269) {
+if (ROSSO456) {
+  esito = SCELTI.every(f => fail.HOME.some(x => x.startsWith(f.k + ': prossima partita'))) && !errs.length;
+  console.log(esito ? 'ROSSO 456 OK: con __CPM_NO_G456 (card del giro 106) cade HOME in ogni formato' : 'ROSSO 456 NON RIUSCITO: HOME non cade in ogni formato');
+} else if (ROSSO269) {
   esito = SCELTI.every(f => fail.SCH.some(x => x.startsWith(f.k + ': club: gradini fiducia'))) && !errs.length;
   console.log(esito ? 'ROSSO 269 OK: con __CPM_NO_G235 (anelli) cade la misura dei gradini del Club in ogni formato' : 'ROSSO 269 NON RIUSCITO: la misura dei gradini non cade in ogni formato');
 } else if (ROSSO) {
