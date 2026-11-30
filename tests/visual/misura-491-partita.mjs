@@ -2,14 +2,18 @@
 /* [giro 491 · PO-713] SONDA: la testa in PARTITA VERA (ingresso in campo, corpi accesi, teste 470 accese) e' deformata dalla corporatura?
    Per ogni corpo con la testa 470 pronta misura, dai VERTICI RESI della maglia visibile (passati per le ossa come li passa la scheda),
    quanto la testa e' larga, alta e profonda rispetto alla testa di partenza: sx (orecchio-orecchio), sy (cima-mento), sz (naso-nuca).
-   Deformazione = max(|sx/sy-1|, |sz/sy-1|). Uso: node misura-491-partita.mjs · CPM_NO491=1 (braccio rosso: window.__CPM_NO_G491) */
+   Deformazione = max(|sx/sy-1|, |sz/sy-1|).
+   [giro 496] teste accese di default e cotte A FETTE: sul banco le 22 teste sono pronte solo ~85 s dopo l'ingresso, a corpi nascosti e in pose di
+   gioco (misura non pulita: 21 corpi di livello 1, «deformazione» fino a 7-9 %). La geometria non dipende dalle fette (identita-496: trama e
+   geometria identiche), quindi qui si misura con la cottura in un colpo solo (window.__CPM_X496='F', default; CPM_X496='' per le fette):
+   le teste sono pronte all'ingresso come nel 491. Misurato il 30/11: con 'F' mediana 0,15 %, massima 0,41 %, 21 corpi. Uso: node misura-491-partita.mjs · CPM_NO491=1 (braccio rosso: window.__CPM_NO_G491) */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 import fs from 'node:fs';
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.json', import.meta.url)));
 const NO = process.env.CPM_NO491 === '1';
 export async function misuraPartita(b, port, no491) {
   const ctx = await b.newContext({ viewport: { width: 800, height: 450 }, serviceWorkers: 'block' }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(String(e.message).slice(0, 160)));
-  await p.addInitScript(([o, no]) => { window.__CPM_GLB = true; window.__CPM_PRESENT = 1; window.__CPM_TOD = 'day'; window.__CPM_TESTE470 = 1; if (no) window.__CPM_NO_G491 = 1; localStorage.setItem('cpm-v3', JSON.stringify(o)); localStorage.setItem('cpm-intro-seen', '1'); }, [SAVE, no491]);
+  await p.addInitScript(([o, no, x496]) => { window.__CPM_GLB = true; window.__CPM_PRESENT = 1; window.__CPM_TOD = 'day'; window.__CPM_TESTE470 = 1; if (no) window.__CPM_NO_G491 = 1; window.__CPM_X496 = x496; localStorage.setItem('cpm-v3', JSON.stringify(o)); localStorage.setItem('cpm-intro-seen', '1'); }, [SAVE, no491, process.env.CPM_X496 != null ? process.env.CPM_X496 : 'F']);
   await p.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1&cpmwx=partly`, { waitUntil: 'load', timeout: 180000 });
   await p.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 180000 }); await sleep(1200);
   try { await p.getByText('Continua', { exact: false }).first().click({ timeout: 8000 }); } catch (e) {}

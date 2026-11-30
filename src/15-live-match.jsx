@@ -2534,7 +2534,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     else{el.style.overflowY="hidden";el.style.paddingBottom="0px";if(wr){wr.style.overflow="hidden";wr.style.flex="1";}}
     return()=>{el.style.zoom="1.12";el.style.background="";el.style.overflowY="";el.style.paddingBottom="";if(wr){wr.style.overflow="";wr.style.flex="";}};},[phase,_zoomDom184]);
   const stagedRef45=useRef(false);/* [7.999.45 taccuino PO SIT #3 «001, eroe >= 43,3 u»] la scena ha messo in posizione l'eroe: finche' non si torna a 'playing' il motore non lo riscrive. Rosso __CPM_NO_STACCO45 */
-  useEffect(()=>{phaseRef.current=phase;if(phase==='playing')stagedRef45.current=false;},[phase]);
+  useEffect(()=>{phaseRef.current=phase;try{window.__CPM_FASE496=phase;}catch(_e){}/* [giro 496] la cottura delle teste (src/16, _cotto496) rallenta negli highlight */if(phase==='playing')stagedRef45.current=false;},[phase]);
   // [7.150.0 direttiva PO «riprendere anche DENTRO la partita»] SNAPSHOT per la ripresa dopo background: su
   //   visibilitychange(hidden)/pagehide salvo clock+punteggio+momentum della partita in corso → se la WebView si
   //   ricarica (background mobile) si rientra in campo allo stesso minuto/punteggio (vedi CareerApp). SOLO contesti di
