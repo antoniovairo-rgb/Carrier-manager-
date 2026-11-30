@@ -1632,13 +1632,9 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
             let p0=0,p1=0,p2=0,pn=0,tt=0;for(let i=0;i<NN;i++){if(dentro[i]<0.97)continue;tt++;const r=d[i*4],g=d[i*4+1],b=d[i*4+2];if((r*299+g*587+b*114)/1000<lu*0.80){p0+=r;p1+=g;p2+=b;pn++;}}
             if(pn>20){/* la LUCE dei fili scuri e' quella misurata; la TINTA per due terzi e' quella del grigio (fra i capelli radi i pixel scuri prendono anche la pelle: da soli uscivano marroni, provato e guardato) */const lp=(p0*299+p1*587+p2*114)/1000/pn,kg=lp/Math.max(1,(t0*299+t1*587+t2*114)/1000/tn);K4.pepe={f:pn/Math.max(1,tt),c:[p0/pn*0.34+t0/tn*kg*0.66,p1/pn*0.34+t1/tn*kg*0.66,p2/pn*0.34+t2/tn*kg*0.66]};}}
           if(tn>40){K4.grigio=1;K4.ca474=[ca[0],ca[1],ca[2]];const ln=(t0*299+t1*587+t2*114)/1000/tn,kl=Math.min(1,lu*1.06/Math.max(1,ln));/* la TINTA dei fili grigi, la LUCE della chioma intera (i fili neutri da soli sono i piu' chiari: usciva argento) */ca[0]=t0/tn*kl;ca[1]=t1/tn*kl;ca[2]=t2/tn*kl;}}}
-      /* [giro 496 · PO-713] I CAPELLI ERANO UN NERO SCHIARITO. Misurato (misura-496-capelli.mjs, 16 figurine, vista di fronte, giorno): la chioma
-         resa e' 1,44 volte piu' chiara della figurina (mediana; 84 ×2,06, 405 ×1,90), con lo stesso calore (R-B +3): e' il «marrone» dei
-         capelli neri. Causa: il colore «pieno» e' la MEDIA dei pixel dentro la chioma, e sulle chiome scure i riflessi di studio pesano piu'
-         di tutto il resto (84: media 35, mediana 17). Ora la luce e' la MEDIANA della chioma (la tinta resta quella della media); i grigi del
-         478 no, hanno gia' la loro regola. */
-      if(nn>90&&_v496x('M')&&!K4.grigio){const lv=[];for(let i=0;i<NN;i++){if(dentro[i]<0.97)continue;lv.push(d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114);}lv.sort((p,q)=>p-q);
-        const lm=lv[lv.length>>1],lc=ca[0]*0.299+ca[1]*0.587+ca[2]*0.114,k=Math.min(1,lm/Math.max(1,lc));K4.kc496=+k.toFixed(3);ca[0]*=k;ca[1]*=k;ca[2]*=k;}
+      /* [giro 496 · PO-713] provata e TOLTA: la luce della chioma dalla mediana invece che dalla media (84: media 35, mediana 17). Dava poco
+         (resa/figurina di giorno 1,27 → 1,23: il «marrone» era il velo speculare, corretto in _materiale470) e scuriva le chiome rade dei
+         rasati fino a far comparire i gradini dell'attaccatura (teste-470, figurina 29: 1,52 mm, attribuito con window.__CPM_X496='M'). */
       for(let i=0;i<NN;i++)cap0[i]=c4[i];cap=scat(scat(c4,3),3);
       if(typeof window!=='undefined'&&window.__LAB_TIENI470){try{const cv=document.createElement('canvas');cv.width=cv.height=L;const g=cv.getContext('2d'),O=g.createImageData(L,L);for(let i=0;i<NN;i++){const h=c4[i],v=K4.volto[i];O.data[i*4]=d[i*4]*(h?0.45:1)+(h?140:0);O.data[i*4+1]=d[i*4+1]*(v?0.6:(h?0.45:1))+(v?100:0);O.data[i*4+2]=d[i*4+2]*(h?0.45:1)+(h?140:0);O.data[i*4+3]=255;}g.putImageData(O,0,0);K4.dbg=cv.toDataURL('image/png');}catch(_e){}}}
     /* LA LUCE DEL RITRATTO. Ogni ritratto ha la sua luce (spesso da un lato: una guancia a 235, l'altra a 160): cotta cosi' sulla testa
@@ -1983,11 +1979,11 @@ function* _cuoci470g(M,pelleHex){const S=TESTE470,A=S.atl,N=S.S,R=M.R,L=A.lista,
 /* [giro 496 · PO-713] LA COTTURA A FETTE. Teste accese di default: misurato in partita vera (misura-496-costo.mjs, corpi accesi, 22 giocatori)
    _cuoci470 costava 21 chiamate · 15,8 s · fino a 1,2 s di filo principale bloccato PER CHIAMATA (su un telefono 3-4 volte tanto): l'ingresso
    in campo si fermava a scatti. Ora la cottura e' un generatore (_cuoci470g, stesse istruzioni nello stesso ordine: la trama e' identica
-   bit per bit) che cede ogni 1.024 texel; _cotto496 la fa girare a fette di ~8 ms fra un fotogramma e l'altro, una testa alla volta, in
+   bit per bit) che cede ogni 1.024 texel; _cotto496 la fa girare a fette (8-40 ms, adattive) fra un fotogramma e l'altro, una testa alla volta, in
    coda unica. _cuoci470 resta sincrona (banco e guardiani). Ritirata: window.__CPM_NO_G496 = cottura in un colpo solo (il 493). */
 var _VM496=null;/* memoria degli interruttori _v474.._v493 durante una fetta: letti per texel costavano ~1,4 s su 22 teste */
 function _cuoci470(M,pelleHex){const g=_cuoci470g(M,pelleHex),m=_VM496;_VM496={};try{let r=g.next();while(!r.done)r=g.next();return r.value;}finally{_VM496=m;}}
-/* [giro 496] attribuzione, solo banco: window.__CPM_X496 spegne una correzione del giro (C speculare sui capelli · M luce mediana della chioma · R ricci corti · F cottura a fette) */
+/* [giro 496] attribuzione, solo banco: window.__CPM_X496 spegne una correzione del giro (C speculare sui capelli · R ricci corti · F cottura a fette) */
 function _x496(k){try{return typeof window!=='undefined'&&typeof window.__CPM_X496==='string'&&window.__CPM_X496.indexOf(k)>=0;}catch(_e){return false;}}
 function _v496x(k){try{return _v496()&&_v493()&&!(typeof window!=='undefined'&&typeof window.__CPM_X496==='string'&&window.__CPM_X496.indexOf(k)>=0);}catch(_e){return false;}}
 function _v496(){const M=_VM496;if(M&&M.v496!==undefined)return M.v496;let r=true;try{r=!(typeof window!=='undefined'&&window.__CPM_NO_G496);}catch(_e){}if(M)M.v496=r;return r;}
@@ -2004,13 +2000,16 @@ function _lru496(n,R){if(!_v496())return;try{const k=n+'',S=TESTE470,i=_LRU496.i
   for(let j=0;_LRU496.length>48&&j<_LRU496.length;){const v=S.rit[_LRU496[j]];if(v&&v.ok&&!v.cuoce&&_LRU496[j]!==k){delete S.rit[_LRU496[j]];_LRU496.splice(j,1);}else j++;}}catch(_e){}}
 function _cotto496(M,pelleHex,poi){if(!_v496()||_x496('F')){let c=null;try{c=_cuoci470(M,pelleHex);}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}poi(c);return;}
   const C=_CODA496;C.q.push({M,pelleHex,poi,g:null});if(C.vivo)return;C.vivo=true;
-  const passo=()=>{const t0=(typeof performance!=='undefined'?performance.now():Date.now());const m=_VM496;_VM496={};
+  /* budget della fetta ADATTIVO: il 30 % del tempo passato dalla fetta precedente (disegno e il resto del gioco), fra 8 e 40 ms. Telefono a
+     60 fps: ~8 ms per fotogramma. Fotogrammi lenti (banco, disegno software ~150 ms): fino a 40 ms, altrimenti le 22 teste arrivavano dopo
+     minuti (misurato: 12 su 66 corpi dopo 120 s con 8 ms fissi; visi-491 B ne vuole 16 entro 90 s) */
+  const passo=()=>{const t0=(typeof performance!=='undefined'?performance.now():Date.now());const m=_VM496;_VM496={};const bud=C.fine?Math.min(40,Math.max(8,0.3*(t0-C.fine))):8;
     try{while(C.q.length){const J=C.q[0];if(!J.g)J.g=_cuoci470g(J.M,J.pelleHex);let r;try{r=J.g.next();}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}r={done:true,value:null};}
         if(r.done){C.q.shift();_VM496=m;try{J.poi(r.value);}catch(_e){}_VM496={};}
-        if((typeof performance!=="undefined"?performance.now():Date.now())-t0>8)break;}}finally{_VM496=m;}
+        if((typeof performance!=="undefined"?performance.now():Date.now())-t0>bud)break;}}finally{_VM496=m;}
     const d=(typeof performance!=='undefined'?performance.now():Date.now())-t0;C.fette++;C.ms+=d;if(d>C.msMax)C.msMax=d;
     try{if(typeof window!=='undefined')window.__CPM_COTTURA496={fette:C.fette,ms:Math.round(C.ms),msMax:+C.msMax.toFixed(1),inCoda:C.q.length};}catch(_e){}
-    if(C.q.length)_dopo496(passo);else C.vivo=false;};
+    C.fine=(typeof performance!=='undefined'?performance.now():Date.now());if(C.q.length)_dopo496(passo);else{C.vivo=false;C.fine=0;}};
   _dopo496(passo);}
 /* prossimo compito senza la pinza di 4 ms di setTimeout annidati (MessageChannel); il disegno resta fra un compito e l'altro */
 let _MC496=null;const _MCQ496=[];

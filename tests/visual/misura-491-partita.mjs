@@ -20,7 +20,7 @@ export async function misuraPartita(b, port, no491) {
   let ok = false; for (let k = 0; k < 400 && !ok; k++) { const f = await ph(); if (f === 'walkout' && await pronto()) { ok = true; break; } if (f === 'playing') break; await clic('Vedi le formazioni|Ingresso in campo|Diplomatico|Siamo pronti|Continua'); await sleep(700); }
   if (!ok) { await ctx.close(); return { errore: 'ingresso in campo mai raggiunto', err }; }
   await sleep(3000);
-  await p.waitForFunction(() => { let n = 0, pr = 0; window.__CPM3D.scene.traverse(o => { const u = o.userData && o.userData.testa470; if (u) { n++; if (u.pronta && u.geo) pr++; } }); return n > 0 && pr === n; }, null, { timeout: 90000 }).catch(() => {});
+  await p.waitForFunction(() => { let n = 0, pr = 0; window.__CPM3D.scene.traverse(o => { const u = o.userData && o.userData.testa470; if (u) { n++; if (u.pronta && u.geo) pr++; } }); return n > 0 && pr === n; }, null, { timeout: 240000 }).catch(() => {});/* [giro 496] le teste arrivano una alla volta, cotte a fette (accese di default): sul banco col disegno software tutte e 66 in ~85 s */
   await sleep(1500);
   const R = await p.evaluate(() => { const T = THREE, D = window.__CPM3D, out = []; D.scene.updateMatrixWorld(true);
     D.scene.traverse(o => { const U = o.userData && o.userData.testa470; if (!U || !U.pronta) return;

@@ -20,7 +20,7 @@ async function braccio(b, port, accese) {
   const rete = { teste: 0, testeB: 0, tot: 0, totB: 0, file: {} };
   p.on('response', async r => { try { const u = r.url(); if (!u.startsWith(`http://localhost:${port}/`)) return; const buf = await r.body().catch(() => null); const n = buf ? buf.length : 0; rete.tot++; rete.totB += n; if (u.includes('/assets/teste470/')) { rete.teste++; rete.testeB += n; const f = u.split('/').pop(); rete.file[f] = n; } } catch (e) {} });
   const cdp = await ctx.newCDPSession(p); await cdp.send('Performance.enable'); if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
-  const heap = async () => { const m = (await cdp.send('Performance.getMetrics')).metrics; const g = k => (m.find(x => x.name === k) || {}).value || 0; return +(g('JSHeapUsedSize') / 1048576).toFixed(1); };
+  const heap = async () => { try { await cdp.send('HeapProfiler.collectGarbage'); } catch (e) {} const m = (await cdp.send('Performance.getMetrics')).metrics; const g = k => (m.find(x => x.name === k) || {}).value || 0; return +(g('JSHeapUsedSize') / 1048576).toFixed(1); };
   await p.addInitScript(([o, acc, passi]) => { window.__CPM_GLB = true; window.__CPM_PRESENT = 1; window.__CPM_TOD = 'night'; if (passi) window.__CPM_PASSI496 = 1; if (!acc) window.__CPM_NO_TESTE496 = 1; localStorage.setItem('cpm-v3', JSON.stringify(o)); localStorage.setItem('cpm-intro-seen', '1');
     window.__LT496 = []; window.__ST496 = {}; if (window.__CPM_PASSI496) { const avv = () => { for (const f of ['_leggi470', '_modello470', '_cuoci470', '_veste470', '_prep470']) { const o = window[f]; if (typeof o !== 'function' || o.__w) continue; const w = function (...a) { const t = performance.now(); try { return o.apply(this, a); } finally { const d = performance.now() - t; const s = window.__ST496[f] = window.__ST496[f] || [0, 0, 0]; s[0]++; s[1] += d; s[2] = Math.max(s[2], d); } }; w.__w = 1; window[f] = w; } }; const iv = setInterval(() => { if (typeof window._cuoci470 === 'function') { avv(); clearInterval(iv); } }, 50); } try { new PerformanceObserver(l => { for (const e of l.getEntries()) window.__LT496.push([e.startTime, e.duration]); }).observe({ entryTypes: ['longtask'] }); } catch (e) {} }, [SAVE, accese, !!process.env.CPM_PASSI]);
   await p.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1&cpmwx=partly`, { waitUntil: 'load', timeout: 180000 });
@@ -52,7 +52,7 @@ async function braccio(b, port, accese) {
 }
 
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const out = [];
-for (let r = 0; r < REP; r++) for (const acc of (r % 2 ? [false, true] : [true, false])) { const x = await braccio(b, port, acc); out.push(x); console.log(JSON.stringify(x)); }
+for (let r = 0; r < REP; r++) for (const acc of (process.env.CPM_SOLO_ACC ? [true] : (r % 2 ? [false, true] : [true, false]))) { const x = await braccio(b, port, acc); out.push(x); console.log(JSON.stringify(x)); }
 await b.close(); srv.close();
 fs.mkdirSync('out/g496', { recursive: true }); fs.writeFileSync(`out/g496/costo-cpu${CPU}.json`, JSON.stringify(out, null, 1));
 const med = (a) => { const v = a.filter(x => typeof x === 'number').sort((x, y) => x - y); return v.length ? v[(v.length - 1) >> 1] : null; };
