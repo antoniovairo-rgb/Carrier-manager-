@@ -1786,17 +1786,20 @@ function buildStadium(scene,homeHex,awayHex,stadCfg={prestige:65,style:0}){
        quattro montanti rastremati + crociere istanziate + TESTATA a griglia di proiettori (mini-box
        emissivi su telaio scuro, ballatoio dietro); perimetrali restano pali snelli con fila di tre
        proiettori. Le LUCI (Spot+Point) sono INVARIATE: cambia solo la scenografia. */
-    const _latt=(_towerT==="traliccio"||_towerT==="angolari_alte");
+    const _latt=(_towerT==="traliccio"||_towerT==="angolari_alte"||!!stadCfg.fari492);/* [giro 492 · PO-715 «i riflettori si vedono male»] MISURATO
+       (misura-492): nella serata dello stadio «legacy» la torre era un palo sottile con un braccio e tre scatole bianche piatte, senza alone
+       (la serata non dichiarava la notte). Con stadCfg.fari492 (solo la serata, src/16) la torre e' quella moderna del 23/09: fusto
+       rastremato, testata scura a volume con le lampade tonde, alone. Le luci vere (Spot+Point) sono le stesse. Rosso __CPM_NO_G492. */
     /* [23/09 POC — collaudo PO «bruttissimi i riflettori»] TORRE MODERNA: un solo fusto rastremato color grafite (non piu'
        quattro montanti e crociere che a distanza leggevano come un'impalcatura), testata sottile e scura con LAMPADE TONDE
        calde disposte a griglia, e un ALONE morbido (sprite additivo) che a notte fa brillare la testata come nei broadcast.
        Le luci vere (Spot+Point) sono invariate. Rosso __CPM_NO_FARI23: il traliccio del 7.437. */
     if(_latt&&!(typeof window!=='undefined'&&window.__CPM_NO_FARI23)){
       const _mastM=new THREE.MeshLambertMaterial({color:0x5b6270});
-      const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.62,floodH2,12),_mastM);mast.position.set(x,floodH2/2,z);scene.add(mast);
+      const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.62,floodH2,12),_mastM);mast.position.set(x,floodH2/2,z);mast.userData.faro492="palo";scene.add(mast);
       const _gw=_towerT==="angolari_alte"?5.8:4.6,_gh=_towerT==="angolari_alte"?2.9:2.2;
       const frame=new THREE.Mesh(new THREE.BoxGeometry(_gw+0.3,_gh+0.3,0.32),new THREE.MeshLambertMaterial({color:0x22262e}));
-      frame.position.set(x,floodH2+_gh/2,z);frame.lookAt(0,4,0);scene.add(frame);
+      frame.position.set(x,floodH2+_gh/2,z);frame.lookAt(0,4,0);frame.userData.faro492="testa";scene.add(frame);
       const neck=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.9,0.5),_mastM);neck.position.set(x,floodH2-0.2,z);scene.add(neck);
       const _cols=_towerT==="angolari_alte"?6:5,_rows=_towerT==="angolari_alte"?3:2;const _cw=_gw/_cols,_ch=_gh/_rows;
       const lamps=new THREE.InstancedMesh(new THREE.CircleGeometry(Math.min(_cw,_ch)*0.36,14),new THREE.MeshBasicMaterial({color:0xfff4d6}),_cols*_rows);
@@ -1838,11 +1841,11 @@ function buildStadium(scene,homeHex,awayHex,stadCfg={prestige:65,style:0}){
       if(_N206){const _hp206=new THREE.Vector3(0,0,0.8).applyQuaternion(_fq);_alone206(x+_hp206.x,floodH2+_gh/2+_hp206.y,z+_hp206.z,_gw*3.6,0.88);}
     } else {
       const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.4,floodH2,8),stM);
-      pole.position.set(x,floodH2/2,z);pole.castShadow=true;scene.add(pole);
+      pole.position.set(x,floodH2/2,z);pole.castShadow=true;pole.userData.faro492="palo";scene.add(pole);
       const arm=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.4,8),stM);
       arm.position.set(x+(x>0?-4:4),floodH2+2,z);scene.add(arm);
       for(let hp=0;hp<3;hp++){const head=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.8,2.5),new THREE.MeshBasicMaterial({color:0xfffff0}));
-        head.position.set(x+(x>0?-4:4)+(hp-1)*1.7,floodH2+2.5,z);scene.add(head);}
+        head.position.set(x+(x>0?-4:4)+(hp-1)*1.7,floodH2+2.5,z);head.userData.faro492="testa";scene.add(head);}
       if(_N206)_alone206(x+(x>0?-4:4),floodH2+2.5,z,13,0.85);
     }
     // SpotLight pointing down at pitch — focused beam, realistic TV look

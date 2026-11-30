@@ -1637,10 +1637,26 @@ function PresentationStage3D({club,beat=0,total=6,seed=7,youth=false,avatarId=0,
        rigore e di porta, dischetti, lunette, cerchio, archi d'angolo). Stesso verde di prima come base, cosi'
        la taratura delle luci notturne non cambia. Rosso __CPM_NO_PRATO23: il prato di prima. */
     const _prato23=!(typeof window!=='undefined'&&window.__CPM_NO_PRATO23);
+    const _no492=!!(typeof window!=='undefined'&&window.__CPM_NO_G492);/* [giro 492 · PO-715] righe del prato e riflettori della serata */
+    try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST)window.__CPM_PRATO492=_no492?{glx:51,tlz:33,fonte:'trama prima del giro 492'}:{glx:48.6,tlz:33.2,fonte:'righe della partita'};}catch(_e){}
     let _pratoMat=new THREE.MeshStandardMaterial({color:0x1e4a0a,roughness:0.98});
     if(_prato23){try{const c=document.createElement("canvas");c.width=1040;c.height=680;const g=c.getContext("2d");
       for(let k=0;k<20;k++){g.fillStyle=k%2?"#1e4a0a":"#245812";g.fillRect(k*52,0,52,680);}
       g.strokeStyle="#eef4f8";g.lineWidth=3.6;const L=(x0,y0,x1,y1)=>{g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();};
+      /* [giro 492 · PO-715 «le porte non sono posizionate bene»] MISURATO (misura-492, club FC Augsburg, notte, GLB acceso): i pali di
+         buildStadium stanno a x ±48,6 (la linea di porta della PARTITA, _GLX in src/12, 7.8.14) e questa trama dipingeva la linea di fondo
+         a ±51 e le laterali a ±33: le porte stavano 2,4 m DENTRO il campo, a meta' dell'area piccola. Ora le righe sono quelle della
+         partita (fondo ±48,6, laterali ±33,2, aree 16,5/5,5 m, dischetto a 11 m) e le porte stanno sulla linea di fondo, al centro.
+         Rosso __CPM_NO_G492: la trama di prima. Guardiano npm run serata-492. */
+      if(!_no492){const X=m=>520+m*10,Z=m=>340+m*10,GL=48.6,TL=33.2;
+        g.strokeRect(X(-GL),Z(-TL),X(GL)-X(-GL),Z(TL)-Z(-TL));L(520,Z(-TL),520,Z(TL));
+        g.beginPath();g.arc(520,340,91.5,0,Math.PI*2);g.stroke();
+        [-1,1].forEach(d=>{const gx=X(d*GL);g.strokeRect(d<0?gx:gx-165,340-201.6,165,403.2);g.strokeRect(d<0?gx:gx-55,340-91.6,55,183.2);
+          g.fillStyle="rgba(240,246,250,0.92)";g.beginPath();g.arc(gx-d*110,340,3,0,Math.PI*2);g.fill();
+          const a=Math.acos(55/91.5);g.beginPath();if(d<0)g.arc(gx+110,340,91.5,-a,a);else g.arc(gx-110,340,91.5,Math.PI-a,Math.PI+a);g.stroke();});
+        g.fillStyle="rgba(240,246,250,0.92)";g.beginPath();g.arc(520,340,3,0,Math.PI*2);g.fill();
+        [[X(-GL),Z(-TL),0],[X(GL),Z(-TL),Math.PI/2],[X(GL),Z(TL),Math.PI],[X(-GL),Z(TL),-Math.PI/2]].forEach(([x,y,a0])=>{g.beginPath();g.arc(x,y,10,a0,a0+Math.PI/2);g.stroke();});
+      } else {
       g.strokeRect(10,10,1020,660);L(520,10,520,670);
       g.beginPath();g.arc(520,340,91.5,0,Math.PI*2);g.stroke();
       [[10,1],[1030,-1]].forEach(([x,d])=>{g.strokeRect(d>0?x:x-165,340-201.5,165,403);g.strokeRect(d>0?x:x-55,340-91.5,55,183);
@@ -1648,6 +1664,7 @@ function PresentationStage3D({club,beat=0,total=6,seed=7,youth=false,avatarId=0,
         const a=Math.acos(55/91.5);g.beginPath();if(d>0)g.arc(x+110,340,91.5,-a,a);else g.arc(x-110,340,91.5,Math.PI-a,Math.PI+a);g.stroke();});
       g.fillStyle="rgba(240,246,250,0.92)";g.beginPath();g.arc(520,340,3,0,Math.PI*2);g.fill();
       [[10,10,0],[1030,10,Math.PI/2],[1030,670,Math.PI],[10,670,-Math.PI/2]].forEach(([x,y,a0])=>{g.beginPath();g.arc(x,y,10,a0,a0+Math.PI/2);g.stroke();});
+      }
       const t=new THREE.CanvasTexture(c);t.anisotropy=8;
       _pratoMat=new THREE.MeshStandardMaterial({color:0xffffff,map:t,roughness:0.98});}catch(_e){}}
     const pitch=new THREE.Mesh(new THREE.PlaneGeometry(104,68),_pratoMat);
@@ -1673,7 +1690,7 @@ function PresentationStage3D({club,beat=0,total=6,seed=7,youth=false,avatarId=0,
          dopo i primi fotogrammi una prova di disegno (lo strato da solo su una tela 64x64) conta i pixel lasciati dalle istanze; se sono
          zero — il caso del telefono del giro 192, mai riprodotto qui — lo stadio si rifa' con la folla dipinta. Rosso __CPM_NO_G225. */
       const _sag225=_g225();
-      _cfg={..._cfg,noFolla129:_g192c&&!_sag225,cnt192:_cnt192,soloCasa314:!(typeof window!=='undefined'&&window.__CPM_NO_G314)};/* [giro 314 · PO-601] la serata e' la festa del club: nessun settore ospiti, tutti i settori coi colori di casa e pieni come gli altri (src/11 buildStadium). Rosso __CPM_NO_G314 = la serata della 7.999.200. Guardiano npm run serata-314 */
+      _cfg={..._cfg,noFolla129:_g192c&&!_sag225,cnt192:_cnt192,soloCasa314:!(typeof window!=='undefined'&&window.__CPM_NO_G314),fari492:!_no492,notte206:!_no492||!!_cfg.notte206};/* [giro 492 · PO-715 «i riflettori si vedono male»] torre moderna con testata a volume e alone di notte (src/11) *//* [giro 314 · PO-601] la serata e' la festa del club: nessun settore ospiti, tutti i settori coi colori di casa e pieni come gli altri (src/11 buildStadium). Rosso __CPM_NO_G314 = la serata della 7.999.200. Guardiano npm run serata-314 */
       const _n0=scene.children.length;
       let _stad=buildStadium(scene,homeHex,awayHex,_cfg);
       t225.folla=(_stad&&_stad.folla129)||null;t225.modo=t225.folla?'sagome':'dipinti';

@@ -14398,17 +14398,20 @@ function buildStadium(scene,homeHex,awayHex,stadCfg={prestige:65,style:0}){
        quattro montanti rastremati + crociere istanziate + TESTATA a griglia di proiettori (mini-box
        emissivi su telaio scuro, ballatoio dietro); perimetrali restano pali snelli con fila di tre
        proiettori. Le LUCI (Spot+Point) sono INVARIATE: cambia solo la scenografia. */
-    const _latt=(_towerT==="traliccio"||_towerT==="angolari_alte");
+    const _latt=(_towerT==="traliccio"||_towerT==="angolari_alte"||!!stadCfg.fari492);/* [giro 492 · PO-715 «i riflettori si vedono male»] MISURATO
+       (misura-492): nella serata dello stadio «legacy» la torre era un palo sottile con un braccio e tre scatole bianche piatte, senza alone
+       (la serata non dichiarava la notte). Con stadCfg.fari492 (solo la serata, src/16) la torre e' quella moderna del 23/09: fusto
+       rastremato, testata scura a volume con le lampade tonde, alone. Le luci vere (Spot+Point) sono le stesse. Rosso __CPM_NO_G492. */
     /* [23/09 POC — collaudo PO «bruttissimi i riflettori»] TORRE MODERNA: un solo fusto rastremato color grafite (non piu'
        quattro montanti e crociere che a distanza leggevano come un'impalcatura), testata sottile e scura con LAMPADE TONDE
        calde disposte a griglia, e un ALONE morbido (sprite additivo) che a notte fa brillare la testata come nei broadcast.
        Le luci vere (Spot+Point) sono invariate. Rosso __CPM_NO_FARI23: il traliccio del 7.437. */
     if(_latt&&!(typeof window!=='undefined'&&window.__CPM_NO_FARI23)){
       const _mastM=new THREE.MeshLambertMaterial({color:0x5b6270});
-      const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.62,floodH2,12),_mastM);mast.position.set(x,floodH2/2,z);scene.add(mast);
+      const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.62,floodH2,12),_mastM);mast.position.set(x,floodH2/2,z);mast.userData.faro492="palo";scene.add(mast);
       const _gw=_towerT==="angolari_alte"?5.8:4.6,_gh=_towerT==="angolari_alte"?2.9:2.2;
       const frame=new THREE.Mesh(new THREE.BoxGeometry(_gw+0.3,_gh+0.3,0.32),new THREE.MeshLambertMaterial({color:0x22262e}));
-      frame.position.set(x,floodH2+_gh/2,z);frame.lookAt(0,4,0);scene.add(frame);
+      frame.position.set(x,floodH2+_gh/2,z);frame.lookAt(0,4,0);frame.userData.faro492="testa";scene.add(frame);
       const neck=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.9,0.5),_mastM);neck.position.set(x,floodH2-0.2,z);scene.add(neck);
       const _cols=_towerT==="angolari_alte"?6:5,_rows=_towerT==="angolari_alte"?3:2;const _cw=_gw/_cols,_ch=_gh/_rows;
       const lamps=new THREE.InstancedMesh(new THREE.CircleGeometry(Math.min(_cw,_ch)*0.36,14),new THREE.MeshBasicMaterial({color:0xfff4d6}),_cols*_rows);
@@ -14450,11 +14453,11 @@ function buildStadium(scene,homeHex,awayHex,stadCfg={prestige:65,style:0}){
       if(_N206){const _hp206=new THREE.Vector3(0,0,0.8).applyQuaternion(_fq);_alone206(x+_hp206.x,floodH2+_gh/2+_hp206.y,z+_hp206.z,_gw*3.6,0.88);}
     } else {
       const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.4,floodH2,8),stM);
-      pole.position.set(x,floodH2/2,z);pole.castShadow=true;scene.add(pole);
+      pole.position.set(x,floodH2/2,z);pole.castShadow=true;pole.userData.faro492="palo";scene.add(pole);
       const arm=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.4,8),stM);
       arm.position.set(x+(x>0?-4:4),floodH2+2,z);scene.add(arm);
       for(let hp=0;hp<3;hp++){const head=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.8,2.5),new THREE.MeshBasicMaterial({color:0xfffff0}));
-        head.position.set(x+(x>0?-4:4)+(hp-1)*1.7,floodH2+2.5,z);scene.add(head);}
+        head.position.set(x+(x>0?-4:4)+(hp-1)*1.7,floodH2+2.5,z);head.userData.faro492="testa";scene.add(head);}
       if(_N206)_alone206(x+(x>0?-4:4),floodH2+2.5,z,13,0.85);
     }
     // SpotLight pointing down at pitch — focused beam, realistic TV look
@@ -50022,10 +50025,26 @@ function PresentationStage3D({club,beat=0,total=6,seed=7,youth=false,avatarId=0,
        rigore e di porta, dischetti, lunette, cerchio, archi d'angolo). Stesso verde di prima come base, cosi'
        la taratura delle luci notturne non cambia. Rosso __CPM_NO_PRATO23: il prato di prima. */
     const _prato23=!(typeof window!=='undefined'&&window.__CPM_NO_PRATO23);
+    const _no492=!!(typeof window!=='undefined'&&window.__CPM_NO_G492);/* [giro 492 · PO-715] righe del prato e riflettori della serata */
+    try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST)window.__CPM_PRATO492=_no492?{glx:51,tlz:33,fonte:'trama prima del giro 492'}:{glx:48.6,tlz:33.2,fonte:'righe della partita'};}catch(_e){}
     let _pratoMat=new THREE.MeshStandardMaterial({color:0x1e4a0a,roughness:0.98});
     if(_prato23){try{const c=document.createElement("canvas");c.width=1040;c.height=680;const g=c.getContext("2d");
       for(let k=0;k<20;k++){g.fillStyle=k%2?"#1e4a0a":"#245812";g.fillRect(k*52,0,52,680);}
       g.strokeStyle="#eef4f8";g.lineWidth=3.6;const L=(x0,y0,x1,y1)=>{g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();};
+      /* [giro 492 · PO-715 «le porte non sono posizionate bene»] MISURATO (misura-492, club FC Augsburg, notte, GLB acceso): i pali di
+         buildStadium stanno a x ±48,6 (la linea di porta della PARTITA, _GLX in src/12, 7.8.14) e questa trama dipingeva la linea di fondo
+         a ±51 e le laterali a ±33: le porte stavano 2,4 m DENTRO il campo, a meta' dell'area piccola. Ora le righe sono quelle della
+         partita (fondo ±48,6, laterali ±33,2, aree 16,5/5,5 m, dischetto a 11 m) e le porte stanno sulla linea di fondo, al centro.
+         Rosso __CPM_NO_G492: la trama di prima. Guardiano npm run serata-492. */
+      if(!_no492){const X=m=>520+m*10,Z=m=>340+m*10,GL=48.6,TL=33.2;
+        g.strokeRect(X(-GL),Z(-TL),X(GL)-X(-GL),Z(TL)-Z(-TL));L(520,Z(-TL),520,Z(TL));
+        g.beginPath();g.arc(520,340,91.5,0,Math.PI*2);g.stroke();
+        [-1,1].forEach(d=>{const gx=X(d*GL);g.strokeRect(d<0?gx:gx-165,340-201.6,165,403.2);g.strokeRect(d<0?gx:gx-55,340-91.6,55,183.2);
+          g.fillStyle="rgba(240,246,250,0.92)";g.beginPath();g.arc(gx-d*110,340,3,0,Math.PI*2);g.fill();
+          const a=Math.acos(55/91.5);g.beginPath();if(d<0)g.arc(gx+110,340,91.5,-a,a);else g.arc(gx-110,340,91.5,Math.PI-a,Math.PI+a);g.stroke();});
+        g.fillStyle="rgba(240,246,250,0.92)";g.beginPath();g.arc(520,340,3,0,Math.PI*2);g.fill();
+        [[X(-GL),Z(-TL),0],[X(GL),Z(-TL),Math.PI/2],[X(GL),Z(TL),Math.PI],[X(-GL),Z(TL),-Math.PI/2]].forEach(([x,y,a0])=>{g.beginPath();g.arc(x,y,10,a0,a0+Math.PI/2);g.stroke();});
+      } else {
       g.strokeRect(10,10,1020,660);L(520,10,520,670);
       g.beginPath();g.arc(520,340,91.5,0,Math.PI*2);g.stroke();
       [[10,1],[1030,-1]].forEach(([x,d])=>{g.strokeRect(d>0?x:x-165,340-201.5,165,403);g.strokeRect(d>0?x:x-55,340-91.5,55,183);
@@ -50033,6 +50052,7 @@ function PresentationStage3D({club,beat=0,total=6,seed=7,youth=false,avatarId=0,
         const a=Math.acos(55/91.5);g.beginPath();if(d>0)g.arc(x+110,340,91.5,-a,a);else g.arc(x-110,340,91.5,Math.PI-a,Math.PI+a);g.stroke();});
       g.fillStyle="rgba(240,246,250,0.92)";g.beginPath();g.arc(520,340,3,0,Math.PI*2);g.fill();
       [[10,10,0],[1030,10,Math.PI/2],[1030,670,Math.PI],[10,670,-Math.PI/2]].forEach(([x,y,a0])=>{g.beginPath();g.arc(x,y,10,a0,a0+Math.PI/2);g.stroke();});
+      }
       const t=new THREE.CanvasTexture(c);t.anisotropy=8;
       _pratoMat=new THREE.MeshStandardMaterial({color:0xffffff,map:t,roughness:0.98});}catch(_e){}}
     const pitch=new THREE.Mesh(new THREE.PlaneGeometry(104,68),_pratoMat);
@@ -50058,7 +50078,7 @@ function PresentationStage3D({club,beat=0,total=6,seed=7,youth=false,avatarId=0,
          dopo i primi fotogrammi una prova di disegno (lo strato da solo su una tela 64x64) conta i pixel lasciati dalle istanze; se sono
          zero — il caso del telefono del giro 192, mai riprodotto qui — lo stadio si rifa' con la folla dipinta. Rosso __CPM_NO_G225. */
       const _sag225=_g225();
-      _cfg={..._cfg,noFolla129:_g192c&&!_sag225,cnt192:_cnt192,soloCasa314:!(typeof window!=='undefined'&&window.__CPM_NO_G314)};/* [giro 314 · PO-601] la serata e' la festa del club: nessun settore ospiti, tutti i settori coi colori di casa e pieni come gli altri (src/11 buildStadium). Rosso __CPM_NO_G314 = la serata della 7.999.200. Guardiano npm run serata-314 */
+      _cfg={..._cfg,noFolla129:_g192c&&!_sag225,cnt192:_cnt192,soloCasa314:!(typeof window!=='undefined'&&window.__CPM_NO_G314),fari492:!_no492,notte206:!_no492||!!_cfg.notte206};/* [giro 492 · PO-715 «i riflettori si vedono male»] torre moderna con testata a volume e alone di notte (src/11) *//* [giro 314 · PO-601] la serata e' la festa del club: nessun settore ospiti, tutti i settori coi colori di casa e pieni come gli altri (src/11 buildStadium). Rosso __CPM_NO_G314 = la serata della 7.999.200. Guardiano npm run serata-314 */
       const _n0=scene.children.length;
       let _stad=buildStadium(scene,homeHex,awayHex,_cfg);
       t225.folla=(_stad&&_stad.folla129)||null;t225.modo=t225.folla?'sagome':'dipinti';
