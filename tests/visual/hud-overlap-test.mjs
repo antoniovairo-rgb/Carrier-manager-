@@ -9,7 +9,7 @@
    (b) il coro deve avere un fondo proprio (non testo nudo) e una dimensione leggibile.
    ROSSO (CPM_ROSSO=1 → __CPM_NO548): la panchina torna alla quota fissa e il coro al testo nudo — le
    due misure devono peggiorare, altrimenti il guardiano non sta guardando niente. */
-import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep } from '/workspace/carrier-manager-/tests/visual/lib/harness.mjs';
+import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep } from './lib/harness.mjs';
 
 const ROSSO = !!process.env.CPM_ROSSO;
 const srv = await startServer(); const port = srv.address().port;
