@@ -14405,7 +14405,7 @@ function buildStadium(scene,homeHex,awayHex,stadCfg={prestige:65,style:0}){
        quattro montanti rastremati + crociere istanziate + TESTATA a griglia di proiettori (mini-box
        emissivi su telaio scuro, ballatoio dietro); perimetrali restano pali snelli con fila di tre
        proiettori. Le LUCI (Spot+Point) sono INVARIATE: cambia solo la scenografia. */
-    const _latt=(_towerT==="traliccio"||_towerT==="angolari_alte"||!!stadCfg.fari492||_g497);/* [giro 492 · PO-715 «i riflettori si vedono male»] MISURATO
+    const _latt=(_towerT==="traliccio"||_towerT==="angolari_alte"||!!stadCfg.fari492||(_g497&&!!T));/* [giro 497] solo con template (la partita): la serata senza template resta governata da fari492 e dal suo rosso *//* [giro 492 · PO-715 «i riflettori si vedono male»] MISURATO
        (misura-492): nella serata dello stadio «legacy» la torre era un palo sottile con un braccio e tre scatole bianche piatte, senza alone
        (la serata non dichiarava la notte). Con stadCfg.fari492 (solo la serata, src/16) la torre e' quella moderna del 23/09: fusto
        rastremato, testata scura a volume con le lampade tonde, alone. Le luci vere (Spot+Point) sono le stesse. Rosso __CPM_NO_G492. */
