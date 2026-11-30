@@ -1679,7 +1679,8 @@ function PresentationStage3D({club,beat=0,total=6,seed=7,youth=false,avatarId=0,
       t225.folla=(_stad&&_stad.folla129)||null;t225.modo=t225.folla?'sagome':'dipinti';
       /* la serata moltiplica le luci (LUCE178.presentazione 2,3) e la partita di notte scurisce gli spalti (giro 206, 0,42): senza questo
          fattore la folla esce bruciata (misurato: luminanza degli spalti 0,38-0,46 contro 0,30-0,32 della partita di notte). */
-      if(t225.folla&&t225.folla.mesh&&t225.folla.mesh.material&&t225.folla.mesh.material.color){const _k225=(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&+window.__CPM_K225>0)?+window.__CPM_K225:K_FOLLA225;t225.folla.mesh.material.color.multiplyScalar(_k225);t225.kFolla=_k225;}
+      {const _m499=t225.folla&&(t225.folla.mat||(t225.folla.mesh&&t225.folla.mesh.material));/* [giro 499] i corpi 3D sono un gruppo di spicchi con un materiale solo: si tinge quello */
+      if(_m499&&_m499.color){const _k225=(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&+window.__CPM_K225>0)?+window.__CPM_K225:K_FOLLA225;_m499.color.multiplyScalar(_k225);t225.kFolla=_k225;}}
       const _via225=scene.children.slice(_n0);/* SOLO cio' che ha aggiunto buildStadium: luci di riempimento, fila e fuochi arrivano dopo e restano */
       t225.rifai=()=>{try{const via=_via225.slice();if(t225.folla&&t225.folla.mesh&&via.indexOf(t225.folla.mesh)<0)via.push(t225.folla.mesh);via.forEach(o=>{scene.remove(o);try{o.traverse(x=>{if(x.geometry)x.geometry.dispose();const mm=x.material?(Array.isArray(x.material)?x.material:[x.material]):[];mm.forEach(y=>{if(y.map)y.map.dispose();y.dispose&&y.dispose();});});}catch(_e){}});
         _cnt192.n=0;_stad=buildStadium(scene,homeHex,awayHex,{..._cfg,noFolla129:true});t225.folla=null;t225.modo='dipinti';t225.tetti=null;}catch(_e){}};
@@ -2085,12 +2086,12 @@ function PresentationStage3D({club,beat=0,total=6,seed=7,youth=false,avatarId=0,
       if(_t225&&t225.fot===3&&!t225.prova){
         /* PROVA DI DISEGNO della folla a sagome: lo strato da solo, su una tela 64x64, da centrocampo verso la tribuna; zero pixel = lo strato non si disegna su questo dispositivo */
         const fo=t225.folla;let px=-1;
-        if(fo&&fo.mesh){const im=fo.mesh,par=im.parent;try{const prova=!!(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_G225_NODRAW),c0=im.count;if(prova)im.count=0;
+        if(fo&&fo.mesh){const im=fo.mesh,par=im.parent;try{const prova=!!(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_G225_NODRAW);const _ims=[];im.traverse(x=>{if(x.isInstancedMesh)_ims.push(x);});const c0=_ims.map(x=>x.count);if(prova)_ims.forEach(x=>{x.count=0;});/* [giro 499] i corpi 3D sono spicchi: si spengono tutti */
             const rt=new THREE.WebGLRenderTarget(64,64),tmp=new THREE.Scene(),pc=new THREE.PerspectiveCamera(90,1,1,600);tmp.add(new THREE.AmbientLight(0xffffff,1));tmp.add(im);
             pc.position.set(0,18,0);pc.lookAt(0,14,-70);const oc=renderer.getClearColor(new THREE.Color()),oa=renderer.getClearAlpha();
             renderer.setRenderTarget(rt);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(tmp,pc);
             const buf=new Uint8Array(64*64*4);renderer.readRenderTargetPixels(rt,0,0,64,64,buf);renderer.setRenderTarget(null);renderer.setClearColor(oc,oa);rt.dispose();
-            px=0;for(let k=3;k<buf.length;k+=4)if(buf[k]>0)px++;if(prova)im.count=c0;}catch(_e){px=-1;try{renderer.setRenderTarget(null);}catch(_e2){}}
+            px=0;for(let k=3;k<buf.length;k+=4)if(buf[k]>0)px++;if(prova)_ims.forEach((x,i)=>{x.count=c0[i];});}catch(_e){px=-1;try{renderer.setRenderTarget(null);}catch(_e2){}}
           try{if(im.parent!==par&&par)par.add(im);}catch(_e){}}
         t225.prova={px};if(px===0&&t225.rifai)t225.rifai();if(t225.pres192)t225.pres192();
         try{if(typeof window!=='undefined')window.__CPM_PRES225={tifo:t225.modo,sagome:t225.folla?((t225.folla.info||{}).n||0):0,provaPx:px,tetti:(t225.tetti||[]).length};}catch(_e){}

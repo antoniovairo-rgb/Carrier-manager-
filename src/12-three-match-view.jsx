@@ -1420,6 +1420,7 @@ function ThreeMatchView(props){
     /* [7.907.0 — D7] triangoli disegnati in scena, per il contatore fps del PO (window.__CPM_FPS907 in
        src/15-live-match.jsx la legge da qui: la barra/HUD non ha un riferimento diretto al renderer three.js).
        Se il 3D e' spento questa funzione non esiste nemmeno → il chiamante ricade su tri:0. */
+    try{if(_CPM_TEST&&typeof window!=='undefined')window.__CPM_CAM499=camera;}catch(_e){}/* [giro 499] solo banco: la sonda della folla conta i tifosi nel quadro */
     if(typeof window!=='undefined')window.__CPM_TRI907=()=>{try{return (renderer&&renderer.info&&renderer.info.render&&renderer.info.render.triangles)||0;}catch(_e){return 0;}};
     // GLB = DEFAULT ON. Disattivabile: ?glb=0 (persiste), localStorage 'cpm-glb'='0', window.__CPM_GLB===false. (?glb=1 lo riattiva.)
     const _glbUrl=(typeof location!=='undefined')&&/[?&]glb=([01])\b/.exec(location.search||"");
@@ -7978,6 +7979,22 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
       /* [giro 129 PO-330] FOLLA A SAGOME: il tifo e' tre uniform (tempo, eccitazione, chi ha segnato) — nessuna tela ridisegnata.
          Sotto ?cpmtest=1 resta ferma come la folla di prima (presentazione, il gate non la valida) salvo __CPM_FOLLA129_ANIM;
          __CPM_FOLLA129_EX/_GS forzano il tifo per le foto, solo in prova. */
+      /* [giro 499 PO-716] DECLASSAMENTO AUTOMATICO DELLA FOLLA 3D. Si contano solo i fotogrammi DISEGNATI (la sospensione 7.917 esce
+         prima di qui; un buco oltre 0,6 s e' una pausa, non un fotogramma). Finestre di 5 s: la prima si butta (compilazione degli
+         shader), poi DUE finestre di fila sotto FPS_DECL499 (22 fps) e i corpi 3D lasciano il posto alle sagome, e la scelta si
+         ricorda (localStorage 'cpm-folla-decl'). Armato solo con la forma automatica: '3d' scelto a mano non si declassa mai. Sul
+         banco e' spento (gli fps headless non provano nulla) salvo __CPM_FOLLA499_SOGLIA; rosso __CPM_NO_G499B = non scatta mai.
+         Zero allocazioni: un oggetto per partita su sr.current. Testimone __CPM_FOLLA499_D. */
+      if(sr.current.crowdMats&&sr.current.crowdMats.folla129&&sr.current.crowdMats.folla129.mesh&&sr.current.crowdMats.folla129.mesh.userData.forma499==="3d"){
+        let _d=sr.current._d499;if(!_d){const _fm=(typeof formaFolla499==='function')?formaFolla499():{auto:false};let _on=!!_fm.auto&&!_CPM_TEST,_so=FPS_DECL499;
+          try{if(_CPM_TEST&&typeof window!=='undefined'&&+window.__CPM_FOLLA499_SOGLIA>0){_on=!!_fm.auto;_so=+window.__CPM_FOLLA499_SOGLIA;}if(typeof window!=='undefined'&&window.__CPM_NO_G499B)_on=false;}catch(_e){}
+          _d=sr.current._d499={on:_on,soglia:_so,last:0,fr:0,t:0,fin:0,bassi:0,fps:0};}
+        if(_d.on){const _g=_d.last?(now-_d.last)/1000:0;_d.last=now;if(_g>0&&_g<0.6){_d.fr++;_d.t+=_g;}
+          if(_d.t>=5){const _fps=_d.fr/_d.t;_d.fr=0;_d.t=0;_d.fin++;_d.fps=_fps;
+            if(_d.fin>1){_d.bassi=_fps<_d.soglia?_d.bassi+1:0;
+              if(_d.bassi>=2){_d.on=false;let _ok=false;try{_ok=sr.current.crowdMats.folla129.aSagome();}catch(_e){}
+                try{if(!_CPM_TEST)localStorage.setItem('cpm-folla-decl','1');}catch(_e){}}}
+            try{if(typeof window!=='undefined')window.__CPM_FOLLA499_D={fps:+_fps.toFixed(1),fin:_d.fin,bassi:_d.bassi,soglia:_d.soglia,on:_d.on};}catch(_e){}}}}
       if(sr.current.crowdMats&&sr.current.crowdMats.folla129){const _U=sr.current.crowdMats.folla129.U;
         const _an=!_CPM_TEST||(typeof window!=='undefined'&&!!window.__CPM_FOLLA129_ANIM);
         _U.uT.value=_an?now*0.001:0;_U.uEx.value=_an?_atmoExc:0;_U.uGs.value=_an?(goalBurstT>=0?(goalBurstStadHome?1:-1):0):0;
