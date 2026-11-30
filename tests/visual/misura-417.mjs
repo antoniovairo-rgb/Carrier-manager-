@@ -81,7 +81,7 @@ export async function misura417({ rosso = false, misure = [[1920, 1080, 'pc'], [
           /* C: ripresa */
           if (r.A.fase === 'hl_choose') {
             /* E: il tasto di pausa della barra (▶) resta usabile e riprende */
-            const play = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => (x.textContent || '').trim() === '▶' && x.getBoundingClientRect().width > 0); if (!b) return null; const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, ad: b.getAttribute('aria-disabled') }; });
+            const play = await page.evaluate(() => { /* [giro 500] dal giro 475 (PO-705) il tasto della testata e' un'icona con data-cpm="pausa475" (niente testo «▶»): lo si cerca per marcatore, il vecchio «▶» resta per la barra stretta */ const b = [...document.querySelectorAll('[data-cpm="pausa475"],button')].find(x => (x.matches('[data-cpm="pausa475"]') || (x.textContent || '').trim() === '▶') && x.getBoundingClientRect().width > 0); if (!b) return null; const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, ad: b.getAttribute('aria-disabled') }; });
             if (play) { if (tipo === 'tel') await page.touchscreen.tap(play.x, play.y); else await page.mouse.click(play.x, play.y); }
             let ripresa = false; for (let i = 0; i < 20 && !ripresa; i++) { await sleep(120); ripresa = !(await inPausa()); }
             r.E = { tasto: !!play, ad: play && play.ad, ripresa };

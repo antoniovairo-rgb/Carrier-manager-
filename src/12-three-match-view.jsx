@@ -1080,6 +1080,14 @@ function ThreeMatchView(props){
       ca.getWorldPosition(W.K);fo.getWorldPosition(W.A);W.a.subVectors(W.A,W.K);W.b.subVectors(G,W.K);
       if(W.a.lengthSq()>1e-10&&W.b.lengthSq()>1e-10){W.q.setFromUnitVectors(W.a.normalize(),W.b.normalize());ca.getWorldQuaternion(W.qa).normalize();th.getWorldQuaternion(W.qb).normalize();ca.quaternion.copy(W.qb.invert().multiply(W.q).multiply(W.qa)).normalize();ca.updateWorldMatrix(false,true);}
       if(Qf){ca.getWorldQuaternion(W.qb).normalize();fo.quaternion.copy(W.qb.invert().multiply(Qf)).normalize();fo.updateWorldMatrix(false,true);}};
+    /* [giro 500 PO-718] orientamento del piede piantato: dalla presa si tiene solo l'IMBARDATA (il piede non gira sul prato quando il corpo
+       ruota), beccheggio e rollio vengono dalla posa. Misurato: con la quota dalla posa ma l'orientamento della presa (punta in giu' se il
+       piede era stato piantato in aria) la suola scendeva fino a 0,13 u sotto i corpi fermi; con l'orientamento dalla posa minimo -0,027. */
+    const _Y500=new THREE.Vector3(0,1,0),_v500a=new THREE.Vector3(),_v500b=new THREE.Vector3(),_q500=new THREE.Quaternion();
+    const _imbardata500=(qg,qp)=>{const az=(q,v)=>{v.set(0,0,1).applyQuaternion(q);if(Math.abs(v.y)>0.9)v.set(1,0,0).applyQuaternion(q);return Math.atan2(v.x,v.z);};
+      /* asse di riferimento: la z locale del piede, se non e' quasi verticale; la stessa scelta per presa e posa */
+      _v500a.set(0,0,1).applyQuaternion(qp);const useX=Math.abs(_v500a.y)>0.9;const yaw=(q)=>{_v500b.set(useX?1:0,0,useX?0:1).applyQuaternion(q);return Math.atan2(_v500b.x,_v500b.z);};
+      let d=yaw(qg)-yaw(qp);while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;_q500.setFromAxisAngle(_Y500,d);qg.copy(_q500).multiply(qp).normalize();};
     const _passi469=(av,aDt,puo)=>{try{if(!av||!av.root||!av._footL||!av._footR||!av.proc)return;
       const P=av._p469||(av._p469={w:0,pr:null,T:[new THREE.Vector3(),new THREE.Vector3()],Q:[new THREE.Quaternion(),new THREE.Quaternion()],f:[0,1].map(()=>({pin:null,p:new THREE.Vector3(),q:new THREE.Quaternion(),st:null,sf:new THREE.Vector3(),sq:new THREE.Quaternion()}))});
       const no=typeof window!=='undefined'&&window.__CPM_NO_G469;
@@ -1096,15 +1104,22 @@ function ThreeMatchView(props){
       const W=_W469,fw=W.f.set(Math.sin(av.root.rotation.y),0,Math.cos(av.root.rotation.y));const ry=rp.y;
       const ball=[av._ballL,av._ballR];const T=P.T,Q=P.Q;
       for(let i=0;i<2;i++){gambe[i][2].getWorldPosition(T[i]);gambe[i][2].getWorldQuaternion(Q[i]).normalize();}
+      /* [giro 500 PO-718, volano-366] la presa del 469 tiene il piede fermo IN PIANTA (contro lo scivolamento); la QUOTA la decide la posa,
+         piu' l'alzata del passo. Prima la presa bloccava anche la quota: il piede si pianta dove si trova quando la radice si ferma, anche a
+         mezz'aria (falcata della corsa), e il passo parte solo per lo scarto orizzontale, quindi un piede piantato in aria sopra il punto giusto
+         non scendeva piu' e con tutti e due il corpo restava sospeso. MISURATO (sonda di volano-366 su tutte le 8 scene, braccio verde):
+         lavoro/205 e unione 455 massimo 0,031 e 0,019 sopra i corpi fermi, 0 letture oltre 0,04; dall'unione 469 a main 0,05-0,144, 1-6
+         letture oltre 0,04 a corsa. Rosso __CPM_NO_G500D (quota piantata, come il 469). */
+      const _vy500=!(typeof window!=='undefined'&&window.__CPM_NO_G500D);
       const passa=P.f.some(F=>F.st);
       for(let i=0;i<2;i++){const F=P.f[i];
         if(on&&!F.pin&&!F.st){F.pin=F.p.copy(T[i]);F.q.copy(Q[i]);}/* anche il piede in aria: se la posa lo chiede altrove ci va con un passo, non in un fotogramma */
         if(F.pin&&F.pin.distanceTo(T[i])>_PASSI469.salto){F.pin.copy(T[i]);F.q.copy(Q[i]);F.st=null;}}
-      if(on&&!passa){let k=-1,dk=_PASSI469.tol;for(let i=0;i<2;i++){const F=P.f[i];if(!F.pin)continue;const d=Math.hypot(F.pin.x-T[i].x,F.pin.z-T[i].z);if(d>dk){dk=d;k=i;}}
+      if(on&&!passa){let k=-1,dk=_PASSI469.tol;for(let i=0;i<2;i++){const F=P.f[i];if(!F.pin)continue;const d=Math.hypot(F.pin.x-T[i].x,F.pin.z-T[i].z);if(d>dk&&!(_vy500&&T[1-i].y>T[i].y+0.02)){dk=d;k=i;}}/* [giro 500] si passa solo con l'altro piede in appoggio nella posa (non piu' alto di 2 cm): se la clip alza l'altro piede il passo aspetta che torni giu' */
         if(k>=0){const F=P.f[k];F.st={from:F.sf.copy(F.pin),qf:F.sq.copy(F.q),u:0};}}
       for(let i=0;i<2;i++){const F=P.f[i];if(!F.pin)continue;
-        if(F.st){F.st.u=Math.min(1,F.st.u+(aDt>0?aDt/_PASSI469.dur:1));const u=F.st.u,uh=Math.min(1,Math.max(0,(u-0.2)/0.6)),e=uh*uh*(3-2*uh);F.pin.lerpVectors(F.st.from,T[i],e);F.pin.y+=Math.sqrt(Math.sin(Math.PI*u))*_PASSI469.alza;/* prima si alza, poi va, poi scende: il piede non striscia */F.q.copy(F.st.qf).slerp(Q[i],e);if(u>=1){F.pin.copy(T[i]);F.q.copy(Q[i]);F.st=null;}}
-        W.G.copy(T[i]).lerp(F.pin,P.w);W.qg.copy(Q[i]).slerp(F.q,P.w);
+        if(F.st){F.st.u=Math.min(1,F.st.u+(aDt>0?aDt/_PASSI469.dur:1));const u=F.st.u,uh=Math.min(1,Math.max(0,(u-0.2)/0.6)),e=uh*uh*(3-2*uh);F.pin.lerpVectors(F.st.from,T[i],e);F.lift500=Math.sqrt(Math.sin(Math.PI*u))*_PASSI469.alza;F.pin.y+=F.lift500;/* prima si alza, poi va, poi scende: il piede non striscia */F.q.copy(F.st.qf).slerp(Q[i],e);if(u>=1){F.pin.copy(T[i]);F.q.copy(Q[i]);F.st=null;}}
+        W.G.copy(T[i]).lerp(F.pin,P.w);if(_vy500)W.G.y=T[i].y+(F.st?F.lift500:0)*P.w;/* [giro 500] quota dalla posa */W.qg.copy(Q[i]).slerp(F.q,P.w);if(_vy500)_imbardata500(W.qg,Q[i]);
         if(W.G.distanceToSquared(T[i])>1e-8||Math.abs(W.qg.dot(Q[i]))<0.99999){const g=gambe[i];_gamba469(g[0],g[1],g[2],W.G,W.qg,fw);}
 }
       gambe.forEach(g=>g.forEach(_uscita469));P.w0=P.w;

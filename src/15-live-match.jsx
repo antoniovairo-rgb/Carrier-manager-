@@ -11753,6 +11753,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
      i comandi di gioco si spengono) li lascia vivi e spegne la velocita'. Rosso window.__CPM_NO_G475 = testata di prima. */
   const _g475=!(typeof window!=='undefined'&&window.__CPM_NO_G475);
   const _LATO475=28,_GAP475=44-_LATO475;
+  const _ptr500=(_g475&&!(typeof window!=='undefined'&&window.__CPM_NO_G500B))?'':' and (pointer:coarse)';/* [giro 500] vedi la barra (regola del giro 203) */
   const _fasiCmd475=["playing","hl_intro","hl_move","hl_choose","hl_result"].includes(phase);
   const _muto475=(()=>{try{return !!AudioMgr.getCfg().mute;}catch(_e){return false;}})();
   const _sty475=(on)=>({width:_LATO475,height:_LATO475,flex:"0 0 auto",boxSizing:"border-box",padding:0,margin:0,border:"none",borderRadius:RAD.xs,cursor:"pointer",
@@ -11904,8 +11905,12 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                 striscia invece di dividerla con lo stemma: a 360 col touch la striscia e' larga ~47 px). Solo col touch: col mouse il centro e' largo
                 ~126 px a 375 e le sigle entrano gia' (misurato), quindi la barra del PC/finestra stretta resta com'era. Col puntatore touch il centro (tasti con area di tocco da 44 px) occupa ~211 px a 375 e le sigle
                 restavano tagliate di 4-5 px («FF» per FFT, «WO» contro lo stemma). Rosso __CPM_NO_G203. */}
-            {!(typeof window!=='undefined'&&window.__CPM_NO_G203)&&<style>{'@media (max-width:419px) and (pointer:coarse){[data-cpm="barra"] [data-cpm="scudo-casa"],[data-cpm="barra"] [data-cpm="scudo-ospiti"]{padding:0 4px!important;gap:4px!important}[data-cpm="barra"] [data-cpm="scudo-casa"]>svg,[data-cpm="barra"] [data-cpm="scudo-ospiti"]>svg{width:22px;height:24.2px;flex:0 0 auto}}'
-              +'@media (max-width:389px) and (pointer:coarse){[data-cpm="barra"] [data-cpm="scudo-casa"],[data-cpm="barra"] [data-cpm="scudo-ospiti"]{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:1px!important;padding:0 3px!important}[data-cpm="barra"] [data-cpm="scudo-casa"]>svg,[data-cpm="barra"] [data-cpm="scudo-ospiti"]>svg{width:19px;height:20.9px}[data-cpm="barra"] [data-cpm="barra-nome-182"]{align-self:stretch;text-align:center!important;line-height:1.15}}'}</style>}
+            {/* [giro 500 PO-718] la regola qui sotto valeva solo col tocco perche' «col puntatore fine il centro e' largo ~126 px a 375»: dal giro 475 i
+               comandi della testata hanno l'area da 44 px con OGNI puntatore e il centro e' largo uguale (misurato a 375 nei rigori, mouse: 162 px contro
+               i 74 di prima; i nomi restavano con 20 px e tornava la sigla doppia «NRZ NRZ», rigori-296 B2). Con la 475 la regola vale per ogni puntatore.
+               Rosso __CPM_NO_G500B (solo tocco, come prima). */}
+            {!(typeof window!=='undefined'&&window.__CPM_NO_G203)&&<style>{'@media (max-width:419px)'+_ptr500+'{[data-cpm="barra"] [data-cpm="scudo-casa"],[data-cpm="barra"] [data-cpm="scudo-ospiti"]{padding:0 4px!important;gap:4px!important}[data-cpm="barra"] [data-cpm="scudo-casa"]>svg,[data-cpm="barra"] [data-cpm="scudo-ospiti"]>svg{width:22px;height:24.2px;flex:0 0 auto}}'
+              +'@media (max-width:389px)'+_ptr500+'{[data-cpm="barra"] [data-cpm="scudo-casa"],[data-cpm="barra"] [data-cpm="scudo-ospiti"]{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:1px!important;padding:0 3px!important}[data-cpm="barra"] [data-cpm="scudo-casa"]>svg,[data-cpm="barra"] [data-cpm="scudo-ospiti"]>svg{width:19px;height:20.9px}[data-cpm="barra"] [data-cpm="barra-nome-182"]{align-self:stretch;text-align:center!important;line-height:1.15}}'}</style>}
             <div data-cpm="barra" data-v2={1} data-specchio={_swap893?1:0} style={{height:60,boxSizing:"border-box",display:"flex",alignItems:"center",justifyContent:"space-between",flexDirection:_swap893?"row-reverse":"row",padding:"0 10px",borderBottom:"1px solid rgba(255,255,255,0.08)",background:TINTE.bg,flex:"0 0 auto",gap:6}}>
               {/* Home team — solo scudetto e nome: il risultato ora sta al centro, unico */}
               <div data-cpm="scudo-casa" key={"scudo-casa-"+(_swap893?1:0)} style={{display:"flex",alignItems:"center",gap:6,minWidth:0,flex:1,flexDirection:_swap893?"row-reverse":"row",justifyContent:"flex-start",animation:_swap893?"cpmSwapCasa905 .6s ease-out":"none",..._strisciaV2(_fH3)}}>
