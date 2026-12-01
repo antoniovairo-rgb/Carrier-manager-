@@ -11,6 +11,7 @@ const VISTE = (process.env.CPM_VISTE || '0,45,90').split(',').map(Number);
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const png = u => PNG.sync.read(Buffer.from(u.split(',')[1], 'base64'));
 async function braccio(no488) { const ctx = await b.newContext({ viewport: { width: 700, height: 700 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
   await p.addInitScript(([no, tr, dy, no91]) => { if (no) window.__CPM_NO_G502 = 1; if (tr) window.__LAB_TRAMA = 1; if (dy) window.__LAB_DY = dy; if (no91) window.__CPM_NO_G491 = 1; }, [no488, TRAMA, +(process.env.CPM_DY || 0), process.env.CPM_PRIMA === '488' && no488]);
+  if (process.env.CPM_K502) await p.addInitScript(x => { window.__CPM_K502 = JSON.parse(x); }, process.env.CPM_K502);/* [giro 502] prove dei fili dal banco */
   await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 }); { const e = await p.evaluate(() => window.LAB_ERR); if (e) { console.log(e); process.exit(1); } }
   const out = {}; for (const n of SOLO) { const v = MAN.find(x => +x.id.replace(/\D/g, '') === n);
     out[n] = await p.evaluate(async ([n, file, pelle, lod, VISTE, L, ORE, D, TRAMA]) => { const c = await LAB.corpo(lod); LAB.mostra(lod); const R = { foto: {} }; via470(c.av); await new Promise(r => setTimeout(r, 60));

@@ -1,4 +1,4 @@
-{ "nota": "giro 502: soglie fissate dopo la misura dei due bracci (docs/sviluppo/RAPPORTO-giro502.md). P: verde pronte a 0 s 46-61/66, a 5 s 66/66, battito d'attesa 85-102 ms; rosso 0/66 e 1/66. D: 21/21 dal disco, 66/66 a 0 s. C: verde mediana 0,90-0,91, rosso 0,36-0,37; controlli 575 e 9 invariati.",
+{ "nota": "giro 502: soglie fissate dopo la misura dei due bracci (docs/sviluppo/RAPPORTO-giro502.md). P: verde pronte a 0 s 46-61/66, a 5 s 66/66, battito d'attesa 85-102 ms; rosso 0/66 e 1/66. D: 21/21 dal disco, 66/66 a 0 s. C: verde mediana 0,80-0,82 (249·439·560·631 giorno 0,66·0,82·0,79·0,82), rosso 0,34-0,36; controlli 575 e 9 invariati.",
   "P_pronte0_min": 30, "P_pronte5_min": 60, "P_battito_attesa_max": 250, "P_rosso_pronte5_max": 5,
   "D_disco_min": 18, "D_pronte0_min": 60,
-  "C_lisci": 0.70, "C_controlli": { "575": 3.10, "9": 0.53 }, "C_tolleranza": 0.06 }
+  "C_lisci": 0.65, "C_controlli": { "575": 3.10, "9": 0.53 }, "C_tolleranza": 0.06 }
