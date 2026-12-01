@@ -177,7 +177,7 @@ try {
      una riparazione «T+1: risolti…», un commit di governo, «T+2: unione…», un commit di governo; il lavoro parte da li' e rilascia T+3. */
   const REM2 = path.join(TMP, 'remoto505.git'), W2 = path.join(TMP, 'lavoro505');
   g(TMP, 'init', '-q', '--bare', REM2);
-  fs.writeFileSync(path.join(REM2, 'objects/info/alternates'), path.join(ROOT, '.git/objects') + '\n');
+  fs.writeFileSync(path.join(REM2, 'objects/info/alternates'), path.join(ROOT, '.git/objects') + '\n' + path.join(REM, 'objects') + '\n');
   g(REM2, 'update-ref', 'refs/heads/main', main1);
   g(TMP, 'clone', '-q', '--shared', REM2, W2);
   g(W2, 'checkout', '-q', '-B', 'm', 'origin/main');
@@ -195,7 +195,6 @@ try {
   g(W2, 'push', '-q', '--follow-tags', 'origin', 'HEAD:refs/heads/main');
   g(W2, 'push', '-q', 'origin', 'refs/tags/v' + T0);
   g(W2, 'checkout', '-q', '-B', 'svil505', 'HEAD'); commitFile('svil-505.txt', 'giro 505 prova');
-  g(W2, 'checkout', '-q', '-B', 'lav505', 'origin/main'); g(W2, 'merge', '-q', 'origin/main');
   g(W2, 'fetch', '-q', 'origin'); g(W2, 'checkout', '-q', '-B', 'lav505', 'origin/main');
   g(W2, ...chi, 'merge', '-q', '--no-ff', 'svil505', '-m', 'Unione sviluppo/giro505-tag-mancanti in lavoro/prova-505');
   g(W2, 'push', '-q', 'origin', 'HEAD:refs/heads/lavoro/prova-505');
