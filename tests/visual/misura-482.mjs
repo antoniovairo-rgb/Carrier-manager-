@@ -34,7 +34,11 @@ export async function misura482(b, port, { gi, scelta, esito = 'success', rosso 
   if (attesa) await page.evaluate(() => { window.__CPM_REVIEW = 0; });
   if (process.env.CPM_TRAP) await page.evaluate(() => window.__CPM_VOLA366({ trap482: 1 }));
   await page.evaluate(([kk, e]) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(kk); }, [sitTxt.k, 'success']);
-  if (attesa) { await page.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_result', null, { timeout: 30000 }).catch(() => {});
+  /* [giro 503] il risultato del dribbling si ASPETTA (evento), tetto 300 s dichiarato: prima 30 s di parete e poi avanti comunque — sotto
+     carico la revisione si riaccendeva prima del risultato e la catena non partiva (braccio rosso, 0 campioni, «la catena non ha proposto
+     la scelta»). */
+  if (attesa) { const okRis = await page.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_result', null, { timeout: 300000, polling: 200 }).then(() => true).catch(() => false);
+    if (!okRis) { await page.close(); return { gi, errore: 'risultato del dribbling mai arrivato in 300 s', righe: [] }; }
     await sleep(600); await page.evaluate(() => { window.__CPM_REVIEW = 1; }); }
   const t0 = Date.now(); const righe = []; let frClic = null, ch = null, sk0 = null, fotoFatta = false, toccato = !attesa, risolto = !attesa, tocco = null;
   /* [giro 503] fine della catena = EVENTO (fine dell'azione che si giudica, vedi sotto), non 70 s di parete: sotto carico la catena

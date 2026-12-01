@@ -26,7 +26,7 @@ async function braccio(b, port, rosso) {
   for (let n = 0; n < SCENE.length; n++) { const [gi, k] = SCENE[n];
     if (n % 4 === 0) { if (pg) await pg.close().catch(() => {}); pg = await apri(b, port, rosso ? ['__CPM_NO_G424'] : []); }
     let run; try { run = await gioca(pg, { gi }, k, 'success', { letturaMs: 2500, letturaScena: true }); } catch (e) { run = { err: String(e.message || e).slice(0, 120) }; }
-    const m = run.err ? { cieco: run.err } : run.letturaS != null && run.letturaS < 2.5 ? { cieco: `lettura di ${run.letturaS} s di scena (servono 2,5)` } : metriche424(run); R.push({ gi, k, m });
+    const m = run.err ? { cieco: run.err } : run.letturaS != null && run.letturaS < 2.5 ? { cieco: `lettura di ${run.letturaS} s di scena (servono 2,5)` } : run.fineOk === false ? { cieco: 'scena non finita in 120 s' } : metriche424(run); R.push({ gi, k, m });
     const q = m.ric; console.log(`  [${rosso ? 'rosso' : 'verde'}] gi${gi}/${k} ${m.cieco ? 'NON GIUDICATA: ' + m.cieco : m.senzaRicevente ? 'NON GIUDICATA: senza ricevente' : m.ricEroe ? 'NON GIUDICATA: ricevente = eroe' : `ric#${m.id} (${q.xA},${q.zA}) quadro ${q.qA} quota ${m.quotaQuadro} (${m.nPre} fotogrammi, ${run.letturaS} s) dEroe ${m.dEroe} corsa ${m.corsa}`}`);
   }
   if (pg) await pg.close().catch(() => {});

@@ -17,4 +17,106 @@ Esito per guardiano in una riga — dettagli nelle sezioni:
 | `volo-482` | rosso 3/3 corse | campioni non ancora disegnati giudicati come scena; corpi non pronti → scena giocata alla cieca; tetti fissi | sonda + harness |
 | `passaggio-476` | rosso 3/3 corse (B, C, D, E) | quattro difetti della sonda (uno nato dal giro 490) + 25 s di parete per minuto sul banco | sonda + lib |
 
+## 1. `partita2d-297` — il lampo del gol giudicato con una sleep
+
+**Prima (runner):** 3 corse su 3 rosse, telefono e PC, sempre «A: lampo non spento dopo 2,2 s», con la lettura del lampo a `ms 0`.
+
+**Causa misurata.** Il lampo degli spalti è un effetto a tempo reale del campo 2D (src/15: acceso finché `ora−G7.t < 1600` ms di
+`performance.now`, spento al primo fotogramma DOPO). La sonda leggeva il lampo al primo fotogramma acceso, dormiva 2.200 ms di
+parete e poi pretendeva `spento`. Ma «spento» arriva al primo fotogramma dopo 1,6 s, e sotto carico fra due fotogrammi passano
+0,3–1,3 s. Misurato con un osservatore a fotogrammi (CPU ×6, tre pagine): lampo acceso **1.878–2.286 ms** di pagina dal primo
+fotogramma acceso al primo spento, buco massimo fra fotogrammi **523–1.311 ms**. Una sleep di 2,2 s dal fotogramma acceso è sul filo
+per costruzione; sul runner (lettura a `ms 0`, cioè proprio sul primo fotogramma) cadeva sempre.
+
+**Correzione (sonda).** Un osservatore rAF nella pagina annota primo fotogramma acceso, primo spento e buco più lungo; la sonda
+**aspetta l'evento** «spento» (tetto 15 s solo per non appendersi). Verde: acceso al massimo 2.000 ms di pagina + il buco più lungo
+(un fotogramma lento non è un lampo lungo). La soglia dei 2 s del giro 92 resta; se l'evento non arriva: «non giudicato» con
+fotogrammi e fasi visti.
+
+## 2. `ingresso-285` — un difetto vero del gioco nel tunnel
+
+**Prima (runner):** 1 corsa su 3 rossa: «un corpo in quadro va a 2,32 u/s (tetto 2,3) a 1,1 s di scena» (le altre: 2,20).
+
+**Causa misurata.** Sul banco ogni fotogramma ha dt 0,05 (tetto) e la sonda legge sempre 2,20 esatti. Con un dettaglio della finestra
+peggiore aggiunto alla sonda (`vmaxDett`) il passo è risultato nel **tunnel** (x fermo, solo z). In `animWalk` (src/12) la colonna
+nel tunnel si metteva a `_z411(mesh, walkT)` con `walkT` di PRIMA dell'incremento, mentre chi cammina fuori avanza `v·dt` nello
+stesso fotogramma e il testimone registra `walkT` di DOPO: la posizione stava un fotogramma indietro. A dt costante l'errore si
+annulla; quando un fotogramma breve segue uno lungo (runner conteso) il passo disegnato diventa 2,2 × (1 + Δdt/finestra):
+**2,32** sul runner, **2,51** sul banco con dt reali (`__CPM_DTREAL`). Non è solo la sonda: è il passo che il giocatore vede a
+schermo su un telefono che perde fotogrammi.
+
+**Correzione (gioco, src/12 + ricomposto).** Nel tunnel la posizione è `_z411(mesh, walkT + dt)` (dove sarà a fine fotogramma, come
+chi cammina fuori). Rosso `__CPM_NO_G503` = posizione di prima. Aggancio di sola prova `__CPM_DTALT503` (solo sotto `cpmtest`): dt di
+scena alterno 1/60 · 0,1 a ogni fotogramma del gioco.
+**Sonda:** due bracci nuovi `verde503` / `rosso503` con dt alterno; `rosso503` deve passare il tetto. Due tentativi scartati, dichiarati
+nel commento: dt reale (sotto carico pesante tutti i fotogrammi oltre 0,3 s → dt costante → rosso invisibile, 2,2 in 1 corsa su 2) e
+alternanza fatta da un osservatore rAF esterno (non garantita fotogramma per fotogramma: 2,2 in 2 corse su 3).
+**Misura del rimedio:** dt alterno, stesso numero di fotogrammi (274): verde503 **2,20**, rosso503 **2,51**.
+
+## 3. `ricevente-424` — la lettura misurata in tempo di parete
+
+**Prima (runner):** rosso su una corsa, verde sull'altra: «gi3/2 ricevente nel quadro solo per 0,56 della lettura» (minimo 0,6), col
+ricevente nel quadro a fine lettura.
+
+**Causa misurata.** La sonda (via `gioca` di misura-364) leggeva per `sleep(2500)` di parete. Sul runner sono pochi fotogrammi di scena
+(dt tappato a 0,05), e nei primi la camera si sta assestando: la quota dipendeva dalla velocità della macchina. Con la lettura in
+tempo di scena, sotto carico, la stessa scena nella stessa posizione del runner (ricevente a 43; −2,1) dà **0,89 su 54 fotogrammi
+(2,6 s di scena)**. Anche l'introduzione forzata durava 2.200 ms di parete (`setTimeout` del gioco): 46–47 fotogrammi dopo la
+correzione, prima un numero che dipendeva dalla macchina.
+
+**Correzione (sonda).** `gioca(…, { letturaScena: true })` (opzione nuova, gli altri chiamanti non cambiano): introduzione e lettura
+durano 2,2 s e 2,5 s di **tempo di scena** (`ck` del testimone `__CPM_F364`); l'introduzione la chiude la sonda col tasto del gioco
+(Invio) quando il testimone ha contato i suoi 2,2 s. Una lettura che non arriva a 2,5 s è «non giudicata».
+**Braccio rosso:** con la lettura lunga il solo «fuori dal quadro a fine lettura» nel rosso scendeva a 3–5 scene su 10, sul filo della
+soglia 3. Il rosso ora si dimostra con la **stessa regola del verde** (PROCESSO, regola 5): una scena è un difetto se viola uno
+qualunque dei tre criteri del verde. Soglia (≥3 su ≥8) invariata. Sotto carico: 4 · 5 · 7 · 6 scene col difetto (fuori a fine lettura
+3 · 4 · 6 · 5).
+
+## 4. `volo-482` — campioni mai disegnati, corpi non pronti, tetti di parete
+
+**Prima (runner):** 3 corse su 3 rosse nel verde: «l'eroe vola: quota 0,280 u» su 1–2 campioni per scelta (1–3% dell'azione), e in
+ogni scelta rossa la quota «in volo» è **identica al millesimo a quella del tocco** (0,280/0,280 · 0,282/0,282 · 0,298/0,298 ·
+0,279/0,279). Sul banco della madre: «braccio rosso: punta — non giudicato: la catena non ha proposto la scelta · pugno al picco non
+raggiunto · risolta nessuna azione».
+
+**Cause misurate.**
+1. Il testimone `__CPM_VOLA366` prende fase e scena dalle props React ma quota e ossa dall'ultimo fotogramma disegnato. Un campione
+   preso dopo il cambio di scena e prima che il ciclo la disegni mescola la scena nuova col corpo del tocco: lo dicono i valori
+   identici al tocco (nessun fotogramma in mezzo). Sul banco la finestra non si apre da sola (vedi «non verificato»); sotto carico
+   compaiono invece 2–4 campioni per scelta presi sotto lo stacco nero o prima del disegno: nel verde nessuno ha il corpo alto, nel
+   rosso 2–5.
+2. La sonda aspettava i corpi (`__CPM_MXCLIP`) con un tetto di 90 s e poi **proseguiva alla cieca**: riprodotto sotto carico, braccio
+   rosso «pallonetto» con **0 campioni** in 70 s e lo stesso messaggio del banco della madre.
+3. Tetti di parete che decidevano: il ciclo durava sempre 70 s (la fine vera non veniva mai riconosciuta) e `openMatch` lanciava
+   un'eccezione dopo 30 s di montaggio del provino («Timeout 30000ms exceeded» su scelte intere a carico pieno).
+
+**Correzione (sonda + harness).** (1) un campione della scena nuova non ancora disegnata (`lsk` ≠ `sk`, stacco nero vivo, o contatore
+dei fotogrammi del renderer fermo a quello del clic) non è della scena del tiro: si stampa a parte, non si giudica; un campione preso
+nello stesso istante del clic entra sempre nella registrazione. (2) i corpi devono essere pronti (clip caricate E corpo dell'eroe nel
+testimone) prima di forzare la scena; se non lo sono in 300 s, «non giudicato: corpi non pronti» esplicito. (3) la catena finisce
+sull'**evento** che il giudizio legge (gesto visto e finito, o esultanza, o uscita dagli highlight; misurato ~22 s contro i 70 fissi),
+tetto 300 s dichiarato; `openMatch` (harness) aspetta i ganci del provino fino a 120 s.
+
+## 5. `passaggio-476` — rosso su tutte le corse: quattro difetti della sonda
+
+Non era instabile: **3 corse su 3 rosse** sul runner con gli stessi quattro controlli, e oltre 25 minuti sul banco.
+
+| controllo | sul runner | causa | correzione |
+|---|---|---|---|
+| B (velo e passo) | «1→salienti: velo -» | in salienti i minuti corrono a ~30 ms e la scena arriva 290 ms dopo il tocco; la sonda scartava i primi 300 ms → tratto vuoto | il tratto comincia dopo il campione del tocco (velo dal primo campione, +35 ms) |
+| C («dopo la scena») | testo «» | dal **giro 490** nelle scene il tasto è solo icona: il testo sta nell'`aria-label` | si legge testo + `aria-label`, senza distinzione di maiuscole |
+| D (minuto) | «indietro min 92→90» | al fischio il gioco scrive 90 di proposito (`cpmEv('fine',{min:90,minVero})` … `return 90`); in `ceremony`/`ended` il tabellone mostra FT/🏆 | il minuto si confronta solo dove è a schermo; il punteggio ovunque |
+| E (sequenza) | «voce 0: attesaMs 990 · 1009» | `corpi232` è l'attesa dei corpi 3D in ms di **parete**, scritta solo se i corpi non erano pronti | `seq166` (lib/partita-166) toglie `corpi232` dalla sequenza |
+
+**Banco:** con `deviceScaleFactor` 2 il gioco fluido 2D costava **~25 s di parete per minuto di gioco** (profilo CPU: 99% «(program)»,
+cioè rasterizzazione e composizione native delle due tele grandi in software; JavaScript, DOM e animazioni stabili); con
+`deviceScaleFactor` 1, stessa partita, **~2,5 s per minuto**. Il guardiano non giudica pixel (l'area del tasto è in px CSS): ora
+`dsf 1` (tocco e `isMobile` restano), le foto restano a densità 2. Corsa completa sul banco: **607 s** (prima: oltre 25 minuti).
+Sugli stessi dati della corsa: B salienti velo 8/8 e 6/6, ~30 ms/min; 2D velo 0%, campo 100%, 2.038 e 2.495 ms/min.
+
+## 6. Strumento: `CPM_CPU_LENTO` (lib/harness.mjs)
+
+`CPM_CPU_LENTO=<n>`: ogni pagina aperta dal browser di `launchBrowser` gira con la CPU rallentata n volte (CDP
+`Emulation.setCPUThrottlingRate`). Senza la variabile niente cambia. Serve a riprodurre sul banco il runner conteso.
+
 COMPLETARE-CAMPAGNE

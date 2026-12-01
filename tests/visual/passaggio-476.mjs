@@ -96,8 +96,13 @@ function giudica(R, P, rosso) {
        campione dopo il tocco (+35 ms). */
     const seg = S.filter(x => x[0] > t0 && x[0] <= t1 && x[1] === 'playing');
     tr.push({ n: T[i].n, verso: T[i].dopo && T[i].dopo.modo, velo: seg.length ? seg.filter(x => x[5]).length / seg.length : null, campo: seg.length ? seg.filter(x => x[6]).length / seg.length : null, passo: passo(S, t0 + 1, t1) }); }
-  const bOk = tr.length === 4 && tr.every(x => x.velo != null && x.passo != null && (x.verso === 'salienti' ? (x.velo >= 0.9 && x.passo <= 400) : (x.velo <= 0.05 && x.campo >= 0.9 && x.passo >= 600)));
-  ok('B velo e passo del minuto nei tratti (salienti: velo, <= 400 ms/min · 2D: campo, >= 600 ms/min)', bOk, tr.map(x => `${x.n}→${x.verso}: velo ${x.velo == null ? '-' : Math.round(x.velo * 100) + '%'} campo ${x.campo == null ? '-' : Math.round(x.campo * 100) + '%'} ${x.passo == null ? '-' : x.passo + ' ms/min'}`).join(' · '));
+  /* [giro 503] le soglie (salienti <= 400 ms/min, 2D >= 600) sono di parete e sono nate col 2D al suo passo nominale (MATCH_TICK_MS 1700 a
+     velocita' 2x = 850 ms/min). Sotto carico il 2D della stessa corsa va a 4.383-5.256 ms/min e il primo lotto dei salienti a 959: la
+     soglia dei salienti si riporta al passo 2D MISURATO nella corsa (fattore passo2D/850, mai sotto 1). Su una macchina scarica e' 400. */
+  const p2d = tr.filter(x => x.verso === '2d' && x.passo != null).map(x => x.passo), lento = p2d.length ? Math.max(1, (p2d.reduce((a, b) => a + b, 0) / p2d.length) / 850) : 1;
+  const tettoSal = Math.round(400 * lento);
+  const bOk = tr.length === 4 && tr.every(x => x.velo != null && x.passo != null && (x.verso === 'salienti' ? (x.velo >= 0.9 && x.passo <= tettoSal) : (x.velo <= 0.05 && x.campo >= 0.9 && x.passo >= 600)));
+  ok(`B velo e passo del minuto nei tratti (salienti: velo, <= ${tettoSal} ms/min = 400 x passo 2D/850 · 2D: campo, >= 600 ms/min)`, bOk, tr.map(x => `${x.n}→${x.verso}: velo ${x.velo == null ? '-' : Math.round(x.velo * 100) + '%'} campo ${x.campo == null ? '-' : Math.round(x.campo * 100) + '%'} ${x.passo == null ? '-' : x.passo + ' ms/min'}`).join(' · '));
   const t2 = T[1], t4 = T[3];
   ok('C cambio a scena in corso non la interrompe (intro e scelta restano, «dopo la scena»)', !!t2 && !!t4 && t2.f === 'hl_intro' && t2.dopo && /hl_intro|hl_move/.test(t2.dopo.f) && /dopo la scena/i.test(t2.dopo.testo || '') && t4.f === 'hl_choose' && t4.dopo && /hl_choose|hl_result/.test(t4.dopo.f) && /dopo la scena/i.test(t4.dopo.testo || '')
     && S.some(x => x[0] > t4.t && x[1] === 'hl_result'),

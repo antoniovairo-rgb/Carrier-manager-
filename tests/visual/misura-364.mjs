@@ -50,7 +50,7 @@ export async function gioca(pg, sc, k, esito, { letturaMs = 2500, kind = null, d
     await pg.waitForFunction(() => { const F = window.__CPM_F364 || []; let i = F.length - 1; if (i < 0 || F[i].ph !== 'hl_intro') return false; const u = F[i]; let j = i; while (j > 0 && F[j - 1].ph === 'hl_intro' && F[j - 1].ck <= F[j].ck && F[j - 1].sk === u.sk) j--; return u.ck - F[j].ck >= 2.2; }, null, { timeout: 120000, polling: 50 }).catch(() => {});
     await pg.evaluate(() => { if (window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_intro') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
   }
-  await pg.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_choose', null, { timeout: 30000 }).catch(() => {});
+  await pg.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_choose', null, { timeout: letturaScena ? 120000 : 30000 }).catch(() => {});/* [giro 503] con letturaScena il tetto e' 120 s: serve a non appendersi, non a decidere */
   /* [giro 503] letturaScena: la lettura dura letturaMs di TEMPO DI SCENA (ck del testimone, fotogrammi in hl_choose della scena in corso),
      non di parete: sul runner conteso 2,5 s di parete erano ~0,4 s di scena. Il tetto (2 min) serve solo a non appendersi: se scade,
      letturaS dice quanta lettura c'e' stata e chi giudica la dichiara non giudicata. Senza l'opzione: attesa di parete come prima. */
@@ -61,11 +61,11 @@ export async function gioca(pg, sc, k, esito, { letturaMs = 2500, kind = null, d
     letturaS = +(await span()).toFixed(2);
   } else await sleep(letturaMs);
   const nScelta = await pg.evaluate(([k, e, kd]) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_FORCE_KIND = kd || undefined; const n = window.__CPM_F364.length; window.__CPM_RESOLVE(k); return n; }, [k, esito, kind]);
-  await pg.waitForFunction(() => window.__CPM_FINE241 != null, null, { timeout: 30000 }).catch(() => {});
+  const fineOk = await pg.waitForFunction(() => window.__CPM_FINE241 != null, null, { timeout: letturaScena ? 120000 : 30000 }).then(() => true).catch(() => false);/* [giro 503] con letturaScena 120 s: sotto carico la scena non finiva in 30 s di parete e la registrazione si chiudeva prima del passaggio («senza ricevente») */
   await sleep(900);
   const r = await pg.evaluate(() => ({ F: window.__CPM_F364.slice(), fine: window.__CPM_FINE241, bj: (window.__CPM_BJ478 || []).slice(), out: window.__CPM_OUTCOME || null }));
   await pg.evaluate((t) => { window.__CPM_FORCE_KIND = undefined; if (t) SITUATIONS.pop(); }, st.temp);
-  return { st, nScelta, letturaS, ...r, errori: (pg.__err364 || []).slice() };
+  return { st, nScelta, letturaS, fineOk, ...r, errori: (pg.__err364 || []).slice() };
 }
 
 /* un numero per difetto, tutto dai fotogrammi del testimone */
