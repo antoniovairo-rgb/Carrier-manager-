@@ -61,7 +61,7 @@ export const GUARDIA = [[7, 0, 'cross'], [86, 0, 'cross'], [90, 0, 'cross'], [6,
 export const SOGLIE = { dCont: 0.45, scPicco: 0.15, scClip: 0.08, peso: 0.60, scatto: 14, scivolo: 0.60 };
 
 /* colonne del testimone */
-const C = { t: 0, tr: 1, hx: 2, hy: 3, hz: 4, bx: 5, by: 6, bz: 7, px: 8, py: 9, pz: 10, ry: 11, kx: 12, ky: 13, kz: 14, lx: 15, ly: 16, lz: 17, rx: 18, rY: 19, rz: 20, g: 21, ct: 22, ts: 23, gw: 24, act: 25, at: 26, arc: 27, arcT: 28, ws: 29, dt: 30 };
+const C = { t: 0, tr: 1, hx: 2, hy: 3, hz: 4, bx: 5, by: 6, bz: 7, px: 8, py: 9, pz: 10, ry: 11, kx: 12, ky: 13, kz: 14, lx: 15, ly: 16, lz: 17, rx: 18, rY: 19, rz: 20, g: 21, ct: 22, ts: 23, gw: 24, act: 25, at: 26, arc: 27, arcT: 28, ws: 29, dt: 30, cel: 31 };
 const r2 = x => (x == null || !isFinite(x)) ? null : +(+x).toFixed(2);
 
 export function analizza(W) {
@@ -87,9 +87,16 @@ export function analizza(W) {
   const vB = (i) => { const dt = F[i][C.t] - F[i - 1][C.t]; return dt > 1e-5 ? Math.hypot(F[i][C.bx] - F[i - 1][C.bx], F[i][C.by] - F[i - 1][C.by], F[i][C.bz] - F[i - 1][C.bz]) / dt : 0; };
   let sA = 0, nA = 0, vMin = 1e9, vMaxPre = 0; for (let i = 1; i <= ic; i++) { const dtc = tc - F[i][C.t]; const v = vB(i); if (dtc <= 0.15) { sA += v; nA++; } if (dtc <= 0.5) { vMin = Math.min(vMin, v); } if (dtc <= 1.2) vMaxPre = Math.max(vMaxPre, v); }
   /* corpo */
-  let scatto = 0, tScatto = null, giro = 0, salto = 0, vCorsa = 0, nC = 0;
+  /* [giro 501] lo scatto giudica il COLPO DI TESTA, non l'esultanza che viene dopo. MISURATO (treno 46511616657 tentativo 2, artefatto
+     guardiano-verde.json): gi108 TARDI scatto 14,01 a +1,12 s dal contatto; sul banco lo stesso punto (+1,08/+1,11 s) e' il salto
+     dell'esultanza (quota 0 → 1,2 u in 0,25 s di scena, gesto di testa gia' finito, corsa verso i tifosi). L'esultanza parte quando arriva il
+     piano (tempo REALE), quindi entra nella finestra di ±1,2 s a seconda della macchina. Si escludono SOLO i fotogrammi dopo il contatto, dopo
+     la fine del gesto di testa (iEnd) e con l'esultanza attiva (colonna cel, src/12 _cel501): l'esultanza che parte PRIMA del gesto (giro 473)
+     o che taglia un colpo di testa ancora vivo (giro 342) resta misurata. Il massimo escluso si dichiara (scattoCel). */
+  let scatto = 0, tScatto = null, giro = 0, salto = 0, vCorsa = 0, nC = 0, scattoCel = 0, nCel = 0;
   for (let i = 1; i < n; i++) { const dt = F[i][C.t] - F[i - 1][C.t]; if (dt < 1e-5) continue; const rel = F[i][C.t] - tc; if (rel < -1.2 || rel > 1.2) continue;
-    const v = Math.hypot(F[i][C.hx] - F[i - 1][C.hx], F[i][C.hy] - F[i - 1][C.hy], F[i][C.hz] - F[i - 1][C.hz]) / dt; if (v > scatto) { scatto = v; tScatto = rel; }
+    const v = Math.hypot(F[i][C.hx] - F[i - 1][C.hx], F[i][C.hy] - F[i - 1][C.hy], F[i][C.hz] - F[i - 1][C.hz]) / dt;
+    if (rel > 0 && i > iEnd && (F[i][C.cel] === 1 || F[i - 1][C.cel] === 1)) { nCel++; if (v > scattoCel) scattoCel = v; } else if (v > scatto) { scatto = v; tScatto = rel; }
     let dr = Math.abs(F[i][C.ry] - F[i - 1][C.ry]) % (2 * Math.PI); if (dr > Math.PI) dr = 2 * Math.PI - dr; giro = Math.max(giro, dr * 180 / Math.PI / dt);
     salto = Math.max(salto, F[i][C.py]);
     if (rel >= -0.7 && rel <= -0.2) { vCorsa += Math.hypot(F[i][C.px] - F[i - 1][C.px], F[i][C.pz] - F[i - 1][C.pz]) / dt; nC++; } }
@@ -109,7 +116,7 @@ export function analizza(W) {
     qPalla: r2(F[ic][C.by]), qTesta: r2(hC), vArr: r2(nA ? sA / nA : 0), vMin: r2(vMin > 1e8 ? 0 : vMin), vMaxPre: r2(vMaxPre),
     scClip: (F[ic][C.g] === 'header' && F[ic][C.ct] >= 0 && F[ic][C.ts] > 0) ? r2((F[ic][C.ct] - 0.79) / F[ic][C.ts]) : null,
     gesto: F[ic][C.g], fase: dur > 0 && F[ic][C.ct] >= 0 ? r2(F[ic][C.ct] / dur) : null, ts: r2(F[ic][C.ts]), peso: r2(F[ic][C.gw]), actT: r2(F[ic][C.at]),
-    salto: r2(salto), saltoTesta: r2(F[ip][C.hy] - h0), atterr: r2(atterr), tTerra: r2(tTerra), vCorsa: r2(nC ? vCorsa / nC : 0), scatto: r2(scatto), tScatto: r2(tScatto), giro: Math.round(giro),
+    salto: r2(salto), saltoTesta: r2(F[ip][C.hy] - h0), atterr: r2(atterr), tTerra: r2(tTerra), vCorsa: r2(nC ? vCorsa / nC : 0), scatto: r2(scatto), tScatto: r2(tScatto), scattoCel: r2(scattoCel), nCel, giro: Math.round(giro),
     scivolo: r2(Math.max(pl.sg, pr.sg)), scivoloTot: r2(Math.max(pl.s, pr.s)), vScivolo: r2(Math.max(pl.vm, pr.vm)), staccoSx: r2(pl.su), staccoDx: r2(pr.su), busto: Math.round(busto), clip: W.m && W.m.clip || null, vr: W.m && W.m.vr || null, kind: W.m && W.m.kind || null, chi: W.m ? W.m.chi : null };
 }
 
@@ -127,13 +134,22 @@ export function giudica(r) {
 
 export async function scena(b, port, gi, k, esito, opt = {}) {
   const page = await b.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: opt.foto ? 2 : 1 }); await installCdnRoutes(page);
-  if (+process.env.CPM_CPU442 > 1) { try { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPM_CPU442 }); } catch (e) {} }/* [giro 442] sonda: CPU rallentata via CDP (CPM_CPU442=4), solo misura */
-  if (+process.env.CPM_ZAVORRA452 > 0) await page.addInitScript(ms => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => raf(t => { const t0 = performance.now(); while (performance.now() - t0 < ms) {} cb(t); }); }, +process.env.CPM_ZAVORRA452);/* [giro 452] sonda: zavorra fissa a fotogramma (ms di lavoro in piu' prima del disegno), per un fotogramma lungo come sul runner. Solo misura: il gioco non sa niente */
+  /* [giro 501] LA LENTEZZA VALE PER LA SCENA, NON PER L'APERTURA. MISURATO (treno 46511616657 tentativo 1, parte 11, braccio LENTO): 7 aperture
+     su 12 morte in openMatch («page.waitForFunction: Timeout 30000ms exceeded», fase «?»: la partita non si era nemmeno aperta), gi108 PROVA
+     tre volte di fila = non giudicata. CPU x4 e zavorra erano armate dal primo byte della pagina e l'apertura (provino + caricamento) ha un
+     tetto d'orologio fisso. Qui CPU e zavorra si armano DOPO l'apertura e il caricamento delle clip, prima di forzare la scena: la scena che
+     si giudica e' lenta come prima, l'apertura no. */
+  const lento501 = async () => {
+    if (+process.env.CPM_CPU442 > 1) { try { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPM_CPU442 }); } catch (e) {} }/* [giro 442] sonda: CPU rallentata via CDP (CPM_CPU442=4), solo misura */
+    if (+process.env.CPM_ZAVORRA452 > 0) await page.evaluate(ms => { window.__CPM_ZAV501 = ms; }, +process.env.CPM_ZAVORRA452); };
+  if (+process.env.CPM_ZAVORRA452 > 0) await page.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => raf(t => { const ms = window.__CPM_ZAV501 || 0; if (ms > 0) { const t0 = performance.now(); while (performance.now() - t0 < ms) {} } cb(t); }); });/* [giro 452] sonda: zavorra fissa a fotogramma (ms di lavoro in piu' prima del disegno), per un fotogramma lungo come sul runner. Solo misura: il gioco non sa niente. [giro 501] spenta finche' lento501() non la arma */
   await page.addInitScript(([rosso, passo, extra]) => { window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; window.__CPM_GLB = true; window.__CPM_G342_REC = 1; if (passo === 'reale') window.__CPM_DTREAL = 1; else if (passo !== 'nativo') window.__CPM_DT60 = 1; if (rosso) rosso.split(',').forEach(x => { if (x) window[x] = 1; }); (extra || []).forEach(x => { window[x] = 1; }); }, [ROSSO, PASSO, opt.extra || []]);
   let W = null, diag = null; const foto = [];
   try {
-    await openMatch(page, port, { skipLoadAll: true, name: 'Testa 342' }); await sleep(1200);
+    if (+process.env.CPM_APERTURA501) { await lento501(); await page.addInitScript(ms => { window.__CPM_ZAV501 = ms; }, +process.env.CPM_ZAVORRA452 || 0); }/* [giro 501] solo misura: rifa' il comportamento di prima (lentezza dall'apertura) per mostrare la causa */
+    const tA501 = Date.now(); await openMatch(page, port, { skipLoadAll: true, name: 'Testa 342' }); if (opt.apertura) opt.apertura.v = Date.now() - tA501; await sleep(1200);
     await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 120000 }).catch(() => {});
+    await lento501();
     await page.evaluate(g => { window.__CPM_G342W = null; window.__CPM_FORCE_SIT(g, false); window.__CPM_FROZEN = false; }, gi);
     const ZAV = +process.env.CPM_ZAVORRA452 > 0;
     await page.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_choose', null, { timeout: ZAV ? 180000 : 40000 }).catch(() => {});/* [giro 473] col fotogramma lungo l'apertura della scena puo' superare 40 s d'orologio: si aspetta l'evento (tetto 180 s), mai risolvere fuori da hl_choose */
@@ -159,6 +175,7 @@ export async function scena(b, port, gi, k, esito, opt = {}) {
     const F = W.f, tc = r.tc; const dir = path.join(OUT, 'foto-' + ETI); fs.mkdirSync(dir, { recursive: true });
     for (const off of [-0.45, -0.25, -0.1, 0, 0.12, 0.3, 0.6]) { let bi = 0; for (let i = 1; i < F.length; i++) if (Math.abs(F[i][0] - tc - off) < Math.abs(F[bi][0] - tc - off)) bi = i; const trT = F[bi][1]; let bf = null; for (const f of foto) if (!bf || Math.abs(f.tr - trT) < Math.abs(bf.tr - trT)) bf = f;
       if (bf && Math.abs(bf.tr - trT) < 1500) fs.writeFileSync(path.join(dir, `gi${gi}-a${k}-${esito}_${off >= 0 ? 'p' : 'm'}${Math.abs(off).toFixed(2)}.jpg`), bf.buf); } }
+  if (opt.W) opt.W.v = W;/* [giro 501] sonda misura-501.mjs: il testimone intero della scena */
   if (process.env.CPM_DUMP && W && W.f) fs.writeFileSync(path.join(OUT, `dump-${ETI}-gi${gi}-a${k}-${esito}.json`), JSON.stringify(W));
   return { gi, k, esito, ...r };
 }

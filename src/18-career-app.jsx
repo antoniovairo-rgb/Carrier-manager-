@@ -538,6 +538,11 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const rich238Ref=useRef(null);/* [giro 238 · PO-501] il richiamo arrivato durante la corsa, mostrato a corsa finita */
   /* [giro 238 · PO-496] durata dei premi del patto: cambiando club si perdono (premiPulisci238 toglie le voci di un altro club) */
   useEffect(()=>{try{if(!premiPulisci238(player))return;setPlayer(q=>{const o=premiPulisci238(q);return o?{...q,premiPatto227:o,log:["🔁 Nuovo club: i premi del patto col mister restano dove te li eri guadagnati.",...(q.log||[])].slice(0,60)}:q;});}catch(_e){}},[player.club&&player.club.id]);// eslint-disable-line
+  /* [giro 409 · PO-675] il timbro d'arrivo nel club: un solo punto per tutti i percorsi che cambiano club.id. Cambiando club, un
+     confronto col procuratore gia' in sospeso (maturato col club di prima) decade: la domanda era per un altro posto. */
+  useEffect(()=>{try{if(!timbroArrivo409(player))return;setPlayer(q=>{const t=timbroArrivo409(q);if(!t)return q;
+    const vivo=!!q.clubArrivo409&&t.s>0&&!_no409();
+    return{...q,clubArrivo409:t,...(vivo&&q.agentCheckin&&q.agentCheckin.due?{agentCheckin:{due:false,s:q.season||1,w:q.week||1}}:{})};});}catch(_e){}},[player.club&&player.club.id]);// eslint-disable-line
   const showMatchPromptRef=useRef(null);
   useEffect(()=>{showMatchPromptRef.current=showMatchPrompt;},[showMatchPrompt]);
   // Sprint 116/123 — calculate and lock coach decision when match prompt opens
@@ -1362,6 +1367,7 @@ const getThisWeekMatchday=()=>{
      gerarchie/amichevoli) è derivato dai motori puri ritiroPlan/ritiroHierarchyVerdict/ritiroFriendlies;
      l'unica scelta dell'eroe è COMPORTAMENTALE (impegno/gruppo/concentrazione), mai organizzativa. */
   const[ritiroEvent,setRitiroEvent]=useState(null);/* {beat} */
+  const[r481,setR481]=useState(null);/* [giro 481 PO-708] stato delle BOZZE 3D del ritiro: resta null finche' window.__CPM_RITIRO481 non e' acceso */
   const[refuseEvent,setRefuseEvent]=useState(null);/* [7.338.0] la scena delle reazioni al rifiuto di un'offerta */
   const RITIRO_BEHAVIORS=[
     {id:"lavoro",e:"💪",l:"Testa bassa: lavora più di tutti",d:"Primo ad arrivare al campo, ultimo ad andartene",fx:{form:2,fatigue:4,trust:2}},
@@ -1385,14 +1391,16 @@ const getThisWeekMatchday=()=>{
       form:clamp((player.form||70)+dF,30,95),
       teamChemistry:clamp((player.teamChemistry||50)+dC,0,100),
       campDone:true,
-      diary:capDiary([...(player.diary||[]),{season:player.season||1,week:1,type:"story",e:plan.loc.e,headline:`Il ritiro di ${plan.loc.n}`,body:`${plan.days} giorni di precampionato (${plan.loc.clima}): preparazione ${plan.prep.l}. ${verdict.msg}`,color:TH.goldText}]),
+      diary:capDiary([...(player.diary||[]),{season:player.season||1,week:1,type:"story",e:plan.loc.e,headline:`Il ritiro di ${plan.loc.n}`,body:`${plan.days} giorni di precampionato (${plan.loc.clima}): preparazione ${plan.prep.l}. ${verdict.msg}`,color:TH.goldText},
+        /* [giro 489 PO-708] la foto di squadra lascia una CARTOLINA nel diario: solo testo nel salvataggio, nessuna immagine (rosso __CPM_NO_G489) */
+        ...((typeof _g489==='function'&&_g489()&&r481&&r481.foto)?[{season:player.season||1,week:1,type:"story",e:"📸",cartolina489:true,headline:`Cartolina dal ritiro di ${plan.loc.n}`,body:`La foto di squadra della stagione ${player.season||1}, davanti alla porta del ${plan.centro}: due file, tu al centro col pallone, ${(player.coach&&player.coach.name)?("il mister "+player.coach.name):"il mister"} in fondo alla fila. Teloni ${plan.sponsor} alle spalle.`,color:TH.goldText}]:[])]),
       log:[
         ...ams.slice().reverse().map(a=>`🤝 Amichevole (${a.kind}): ${player.club?.n||"Noi"} ${a.hs}-${a.as} ${a.opp}${a.rat!=null?` — il tuo voto ${a.rat}`:a.status==="nc"?" — non convocato":" — dalla panchina"}`),
         `🏕️ Ritiro di ${plan.loc.n} (S.${player.season||1}): ${plan.days} giorni, preparazione ${plan.prep.l} — la scelta dello staff pesa su ${plan.prep.reason}.`,
         ...(player.log||[])].slice(0,60)};
     const newRole=calcSquadRole(np);
     setPlayer(p=>({...np,squadRole:newRole}));
-    setRitiroEvent(null);
+    setRitiroEvent(null);setR481(null);
     setTimeout(()=>notify(`🏕️ Ritiro concluso: ${plan.days} giorni a ${plan.loc.n}. ${verdict.msg}`,TH.primary),250);
   };
   const doOpeningPledge=(tone)=>{setPlayer(p=>({...p,seasonPledge:{season:p.season||1,tone},...ledgerPush(p,{t:"promessa",who:"la piazza",what:`Conferenza d'apertura: tono ${tone}`}),/* [7.26.0 S2] la parola data entra nel registro */popularity:clamp((p.popularity||20)+(tone==="ambizioso"?4:tone==="equilibrato"?1:0),0,100),morale:clamp((p.morale||70)+(tone==="prudente"?3:tone==="equilibrato"?2:0),0,100),log:[`🎙️ Conferenza d'apertura S.${p.season||1}: hai scelto un tono ${tone}`,...(p.log||[])].slice(0,60)}));notify(tone==="ambizioso"?"🎙️ Parole forti in conferenza: la piazza sogna (+popolarità). Ora mantienile.":tone==="prudente"?"🤫 Basso profilo: zero pressione — e spazio per sorprendere tutti.":"🎯 Messaggio equilibrato: obiettivi chiari, piazza con te.",TH.accent);};
@@ -1979,6 +1987,9 @@ const getThisWeekMatchday=()=>{
           out.push({s:q.season,w,line:r.line,ch:r.choices.map(c=>c.txt)});
           q={...q,recentCoachLines:[...(q.recentCoachLines||[]),r.line].slice(-13),recentCoachChoices:[...(q.recentCoachChoices||[]),...r.choices.map(c=>c.txt)].slice(-7)};}
         return out;}catch(e){return "error:"+(e&&e.message);}},
+      verifica421:(q,perf,w)=>{try{const r=pickCoachReview(q||player,perf,w||8);return {line:r.line,ch:r.choices.map(c=>c.txt),rap:r.rap421||null};}catch(e){return "error:"+(e&&e.message);}},/* [giro 421 PO-684] la scelta VERA della verifica trimestrale per un giocatore qualunque: la sonda combina rendimento, fiducia e mister nuovo */
+      insiemi421:()=>{try{return {calde:[...CALDE421],storiche:[...STORICHE421],fredde:VERIFICA_FREDDA421.lines.slice(),tutte:MONTHLY_COACH_REVIEWS.flatMap(r=>r.lines)};}catch(e){return "error:"+(e&&e.message);}},
+      apriVerifica421:()=>{try{const w=player.week||8,f=player.form||70,perf=f>=72?"excellent":f>=55?"medium":"bad";const r=pickCoachReview(player,perf,w);setMonthlyReviewModal({perf,line:r.line,choices:r.choices,coachName:(player.coach?.name||"Il Mister"),week:w,season:player.season||1});return {line:r.line,ch:r.choices.map(c=>c.txt)};}catch(e){return "error:"+(e&&e.message);}},/* [giro 421] la foto: la stessa finestra dell'handler, con la scelta dell'handler */
       critPool:()=>{try{const _ids=["wi_opinionista","wi_polemica","wi_fan_aggression","wi_intervista_scomoda"];return WEEKLY_IMPULSES.filter(im=>_ids.indexOf(im.id)>=0&&(!im.cond||im.cond(player))).map(im=>im.id);}catch(e){return "error:"+(e&&e.message);}},/* [7.472.0 collaudo PO «dopo una vittoria con gol e' strano»] la sonda della famiglia CRITICA: quali impulsi «ti criticano» sono pescabili per il giocatore corrente */
       mktPool:()=>{try{const _t=/mercato|estero|cession|offerte|ceduto|trasferiment|vali di più/i;return{ev:WEEKLY_EVENTS.filter(e=>_t.test(e.txt||"")&&(!e.cond||e.cond(player))).length,rnd:WEEKLY_RANDOM_EVENTS.filter(e=>_t.test(e.txt||"")&&(!e.cond||e.cond(player))).length,imp:WEEKLY_IMPULSES.filter(im=>(im.id==="wi_procuratore_push"||im.id==="wi_giornalista_mercato")&&(!im.cond||im.cond(player))).length};}catch(e){return "error:"+(e&&e.message);}},/* [collaudo PO «assurdo a poche settimane dal ritiro»] la sonda della famiglia mercato: quanti item a tema mercato/cessione sono ancora pescabili per il giocatore corrente */
       presBeats:()=>{try{return presBeats();}catch(e){return null;}},
@@ -6814,11 +6825,37 @@ const getThisWeekMatchday=()=>{
       {e:"📋",t:"Le gerarchie del mister",sub:"il responso dello staff",body:(<span>{plan.inRole?(<span style={{display:"block",marginBottom:6}}>📰 Dal mercato: <strong>{plan.inRole.name}</strong> ({plan.inRole.role}) si allena già col gruppo.</span>):null}A fine ritiro il vice ti chiama in ufficio. <strong>{verdict.msg}</strong> D'ora in poi parlerà solo il campo.</span>)},
       ...ams.map((a,i)=>({e:"🤝",t:`Amichevole ${i+1} · ${a.kind}`,sub:`${player.club?.n||"Noi"} ${a.hs}-${a.as} ${a.opp}`,body:(<span>La decisione dello staff: <strong>{_stLbl[a.status]||a.status}</strong>{a.status==="subentro"?` al ${a.min}'`:""}.{a.rat!=null?(<span> Il tuo voto: <strong>{a.rat}</strong>{a.rat>=7.2?" — il mister prende appunti.":a.rat<5.5?" — gambe ancora imballate.":"."}</span>):a.status==="nc"?" Fa male, ma la risposta si dà in allenamento.":" Dalla panchina si impara: studia chi gioca al posto tuo."}</span>)})),
       {e:"🧭",t:"La tua risposta",sub:"l'unica cosa che decidi tu",choice:true,body:(<span>La società organizza, il mister decide, lo staff misura. A te resta la cosa più importante: <strong>come vivi questo ritiro</strong>.</span>)}];
-    const _n=_bs.length,_i=Math.min(ritiroEvent.beat|0,_n-1),_b=_bs[_i],_last=_i>=_n-1;
+    /* [giro 481 PO-708] BOZZE 3D, SPENTE: solo con window.__CPM_RITIRO481 il racconto guadagna due battute con la scena del campo di ritiro
+       (RitiroStage481, src/16): la seduta di tiri dopo «La vita del ritiro» e la foto di squadra prima della scelta finale. Nessuna delle due
+       scrive nel salvataggio. __CPM_R481_SOLO (solo banco di prova) apre il racconto direttamente su una delle due. */
+    const _on481=(typeof _g481==='function')&&_g481();
+    /* [giro 489 PO-708] ACCESI DI DEFAULT la foto di squadra e il campo vivo dietro OGNI scheda (una tela sola per tutto il racconto, src/16);
+       la seduta di tiri resta spenta dietro __CPM_RITIRO481. Rosso __CPM_NO_G489 = racconto del giro 481. */
+    const _on489=(typeof _g489==='function')&&_g489(),_campo489=_on489||_on481;
+    if(_on481)_bs.splice(3,0,{e:"🥅",t:"Seduta di tiri in porta",sub:`al ${plan.centro}`,scena:"tiri"});
+    if(_campo489)_bs.splice(_bs.length-1,0,{e:"📸",t:"La foto di squadra",sub:"l'ultimo giorno, prima di ripartire",scena:"foto"});
+    const _solo481=(_on481&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_R481_SOLO&&(ritiroEvent.beat|0)===0)?_bs.findIndex(x=>x.scena===window.__CPM_R481_SOLO):-1;
+    const _n=_bs.length,_i=_solo481>=0?_solo481:Math.min(ritiroEvent.beat|0,_n-1),_b=_bs[_i],_last=_i>=_n-1;
+    const _t481=r481&&r481.tiro,_f481=r481&&r481.foto;
+    const _nomi489=(()=>{try{let ros=[];try{ros=generateTeamRoster(player.club,player.season||1)||[];}catch(_e){}const io=String(player.name||"");
+      return {eroe:io||"eroe",mister:(player.coach&&player.coach.name)||"mister",compagni:ros.slice(0,12).map(x=>x&&x.name).filter(n=>n&&n!==io).slice(0,10)};}catch(_e){return null;}})();/* i nomi della rosa, come in partita: chiave della figurina */
+    const _modo489=_b.scena==="foto"?"foto":"vivo",_vivo489=_campo489&&_b.scena!=="tiri";
     return(
     <div style={{position:"fixed",inset:0,zIndex:9997,background:"linear-gradient(180deg,#07131f 0%,#0c2233 55%,#123047 100%)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:18}}>
       <div style={{fontSize:FS.caption,fontWeight:800,letterSpacing:3,textTransform:"uppercase",color:"rgba(255,255,255,0.55)",marginBottom:8}}>Ritiro pre-campionato · Stagione {player.season||1}</div>
-      <Card key={_i} style={{maxWidth:440,width:"100%",padding:"18px 18px 14px",maxHeight:"72vh",overflowY:"auto",animation:"logoIn 0.4s ease-out"}}>
+      {_campo489&&(<div key="campo489" data-cpm="ritiro489" data-modo={_modo489} style={{position:"relative",width:"100%",maxWidth:440,height:_b.scena==="foto"?"31vh":"27vh",borderRadius:RAD.sm,overflow:"hidden",marginBottom:10,flexShrink:0,border:"1px solid rgba(255,255,255,0.14)",display:_vivo489?"block":"none"}}>
+        <RitiroStage481 key="campo489" club={player.club} avatarId={player.avatarId} plan={plan} idea="campo" modo={_modo489} pausa={!_vivo489} nomi={_nomi489} heroNum={player.jerseyNum||0} stagione={player.season||1} comando={(_b.scena==="foto"&&r481&&r481.scatto)?{tipo:"scatto",n:r481.scatto}:null} onFoto={(u)=>setR481(s=>({...(s||{}),foto:u}))}/>
+        {_b.scena==="foto"&&r481&&r481.scatto&&!_f481&&(<div style={{position:"absolute",inset:0,background:"#fff"}}/>)}
+        {_b.scena==="foto"&&_f481&&(<div style={{position:"absolute",inset:0,background:"rgba(7,19,31,0.86)",display:"flex",alignItems:"center",justifyContent:"center"}}>
+          <div data-cpm="cartolina489" style={{background:"#f7f4ec",padding:"8px 8px 26px",transform:"rotate(-3deg)",boxShadow:"0 10px 30px rgba(0,0,0,0.6)",width:"78%",animation:"logoIn 0.5s ease-out",position:"relative"}}>
+            <img src={_f481} alt="La foto di squadra" style={{display:"block",width:"100%"}}/>
+            <div style={{position:"absolute",left:0,right:0,bottom:5,textAlign:"center",fontSize:FS.caption,fontWeight:800,color:"#2b2a26"}}>Ritiro di {plan.loc.n} · Stagione {player.season||1}</div>
+          </div></div>)}
+      </div>)}
+      {_b.scena==="tiri"&&(<div data-cpm="ritiro481" style={{position:"relative",width:"100%",maxWidth:440,height:"40vh",borderRadius:RAD.sm,overflow:"hidden",marginBottom:10,flexShrink:0,border:"1px solid rgba(255,255,255,0.14)"}}>
+        <RitiroStage481 key="tiri" club={player.club} avatarId={player.avatarId} plan={plan} idea="tiri" stagione={player.season||1} comando={_t481?{tipo:"tiro",scelta:_t481.scelta,esito:_t481.esito,n:_t481.n}:null}/>
+      </div>)}
+      <Card key={_i} style={{maxWidth:440,width:"100%",padding:"18px 18px 14px",maxHeight:_b.scena?"36vh":(_campo489?"44vh":"72vh"),overflowY:"auto",animation:"logoIn 0.4s ease-out"}}>
         <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
           <span style={{fontSize:FS.h}}>{_b.e}</span>
           <div>
@@ -6827,6 +6864,17 @@ const getThisWeekMatchday=()=>{
           </div>
         </div>
         <div style={{fontSize:FS.caption,color:TH.text,lineHeight:1.55}}>{_b.body}</div>
+        {_b.scena==="tiri"&&!_t481&&(<div style={{display:"flex",flexDirection:"column",gap:6}}>
+          <div style={{fontSize:FS.caption,color:TH.muted,marginBottom:2}}>Tocca a te. Il mister guarda: come calci?</div>
+          {TIRI481.map(t=>(<button key={t.id} onClick={()=>{setR481(s=>({...(s||{}),tiro:{...esitoTiro481(player,t.id),n:Date.now()}}));setTimeout(()=>setR481(s=>(s&&s.tiro)?{...s,tiro:{...s.tiro,visto:true}}:s),1900);}} style={{width:"100%",textAlign:"left",padding:"8px 10px",borderRadius:RAD.sm,border:`1px solid ${TH.cardBorder}`,background:TH.surface2,cursor:"pointer",fontFamily:"inherit",display:"flex",alignItems:"center",gap:8}}>
+            <span style={{fontSize:FS.title,flexShrink:0}}>{t.e}</span>
+            <div style={{flex:1}}><div style={{fontSize:FS.small,fontWeight:800,color:TH.text}}>{t.l}</div><div style={{fontSize:FS.caption,color:TH.muted}}>{t.d}</div></div>
+          </button>))}</div>)}
+        {_b.scena==="tiri"&&_t481&&!_t481.visto&&(<div style={{fontSize:FS.caption,color:TH.muted}}>Rincorsa…</div>)}
+        {_b.scena==="tiri"&&_t481&&_t481.visto&&(<div style={{fontSize:FS.caption,color:TH.text,lineHeight:1.55}}><strong>{_t481.esito==="gol"?"⚽ Gol.":_t481.esito==="parata"?"🧤 Parato.":"↗️ Fuori."}</strong> {_t481.testo}
+          <div style={{color:TH.muted,marginTop:6}}>Bozza: probabilità {_t481.prob}%. L'effetto proposto (un punto di forma o di fiducia) NON è applicato.</div></div>)}
+        {_b.scena==="foto"&&(<div style={{fontSize:FS.caption,color:TH.text,lineHeight:1.55}}>{_f481?(_on489?"Fatta. Finirà nel corridoio della sede, accanto a quelle delle altre stagioni, e la cartolina resta nel tuo diario.":"Fatta. Finirà nel corridoio della sede, accanto a quelle delle altre stagioni."):(_on489?"Ultimo giorno. Il fotografo del club mette tutti in posa davanti alla porta: due file, il mister in fondo.":"Ultimo giorno. Il fotografo del club mette tutti in posa davanti al telone: due file, il mister di lato.")}
+          {!_f481&&(<div style={{marginTop:9}}><Btn v="outline" fw onClick={()=>setR481(s=>({...(s||{}),scatto:Date.now()}))}>📸 Scatta</Btn></div>)}</div>)}
         {_b.choice&&(<div style={{display:"flex",flexDirection:"column",gap:7,marginTop:9}}>
           {RITIRO_BEHAVIORS.map(b=>(
             <button key={b.id} onClick={()=>doRitiro2(b.id)} style={{width:"100%",textAlign:"left",padding:"11px 12px",borderRadius:RAD.sm,border:`1px solid ${TH.cardBorder}`,background:TH.surface2,cursor:"pointer",fontFamily:"inherit",display:"flex",alignItems:"center",gap:8}}>

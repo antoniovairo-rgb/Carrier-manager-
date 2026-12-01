@@ -1254,11 +1254,11 @@ function _saluto144(av){const T=THREE,B={};
 const _g225=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G225);
 const K_FOLLA225=0.5;/* taratura misurata: vedi rapporto giro 225 */
 const RESA225=[0.90,0.68,0.58];/* le luci della serata (guadagno 2,3 + sviluppo del colore) schiariscono e sbiadiscono la pelle: senza questo fattore il viso RESO sta a 11-20 (CIE76) dal viso della figurina anche col colore di base identico. Misurato sul fotogramma, non sul materiale */
-const _CAP225={neri:'#141210',castani:'#3a2410',biondi:'#dcb64c',rossi:'#b5491f'};/* un colore per classe: cgVarianteCapelli li porta a black/brown/blond/auburn */
+const _CAP225={neri:'#141210',castani:'#3a2410',biondi:'#dcb64c',rossi:'#b5491f',brizzolati:'#3a2410'};/* [giro 489] «brizzolati» esiste solo fra i volti dello staff: il corpo non ha una testa grigia, resta castano (dichiarato nel rapporto 489) *//* un colore per classe: cgVarianteCapelli li porta a black/brown/blond/auburn */
 const _BASE225={'Material.001':[208,143,113],'Material.002':[203,133,109],HyperLegLeft:[187,130,102],HyperLegRight:[187,130,102]};/* pelle delle texture del corpo CGTrader (mediana dei pixel di pelle, misurata sul GLB) */
-function aspettoFigurina225(chiave){try{const I=VOLTI23.idx;if(!I||chiave==null||chiave==="")return null;const n=voltoId23('giocatore',chiave,0);if(n==null)return null;
+function aspettoFigurina225(chiave,tipo){try{const I=VOLTI23.idx;if(!I||chiave==null||chiave==="")return null;const n=voltoId23(tipo||'giocatore',chiave,0);/* [giro 489] tipo: 'mister' per il mister del ritiro (stesso volto di NpcFaceCoach); senza, 'giocatore' come sempre */if(n==null)return null;
   const r=I.g.find(x=>x.n===n)||I.s.find(x=>x.n===n);return r?{n,k:r.k,h:r.h,p:r.p||null,hair:_CAP225[r.h]||null,file:I.base+r.f}:null;}catch(_e){return null;}}
-try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined')window.__CPM_FIG240=(n)=>aspettoFigurina225(n);}catch(_e){}/* [giro 240] solo banco di prova: la figurina di un nome, per il guardiano pelle-240 */
+try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined')window.__CPM_FIG240=(n,t)=>aspettoFigurina225(n,t);}catch(_e){}/* [giro 240] solo banco di prova: la figurina di un nome, per il guardiano pelle-240 */
 function voltiPronti225(ms){return new Promise(res=>{try{if(VOLTI23.idx||VOLTI23.stato==='assente'||VOLTI23.stato==='spento')return res();
   let fatto=false;const f=()=>{if(fatto)return;fatto=true;try{VOLTI23.ascolta.delete(f);}catch(_e){}res();};VOLTI23.ascolta.add(f);_caricaVolti23();setTimeout(f,ms||4000);}catch(_e){res();}});}
 /* la pelle del corpo prende il colore del ritratto: solo i pixel di pelle (saturi e caldi) si moltiplicano, calzettoni, scarpe, occhi e denti restano */
@@ -1550,10 +1550,10 @@ const ESP240=[-0.10,0.27,0.28];
 const SCURA433=[0.80,0.80,0.80];
 const _g433=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G433);/* esponente per canale, misurato su 22 visi della partita (notte −0,12/0,34/0,29 · giorno −0,10/0,23/0,27 · tramonto −0,08/0,25/0,28) */
 const RESA240={partita:{day:[1.21,0.706,0.567],dusk:[1.224,0.732,0.609],night:[1.13,0.62,0.535]},/* una per ora del giorno, tarata sulle luci di base (ingresso e gioco). Premiazione e festa aggiungono luci TRANSITORIE (fuochi, flash): tingono i visi per un istante come tingono tutto il resto, e non si compensano */
-  parata:{eroe:[0.362,0.267,0.255],'tetto-sx':[0.47,0.37,0.355],'tetto-dx':[0.179,0.111,0.090]},serata:[0.762,0.36,0.287]};/* parata: i corpi sul tetto guardano ai due lati del viale, e la luce (x4) li prende in modo diverso: una compensazione per lato */
+  parata:{eroe:[0.362,0.267,0.255],'tetto-sx':[0.47,0.37,0.355],'tetto-dx':[0.179,0.111,0.090]},serata:[0.762,0.36,0.287],'ritiro-day':[3.16,1.72,1.90],'ritiro-dusk':[2.62,1.76,1.83]};/* [giro 489] campo del ritiro, una per ora: MISURATA con misura-489.mjs (CPM_PELLE, tre iterazioni sui 12 visi della foto di squadra, telefono). Fattori alti perche' le luci della scena sono quelle di un prato, non dei riflettori: vedi rapporto 489 *//* parata: i corpi sul tetto guardano ai due lati del viale, e la luce (x4) li prende in modo diverso: una compensazione per lato */
 function resa240(scena,tod,fase){try{const t=(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_RESA240)||null;if(t)return t;const r=RESA240[scena];if(Array.isArray(r))return r;if(scena!=='partita')return (r&&(r[fase]||r.eroe))||[1,1,1];return (r&&(r[tod]||r.night))||[1,1,1];}catch(_e){return [1,1,1];}}
 /* un corpo CGTrader delle cerimonie (corpoCG23) prende capelli e pelle della figurina di `chiave`; ritorna l'aspetto o null */
-function figurina240(av,chiave,scena,ruolo){try{if(!av)return null;av.userData.chi240={nome:chiave||null,ruolo:ruolo||null};if(!_g240()||!chiave)return null;const fg=aspettoFigurina225(chiave);if(!fg)return null;
+function figurina240(av,chiave,scena,ruolo,tipo){try{if(!av)return null;av.userData.chi240={nome:chiave||null,ruolo:ruolo||null};if(!_g240()||!chiave)return null;const fg=aspettoFigurina225(chiave,tipo);if(!fg)return null;
   av.userData.fig240=fg;av.userData.scena240=scena;if(fg.hair){try{cgCapelli142(av,{hair:fg.hair});}catch(_e){}}if(fg.p)_pelle225(av,fg.p,true,resa240(scena,null,ruolo),true,ESP240,fg.k);return fg;/* come la serata: materiali in lineare (_linMat178) + compensazione delle luci della scena */}catch(_e){return null;}}
 /* la mappa dei capelli puo' arrivare dopo e sostituire il materiale della testa: si richiama ogni tanto (costa un confronto) */
 function rifaiPelle240(av){try{const u=av&&av.userData;if(u&&u.fig240&&u.fig240.p)_pelle225(av,u.fig240.p,true,resa240(u.scena240,null,u.chi240&&u.chi240.ruolo),true,ESP240,u.fig240.k);}catch(_e){}}
@@ -4037,3 +4037,299 @@ function ClubPresentationScreen({club,contractType,playerName,onContinue}){
   );
 }
 
+/* ════════════════════════════════════════════════════════════════════════
+   [giro 481 · PO-708 «idee per la fase ritiro, è carino ma inserire qualche cosa anche in 3D»] BOZZE 3D DEL RITIRO.
+   SPENTE: tutto ciò che sta qui sotto vive solo con `window.__CPM_RITIRO481` (nessun montaggio, nessun caricamento, nessuna riga del
+   salvataggio toccata senza quella bandiera). Sono BOZZE per far scegliere il PO, non una funzione rilasciata.
+   Una scena sola, il CAMPO DEL RITIRO (niente stadio, niente folla: prato, una porta, teloni dello sponsor del ritiro, alberi, colline,
+   l'albergo), con due momenti:
+     · idea "tiri" — la seduta di tiri in porta: una scelta su tre, il corpo calcia (clip `penalty`), il portiere si tuffa (`gk-dive`);
+     · idea "foto" — la foto di squadra: due file davanti al telone, «Scatta», lampo e la foto resta come cartolina.
+   Riusa SOLO ciò che il gioco ha già: corpi CGTrader (lod1, lo stesso file della serata) con le loro clip, `corpoCG23`,
+   `appearanceFromSeed`, `cgCorporatura`/`cgCapelli142`, la regola delle spalle `_spalle146`, lo sviluppo del colore `sviluppoColore178`.
+   L'esito del tiro è una funzione pura (`esitoTiro481`), e NELLA BOZZA NON SCRIVE NULLA nel salvataggio: l'effetto è solo proposto.
+   ════════════════════════════════════════════════════════════════════════ */
+const _g481=()=>!!(typeof window!=='undefined'&&window.__CPM_RITIRO481);
+const TIRI481=[
+  {id:"incrocio",e:"🎯",l:"Incrocio basso",d:"Piatto sul palo lontano: conta la tecnica",stat:"tecnica",base:0.50,tx:-3.05,ty:0.30},
+  {id:"potenza",e:"💥",l:"Potenza sotto la traversa",d:"Collo pieno: conta il tiro, ma si alza facile",stat:"tiro",base:0.40,tx:1.9,ty:2.05},
+  {id:"giro",e:"🪶",l:"A giro sul secondo palo",d:"Interno a rientrare: conta il dribbling del piede",stat:"dribbling",base:0.45,tx:3.0,ty:1.45}];
+function esitoTiro481(player,sceltaId){
+  const sc=TIRI481.find(x=>x.id===sceltaId)||TIRI481[0];const p=player||{};
+  const v=((p.stats||{})[sc.stat])||60;
+  const prob=Math.max(0.15,Math.min(0.9,sc.base+(v-60)*0.012));
+  const h=(Math.abs(hashStr(String((p.club&&p.club.id)||"x")+"|tiro481|"+(p.season||1)+"|"+sc.id))%1000)/1000;
+  let esito=h<prob?"gol":(h<prob+(1-prob)*0.6?"parata":"fuori");
+  try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&/^(gol|parata|fuori)$/.test(String(window.__CPM_R481_ESITO||"")))esito=window.__CPM_R481_ESITO;}catch(_e){}/* solo banco di prova: per fotografare i tre esiti */
+  return{scelta:sc.id,esito,prob:Math.round(prob*100),
+    testo:esito==="gol"?"Rete. Il preparatore dei portieri raccoglie il pallone, il mister annuisce da bordo campo.":esito==="parata"?"Il portiere ci arriva: bel tiro, parata migliore. Si torna in fila.":"«Un altro», dice il mister senza alzare la voce."};
+}
+/* [giro 489 · PO-708, decisione PO 29/11 «ok, ma l'aspetto deve essere quello delle figurine come nelle altre scene 3D»] IL CAMPO DEL RITIRO
+   ACCESO: la foto di squadra e il campo vivo dietro le schede del racconto. Rosso window.__CPM_NO_G489 = come al giro 481 (racconto di solo
+   testo; con __CPM_RITIRO481 le bozze, coi corpi dal seme e le maglie a tinta unita, e nessuna cartolina nel diario).
+     · UNA TELA per tutto il racconto (idea "campo"): la scena resta montata da una scheda all'altra e cambia solo il MODO — «vivo» (i compagni
+       corricchiano attorno al campo, la camera gira lenta) o «foto» (due file davanti alla porta, il mister in fondo alla fila dietro).
+     · ASPETTO DALLA FIGURINA come in partita e nelle cerimonie: capelli e pelle da figurina240 (giro 240, compensazione RESA240 misurata per
+       ora: 'ritiro-day' / 'ritiro-dusk'), statura e corporatura da corpoFigurina489 (lo stesso calcolo del giro 412 in partita), l'eroe dal suo
+       avatar (corpoEroe431) e dalla sua figurina, il mister dalla figurina «mister» del suo nome (come NpcFaceCoach).
+     · MAGLIE DELLA PARTITA: kitCG489 (src/12), lo stesso codice che veste i corpi in campo — motivo del club, rifiniture, calzettoni.
+     · L'ORA la decide il seme del ritiro (club + stagione): giorno o sera; __CPM_TOD=day|dusk la forza (collaudo).
+   Testimone window.__CPM_R481 (stato) + misuraPelle240('ritiro-<ora>') con __CPM_G240W. */
+const _g489=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G489);
+function corpoFigurina489(nf){try{if(!nf||typeof datiFigurina23!=='function'||typeof appearanceFromSeed!=='function')return null;const d=datiFigurina23('giocatore',nf,nf);if(!d||!(d.cm>=150&&d.cm<=205))return null;
+  const ap=appearanceFromSeed(hashStr('giocatore/'+_slugVolto(nf)));return {h:d.cm/100,girth:ap.girth,cm:d.cm,kg:d.kg};}catch(_e){return null;}}
+function RitiroStage481({club=null,avatarId=0,plan=null,idea="tiri",modo="vivo",comando=null,stagione=1,onFoto=null,nomi=null,heroNum=0,pausa=false}){
+  const ref=React.useRef(null);const st=React.useRef({cmd:null,onFoto:null,modo:"vivo",pausa:false});st.current.cmd=comando;st.current.onFoto=onFoto;st.current.modo=modo;st.current.pausa=!!pausa;st.current.nomi=nomi;
+  React.useEffect(()=>{
+    const campoV=idea==="campo";/* [giro 489] il campo vivo + la foto: una tela sola */
+    const host=ref.current;if(!host||!(campoV?(_g489()||_g481()):_g481())||typeof THREE==='undefined')return;
+    const a489=campoV&&_g489();/* aspetto dalla figurina + maglie della partita + seme dell'ora (rosso: come la bozza 481) */
+    const T=THREE;let alive=true,raf=0;
+    let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:false});}catch(_e){return;}
+    const W=()=>host.clientWidth||360,H=()=>host.clientHeight||320;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(W(),H());
+    host.appendChild(renderer.domElement);renderer.domElement.style.cssText="position:absolute;inset:0;width:100%;height:100%;";
+    const seme=Math.abs(hashStr(String((club&&club.id)||"x")+"|r481|"+stagione));
+    const R=n=>(((Math.imul((seme+Math.imul(n,2654435761))>>>0,1664525)+1013904223)>>>0)/4294967296);
+    const _tod=(typeof window!=='undefined'&&!window.__CPM_STORE_BUILD&&/^(day|dusk)$/.test(String(window.__CPM_TOD||"")))?window.__CPM_TOD:(a489?(R(9001)<0.5?"day":"dusk"):(campoV?"dusk":"day"));
+    const sera=_tod!=="day";
+    const scene=new T.Scene();scene.fog=new T.Fog(sera?0xe9a56a:0xcfe6f7,70,260);
+    if(typeof sviluppoColore178==='function')sviluppoColore178(renderer,scene,{luce:1,nome:'ritiro481'});
+    const cam=new T.PerspectiveCamera(campoV?34:40,W()/H(),0.3,600);
+    const homeHex=(club&&club.c)||"#6c1f2e",awayHex=(club&&club.c2)||"#f5f5f5";
+    const stato={idea,ora:_tod,pronta:false,corpi:0,fase:"attesa",t:0,esito:null,modo:st.current.modo,figurine:0,a489};
+    const S={};try{window.__CPM_R481=stato;}catch(_e){}
+    /* ── cielo: una sfera con la sfumatura dell'ora ── */
+    {const c=document.createElement("canvas");c.width=4;c.height=256;const g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,256);
+      (sera?[[0,"#1b2350"],[0.28,"#4f4583"],[0.42,"#d97b4a"],[0.5,"#ffcf8c"],[1,"#ffcf8c"]]:[[0,"#2b78cc"],[0.4,"#86c0ec"],[0.5,"#dcefff"],[1,"#dcefff"]]).forEach(s=>gr.addColorStop(s[0],s[1]));
+      g.fillStyle=gr;g.fillRect(0,0,4,256);
+      scene.add(new T.Mesh(new T.SphereGeometry(280,24,16),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:T.BackSide,fog:false,depthWrite:false})));}
+    /* ── prato intorno + campo con strisce di taglio, grana d'erba e linee (10 px = 1 m; la linea di porta è z=0, il campo va verso +z) ── */
+    const terra=new T.Mesh(new T.PlaneGeometry(700,700),new T.MeshStandardMaterial({color:sera?0x3d6a2c:0x4b8a35,roughness:1}));terra.rotation.x=-Math.PI/2;terra.position.y=-0.02;scene.add(terra);
+    {const c=document.createElement("canvas");c.width=440;c.height=600;const g=c.getContext("2d");
+      for(let k=0;k<12;k++){g.fillStyle=k%2?"#3f8a2c":"#48992f";g.fillRect(0,k*50,440,50);}
+      if(campoV){let q=(seme^0x9e3779b9)>>>0;const rn=()=>{q=(q+0x6D2B79F5)>>>0;let t=q;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};/* generatore SEQUENZIALE: R(n) su indici consecutivi mette i punti in fila lungo una diagonale (misurato: una striscia scura attraverso il primo piano della foto) */
+        for(let i=0;i<5200;i++){g.fillStyle=rn()<0.5?"rgba(24,58,18,0.22)":"rgba(160,210,110,0.16)";g.fillRect(rn()*440,rn()*600,1+rn()*1.6,2+rn()*3);}}/* [giro 489] grana: il prato in primo piano non e' piu' una tinta piatta */
+      g.strokeStyle="#f2f6f8";g.lineWidth=1.6;g.strokeRect(4,2,432,594);
+      g.strokeRect(220-201.5,2,403,165);g.strokeRect(220-91.5,2,183,55);
+      g.fillStyle="#f2f6f8";g.beginPath();g.arc(220,110,1.2,0,Math.PI*2);g.fill();
+      const a=Math.acos(55/91.5);g.beginPath();g.arc(220,112,91.5,Math.PI/2-a,Math.PI/2+a);g.stroke();
+      const t=new T.CanvasTexture(c);t.anisotropy=8;
+      const campo=new T.Mesh(new T.PlaneGeometry(44,60),new T.MeshStandardMaterial({map:t,roughness:0.96}));campo.rotation.x=-Math.PI/2;campo.position.set(0,0.005,30);scene.add(campo);}
+    /* ── la porta: pali, traversa, rete a quadretti ── */
+    const porta=new T.Group();scene.add(porta);
+    {const bianco=new T.MeshStandardMaterial({color:0xf4f4f4,roughness:0.5});
+      const palo=(x)=>{const m=new T.Mesh(new T.CylinderGeometry(0.06,0.06,2.44,10),bianco);m.position.set(x,1.22,0);porta.add(m);};palo(-3.66);palo(3.66);
+      const tr=new T.Mesh(new T.CylinderGeometry(0.06,0.06,7.44,10),bianco);tr.rotation.z=Math.PI/2;tr.position.set(0,2.44,0);porta.add(tr);
+      const c=document.createElement("canvas");c.width=64;c.height=64;const g=c.getContext("2d");g.strokeStyle="rgba(255,255,255,0.9)";g.lineWidth=3;g.strokeRect(0,0,64,64);
+      const rt=(rx,ry)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return new T.MeshBasicMaterial({map:t,transparent:true,opacity:0.55,side:T.DoubleSide,depthWrite:false});};
+      const fondo=new T.Mesh(new T.PlaneGeometry(7.32,2.7),rt(26,9));fondo.position.set(0,1.18,-1.55);fondo.rotation.x=0.42;porta.add(fondo);
+      const tetto=new T.Mesh(new T.PlaneGeometry(7.32,1.0),rt(26,4));tetto.rotation.x=-Math.PI/2;tetto.position.set(0,2.44,-0.5);porta.add(tetto);
+      [-3.66,3.66].forEach(x=>{const l=new T.Mesh(new T.PlaneGeometry(2.1,2.44),rt(7,9));l.rotation.y=Math.PI/2;l.position.set(x,1.22,-1.05);porta.add(l);});}
+    if(idea==="foto")porta.position.set(0,0,-9);
+    /* ── teloni dello sponsor del ritiro e del club, dietro la porta ── */
+    {const sp=String((plan&&plan.sponsor)||"RITIRO"),cn=String((club&&club.n)||"").toUpperCase(),loc=String((plan&&plan.loc&&plan.loc.n)||"").toUpperCase();
+      const telo=(txt,bg,fg,x,z,w)=>{const c=document.createElement("canvas");c.width=512;c.height=96;const g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,512,96);g.fillStyle=fg;g.font="900 54px 'Barlow Condensed',Arial,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(txt,256,52,480);
+        const m=new T.Mesh(new T.PlaneGeometry(w,w*96/512),new T.MeshStandardMaterial({map:new T.CanvasTexture(c),roughness:0.9}));m.position.set(x,0.1+w*96/1024,z);scene.add(m);return m;};
+      const zB=idea==="foto"?-2.6:-5.5,wB=idea==="foto"?5.2:7.2;
+      [-2,-1,0,1,2].forEach(k=>{const pari=k%2===0;telo(k===0?(cn||sp):(pari?("RITIRO "+loc):sp),k===0?homeHex:(pari?"#f4f4f4":"#10151f"),k===0?awayHex:(pari?"#10151f":"#f4f4f4"),k*(wB+0.15),zB,wB);});}
+    /* ── alberi, colline, l'albergo ── */
+    {const NA=46,M=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3(),cl=new T.Color();
+      const posA=i=>{const lato=i%3;return [lato===0?(-60+R(i)*120):(lato===1?-(28+R(i)*30):(28+R(i)*30)),lato===0?-(22+R(i+90)*34):(-14+R(i+90)*60),0.7+R(i+200)*0.7];};
+      const tronco=new T.InstancedMesh(new T.CylinderGeometry(0.22,0.3,2.2,6),new T.MeshStandardMaterial({color:0x5a4030,roughness:1}),NA);
+      if(campoV){/* [giro 489] gli alberi non sono piu' coni: abeti a tre palchi e latifoglie a chioma di tre masse, tinta per albero */
+        const pal=[new T.InstancedMesh(new T.ConeGeometry(1.75,2.6,8),new T.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),NA),new T.InstancedMesh(new T.ConeGeometry(1.35,2.3,8),new T.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),NA),new T.InstancedMesh(new T.ConeGeometry(0.9,1.9,8),new T.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),NA)];
+        const masse=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),NA*3);
+        const verdi=sera?[0x22452a,0x2c5230,0x324a26,0x1e3e2c]:[0x2f6e32,0x3d7f37,0x4d8a3a,0x2a5f36];let km=0;
+        for(let i=0;i<NA;i++){const [x,z,k]=posA(i);const abete=R(600+i)<0.45;p.set(x,1.1*k,z);s.set(k,k,k);M.compose(p,q,s);tronco.setMatrixAt(i,M);cl.setHex(verdi[(i*7+((R(700+i)*4)|0))%4]);
+          for(let j=0;j<3;j++){if(abete){p.set(x,(2.3+j*1.35)*k,z);s.set(k,k,k);}else p.set(x+999,0,z);M.compose(p,q,s);pal[j].setMatrixAt(i,M);pal[j].setColorAt(i,cl);}
+          for(let j=0;j<3;j++){if(!abete){const kk=k*(1.05+R(800+i*3+j)*0.55);p.set(x+(j-1)*0.9*k+(R(900+i)-0.5)*0.6,(3.0+(j===1?0.9:0)+R(1000+i*3+j)*0.6)*k,z+(R(1100+i*3+j)-0.5)*1.2);s.set(kk*1.25,kk*1.05,kk*1.2);}else{p.set(x+999,0,z);s.set(0.01,0.01,0.01);}
+            M.compose(p,q,s);masse.setMatrixAt(km,M);cl.setHex(verdi[(i+j+((R(1200+i)*4)|0))%4]);masse.setColorAt(km,cl);km++;}}
+        pal.forEach(m=>scene.add(m));scene.add(masse);
+      }else{const chioma=new T.InstancedMesh(new T.ConeGeometry(1.5,5.0,7),new T.MeshStandardMaterial({color:sera?0x234a25:0x2c6a2e,roughness:1}),NA);
+        for(let i=0;i<NA;i++){const [x,z,k]=posA(i);p.set(x,1.1*k,z);s.set(k,k,k);M.compose(p,q,s);tronco.setMatrixAt(i,M);p.set(x,(2.0+2.5)*k,z);M.compose(p,q,s);chioma.setMatrixAt(i,M);}scene.add(chioma);}
+      scene.add(tronco);
+      const monti=/montagna|alpin|quota|rigido/i.test(String((plan&&plan.loc&&plan.loc.clima)||""));
+      for(let i=0;i<7;i++){const r=50+R(300+i)*50;const m=new T.Mesh(new T.SphereGeometry(r,18,10),new T.MeshStandardMaterial({color:sera?[0x3a4a5e,0x4a4f6a,0x2f4a44][i%3]:[0x5f9a6a,0x6fa98a,0x4f8a5c][i%3],roughness:1}));
+        m.scale.y=monti?0.75:0.36;m.position.set(-170+i*56+R(320+i)*20,-6,-(120+R(340+i)*50));scene.add(m);}
+      if(monti)for(let i=0;i<4;i++){const hh=70+R(400+i)*40;const m=new T.Mesh(new T.ConeGeometry(55,hh,6),new T.MeshStandardMaterial({color:sera?0x6a6f8a:0xa8b4c4,roughness:1,flatShading:true}));m.position.set(-130+i*85,hh/2-8,-215);scene.add(m);}
+      const c=document.createElement("canvas");c.width=256;c.height=128;const g=c.getContext("2d");g.fillStyle="#e9e2d2";g.fillRect(0,0,256,128);
+      for(let r=0;r<3;r++)for(let k=0;k<8;k++){g.fillStyle=sera&&R(500+r*8+k)>0.35?"#ffd27a":"#5d7896";g.fillRect(12+k*30,14+r*38,18,22);}
+      const alb=new T.Mesh(new T.BoxGeometry(22,9,9),new T.MeshStandardMaterial({map:new T.CanvasTexture(c),roughness:0.9,emissive:sera?0x4a3410:0x000000,emissiveMap:null}));alb.position.set(idea==="foto"?-15:-19,4.5,-34);scene.add(alb);
+      const tt=new T.Mesh(new T.BoxGeometry(23.2,0.9,10),new T.MeshStandardMaterial({color:0x8a3b2a,roughness:0.9}));tt.position.set(alb.position.x,9.4,-34);scene.add(tt);}
+    /* ── luci dell'ora ── */
+    if(sera){scene.add(new T.HemisphereLight(0x8f86c8,0x3d4a2a,0.62));const s1=new T.DirectionalLight(0xffb478,1.05);s1.position.set(-26,11,24);scene.add(s1);const s2=new T.DirectionalLight(0x7f9fff,0.25);s2.position.set(18,14,-20);scene.add(s2);}
+    else{scene.add(new T.HemisphereLight(0xd8ecff,0x4f8038,0.85));const s1=new T.DirectionalLight(0xfff3dc,0.95);s1.position.set(18,38,26);scene.add(s1);}
+    if(campoV){const f=new T.DirectionalLight(sera?0xffd2a8:0xffffff,sera?0.85:0.75);f.position.set(2,7,30);scene.add(f);}/* [giro 489] il pannello del fotografo: luce morbida dal lato della camera (senza, i visi restavano in ombra) */
+    /* ── attrezzi: conetti, palloni (e nel campo vivo: sacca dei palloni, cassa delle borracce in primo piano) ── */
+    const matOmbra=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:sera?0.26:0.34,depthWrite:false}),geoOmbra=new T.CircleGeometry(0.42,18);
+    const ombra=(x,z,k)=>{const o=new T.Mesh(geoOmbra,matOmbra);o.rotation.x=-Math.PI/2;o.position.set(x,0.02,z);o.scale.setScalar(k||1);scene.add(o);return o;};
+    const pallaTex=(()=>{const c=document.createElement("canvas");c.width=64;c.height=32;const g=c.getContext("2d");g.fillStyle="#f6f6f6";g.fillRect(0,0,64,32);g.fillStyle="#1b1f2a";[[8,8],[24,22],[40,8],[56,22],[24,2],[56,2],[8,30],[40,30]].forEach(p=>{g.beginPath();g.arc(p[0],p[1],4.2,0,Math.PI*2);g.fill();});return new T.CanvasTexture(c);})();
+    const geoPalla=new T.SphereGeometry(0.11,14,10),matPalla=new T.MeshStandardMaterial({map:pallaTex,roughness:0.6});
+    const faiPalla=(x,z)=>{const b=new T.Mesh(geoPalla,matPalla);b.position.set(x,0.11,z);b.rotation.set(R(x*7+z)*6,R(x+z*5)*6,0);scene.add(b);ombra(x,z,0.3);return b;};
+    {const gc=new T.ConeGeometry(0.14,0.3,10),mc=new T.MeshStandardMaterial({color:0xff7a1a,roughness:0.8});
+      const pos=idea==="foto"?[[-4.4,2.4],[4.4,2.4],[-5.2,3.4],[5.2,3.4]]:campoV?[[-6,17],[-6,19],[-6,21],[-6,23],[5.5,12],[7,12],[-4.6,6.4],[4.6,6.4],[-5.8,7.6],[5.8,7.6]]:[[-6,17],[-6,19],[-6,21],[-6,23],[5.5,12],[7,12]];
+      pos.forEach(p=>{const m=new T.Mesh(gc,mc);m.position.set(p[0],0.15,p[1]);scene.add(m);});
+      (idea==="foto"?[[0,1.0]]:campoV?[[7.6,15.2],[8.1,15.6],[7.2,15.8],[-7.5,9.5],[-1.5,5.0],[1.6,5.3],[-3.6,6.3],[3.9,6.5],[0.7,6.4]]:[[7.6,15.2],[8.1,15.6],[7.2,15.8],[-7.5,9.5]]).forEach(p=>faiPalla(p[0],p[1]));
+      if(campoV){/* primo piano della foto: la sacca a rete coi palloni e la cassa delle borracce */
+        const sacca=new T.Group();sacca.position.set(-1.95,0,6.3);scene.add(sacca);
+        for(let i=0;i<7;i++){const b=new T.Mesh(geoPalla,matPalla);const a=i/7*Math.PI*2;b.position.set(i<6?Math.cos(a)*0.13:0,i<6?0.13:0.33,i<6?Math.sin(a)*0.13:0);b.scale.setScalar(1.05);sacca.add(b);}
+        const nc=document.createElement("canvas");nc.width=32;nc.height=32;const ng=nc.getContext("2d");ng.strokeStyle="rgba(20,20,24,0.95)";ng.lineWidth=3;ng.beginPath();ng.moveTo(0,0);ng.lineTo(32,32);ng.moveTo(32,0);ng.lineTo(0,32);ng.stroke();
+        const nt=new T.CanvasTexture(nc);nt.wrapS=nt.wrapT=T.RepeatWrapping;nt.repeat.set(6,4);
+        const rete=new T.Mesh(new T.SphereGeometry(0.34,14,10),new T.MeshStandardMaterial({map:nt,transparent:true,alphaTest:0.3,roughness:1,side:T.DoubleSide}));rete.scale.set(1,0.9,1);rete.position.y=0.27;sacca.add(rete);ombra(-1.95,6.3,0.9);
+        const cassa=new T.Group();cassa.position.set(2.05,0,6.5);cassa.rotation.y=-0.35;scene.add(cassa);
+        const cm=new T.Mesh(new T.BoxGeometry(0.62,0.22,0.42),new T.MeshStandardMaterial({color:sera?0x2a3550:0x2f56a8,roughness:0.7}));cm.position.y=0.11;cassa.add(cm);
+        const bg=new T.CylinderGeometry(0.045,0.05,0.26,10),bm=new T.MeshStandardMaterial({color:homeHex,roughness:0.5}),tm=new T.MeshStandardMaterial({color:0xf2f2f2,roughness:0.5});
+        for(let i=0;i<6;i++){const b=new T.Mesh(bg,i%2?bm:tm);b.position.set(-0.2+(i%3)*0.2,0.35,i<3?-0.1:0.1);cassa.add(b);}ombra(2.05,6.5,0.8);
+        S.pfoto=faiPalla(0.05,4.05);S.pfoto.visible=false;/* il pallone ai piedi dell'eroe seduto, solo nella foto */}}
+    const palla=idea==="tiri"?(()=>{const b=new T.Mesh(geoPalla,matPalla);b.position.set(0,0.11,11);scene.add(b);return b;})():null;
+    const ombraPalla=palla?ombra(0,11,0.3):null;
+    /* ── i corpi ── */
+    const uomini=[];let clipDi=()=>null;
+    const _GKP=['#facc15','#16a34a','#06b6d4','#f97316','#db2777'];const gkCol=_GKP[seme%_GKP.length];
+    const ce431=(typeof corpoEroe431==='function')?corpoEroe431(avatarId):{height:1.86,girth:1};
+    const heroAppr=(function(){try{const av=(typeof AVATARS!=="undefined")&&AVATARS[((avatarId|0)%AVATARS.length+AVATARS.length)%AVATARS.length];return av?{height:ce431.height,girth:ce431.girth,skin:av.skin,hair:av.hair,bald:av.style==='bald'}:null;}catch(_e){return null;}})();
+    const key=(club&&(club.id||club.n))||'H';
+    /* [giro 489] le maglie come in partita: buildKit sul colore del club, motivo del club (kitPatternFor) col secondo colore */
+    const K489=(a489&&typeof kitCG489==='function')?kitCG489(new Map()):null;
+    const kitCasa=(typeof buildKit==='function')?buildKit(homeHex):{shirt:homeHex,shorts:awayHex,socks:homeHex,shoes:'#141418'};
+    {const pt=(club&&typeof kitPatternFor==='function'&&kitPatternFor(club))||null;if(pt){kitCasa.pattern=pt;kitCasa.c2=awayHex;}}
+    const kitGk={shirt:gkCol,shorts:gkCol,socks:gkCol,shoes:'#141418',pattern:'solid'},kitMi={shirt:'#1c2330',shorts:'#1c2330',socks:'#1c2330',shoes:'#141418',pattern:'solid'};
+    const NM=(st.current.nomi)||{};const ora489='ritiro-'+_tod;
+    const suona=(u,nome,o)=>{o=o||{};const c=clipDi(nome);if(!c||!u)return null;const a=u.mx.clipAction(c);a.reset();a.setLoop(o.una?T.LoopOnce:T.LoopRepeat,o.una?1:Infinity);a.clampWhenFinished=!!o.una;a.timeScale=o.vel||1;
+      if(u.cur&&u.cur!==a)a.crossFadeFrom(u.cur,o.sfuma==null?0.18:o.sfuma,false);a.play();if(o.t!=null)a.time=o.t;a.paused=!!o.ferma;u.cur=a;return a;};
+    const _pr=(typeof loadGLB==='function'&&typeof corpoCG23==='function'&&window.__CPM_GLB!==false)?loadGLB('./assets/cgtrader-review-lod1-kit-adapter.glb'):Promise.resolve(null);
+    if(typeof copri233==='function')try{copri233(host,['./assets/cgtrader-review-lod1-kit-adapter.glb'],_pr,'ritiro');}catch(_e){}
+    Promise.all([_pr,(a489&&typeof voltiPronti225==='function')?voltiPronti225(4000):null]).then(([pkg])=>{if(!pkg||!alive)return;
+      clipDi=(n)=>(pkg.animations||[]).find(c=>c&&c.name===n)||null;
+      const fai=(o)=>{const tuta=o.ruolo==='mister';
+        if(a489){/* [giro 489] statura e corporatura dalla figurina (giro 412), l'eroe dal suo avatar (giro 431); capelli e pelle dalla figurina (giro 240) */
+          const f412=(!o.eroe&&!tuta&&o.nome)?corpoFigurina489(o.nome):null;
+          const alt=o.eroe?Math.min(1.95,ce431.height||1.86):(f412?f412.h:1.8);
+          const kit=tuta?kitMi:(o.ruolo==='gk'?kitGk:kitCasa);
+          const av=corpoCG23(pkg,{shirt:kit.shirt,shorts:kit.shorts,socks:kit.socks,altezza:alt});if(!av)return null;
+          try{if(K489)K489._applyHyperKit(av,kit,null,o.eroe&&heroNum?heroNum:undefined);}catch(_e){}
+          av.userData.kit489={pattern:kit.pattern||'solid',shirt:kit.shirt,c2:kit.c2||null};
+          const ap=o.eroe&&heroAppr?heroAppr:((typeof appearanceFromSeed==='function')?appearanceFromSeed(hashStr(tuta?('mister/'+_slugVolto(o.nome||'mister')):('giocatore/'+_slugVolto(o.nome||(key+'_'+o.slot))))):null);
+          try{cgCorporatura(av,{girth:o.eroe?ce431.girth:(f412?f412.girth:(ap&&ap.girth)||1)});}catch(_e){}
+          const fg=(typeof figurina240==='function')?figurina240(av,o.eroe?(o.nome||'eroe'):o.nome,ora489,o.eroe?'eroe':(tuta?'mister':'compagno'),tuta?'mister':undefined):null;
+          if(fg)stato.figurine++;else{try{if(ap)cgCapelli142(av,ap);}catch(_e){}}
+          if(tuta&&av.userData.chi240)av.userData.chi240.tipo='mister';
+          av.userData.alt489=alt;
+          av.position.set(o.x,o.y||0,o.z);av.rotation.y=o.ry||0;scene.add(av);
+          const u={av,mx:new T.AnimationMixer(av),cur:null,om:ombra(o.x,o.z,1),o};uomini.push(u);return u;}
+        const ap=o.eroe&&heroAppr?heroAppr:((typeof appearanceFromSeed==='function')?appearanceFromSeed(hashStr(key+'_'+o.slot)):null);
+        const av=corpoCG23(pkg,{shirt:tuta?'#1c2330':(o.ruolo==='gk'?gkCol:homeHex),shorts:tuta?'#1c2330':(o.ruolo==='gk'?gkCol:awayHex),socks:tuta?'#1c2330':(o.ruolo==='gk'?gkCol:homeHex),altezza:o.eroe&&heroAppr?Math.min(1.95,heroAppr.height||1.86):1.8});
+        if(!av)return null;try{if(ap){cgCorporatura(av,ap);cgCapelli142(av,ap);}}catch(_e){}
+        try{av.userData.chi240={nome:o.nome||null,ruolo:o.eroe?'eroe':(tuta?'mister':'compagno')};if(tuta)av.userData.chi240.tipo='mister';}catch(_e){}
+        av.position.set(o.x,o.y||0,o.z);av.rotation.y=o.ry||0;scene.add(av);
+        const u={av,mx:new T.AnimationMixer(av),cur:null,om:ombra(o.x,o.z,1),o};uomini.push(u);return u;};
+      if(idea==="tiri"){
+        S.eroe=fai({eroe:true,slot:10,x:-0.18,z:13.5,ry:Math.PI});suona(S.eroe,'idle',{t:R(1)*4});
+        S.gk=fai({ruolo:'gk',slot:0,x:0,z:0.15,ry:0});suona(S.gk,'gk-ready',{t:R(2)});
+        [[-6.2,8.6,1.9],[-7.3,9.8,2.0],[-6.9,7.2,1.8],[-8.4,8.4,1.9]].forEach((p,i)=>{const u=fai({slot:2+i,x:p[0],z:p[1],ry:p[2]});suona(u,'idle',{t:R(10+i)*7,vel:0.8});});
+        const mi=fai({ruolo:'mister',slot:77,x:4.6,z:7.2,ry:-2.2});suona(mi,'idle',{t:R(20)*7,vel:0.7});
+        cam.position.set(3.1,1.9,19.6);S.guarda=new T.Vector3(-1.3,1.15,2);
+      }else{
+        /* undici + il mister: il portiere, nove compagni e l'eroe. I nomi sono quelli della rosa (generateTeamRoster, come in partita) */
+        const comp=(NM.compagni||[]).slice(0,10);
+        S.squadra=[];
+        S.squadra.push(fai({ruolo:'gk',slot:0,nome:comp[0]||null,x:0,z:0,ry:0}));
+        for(let i=1;i<10;i++)S.squadra.push(fai({slot:i+1,nome:comp[i]||null,x:0,z:0,ry:0}));
+        S.eroe=fai({eroe:true,slot:10,nome:NM.eroe||null,x:0,z:0,ry:0});S.squadra.push(S.eroe);
+        S.mister=fai({ruolo:'mister',slot:77,nome:NM.mister||null,x:0,z:0,ry:0});
+        S.squadra=S.squadra.filter(Boolean);
+        const panca=new T.Mesh(new T.BoxGeometry(5.1,0.46,0.42),new T.MeshStandardMaterial({color:0x8a5a34,roughness:0.9}));panca.position.set(0,0.23,3.45);scene.add(panca);S.panca=panca;
+        S.guarda=new T.Vector3(0,1.0,3);
+      }
+      stato.corpi=uomini.length;stato.pronta=true;try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST)window.__CPM_R481_DBG={S,uomini,cam,scene,renderer};}catch(_e){}
+    }).catch(()=>{});
+    /* [giro 489] i due modi del campo. FOTO: dietro sei in piedi (il portiere al centro-sinistra), davanti quattro seduti sulla panca con
+       l'eroe al centro col pallone; il mister in piedi in fondo alla fila dietro, DENTRO il quadro. VIVO: otto corricchiano in coppia lungo un
+       anello attorno all'area, il portiere fa la guardia fra i pali, il mister e uno staff guardano da bordo campo. */
+    const PISTA={cx:0,cz:24,rx:11,rz:14},VJ=2.4;
+    const pista=(s)=>{const L=2*Math.PI*Math.sqrt((PISTA.rx*PISTA.rx+PISTA.rz*PISTA.rz)/2);const a=(s/L)*Math.PI*2;return {x:PISTA.cx+Math.sin(a)*PISTA.rx,z:PISTA.cz-Math.cos(a)*PISTA.rz,ry:Math.atan2(Math.cos(a)*PISTA.rx,Math.sin(a)*PISTA.rz),L};};
+    let modoAtt=null;
+    const metti=(u,x,y,z,ry)=>{if(!u)return;u.av.position.set(x,y||0,z);u.av.rotation.y=ry||0;u.om.position.set(x,0.02,z);u.om.visible=!(y<0);};
+    const posa=(m)=>{if(!S.squadra)return;modoAtt=m;stato.modo=m;const sq=S.squadra,er=S.eroe,gk=sq[0],altri=sq.filter(u=>u!==er&&u!==gk);
+      if(m==="foto"){const dietro=[altri[0],altri[1],gk,altri[2],altri[3],altri[4]].filter(Boolean),davanti=[altri[5],altri[6],er,altri[7],altri[8]].filter(Boolean);
+        dietro.forEach((u,i)=>{metti(u,(i-(dietro.length-1)/2)*0.86,0,2.65,0);suona(u,'idle',{t:R(30+i)*7,vel:0.5,sfuma:0});});
+        davanti.forEach((u,i)=>{metti(u,(i-(davanti.length-1)/2)*0.98,-0.58,3.5,0);suona(u,'sit-to-stand',{t:0.02,ferma:true,una:true,sfuma:0});});
+        if(S.mister){metti(S.mister,((dietro.length-1)/2)*0.86+0.72,0,2.35,-0.22);suona(S.mister,'idle',{t:R(50)*7,vel:0.5,sfuma:0});}
+        if(S.panca)S.panca.visible=true;if(S.pfoto)S.pfoto.visible=true;
+        cam.position.set(0.3,1.66,13.6);S.guarda.set(0.3,1.0,2.9);cam.fov=30;cam.updateProjectionMatrix();}
+      else{S.cor=[];const run=altri.slice(0,7).concat([er]).filter(Boolean);
+        run.forEach((u,i)=>{u.s0=(Math.floor(i/2))*2.2+(i%2)*0.35;u.lato=(i%2)?0.62:-0.62;u.vel=VJ*(0.98+R(60+i)*0.05);suona(u,'jog',{t:R(70+i),vel:1.0,sfuma:0});S.cor.push(u);});
+        const fermi=altri.slice(7);fermi.forEach((u,i)=>{metti(u,-8.6-i*0.8,0,12.5+i*0.9,1.2+i*0.3);suona(u,'idle',{t:R(80+i)*7,vel:0.7,sfuma:0});});
+        if(gk){metti(gk,0,0,0.6,0);suona(gk,'gk-ready',{t:R(2),sfuma:0});}
+        if(S.mister){metti(S.mister,-9.2,0,15.2,1.9);suona(S.mister,'idle',{t:R(50)*7,vel:0.6,sfuma:0});}
+        if(S.panca)S.panca.visible=false;if(S.pfoto)S.pfoto.visible=false;
+        cam.fov=36;cam.updateProjectionMatrix();}
+      for(const u of uomini)u.mx.update(0);};
+    /* ── il ciclo ── */
+    const clock=new T.Clock();let el=0,ultimoCmd=0,t0=-1,cmd=null,scattato=false,fot=0;
+    const _v=new T.Vector3(),_g=new T.Vector3(0,1.2,3),_c=new T.Vector3();
+    const tick=()=>{if(!alive)return;raf=requestAnimationFrame(tick);
+      if(st.current.pausa){clock.getDelta();return;}/* [giro 489] tela nascosta (scheda della seduta di tiri): non si disegna */
+      let dt=Math.min(0.05,clock.getDelta());el+=dt;fot++;
+      if(campoV&&stato.pronta&&S.squadra&&st.current.modo!==modoAtt)posa(st.current.modo);
+      const c0=st.current.cmd;if(c0&&c0.n&&c0.n!==ultimoCmd&&stato.pronta){ultimoCmd=c0.n;cmd=c0;t0=el;scattato=false;
+        if(cmd.tipo==="tiro"&&S.eroe){stato.fase="rincorsa";stato.esito=cmd.esito;S.kick=suona(S.eroe,'penalty',{una:true,sfuma:0.12});}
+        if(cmd.tipo==="scatto")stato.fase="scatto";}
+      let ts=t0>=0?el-t0:-1;
+      try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_R481_FERMA!=null&&ts>=0){const f=+window.__CPM_R481_FERMA;if(ts>f){dt=0;ts=f;t0=el-f;}}}catch(_e){}
+      stato.t=+ts.toFixed(2);
+      if(idea==="tiri"&&cmd&&cmd.tipo==="tiro"&&palla){
+        const sc=TIRI481.find(x=>x.id===cmd.scelta)||TIRI481[0];const TC=0.68,VOLO=0.62;/* MISURATO sulla clip `penalty` (1,21 s, corsa sul posto): il destro e' piu' avanti a 0,68-0,73 s, 0,79 davanti al bacino */
+        if(S.eroe&&ts>=0){const k=Math.min(1,ts/0.6);S.eroe.av.position.z=13.5+(11.79-13.5)*k;S.eroe.om.position.z=S.eroe.av.position.z;}
+        let tx=sc.tx,ty=sc.ty,tz=-0.9;
+        if(cmd.esito==="fuori"){if(sc.id==="potenza"){ty=3.3;tz=-3;}else{tx=sc.tx>0?4.5:-4.5;tz=-3.5;}}
+        if(cmd.esito==="parata"){tz=0.55;}
+        if(ts>=TC){const u=Math.min(1,(ts-TC)/VOLO);
+          const curva=sc.id==="giro"?Math.sin(u*Math.PI)*1.2:0;
+          palla.position.set(tx*u+curva,0.11+(ty-0.11)*u+Math.sin(u*Math.PI)*(sc.id==="incrocio"?0.25:0.9),11+(tz-11)*u);palla.rotation.x-=dt*18;
+          if(u>=1){stato.fase="esito";const d=ts-TC-VOLO;
+            if(cmd.esito==="gol"){palla.position.set(tx*0.96,Math.max(0.11,ty-d*d*5),Math.max(-1.25,tz-d*1.2));}
+            else if(cmd.esito==="parata"){palla.position.set(tx+(tx>0?1:-1)*d*2.2,Math.max(0.11,ty+d*1.5-d*d*5),tz+d*2.4);}
+            else{palla.position.set(tx,Math.max(0.11,ty-d*d*4),tz-d*6);}}
+          else stato.fase="volo";
+          if(ombraPalla)ombraPalla.position.set(palla.position.x,0.02,palla.position.z);}
+        const gk=S.gk;
+        /* MISURATO sulla clip `gk-dive` (3,38 s): si sposta DA SOLA di 3,5 verso il suo +x e di 1,8 in avanti, distesa a 1,35-1,7 s, poi
+           torna all'origine. Quindi: specchio per tuffarsi dall'altro lato, velocita' 1,9, partenza prima del contatto se para e dopo se
+           prende gol (arriva tardi), e la clip si ferma a 2,0 s (a terra) per non rivederlo saltare al centro. */
+        if(gk){const part=cmd.esito==="parata"?TC-0.26:TC+0.02;
+          if(ts>=part&&!gk.tuffo){gk.tuffo=suona(gk,'gk-dive',{una:true,sfuma:0.1,vel:1.9});if(tx<0)gk.av.scale.x=-Math.abs(gk.av.scale.x);gk.om.visible=false;}
+          if(gk.tuffo&&gk.tuffo.time>=2.0)gk.tuffo.paused=true;}
+        if(S.kick&&ts>1.25&&!S.rip){S.rip=1;suona(S.eroe,'idle',{sfuma:0.35});}
+        _g.set(-1.3+tx*0.25,1.15,2);S.guarda.lerp(_g,Math.min(1,dt*(ts>TC?2.2:0)));
+        if(ts>TC){_v.set(2.7,1.9,17.0);cam.position.lerp(_v,Math.min(1,dt*1.1));}
+      }
+      if(campoV&&modoAtt==="vivo"&&S.cor){/* i compagni corricchiano sull'anello, la camera gira lenta attorno al campo e guarda il gruppo */
+        _c.set(0,0,0);for(const u of S.cor){u.s=(u.s==null?u.s0:u.s)+dt*u.vel;const q=pista(u.s);const nx=Math.cos(q.ry),nz=-Math.sin(q.ry);metti(u,q.x+nx*u.lato,0,q.z+nz*u.lato,q.ry);_c.add(u.av.position);}
+        _c.multiplyScalar(1/S.cor.length);_c.y=0.95;if(fot<3||!S.cg)S.cg=_c.clone();else S.cg.lerp(_c,Math.min(1,dt*0.5));_c.copy(S.cg);/* la camera segue il gruppo con calma: un centro smussato, non quello del fotogramma */
+        const a=0.6+el*0.045;_v.set(_c.x+Math.sin(a)*13,3.4,_c.z+Math.cos(a)*13);if(fot<3)cam.position.copy(_v);else cam.position.lerp(_v,Math.min(1,dt*0.8));
+        if(fot<3||!S.gv){S.gv=1;S.guarda.copy(_c);}else S.guarda.lerp(_c,Math.min(1,dt*0.9));}
+      if(idea==="foto"){const zz=10.2-Math.min(1,el/6)*1.5;cam.position.z+=(zz-cam.position.z)*Math.min(1,dt*2);}
+      for(let i=0;i<uomini.length;i++)uomini[i].mx.update(dt);
+      if(typeof _spalle146==='function'&&typeof _ossa23==='function')for(let i=0;i<uomini.length;i++){try{_spalle146(_ossa23(uomini[i].av));}catch(_e){}}
+      if(S.guarda)cam.lookAt(S.guarda);
+      renderer.render(scene,cam);
+      if(campoV){try{if(typeof window!=='undefined'&&window.__CPM_G240W&&typeof misuraPelle240==='function')misuraPelle240(ora489+'-'+(modoAtt||'x'),renderer,scene,cam);}catch(_e){}/* il testimone misura anche il rosso: e' li' che il difetto deve vedersi */
+        if(a489&&((fot%20)===0||fot<90))for(const u of uomini){try{rifaiPelle240(u.av);}catch(_e){}}}
+      if((idea==="foto"||(campoV&&modoAtt==="foto"))&&cmd&&cmd.tipo==="scatto"&&!scattato){scattato=true;stato.fase="scattata";try{const url=renderer.domElement.toDataURL("image/jpeg",0.86);if(st.current.onFoto)st.current.onFoto(url);}catch(_e){}}
+    };
+    tick();
+    const onR=()=>{try{cam.aspect=W()/H();cam.updateProjectionMatrix();renderer.setSize(W(),H());}catch(_e){}};
+    window.addEventListener('resize',onR);
+    let ro=null;try{if(campoV&&typeof ResizeObserver!=='undefined'){ro=new ResizeObserver(onR);ro.observe(host);}}catch(_e){}/* [giro 489] la tela resta montata mentre l'altezza della finestra cambia fra «vivo» e «foto» */
+    return()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener('resize',onR);try{if(ro)ro.disconnect();}catch(_e){}
+      try{uomini.forEach(u=>{try{u.mx.stopAllAction();}catch(_e){}});}catch(_e){}
+      try{scene.traverse(o=>{if(o.geometry)o.geometry.dispose();
+        if(o.material){const m=Array.isArray(o.material)?o.material:[o.material];m.forEach(x=>{if(x.map)x.map.dispose();x.dispose&&x.dispose();});}});}catch(_e){}
+      try{renderer.dispose();}catch(_e){}
+      try{if(renderer.domElement&&renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}catch(_e){}
+      try{if(window.__CPM_R481===stato)window.__CPM_R481=null;}catch(_e){}};
+  },[idea]);
+  return <div ref={ref} style={{position:"absolute",inset:0,overflow:"hidden",background:"#0c2233"}}/>;
+}

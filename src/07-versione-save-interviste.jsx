@@ -32,7 +32,7 @@ function capDiary(a){try{if(!Array.isArray(a)||a.length<=DIARY_CAP)return a;
   const cur=a.reduce((m,e)=>Math.max(m,(e&&e.season)|0),0);
   let r=a.filter(e=>!e||((e.season|0)>=cur-1)||!_DIARY_MINORI.has(e.type));
   return r.length>DIARY_CAP?r.slice(-DIARY_CAP):r;}catch(_e){return Array.isArray(a)?a.slice(-DIARY_CAP):a;}}
-const GAME_VERSION="7.999.221";/* [7.999.221] rilascio manuale su decisione del PO, senza attendere il treno: lavoro/205 (nomi Championship, intervista PC, pausa, finalizzatore, portiere centrale, premiazione sotto la curva, rigori, riparazioni 468/479/486) + 455, 456, 458, 469, 471, 472, 473, 480, 482, 483, 484, 485, 487, 490 (con 475/476/477). */
+const GAME_VERSION="7.999.222";/* [7.999.222] rilascio manuale su decisione del PO (01/12 «Rilascio a mano subito»): treno lavoro/207 — dopo un trasferimento niente «sei felice qui?» (409), verifica del mister (441/421), ritiro in 3D (489), testo grande (400), livelli audio in LUFS (402), modelli 3D alleggeriti (403) + riparazioni 494 (testo grande, sonda musica, provino maglie) e 501 (prestacco-422). Terza corsa del trenino 46576533230: 386/436 verdi, fermata su testo-grande-400 e pulsante-477, verdi la notte prima sullo stesso codice di gioco (instabili, da riparare). */
 /* [giro 63 PO-072 DT-01] Le note di versione 7.4xx-7.999.x che stavano qui (433 righe di soli commenti, 799 KB) sono in docs/archivio/note-versione-src07.md. */
 const SAVE_VERSION=9;// v9 [7.6.0 FASE 2]: clubEvo (evoluzione pluriennale del club: fanbase/stadiumTier/budget/seasonsTop-Low) — migration retro-compatibile. v8 [5.81.0 BIL-3b]: bankBalance (stipendio accumulato, €) + perkTrainer/perkNutrition (staff personale) — migration retro-compatibile. v7: player.foot
 // 5.67.0 — TABELLONE realistico del torneo per NAZIONALI (Europeo/Mondiale): dopo il girone la fase a
@@ -563,7 +563,7 @@ const INTERVIEW_QS=[
   {tone:"diretto",txt:"Le ho avute diverse. Ma la mia carriera è ancora in costruzione. Il meglio viene.",ef:{m:6,p:5,t:-2}},
   {tone:"umile",txt:"Non so. Forse quella in cui ho capito di poter giocare ad alto livello. È stata speciale.",ef:{m:4,p:5,t:5}},
 ]},
-{ctx:["weekly"],y:1,q:"Come ti trovi a {club}? Ti trovi bene ambientalmente?",a:[
+{ctx:["weekly"],y:1,cond:p=>gradimentoOk409(p)/* [giro 409 PO-675] non a chi e' appena arrivato */,q:"Come ti trovi a {club}? Ti trovi bene ambientalmente?",a:[
   {tone:"diplomatico",txt:"Benissimo. Il club è organizzato, i compagni fantastici. Mi sento a casa.",ef:{m:6,p:6,t:7}},
   {tone:"diretto",txt:"Bene. Mi hanno dato fiducia e io li sto ripagando con le prestazioni.",ef:{m:7,p:5,t:-1}},
   {tone:"umile",txt:"Molto bene. Ogni giorno imparo qualcosa di nuovo. Sono grato di essere qui.",ef:{m:5,p:6,t:7}},
