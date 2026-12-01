@@ -849,7 +849,7 @@
     "ci:sentinelle": "node ci-runner.mjs sentinelle",
     "gol-347": "node gol-347-test.mjs",
     "pagella-425": "node pagella-425.mjs",
-    "lufs-402": "node lufs-402.mjs"
+    "lufs-402": "node lufs-402.mjs",
     "serata-492": "node serata-492.mjs",
     "torri-497": "node torri-497.mjs",
     "torri-504": "node torri-504.mjs"
