@@ -45,20 +45,21 @@ async function braccio(NO) {
     await page.waitForFunction(() => window.__CPM_PRES_SCENE && window.__CPM_PRES142 && window.__CPM_PRES142.men && window.__CPM_PRES142.men.length >= 2, null, { timeout: 90000 });
     await page.waitForFunction(() => window.__CPM_PRES142.el > 1.5, null, { timeout: 60000 }).catch(() => {});
     out = await page.evaluate(([c1, c2]) => {
-      const S = window.__CPM_PRES_SCENE; let im = null; S.traverse(o => { if (o.name === 'folla129' && o.isInstancedMesh && o.parent) im = o; });
-      if (!im) return { errore: 'la serata non ha la folla a sagome (mesh folla129 assente)' };
-      const g = im.geometry, iB = g.getAttribute('iB'), cSh = g.getAttribute('cSh'), n = im.count, M = new THREE.Matrix4(), v = new THREE.Vector3();
+      const S = window.__CPM_PRES_SCENE; const ims = []; S.traverse(o => { if (o.name === 'folla129' && o.isInstancedMesh && o.parent) ims.push(o); });/* [giro 499] i corpi 3D sono spicchi: si contano tutti */
+      if (!ims.length) return { errore: 'la serata non ha la folla a sagome (mesh folla129 assente)' };
+      let n = 0; const M = new THREE.Matrix4(), v = new THREE.Vector3();
       const hsv = (r, gg, b) => { const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), d = mx - mn; let h = 0; if (d > 0) { h = mx === r ? ((gg - b) / d) % 6 : mx === gg ? (b - r) / d + 2 : (r - gg) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx]; };
       const hx = s => { const k = parseInt(s.slice(1), 16); return hsv((k >> 16 & 255) / 255, (k >> 8 & 255) / 255, (k & 255) / 255); };
       const H1 = hx(c1)[0], H2 = hx(c2)[0], dh = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
       /* settore dalla posizione: le curve stanno oltre le linee di fondo (|x| > 54), le tribune oltre le linee laterali */
       const sett = { nord: { n: 0, osp: 0, c1: 0, c2: 0 }, sud: { n: 0, osp: 0, c1: 0, c2: 0 }, est: { n: 0, osp: 0, c1: 0, c2: 0 }, ovest: { n: 0, osp: 0, c1: 0, c2: 0 } };
       let osp = 0;
-      for (let k = 0; k < n; k++) { im.getMatrixAt(k, M); v.setFromMatrixPosition(M);
+      for (const im of ims) { const g = im.geometry, iB = g.getAttribute('iB'), cSh = g.getAttribute('cSh'); n += im.count;
+      for (let k = 0; k < im.count; k++) { im.getMatrixAt(k, M); v.setFromMatrixPosition(M);
         const s = v.x < -54 ? sett.nord : v.x > 54 ? sett.sud : v.z > 0 ? sett.est : sett.ovest; s.n++;
         if (iB.getX(k) < 0.5) { osp++; s.osp++; }
         const [h, sa, va] = hsv(cSh.getX(k), cSh.getY(k), cSh.getZ(k));
-        if (sa > 0.30 && va > 0.12) { if (dh(h, H1) <= 22) s.c1++; else if (dh(h, H2) <= 22) s.c2++; } }
+        if (sa > 0.30 && va > 0.12) { if (dh(h, H1) <= 22) s.c1++; else if (dh(h, H2) <= 22) s.c2++; } } }
       const per = (window.__CPM_FOLLA129 || {}).per || {}, rie = {}; for (const k in per) rie[k] = { posti: per[k].slots, occupati: per[k].occ, quota: per[k].slots ? +(per[k].occ / per[k].slots).toFixed(3) : null };
       const q = (a, b) => b ? +(a / b).toFixed(4) : null;
       return { n, ospiti: osp, quotaOspiti: q(osp, n), settori: sett, nordC1: q(sett.nord.c1, sett.nord.n), nordC2: q(sett.nord.c2, sett.nord.n), sudC1: q(sett.sud.c1, sett.sud.n), sudC2: q(sett.sud.c2, sett.sud.n), riempimento: rie, modo: (window.__CPM_PRES192 || null) };
