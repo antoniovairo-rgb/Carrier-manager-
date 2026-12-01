@@ -54,7 +54,7 @@ for (const braccio of ['verde', 'rosso']) { if (SOLO && SOLO !== braccio) contin
   const coda = [...NOMI]; const out = {};
   const lavora = async () => { while (coda.length) { const n = coda.shift(); let G, prove = 0;
     for (; prove < (rosso ? 1 : 2); prove++) { let R; try { R = await misura482(b, port, { gi: 40, scelta: SCELTE[n], attesa: 'picco', rosso }); } catch (e) { R = { errore: String(e.message || e).split('\n')[0].slice(0, 100), righe: [] }; }
-      G = giudica(n, rosso, R); console.log(`  [${braccio}] ${n}${prove ? ' (ripetuta)' : ''}: ${G.riga}${G.m.length ? ' ✗ ' + G.m.join(' · ') : ' ✓'}`); if (!G.m.length) break; }
+      G = giudica(n, rosso, R); console.log(`  [${braccio}] ${n}${prove ? ' (ripetuta)' : ''}: ${G.riga}${G.m.length ? ' ✗ ' + G.m.join(' · ') : ' ✓'}`); if (G.m.some(x => /non giudicato/.test(x)) && R.traccia) console.log(`      traccia: ${String(R.traccia).slice(0, 600)}`); if (!G.m.length) break; }
     out[n] = { ...G, instabile: !G.m.length && prove > 0 }; } };
   await Promise.all(Array.from({ length: PAR }, lavora));
   const rossi = NOMI.filter(n => out[n].m.length), inst = NOMI.filter(n => out[n].instabile);

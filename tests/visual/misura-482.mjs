@@ -71,7 +71,10 @@ export async function misura482(b, port, { gi, scelta, esito = 'success', rosso 
   const risolte = await page.evaluate(() => { try { return (window.__CPM_TIMELINE() || []).filter(e => e && (e.type === 'ActionResolved' || e.t === 'ActionResolved' || e.ev === 'ActionResolved')).map(e => ({ label: (e.data && e.data.label) || e.label || null, variant: e.hlVariant || null, ok: e.ok, key: (e.data && e.data.key) || e.key || null })); } catch (_e) { return null; } }); if (process.env.CPM_TRAP) console.log((await page.evaluate(() => window.__TR482 || [])).join('\n'));
   await page.close();
   if (log) for (const r of righe) console.log(`${r.catena ? 'C' : 'D'} ${(r.t/1000).toFixed(1)}s ${r.fase} sk=${r.sk}/${r.lsk} hp=${r.hp} su=${r.su} mani=${r.mani} root=${r.r1} py=${r.py} vy=${r.vy} testa=${r.hd} at=${r.at}@${r.aT} g=${r.g}:${r.gw} | ${r.cl}`);
-  return { gi, sitTxt, ch, righe, errs, tocco, risolte, msPronti, vuoti, finita, msCatena: Date.now() - t0 };
+  /* [giro 503] traccia compatta per i «non giudicato»: fasi viste in ordine, con la reazione dell'eroe (tipo e tempo massimo) */
+  const traccia = []; for (const r of righe) { const k = `${r.catena ? 'C' : 'D'}:${r.fase}:${(r.hp && r.hp[1]) || '-'}`; const u = traccia[traccia.length - 1];
+    if (u && u.k === k) { u.n++; u.hpMax = Math.max(u.hpMax, (r.hp && r.hp[0]) || 0); } else traccia.push({ k, n: 1, hpMax: (r.hp && r.hp[0]) || 0, t: r.t }); }
+  return { gi, sitTxt, ch, righe, errs, tocco, risolte, msPronti, vuoti, finita, msCatena: Date.now() - t0, traccia: traccia.map(x => `${x.k}×${x.n}${x.hpMax > 0 ? '@' + x.hpMax.toFixed(2) : ''}(${(x.t / 1000).toFixed(0)}s)`).join(' ') };
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const gi = +(process.argv[2] || 0); const scelta = process.env.CPM_SCELTA || '🌀 Punta il portiere e piazzala';

@@ -83,6 +83,12 @@ async function giro(braccio) {
         if (R[a].B[j][2] && R[i].B[j][2]) { coppie++; const v = Math.hypot(R[i].B[j][0] - R[a].B[j][0], R[i].B[j][1] - R[a].B[j][1]) / (R[i].s - R[a].s); if (v > vmax) { vmax = v; quando = +R[i].s.toFixed(2); out.vmaxDett = { j, a: [+R[a].s.toFixed(3), +R[a].B[j][0].toFixed(3), +R[a].B[j][1].toFixed(3)], b: [+R[i].s.toFixed(3), +R[i].B[j][0].toFixed(3), +R[i].B[j][1].toFixed(3)], mezzo: R.slice(a, i + 1).map(x => [+x.s.toFixed(3), +x.B[j][0].toFixed(3), +x.B[j][1].toFixed(3)]) }; } }
         a = i; } } }
     out.vmaxQuadro = +vmax.toFixed(2); out.vmaxAs = quando; out.coppieQuadro = coppie; out.tagliSaltati = tagli;
+    /* [giro 503] passo della colonna NEL TUNNEL (z < -34,5 a inizio finestra), tutti i corpi in quadro o no: il difetto del giro 503 vive li'
+       e la camera all'avvio dell'ingresso non lo inquadra sempre (rosso503 a 2,2 con 353 coppie in quadro, a 2,51 con 386). Stesse finestre. */
+    let vT = 0, cT = 0; if (R.length) { const n = R[0].B.length; for (let j = 0; j < n; j++) { let a = 0;
+      for (let i = 1; i < R.length; i++) { if (R[i].cut !== R[a].cut) { a = i; continue; } if (R[i].s - R[a].s < 0.5 || R[i].B.length !== n) continue;
+        if (R[a].B[j][1] < -34.5) { cT++; vT = Math.max(vT, Math.hypot(R[i].B[j][0] - R[a].B[j][0], R[i].B[j][1] - R[a].B[j][1]) / (R[i].s - R[a].s)); } a = i; } } }
+    out.vmaxTunnel = +vT.toFixed(2); out.coppieTunnel = cT;
     out.residuoFine = R.length ? +R[R.length - 1].resid.toFixed(2) : null;
   } catch (e) { out.errore = String(e.message).slice(0, 160); }
   out.errori = errs.slice(0, 3); await ctx.close(); return out;
@@ -101,9 +107,9 @@ function verde(V, nome) {
   if (V.errori.length) g.push(nome + ': errori di pagina ' + V.errori.join(' | '));
 }
 if (R.verde) verde(R.verde, FORZA ? 'verde(forzato)' : 'verde');
-if (R.verde503) verde(R.verde503, 'verde503 (dt reali)');
-if (R.rosso503) { const Z = R.rosso503; if (!ok(Z)) g.push('rosso503: non misurato ' + JSON.stringify(Z));
-  else if (!(Z.vmaxQuadro > VMAX)) g.push(`rosso503 (__CPM_NO_G503, dt reali): il passo oltre il tetto non si vede (${Z.vmaxQuadro} u/s)`); }
+if (R.verde503) { verde(R.verde503, 'verde503 (dt alterno)'); const V = R.verde503; if (ok(V) && !(V.coppieTunnel >= 20)) g.push(`verde503: colonna nel tunnel non misurata (${V.coppieTunnel} coppie)`); else if (ok(V) && V.vmaxTunnel > VMAX) g.push(`verde503: nel tunnel un corpo va a ${V.vmaxTunnel} u/s (tetto ${VMAX})`); }
+if (R.rosso503) { const Z = R.rosso503; if (!ok(Z) || !(Z.coppieTunnel >= 20)) g.push('rosso503: non misurato ' + JSON.stringify({ walk: Z.walk, frames: Z.frames, coppieTunnel: Z.coppieTunnel }));
+  else if (!(Z.vmaxTunnel > VMAX)) g.push(`rosso503 (__CPM_NO_G503, dt alterno): il passo oltre il tetto nel tunnel non si vede (${Z.vmaxTunnel} u/s)`); }
 if (R.rosso) { const Z = R.rosso; if (!ok(Z)) g.push('rosso: non misurato ' + JSON.stringify(Z));
   else if (!(Z.durataScena > DMAX || Z.stacchi < SMIN)) g.push('rosso: il difetto non si vede ' + JSON.stringify(Z)); }
 if (g.length) { console.log('❌ ingresso-285'); g.forEach(x => console.log('  · ' + x)); process.exit(1); }
