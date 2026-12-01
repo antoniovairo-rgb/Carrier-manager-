@@ -22,6 +22,7 @@ function fascia(img, W, H, isBg, eyeY, cx, half, iod) { let top = -1; for (let y
   return L.length > 30 ? { l: med(L), c: med(C), n: L.length, top, g: iod ? grana(img, W, isBg, top + 2, y1, Math.round(cx - half), Math.round(cx + half), iod) : null } : null; }
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const ctx = await b.newContext({ viewport: { width: 520, height: 520 } }); await installCdnRoutes(ctx); const p = await ctx.newPage();
 if (NO) await p.addInitScript(() => { window.__CPM_NO_G496 = 1; }); if (process.env.CPM_X496) await p.addInitScript(x => { window.__CPM_X496 = x; }, process.env.CPM_X496);
+if (process.env.CPM_X502) await p.addInitScript(x => { window.__CPM_X502 = x; }, process.env.CPM_X502); if (process.env.CPM_X493) await p.addInitScript(x => { window.__CPM_X493 = x; }, process.env.CPM_X493); if (process.env.CPM_K502) await p.addInitScript(x => { window.__CPM_K502 = JSON.parse(x); }, process.env.CPM_K502); await p.addInitScript(() => { window.__CPM_GR502 = {}; }); await p.addInitScript(() => { window.__CPM_GR502 = {}; }); /* [giro 502] attribuzione e prove dei capelli lisci */
 await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 });
 const out = [];
 for (const n of FIG) { const v = MAN.find(x => +x.id.replace(/\D/g, '') === n); if (!v) continue;
@@ -32,14 +33,14 @@ for (const n of FIG) { const v = MAN.find(x => +x.id.replace(/\D/g, '') === n); 
     /* occhi nella resa: proiezione del punto degli occhi della testa (EY) sul quadro */
     const T = THREE, h = new T.Vector3(); c.head.getWorldPosition(h); const e = new T.Vector3(h.x + TESTE470.CX, TESTE470.EY, h.z + 0.08); /* quota degli occhi in coordinate della testa: il corpo sta all'origine */
     const pr = e.clone().project(LAB.cam), e1 = new T.Vector3(h.x + TESTE470.CX - TESTE470.IOD / 2, TESTE470.EY, h.z + 0.08).project(LAB.cam), e2 = new T.Vector3(h.x + TESTE470.CX + TESTE470.IOD / 2, TESTE470.EY, h.z + 0.08).project(LAB.cam); return { o, fig, ey: (1 - pr.y) / 2, cx: (pr.x + 1) / 2, iod: Math.abs(e2.x - e1.x) / 2 }; }, [n, '../../' + v.file, PELLE[n] || null, ORE]);
-  const riga = await p.evaluate(n => TESTE470.dati.t[n], n);
+  const riga = await p.evaluate(n => TESTE470.dati.t[n], n); const gr502 = await p.evaluate(n => (window.__CPM_GR502 || {})[n] ?? null, n);
   const F = PNG.sync.read(Buffer.from(r.fig.u.split(',')[1], 'base64')); const k = F.width / 1000, o = riga[0], iod = (o[1] - o[0]) * k;
   const fFig = fascia(F.data, F.width, F.height, (R, G, B) => R > 225 && G > 225 && B > 225, o[2] * k, (o[0] + o[1]) / 2 * k, 0.6 * iod, iod);
-  const row = { n, cls: riga[8] }; row.fig = fFig;
+  const row = { n, cls: riga[8], gr502 }; row.fig = fFig;
   for (const ora of ORE) { const I = PNG.sync.read(Buffer.from(r.o[ora].split(',')[1], 'base64')); const bg = [I.data[0], I.data[1], I.data[2]];
     const wR = I.width; row[ora] = fascia(I.data, wR, I.height, (R, G, B) => Math.abs(R - bg[0]) + Math.abs(G - bg[1]) + Math.abs(B - bg[2]) < 12, r.ey * I.height, r.cx * wR, 0.6 * r.iod * wR, r.iod * wR); }
   /* altezza della chioma: (riga degli occhi − cima della sagoma) / distanza fra le iridi, resa contro figurina */
   if (fFig) row.hFig = +((o[2] * k - fFig.top) / iod).toFixed(3); for (const ora of ORE) if (row[ora]) { const H = 340; row[ora].h = +((r.ey * H - row[ora].top) / (r.iod * H)).toFixed(3); }
   out.push(row); console.log(n, riga[8], 'figurina', JSON.stringify(fFig), ORE.map(ora => `${ora} ${JSON.stringify(row[ora])} lum ×${row[ora] && fFig ? (row[ora].l / fFig.l).toFixed(2) : '-'} calore ${row[ora] && fFig ? (row[ora].c - fFig.c) : '-'} altezza ×${row[ora] && row.hFig ? (row[ora].h / row.hFig).toFixed(2) : '-'} grana fig ${fFig && fFig.g} resa ${row[ora] && row[ora].g}`).join(' · ')); }
-await b.close(); srv.close(); fs.mkdirSync('out/g496', { recursive: true }); fs.writeFileSync(`out/g496/capelli${NO ? '-rosso' : ''}.json`, JSON.stringify(out, null, 1));
+await b.close(); srv.close(); fs.mkdirSync('out/g496', { recursive: true }); fs.writeFileSync(process.env.CPM_OUT || `out/g496/capelli${NO ? '-rosso' : ''}.json`, JSON.stringify(out, null, 1));
 for (const ora of ORE) { const v = out.filter(x => x.fig && x[ora]); { const hv = v.filter(x => x.hFig && x[ora].h).map(x => [x.n, +(x[ora].h / x.hFig).toFixed(2)]); console.log(`${NO ? 'ROSSO' : 'VERDE'} ${ora}: altezza della chioma resa/figurina ${JSON.stringify(hv)}`); } console.log(`${NO ? 'ROSSO' : 'VERDE'} ${ora}: luminanza resa/figurina mediana ×${med(v.map(x => x[ora].l / x.fig.l)).toFixed(2)} · calore (R-B) resa−figurina mediana ${med(v.map(x => x[ora].c - x.fig.c))} · n ${v.length}`); }

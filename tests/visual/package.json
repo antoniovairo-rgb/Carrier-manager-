@@ -550,6 +550,7 @@
     "visi-491": "node visi-491.mjs && CPM_NO491=1 node visi-491.mjs",
     "visi-493": "node visi-493.mjs && CPM_NO493=1 node visi-493.mjs",
     "teste-496": "node teste-496.mjs && CPM_NO496=1 node teste-496.mjs",
+    "teste-502": "node teste-502.mjs && CPM_NO502=1 node teste-502.mjs",
     "teste-488": "node teste-488-volti.mjs && CPM_NO488=1 node teste-488-volti.mjs",
     "volto-478": "node volto-478-guardiano.mjs",
     "pelle-scura-433": "node pelle-scura-433.mjs",
