@@ -669,6 +669,12 @@ const piena114=()=>_g114()?"cpm-piena":"";
 const _g287=()=>!(typeof window!='undefined'&&window.__CPM_NO_G287);
 /* [giro 300 · PO-565/551/552/553] pre-partita e PC: tasto dei salienti col bordo d'accento, «Inizia il provino» attaccato al contenuto da PC, tasti 1 2 3 della Home cliccabili, nessun suggerimento di tasti nelle scritte (le scorciatoie restano). Rosso __CPM_NO_G300 = tutto come nella 7.999.198. */
 const _g300=()=>!(typeof window!='undefined'&&window.__CPM_NO_G300);
+/* [giro 509 · PO-724] pre-partita: tasto dei salienti con la sua sfumatura nel colore del club e schermata compattata perche'
+   «Torna alla home» stia nello schermo del telefono. _misto509(a,b,q): il colore a portato verso b della quota q (0 = a, 1 = b), per
+   costruire la sfumatura dai token senza scrivere colori a mano. Rosso __CPM_NO_G509 = la 7.999.224. */
+const _g509=()=>!(typeof window!='undefined'&&window.__CPM_NO_G509);
+function _misto509(a,b,q){const h=x=>{x=String(x||'').trim();if(x[0]==='#')x=x.slice(1);if(x.length===3)x=x[0]+x[0]+x[1]+x[1]+x[2]+x[2];return [0,2,4].map(i=>parseInt(x.substr(i,2),16));};
+  const A=h(a),B=h(b);if(A.some(isNaN)||B.some(isNaN))return a;return '#'+A.map((c,i)=>Math.round(c+(B[i]-c)*q).toString(16).padStart(2,'0')).join('');}
 const _g302=()=>!(typeof window!='undefined'&&window.__CPM_NO_G302);/* [giro 302] rosso dei tre ritocchi PO-552 (riga «1 2 3» via) · PO-589 (striscia di scarico nei colori del tema) · PO-590 (fascia al piu' anziano) */
 /* [giro 336 · PO-608/609] pre-partita a due strade parallele («Gioca la partita» · «Gioca solo i momenti salienti», formazioni/analisi
    secondarie) e rassegna di fine partita con classifica e numeri DOPO la giornata. Rosso __CPM_NO_G336 = la 7.999.208. */
@@ -31587,8 +31593,19 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
   if(!(typeof window!=='undefined'&&window.__CPM_NO_PREMATCH23)){
     /* [giro 300 PO-565, scelta PO «Bordo d'accento»] il tasto dei salienti: fondo scuro come prima, bordo e titolo nel colore del club del giocatore (reso leggibile sul fondo del tasto con legCol944), icona ⚡; la nota resta dentro il tasto (giro 287). Rosso __CPM_NO_G300. */
     const _t300=(mySide==="away"?awayTeam:homeTeam)||{};const _c300=_g300()?legCol944((typeof _t300.c==="string"&&_t300.c[0]==="#")?_t300.c:TH.primary,TINTE.tasto):null;
+    /* [giro 509 · PO-724 «rendi piu' figo il pulsante gioca solo i momenti salienti»] il tasto non e' piu' il riquadro scuro uniforme:
+       fondo con sfumatura dal colore del club (mescolato al fondo dei tasti) al fondo dei tasti, bordo e titolo d'accento, fulmine con
+       alone, nota in chiaro. Resta SECONDARIO: niente fondo pieno, piu' basso di «Gioca la partita». La quota della tinta scende finche'
+       titolo e nota restano >= 4,5:1 sul capo piu' chiaro della sfumatura (club chiari). Rosso __CPM_NO_G509 = il riquadro del giro 300. */
+    const _k509=_g509()&&!!_c300;const _base509=(typeof _t300.c==="string"&&_t300.c[0]==="#")?_t300.c:TH.primary;
+    let _q509=0.38,_f509=TINTE.tasto;if(_k509){for(;_q509>0.04;_q509-=0.04){_f509=_misto509(TINTE.tasto,_base509,_q509);if(_rap944(TINTE.testo,_f509)>=4.5&&_rap944(legCol944(_c300,_f509),_f509)>=4.5)break;}if(_q509<=0.04)_f509=TINTE.tasto;}
+    const _tit509=_k509?legCol944(_c300,_f509):_c300;
+    const _st509=_k509?{border:"2px solid "+_c300,borderRadius:RAD.md,padding:"10px 14px",background:`linear-gradient(115deg,${_f509} 0%,${TINTE.tasto} 72%) ${TINTE.tasto}`,boxShadow:`0 6px 18px -10px ${_c300}`}:{border:"2px solid "+_c300,borderRadius:RAD.md,padding:"12px 18px"};
+    const _ic509=_k509?{display:"inline-block",filter:`drop-shadow(0 0 5px ${_c300})`}:undefined;
+    const _nota509=(cpm,testo)=>{const e=sotto287(cpm,testo);return _k509?React.cloneElement(e,{style:{...e.props.style,color:TINTE.testo,opacity:.88}}):e;};
+    const _cz509=_g509();/* compattazione della schermata (spazi, non contenuti) */
     const Squadra=({t,lato})=>(<div style={{textAlign:"center",minWidth:0}}>
-      <div style={{display:"flex",justifyContent:"center"}}><TeamBadge team={t} size={56}/></div>
+      <div style={{display:"flex",justifyContent:"center"}}><TeamBadge team={t} size={_cz509?48:56}/></div>
       <div style={{fontSize:FS.body,fontWeight:FW.bold,color:TH.text,marginTop:SP.xs,lineHeight:1.25}}>{t?.name||t?.n}</div>
       <div style={{fontSize:FS.caption,color:mySide===lato?TH.brandText:TH.muted,fontWeight:mySide===lato?FW.bold:FW.regular}}>{(mySide===lato?"La tua squadra · ":"")+(lato==="home"?"Casa":"Ospite")}</div>
       {exClub&&exClub.side===lato&&<div style={{marginTop:4}}><Badge tone="warn" size="sm">Ex squadra</Badge></div>}
@@ -31596,7 +31613,7 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
     </div>);
     return(
     <div data-cpm="prepartita23" style={{width:"100%",display:"flex",flexDirection:"column",gap:_sb(SP.md),...(_g114()?{flex:"1 0 auto"}:{})/* [giro 114 G184-01] schermata piena */}}>
-      <Card data-cpm={_g287()?"testata287":undefined}/* [giro 287] da PC altezza dal contenuto (src/19) */ style={{padding:`${SP.md}px ${SP.lg}px`,...(_g114()?{flex:"1 0 auto",display:"flex",flexDirection:"column",justifyContent:"space-evenly"}:{})}}>
+      <Card data-cpm={_g287()?"testata287":undefined}/* [giro 287] da PC altezza dal contenuto (src/19) */ style={{padding:_cz509?`${SP.sm}px ${SP.md}px`:`${SP.md}px ${SP.lg}px`,...(_g114()?{flex:"1 0 auto",display:"flex",flexDirection:"column",justifyContent:"space-evenly"}:{})}}>
         <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",gap:SP.xs}}>{/* [7.999.12 collaudo PO «centra nome competizione e giornata»] */}
           {_no108("07")?<span style={{display:"inline-flex",alignItems:"center",gap:6,background:_cs99.bg,color:"#fff",borderRadius:RAD.pill,padding:"4px 12px",fontSize:FS.caption,fontWeight:FW.bold,letterSpacing:.6,textTransform:"uppercase",textShadow:"0 1px 2px rgba(0,0,0,0.35)"}}>{_cs99.e} {_cs99.label}</span>
           :<span data-cpm="pillola-comp108" style={{display:"inline-flex",alignItems:"center",gap:6,background:TINTE.inc,border:"1px solid "+TINTE.bordo,color:TINTE.testo,borderRadius:RAD.pill,padding:"4px 12px 4px 6px",fontSize:FS.caption,fontWeight:FW.bold,letterSpacing:.6,textTransform:"uppercase"}}><span aria-hidden="true" style={{width:18,height:12,borderRadius:RAD.xs,background:_cs99.bg,flexShrink:0,boxShadow:"inset 0 0 0 1px rgba(255,255,255,0.18)"}}/>{_cs99.e} {_cs99.label}</span>}{/* [giro 108 G180-07] la sfumatura della bandiera sotto il testo bianco scendeva a 1,40:1 (Premier Division: bianco-rosso-bianco). La pillola va su fondo pieno notte e la bandiera resta come campione di colore accanto. Rosso __CPM_NO_G108_07 */}
@@ -31604,12 +31621,12 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
         </div>
         {isBigMatch&&<div style={{marginTop:SP.sm}}><Badge tone={isEpic?"info":"loss"} size="sm">{isEpic?"Partita epica":"Big match"}</Badge>{matchContext&&<span style={{fontSize:FS.small,color:TH.muted,marginLeft:8}}>{matchContext}</span>}</div>}
         {exClub&&<div style={{marginTop:SP.sm,fontSize:FS.small,color:TH.txAmber,fontWeight:FW.semibold}}>Il ritorno da ex · {exClub.line}</div>}
-        <div style={{display:"grid",gridTemplateColumns:"1fr auto 1fr",alignItems:"start",gap:SP.md,margin:`${SP.lg}px 0 ${SP.md}px`}}>
+        <div style={{display:"grid",gridTemplateColumns:"1fr auto 1fr",alignItems:"start",gap:SP.md,margin:_cz509?`${SP.sm}px 0 ${SP.sm}px`:`${SP.lg}px 0 ${SP.md}px`}}>
           <Squadra t={homeTeam} lato="home"/>
-          <div style={{fontSize:FS.bodyLg,fontWeight:FW.black,color:TH.faint,marginTop:18}}>VS</div>
+          <div style={{fontSize:FS.bodyLg,fontWeight:FW.black,color:TH.faint,marginTop:_cz509?14:18}}>VS</div>
           <Squadra t={awayTeam} lato="away"/>
         </div>
-        <div data-cpm={_g287()?"pp-info287":undefined} style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:SP.sm,borderTop:"1px solid "+TH.divider,paddingTop:SP.md}}>
+        <div data-cpm={_g287()?"pp-info287":undefined} style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:_cz509?`${SP.xs}px ${SP.sm}px`:SP.sm,borderTop:"1px solid "+TH.divider,paddingTop:_cz509?SP.sm:SP.md}}>
           {[{l:"Stadio",v:stadium||"–",s:(typeof stadiumKindLabel==="function")?stadiumKindLabel(stadiumKind):null},{l:"Spettatori",v:(attendance||0).toLocaleString("it-IT")},{l:"Meteo",v:weather},{l:"Orario",v:time}].map(x=>(
             <div key={x.l} style={{minWidth:0}}>
               <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:.8}}>{x.l}</div>
@@ -31619,16 +31636,16 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
         </div>
       </Card>
       {scoutReport&&scoutReport.exploits&&(
-        <Card style={{padding:`${SP.md}px ${SP.lg}px`}}>
+        <Card style={{padding:_cz509?`${SP.sm}px ${SP.md}px`:`${SP.md}px ${SP.lg}px`}}>
           <SectionHeader>Il mister · come vincerla</SectionHeader>
           {scoutReport.exploits.map((e,i)=>(
-            <div key={i} style={{display:"flex",gap:SP.sm,alignItems:"flex-start",padding:"5px 0"}}>
-              <span style={{width:6,height:6,borderRadius:"50%",background:TH.success,marginTop:7,flexShrink:0}}/>
-              <div style={{fontSize:FS.small,color:TH.text,lineHeight:1.5}}><b>{e.fam}</b> — {e.tip}</div>
+            <div key={i} style={{display:"flex",gap:SP.sm,alignItems:"flex-start",padding:_cz509?"3px 0":"5px 0"}}>
+              <span style={{width:6,height:6,borderRadius:"50%",background:TH.success,marginTop:_cz509?6:7,flexShrink:0}}/>
+              <div style={{fontSize:FS.small,color:TH.text,lineHeight:_cz509?1.4:1.5}}><b>{e.fam}</b> — {e.tip}</div>
             </div>))}
           {scoutReport.solid&&<div style={{marginTop:SP.xs,display:"flex",gap:SP.sm,alignItems:"flex-start"}}>
-            <span style={{width:6,height:6,borderRadius:"50%",background:TH.warning,marginTop:7,flexShrink:0}}/>
-            <div style={{fontSize:FS.small,color:TH.muted,lineHeight:1.5}}>{scoutReport.solid.tip[0].toUpperCase()+scoutReport.solid.tip.slice(1)}</div></div>}
+            <span style={{width:6,height:6,borderRadius:"50%",background:TH.warning,marginTop:_cz509?6:7,flexShrink:0}}/>
+            <div style={{fontSize:FS.small,color:TH.muted,lineHeight:_cz509?1.4:1.5}}>{scoutReport.solid.tip[0].toUpperCase()+scoutReport.solid.tip.slice(1)}</div></div>}
         </Card>)}
       {/* [7.999.49 parte A] etichette che dicono la differenza fra i tre bottoni */}
       <div className={_g114()?"cpm-piena-az":undefined} style={_g114()?undefined:{display:"contents"}}>{/* [giro 114 G184-01/35] azioni ancorate in fondo, tasti a 44 px */}
@@ -31638,7 +31655,7 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
       <Btn data-cpm="gioca-336" onClick={onContinue} v="primary" size="lg" fw>Gioca la partita{<span data-cpm="gioca-336-nota" style={{display:"block",marginTop:3,fontSize:FS.caption,fontWeight:FW.regular,lineHeight:1.35,letterSpacing:0,whiteSpace:"normal",textTransform:"none",opacity:.9}}>Vedi le formazioni, entri in campo e giochi tutti i 90 minuti.</span>}</Btn>
       {onSolo243&&!_g287()&&<><Btn data-cpm="solo-243" data-pesante213="" onClick={onSolo243} v="secondary" fw style={_g114()?{minHeight:44}:undefined}>Gioca solo i momenti salienti</Btn>
       <div data-cpm="solo-243-nota" style={{fontSize:FS.small,color:TH.muted,lineHeight:1.45}}>Giochi solo le tue azioni, il resto della partita scorre veloce. Il risultato lo decide la stessa partita.</div></>}{/* [giro 336] col rosso __CPM_NO_G287 la nota torna staccata come prima del giro 287 */}
-      {onSolo243&&_g287()&&<Btn data-cpm="solo-243" data-pesante213="" data-g300={_c300?_c300:undefined} onClick={onSolo243} v="secondary" fw style={{...(_g114()?{minHeight:44}:{}),...(_c300?{border:"2px solid "+_c300,borderRadius:RAD.md,padding:"12px 18px"}:{})}}>{_c300?<span data-cpm="solo-300-titolo" style={{display:"block",color:_c300,fontWeight:FW.black,fontSize:FS.bodyLg}}><span data-cpm="solo-300-icona" data-icona300="⚡" aria-hidden="true"/>Gioca solo i momenti salienti</span>:"Gioca solo i momenti salienti"}{sotto287("solo-243-nota","Giochi solo le tue azioni, il resto della partita scorre veloce. Il risultato lo decide la stessa partita.")}</Btn>}
+      {onSolo243&&_g287()&&<Btn data-cpm="solo-243" data-pesante213="" data-g300={_c300?_c300:undefined} onClick={onSolo243} v="secondary" fw style={{...(_g114()?{minHeight:44}:{}),...(_c300?_st509:{})}} data-g509={_k509?"":undefined}>{_c300?<span data-cpm="solo-300-titolo" style={{display:"block",color:_tit509,fontWeight:FW.black,fontSize:FS.bodyLg}}><span data-cpm="solo-300-icona" data-icona300="⚡" aria-hidden="true" style={_ic509}/>Gioca solo i momenti salienti</span>:"Gioca solo i momenti salienti"}{_nota509("solo-243-nota","Giochi solo le tue azioni, il resto della partita scorre veloce. Il risultato lo decide la stessa partita.")}</Btn>}
       <div data-cpm="secondarie-336" style={{display:"flex",gap:SP.sm}}>
         {(scoutReport||scoutLoading)&&<Btn onClick={onShowScout} v="ghost" fw style={_g114()?{minHeight:44}:undefined}>{scoutLoading?"Analisi in corso…":"Analisi dell'avversario"}</Btn>}
         <Btn data-cpm="salta-336" onClick={onSkip} v="ghost" fw style={_g114()?{minHeight:44}:undefined}>Salta formazioni e ingresso</Btn>
@@ -31648,7 +31665,7 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
         {(scoutReport||scoutLoading)&&<Btn onClick={onShowScout} v="secondary" fw style={_g114()?{minHeight:44}:undefined}>{scoutLoading?"Analisi in corso…":"Analisi dell'avversario"}</Btn>}
         <Btn onClick={onSkip} v="secondary" fw style={_g114()?{minHeight:44}:undefined}>Salta e gioca</Btn>
       </div>
-      {onSolo243&&(_g287()?<Btn data-cpm="solo-243" data-pesante213="" data-g300={_c300?_c300:undefined} onClick={onSolo243} v="secondary" fw style={{...(_g114()?{minHeight:44}:{}),...(_c300?{border:"2px solid "+_c300,borderRadius:RAD.md,padding:"12px 18px"}:{})}}>{_c300?<span data-cpm="solo-300-titolo" style={{display:"block",color:_c300,fontWeight:FW.black,fontSize:FS.bodyLg}}><span data-cpm="solo-300-icona" data-icona300="⚡" aria-hidden="true"/>Gioca solo i momenti salienti</span>:"Gioca solo i momenti salienti"}{sotto287("solo-243-nota","Giochi solo le tue azioni, il resto della partita scorre veloce. Il risultato lo decide la stessa partita.")}</Btn>/* [giro 287 PO-546] la nota e' il sottotitolo del suo tasto */
+      {onSolo243&&(_g287()?<Btn data-cpm="solo-243" data-pesante213="" data-g300={_c300?_c300:undefined} onClick={onSolo243} v="secondary" fw style={{...(_g114()?{minHeight:44}:{}),...(_c300?_st509:{})}} data-g509={_k509?"":undefined}>{_c300?<span data-cpm="solo-300-titolo" style={{display:"block",color:_tit509,fontWeight:FW.black,fontSize:FS.bodyLg}}><span data-cpm="solo-300-icona" data-icona300="⚡" aria-hidden="true" style={_ic509}/>Gioca solo i momenti salienti</span>:"Gioca solo i momenti salienti"}{_nota509("solo-243-nota","Giochi solo le tue azioni, il resto della partita scorre veloce. Il risultato lo decide la stessa partita.")}</Btn>/* [giro 287 PO-546] la nota e' il sottotitolo del suo tasto */
       :<><Btn data-cpm="solo-243" data-pesante213="" onClick={onSolo243} v="secondary" fw style={_g114()?{minHeight:44}:undefined}>Gioca solo i momenti salienti</Btn>
       <div data-cpm="solo-243-nota" style={{fontSize:FS.small,color:TH.muted,lineHeight:1.45}}>Giochi solo le tue azioni, il resto della partita scorre veloce. Il risultato lo decide la stessa partita.</div></>)}
       </>)}
