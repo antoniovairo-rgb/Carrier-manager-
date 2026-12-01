@@ -10701,7 +10701,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
            misurata una scena (gi0) con zero per cento di clip su otto fotogrammi, cioe' un'esultanza
            interamente muta. Ora il cronometro non parte finche' il piano non c'e', con un'attesa massima
            di 1,2 s oltre la quale si procede comunque: meglio l'esultanza povera di ieri che nessuna. */
-        sr.current._ctx152=P.ceremony?'cer':(celebT>=0?'cel':null);/* [giro 152 PO-355] contesto dell'esultanza per il testimone __CPM_G152W (solo collaudo) */
+        sr.current._ctx152=P.ceremony?'cer':(celebT>=0?'cel':null);sr.current._cel501=0;/* [giro 501] testimone __CPM_G342W: l'esultanza muove il corpo in questo fotogramma (1) o no (0) — solo lettura *//* [giro 152 PO-355] contesto dell'esultanza per il testimone __CPM_G152W (solo collaudo) */
         /* [giro 473] PROVOCAZIONE DI COLLAUDO (solo cpmtest/sit, __CPM_PROVA473_ESULTA): il piano d'esultanza che arriva in tempo reale prima che
            il colpo di testa si monti, come sul banco lento. Una volta per scena, al primo fotogramma d'esito di una scena di testa col gesto non
            ancora montato: il guardiano prestacco-422 cosi' non dipende dal carico della macchina per provare il caso. MISURATO: armata una volta
@@ -10733,7 +10733,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           const _S473=sr.current;if(_S473._k473!==P.hlSitKey){_S473._k473=P.hlSitKey;_S473._t473=0;}
           const _h473=!(typeof window!=='undefined'&&window.__CPM_NO_G473)&&_g342On()&&isResult&&P.hlType==='header'&&!actType&&!(_S473._w146k===P.hlSitKey&&_S473._l146)&&_S473._t473<3;if(_h473)_S473._t473+=aDt;
           const _h342=_g342On()&&isResult&&((actType==='header'&&actT<gwOf('header','vita'))||(!actType&&sr.current._pre33&&!sr.current._pre33.picco&&sr.current._pre33.k===P.hlSitKey)||_h473);if(_h342)celebT=0;/* trattenuto da capo: MISURATO col solo blocco del cronometro, un piano arrivato durante il pre-stacco faceva ripartire l'esultanza a meta' salto (y 0 → 1,04 in un fotogramma) */
-          const _act=celebT>=_cdel&&!_h342;/* §9: prima si lascia finire il follow-through del tiro */
+          const _act=celebT>=_cdel&&!_h342;sr.current._cel501=_act?1:0;/* §9: prima si lascia finire il follow-through del tiro */
           const _cp1=Math.min(Math.max(celebT-_cdel,0)/0.5,1),_cp3=Math.min(Math.max(celebT-(_cdur-0.6),0)/0.6,1);
           /* [7.373.0 direttiva PO §7 «NON rendere automaticamente l'eroe protagonista di ogni gol»]
              QUANDO SEGNA UN COMPAGNO, IL PROTAGONISTA E' LUI. Il piano gia' distingueva `by:'mate'`
@@ -14115,7 +14115,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
                 if(O.p){O.p.getWorldPosition(v);r.push(+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3));}else r.push(0,0,0);
                 if(O.l){O.l.getWorldPosition(v);r.push(+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3));}else r.push(0,0,0);
                 if(O.r){O.r.getWorldPosition(v);r.push(+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3));}else r.push(0,0,0);
-                r.push(_av._gName||null,_ga?+(+_ga.time||0).toFixed(3):-1,_ga?+(+_ga.getEffectiveTimeScale()||0).toFixed(3):0,+(+_av._gw||0).toFixed(2),actType||null,+(actT||0).toFixed(3),ballArcActive?1:0,+(+ballArcT||0).toFixed(3),S342._ws524|0,+aDt.toFixed(4));
+                r.push(_av._gName||null,_ga?+(+_ga.time||0).toFixed(3):-1,_ga?+(+_ga.getEffectiveTimeScale()||0).toFixed(3):0,+(+_av._gw||0).toFixed(2),actType||null,+(actT||0).toFixed(3),ballArcActive?1:0,+(+ballArcT||0).toFixed(3),S342._ws524|0,+aDt.toFixed(4),S342._cel501|0);/* [giro 501] colonna 31: esultanza attiva */
                 if(W.f.length<3000)W.f.push(r);}}}}catch(_e342){}}
         /* [7.999.34 strumento, sola lettura — collaudo PO «il tiro e' scoordinato, non viene caricato / preparato prima del calcio»]
             Nelle scene di tiro registra a ogni fotogramma: gesto montato, tempo e velocita' della clip, peso del gesto, distanza
