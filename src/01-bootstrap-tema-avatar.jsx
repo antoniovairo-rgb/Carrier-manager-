@@ -318,6 +318,9 @@ const _g300=()=>!(typeof window!='undefined'&&window.__CPM_NO_G300);
    «Torna alla home» stia nello schermo del telefono. _misto509(a,b,q): il colore a portato verso b della quota q (0 = a, 1 = b), per
    costruire la sfumatura dai token senza scrivere colori a mano. Rosso __CPM_NO_G509 = la 7.999.224. */
 const _g509=()=>!(typeof window!='undefined'&&window.__CPM_NO_G509);
+/* [giro 510 · PO-724 seguito] tasto dei salienti piu' deciso (fondo quasi pieno nel colore del club, fulmine grande, bordo con riflesso, lampo
+   che lo attraversa). Rosso __CPM_NO_G510 = lo stile del giro 509. */
+const _g510=()=>!(typeof window!='undefined'&&window.__CPM_NO_G510);
 function _misto509(a,b,q){const h=x=>{x=String(x||'').trim();if(x[0]==='#')x=x.slice(1);if(x.length===3)x=x[0]+x[0]+x[1]+x[1]+x[2]+x[2];return [0,2,4].map(i=>parseInt(x.substr(i,2),16));};
   const A=h(a),B=h(b);if(A.some(isNaN)||B.some(isNaN))return a;return '#'+A.map((c,i)=>Math.round(c+(B[i]-c)*q).toString(16).padStart(2,'0')).join('');}
 const _g302=()=>!(typeof window!='undefined'&&window.__CPM_NO_G302);/* [giro 302] rosso dei tre ritocchi PO-552 (riga «1 2 3» via) · PO-589 (striscia di scarico nei colori del tema) · PO-590 (fascia al piu' anziano) */

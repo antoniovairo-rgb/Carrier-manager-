@@ -11,13 +11,19 @@
         (>= 4,5:1), e resta SECONDARIO: piu' basso del tasto «Gioca la partita» e senza il suo fondo pieno;
      T  ogni tasto della pagina alto >= 44 px, nessun testo sotto 12 px, nessuno scorrimento orizzontale, nessun errore di pagina.
    ROSSO window.__CPM_NO_G509 = la 7.999.224 (stessa carriera): DEVE cadere su H (412) e su S. «Non giudicato» = rosso.
+   [giro 510 · PO-724 seguito] prova D (tasto DECISO, PO 01/12 sera «si nota appena una sfumatura»): sfumatura su ENTRAMBI i capi nel colore
+     del club (nessun capo uguale al fondo dei tasti, tinta forte >= 90 di croma sul capo acceso e >= 30 su quello scuro), fulmine >= 1,3 volte
+     il titolo con alone, filo di luce interno (riflesso), lampo animato che si ferma col moto ridotto, titolo e nota >= 4,5:1 su entrambi
+     i capi, ogni capo ad almeno 40 (distanza RGB) dal fondo pieno del primario, altezza NON piu' grande dello stile del 509 (misurata nella stessa corsa col braccio __CPM_NO_G510). Due club: quello della
+     carriera di prova (rosso scuro) e uno chiaro (CPM_CLUBC2, giallo: deve prendere il testo scuro senza perdere la tinta).
+   ROSSO window.__CPM_NO_G510 = lo stile del 509: H e S restano verdi, D DEVE cadere in tutte le misure.
    Uso: cd tests/visual && node prepartita-509.mjs   (CPM_PARTE=verde|rosso · CPM_FOTO=<cartella> · CPM_MISURE=412x915,360x780) */
 import fs from 'node:fs'; import path from 'node:path';
 import { ROOT, sleep } from './lib/harness.mjs';
 import { apriCarriera166, apriPrompt166 } from './lib/partita-166.mjs';
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH) process.env.PLAYWRIGHT_BROWSERS_PATH = '/opt/pw-browsers';
-const PARTE = process.env.CPM_PARTE || 'tutto'; const FOTO = process.env.CPM_FOTO || null;
+const PARTE = process.env.CPM_PARTE || 'tutto'; const CLUBC2 = process.env.CPM_CLUBC2 || '#f2d22e'; const FOTO = process.env.CPM_FOTO || null;
 const TUTTE = [[412, 915, true], [412, 838, true], [375, 762, true], [360, 780, true], [375, 667, false]];/* terzo campo: H giudicato. 412x838 = la finestra VERA della foto del PO (1220x2482 a 2,96 px per punto: 915 meno le barre del browser) */
 const MISURE = process.env.CPM_MISURE ? TUTTE.filter(m => process.env.CPM_MISURE.split(',').includes(m[0] + 'x' + m[1])) : TUTTE;
 const J = x => JSON.stringify(x);
@@ -59,6 +65,11 @@ const misuraPagina = () => {
       bordoPx: parseFloat(cs.borderTopWidth) || 0, bordo: cs.borderTopColor,
       icona: !!ic && /⚡/.test(getComputedStyle(ic, '::before').content || '') && ic.getBoundingClientRect().width > 4,
       titMin: Math.min(...fondi.map(f => rap(ct, f))), notaMin: cn ? Math.min(...fondi.map(f => rap(cn, f))) : null,
+      croma: fondi.map(f => Math.max(...f) - Math.min(...f)), tasto: !!fondi.find(f => J2(f) === J2([38, 43, 55])), g510: solo.hasAttribute('data-g510'),
+      icoRap: ic && tit ? +(parseFloat(getComputedStyle(ic).fontSize) / parseFloat(getComputedStyle(tit).fontSize)).toFixed(2) : 0, icoAlone: ic ? /drop-shadow/.test(getComputedStyle(ic).filter || '') : false,
+      riflesso: /inset/.test(cs.boxShadow || ''),
+      distPrim: gioca ? Math.round(Math.max(...fondi.map(f => { const g = rgb(getComputedStyle(gioca).backgroundColor); return -Math.hypot(f[0] - g[0], f[1] - g[1], f[2] - g[2]); })) * -1) : 0,/* capo piu' vicino al primario pieno */
+      lampo: (() => { const l = solo.querySelector('[data-cpm="lampo-510"]'); if (!l) return 'assente'; if (getComputedStyle(l).display === 'none') return 'fermo'; const a = l.querySelector('.lampo510-s'); return a && a.getAnimations().length ? 'vivo' : 'senza animazione'; })(),
       h: Math.round(sq.height), hGioca: gq ? Math.round(gq.height) : null, fondoGioca: gioca ? getComputedStyle(gioca).backgroundColor : null, imgGioca: gioca ? getComputedStyle(gioca).backgroundImage.slice(0, 80) : null };
     function J2(x) { return JSON.stringify(x); }
   }
@@ -79,10 +90,12 @@ const misuraPagina = () => {
     hscroll: document.documentElement.scrollWidth > innerWidth + 1, piccoli: piccoli.slice(0, 5), S };
 };
 
-async function braccio(rosso) {
-  const init = rosso ? { __CPM_NO_G509: true } : {}; const tag = rosso ? 'rosso' : 'verde'; const ris = [];
+async function braccio(rosso, { clubC = null, ridotto = false } = {}) {
+  const init = rosso === '510' ? { __CPM_NO_G510: true } : rosso ? { __CPM_NO_G509: true } : {}; const tag = (rosso === '510' ? 'rosso510' : rosso ? 'rosso' : 'verde') + (clubC ? ' club ' + clubC : '') + (ridotto ? ' moto ridotto' : ''); const ris = [];
   for (const [W, H, giudicaH] of MISURE) {
-    const A = await apriCarriera166({ vp: { width: W, height: H }, mobile: true, init, nome: 'Collaudo Prepartita 509' });
+    const A = await apriCarriera166({ vp: { width: W, height: H }, mobile: true, init, nome: 'Collaudo Prepartita 509', patch: clubC ? null : null });
+    if (clubC && A.W) await A.page.evaluate((c) => { const C = window.__CPM_CAREER; const cl = C.snapshot().club; C.patch({ club: { ...cl, c } }); }, clubC);
+    if (ridotto) await A.page.emulateMedia({ reducedMotion: 'reduce' });
     let m = null, err = null;
     try {
       if (!A.W) throw new Error('nessuna giornata di lega trovata');
@@ -90,25 +103,38 @@ async function braccio(rosso) {
       if (!await apriPrepartita(A.page)) throw new Error('pre-partita non raggiunta');
       await sleep(900);
       m = await A.page.evaluate(misuraPagina);
-      if (FOTO) { fs.mkdirSync(FOTO, { recursive: true }); await A.page.screenshot({ path: path.join(FOTO, `509-${rosso ? 'prima' : 'dopo'}-${W}x${H}.png`) }); }
+      if (FOTO && !ridotto && rosso !== true) {/* prima = lo stile del 509 (braccio __CPM_NO_G510) */ fs.mkdirSync(FOTO, { recursive: true }); const nm = `510-${rosso ? 'prima' : 'dopo'}-${clubC ? 'chiaro' : 'scuro'}-${W}x${H}`;
+        if (rosso) await A.page.screenshot({ path: path.join(FOTO, nm + '.png') });
+        else for (const [k, t] of [['a', 1200 + 3744 + 300], ['b', 1200 + 3744 + 700]]) { await A.page.evaluate((t) => document.querySelectorAll('.lampo510-s').forEach(e => e.getAnimations().forEach(a => { a.pause(); a.currentTime = t; })), t); await sleep(150); await A.page.screenshot({ path: path.join(FOTO, `${nm}-${k}.png`) }); } }
     } catch (e) { err = String(e.message || e).slice(0, 160); }
     const errs = A.errs.slice(0, 2); await A.b.close().catch(() => {}); A.srv.close();
     const r = { W, H, giudicaH, m, err, errs };
     const s = m && m.S;
     r.H_ok = !!m && m.home && m.sfora <= 0 && (W === 412 && H === 915 ? true : m.margineNaturale >= RISERVA);
     r.S_ok = !!s && s.sfumatura && s.bordoPx >= 2 && s.icona && s.titMin >= 4.5 && s.notaMin != null && s.notaMin >= 4.5 && s.hGioca != null && s.h <= s.hGioca + 24 && !/gradient/.test(s.imgGioca || '') === !/gradient/.test(s.imgGioca || '') && s.fondo !== s.fondoGioca;
+    r.D_ok = !!s && s.g510 && !s.tasto && s.croma.length >= 2 && Math.max(...s.croma) >= 90 && Math.min(...s.croma) >= 30 && s.icoRap >= 1.3 && s.icoAlone && s.riflesso
+      && s.lampo === (ridotto ? 'fermo' : 'vivo') && s.titMin >= 4.5 && s.notaMin != null && s.notaMin >= 4.5 && s.distPrim >= 40;
     r.T_ok = !!m && m.bassi.length === 0 && m.piccoli.length === 0 && !m.hscroll && !errs.length && !err;
-    console.log(`  [${tag}] ${W}x${H}: H ${r.H_ok ? '✓' : '✗'}${giudicaH ? '' : '(dichiarato)'} S ${r.S_ok ? '✓' : '✗'} T ${r.T_ok ? '✓' : '✗'} · home fondo ${m ? m.homeFondo : '—'}/${m ? m.fondoUtile : '—'} (sfora ${m ? m.sfora : '—'} · margine naturale ${m ? m.margineNaturale : '—'} · eccesso scorrimento ${m ? m.eccesso : '—'} · mister ${m ? m.mister : '—'})${err ? ' · NON GIUDICATO ' + err : ''}`);
+    console.log(`  [${tag}] ${W}x${H}: H ${r.H_ok ? '✓' : '✗'}${giudicaH ? '' : '(dichiarato)'} S ${r.S_ok ? '✓' : '✗'} D ${r.D_ok ? '✓' : '✗'} T ${r.T_ok ? '✓' : '✗'} · home fondo ${m ? m.homeFondo : '—'}/${m ? m.fondoUtile : '—'} (sfora ${m ? m.sfora : '—'} · margine naturale ${m ? m.margineNaturale : '—'} · eccesso scorrimento ${m ? m.eccesso : '—'} · mister ${m ? m.mister : '—'})${err ? ' · NON GIUDICATO ' + err : ''}`);
     if (m) console.log(`      S ${J(s)}\n      T bassi ${J(m.bassi)} piccoli ${J(m.piccoli)} hscroll ${m.hscroll} errori ${J(errs)}`);
     ris.push(r);
   }
   return ris;
 }
 
-let okV = true, okR = true;
-if (PARTE !== 'rosso') { const v = await braccio(false); okV = v.every(r => !r.err && r.S_ok && r.T_ok && (!r.giudicaH || r.H_ok)); }
-if (PARTE !== 'verde') { const r = await braccio(true); okR = r.every(x => !x.err && x.m) && r.some(x => x.giudicaH && !x.H_ok) && r.every(x => !x.S_ok); }
+let okV = true, okR = true, okR510 = true, okAlt = true;
+const verde = r => !r.err && r.S_ok && r.D_ok && r.T_ok && (!r.giudicaH || r.H_ok);
+let V = [], V2 = [], R510 = [], R510b = [];
+if (PARTE !== 'rosso') { V = await braccio(false); V2 = await braccio(false, { clubC: CLUBC2 }); const Vr = await braccio(false, { ridotto: true }); okV = [...V, ...V2, ...Vr].every(verde); }
+if (PARTE !== 'verde') { R510 = await braccio('510'); R510b = await braccio('510', { clubC: CLUBC2 });
+  okR510 = [...R510, ...R510b].every(x => !x.err && x.m && x.S_ok && (!x.giudicaH || x.H_ok) && !x.D_ok);
+  const r = await braccio(true); okR = r.every(x => !x.err && x.m) && r.some(x => x.giudicaH && !x.H_ok) && r.every(x => !x.S_ok); }
+/* altezza: lo stile del 510 non alza il tasto rispetto al 509 (stessa misura, stesso club) */
+if (PARTE === 'tutto') { const coppie = [[V, R510], [V2, R510b]].flatMap(([a, b]) => a.map((x, i) => [x, b[i]])); const alt = coppie.map(([x, y]) => `${x.W}x${x.H} ${x.m && x.m.S ? x.m.S.h : '—'}/${y && y.m && y.m.S ? y.m.S.h : '—'}`);
+  okAlt = coppie.every(([x, y]) => x.m && y && y.m && x.m.S && y.m.S && x.m.S.h <= y.m.S.h); console.log(`  altezza tasto 510/509: ${alt.join(' · ')} → ${okAlt ? '✓' : '✗'}`); }
 console.log('');
 if (PARTE !== 'rosso') console.log(`VERDE (gioco di oggi): ${okV ? `✅ «Torna alla home» nello schermo con ${RISERVA} px di riserva, tasto dei salienti col suo stile` : '❌ rosso'}`);
+if (PARTE !== 'verde') console.log(`ROSSO (__CPM_NO_G510, lo stile del 509): ${okR510 ? '✅ H e S verdi, D cade come deve' : '❌ il guardiano non vede il tasto tenue (o non giudicato)'}`);
+if (PARTE === 'tutto') console.log(`ALTEZZA: ${okAlt ? '✅ il tasto del 510 non e\' piu\' alto di quello del 509' : '❌ il tasto e\' cresciuto'}`);
 if (PARTE !== 'verde') console.log(`ROSSO (__CPM_NO_G509, la 7.999.224): ${okR ? '✅ cade su H (riserva) e su S come deve' : '❌ il guardiano non vede il difetto (o non giudicato)'}`);
-process.exit(okV && okR ? 0 : 1);
+process.exit(okV && okR && okR510 && okAlt ? 0 : 1);

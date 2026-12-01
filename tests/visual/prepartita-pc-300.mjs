@@ -85,7 +85,7 @@ async function parteBA(b, port, W, H, tipo, rosso, et) {
     r.B = await page.evaluate(() => { const pp = document.querySelector('[data-cpm="provino-pre"]'); const sc = pp.closest('.cpm-scroll') || document.scrollingElement; sc.scrollTop = 0;
       const vis = el => { const cs = getComputedStyle(el); const q = el.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && q.width > 0 && q.height > 0; };
       const btn = [...pp.querySelectorAll('button')].find(x => /Inizia il provino/.test(x.textContent || '')); if (!btn) return null;
-      const blocco = pp.firstElementChild; const figli = [...blocco.children].filter(vis); const ult = figli[figli.length - 1].getBoundingClientRect(); const qb = btn.getBoundingClientRect();
+      const blocco = [...pp.children].find(c => c.getAttribute('data-cpm') !== 'audio-avvio427');/* [giro 510] dal giro 427 il primo figlio e' il tasto dell'audio: il blocco del contenuto e' il primo dopo */ const figli = [...blocco.children].filter(vis); const ult = figli[figli.length - 1].getBoundingClientRect(); const qb = btn.getBoundingClientRect();
       const coda = [...pp.children].filter(vis).pop().getBoundingClientRect(); const qs = sc.getBoundingClientRect(); const cs = getComputedStyle(sc);
       const fondoUtile = qs.bottom - (parseFloat(cs.paddingBottom) || 0);
       return { testo: (btn.textContent || '').trim(), vuoto: Math.round(qb.top - ult.bottom), scorre: sc.scrollHeight > sc.clientHeight + 2, sottoCoda: Math.round(fondoUtile - coda.bottom), hBtn: Math.round(qb.height), hint: /Enter|Invio|\[/.test(btn.textContent || '') }; });
@@ -95,12 +95,13 @@ async function parteBA(b, port, W, H, tipo, rosso, et) {
     await sleep(900);
     r.A = await page.evaluate(() => { const pp = document.querySelector('[data-cpm="prepartita23"]'); document.querySelectorAll('.cpm-scroll').forEach(s => { s.scrollTop = 0; });
       const t = pp.querySelector('[data-cpm="solo-243"]'); t.scrollIntoView({ block: 'center' });
-      const altro = [...pp.querySelectorAll('button')].find(x => /Salta e gioca/.test(x.textContent || '')); const cs = getComputedStyle(t), ca = altro ? getComputedStyle(altro) : null;
+      const altro = [...pp.querySelectorAll('button')].find(x => /Salta e gioca/.test(x.textContent || '')) || [...pp.querySelectorAll('button')].find(x => /^Torna alla home$/.test((x.textContent || '').trim()));/* [giro 510] «Salta e gioca» non c'e' piu' dal giro 336: l'altro secondario e' «Torna alla home» */ const cs = getComputedStyle(t), ca = altro ? getComputedStyle(altro) : null;
       const tit = t.querySelector('[data-cpm="solo-300-titolo"]'); const nota = pp.querySelector('[data-cpm="solo-243-nota"]'); const q = t.getBoundingClientRect(), qn = nota ? nota.getBoundingClientRect() : null;
       const rgb = s => (String(s).match(/[\d.]+/g) || []).slice(0, 3).map(Number); const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
       const rap = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
       const colTit = tit ? getComputedStyle(tit).color : cs.color;
-      return { testo: (t.textContent || '').trim().slice(0, 60), bordoPx: parseFloat(cs.borderTopWidth) || 0, bordo: cs.borderTopColor, fondo: cs.backgroundColor, fondoAltro: ca && ca.backgroundColor, bordoAltro: ca && ca.borderTopColor,
+      const stops = ((cs.backgroundImage || '').match(/rgba?\([^)]*\)/g) || []); const g510 = t.hasAttribute('data-g510');
+      return { g510, stops, sfumatura: /gradient/.test(cs.backgroundImage || '') && stops.length >= 2, contrastoStops: stops.length ? +Math.min(...stops.map(x => rap(colTit, x))).toFixed(2) : 0, testo: (t.textContent || '').trim().slice(0, 60), bordoPx: parseFloat(cs.borderTopWidth) || 0, bordo: cs.borderTopColor, fondo: cs.backgroundColor, fondoAltro: ca && ca.backgroundColor, bordoAltro: ca && ca.borderTopColor,
         titolo: !!tit, colTit, contrasto: +rap(colTit, cs.backgroundColor).toFixed(2), contrastoBordo: +rap(cs.borderTopColor, cs.backgroundColor).toFixed(2), icona: (() => { const ic = t.querySelector('[data-cpm="solo-300-icona"]'); if (!ic) return false; const c = getComputedStyle(ic, '::before'); return /⚡/.test(c.content || '') && ic.getBoundingClientRect().width > 4; })()/* l'icona e' disegnata (::before): il nome del tasto resta pulito */, nome: (() => { const c = t.cloneNode(true); c.querySelectorAll('[data-cpm$="-nota"]').forEach(n => n.remove()); return (c.textContent || '').trim(); })(), h: Math.round(q.height),
         notaDentro: !!(nota && t.contains(nota) && qn.top >= q.top - 0.5 && qn.bottom <= q.bottom + 0.5 && qn.left >= q.left - 0.5 && qn.right <= q.right + 0.5), intero: q.left >= 0 && q.right <= innerWidth + 0.5 }; });
     await foto(page, `${et}-prepartita-${W}x${H}`);
@@ -188,11 +189,15 @@ for (const rosso of [false, true]) {
     if (!BA.A) ko.push(`A@${m}: non giudicato (${BA.err || 'pre-partita non raggiunta'})`);
     else { const a = BA.A;
       giu('A', a.bordoPx >= 2 && a.bordo !== a.fondo && a.bordo !== a.bordoAltro, `niente bordo d'accento (${a.bordoPx} px ${a.bordo}; altri tasti ${a.bordoAltro})`);
-      giu('A', a.titolo && a.colTit === a.bordo, `il titolo non ha il colore del bordo (${a.colTit} / ${a.bordo})`);
+      /* [giro 510 · PO-724] regola nuova (data-g510): fondo pieno a sfumatura nel colore del club, titolo chiaro o scuro a >= 4,5:1 su OGNI
+         capo della sfumatura (non piu' «nel colore del bordo»: il bordo e' il riflesso del club). Senza data-g510 resta la regola del giro 300. */
+      if (a.g510) { giu('A', a.sfumatura && !a.stops.includes(a.fondoAltro), `il tasto non ha la sfumatura nel colore del club (${a.stops.join(' → ')} / altro ${a.fondoAltro})`);
+        giu('A', a.titolo && a.contrastoStops >= 4.5, `titolo a ${a.contrastoStops}:1 sul capo peggiore della sfumatura (min 4,5)`); }
+      else giu('A', a.titolo && a.colTit === a.bordo, `il titolo non ha il colore del bordo (${a.colTit} / ${a.bordo})`);
       giu('A', a.icona, 'manca l\'icona ⚡ nel titolo');
       if (a.nome !== 'Gioca solo i momenti salienti') ko.push(`A@${m}: il nome del tasto e' cambiato («${a.nome}»)`);
-      if (a.titolo && a.contrasto < 4.5) ko.push(`A@${m}: titolo a ${a.contrasto}:1 sul fondo (min 4,5)`);
-      if (a.fondo !== a.fondoAltro) ko.push(`A@${m}: il fondo del tasto non e' piu' quello scuro degli altri (${a.fondo} / ${a.fondoAltro})`);
+      if (!a.g510 && a.titolo && a.contrasto < 4.5) ko.push(`A@${m}: titolo a ${a.contrasto}:1 sul fondo (min 4,5)`);
+      if (!a.g510 && a.fondo !== a.fondoAltro) ko.push(`A@${m}: il fondo del tasto non e' piu' quello scuro degli altri (${a.fondo} / ${a.fondoAltro})`);
       if (!a.notaDentro) ko.push(`A@${m}: la nota non e' dentro il tasto (giro 287)`);
       if (a.h < 44 || !a.intero) ko.push(`A@${m}: tasto alto ${a.h} px o fuori dallo schermo`); }
     if (BA.errs && BA.errs.length) ko.push(`A/B@${m}: errori di pagina ${BA.errs[0]}`);
