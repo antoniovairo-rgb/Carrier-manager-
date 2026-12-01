@@ -1,34 +1,22 @@
 {
- "versione": "7.999.222",
- "precedente": "7.999.221",
- "quando": "2026-12-01T07:49:10.444Z",
- "tag": "v7.999.222",
+ "versione": "7.999.223",
+ "precedente": "7.999.222",
+ "quando": "2026-12-01T08:02:57.358Z",
+ "tag": "v7.999.223",
  "modo": "manuale-PO",
- "ramo_lavoro": "lavoro/207",
- "commit_provato": "d0f12e01e20d6014d8954859f7f95277426db099",
- "commit_lavoro": "3b9f8abc591939409575966d5453a56f5e25eaf0",
- "corsa_treno": "46576533230",
- "corsa_url": "decisione PO 01/12 «Rilascio a mano subito» (terzo trenino fermo su testo-grande-400 e pulsante-477, instabili)",
+ "ramo_lavoro": "lavoro/208",
+ "commit_lavoro": "56a8df384b65d54a8776010ecc70fd146a721e94",
+ "corsa_treno": "nessuna",
+ "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro409-dopo-trasferimento in lavoro/207",
-  "Unione sviluppo/giro441-verifica-mister-219 in lavoro/207",
-  "Unione sviluppo/giro489-ritiro-3d in lavoro/207",
-  "Unione sviluppo/giro400-testo-grande in lavoro/207",
-  "Unione sviluppo/giro402-lufs in lavoro/207",
-  "Unione sviluppo/giro403-peso-glb in lavoro/207",
-  "Unione sviluppo/giro494-rossi-222 in lavoro/207",
-  "Unione sviluppo/giro501-prestacco in lavoro/207"
+  "Unione sviluppo/giro496-teste-accese in lavoro/208 (contiene 488, 491, 493)"
  ],
- "nota": "[7.999.222] rilascio manuale su decisione del PO: 409, 441, 489, 400, 402, 403 + riparazioni 494 e 501.",
+ "nota": "[7.999.223] teste nuove dei giocatori accese di default (giri 488→491→493→496), rilascio manuale senza treno su decisione del PO.",
  "treno": {
-  "tipo": "completo",
-  "guardiani": 436,
-  "verdi": 386,
-  "parti": "35/35",
-  "rossi_nuovi": [
-   "testo-grande-400",
-   "pulsante-477"
-  ]
+  "tipo": "banco della madre",
+  "guardiani": 3,
+  "verdi": 3,
+  "dettaglio": "teste-496 5/5 + rosso, visi-493 + rosso, partita-vera 2/2"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push"
 }

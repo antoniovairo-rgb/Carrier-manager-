@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><title>banco teste 470</title>
+<!-- [giro 470 · PO-700] BANCO delle teste: un corpo CGTrader (file originale) + il codice VERO del gioco (blocco TESTE470-INIZIO…FINE
+     di src/16, con le funzioni dei giri 225/240 che gli servono), senza avviare la partita. Solo collaudo: il gioco non lo apre mai. -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<style>body{margin:0;background:#111}</style></head><body><canvas id="c" width="512" height="512"></canvas>
+<script>
+(async()=>{const T=THREE;
+const renderer=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});renderer.outputEncoding=T.sRGBEncoding;renderer.setClearColor(0x4a5263);
+const scene=new T.Scene();const amb=new T.HemisphereLight(0xffffff,0x8a8f99,0.95),sun=new T.DirectionalLight(0xffffff,0.75);sun.position.set(1.5,3,2.5);scene.add(amb,sun);
+const cam=new T.PerspectiveCamera(20,1,0.05,50);
+const carica=u=>new Promise((ok,ko)=>new T.GLTFLoader().load(u,ok,undefined,ko));
+window.loadGLB=carica;window.__CPM_BASE470='../../';window.__LAB_TIENI470=1;
+const src=await (await fetch('../../src/16-scene-3d-cerimonie.jsx')).text();const a=src.indexOf('/*TESTE470-INIZIO*/'),b=src.indexOf('/*TESTE470-FINE*/');
+if(a>=0&&b>a){(0,eval)(src.slice(a,b)+'\n;window.testa470=testa470;window.TESTE470=TESTE470;window.via470=via470;');}
+const corpi={};const grigio=new T.MeshStandardMaterial({color:0xb9a79a,roughness:0.75,metalness:0,skinning:true});
+window.LAB={T,renderer,scene,cam,amb,sun,corpi,
+  async corpo(lod){if(corpi[lod])return corpi[lod];const g=await carica('../../assets/cgtrader-review-'+lod+'-kit-adapter.glb');const av=g.scene;scene.add(av);av.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});av.updateMatrixWorld(true);let head=null,testa=null;av.traverse(o=>{if(o.isBone&&/^head$/i.test(o.name))head=o;if(o.isMesh&&o.material&&o.material.name==='Material.002')testa=o;});
+    corpi[lod]={av,head,testa,gltf:g,geo0:testa.geometry,mat0:testa.material};return corpi[lod];},
+  /* solo forma: geometria originale o derivata, materiale grigio o originale */
+  async forma(lod,derivata,grezzo){const c=await this.corpo(lod);if(derivata){if(!c.geo1){const g=await carica('../../assets/teste470/testa-'+lod+'.glb');let m=null;g.scene.traverse(o=>{if(o.isMesh)m=o;});c.geo1=m.geometry;}c.testa.geometry=c.geo1;}else c.testa.geometry=c.geo0;c.testa.material=grezzo?grigio:c.mat0;},
+  mostra(lod){for(const k in corpi)corpi[k].av.visible=(k===lod);},
+  luce(ora){amb.groundColor.set(0x8a8f99);if(ora==='notte'){renderer.setClearColor(0x0b0f1a);amb.intensity=0.42;amb.color.set(0xbfd0ff);sun.intensity=0.95;sun.color.set(0xeaf2ff);sun.position.set(-2,4,1.5);}else if(ora==='piatta'){renderer.setClearColor(0x00ff00);amb.intensity=1.0;amb.color.set(0xffffff);amb.groundColor.set(0xffffff);sun.intensity=0;}else if(ora==='davanti'||ora==='dietro'){renderer.setClearColor(0x0b0f1a);amb.intensity=0.2;amb.color.set(0xffffff);sun.intensity=1.0;sun.color.set(0xffffff);sun.position.set(0,1.9,ora==='davanti'?6:-6);}else if(ora==='radente'){renderer.setClearColor(0x0b0f1a);amb.intensity=0.25;amb.color.set(0xffffff);sun.intensity=1.2;sun.color.set(0xffffff);sun.position.set(-3,1.2,1.0);}else{renderer.setClearColor(0x4a5263);amb.intensity=0.95;amb.color.set(0xffffff);sun.intensity=0.75;sun.color.set(0xffffff);sun.position.set(1.5,3,2.5);}},
+  /* primo piano: az = gradi attorno alla testa (0 davanti), el = gradi sopra l'orizzonte, d = distanza */
+  scatta(lod,az,el,d,w){const c=corpi[lod];const p=new T.Vector3();c.head.getWorldPosition(p);p.y+=0.085+(window.__LAB_DY||0);/* [giro 491] __LAB_DY: la camera guarda piu' in basso (bocca e mento da vicino) */const A=az*Math.PI/180,E=(el||0)*Math.PI/180;d=d||1.25;cam.position.set(p.x+Math.sin(A)*Math.cos(E)*d,p.y+Math.sin(E)*d,p.z+Math.cos(A)*Math.cos(E)*d);cam.lookAt(p);if(w){renderer.setSize(w,w,false);}renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png');},
+  info(){return {tri:renderer.info.render.triangles,calls:renderer.info.render.calls,tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries};}};
+window.LAB_PRONTO=1;})().catch(e=>{window.LAB_ERR=String(e&&e.stack||e);});
+</script></body></html>
