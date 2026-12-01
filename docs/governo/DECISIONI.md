@@ -2309,3 +2309,6 @@ Verifica 190: ball-alive ROSSO (fermo 14,5 s) e bg-rhythm ROSSO (1,13×). Rieseg
 - 29/11 12:00 UTC — PO-675 ricomparso in gioco: il giro 409 era consegnato dal 26/11 ma mai unito (errore di tracciamento della madre). In coda per il primo treno del 30/11. Da fare domani: controllare se altri rami consegnati sono rimasti fuori.
 - 29/11 12:00 UTC — Giro 488 consegnato (teste: occhi, bocca, cucitura migliorati, catena 21/21), archiviato; foto e 4 domande al PO domani dopo le 13. Nessun giro attivo fino ad allora.
 - 29/11 12:15 UTC — PO sulle teste del 488: «alcuni visi sono deformati» → teste restano spente; PO-713 dal ramo del 488, domani dopo le 13, con misura su tutte le figurine.
+
+## 01/12 09:40 — Le richieste nuove vanno in coda
+PO: «Nuove richieste, se non dichiarate prioritarie, vanno in coda come tutte le altre.» La madre registra la richiesta in BACKLOG col suo numero di coda e NON lancia un giro finché non arriva il suo turno, salvo che il PO la dichiari prioritaria. Occasione: PO-721 (tasti Compra/Fonda senza soldi), giro 506 lanciato subito e fermato dopo due minuti.

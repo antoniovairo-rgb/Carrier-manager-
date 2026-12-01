@@ -6,6 +6,9 @@ Questa nota sostituisce il contesto della vecchia sessione madre. Le regole comp
 ## Ruolo della madre
 Registra le richieste del PO in BACKLOG (PO-xxx), lancia i giri come sessioni cloud figlie (tag `cpm:sviluppo`), legge rapporto **e foto** prima di dire «fatto», unisce i giri in `lavoro/2xx` e segue i treni, rilascia, aggiorna il governo su main (BACKLOG, ROADMAP, DECISIONI, governo.html) e la pagina https://claude.ai/artifact/P4nNHMqwrSjeN9EoyDnRNa. Notifica push a ogni rilascio.
 
+## RICHIESTE NUOVE IN CODA (decisione PO 01/12)
+Una richiesta nuova non dichiarata prioritaria dal PO va in BACKLOG col suo numero di coda e aspetta il suo turno: nessun giro lanciato subito.
+
 ## RITMO MAX fino al 21/12 (decisione PO 29/11)
 Il PO ha ancora il piano Max fino al 21/12. Dal 30/11 dopo le 13:15 e fino al 21/12: giri anche due in parallelo, treni quando sono pronti, rapporti con foto. Lo scheduled task orario resta SPENTO. **Dal 22/12 vale la modalità risparmio qui sotto.**
 
