@@ -129,17 +129,65 @@ Ogni corsa = guardiano intero, verde **e** rosso.
 |---|---|---|---|
 | `partita2d-297` | 5/5 verdi | 252–280 s | A, B e C cadono 5/5 |
 | `ingresso-285` | 5/5 verdi | 917–1.110 s | rosso (durata) 5/5; rosso503 nel tunnel **2,51** in 5/5, verde503 **2,20** in 5/5 |
-| `volo-482` | 5/5 verdi | 977–1.032 s | 5/5; nei campioni scartati del verde 0 col corpo alto, nel rosso 1–5 |
+| `volo-482` | 5/5 verdi (sonda definitiva, commit dfe9821) | 724–833 s | 5/5; nei 25 esiti del verde 0 campioni scartati col corpo alto; catena 19–96 s |
 | `passaggio-476` | 5/5 verdi | 1.159–1.249 s | A e B cadono 5/5 |
-| `ricevente-424` | 4 verdi + 1 «non giudicato» (vedi sotto) | 1.205–1.455 s | difetto in 4–7 scene su 9–10, 5/5 |
+| `ricevente-424` | prima serie: 4 verdi + 1 «non giudicato» (vedi sotto); seconda serie, CPU ×4 accanto alla catena del giro: **5/5 verdi** | 820–1.455 s | difetto in 4–7 scene su 9–10, 10/10 corse |
 
 **`ricevente-424`, quinta corsa.** gi37/2, prima scena della prima pagina: «lettura di 2,3 s di scena (servono 2,5)». Il gioco chiude la
 scelta con il timer del difensore (src/15, `durataEsitazione221`: 9/12/16 s **di parete**, scelta PO 7.916: «il difensore arriva
 dopo che hai letto»); con 5 pagine e CPU ×4 la prima scena di una pagina nuova (compilazione degli shader) ha impiegato più di 9 s per
 2,5 s di scena. La sonda lo dichiara «non giudicato» (regola 7) invece di giudicare una lettura più corta. Il timer non l'ho toccato
-(è del gioco, deciso dal PO). Sul telefono 2,5 s di scena ≈ 2,5 s reali. Ripetuta al carico richiesto (tre pagine): vedi §8.
+(è del gioco, deciso dal PO). Sul telefono 2,5 s di scena ≈ 2,5 s reali. Seconda serie di 5 (CPU ×4, accanto alla catena del giro e a
+volo-482): 5/5 verdi.
+
+**`volo-482`, ultima causa trovata durante le prove.** Nella catena del giro un braccio rosso è uscito «non giudicato» con la traccia
+nuova `D:hl_result:miss`: il dribbling era stato risolto **fallito**. La sonda forzava la scena, dormiva 1.200 ms fissi e chiamava
+`__CPM_RESOLVE`; con la scena non ancora in `hl_choose` il gioco ignora la risoluzione e dopo 9 s di parete il timer del difensore
+risolve la giocata peggiore (reazione «miss», mai il pugno). Ora si risolve sull'evento `hl_choose` e si verifica nel registro
+`__CPM_TIMELINE` che la risoluzione ci sia stata e sia riuscita; altrimenti «non giudicato» col motivo.
 
 **Corse precedenti** (build intermedi, tenute come supporto): `partita2d-297` 5/5 + 3/3 a CPU ×6; `ricevente-424` 4/5 col codice
 prima della lettura-introduzione in scena (rosso su gi69/1, vedi «non verificato»); `volo-482` 3/3 prima di scoprire i tetti di parete.
 
-COMPLETARE-GIRO
+## 8. Catena del giro (`node ci-runner.mjs giro <i cinque>`, dentro il turno, build 7.999.221 del ramo)
+
+Prima catena (sonde fino a c1f1e5a+88077d2, senza rallentamento artificiale, macchina contesa dalle campagne): **21/22 verdi**. Unico
+rosso: `volo-482`, braccio rosso «piazzato» non giudicato — la causa del §7 (risoluzione a tempo fisso), corretta in dfe9821. Verdi:
+ricevente-424 566 s · passaggio-476 982 s · ingresso-285 523 s · partita2d-297 259 s, e le 17 sentinelle (mappa-unica, test:logic,
+save-compat, replay, migrazione-194, design-system, tema-unico, griglia-mobile, render-3d-023, tunnel-285, home-298, web-237,
+career-critical, battito-264, partita-vera, gk-dive-sync, schermate-97).
+
+Catena di conferma `node ci-runner.mjs giro volo-482` sulla sonda definitiva (dfe9821): **18/18 verdi** — volo-482 323 s, e le 17
+sentinelle. Nota: la sentinella `battito-264` (non toccata da questo giro) è uscita **instabile** — rossa alla prima prova («divergenti
+1 su 3 coppie»), verde alla seconda; nella prima catena era verde al primo colpo (581 s). Va censita da chi la possiede.
+
+## 9. Cosa NON è verificato
+
+- **Nessuna corsa su GitHub.** Tutte le prove sono sul banco di questa sessione; «sotto carico» è CPU ×4 emulata via CDP più pagine
+  in parallelo, non il runner. Il treno dirà se basta.
+- **`volo-482`, la finestra del runner non l'ho riprodotta.** I valori identici al tocco dicono «nessun fotogramma fra il tocco e il
+  campione», ma sul banco (anche a CPU ×10) il cambio di scena viene applicato dentro il ciclo di disegno e un campione «scena nuova /
+  corpo vecchio» non si è mai prodotto. Il filtro copre i tre modi possibili (chiave non ancora disegnata, stacco nero vivo, contatore
+  dei fotogrammi fermo al clic); che sia QUELLO del runner è un'inferenza dai valori, non una misura.
+- **`ricevente-424` gi69/1:** in una corsa intermedia (prima della correzione dell'introduzione) il ricevente stava a (43; −5,13), nel
+  quadro per il 70% della lettura e fuori alla fine. La posizione del ricevente in gi69/1 varia anche su pagine nuove con introduzione
+  e lettura identiche in tempo di scena (z 0,57 · −6,48 · −1,63): la variabilità è del gioco (allestimento della scena), non dei tempi
+  della sonda. Nelle 10 corse successive gi69/1 è sempre verde. Se sia un difetto raro del gioco (ricevente del motore fuori campo
+  inquadrato) non posso confermarlo.
+- **`ricevente-424` al limite del carico:** con 5 pagine a CPU ×4 la prima scena di una pagina nuova può superare il timer di parete
+  della scelta (9 s) → «non giudicato». È il comportamento giusto della sonda, ma su un runner più lento di questo banco può ricapitare.
+- **`passaggio-476`:** la soglia B dei salienti è ora relativa al passo 2D misurato nella corsa; su una macchina scarica coincide con
+  quella di prima (400 ms/min). Che il fischio finale scriva 90 è un comportamento del gioco documentato nel codice (7.999.132), non
+  l'ho cambiato. Il costo di ~25 s per minuto a densità 2 sul banco è dell'ambiente (rasterizzazione software): sul telefono non l'ho
+  misurato.
+- **`ingresso-285`:** la correzione del gioco è nel solo tratto del tunnel; il passo all'arrivo (scatto a 0,15 u, PO-197) non l'ho
+  toccato. Non c'è prova sul dispositivo.
+- **`CARRIER-MANAGER-AV.html` ricomposto** (src/12: correzione del tunnel + aggancio `__CPM_DTALT503`); `GAME_VERSION` non toccata
+  (rilascio automatico del vagone). Il gate 14/14 (`validate-situations`) non l'ho eseguito: la catena scelta dal giro è quella del
+  `ci-runner giro`.
+
+## 10. File toccati
+
+`src/12-three-match-view.jsx` (+ ricomposto) · `tests/visual/{partita2d-297,ingresso-285,ricevente-424,volo-482,passaggio-476,misura-364,misura-482}.mjs` ·
+`tests/visual/lib/{harness,partita-166}.mjs` · questo rapporto. Le foto in `docs/collaudo-grafico` e `docs/governo/STABILITA.json`
+riscritte dalla catena sono state ripristinate (non fanno parte del lavoro).
