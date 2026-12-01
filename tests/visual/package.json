@@ -66,6 +66,7 @@
     "pass-sanity": "node pass-sanity-test.mjs",
     "typing-shortcuts": "node typing-shortcuts-test.mjs",
     "pulsante-477": "node pulsante-477.mjs",
+    "tasti-498": "node tasti-498.mjs",
     "buildup-sync": "node buildup-sync-test.mjs",
     "moves-budget": "node moves-budget-test.mjs",
     "scene-open-ball": "node scene-open-ball-test.mjs",
