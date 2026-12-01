@@ -15,9 +15,10 @@ export function salva296({ trasferta = false, nome = 'Lotteria Probe', club = nu
     stats: { 'velocità': 80, tecnica: 79, fisico: 78, 'mentalità': 80, tiro: 82, passaggio: 79, dribbling: 81, posizionamento: 80 }, form: 70, fatigue: 10, morale: 68, contract: { duration: 3, wage: 12000, expiresAtSeason: 7 } } };
 }
 /* apre la finale e porta la partita alla lotteria dei rigori; ritorna la pagina */
-export async function apriLotteria296(browser, port, { pc = false, trasferta = false, rosso = false, nome, viewport, senzaForza = false, club = null } = {}) {
+export async function apriLotteria296(browser, port, { pc = false, trasferta = false, rosso = false, nome, viewport, senzaForza = false, club = null, flag = null } = {}) {
   const pg = await browser.newPage({ viewport: viewport || (pc ? { width: 1366, height: 768 } : { width: 375, height: 667 }) }); await installCdnRoutes(pg);
   pg.__errs = []; pg.on('pageerror', e => pg.__errs.push(String(e.message).slice(0, 160)));
+  if (flag) await pg.addInitScript(f => { window[f] = 1; }, flag);/* [giro 500] interruttore rosso in piu' (es. __CPM_NO_G500B) */
   await pg.addInitScript(([s, r]) => { if (r) window.__CPM_NO_G296 = 1; localStorage.setItem('cpm-v3', JSON.stringify(s));
     const L = (window.__FASI296 = []); let u = null; setInterval(() => { let p = null; try { p = window.__CPM_PHASE ? window.__CPM_PHASE() : null; } catch (e) {} if (p !== u) { u = p; L.push([p, Math.round(performance.now())]); } }, 25); }, [salva296({ trasferta, nome, club }), rosso]);
   await pg.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });

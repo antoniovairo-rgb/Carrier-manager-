@@ -49,13 +49,23 @@ const pv = oPO.pioggia || {}, pr = (oR.pioggia || {});
 esiti.push([pv.meteo === 'rain' && pv.trama === true && pv.pieni > 0 && pv.pieni <= 0.25, `verde pioggia (partita del PO): meteo ${pv.meteo} · trama ${pv.trama} · texel pieni della goccia ${pv.pieni} (soglia <= 0,25: una striscia, non un quadrato)`]);
 esiti.push([pr.meteo === 'rain' && pr.trama === false && pr.pieni === 1, `rosso __CPM_NO_G458 pioggia: meteo ${pr.meteo} · trama ${pr.trama} · texel pieni ${pr.pieni} (quadrato pieno)`]);
 /* audit delle scritte dello stadio, verde e rosso */
-async function audit(flag) { const ctx = await b.newContext(); await installCdnRoutes(ctx); const page = await ctx.newPage(); if (flag) await page.addInitScript(k => { window[k] = true; }, flag);
+/* [giro 500 PO-718] Dopo i giri 460/464 (decisioni PO 28/11: 26 club tornano al nome di prima del 453) i 14 club ancora rinominati non
+   hanno piu' un anno «vero» in CLUB_FOUNDED (misurato: 14 su 14 null), quindi il rosso __CPM_NO_G458B non poteva piu' produrre il suo
+   difetto: sulla 7.999.221 «cadeva» solo perche' l'audit dava 3197 voci estranee (le parole dei 26 nomi ripristinati, che rendevano rosso
+   anche il verde). Ora: (1) la sonda INIETTA un anno in CLUB_FOUNDED per il primo club ancora rinominato (inietta=true) e il rosso 458B
+   deve trovare proprio la voce «anno di fondazione»; con la stessa iniezione senza rosso l'audit resta a 0 (la correzione 458 regge);
+   (2) il rosso __CPM_NO_G500C (nessuna eccezione 460/464 nelle scritte dello stadio) deve rivedere le voci dei nomi ripristinati. */
+async function audit(flag, inietta) { const ctx = await b.newContext(); await installCdnRoutes(ctx); const page = await ctx.newPage(); if (flag) await page.addInitScript(k => { window[k] = true; }, flag);
   await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 120000 });
   await page.waitForFunction(() => typeof window._auditCopyright === 'function', null, { timeout: 120000 });
-  const h = await page.evaluate(() => window._auditCopyright()); await ctx.close(); return h.filter(x => /STADIO-458/.test(x)); }
-const aV = await audit(null), aR = await audit('__CPM_NO_G458B');
+  const h = await page.evaluate((inj) => { let id = null; if (inj) { id = Object.keys(CLUB_NOMI_453).find(k => !CLUB_FOUNDED[k]) || null; if (id) CLUB_FOUNDED[id] = 1888; }/* anno della sonda, non un dato */
+    const r = window._auditCopyright(); if (id) delete CLUB_FOUNDED[id]; return r; }, !!inietta); await ctx.close(); return h.filter(x => /STADIO-458/.test(x)); }
+const aV = await audit(null), aVi = await audit(null, true), aR = await audit('__CPM_NO_G458B', true), aR500 = await audit('__CPM_NO_G500C');
+const anni = aR.filter(x => /anno di fondazione/.test(x));
 esiti.push([aV.length === 0, `verde audit scritte dello stadio: ${aV.length} voci${aV.length ? ' · ' + aV.slice(0, 3).join(' | ') : ''}`]);
-esiti.push([aR.length >= 1, `rosso __CPM_NO_G458B audit scritte dello stadio: ${aR.length} voci · ${aR.slice(0, 3).join(' | ')}`]);
+esiti.push([aVi.length === 0, `verde audit con un anno iniettato su un club rinominato: ${aVi.length} voci${aVi.length ? ' · ' + aVi.slice(0, 3).join(' | ') : ''}`]);
+esiti.push([anni.length >= 1, `rosso __CPM_NO_G458B audit scritte dello stadio (anno iniettato): ${anni.length} voci «anno di fondazione» su ${aR.length} · ${anni.slice(0, 2).join(' | ')}`]);
+esiti.push([aR500.length >= 1, `rosso __CPM_NO_G500C (nessuna eccezione 460/464 nelle scritte): ${aR500.length} voci · ${aR500.slice(0, 2).join(' | ')}`]);
 await b.close(); srv.close();
 const ok = esiti.every(e => e[0]);
 for (const [v, t] of esiti) console.log((v ? '✅ ' : '❌ ') + t);

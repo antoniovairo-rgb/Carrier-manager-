@@ -1349,8 +1349,8 @@ function _auditCopyrightSafety(){
            (460) e per i 12 nomi veri (464) era applicata alla scansione del 453 ma non a questa: gli striscioni di un club sono costruiti
            col suo NOME (toponimo, sigla, nome corto, cori con [CLUB]), quindi «FORZA STAMFORD» per FC Stamford contava come riferimento
            (4836 hit su 7.999.221). Qui vale la stessa regola: la parola si ammette SOLO negli striscioni del PROPRIO club (460: non nel
-           nome dello stadio; 464: anche nel suo stadio). La parola nello striscione di un altro club resta un hit. Rosso __CPM_NO_G495B. */
-        const _amm495=(typeof window!=="undefined"&&window.__CPM_NO_G495B)?[]:[..._CR_ECC460.filter(([ew,cn])=>cn===c.n).map(([ew])=>[ew,false]),..._CR_ECC464.filter(([ew,cn])=>cn===c.n).map(([ew])=>[ew,true])];
+           nome dello stadio; 464: anche nel suo stadio). La parola nello striscione di un altro club resta un hit. Rosso __CPM_NO_G495B (e __CPM_NO_G500C del giro 500, che aveva la stessa correzione: tenuta questa, unione lavoro/209). */
+        const _amm495=(typeof window!=="undefined"&&(window.__CPM_NO_G495B||window.__CPM_NO_G500C))?[]:[..._CR_ECC460.filter(([ew,cn])=>cn===c.n).map(([ew])=>[ew,false]),..._CR_ECC464.filter(([ew,cn])=>cn===c.n).map(([ew])=>[ew,true])];
         const visti=new Set();testi.forEach(t=>{if(!t)return;const x=_n458(t);
           W458.forEach((nw,i)=>{if(x.indexOf(nw)>=0&&!_amm495.some(([ew,st])=>ew===_CR_ZONE453[i]&&(st||t!==_stad(c.id)))){const k="Z"+i+"|"+t;if(!visti.has(k)){visti.add(k);hits.push("STADIO-458 ("+c.id+"): \""+t+"\" ~ "+_CR_ZONE453[i]);}}});
           vecchie.forEach(w=>{if(x.indexOf(w)>=0){const k="V"+w+"|"+t;if(!visti.has(k)){visti.add(k);hits.push("STADIO-458 ("+c.id+"): \""+t+"\" ~ nome di prima «"+pr[0]+"»");}}});});
