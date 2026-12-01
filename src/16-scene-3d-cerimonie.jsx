@@ -1991,7 +1991,7 @@ function* _cuoci470g(M,pelleHex){const Y502=_v502()?255:1023;/* [giro 502] cessi
         if(w>0.3&&py<S.MY-0.010&&py>S.MENTO-0.010)gm493.push(gl);
         tmp[0]*=gl+(tg[0]-gl)*pk;tmp[1]*=gl+(tg[1]-gl)*pk;tmp[2]*=gl+(tg[2]-gl)*pk;}
       m0=m0*(1-w)+tmp[0]*w;m1=m1*(1-w)+tmp[1]*w;m2=m2*(1-w)+tmp[2]*w;}
-    if(K502){const c5=cop[i];if(c5>0.5){/* [giro 502] i FILI sul colore finale della chioma piena, ritratto compreso (vedi _k502) */const dx5=px-S.CX,dy5=py-S.CY,dz5=pz-S.CZ,r5=Math.hypot(dx5,dy5,dz5)||1,fl=_flusso474(dx5/r5,dy5/r5,dz5/r5),cs=Math.cos(fl[0]),sn=Math.sin(fl[0]),ff=_n470(cs*K502.f1,sn*K502.f1,fl[1]*K502.e)*0.6+_n470(cs*K502.f2+2.3,sn*K502.f2,fl[1]*K502.e*1.7+4.1)*0.4,fs=K502.s>0?_ss470(0.5-K502.s,0.5+K502.s,ff):ff,k5=1+(fs-0.5)*2*K502.a*_ss470(0.5,0.9,c5);m0*=k5;m1*=k5;m2*=k5;}}
+    if(K502){const c5=cop[i];if(c5>0.5){/* [giro 502] i FILI sul colore finale della chioma piena, ritratto compreso (vedi _k502) */const dx5=px-S.CX,dy5=py-S.CY,dz5=pz-S.CZ,r5=Math.hypot(dx5,dy5,dz5)||1,fl=_flusso474(dx5/r5,dy5/r5,dz5/r5),cs=Math.cos(fl[0]),sn=Math.sin(fl[0]),ff=_n470(cs*K502.f1,sn*K502.f1,fl[1]*K502.e)*0.6+_n470(cs*K502.f2+2.3,sn*K502.f2,fl[1]*K502.e*1.7+4.1)*0.4,fs=K502.s>0?_ss470(0.5-K502.s,0.5+K502.s,ff):ff,k5=1+((fs-0.5)*2-K502.b)*K502.a*_ss470(0.5,0.9,c5)*(dentro?_ss470(K502.d0,K502.d1,dentro[i]):1);/* solo DENTRO la chioma (copertura media su ~12 mm): fino all'attaccatura il bordo pelle→capelli diventava seghettato (teste-470 D2 2,6-2,8 mm su 29, 32, 773) */m0*=k5;m1*=k5;m2*=k5;}}
     o[i*4]=m0>255?255:m0;o[i*4+1]=m1>255?255:m1;o[i*4+2]=m2>255?255:m2;o[i*4+3]=255;}
   /* margine: fuori dalle isole il colore del vicino coperto (6 giri), poi la carnagione */
   {let fatto=A.cop.slice();for(let giro=0;giro<6;giro++){yield 0;const nx=fatto.slice();for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;if(fatto[i])continue;let s0=0,s1=0,s2=0,n=0;for(const j of [i-1,i+1,i-N,i+N,i-N-1,i-N+1,i+N-1,i+N+1])if(fatto[j]){s0+=o[j*4];s1+=o[j*4+1];s2+=o[j*4+2];n++;}if(n){o[i*4]=s0/n;o[i*4+1]=s1/n;o[i*4+2]=s2/n;o[i*4+3]=255;nx[i]=1;}}fatto=nx;}
@@ -2237,8 +2237,15 @@ function _tex502(R,c){try{if(c){const t=new THREE.CanvasTexture(c.cv);t.flipY=fa
    Ritirata: window.__CPM_NO_G502 (= giro 496: niente pre-cottura, lettura in un colpo, niente disco). Solo il disco: window.__CPM_NO_DISCO502.
    Sul banco (?cpmtest=1) il disco e' SPENTO salvo window.__CPM_DISCO502=1: le sonde che misurano la cottura vera non devono trovare teste
    cotte da un giro precedente nello stesso contesto. */
-/* [giro 502 · PO-713] CAPELLI LISCI «A CASCO» (decisione PO 01/12: «Sì, un giro sui capelli»). Vedi _k502. Rosso: window.__CPM_NO_G502
-   (con tutto il giro) o solo questo, window.__CPM_X502 contenente 'C'. */
+/* [giro 502 · PO-713] CAPELLI LISCI «A CASCO» (decisione PO 01/12: «Sì, un giro sui capelli»). Misurato (misura-496-capelli.mjs, grana = energia
+   fine/grossa nella fascia della chioma vista di fronte): 249·439·560·631 resi 0,33-0,42 volte la figurina. Attribuito: a proiezione del ritratto
+   spenta la fascia risponde ai fili cotti; accesa no → la fascia «a casco» E' il ritratto proiettato, che a 512 px su tutta la testa perde i fili.
+   Rimedio (_k502, nella cottura): sul COLORE FINALE dei texel di chioma piena (ritratto compreso), solo classi lisce S/D/W, fili lungo il verso dei
+   capelli (rumore a 110 e 230 cicli attorno alla rosa, allungato 6x lungo il verso), profilo netto (soglia morbida ±0,2), contrasto 0,9 scalato
+   con la grana del RITRATTO stesso ((grana/1,4)^1,5: segue la figurina), leggermente verso lo scuro (-0,25). Esclusi, misurati: ritratto liscio
+   (grana < ~1: rasati corti, 29), capelli vicini alla pelle (distanza RGB < 120-160: biondi e brizzolati, 32 e 773: bordo seghettato in
+   teste-470 D2), bordo della chioma (copertura media su 12 mm < 0,6-0,95). Rosso: window.__CPM_NO_G502 (con tutto il giro) o solo questo,
+   window.__CPM_X502 contenente 'C'. */
 /* la GRANA del ritratto nella fascia della chioma vista di fronte (dalla cima della sagoma a 1/3 della strada verso gli occhi, colonne ±0,6
    distanze fra le iridi): energia fine (sotto 0,04 iod) / energia grossa (0,04-0,14 iod). E' la stessa misura di misura-496-capelli.mjs, fatta sul
    ritratto da 512 px che il gioco legge. */
@@ -2249,8 +2256,11 @@ function _grana502(lum,bg,L,riga){try{const o=riga[0],k=L/1000,iod=(o[1]-o[0])*k
   const box=(A,r)=>{const B=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let sm=0,n=0;for(let b=Math.max(0,y-r);b<=Math.min(h-1,y+r);b++)for(let a=Math.max(0,x-r);a<=Math.min(w-1,x+r);a++)if(ok[b*w+a]){sm+=A[b*w+a];n++;}B[y*w+x]=n?sm/n:0;}return B;};
   const r1=Math.max(1,Math.round(0.04*iod)),r2=Math.max(r1+1,Math.round(0.14*iod)),B1=box(Lg,r1),B2=box(B1,r2);let f=0,c=0,n=0;
   for(let y=r2;y<h-r2;y++)for(let x=r2;x<w-r2;x++){const j=y*w+x;if(!ok[j])continue;f+=Math.abs(Lg[j]-B1[j]);c+=Math.abs(B1[j]-B2[j]);n++;}return n>50?f/Math.max(1e-6,c):null;}catch(_e){return null;}}
-function _v502c(){return _v502()&&!_x502('C');}
-function _k502(M){try{if(!_v502c()||!M||!(M.cls==='S'||M.cls==='D'||M.cls==='W'))return null;let K={a:0.8,f1:110,f2:230,e:6,c:1,s:0.2,g0:1.4,p:1.5};try{const w=typeof window!=='undefined'&&window.__CPM_K502;if(w&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST||w&&typeof window!=='undefined'&&window.LAB)K=Object.assign({},K,w);}catch(_e){}try{if(typeof window!=='undefined'&&window.__CPM_GR502)window.__CPM_GR502[M.R.n]=M.R.gr502;}catch(_e){}if(K.g0>0&&M.R&&M.R.gr502>0)K.a=K.a*Math.min(1.8,Math.max(0.5,Math.pow(M.R.gr502/K.g0,K.p)));return K;}catch(_e){return null;}}
+function _v502c(){return _v502()&&_v496()&&_v493()&&!_x502('C');}/* sopra la catena 474→496: il rosso di ogni giro precedente resta quello di prima (teste-488 E6: i fili scuri sul grigio da dietro passavano per «pepe») */
+function _k502(M){try{if(!_v502c()||!M||!(M.cls==='S'||M.cls==='D'||M.cls==='W'))return null;let K={a:0.9,f1:110,f2:230,e:6,c:1,s:0.2,g0:1.4,p:1.5,d0:0.6,d1:0.95,k0:120,k1:160,q0:0.9,q1:1.1,b:0.25};try{const w=typeof window!=='undefined'&&window.__CPM_K502;if(w&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST||w&&typeof window!=='undefined'&&window.LAB)K=Object.assign({},K,w);}catch(_e){}try{if(typeof window!=='undefined'&&window.__CPM_GR502)window.__CPM_GR502[M.R.n]=M.R.gr502;}catch(_e){}if(K.g0>0&&M.R&&M.R.gr502>0)K.a=K.a*Math.min(1.8,Math.max(0.5,Math.pow(M.R.gr502/K.g0,K.p)))*_ss470(K.q0,K.q1,M.R.gr502);/* ritratto liscio (grana < ~1: rasati corti come 29) → niente fili: e' la figurina a dirlo */
+  else if(K.g0>0)K.a=0;
+  /* capelli vicini alla pelle (biondi, brizzolati): i fili spostano i pixel verso la pelle e il bordo diventa seghettato (teste-470 D2: 32 da 0,11 a 2,76 mm) → contrasto ridotto */
+  try{const ca=M.R.ca,pe=M.R.pe;if(K.k1>0&&ca&&pe){const dd=Math.hypot(ca[0]-pe[0],ca[1]-pe[1],ca[2]-pe[2]);K.kc=+dd.toFixed(1);K.a*=_ss470(K.k0,K.k1,dd);}}catch(_e){}return K;}catch(_e){return null;}}
 function _v502(){const M=_VM496;if(M&&M.v502!==undefined)return M.v502;let r=true;try{r=!(typeof window!=='undefined'&&window.__CPM_NO_G502);}catch(_e){}if(M)M.v502=r;return r;}
 function _ora502(){return typeof performance!=='undefined'?performance.now():Date.now();}
 const _LET502={fette:0,msMax:0,ms:0};
