@@ -87,7 +87,11 @@ const p95 = n ? s[Math.min(n - 1, Math.floor(n * 0.95))] : 0;
 const p99 = n ? s[Math.min(n - 1, Math.floor(n * 0.99))] : 0;
 const fps = { n, media: avg ? +(1000 / avg).toFixed(1) : 0, p95ms: +p95.toFixed(0), basso1: p99 ? +(1000 / p99).toFixed(1) : 0, fase: fasePrima };
 
-const heap = async () => page.evaluate(() => performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null);
+/* [giro 496] la crescita si misura sulla memoria TRATTENUTA: raccolta (CDP) prima di ogni lettura. Con le teste PO-700 accese di default la cottura
+   a fette produce spazzatura temporanea (~50 MB per figurina, raccolta quando serve): senza raccolta la finestra di 20 s leggeva +143-183 MB,
+   con la raccolta +19,7 MB (9 teste arrivate: trama + coperture, ~2 MB l'una), a teste spente +1,3 MB. Soglia invariata. */
+const cdp496 = await page.context().newCDPSession(page);
+const heap = async () => { try { await cdp496.send('HeapProfiler.collectGarbage'); } catch (_e) {} return page.evaluate(() => performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null); };
 const rinfo = async () => page.evaluate(() => { try { return window.__CPM_RINFO769 ? window.__CPM_RINFO769() : null; } catch (_e) { return null; } });
 const h0 = await heap(); const r0 = await rinfo(); const heaps = [h0];
 const passi = 5; for (let i = 0; i < passi; i++) { await sleep(MEM_MS / passi); heaps.push(await heap()); }
