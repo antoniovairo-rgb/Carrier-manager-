@@ -119,4 +119,27 @@ Sugli stessi dati della corsa: B salienti velo 8/8 e 6/6, ~30 ms/min; 2D velo 0%
 `CPM_CPU_LENTO=<n>`: ogni pagina aperta dal browser di `launchBrowser` gira con la CPU rallentata n volte (CDP
 `Emulation.setCPUThrottlingRate`). Senza la variabile niente cambia. Serve a riprodurre sul banco il runner conteso.
 
-COMPLETARE-CAMPAGNE
+## 7. Prove sul build finale (impronta del file di gioco `20db46af597f…`, commit c1f1e5a e successivi: questi toccano solo sonde)
+
+Condizioni: CPU della pagina ×4 per volo/ricevente/ingresso/partita2d; quattro-cinque pagine insieme (oltre le tre richieste: load
+medio 9–14 su 4 core). `passaggio-476` gira tre partite intere: senza rallentamento artificiale ma sulla stessa macchina contesa.
+Ogni corsa = guardiano intero, verde **e** rosso.
+
+| guardiano | esito delle 5 corse consecutive | durata per corsa | rosso |
+|---|---|---|---|
+| `partita2d-297` | 5/5 verdi | 252–280 s | A, B e C cadono 5/5 |
+| `ingresso-285` | 5/5 verdi | 917–1.110 s | rosso (durata) 5/5; rosso503 nel tunnel **2,51** in 5/5, verde503 **2,20** in 5/5 |
+| `volo-482` | 5/5 verdi | 977–1.032 s | 5/5; nei campioni scartati del verde 0 col corpo alto, nel rosso 1–5 |
+| `passaggio-476` | 5/5 verdi | 1.159–1.249 s | A e B cadono 5/5 |
+| `ricevente-424` | 4 verdi + 1 «non giudicato» (vedi sotto) | 1.205–1.455 s | difetto in 4–7 scene su 9–10, 5/5 |
+
+**`ricevente-424`, quinta corsa.** gi37/2, prima scena della prima pagina: «lettura di 2,3 s di scena (servono 2,5)». Il gioco chiude la
+scelta con il timer del difensore (src/15, `durataEsitazione221`: 9/12/16 s **di parete**, scelta PO 7.916: «il difensore arriva
+dopo che hai letto»); con 5 pagine e CPU ×4 la prima scena di una pagina nuova (compilazione degli shader) ha impiegato più di 9 s per
+2,5 s di scena. La sonda lo dichiara «non giudicato» (regola 7) invece di giudicare una lettura più corta. Il timer non l'ho toccato
+(è del gioco, deciso dal PO). Sul telefono 2,5 s di scena ≈ 2,5 s reali. Ripetuta al carico richiesto (tre pagine): vedi §8.
+
+**Corse precedenti** (build intermedi, tenute come supporto): `partita2d-297` 5/5 + 3/3 a CPU ×6; `ricevente-424` 4/5 col codice
+prima della lettura-introduzione in scena (rosso su gi69/1, vedi «non verificato»); `volo-482` 3/3 prima di scoprire i tetti di parete.
+
+COMPLETARE-GIRO

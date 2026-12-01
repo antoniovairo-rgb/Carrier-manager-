@@ -26,14 +26,23 @@ export async function misura482(b, port, { gi, scelta, esito = 'success', rosso 
       if (a) s = { ...s, actions: [a, ...s.actions.filter(x => x !== a && x.label !== a.label)] }; window.__CH482 = { text: s.text, acts: s.actions.map(x => x.label) }; } return s; }; });
   /* la scena d'apertura e' quella del motore (P6_LINEE «finta»): dribbling con premio «chance» (drb95) → secondo tempo */
   await page.evaluate(([i]) => { const t = P6_LINEE.find(x => x.k === 'finta'); const a = A(t.l, t.st, t.b, _rew95(t), t.fail, t.n); a.drb95 = true; SITUATIONS[i] = { ...SITUATIONS[i], actions: [a] }; }, [gi]);
-  await page.evaluate(([i]) => window.__CPM_FORCE_SIT(i, true), [gi]); await sleep(1200);
+  /* [giro 503] si risolve quando la scena E' nella scelta (evento), non dopo 1.200 ms fissi: se la scena non era ancora in hl_choose il
+     gioco ignorava la risoluzione e dopo 9 s di parete il timer del difensore risolveva la giocata peggiore (reazione «miss», mai il
+     pugno: catena mai partita, braccio rosso «piazzato» nella catena del giro 503, traccia D:hl_result:miss). */
+  await page.evaluate(([i]) => window.__CPM_FORCE_SIT(i, true), [gi]);
+  const inScelta = await page.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_choose', null, { timeout: 120000, polling: 50 }).then(() => true).catch(() => false);
+  if (!inScelta) { await page.close(); return { gi, errore: 'la scena del dribbling non e\' arrivata alla scelta in 120 s', righe: [] }; }
   const sitTxt = await page.evaluate(([i]) => { const s = SITUATIONS[i]; const k = s.actions.findIndex(a => a.drb95); return { text: s.text, k, lbl: k >= 0 ? s.actions[k].label : null }; }, [gi]);
   if (sitTxt.k < 0) { await page.close(); return { gi, errore: 'nessuna scelta da gol', sitTxt }; }
   /* ATTESA > 0: come nel gioco vero, il risultato del dribbling resta a schermo finche' il giocatore non tocca CONTINUA (la revisione
      taglierebbe a 1,1 s): la revisione si spegne mentre il risultato si apre, si aspetta, si riaccende e si tocca il tasto vero. */
   if (attesa) await page.evaluate(() => { window.__CPM_REVIEW = 0; });
   if (process.env.CPM_TRAP) await page.evaluate(() => window.__CPM_VOLA366({ trap482: 1 }));
+  const nRis0 = await page.evaluate(() => { try { return (window.__CPM_TIMELINE() || []).filter(e => e && (e.type === 'ActionResolved' || e.t === 'ActionResolved' || e.ev === 'ActionResolved')).length; } catch (_e) { return 0; } });
   await page.evaluate(([kk, e]) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(kk); }, [sitTxt.k, 'success']);
+  { const ris = await page.waitForFunction((n0) => { try { return (window.__CPM_TIMELINE() || []).filter(e => e && (e.type === 'ActionResolved' || e.t === 'ActionResolved' || e.ev === 'ActionResolved')).length > n0; } catch (_e) { return false; } }, nRis0, { timeout: 60000, polling: 50 }).then(() => true).catch(() => false);
+    const ult = await page.evaluate(() => { try { const L = (window.__CPM_TIMELINE() || []).filter(e => e && (e.type === 'ActionResolved' || e.t === 'ActionResolved' || e.ev === 'ActionResolved')); const e = L[L.length - 1]; return e ? { ok: e.ok != null ? e.ok : (e.data && e.data.ok), label: (e.data && e.data.label) || e.label || null } : null; } catch (_e) { return null; } });
+    if (!ris || !ult || ult.ok === false) { await page.close(); return { gi, errore: `dribbling non risolto come chiesto (${ris ? JSON.stringify(ult) : 'nessuna risoluzione in 60 s'})`, righe: [] }; } }
   /* [giro 503] il risultato del dribbling si ASPETTA (evento), tetto 300 s dichiarato: prima 30 s di parete e poi avanti comunque — sotto
      carico la revisione si riaccendeva prima del risultato e la catena non partiva (braccio rosso, 0 campioni, «la catena non ha proposto
      la scelta»). */
