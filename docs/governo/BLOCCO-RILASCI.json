@@ -3,24 +3,27 @@
  "attivo": true,
  "rossi": [
   {
-   "guardiano": "statura-eroe-431",
+   "guardiano": "tiro-caricato",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "portiere-410",
+   "guardiano": "pulsante-477",
    "classe": "rosso_nuovo"
   }
  ],
- "sbloccati": [],
- "quando": "2026-11-29T07:27:40.898Z",
- "commit": "c8ac7df489fc49b85fc8e6197a4b0a2d83acb9bd",
- "ramo": "lavoro/205",
- "corsa": "46218203425",
- "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/46218203425",
+ "sbloccati": [
+  "statura-eroe-431",
+  "portiere-410"
+ ],
+ "quando": "2026-12-01T04:24:15.227Z",
+ "commit": "33714640fe4f018c351b4491f0a1f695843efb57",
+ "ramo": "lavoro/207",
+ "corsa": "46551034871",
+ "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/46551034871",
  "treno": {
-  "guardiani": 418,
-  "verdi": 389,
-  "parti": "34/34"
+  "guardiani": 436,
+  "verdi": 387,
+  "parti": "35/35"
  },
  "storia": [
   {
@@ -71,6 +74,15 @@
    "commit": "34adcbf00278294b4398b7f1552b8af34c52a7db",
    "corsa": "46135604830",
    "rossi": []
+  },
+  {
+   "quando": "2026-11-29T07:27:40.898Z",
+   "commit": "c8ac7df489fc49b85fc8e6197a4b0a2d83acb9bd",
+   "corsa": "46218203425",
+   "rossi": [
+    "statura-eroe-431",
+    "portiere-410"
+   ]
   }
  ]
 }
