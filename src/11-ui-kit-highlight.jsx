@@ -1909,7 +1909,22 @@ function buildStadium(scene,homeHex,awayHex,stadCfg={prestige:65,style:0}){
     :[[-sideX+8,-endZ+8],[sideX-8,-endZ+8],[-sideX+8,endZ-8],[sideX-8,endZ-8]];
   try{if(typeof window!=='undefined')window.__CPM_PALI69={tipo:_towerT,sideX:+sideX.toFixed(1),endZ:+endZ.toFixed(1),endD,pos:_towPos.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)])};}catch(_e69){}
   const _onRoof=_towerT==="tetto"&&_roofT!=="none";// senza tetto non esistono bank a tetto → fallback pali
-  const floodH2=_fH2;
+  let floodH2=_fH2;
+  /* [giro 504 · PO-715 seguito, decisione PO 01/12 «Si', alzala»] MISURATO (misura-504, partita vera): la torre «perimetrale» (0,7
+     dell'altezza standard) stava col fondo della testata 2,5 m sopra il colmo della tribuna nel comunale e 3,8 m SOTTO nello spagnolo al
+     telefono (testata nascosta): la torre centrale sembrava appoggiata sul tetto o spariva. Ora l'altezza si misura sul colmo VERO delle
+     tribune gia' costruite davanti a ogni palo (raggi verticali dal palo verso il campo, una volta sola alla costruzione, nessun lavoro per
+     fotogramma): fondo della testata almeno 0,35 dell'altezza standard sopra il colmo, mai piu' basso di prima e mai oltre 1,5 volte lo
+     standard (spagnolo da PC, tre anelli: colmo 27 m). Le luci vere (Spot+Point) e l'alone seguono floodH2 come prima: salgono con lei;
+     l'intensita' delle due luci e' COMPENSATA (_k504) perche' al centro del campo l'irradianza resti quella di prima (stessa formula di
+     three r128 senza luce fisica: coseno d'incidenza x (1-d/distanza)^decadimento). Posizioni dei pali invariate (tunnel 245/285). Rosso window.__CPM_NO_G504: l'altezza del giro 497. Testimone __CPM_LUCI504. */
+  if(_towerT==="perimetrali"&&!_onRoof&&!(typeof window!=='undefined'&&window.__CPM_NO_G504)){try{
+    const _t0=(typeof performance!=='undefined')?performance.now():0;scene.updateMatrixWorld(true);const _occ=[];scene.traverse(o=>{if(o.isMesh&&o.visible&&!o.isSprite)_occ.push(o);});
+    const _rc=new THREE.Raycaster(),_dn=new THREE.Vector3(0,-1,0),_o=new THREE.Vector3();_rc.far=800;let _colmo=0;
+    for(const q of _towPos){const L=Math.hypot(q[0],q[1])||1;for(let k=0;k<=12;k++){const d=k*1.5;_rc.set(_o.set(q[0]-q[0]/L*d,400,q[1]-q[1]/L*d),_dn);const h=_rc.intersectObjects(_occ,false);if(h.length&&h[0].point.y>_colmo)_colmo=h[0].point.y;}}
+    floodH2=Math.min(floodH*1.5,Math.max(_fH2,_colmo+floodH*0.35));
+    if(typeof window!=='undefined')window.__CPM_LUCI504={colmo:+_colmo.toFixed(2),prima:+_fH2.toFixed(2),dopo:+floodH2.toFixed(2),spotY:+(floodH2+5).toFixed(2),pointY:+(floodH2+4).toFixed(2),ms:+(((typeof performance!=='undefined')?performance.now():0)-_t0).toFixed(1),occ:_occ.length};
+  }catch(_e504){floodH2=_fH2;}}
   /* [7.470.0 direttiva PO «migliora riflettori, rendili piu' moderni e prevedi la copertura anche nei
      settori angolari»] LA LUCE A TETTO ERA QUATTRO SCATOLE SUGLI ASSI, e gli ANGOLI restavano al buio:
      i quattro bank stavano a (±0.7·sideX, ±endZ), cioe' sui lati lunghi, e nessuno guardava i settori
@@ -1941,6 +1956,17 @@ function buildStadium(scene,homeHex,awayHex,stadCfg={prestige:65,style:0}){
     _pts.forEach((q,qi)=>{_lq.setFromAxisAngle(new THREE.Vector3(0,1,0),q[2]);_lm.compose(new THREE.Vector3(q[0],endH+3.6,q[1]),_lq,_lv);_led.setMatrixAt(qi,_lm);});
     _led.instanceMatrix.needsUpdate=true;scene.add(_led);
   }catch(_e470L){}}
+  /* [giro 497 · PO-715 seguito, risposta PO 30/11 «Si', portale anche alla torre moderna»] MISURATO (misura-497, comunale, notte,
+     telefono): in PARTITA gli stadi con le torri «perimetrali» (comunale, spagnolo) avevano ancora la torre «legacy» del giro 492 —
+     palo, braccio e tre scatole bianche piatte (18 scatole su 6 torri), testata alta 0,011 del quadro. Ora ogni torre su palo e' quella
+     moderna del 23/09 (fusto rastremato, testata scura a volume con lampade tonde, alone): stessa costruzione della serata, stesse luci
+     vere (Spot+Point), geometrie e materiali condivisi fra le torri. Le posizioni delle torri non cambiano (le due centrali stanno
+     DIETRO le tribune, fuori dal bordo campo: invariante tunnel 245/285). Rosso window.__CPM_NO_G497. */
+  const _g497=!(typeof window!=='undefined'&&window.__CPM_NO_G497);let _tm497=null;
+  /* [giro 504] compensazione delle luci di una torre alzata: rapporto fra l'irradianza al centro del campo (0,0,0) con la luce alla quota del
+     497 (_fH2+dy) e alla quota nuova (floodH2+dy). 1 se la torre non e' stata alzata. */
+  const _k504=(x,z,dy,dist,dec)=>{if(floodH2===_fH2)return 1;const lx=x+(x>0?-5:5),irr=h=>{const d=Math.hypot(lx,h,z);return (h/d)*Math.pow(Math.max(0,1-d/dist),dec);};
+    const a=irr(_fH2+dy),b=irr(floodH2+dy);return b>0?a/b:1;};
   _roofLit.forEach(([x,z,_dir])=>{
     if(_onRoof){// bank luminosi sul bordo del tetto (stadi moderni): niente pali
       const head=new THREE.Mesh(new THREE.BoxGeometry(_dir?7:3.2,0.9,_dir?2.2:3.2),new THREE.MeshBasicMaterial({color:0xfffff0}));
@@ -1955,24 +1981,33 @@ function buildStadium(scene,homeHex,awayHex,stadCfg={prestige:65,style:0}){
        quattro montanti rastremati + crociere istanziate + TESTATA a griglia di proiettori (mini-box
        emissivi su telaio scuro, ballatoio dietro); perimetrali restano pali snelli con fila di tre
        proiettori. Le LUCI (Spot+Point) sono INVARIATE: cambia solo la scenografia. */
-    const _latt=(_towerT==="traliccio"||_towerT==="angolari_alte");
+    const _latt=(_towerT==="traliccio"||_towerT==="angolari_alte"||!!stadCfg.fari492||(_g497&&!!T));/* [giro 497] solo con template (la partita): la serata senza template resta governata da fari492 e dal suo rosso *//* [giro 492 · PO-715 «i riflettori si vedono male»] MISURATO
+       (misura-492): nella serata dello stadio «legacy» la torre era un palo sottile con un braccio e tre scatole bianche piatte, senza alone
+       (la serata non dichiarava la notte). Con stadCfg.fari492 (solo la serata, src/16) la torre e' quella moderna del 23/09: fusto
+       rastremato, testata scura a volume con le lampade tonde, alone. Le luci vere (Spot+Point) sono le stesse. Rosso __CPM_NO_G492. */
     /* [23/09 POC — collaudo PO «bruttissimi i riflettori»] TORRE MODERNA: un solo fusto rastremato color grafite (non piu'
        quattro montanti e crociere che a distanza leggevano come un'impalcatura), testata sottile e scura con LAMPADE TONDE
        calde disposte a griglia, e un ALONE morbido (sprite additivo) che a notte fa brillare la testata come nei broadcast.
        Le luci vere (Spot+Point) sono invariate. Rosso __CPM_NO_FARI23: il traliccio del 7.437. */
     if(_latt&&!(typeof window!=='undefined'&&window.__CPM_NO_FARI23)){
-      const _mastM=new THREE.MeshLambertMaterial({color:0x5b6270});
-      const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.62,floodH2,12),_mastM);mast.position.set(x,floodH2/2,z);scene.add(mast);
       const _gw=_towerT==="angolari_alte"?5.8:4.6,_gh=_towerT==="angolari_alte"?2.9:2.2;
-      const frame=new THREE.Mesh(new THREE.BoxGeometry(_gw+0.3,_gh+0.3,0.32),new THREE.MeshLambertMaterial({color:0x22262e}));
-      frame.position.set(x,floodH2+_gh/2,z);frame.lookAt(0,4,0);scene.add(frame);
-      const neck=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.9,0.5),_mastM);neck.position.set(x,floodH2-0.2,z);scene.add(neck);
       const _cols=_towerT==="angolari_alte"?6:5,_rows=_towerT==="angolari_alte"?3:2;const _cw=_gw/_cols,_ch=_gh/_rows;
-      const lamps=new THREE.InstancedMesh(new THREE.CircleGeometry(Math.min(_cw,_ch)*0.36,14),new THREE.MeshBasicMaterial({color:0xfff4d6}),_cols*_rows);
+      /* [giro 497] geometrie e materiali della torre moderna CONDIVISI fra le torri dello stesso stadio (floodH2 e testata sono uguali
+         per tutte): una volta sola in memoria invece di una per torre. Il buio di notte (src/12, giro 206) passa per un Set di materiali,
+         quindi un materiale condiviso si scurisce una volta sola. Rosso __CPM_NO_G497: una copia per torre, come prima. */
+      const _sh=(_g497&&_tm497)||{mastM:new THREE.MeshLambertMaterial({color:0x5b6270}),mastG:new THREE.CylinderGeometry(0.28,0.62,floodH2,12),
+        frameG:new THREE.BoxGeometry(_gw+0.3,_gh+0.3,0.32),frameM:new THREE.MeshLambertMaterial({color:0x22262e}),neckG:new THREE.BoxGeometry(0.5,0.9,0.5),
+        lampG:new THREE.CircleGeometry(Math.min(_cw,_ch)*0.36,14),lampM:new THREE.MeshBasicMaterial({color:0xfff4d6})};if(_g497)_tm497=_sh;
+      const _mastM=_sh.mastM;
+      const mast=new THREE.Mesh(_sh.mastG,_mastM);mast.position.set(x,floodH2/2,z);mast.userData.faro492="palo";mast.userData.torre497=1;scene.add(mast);
+      const frame=new THREE.Mesh(_sh.frameG,_sh.frameM);
+      frame.position.set(x,floodH2+_gh/2,z);frame.lookAt(0,4,0);frame.userData.faro492="testa";frame.userData.torre497=1;scene.add(frame);
+      const neck=new THREE.Mesh(_sh.neckG,_mastM);neck.position.set(x,floodH2-0.2,z);neck.userData.torre497=1;scene.add(neck);
+      const lamps=new THREE.InstancedMesh(_sh.lampG,_sh.lampM,_cols*_rows);
       lamps.frustumCulled=false;const _pm=new THREE.Matrix4();const _fq=frame.quaternion;let _li=0;
       for(let rr=0;rr<_rows;rr++)for(let cc2=0;cc2<_cols;cc2++){const _off=new THREE.Vector3((cc2+0.5-_cols/2)*_cw,(rr+0.5-_rows/2)*_ch,0.17).applyQuaternion(_fq);
         _pm.makeRotationFromQuaternion(_fq);_pm.setPosition(x+_off.x,floodH2+_gh/2+_off.y,z+_off.z);lamps.setMatrixAt(_li++,_pm);}
-      scene.add(lamps);
+      lamps.userData.torre497=1;scene.add(lamps);
       try{if(!buildStadium._alone23){const c=document.createElement('canvas');c.width=c.height=128;const g2=c.getContext('2d');const rg=g2.createRadialGradient(64,64,0,64,64,64);
           rg.addColorStop(0,'rgba(255,248,225,0.95)');rg.addColorStop(0.25,'rgba(255,240,200,0.45)');rg.addColorStop(1,'rgba(255,240,200,0)');g2.fillStyle=rg;g2.fillRect(0,0,128,128);
           buildStadium._alone23=new THREE.CanvasTexture(c);}
@@ -2007,20 +2042,21 @@ function buildStadium(scene,homeHex,awayHex,stadCfg={prestige:65,style:0}){
       if(_N206){const _hp206=new THREE.Vector3(0,0,0.8).applyQuaternion(_fq);_alone206(x+_hp206.x,floodH2+_gh/2+_hp206.y,z+_hp206.z,_gw*3.6,0.88);}
     } else {
       const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.4,floodH2,8),stM);
-      pole.position.set(x,floodH2/2,z);pole.castShadow=true;scene.add(pole);
+      pole.position.set(x,floodH2/2,z);pole.castShadow=true;pole.userData.faro492="palo";pole.userData.torre497=1;scene.add(pole);
       const arm=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.4,8),stM);
-      arm.position.set(x+(x>0?-4:4),floodH2+2,z);scene.add(arm);
+      arm.position.set(x+(x>0?-4:4),floodH2+2,z);arm.userData.torre497=1;scene.add(arm);
       for(let hp=0;hp<3;hp++){const head=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.8,2.5),new THREE.MeshBasicMaterial({color:0xfffff0}));
-        head.position.set(x+(x>0?-4:4)+(hp-1)*1.7,floodH2+2.5,z);scene.add(head);}
+        head.position.set(x+(x>0?-4:4)+(hp-1)*1.7,floodH2+2.5,z);head.userData.faro492="testa";head.userData.torre497=1;scene.add(head);}
       if(_N206)_alone206(x+(x>0?-4:4),floodH2+2.5,z,13,0.85);
     }
     // SpotLight pointing down at pitch — focused beam, realistic TV look
-    const spot=new THREE.SpotLight(lightColor,1.4,180,Math.PI/5,0.3,1.2);// 3DV-10: 2.8→1.4 meno fluorescente
+    const spot=new THREE.SpotLight(lightColor,1.4*_k504(x,z,5,180,1.2),180,Math.PI/5,0.3,1.2);// 3DV-10: 2.8→1.4 meno fluorescente · [giro 504] compensata
     spot.position.set(x+(x>0?-5:5),floodH2+5,z);
     spot.target.position.set(0,0,0);scene.add(spot);scene.add(spot.target);
     // Soft fill PointLight at lower intensity
-    const fl=new THREE.PointLight(lightColor,0.50,280);fl.position.set(x+(x>0?-5:5),floodH2+4,z);scene.add(fl);// 3DV-10: 1.0→0.50
+    const fl=new THREE.PointLight(lightColor,0.50*_k504(x,z,4,280,1),280);fl.position.set(x+(x>0?-5:5),floodH2+4,z);scene.add(fl);// 3DV-10: 1.0→0.50
   });
+  try{if(typeof window!=='undefined'&&window.__CPM_LUCI504&&floodH2!==_fH2)window.__CPM_LUCI504.k=_towPos.map(q=>[+_k504(q[0],q[1],5,180,1.2).toFixed(3),+_k504(q[0],q[1],4,280,1).toFixed(3)]);}catch(_e504k){}
   try{if(typeof window!=='undefined')window.__CPM_FARI206={notte:_N206,tipo:_onRoof?'tetto':_towerT,teste:_roofLit.length,aloni:_nAl206};}catch(_e206w){}
 
   // Goal nets (wireframe-style transparent planes)
