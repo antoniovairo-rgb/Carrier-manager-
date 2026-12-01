@@ -20328,7 +20328,7 @@ function ThreeMatchView(props){
       // 5.47.17: prima del proprio turno il giocatore ASPETTA alla bocca del tunnel (idle leggero), poi entra
       if(walkT<(mesh._wDelay||0)&&_in411(mesh)){/* [giro 411 PO-677 — rosso __CPM_NO_G411] l'attesa e' la strada dentro il tunnel: la colonna
            cammina verso la bocca a passo d'ingresso e chi ha il ritardo d la raggiunge proprio a walkT = d (stesso orario d'uscita di prima) */
-        mesh.position.x=mesh._wStartX;mesh.position.z=_z411(mesh,walkT);
+        mesh.position.x=mesh._wStartX;mesh.position.z=_z411(mesh,walkT+((typeof window!=='undefined'&&window.__CPM_NO_G503)?0:dt));/* [giro 503 — rosso __CPM_NO_G503] la colonna nel tunnel si mette dove sara' a FINE fotogramma (walkT+dt), come chi cammina fuori (passo v*dt nello stesso fotogramma): col walkT di prima la posizione restava un fotogramma indietro rispetto al tempo di scena e, quando un fotogramma breve seguiva uno lungo, il passo disegnato superava 2,2 u/s (misurato 2,32 sul runner, 2,51 con __CPM_DTREAL) */
         const rawSp=Math.hypot(mesh.position.x-mesh._px,mesh.position.z-mesh._pz)/Math.max(dt,0.001);
         mesh._px=mesh.position.x;mesh._pz=mesh.position.z;mesh._sp+=(rawSp-mesh._sp)*Math.min(dt*8,1);const sp=mesh._sp;
         const da=((0-mesh.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;mesh.rotation.y+=da*Math.min(8*dt,1);mesh.rotation.z*=0.8;

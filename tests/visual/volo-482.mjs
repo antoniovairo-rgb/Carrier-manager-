@@ -19,6 +19,9 @@
             basso il gesto procedurale riscrive la quota in assoluto, quindi li' il congelamento non si vede: misurato, 47% sull'azione intera).
    Servono almeno 6 fotogrammi della scena del tiro e il tocco al picco: sotto, NON GIUDICATO = rosso. Una scelta rossa si rifa' UNA
    volta su pagina nuova (ripetizione dichiarata, PROCESSO «Controlli instabili»).
+   [giro 503] Un campione con la scena nuova nelle props ma non ancora disegnata dal ciclo (lsk != sk) non e' della scena del tiro: e' il
+   corpo dell'ultimo fotogramma della scena prima (pugno a 0,28 u). Era il rosso del runner (1-3% dei campioni, sempre il primo); si
+   stampa a parte («non ancora disegnati»), non si giudica.
    Uso: node volo-482.mjs · CPM_SOLO=verde|rosso · CPM_SCELTE=punta,corsa · CPM_PAR=2 */
 import { startServer, launchBrowser } from './lib/harness.mjs';
 import { misura482 } from './misura-482.mjs';
@@ -37,7 +40,8 @@ function giudica(nome, rosso, R) {
     if (r.at) visto = true; if (visto && !r.at && !r.g) break; fr.push(r); if (!visto) corsa.push(r); }
   const py = fr.map(r => r.py || 0), su = fr.map(r => r.su).filter(x => x != null);
   const mani = corsa.filter(r => r.mani && r.hdy != null).map(r => Math.max(...r.mani.filter(x => x != null)) - r.hdy);
-  const riga = `${fr.length} fotogrammi · tocco a py ${f(R.tocco && R.tocco.py)} · py max ${f(Math.max(...py, 0))} · py>=0,15 azione ${fr.length ? Math.round(100 * py.filter(x => x >= 0.15).length / fr.length) : 0}% corsa ${corsa.length ? Math.round(100 * corsa.filter(r => (r.py || 0) >= 0.15).length / corsa.length) : 0}% · suola mediana ${f(med(su))} max ${f(su.length ? Math.max(...su) : null)} · mano-testa (corsa, ${corsa.length}) max ${f(mani.length ? Math.max(...mani) : null)}`;
+  const nd = R.righe.filter(r => r.nd), ndAlti = nd.filter(r => (r.py || 0) >= 0.15).length;
+  const riga = `${fr.length} fotogrammi (+${nd.length} non ancora disegnati, ${ndAlti} col corpo alto) · tocco a py ${f(R.tocco && R.tocco.py)} · py max ${f(Math.max(...py, 0))} · py>=0,15 azione ${fr.length ? Math.round(100 * py.filter(x => x >= 0.15).length / fr.length) : 0}% corsa ${corsa.length ? Math.round(100 * corsa.filter(r => (r.py || 0) >= 0.15).length / corsa.length) : 0}% · suola mediana ${f(med(su))} max ${f(su.length ? Math.max(...su) : null)} · mano-testa (corsa, ${corsa.length}) max ${f(mani.length ? Math.max(...mani) : null)}`;
   if (fr.length < 6 || corsa.length < 3 || !visto) m.push(`non giudicato: ${fr.length} fotogrammi della scena del tiro, ${corsa.length} della corsa, gesto ${visto ? 'visto' : 'mai visto'} (servono 6 · 3 · visto)`);
   else if (!rosso) { if (Math.max(...py) > 0.02) m.push(`l'eroe vola: quota del corpo ${f(Math.max(...py))} u (tetto 0,02)`);
     if (med(su) > 0.08) m.push(`suola mediana ${f(med(su))} u (tetto 0,08)`); if (mani.length && Math.max(...mani) > 0) m.push(`una mano sopra la testa nella corsa (${f(Math.max(...mani))} u)`); }

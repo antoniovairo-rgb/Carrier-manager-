@@ -28,7 +28,7 @@ export async function apri(b, port, rossi, extra) {
 }
 
 /* apre la scena (indice del catalogo o occasione del motore), aspetta la scelta, risolve, aspetta la fine vera */
-export async function gioca(pg, sc, k, esito, { letturaMs = 2500, kind = null, dove = 'centro' } = {}) {
+export async function gioca(pg, sc, k, esito, { letturaMs = 2500, kind = null, dove = 'centro', letturaScena = false } = {}) {
   const st = await pg.evaluate(([sc]) => { try {
     let idx = sc.gi, temp = false;
     if (sc.occ) { const sit = scenaDalMotoreFascia({ tipo: 'fascia', x: sc.occ[0], y: sc.occ[1], press: sc.occ[2], liberi: 2, cast: { ricevente: { nome: 'Rossi' }, difensore: { nome: 'Langer' } } }, { name: 'Fasce364', stats: { tiro: 70, tecnica: 70, passaggio: 70, dribbling: 70, velocità: 70, fisico: 70 }, ovr: 70 }, sc.seme);
@@ -43,13 +43,21 @@ export async function gioca(pg, sc, k, esito, { letturaMs = 2500, kind = null, d
   if (st.err) return { err: st.err };
   if (k >= st.az.length) { if (st.temp) await pg.evaluate(() => SITUATIONS.pop()); return { err: 'azione assente', st }; }
   await pg.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_choose', null, { timeout: 30000 }).catch(() => {});
-  await sleep(letturaMs);
+  /* [giro 503] letturaScena: la lettura dura letturaMs di TEMPO DI SCENA (ck del testimone, fotogrammi in hl_choose della scena in corso),
+     non di parete: sul runner conteso 2,5 s di parete erano ~0,4 s di scena. Il tetto (2 min) serve solo a non appendersi: se scade,
+     letturaS dice quanta lettura c'e' stata e chi giudica la dichiara non giudicata. Senza l'opzione: attesa di parete come prima. */
+  let letturaS = null;
+  if (letturaScena) {
+    const span = () => pg.evaluate(() => { const F = window.__CPM_F364 || []; let i = F.length - 1; while (i >= 0 && F[i].ph !== 'hl_choose') i--; if (i < 0) return 0; const u = F[i]; let j = i; while (j > 0 && F[j - 1].ph === 'hl_choose' && F[j - 1].ck <= F[j].ck && F[j - 1].sk === u.sk) j--; return u.ck - F[j].ck; }).catch(() => 0);
+    await pg.waitForFunction((L) => { const F = window.__CPM_F364 || []; let i = F.length - 1; while (i >= 0 && F[i].ph !== 'hl_choose') i--; if (i < 0) return false; const u = F[i]; let j = i; while (j > 0 && F[j - 1].ph === 'hl_choose' && F[j - 1].ck <= F[j].ck && F[j - 1].sk === u.sk) j--; return u.ck - F[j].ck >= L; }, letturaMs / 1000, { timeout: 120000, polling: 50 }).catch(() => {});
+    letturaS = +(await span()).toFixed(2);
+  } else await sleep(letturaMs);
   const nScelta = await pg.evaluate(([k, e, kd]) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_FORCE_KIND = kd || undefined; const n = window.__CPM_F364.length; window.__CPM_RESOLVE(k); return n; }, [k, esito, kind]);
   await pg.waitForFunction(() => window.__CPM_FINE241 != null, null, { timeout: 30000 }).catch(() => {});
   await sleep(900);
   const r = await pg.evaluate(() => ({ F: window.__CPM_F364.slice(), fine: window.__CPM_FINE241, bj: (window.__CPM_BJ478 || []).slice(), out: window.__CPM_OUTCOME || null }));
   await pg.evaluate((t) => { window.__CPM_FORCE_KIND = undefined; if (t) SITUATIONS.pop(); }, st.temp);
-  return { st, nScelta, ...r, errori: (pg.__err364 || []).slice() };
+  return { st, nScelta, letturaS, ...r, errori: (pg.__err364 || []).slice() };
 }
 
 /* un numero per difetto, tutto dai fotogrammi del testimone */

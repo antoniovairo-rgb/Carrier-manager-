@@ -14,9 +14,9 @@ export function save166(nome) {
 /* Apre la carriera sul salvataggio sintetico e porta alla prima settimana con una giornata di lega. Ritorna {page, ctx, b, srv, W, errs}. */
 /* [giro 175] vel = velocita' della partita ('1' · '1.5' · '2') · glb = corpi 3D accesi · reseed = seme del flusso di prova di rng()/pick()
    (in produzione e' Math.random: cambiarlo fra due giri prova che nessun sorteggio senza seme entra nella partita). */
-export async function apriCarriera166({ vp = { width: 412, height: 915 }, init = {}, nome, patch = null, mobile = false, vel = '1', glb = false, reseed = null } = {}) {
+export async function apriCarriera166({ vp = { width: 412, height: 915 }, init = {}, nome, patch = null, mobile = false, vel = '1', glb = false, reseed = null, dsf = 2 } = {}) {
   const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
-  const ctx = await b.newContext(mobile ? { viewport: vp, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: vp, deviceScaleFactor: 1 });
+  const ctx = await b.newContext(mobile ? { viewport: vp, isMobile: true, hasTouch: true, deviceScaleFactor: dsf } : { viewport: vp, deviceScaleFactor: 1 });
   const page = await ctx.newPage(); await installCdnRoutes(page);
   const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 160)));
   await page.addInitScript(({ s, init, vel, glb, reseed }) => { window.__CPM_GLB = !!glb; if (reseed != null) window.__CPM_RESEED_PENDING = reseed; for (const k of Object.keys(init)) window[k] = init[k];
@@ -141,7 +141,10 @@ export async function gioca166(page, modo, { seme = 7300, tetto = 420000, foto =
 
 /* La sequenza del libro mastro senza i campi di strumentazione (come il giro 161: ts/t = orologio da polso, npd = distanza letta
    da matchPlayers, non seedata). */
-export function seq166(ev) { return ev.map(e => { const o = {}; for (const k of Object.keys(e).sort()) if (k !== 'ts' && k !== 't' && k !== 'npd') o[k] = e[k]; return o; }); }
+/* [giro 503] fuori anche «corpi232»: e' l'attesa dei corpi 3D al calcio d'inizio, misurata in ms di PARETE (attesaMs) e scritta solo se
+   al primo controllo i corpi non erano pronti — quindi presenza e valore dipendono dalla velocita' della macchina (passaggio-476 su
+   GitHub: «prima differenza alla voce 0: attesaMs 990 | 1009»). Non e' un fatto della partita. */
+export function seq166(ev) { return ev.filter(e => e && e.ev !== 'corpi232').map(e => { const o = {}; for (const k of Object.keys(e).sort()) if (k !== 'ts' && k !== 't' && k !== 'npd') o[k] = e[k]; return o; }); }
 
 /* Dalla schermata finale alla carriera: chiude giornale/intervista e legge la voce di matchHistory. */
 export async function chiudi166(page, { tetto = 60000 } = {}) {

@@ -40,7 +40,7 @@ const OSSERVA = () => {
     if (!b) { O.err.push('pulsante assente al tocco ' + n + ' (fase ' + f + ')'); return false; }
     const r = b.getBoundingClientRect(); const pr = { n, f, min: cl(), score: sc(), modoPrima: b.getAttribute('data-modo'), etichetta: (b.getAttribute('aria-label') || ''), area: [Math.round(r.width), Math.round(r.height)], t: performance.now() };
     b.click(); O.tocchi.push(pr);
-    setTimeout(() => { const b2 = document.querySelector('[data-cpm="salienti476"]'); pr.dopo = { f: window.__CPM_PHASE ? window.__CPM_PHASE() : null, min: cl(), score: sc(), modo: b2 && b2.getAttribute('data-modo'), testo: b2 ? (b2.textContent || '') : null }; }, 150);
+    setTimeout(() => { const b2 = document.querySelector('[data-cpm="salienti476"]'); pr.dopo = { f: window.__CPM_PHASE ? window.__CPM_PHASE() : null, min: cl(), score: sc(), modo: b2 && b2.getAttribute('data-modo'), testo: b2 ? ((b2.textContent || '') + ' ' + (b2.getAttribute('aria-label') || '')).trim() : null };/* [giro 503] dal giro 490 nelle scene il tasto e' solo icona: quello che dice lo dice l'aria-label */ }, 150);
     return true; };
   const iv = setInterval(() => { try {
     const f = window.__CPM_PHASE ? window.__CPM_PHASE() : null, m = cl(), s = sc();
@@ -56,7 +56,7 @@ const OSSERVA = () => {
 };
 
 async function partita({ rosso = false, tocchi = false, foto = false } = {}) {
-  const A = await apriCarriera166({ init: rosso ? { ...INIT, __CPM_NO_G476: true } : INIT, nome: NOME, vp: VP, mobile: true, glb: true, vel: '2' });
+  const A = await apriCarriera166({ init: rosso ? { ...INIT, __CPM_NO_G476: true } : INIT, nome: NOME, vp: VP, mobile: true, glb: true, vel: '2', dsf: FOTO ? 2 : 1 });/* [giro 503] densita' 1 (tocco e isMobile restano): a densita' 2 il gioco fluido 2D costava ~25 s di parete per minuto sul banco (rasterizzazione software delle due tele), contro ~2,5 a densita' 1 — oltre 25 min a partita; nessun controllo giudica pixel (l'area del tasto e' in px CSS). Le foto restano a densita' 2. */
   let r = { finita: false, ev: [], note: ['non aperta'] }, O = null;
   try {
     if (!A.W) return { r, O, errs: A.errs, W: null };
@@ -91,15 +91,18 @@ function giudica(R, P, rosso) {
   const tr = [];
   const tFine = S.length ? S[S.length - 1][0] : 0;
   for (let i = 0; i < T.length; i++) { const t0 = T[i].t, t1 = i + 1 < T.length ? T[i + 1].t : tFine;
-    const seg = S.filter(x => x[0] >= t0 + 300 && x[0] <= t1 && x[1] === 'playing');
-    tr.push({ n: T[i].n, verso: T[i].dopo && T[i].dopo.modo, velo: seg.length ? seg.filter(x => x[5]).length / seg.length : null, campo: seg.length ? seg.filter(x => x[6]).length / seg.length : null, passo: passo(S, t0 + 300, t1) }); }
+    /* [giro 503] il tratto comincia DOPO il campione del tocco, senza i 300 ms di margine: in modalita' salienti i minuti corrono a ~30 ms
+       l'uno e la scena seguente arriva in ~290 ms (misurato sul banco e su GitHub: «velo -», tratto vuoto). Il velo c'e' dal primo
+       campione dopo il tocco (+35 ms). */
+    const seg = S.filter(x => x[0] > t0 && x[0] <= t1 && x[1] === 'playing');
+    tr.push({ n: T[i].n, verso: T[i].dopo && T[i].dopo.modo, velo: seg.length ? seg.filter(x => x[5]).length / seg.length : null, campo: seg.length ? seg.filter(x => x[6]).length / seg.length : null, passo: passo(S, t0 + 1, t1) }); }
   const bOk = tr.length === 4 && tr.every(x => x.velo != null && x.passo != null && (x.verso === 'salienti' ? (x.velo >= 0.9 && x.passo <= 400) : (x.velo <= 0.05 && x.campo >= 0.9 && x.passo >= 600)));
   ok('B velo e passo del minuto nei tratti (salienti: velo, <= 400 ms/min · 2D: campo, >= 600 ms/min)', bOk, tr.map(x => `${x.n}→${x.verso}: velo ${x.velo == null ? '-' : Math.round(x.velo * 100) + '%'} campo ${x.campo == null ? '-' : Math.round(x.campo * 100) + '%'} ${x.passo == null ? '-' : x.passo + ' ms/min'}`).join(' · '));
   const t2 = T[1], t4 = T[3];
-  ok('C cambio a scena in corso non la interrompe (intro e scelta restano, «dopo la scena»)', !!t2 && !!t4 && t2.f === 'hl_intro' && t2.dopo && /hl_intro|hl_move/.test(t2.dopo.f) && /dopo la scena/.test(t2.dopo.testo || '') && t4.f === 'hl_choose' && t4.dopo && /hl_choose|hl_result/.test(t4.dopo.f) && /dopo la scena/.test(t4.dopo.testo || '')
+  ok('C cambio a scena in corso non la interrompe (intro e scelta restano, «dopo la scena»)', !!t2 && !!t4 && t2.f === 'hl_intro' && t2.dopo && /hl_intro|hl_move/.test(t2.dopo.f) && /dopo la scena/i.test(t2.dopo.testo || '') && t4.f === 'hl_choose' && t4.dopo && /hl_choose|hl_result/.test(t4.dopo.f) && /dopo la scena/i.test(t4.dopo.testo || '')
     && S.some(x => x[0] > t4.t && x[1] === 'hl_result'),
     [t2, t4].filter(Boolean).map(t => `${t.n}: ${t.f}→${t.dopo && t.dopo.f} «${t.dopo && t.dopo.testo}»`).join(' · '));
-  let indietro = []; for (let i = 1; i < S.length; i++) { const a = S[i - 1], b = S[i]; if (a[2] != null && b[2] != null && b[2] < a[2]) indietro.push(`min ${a[2]}→${b[2]}`); if (a[3] != null && b[3] != null && (b[3] < a[3] || b[4] < a[4])) indietro.push(`gol ${a[3]}-${a[4]}→${b[3]}-${b[4]}`); }
+  let indietro = []; for (let i = 1; i < S.length; i++) { const a = S[i - 1], b = S[i]; if (a[2] != null && b[2] != null && b[2] < a[2] && !/^(ceremony|ended)$/.test(b[1])) indietro.push(`min ${a[2]}→${b[2]}`);/* [giro 503] al fischio il gioco scrive il minuto 90 di proposito (src/15: cpmEv('fine',{min:90,minVero}) e return 90) e il tabellone mostra FT: in ceremony/ended il minuto non e' a schermo */ if (a[3] != null && b[3] != null && (b[3] < a[3] || b[4] < a[4])) indietro.push(`gol ${a[3]}-${a[4]}→${b[3]}-${b[4]}`); }
   const alTocco = T.map(t => t.dopo && t.dopo.min >= t.min && JSON.stringify(t.dopo.score) === JSON.stringify(t.score));
   ok('D minuto e punteggio mai all\'indietro (campioni ogni 5 ms), continui al tocco', S.length > 50 && !indietro.length && alTocco.length === 4 && alTocco.every(Boolean),
     `${S.length} campioni · indietro ${indietro.length ? indietro.slice(0, 4).join(', ') : 0} · al tocco ${T.map(t => `${t.min}'→${t.dopo && t.dopo.min}' ${JSON.stringify(t.score)}`).join(' · ')}`);

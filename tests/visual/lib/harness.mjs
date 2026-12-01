@@ -127,7 +127,18 @@ export async function launchBrowser() {
   const executablePath = process.env.CPM_CHROME
     || (systemChrome && fs.existsSync(systemChrome) ? systemChrome : null);
   if (executablePath) _opts.executablePath = executablePath;
-  return chromium.launch(_opts);
+  const br = await chromium.launch(_opts);
+  /* [giro 503] CPM_CPU_LENTO=<n>: ogni pagina aperta da questo browser gira con la CPU rallentata n volte (CDP
+     Emulation.setCPUThrottlingRate), per riprodurre sul banco il runner GitHub conteso. Solo strumento di collaudo: senza la
+     variabile il browser e' quello di sempre. */
+  const lento = +process.env.CPM_CPU_LENTO || 0;
+  if (lento > 1) {
+    const frena = async pg => { try { const cdp = await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: lento }); } catch (e) {} };
+    const nc = br.newContext.bind(br);
+    br.newContext = async (...a) => { const c = await nc(...a); const np = c.newPage.bind(c); c.newPage = async (...q) => { const pg = await np(...q); await frena(pg); return pg; }; return c; };
+    br.newPage = async (...a) => { const c = await br.newContext(...a); const pg = await c.newPage(); pg.close = (o => async (...q) => { await o(...q); await c.close().catch(() => {}); })(pg.close.bind(pg)); return pg; };
+  }
+  return br;
 }
 
 /* Route-interception: serve le UMD CDN (React/Three/Babel/Phaser) da node_modules locali.

@@ -33,7 +33,12 @@ export async function misura482(b, port, { gi, scelta, esito = 'success', rosso 
   while (Date.now() - t0 < 70000) { await sleep(200);
     const r = await page.evaluate(() => { const s = window.__CPM_VOLA366 && window.__CPM_VOLA366(); const g = window.__CPM_GST || {}; if (!s) return null; const e = s.corpi.find(c => c.eroe); if (!e) return null;
       const st = window.__CPM_STATE && window.__CPM_STATE(); return { fase: s.fase, sk: s.sk, hp: s.hp, lsk: s.lsk, su: e.su, r1: e.r[1], py: e.py, vy: e.vy, hd: e.hd && e.hd[1], g: e.g, gw: e.gw, cl: e.cl, at: g.at, aT: g.aT, ch: !!window.__CH482, cel: window.__CPM_CELN | 0, out: st && st.outcome ? (st.outcome.key || st.outcome.k || '') : '', mani: e.mani || null, hdy: e.hd && e.hd[1] }; });
-    if (!r) continue; if (sk0 == null) sk0 = r.sk; r.catena = r.sk !== sk0; r.t = Date.now() - t0; righe.push(r);
+    if (!r) continue; if (sk0 == null) sk0 = r.sk; r.catena = r.sk !== sk0; r.t = Date.now() - t0;
+    /* [giro 503] fase e scena del testimone vengono dalle props React, quota e ossa dall'ULTIMO FOTOGRAMMA DISEGNATO: fra il commit della
+       scena nuova e il primo fotogramma che la disegna (lsk, scritto dal ciclo di disegno) il campione mescola la scena nuova col corpo
+       della vecchia (il pugno a 0,28 u): un fotogramma che nessuno vede. Sul runner (fotogrammi da 300+ ms, campioni ogni 200 ms) capitava
+       a ogni scelta. Quel campione non e' della scena del tiro: si marca «nd» e chi giudica lo conta a parte. */
+    if (r.catena && r.sk != null && String(r.fase || '').indexOf('hl_') === 0 && r.lsk != r.sk) { r.catena = false; r.nd = true; } righe.push(r);
     if (!toccato && (attesa === 'picco' ? (r.hp && r.hp[1] === 'fist' && r.hp[0] >= 0.75) : r.t >= attesa)) { tocco = { t: r.t, py: r.py, hp: r.hp }; toccato = true; await page.evaluate(() => { const bt = document.querySelector('[data-cpm="continua-hl-v2"]'); if (bt) bt.click(); else { const e = document.querySelector('[data-cpm="esito"]'); if (e) e.click(); } }); }
     if (!risolto && r.catena && (r.fase === 'hl_choose' || r.fase === 'hl_move')) { risolto = true; await sleep(800); await page.evaluate(([e]) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(0); }, [esito]); }
     if (foto && !fotoFatta && r.catena && r.fase === 'hl_choose') { fotoFatta = true; await page.evaluate(() => { window.__CPM_FROZEN = true; }); await sleep(300); const cv = await page.$('canvas'); try { await (cv || page).screenshot({ path: foto, timeout: 60000 }); } catch (_e) {} await page.evaluate(() => { window.__CPM_FROZEN = false; }); }

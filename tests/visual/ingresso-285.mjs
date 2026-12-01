@@ -6,22 +6,25 @@
    proiezione sulla camera vera (in quadro = dentro l'NDC) e distanza dal posto assegnato (_wx,_wz).
    Misure: durata di scena (ultimo `s` della fase walkout), velocita' massima di un corpo IN QUADRO in due fotogrammi consecutivi (la coppia che
    attraversa uno stacco e' esclusa: e' un taglio di montaggio, non un movimento), squadra schierata alla fine (distanza massima dal posto), stacchi.
-   Bracci: verde · rosso (__CPM_NO_ING285 = durata di prima, nessuno stacco). CPM_FORZA_ROSSO=1 applica il rosso anche al braccio verde (prova del guardiano).
+   Bracci: verde · rosso (__CPM_NO_ING285 = durata di prima, nessuno stacco).
+   [giro 503] + verde503 · rosso503: stessi giudizi con __CPM_DTREAL (dt di scena = tempo reale del fotogramma, fino a 0,3 s, invece del tetto
+   0,05): e' il caso del runner conteso, dove un fotogramma breve dopo uno lungo faceva leggere 2,32 u/s nel tunnel (la colonna stava un
+   fotogramma indietro rispetto al tempo di scena). rosso503 = __CPM_NO_G503 (posizione di prima) deve passare il tetto (misurato 2,51). CPM_FORZA_ROSSO=1 applica il rosso anche al braccio verde (prova del guardiano).
    Soglie: CPM_DMIN/CPM_DMAX (default 14..18 s), CPM_VMAX (default 2,3 u/s), CPM_STACCHI_MIN (default 1), CPM_SCHIERA_MAX (default 0,6 u).
    Uso: CPM_CHROME=/opt/pw-browsers/chromium PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node ingresso-285.mjs */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.json', import.meta.url)));
-const BRACCI = (process.env.CPM_BRACCI || 'verde,rosso').split(',');
+const BRACCI = (process.env.CPM_BRACCI || 'verde,rosso,verde503,rosso503').split(',');
 const DMIN = +(process.env.CPM_DMIN || 14), DMAX = +(process.env.CPM_DMAX || 18), VMAX = +(process.env.CPM_VMAX || 2.3);
 const SMIN = +(process.env.CPM_STACCHI_MIN || 1), SCH = +(process.env.CPM_SCHIERA_MAX || 0.6), FORZA = !!process.env.CPM_FORZA_ROSSO;
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
 async function giro(braccio) {
-  const rosso = braccio === 'rosso' || FORZA;
+  const rosso = braccio === 'rosso' || braccio === 'rosso503' || FORZA;
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' }); await installCdnRoutes(ctx);
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 140)));
-  await page.addInitScript(o => { window.__CPM_PRESENT = 1; window.__CPM_WALKTEST74 = 1; window.__CPM_WALK245 = []; window.__CPM_GLB = true; if (o.r) window.__CPM_NO_ING285 = true; localStorage.setItem('cpm-v3', JSON.stringify(o.s)); }, { s: SAVE, r: rosso });
-  const out = { braccio: rosso && braccio !== 'rosso' ? braccio + '+forzato' : braccio };
+  await page.addInitScript(o => { window.__CPM_PRESENT = 1; window.__CPM_WALKTEST74 = 1; window.__CPM_WALK245 = []; window.__CPM_GLB = true; if (o.r) window.__CPM_NO_ING285 = true; if (o.dtr) window.__CPM_DTREAL = true; if (o.r503) window.__CPM_NO_G503 = true; localStorage.setItem('cpm-v3', JSON.stringify(o.s)); }, { s: SAVE, r: rosso && braccio !== 'rosso503', dtr: /503/.test(braccio), r503: braccio === 'rosso503' });
+  const out = { braccio: rosso && braccio !== 'rosso' && braccio !== 'rosso503' ? braccio + '+forzato' : braccio };
   try {
     await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });
     await page.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 60000 }); await sleep(1200);
@@ -74,7 +77,7 @@ async function giro(braccio) {
     if (R.length) { const n = R[0].B.length; for (let j = 0; j < n; j++) { let a = 0;
       for (let i = 1; i < R.length; i++) { if (R[i].cut !== R[a].cut) { if (j === 0) tagli++; a = i; continue; }
         if (R[i].s - R[a].s < 0.5 || R[i].B.length !== n) continue;
-        if (R[a].B[j][2] && R[i].B[j][2]) { coppie++; const v = Math.hypot(R[i].B[j][0] - R[a].B[j][0], R[i].B[j][1] - R[a].B[j][1]) / (R[i].s - R[a].s); if (v > vmax) { vmax = v; quando = +R[i].s.toFixed(2); } }
+        if (R[a].B[j][2] && R[i].B[j][2]) { coppie++; const v = Math.hypot(R[i].B[j][0] - R[a].B[j][0], R[i].B[j][1] - R[a].B[j][1]) / (R[i].s - R[a].s); if (v > vmax) { vmax = v; quando = +R[i].s.toFixed(2); out.vmaxDett = { j, a: [+R[a].s.toFixed(3), +R[a].B[j][0].toFixed(3), +R[a].B[j][1].toFixed(3)], b: [+R[i].s.toFixed(3), +R[i].B[j][0].toFixed(3), +R[i].B[j][1].toFixed(3)], mezzo: R.slice(a, i + 1).map(x => [+x.s.toFixed(3), +x.B[j][0].toFixed(3), +x.B[j][1].toFixed(3)]) }; } }
         a = i; } } }
     out.vmaxQuadro = +vmax.toFixed(2); out.vmaxAs = quando; out.coppieQuadro = coppie; out.tagliSaltati = tagli;
     out.residuoFine = R.length ? +R[R.length - 1].resid.toFixed(2) : null;
@@ -95,6 +98,9 @@ function verde(V, nome) {
   if (V.errori.length) g.push(nome + ': errori di pagina ' + V.errori.join(' | '));
 }
 if (R.verde) verde(R.verde, FORZA ? 'verde(forzato)' : 'verde');
+if (R.verde503) verde(R.verde503, 'verde503 (dt reali)');
+if (R.rosso503) { const Z = R.rosso503; if (!ok(Z)) g.push('rosso503: non misurato ' + JSON.stringify(Z));
+  else if (!(Z.vmaxQuadro > VMAX)) g.push(`rosso503 (__CPM_NO_G503, dt reali): il passo oltre il tetto non si vede (${Z.vmaxQuadro} u/s)`); }
 if (R.rosso) { const Z = R.rosso; if (!ok(Z)) g.push('rosso: non misurato ' + JSON.stringify(Z));
   else if (!(Z.durataScena > DMAX || Z.stacchi < SMIN)) g.push('rosso: il difetto non si vede ' + JSON.stringify(Z)); }
 if (g.length) { console.log('❌ ingresso-285'); g.forEach(x => console.log('  · ' + x)); process.exit(1); }
