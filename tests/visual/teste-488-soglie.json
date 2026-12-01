@@ -1,0 +1,9 @@
+{
+ "_nota": "Soglie di teste-488-volti.mjs, fissate il 29/11 DOPO la misura dei due bracci sul banco (verde = giro 488 · rosso = window.__CPM_NO_G488), a meta' strada fra il peggiore dei verdi e il migliore dei rossi che devono cadere. Misure: occhi verde 0,5-2,2 · rosso 6,0-19,5 | bocca verde 0-0,2 · rosso 0,2-21,8 (cadono 84 e 858: 21,8 e 3,6; gli altri rossi hanno la bocca giusta anche nel catalogo) | cucitura verde 1,8-6,9 · rosso 1,3-14,2 (cadono 858, 12 e 773: 12,2 · 14,2 · 10,3; su 84 e 129 il verde e' PEGGIORE del rosso: 6,0 contro 3,0 e 6,9 contro 5,2) | mm per texel verde 0,71 · rosso 0,98 | lod0-lod2 verde -0,005…+0,004 · rosso 0,034-0,066 | pepe verde 11,5 · rosso 0.",
+ "occhi": 4.1,
+ "bocca": 1.9,
+ "cucitura": 8.6,
+ "mmTexel": 0.85,
+ "lod": 0.019,
+ "pepe": 5.8
+}

@@ -1,0 +1,4 @@
+{ "nota": "giro 496: soglie fissate dopo la misura dei due bracci (rapporto docs/sviluppo/RAPPORTO-giro496.md). A: verde 229-297 ms, rosso 1.303-1.727 ms. C: verde giorno 1,17 notte 0,92 peggiore 1,36; rosso 1,45 · 1,26 · 2,03. R: verde 1,38, rosso 2,26.",
+  "A_max": 700, "A_rosso_min": 700,
+  "C_giorno": 1.33, "C_notte": 1.14, "C_max": 1.70,
+  "R_corti": 1.60 }
