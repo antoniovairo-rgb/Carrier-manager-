@@ -10781,8 +10781,14 @@ function _auditCopyrightSafety(){
         testi.push(c.a||"",String(c.n||"").replace(/^(FC|AC|AS|SC|CF|CD|US|SS|SV|RC)\s+/i,""),_stad(c.id));_cori.forEach(t=>testi.push(t.replace(/\[CLUB\]/g,c.n)));
         const vecchie=[];const pr=(typeof _PRIMA453!=="undefined"&&_PRIMA453[c.id]&&!_NO_G453)?_PRIMA453[c.id]:null;
         if(pr)_n458(pr[0]).trim().split(" ").forEach(w=>{if(w.length>=4&&!_vuote.has(w)&&_n458(c.n).indexOf(w)<0)/* parola gia' dentro il nome nuovo (Emscher → Emschertal): scelta del 453, non un residuo */vecchie.push(" "+w+" ");});
+        /* [giro 495 · PO-718, riparazione di nomi-248/nomi-251/nomi-453/soprannomi-460] l'eccezione DICHIARATA dal PO per i 14 soprannomi
+           (460) e per i 12 nomi veri (464) era applicata alla scansione del 453 ma non a questa: gli striscioni di un club sono costruiti
+           col suo NOME (toponimo, sigla, nome corto, cori con [CLUB]), quindi «FORZA STAMFORD» per FC Stamford contava come riferimento
+           (4836 hit su 7.999.221). Qui vale la stessa regola: la parola si ammette SOLO negli striscioni del PROPRIO club (460: non nel
+           nome dello stadio; 464: anche nel suo stadio). La parola nello striscione di un altro club resta un hit. Rosso __CPM_NO_G495B. */
+        const _amm495=(typeof window!=="undefined"&&window.__CPM_NO_G495B)?[]:[..._CR_ECC460.filter(([ew,cn])=>cn===c.n).map(([ew])=>[ew,false]),..._CR_ECC464.filter(([ew,cn])=>cn===c.n).map(([ew])=>[ew,true])];
         const visti=new Set();testi.forEach(t=>{if(!t)return;const x=_n458(t);
-          W458.forEach((nw,i)=>{if(x.indexOf(nw)>=0){const k="Z"+i+"|"+t;if(!visti.has(k)){visti.add(k);hits.push("STADIO-458 ("+c.id+"): \""+t+"\" ~ "+_CR_ZONE453[i]);}}});
+          W458.forEach((nw,i)=>{if(x.indexOf(nw)>=0&&!_amm495.some(([ew,st])=>ew===_CR_ZONE453[i]&&(st||t!==_stad(c.id)))){const k="Z"+i+"|"+t;if(!visti.has(k)){visti.add(k);hits.push("STADIO-458 ("+c.id+"): \""+t+"\" ~ "+_CR_ZONE453[i]);}}});
           vecchie.forEach(w=>{if(x.indexOf(w)>=0){const k="V"+w+"|"+t;if(!visti.has(k)){visti.add(k);hits.push("STADIO-458 ("+c.id+"): \""+t+"\" ~ nome di prima «"+pr[0]+"»");}}});});
         if(pr&&!_NO_G453&&CLUB_FOUNDED[c.id]&&Y===String(CLUB_FOUNDED[c.id]))hits.push("STADIO-458 ("+c.id+"): anno di fondazione del club vero "+Y+" sugli striscioni");});
     }
@@ -46568,6 +46574,14 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                 restavano tagliate di 4-5 px («FF» per FFT, «WO» contro lo stemma). Rosso __CPM_NO_G203. */}
             {!(typeof window!=='undefined'&&window.__CPM_NO_G203)&&<style>{'@media (max-width:419px) and (pointer:coarse){[data-cpm="barra"] [data-cpm="scudo-casa"],[data-cpm="barra"] [data-cpm="scudo-ospiti"]{padding:0 4px!important;gap:4px!important}[data-cpm="barra"] [data-cpm="scudo-casa"]>svg,[data-cpm="barra"] [data-cpm="scudo-ospiti"]>svg{width:22px;height:24.2px;flex:0 0 auto}}'
               +'@media (max-width:389px) and (pointer:coarse){[data-cpm="barra"] [data-cpm="scudo-casa"],[data-cpm="barra"] [data-cpm="scudo-ospiti"]{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:1px!important;padding:0 3px!important}[data-cpm="barra"] [data-cpm="scudo-casa"]>svg,[data-cpm="barra"] [data-cpm="scudo-ospiti"]>svg{width:19px;height:20.9px}[data-cpm="barra"] [data-cpm="barra-nome-182"]{align-self:stretch;text-align:center!important;line-height:1.15}}'}</style>}
+            {/* [giro 495 · PO-718, riparazione di nomi-190/nomi-182] la testata del giro 475 (quattro posti da 28 px a passo 44 ai lati del
+                punteggio, con ogni puntatore) ha portato il centro da 117 a 234 px: a 375-390 px le strisce degli stemmi sono scese da 106-120 a
+                47-61 px e il nome aveva 10-16 px (nemmeno la sigla ci stava: «GRA» tagliata), a 412 col dito 24 px. Il motivo per cui la regola
+                del giro 203 valeva solo col dito («col mouse il centro e' largo ~126 px») non c'e' piu': sotto i 600 px, con ogni puntatore,
+                stemma SOPRA e nome SOTTO su tutta la striscia, e margini della barra e del centro stretti (barra 10→4, centro 6→0: l'area di
+                tocco dei tasti sporge 9 px, resta sopra la striscia e non sopra un altro tasto). Pulsanti, passo e punteggio del 475 invariati.
+                Rosso __CPM_NO_G495 (testata 475 con la barra di prima). */}
+            {_g475&&!(typeof window!=='undefined'&&window.__CPM_NO_G495)&&<style>{'@media (max-width:599px){[data-cpm="barra"]{padding:0 4px!important}[data-cpm="barra"]>[data-cpm="centro495"]{padding:0!important}[data-cpm="barra"] [data-cpm="scudo-casa"],[data-cpm="barra"] [data-cpm="scudo-ospiti"]{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:1px!important;padding:0 3px!important}[data-cpm="barra"] [data-cpm="scudo-casa"]>svg,[data-cpm="barra"] [data-cpm="scudo-ospiti"]>svg{width:19px;height:20.9px;flex:0 0 auto}[data-cpm="barra"] [data-cpm="barra-nome-182"]{align-self:stretch;text-align:center!important;line-height:1.15}}'}</style>}
             <div data-cpm="barra" data-v2={1} data-specchio={_swap893?1:0} style={{height:60,boxSizing:"border-box",display:"flex",alignItems:"center",justifyContent:"space-between",flexDirection:_swap893?"row-reverse":"row",padding:"0 10px",borderBottom:"1px solid rgba(255,255,255,0.08)",background:TINTE.bg,flex:"0 0 auto",gap:6}}>
               {/* Home team — solo scudetto e nome: il risultato ora sta al centro, unico */}
               <div data-cpm="scudo-casa" key={"scudo-casa-"+(_swap893?1:0)} style={{display:"flex",alignItems:"center",gap:6,minWidth:0,flex:1,flexDirection:_swap893?"row-reverse":"row",justifyContent:"flex-start",animation:_swap893?"cpmSwapCasa905 .6s ease-out":"none",..._strisciaV2(_fH3)}}>
@@ -46576,7 +46590,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
               </div>
               {/* Centro — risultato UNICO, minuto col puntino, etichetta di competizione piccola sotto */}
               {!(typeof window!=='undefined'&&window.__CPM_NO_G96B_D15)&&<style>{'@media(pointer:coarse){.cpm-t40m:not([style*="position"]){position:relative;z-index:1;}.cpm-t40m::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,'+(_no108("13")?42:44)+'px);height:max(100%,'+(_no108("13")?42:44)+'px);transform:translate(-50%,-50%);}}'}</style>}{/* [giro 108 G180-13] l'area di tocco allargata passa da 42 a 44 px (la soglia del collaudo). Rosso __CPM_NO_G108_13 */}
-              <div style={{display:"flex",flexDirection:"column",alignItems:"center",flex:"0 0 auto",padding:"0 6px",minWidth:0}}>
+              <div data-cpm="centro495" style={{display:"flex",flexDirection:"column",alignItems:"center",flex:"0 0 auto",padding:"0 6px",minWidth:0}}>
                 <div data-cpm="comandi475" style={_g475?{display:"flex",alignItems:"center",gap:8}:{display:"contents"}}>
                 {_g475&&<div style={{display:"flex",gap:_GAP475}}>{_fasiCmd475&&_tPausa475}{_fasiCmd475&&!_sh173&&_tVel475}</div>}
                 <div data-cpm="risultato-v2" style={{fontSize:FS.h,fontWeight:900,lineHeight:1,letterSpacing:.4,fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap",background:TINTE.testo,borderRadius:RAD.xs,padding:"2px 9px",fontFamily:FONT_TV,fontWeight:800,..._g475?{height:_LATO475,boxSizing:"border-box",display:"flex",alignItems:"center"}:{}}}>

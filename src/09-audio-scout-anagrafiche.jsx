@@ -1345,8 +1345,14 @@ function _auditCopyrightSafety(){
         testi.push(c.a||"",String(c.n||"").replace(/^(FC|AC|AS|SC|CF|CD|US|SS|SV|RC)\s+/i,""),_stad(c.id));_cori.forEach(t=>testi.push(t.replace(/\[CLUB\]/g,c.n)));
         const vecchie=[];const pr=(typeof _PRIMA453!=="undefined"&&_PRIMA453[c.id]&&!_NO_G453)?_PRIMA453[c.id]:null;
         if(pr)_n458(pr[0]).trim().split(" ").forEach(w=>{if(w.length>=4&&!_vuote.has(w)&&_n458(c.n).indexOf(w)<0)/* parola gia' dentro il nome nuovo (Emscher → Emschertal): scelta del 453, non un residuo */vecchie.push(" "+w+" ");});
+        /* [giro 495 · PO-718, riparazione di nomi-248/nomi-251/nomi-453/soprannomi-460] l'eccezione DICHIARATA dal PO per i 14 soprannomi
+           (460) e per i 12 nomi veri (464) era applicata alla scansione del 453 ma non a questa: gli striscioni di un club sono costruiti
+           col suo NOME (toponimo, sigla, nome corto, cori con [CLUB]), quindi «FORZA STAMFORD» per FC Stamford contava come riferimento
+           (4836 hit su 7.999.221). Qui vale la stessa regola: la parola si ammette SOLO negli striscioni del PROPRIO club (460: non nel
+           nome dello stadio; 464: anche nel suo stadio). La parola nello striscione di un altro club resta un hit. Rosso __CPM_NO_G495B. */
+        const _amm495=(typeof window!=="undefined"&&window.__CPM_NO_G495B)?[]:[..._CR_ECC460.filter(([ew,cn])=>cn===c.n).map(([ew])=>[ew,false]),..._CR_ECC464.filter(([ew,cn])=>cn===c.n).map(([ew])=>[ew,true])];
         const visti=new Set();testi.forEach(t=>{if(!t)return;const x=_n458(t);
-          W458.forEach((nw,i)=>{if(x.indexOf(nw)>=0){const k="Z"+i+"|"+t;if(!visti.has(k)){visti.add(k);hits.push("STADIO-458 ("+c.id+"): \""+t+"\" ~ "+_CR_ZONE453[i]);}}});
+          W458.forEach((nw,i)=>{if(x.indexOf(nw)>=0&&!_amm495.some(([ew,st])=>ew===_CR_ZONE453[i]&&(st||t!==_stad(c.id)))){const k="Z"+i+"|"+t;if(!visti.has(k)){visti.add(k);hits.push("STADIO-458 ("+c.id+"): \""+t+"\" ~ "+_CR_ZONE453[i]);}}});
           vecchie.forEach(w=>{if(x.indexOf(w)>=0){const k="V"+w+"|"+t;if(!visti.has(k)){visti.add(k);hits.push("STADIO-458 ("+c.id+"): \""+t+"\" ~ nome di prima «"+pr[0]+"»");}}});});
         if(pr&&!_NO_G453&&CLUB_FOUNDED[c.id]&&Y===String(CLUB_FOUNDED[c.id]))hits.push("STADIO-458 ("+c.id+"): anno di fondazione del club vero "+Y+" sugli striscioni");});
     }
