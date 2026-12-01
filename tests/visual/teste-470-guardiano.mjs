@@ -40,6 +40,7 @@ const S8 = { sagoma: 1.31, rilievo: 5.9, sat: 0.26 };
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const ctx = await b.newContext({ viewport: { width: 700, height: 700 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
 if (process.env.CPM_LABFLAG) await p.addInitScript(k => { window[k] = 1; }, process.env.CPM_LABFLAG);
 if (process.env.CPM_X496) await p.addInitScript(x => { window.__CPM_X496 = x; }, process.env.CPM_X496);
+if (process.env.CPM_X507) await p.addInitScript(x => { window.__CPM_X507 = x; }, process.env.CPM_X507);/* [giro 507] attribuzione */
 if (process.env.CPM_X502) await p.addInitScript(x => { window.__CPM_X502 = x; }, process.env.CPM_X502);/* [giro 502] attribuzione: C = capelli lisci del 502 spenti */ if (process.env.CPM_K502) await p.addInitScript(x => { window.__CPM_K502 = JSON.parse(x); }, process.env.CPM_K502);/* [giro 496] attribuzione: spegne una correzione del giro (C speculare · R ricci corti · F fette) */
 if (process.env.CPM_LABNUM) await p.addInitScript(([k, v]) => { window[k] = v; }, [process.env.CPM_LABNUM.split('=')[0], +process.env.CPM_LABNUM.split('=')[1]]);
 if (process.env.CPM_NO474 === '1') await p.addInitScript(() => { window.__CPM_NO_G474 = 1; });

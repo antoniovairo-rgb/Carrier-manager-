@@ -42,8 +42,8 @@ const med = v => { const w = v.filter(x => x != null).sort((a, b) => a - b); ret
     const r = await cuoci(p, 439); await c3.close(); giudica('J', r ? r.js === false && !r.disco : null, `rosso: corpo vestito NON serializzabile (${r && r.js}) e nessun disco (${r && r.disco})`); }
   await b.close(); srv.close(); }
 /* C: capelli lisci e controlli */
-{ const out = `out/g502/capelli${NO ? '-rosso' : ''}.json`; try { fs.unlinkSync(out); } catch (e) {}
-  execFileSync('node', ['misura-496-capelli.mjs'], { env: { ...process.env, CPM_NO496: '', CPM_OUT: out, CPM_ORE: 'giorno,notte', F: '249,439,560,631,575,9', ...(NO ? { CPM_X502: 'C' } : {}) }, stdio: ['ignore', 'ignore', 'inherit'], timeout: 900000 });
+{ const out = `out/g502/capelli${NO ? '-rosso' : ''}.json`; fs.mkdirSync('out/g502', { recursive: true })/* [giro 507] su un clone nuovo la cartella non c'era: la creava solo la prova P, che gira dopo */; try { fs.unlinkSync(out); } catch (e) {}
+  execFileSync('node', ['misura-496-capelli.mjs'], { env: { ...process.env, CPM_NO496: '', CPM_OUT: out, CPM_ORE: 'giorno,notte', F: '249,439,560,631,575,9', CPM_X507: 'AF'/* [giro 507] la prova C giudica i fili del 502 com'erano: il 507 li indebolisce di proposito (punte del ciuffo, nota PO 01/12) e abbassa l'attaccatura, che sposta la fascia misurata; li giudica volti-507 */, ...(NO ? { CPM_X502: 'C' } : {}) }, stdio: ['ignore', 'ignore', 'inherit'], timeout: 900000 });
   const d = JSON.parse(fs.readFileSync(out)); const g = (n, o) => { const x = d.find(y => y.n === n); return x && x.fig && x.fig.g && x[o] && x[o].g ? x[o].g / x.fig.g : null; };
   const L4 = [249, 439, 560, 631], mg = med(L4.map(n => g(n, 'giorno'))), mn = med(L4.map(n => g(n, 'notte')));
   const ok = mg >= S.C_lisci && mn >= S.C_lisci, ctl = [575, 9].map(n => [n, g(n, 'giorno')]), okCtl = ctl.every(([n, v]) => v != null && Math.abs(v - S.C_controlli[n]) <= S.C_tolleranza);

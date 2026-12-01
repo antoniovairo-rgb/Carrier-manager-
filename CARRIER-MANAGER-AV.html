@@ -49330,6 +49330,29 @@ function _forma491(V,W){const S=TESTE470,ok=(v,a,b)=>typeof v==='number'&&v>a&&v
         return [dx,dy,dz];};
       return {d,note:{fz:+fz.toFixed(3),fb:+fb.toFixed(3),fm:+fm.toFixed(3),kn:+kn.toFixed(3),kw:+kw.toFixed(3),kp}};
 }
+/* [giro 507 · PO-713] nota del PO 01/12 sulle teste online: «per i volti occhio ai nasi pronunciati ed alla fronte troppo alta».
+   Rosso: window.__CPM_NO_G507 (la testa torna quella del giro 502). Solo banco: window.__CPM_K507 (parametri), window.__CPM_X507 ('N' naso · 'A' attaccatura · 'F' fili). */
+function _v507(){const M=_VM496;if(M&&M.v507!==undefined)return M.v507;let r=false;try{r=_v502()&&_v496()&&_v493()&&!(typeof window!=='undefined'&&window.__CPM_NO_G507);}catch(_e){}if(M)M.v507=r;return r;}
+function _x507(k){try{return typeof window!=='undefined'&&typeof window.__CPM_X507==='string'&&window.__CPM_X507.indexOf(k)>=0;}catch(_e){return false;}}
+function _k507(){let K={a:0.10,D:0.022,fa:0.25,fb:0.8,fn:9};try{const w=typeof window!=='undefined'&&window.__CPM_K507;if(w&&((typeof _CPM_TEST!=='undefined'&&_CPM_TEST)||window.LAB))K=Object.assign({},K,w);}catch(_e){}return K;}
+/* NASO: dopo l'accorciamento del 488 (18 %) e del 493 (14 %) la sporgenza dalla radice resta ~20 mm e la punta e' uno SPIGOLO di profilo (dorso dritto
+   che finisce su una columella ripida: misurato sul profilo di mezzeria del lod0, punta a 129 mm con 4 mm di dorso in 5 mm di quota). Qui, sulla
+   sola parte davanti al piano z 0,098 (la stessa maschera del 488, funzione della posizione: uguale sui tre livelli, il volto dipinto non si
+   muove perche' la proiezione e' di fronte): un altro 10 % lineare e una SATURAZIONE morbida (u → D·tanh(u/D)) che toglie di piu' dove il naso
+   sporge di piu': la punta si arrotonda (gli ultimi millimetri si avvicinano fra loro), la radice e le ali basse quasi non cambiano. */
+function _naso507(x,y,z,K){if(z<=0.098||y<1.583||y>1.648)return z;const S=TESTE470,k=(1-_ss470(0.014,0.024,Math.abs(x-S.CX)))*_ss470(1.583,1.590,y)*(1-_ss470(1.635,1.648,y));if(k<=0)return z;
+  const u=z-0.098,u1=u*(1-K.a*k),u2=K.D*Math.tanh(u1/K.D);return 0.098+u1+(u2-u1)*k;}
+/* ATTACCATURA della figurina al centro della fronte (millesimi del ritratto): scendendo dalla cima della sagoma lungo la colonna centrale
+   (±0,12 distanze fra le iridi) la prima riga da cui la chioma (cap del ritratto, media della riga) resta sotto 0,35 per 4 righe di fila, dopo
+   almeno 2 % del lato di chioma. null = niente chioma in cima (calvi, stempiati col centro scoperto) o lettura fuori posto. (La «attaccatura»
+   del catalogo 467, riga[3], parte dalle sopracciglia e in 6 figurine su 10 si ferma li': 0,4 occhi-bocca sopra gli occhi.) */
+function _att507(R){try{const L=R.L,cap=R.cap,bg=R.bg;if(!cap||!bg)return null;const k=L/1000,x0=Math.max(0,Math.round((R.cxo-0.12*R.iod)*k)),x1=Math.min(L-1,Math.round((R.cxo+0.12*R.iod)*k));
+  let y=0;for(;y<L;y++){let f=0;for(let x=x0;x<=x1;x++)if(!bg[y*L+x])f++;if(f>(x1-x0+1)*0.6)break;}const top=y,yMax=Math.round((R.oy-0.55*R.iod)*k),riga=yy=>{let sm=0,n=0;for(let x=x0;x<=x1;x++){const i=yy*L+x;if(bg[i])continue;sm+=cap[i];n++;}return n?sm/n:0;};
+  let capelli=0,sotto=0;for(y=top;y<yMax;y++){const c=riga(y);if(c>=0.35){capelli++;sotto=0;}else if(capelli>=Math.round(0.02*L)){sotto++;if(sotto>=4)return (y-3)/k;}else return null;}return null;}catch(_e){return null;}}
+/* lo spessore della sagoma ai lati con la scala della fronte di PRIMA del 507 (solo per la classe dei capelli, giro 493) */
+function _lati507(R,sag,ang,Rs,cxP,cyP){const S=TESTE470,T=new Float32Array(ang.length).fill(NaN),pesi=new Float32Array(ang.length),s0=R.syS0_507||R.syS,inv=(X,Y)=>[S.CX+(X-R.cxo)/R.sx,Y<R.rigaS?S.YSOPR+(R.rigaS-Y)/s0:S.EY+(R.oy-Y)/R.sy];
+  const acc=new Float32Array(ang.length);for(let j=0;j<ang.length;j++){const t=ang[j]*Math.PI/180,m=inv(cxP+Math.sin(t)*sag[j],cyP-Math.cos(t)*sag[j]),x=m[0]-S.CX,y=m[1]-S.CY,f=Math.atan2(x,y)*180/Math.PI,j0=Math.round((f-ang[0])/10);if(j0<0||j0>=ang.length||!Rs[j0])continue;acc[j0]+=Math.hypot(x,y)-Rs[j0];pesi[j0]+=1;}
+  let ult=NaN;for(let j=0;j<ang.length;j++){if(pesi[j]){T[j]=acc[j]/pesi[j];ult=T[j];}}for(let j=0;j<ang.length;j++){if(isNaN(T[j])){let k=j;while(k<ang.length&&isNaN(T[k]))k++;T[j]=k<ang.length?T[k]:(isNaN(ult)?0:ult);}}return T;}
 function _corp491(m){try{if(!_v491()||!m||!m.matrixWorld)return null;if(m.updateWorldMatrix)m.updateWorldMatrix(true,false);const e=m.matrixWorld.elements,lx=Math.hypot(e[0],e[1],e[2]),ly=Math.hypot(e[4],e[5],e[6]),lz=Math.hypot(e[8],e[9],e[10]);if(!(ly>1e-6))return null;
   const kx=lx/ly,kz=lz/ly;if(Math.abs(kx-1)<0.003&&Math.abs(kz-1)<0.003)return null;return {kx:+kx.toFixed(4),kz:+kz.toFixed(4)};}catch(_e){return null;}}
 const _ss470=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -49522,8 +49545,8 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
        l'arcata e sotto lo zigomo, e sui fianchi della testa. E' una funzione continua della posizione: vale uguale sui tre livelli. */
     R.orb=(x,y,z)=>{if(!R.dOrb)return 0;const ax=Math.abs(x-S.CX);return (x>S.CX?1:-1)*R.dOrb*_ss470(0.0,0.030,ax)*(1-_ss470(0.036,0.082,ax))*_ss470(1.582,1.626,y)*(1-_ss470(1.654,1.708,y))*(z===undefined?1:_ss470(0.015,0.050,z));};
     R.rigaS=R.oy-(S.YSOPR-S.EY)*R.sy;R.syS=R.sy;
-    R.px=iri?((x,y,z)=>{const X=(x+R.orb(x,y,z)-S.CX)*R.sx,Y=(y>S.YSOPR?(R.rigaS-(y-S.YSOPR)*R.syS):(R.oy-(y-S.EY)*R.sy))-R.oy;return [(R.cxo+X*R.cr-Y*R.sr)*L/1000,(R.oy+X*R.sr+Y*R.cr)*L/1000];})
-      :((x,y)=>[(R.cxo+(x-S.CX)*R.sx)*L/1000,(y>S.YSOPR?(R.rigaS-(y-S.YSOPR)*R.syS):(R.oy-(y-S.EY)*R.sy))*L/1000]);
+    R.px=iri?((x,y,z)=>{const X=(x+R.orb(x,y,z)-S.CX)*R.sx,Y=(y>S.YSOPR?(R.yH507!==null&&R.yH507!==undefined&&y>R.yH507?(R.h507-(y-R.yH507)*R.syC507):(R.rigaS-(y-S.YSOPR)*R.syS)):(R.oy-(y-S.EY)*R.sy))-R.oy;return [(R.cxo+X*R.cr-Y*R.sr)*L/1000,(R.oy+X*R.sr+Y*R.cr)*L/1000];})
+      :((x,y)=>[(R.cxo+(x-S.CX)*R.sx)*L/1000,(y>S.YSOPR?(R.yH507!==null&&R.yH507!==undefined&&y>R.yH507?(R.h507-(y-R.yH507)*R.syC507):(R.rigaS-(y-S.YSOPR)*R.syS)):(R.oy-(y-S.EY)*R.sy))*L/1000]);
     /* [giro 491 · PO-713] LA FORMA DEL VOLTO SEGUE LA FIGURINA. La testa 3D e' una sola per tutti; misurato su tutte le 1.000 figurine
        (tools/visi-491.py → assets/teste470/visi-491.json, con la stessa scala occhi-bocca del gioco):
          · la MASCELLA della testa 3D (102 mm) e' piu' stretta della figurina in 830 su 1.000 (mediana ×1,142): il contorno del viso finiva
@@ -49538,7 +49561,7 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
     R.d491=null;
     if(_v491()&&iri&&S.visi&&S.visi[k]){const F=_forma491(S.visi[k],S.visi493?(S.visi493[k]===undefined?null:S.visi493[k]):undefined);R.d491=F.d;R.note491=F.note;
       const px0=R.px;R.px=(x,y,z)=>{const d=R.d491(x,y,z);return px0(x+d[0],y+d[1],z);};}
-    R.inv=(X,Y)=>[S.CX+(X-R.cxo)/R.sx,Y<R.rigaS?S.YSOPR+(R.rigaS-Y)/R.syS:S.EY+(R.oy-Y)/R.sy];/* dai millesimi del ritratto allo spazio della testa */
+    R.inv=(X,Y)=>[S.CX+(X-R.cxo)/R.sx,Y<R.rigaS?(R.h507!==null&&R.h507!==undefined&&Y<R.h507?R.yH507+(R.h507-Y)/R.syC507:S.YSOPR+(R.rigaS-Y)/R.syS):S.EY+(R.oy-Y)/R.sy];/* dai millesimi del ritratto allo spazio della testa */
     R.camp=(arr,fx,fy)=>{fx=Math.min(L-1.001,Math.max(0,fx-0.5));fy=Math.min(L-1.001,Math.max(0,fy-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,i=y*L+x;return (arr[i]*(1-a)+arr[i+1]*a)*(1-b)+(arr[i+L]*(1-a)+arr[i+L+1]*a)*b;};
     R.col=(fx,fy,out)=>{fx=Math.min(L-1.001,Math.max(0,fx-0.5));fy=Math.min(L-1.001,Math.max(0,fy-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,i=(y*L+x)*4;for(let k=0;k<3;k++)out[k]=(d[i+k]*(1-a)+d[i+4+k]*a)*(1-b)+(d[i+L*4+k]*(1-a)+d[i+L*4+4+k]*a)*b;return out;};
     /* la LINEA DI CIMA: per ogni colonna, quanto e' capelli la testa appena sotto la sagoma (64 campioni da -0,10 a +0,10 m) */
@@ -49552,7 +49575,15 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
 /* il MODELLO della testa di un giocatore: sagoma → spessore della chioma per angolo; copertura dei capelli in ogni punto del cranio */
 function _modello470(R,clsF,Vx){const S=TESTE470,riga=R.riga,ang=(S.dati&&S.dati.ang)||[],cls=clsF||riga[8]||'D',V=Vx||S.VOL[cls]||S.VOL.D,sag=riga[5];
   /* la cima del ritratto (chioma compresa) va sulla cima del cranio piu' lo spessore tipico della classe */
-  {const tCima=(V[0]+V[1])/2000,s=(R.rigaS-riga[2])/(S.CIMA+tCima-S.YSOPR);R.syS=Math.min(R.sy*1.12,Math.max(R.sy*0.66,s));}
+  {const tCima=(V[0]+V[1])/2000,s=(R.rigaS-riga[2])/(S.CIMA+tCima-S.YSOPR);R.syS=Math.min(R.sy*1.12,Math.max(R.sy*0.66,s));
+    /* [giro 507 · PO-713] «fronte troppo alta»: con R.syS < R.sy la scala sopra le sopracciglia STIRA la fronte e l'attaccatura finisce piu' in alto
+       di dove la mette la figurina nella scala del volto. Fronte (dalle sopracciglia all'attaccatura della figurina, _att507) nella scala del
+       volto, chioma (dall'attaccatura alla cima) nella scala che serve per arrivare ancora alla cima del cranio + lo spessore della classe. Se la
+       chioma dovrebbe stirarsi oltre 2,2 volte, la fronte si riprende quanto basta. Solo dove l'attaccatura era piu' alta: mai piu' in basso di prima. */
+    R.h507=null;R.yH507=null;R.syC507=null;R.syS0_507=null;
+    if(_v507()&&!_x507('A')&&R.syS<R.sy*0.999&&!(Vx&&Vx.passo496!==undefined)){/* i ricci corti stretti del 496 (A/C/M con 7-13 mm ai lati: 575, 846, 483) restano col fronte del 502: con l'attaccatura piu' bassa entravano piu' riccioli nella fascia della fronte (teste-496 R: grana di 483 da 1,14 a 1,70 della figurina) */const h=_att507(R),q5=h===null?0:(R.oy-h)/Math.max(1,riga[1]-R.oy);/* occhi del gioco (iridi), non del catalogo: su 483 il catalogo sbaglia la quota degli occhi */if(h!==null&&q5<=1.2&&h>riga[2]+5&&h<R.rigaS-0.10*R.iod){/* fronti alte della figurina (occhi→attaccatura oltre 1,2 volte occhi-bocca: stempiati marcati come 29, rasati come 9) escluse: lo stempiato deve restare stempiato (teste-470 D2 su 29: col ciuffo centrale abbassato nascevano isole di pelle nella chioma, 2,12 %) */const C=S.CIMA+tCima,mx=R.sy*2.2;let syF=R.sy,yH=S.YSOPR+(R.rigaS-h)/syF,syC=(h-riga[2])/(C-yH);
+      if(!(syC>0)||syC>mx){const den=C-S.YSOPR-(h-riga[2])/mx;syF=den>0?Math.min(R.sy,Math.max(R.syS,(R.rigaS-h)/den)):R.syS;yH=S.YSOPR+(R.rigaS-h)/syF;syC=(h-riga[2])/(C-yH);}
+      if(syF>R.syS*1.001&&syC>0&&yH<C-0.004){R.syS0_507=R.syS;R.syS=syF;R.h507=h;R.yH507=yH;R.syC507=syC;}}}}
   /* sagoma del CRANIO liscio visto di fronte, attorno al centro della testa (dai vertici del lod0, senza orecchie) */
   const P=S.geo.lod0.attributes.position,Cc=S.geo.lod0.attributes.color,q=Cc.itemSize,Rs=new Float32Array(ang.length);
   for(let i=0;i<P.count;i++){if(Cc.array[i*q+1]>40)continue;const x=P.getX(i)-S.CX,y=P.getY(i)-S.CY;if(y<-0.03)continue;const f=Math.atan2(x,y)*180/Math.PI,j=Math.round((f-ang[0])/10);if(j<0||j>=ang.length||Math.abs(f-ang[j])>5)continue;const r=Math.hypot(x,y);if(r>Rs[j])Rs[j]=r;}
@@ -49567,7 +49598,7 @@ function _modello470(R,clsF,Vx){const S=TESTE470,riga=R.riga,ang=(S.dati&&S.dati
      sagoma ai LATI (±70°, ±80°: li' la scala e' quella orizzontale delle iridi, non quella della cima), mediana dei quattro. Sulle 1.000:
      rasati (R) mediana −0,2 mm (p90 3,5), corti lisci (D) 5,0, afro corti (A) 6,3, ricci corti (C) 6,8, ricci medi (M) 12,1; 858 3,7 · 84 2,9 ·
      129 5,8 contro 664 (ricci rossi) 19,1. Sotto 7 mm un riccio/afro diventa K (corti crespi: chioma 2-9 mm, grana fine, niente riccioli). */
-  if(!clsF&&_v493()&&(cls==='A'||cls==='C'||cls==='M')){const ts=[T[3],T[4],T[18],T[19]].sort((a,b)=>a-b),tl=(ts[1]+ts[2])/2;if(tl<0.007){const M2=_modello470(R,'K');M2.clsCat=cls;M2.tLati=tl;return M2;}
+  if(!clsF&&_v493()&&(cls==='A'||cls==='C'||cls==='M')){const T5=R.h507!==null&&R.h507!==undefined?_lati507(R,sag,ang,Rs,cxP,cyP):T,ts=[T5[3],T5[4],T5[18],T5[19]].sort((a,b)=>a-b),tl=(ts[1]+ts[2])/2;/* [giro 507] la classe si decide con la scala di prima: l'attaccatura piu' bassa non cambia la classe dei capelli di nessuno (misurato: senza, 22 figurine passavano da ricci a corti crespi) */if(tl<0.007){const M2=_modello470(R,'K');M2.clsCat=cls;M2.tLati=tl;return M2;}
     /* [giro 496 · PO-713] RICCI CORTI STRETTI: fra 7 e 13 mm ai lati il riccio non si spegne (sono ricci veri, 575 e 846: spirali strette
        vicino al cranio) ma si RIMPICCIOLISCE in modo continuo verso la classe K: ciocca, rilievo e spessore massimo. Misurato (misura-496-
        capelli.mjs, grana = energia fine/grossa nella fascia della chioma, in unita' di iod): resa 575 2,20 contro figurina 0,58; 846 1,88
@@ -49730,7 +49761,7 @@ function* _cuoci470g(M,pelleHex){const Y502=_v502()?255:1023;/* [giro 502] cessi
   const v488c=R.lim&&_v488(),v493g=R.lim&&_v493(),gm493=[];
   /* [giro 493] solo banco: window.__CPM_X493 spegne uno strato per l'attribuzione delle chiazze (S cucitura dei lati · C cucitura del mento · B barba · R ritratto · G accordo della luce sotto la bocca) */
   const X493=(typeof window!=='undefined'&&typeof window.__CPM_X493==='string')?window.__CPM_X493:'';
-  const grana=M.V[3],K502=_k502(M);
+  const grana=M.V[3],K502=_k502(M),K507f=K502&&_v507()&&!_x507('F')?_k507():null;
   /* [giro 488] il volto non si porta piu' alla carnagione del catalogo sui bordi (era la toppa arancione su mandibola e mento dei volti
      scuri): tiene OVUNQUE la tinta del ritratto, senza la luce di studio; e' la pelle dei lati che lo segue (cucitura, qui sotto) */
   const eK488=(R.lim&&_v488())?0:1;
@@ -49825,7 +49856,7 @@ function* _cuoci470g(M,pelleHex){const Y502=_v502()?255:1023;/* [giro 502] cessi
         if(w>0.3&&py<S.MY-0.010&&py>S.MENTO-0.010)gm493.push(gl);
         tmp[0]*=gl+(tg[0]-gl)*pk;tmp[1]*=gl+(tg[1]-gl)*pk;tmp[2]*=gl+(tg[2]-gl)*pk;}
       m0=m0*(1-w)+tmp[0]*w;m1=m1*(1-w)+tmp[1]*w;m2=m2*(1-w)+tmp[2]*w;}
-    if(K502){const c5=cop[i];if(c5>0.5){/* [giro 502] i FILI sul colore finale della chioma piena, ritratto compreso (vedi _k502) */const dx5=px-S.CX,dy5=py-S.CY,dz5=pz-S.CZ,r5=Math.hypot(dx5,dy5,dz5)||1,fl=_flusso474(dx5/r5,dy5/r5,dz5/r5),cs=Math.cos(fl[0]),sn=Math.sin(fl[0]),ff=_n470(cs*K502.f1,sn*K502.f1,fl[1]*K502.e)*0.6+_n470(cs*K502.f2+2.3,sn*K502.f2,fl[1]*K502.e*1.7+4.1)*0.4,fs=K502.s>0?_ss470(0.5-K502.s,0.5+K502.s,ff):ff,k5=1+((fs-0.5)*2-K502.b)*K502.a*_ss470(0.5,0.9,c5)*(dentro?_ss470(K502.d0,K502.d1,dentro[i]):1)*(K502.w1>0?K502.wb+(1-K502.wb)*_ss470(K502.w0,K502.w1,wfr[i]):1);/* solo DENTRO la chioma (copertura media su ~12 mm): fino all'attaccatura il bordo pelle→capelli diventava seghettato (teste-470 D2 2,6-2,8 mm su 29, 32, 773) */m0*=k5;m1*=k5;m2*=k5;}}
+    if(K502){const c5=cop[i];if(c5>0.5){/* [giro 502] i FILI sul colore finale della chioma piena, ritratto compreso (vedi _k502) */const dx5=px-S.CX,dy5=py-S.CY,dz5=pz-S.CZ,r5=Math.hypot(dx5,dy5,dz5)||1,fl=_flusso474(dx5/r5,dy5/r5,dz5/r5),cs=Math.cos(fl[0]),sn=Math.sin(fl[0]),ff=_n470(cs*K502.f1,sn*K502.f1,fl[1]*K502.e)*0.6+_n470(cs*K502.f2+2.3,sn*K502.f2,fl[1]*K502.e*1.7+4.1)*0.4,fs=K502.s>0?_ss470(0.5-K502.s,0.5+K502.s,ff):ff,k5=1+((fs-0.5)*2-K502.b)*K502.a*(K507f?K507f.fa*(1-K507f.fb+2*K507f.fb*_n470(dx5/r5*K507f.fn+7.1,dy5/r5*K507f.fn+3.3,dz5/r5*K507f.fn)):1)/* [giro 507] fili piu' deboli e irregolari (ampiezza modulata da un rumore largo): erano un ciuffo di punte scure regolari, piu' marcato della figurina */*_ss470(0.5,0.9,c5)*(dentro?_ss470(K502.d0,K502.d1,dentro[i]):1)*(K502.w1>0?K502.wb+(1-K502.wb)*_ss470(K502.w0,K502.w1,wfr[i]):1);/* solo DENTRO la chioma (copertura media su ~12 mm): fino all'attaccatura il bordo pelle→capelli diventava seghettato (teste-470 D2 2,6-2,8 mm su 29, 32, 773) */m0*=k5;m1*=k5;m2*=k5;}}
     o[i*4]=m0>255?255:m0;o[i*4+1]=m1>255?255:m1;o[i*4+2]=m2>255?255:m2;o[i*4+3]=255;}
   /* margine: fuori dalle isole il colore del vicino coperto (6 giri), poi la carnagione */
   {let fatto=A.cop.slice();for(let giro=0;giro<6;giro++){yield 0;const nx=fatto.slice();for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;if(fatto[i])continue;let s0=0,s1=0,s2=0,n=0;for(const j of [i-1,i+1,i-N,i+N,i-N-1,i-N+1,i+N-1,i+N+1])if(fatto[j]){s0+=o[j*4];s1+=o[j*4+1];s2+=o[j*4+2];n++;}if(n){o[i*4]=s0/n;o[i*4+1]=s1/n;o[i*4+2]=s2/n;o[i*4+3]=255;nx[i]=1;}}fatto=nx;}
@@ -49908,6 +49939,7 @@ function _pos502x(geo,M){const S=TESTE470,T=THREE,P0=geo.attributes.position,Cc=
   /* [giro 488] IL NASO del pacchetto sporge 26 mm dalla base e 30 dalla radice (misurato sul profilo di mezzeria del lod0): di tre quarti e di
      profilo ogni volto aveva lo stesso naso lungo e a punta. Si accorcia del 18 % la sola sporgenza (oltre il piano z = 0,098), su tutti. */
   if(M.R.lim&&_v488())for(let i=0;i<n;i++){const y=pos[i*3+1],z=pos[i*3+2];if(z<=0.098||y<1.583||y>1.648)continue;const k=(1-_ss470(0.014,0.024,Math.abs(pos[i*3]-S.CX)))*_ss470(1.583,1.590,y)*(1-_ss470(1.635,1.648,y));pos[i*3+2]=0.098+(z-0.098)*(1-0.18*k);}
+  if(M.R.lim&&_v507()&&!_x507('N')){const K=_k507();for(let i=0;i<n;i++)pos[i*3+2]=_naso507(pos[i*3],pos[i*3+1],pos[i*3+2],K);}/* [giro 507] naso meno sporgente, punta arrotondata (vedi _naso507) */
   /* la copertura dei capelli e' quella gia' calcolata nella cottura (letta alla UV del vertice, massimo di 3x3 texel): il ritratto non serve piu' */
   const D8=M.R.cotta.den8;
   if(D8){/* [giro 474] spessore per vertice, poi UGUALE sui vertici doppi della mezzeria (ognuno legge la sua isola della trama: senza, in cima
@@ -50115,8 +50147,8 @@ function _apri502(poi){const D=_DB502;if(D.stato===2){poi(D.db);return;}if(D.sta
     rq.onsuccess=()=>chiudi(rq.result);rq.onerror=()=>chiudi(null);rq.onblocked=()=>chiudi(null);}catch(_e){chiudi(null);}}
 function _h502(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return (h>>>0).toString(36);}
 /* la firma: il testo delle funzioni che fanno la testa (cambiato il codice, cambia la chiave) + gli interruttori del banco */
-function _firma502(){const D=_DB502;if(D.firma)return D.firma;let t='';try{[_leggi470,_capelli474g,_grana502,_k502,_modello470,_cuoci470g,_pos502x,_neutro474,_forma491,_atlante470,_zona470,_zona474,_ciocche474,_flusso474,_fili474,_n470,_salda470,_tex502].forEach(f=>{t+=String(f);});}catch(_e){t+='?';}
-  const fl=[_v474(),_v478(),_v488(),_v491(),_v493(),_v496(),_v496x('C'),_v496x('R'),typeof _v502c==='function'?_v502c():'-'].map(x=>x?1:0).join('');let x='';try{x=String(window.__CPM_X496||'')+'|'+String(window.__CPM_X493||'');}catch(_e){}
+function _firma502(){const D=_DB502;if(D.firma)return D.firma;let t='';try{[_leggi470,_capelli474g,_grana502,_k502,_modello470,_cuoci470g,_pos502x,_neutro474,_forma491,_atlante470,_zona470,_zona474,_ciocche474,_flusso474,_fili474,_n470,_salda470,_tex502,_naso507,_att507,_k507,_lati507].forEach(f=>{t+=String(f);});}catch(_e){t+='?';}
+  const fl=[_v474(),_v478(),_v488(),_v491(),_v493(),_v496(),_v496x('C'),_v496x('R'),typeof _v502c==='function'?_v502c():'-',_v507()].map(x=>x?1:0).join('');let x='';try{x=String(window.__CPM_X496||'')+'|'+String(window.__CPM_X493||'')+'|'+String(window.__CPM_X507||'')+'|'+JSON.stringify(window.__CPM_K507||null);}catch(_e){}
   D.firma=_h502(t)+'.'+t.length.toString(36)+'.'+fl+'.'+_h502(x);return D.firma;}
 function _chiave502(n,riga,pelle){const S=TESTE470,k=n+'';let ex='';try{ex=JSON.stringify([riga,S.volti&&S.volti[k],S.visi&&S.visi[k],S.visi493&&S.visi493[k]]);}catch(_e){}return k+'|'+_firma502()+'|'+(pelle||'')+'|'+_h502(ex);}
 async function _zip502(parti){const tot=parti.reduce((s,a)=>s+a.byteLength,0),u=new Uint8Array(tot);let o=0;for(const a of parti){u.set(new Uint8Array(a.buffer,a.byteOffset,a.byteLength),o);o+=a.byteLength;}
