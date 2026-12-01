@@ -7,9 +7,12 @@
    Misure: durata di scena (ultimo `s` della fase walkout), velocita' massima di un corpo IN QUADRO in due fotogrammi consecutivi (la coppia che
    attraversa uno stacco e' esclusa: e' un taglio di montaggio, non un movimento), squadra schierata alla fine (distanza massima dal posto), stacchi.
    Bracci: verde · rosso (__CPM_NO_ING285 = durata di prima, nessuno stacco).
-   [giro 503] + verde503 · rosso503: stessi giudizi con __CPM_DTREAL (dt di scena = tempo reale del fotogramma, fino a 0,3 s, invece del tetto
-   0,05): e' il caso del runner conteso, dove un fotogramma breve dopo uno lungo faceva leggere 2,32 u/s nel tunnel (la colonna stava un
-   fotogramma indietro rispetto al tempo di scena). rosso503 = __CPM_NO_G503 (posizione di prima) deve passare il tetto (misurato 2,51). CPM_FORZA_ROSSO=1 applica il rosso anche al braccio verde (prova del guardiano).
+   [giro 503] + verde503 · rosso503: stessi giudizi con dt di scena ALTERNO a ogni fotogramma del gioco (__CPM_DTALT503, src/12: 1/60 e 0,1):
+   e' il caso del runner conteso, dove un fotogramma breve dopo uno lungo faceva leggere 2,32 u/s nel tunnel (la colonna stava un
+   fotogramma indietro rispetto al tempo di scena). L'alternanza nel ciclo del gioco lo rende indipendente dalla macchina: col solo dt
+   reale (__CPM_DTREAL) sotto carico pesante tutti i fotogrammi superavano 0,3 s e dt restava costante; con un osservatore rAF esterno
+   l'alternanza non era garantita fotogramma per fotogramma (rosso503 a 2,2 in 2 corse su 3).
+   rosso503 = __CPM_NO_G503 (posizione di prima) deve passare il tetto. CPM_FORZA_ROSSO=1 applica il rosso anche al braccio verde (prova del guardiano).
    Soglie: CPM_DMIN/CPM_DMAX (default 14..18 s), CPM_VMAX (default 2,3 u/s), CPM_STACCHI_MIN (default 1), CPM_SCHIERA_MAX (default 0,6 u).
    Uso: CPM_CHROME=/opt/pw-browsers/chromium PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node ingresso-285.mjs */
 import fs from 'node:fs';
@@ -23,7 +26,7 @@ async function giro(braccio) {
   const rosso = braccio === 'rosso' || braccio === 'rosso503' || FORZA;
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' }); await installCdnRoutes(ctx);
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 140)));
-  await page.addInitScript(o => { window.__CPM_PRESENT = 1; window.__CPM_WALKTEST74 = 1; window.__CPM_WALK245 = []; window.__CPM_GLB = true; if (o.r) window.__CPM_NO_ING285 = true; if (o.dtr) window.__CPM_DTREAL = true; if (o.r503) window.__CPM_NO_G503 = true; localStorage.setItem('cpm-v3', JSON.stringify(o.s)); }, { s: SAVE, r: rosso && braccio !== 'rosso503', dtr: /503/.test(braccio), r503: braccio === 'rosso503' });
+  await page.addInitScript(o => { window.__CPM_PRESENT = 1; window.__CPM_WALKTEST74 = 1; window.__CPM_WALK245 = []; window.__CPM_GLB = true; if (o.r) window.__CPM_NO_ING285 = true; if (o.dtr) window.__CPM_DTALT503 = true; if (o.r503) window.__CPM_NO_G503 = true; localStorage.setItem('cpm-v3', JSON.stringify(o.s)); }, { s: SAVE, r: rosso && braccio !== 'rosso503', dtr: /503/.test(braccio), r503: braccio === 'rosso503' });
   const out = { braccio: rosso && braccio !== 'rosso' && braccio !== 'rosso503' ? braccio + '+forzato' : braccio };
   try {
     await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });

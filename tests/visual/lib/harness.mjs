@@ -223,7 +223,7 @@ export async function openMatch(page, port, opts) {
   if (!await clickByText(page, 'INIZIA I PROVINI')) throw new Error('flusso: "INIZIA I PROVINI" non trovato');
   await sleep(400);
   if (!await clickByText(page, 'Inizia il provino')) throw new Error('flusso: "Inizia il provino" non trovato');
-  await page.waitForFunction(() => typeof window.__CPM_FORCE_SIT === 'function' && typeof window.__CPM_STATE === 'function' && typeof window.__CPM_PROBE === 'function', null, { timeout: 30000 });/* [30/09] terzo argomento; 30 s = il limite che valeva di fatto finora (il 20000 scritto non era mai applicato) */
+  await page.waitForFunction(() => typeof window.__CPM_FORCE_SIT === 'function' && typeof window.__CPM_STATE === 'function' && typeof window.__CPM_PROBE === 'function', null, { timeout: 120000 });/* [giro 503] 30 → 120 s: sotto carico (tre pagine, CPU x4 come il runner) il provino montava in 30-60 s e volo-482 finiva «non giudicato: Timeout 30000ms» su scelte intere. Il tetto serve a non appendersi (PROCESSO, regola 4): se scade, l'eccezione resta. *//* [30/09] terzo argomento; 30 s = il limite che valeva di fatto finora (il 20000 scritto non era mai applicato) */
   // [5.76.0 ARC-1a] skipLoadAll: lascia la partita REALE in `playing` (clock vero, niente force) — per il live-smoke
   if (opts && opts.skipLoadAll) { await sleep(300); return { total: 0 }; }
   const total = await page.evaluate(() => window.__CPM_LOAD_ALL());

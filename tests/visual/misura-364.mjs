@@ -37,11 +37,19 @@ export async function gioca(pg, sc, k, esito, { letturaMs = 2500, kind = null, d
     /* 'interno': il giocatore ha portato l'eroe al bordo interno e avanzato della zona di movimento (quello che fa chi punta la porta) */
     if (sc.dove === 'interno') { pos.x = mz.x[1]; pos.y = pos.y > 50 ? mz.y[0] : mz.y[1]; }
     window.__CPM_F364.length = 0; if (window.__CPM_G241W) window.__CPM_G241W.length = 0; window.__CPM_FINE241 = null; window.__CPM_BJ478 = [];
-    window.__CPM_FROZEN = false; window.__CPM_FORCE_INTRO = sc.intro ? 1 : 0; window.__CPM_FORCE_INTRO_MS = 2200; window.__CPM_FORCE_SIT(idx, true, pos);
+    window.__CPM_FROZEN = false; window.__CPM_FORCE_INTRO = sc.intro ? 1 : 0; window.__CPM_FORCE_INTRO_MS = sc.introScena ? 600000 : 2200; window.__CPM_FORCE_SIT(idx, true, pos);
     return { idx, temp, pos, y0: (z.y[0] + z.y[1]) / 2, text: sit.text, zones: sit.zones, az: sit.actions.map(a => a.label || a.l || a.text), rew: sit.actions.map(a => a.reward || a.rew) };
-  } catch (e) { return { err: String(e && e.message) }; } }, [{ ...sc, dove, intro: !process.env.CPM_NO_INTRO }]);
+  } catch (e) { return { err: String(e && e.message) }; } }, [{ ...sc, dove, intro: !process.env.CPM_NO_INTRO, introScena: !!letturaScena }]);
   if (st.err) return { err: st.err };
   if (k >= st.az.length) { if (st.temp) await pg.evaluate(() => SITUATIONS.pop()); return { err: 'azione assente', st }; }
+  /* [giro 503] con letturaScena anche l'introduzione dura in TEMPO DI SCENA: 2,2 s di parete (setTimeout del gioco) erano pochi fotogrammi
+     sul runner e molti sul telefono, e i corpi arrivavano alla lettura in punti diversi (gi69/1: ricevente a z -1,7 · -6,2 · -6,5 su tre
+     pagine nuove). L'introduzione si allunga (600 s) e la sonda la chiude col tasto del gioco (Invio, ascoltato dall'introduzione) quando
+     il testimone conta 2,2 s di scena in hl_intro. */
+  if (letturaScena && !process.env.CPM_NO_INTRO) {
+    await pg.waitForFunction(() => { const F = window.__CPM_F364 || []; let i = F.length - 1; if (i < 0 || F[i].ph !== 'hl_intro') return false; const u = F[i]; let j = i; while (j > 0 && F[j - 1].ph === 'hl_intro' && F[j - 1].ck <= F[j].ck && F[j - 1].sk === u.sk) j--; return u.ck - F[j].ck >= 2.2; }, null, { timeout: 120000, polling: 50 }).catch(() => {});
+    await pg.evaluate(() => { if (window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_intro') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+  }
   await pg.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_choose', null, { timeout: 30000 }).catch(() => {});
   /* [giro 503] letturaScena: la lettura dura letturaMs di TEMPO DI SCENA (ck del testimone, fotogrammi in hl_choose della scena in corso),
      non di parete: sul runner conteso 2,5 s di parete erano ~0,4 s di scena. Il tetto (2 min) serve solo a non appendersi: se scade,
