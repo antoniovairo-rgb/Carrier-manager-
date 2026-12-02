@@ -106,10 +106,19 @@ async function giro(sigla, rosso) {
        highlight (fase hl_intro) il campo smette di disegnare e `spento` non arriva mai — misurato col modulo vero del club di prova,
        che fa nascere un'occasione prima. In pausa il cronometro e' fermo, nessun highlight parte, il campo continua a disegnare. */
     await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find(q => (q.textContent || '').trim() === '⏸'); if (x) x.click(); }); await sleep(400);
+    /* [giro 503] il lampo si giudica sull'orologio della PAGINA, non su una sleep(2200) della sonda: un osservatore a fotogrammi (rAF)
+       annota il primo fotogramma acceso, il primo spento e il buco piu' lungo fra due fotogrammi; la sonda ASPETTA l'evento «spento»
+       (tetto 15 s, che serve solo a non appendersi). Verde: spento entro 2 s di pagina dal primo fotogramma acceso, piu' il buco
+       piu' lungo (un fotogramma lento non e' un lampo lungo). */
+    await page.evaluate(() => { const W = window.__CPM_OSS503 = { on: null, off: null, gap: 0, fr: 0, fasi: {} }; let tp = null;
+      const f = () => { const t = performance.now(); if (tp != null) W.gap = Math.max(W.gap, t - tp); tp = t; W.fr++; const L = window.__CPM_LAMPO297, fa = window.__CPM_PHASE && window.__CPM_PHASE(); W.fasi[fa] = (W.fasi[fa] | 0) + 1;
+        if (L && W.on == null) W.on = t; if (L && L.spento && W.off == null) W.off = t; if (W.off == null && W.fr < 100000) requestAnimationFrame(f); }; requestAnimationFrame(f); });
     await page.evaluate(() => { window.__CPM_LAMPO297 = null; const s = window.__CPM_SCORE(); window.__CPM_SALTA297(window.__CPM_CLOCK(), s.home + 1, s.away); });
     await page.waitForFunction(() => window.__CPM_LAMPO297 && window.__CPM_LAMPO297.ms < 900, null, { timeout: 4000, polling: 50 }).catch(() => {}); await foto('gol');
-    mis.lampo = await page.evaluate(() => window.__CPM_LAMPO297); await sleep(2200);
-    mis.lampoSpento = await page.evaluate(() => !!(window.__CPM_LAMPO297 && window.__CPM_LAMPO297.spento));
+    mis.lampo = await page.evaluate(() => window.__CPM_LAMPO297 && { ...window.__CPM_LAMPO297 });
+    await page.waitForFunction(() => window.__CPM_OSS503.off != null, null, { timeout: 15000, polling: 100 }).catch(() => {});
+    mis.oss = await page.evaluate(() => { const W = window.__CPM_OSS503; return { durata: W.on != null && W.off != null ? Math.round(W.off - W.on) : null, gap: Math.round(W.gap), fr: W.fr, fasi: W.fasi }; });
+    mis.lampoSpento = mis.oss.durata != null && mis.oss.durata <= 2000 + mis.oss.gap;
     mis.pixelDopo = await page.evaluate(PIXEL);
     await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find(q => (q.textContent || '').trim() === '▶'); if (x) x.click(); }); await sleep(400);/* si riparte: la pausa seguente la mette la sonda */
     mis.fps = await FPS(page);
@@ -131,7 +140,7 @@ function giudica(r) {
       if (p.tribO > 2000 && p.osp < SOGLIA_TINTA) A.push(`A: tinta ospite nello spicchio ${(p.osp * 100).toFixed(1)}% (minimo ${SOGLIA_TINTA * 100}%)`);
       if (p.spalti.casa[0] === p.spalti.osp[0]) A.push('A: casa e ospiti con la stessa tinta'); }
   }
-  if (!m.lampo || !m.lampo.n) A.push('A: al gol la tribuna non si accende'); else if (!m.lampoSpento) A.push(`A: lampo non spento dopo 2,2 s`);
+  if (!m.lampo || !m.lampo.n) A.push('A: al gol la tribuna non si accende'); else if (!m.lampoSpento) A.push(m.oss && m.oss.durata == null ? `A: lampo non spento entro 15 s (non giudicato: ${m.oss.fr} fotogrammi, fasi ${JSON.stringify(m.oss.fasi)})` : `A: lampo acceso ${m.oss.durata} ms di pagina (massimo 2000 + buco ${m.oss.gap} ms)`);
   const q = m.barra; if (!q || q.campioni < 4) B.push(`B: barra non misurabile (${q ? q.campioni : 0} campioni in gioco fluido, minimo 4)`); else if (q.coperti) B.push(`B: barra Statistiche/Pagelle sopra ${q.max} pallini (${q.coperti}/${q.campioni} campioni), barra ${JSON.stringify(q.barra)}`);
   const t1 = m.t1, t2 = m.t2; if (!t1 || !t2) C.push('C: intestazione non misurabile'); else {
     if (t2.specchio !== '0') C.push(`C: nel 2° tempo l'intestazione si specchia (data-specchio=${t2.specchio})`);
@@ -153,7 +162,7 @@ for (const sg of SCELTI) {
     console.log(`  testata 1° ${JSON.stringify(m.t1)} · 2° ${JSON.stringify(m.t2)}`);
     console.log(`  spalti ${m.pixel && JSON.stringify(m.pixel.spalti)}`);
     if (m.pixel && m.pixel.occ) console.log(`  [141] affluenza disegnata casa ${m.pixel.occ.casa != null ? (m.pixel.occ.casa * 100).toFixed(1) : '-'}% ospiti ${m.pixel.occ.osp != null ? (m.pixel.occ.osp * 100).toFixed(1) : '-'}% · tinta grezza casa ${(m.pixel.casaGrezza * 100).toFixed(1)}% ospiti ${(m.pixel.ospGrezza * 100).toFixed(1)}%`);
-    console.log(`  lampo ${JSON.stringify(m.lampo)} · fps ${m.fps} · costo sfondo ${m.costo && m.costo.sfondo} ms, tratto per-fotogramma ${m.costo && m.costo.fotogramma} ms`);
+    console.log(`  lampo ${JSON.stringify(m.lampo)} · osservatore ${JSON.stringify(m.oss)} · fps ${m.fps} · costo sfondo ${m.costo && m.costo.sfondo} ms, tratto per-fotogramma ${m.costo && m.costo.fotogramma} ms`);
     for (const k of ['A', 'B', 'C', 'altro']) for (const x of g[k]) console.log('   ' + (rosso ? '·' : '✗') + ' ' + x);
     if (!rosso && !SOLO_ROSSO && (g.A.length || g.B.length || g.C.length || g.altro.length)) fallito = true;
   }

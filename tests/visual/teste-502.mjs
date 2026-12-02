@@ -38,7 +38,7 @@ const med = v => { const w = v.filter(x => x != null).sort((a, b) => a - b); ret
     const fette = FIG.filter(n => A[n] && F[n] && A[n].h === F[n].h).length, disco = FIG.filter(n => A[n] && B[n] && B[n].disco && A[n].h === B[n].h && A[n].hp === B[n].hp && B[n].np === 3).length;
     giudica('I', fette === FIG.length && disco === FIG.length, `lettura a fette = in un colpo ${fette}/${FIG.length} · testa dal disco = testa cotta (trama + chioma sui 3 livelli) ${disco}/${FIG.length} ${JSON.stringify({ A, B })}`);
     giudica('J', FIG.every(n => A[n] && A[n].js), `corpo vestito serializzabile (clone di three.js) ${FIG.filter(n => A[n] && A[n].js).length}/${FIG.length}`); }
-  else { const c3 = await b.newContext({ viewport: { width: 520, height: 520 } }); await installCdnRoutes(c3); const p = await lab(c3, () => { window.__CPM_NO_G502 = 1; window.__CPM_DISCO502 = 1; });
+  else { const c3 = await b.newContext({ viewport: { width: 520, height: 520 } }); await installCdnRoutes(c3); const p = await lab(c3, () => { window.__CPM_NO_G502 = 1; window.__CPM_DISCO502 = 1; window.__CPM_NO_G508C = 1; });/* [giro 511] sul ramo unito il giro 508 (C1) difende dalla stessa causa (testa470 non enumerabile): il rosso di J spegne le due difese, come prima di entrambi */
     const r = await cuoci(p, 439); await c3.close(); giudica('J', r ? r.js === false && !r.disco : null, `rosso: corpo vestito NON serializzabile (${r && r.js}) e nessun disco (${r && r.disco})`); }
   await b.close(); srv.close(); }
 /* C: capelli lisci e controlli */

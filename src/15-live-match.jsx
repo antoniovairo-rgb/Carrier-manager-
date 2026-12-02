@@ -2534,7 +2534,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     else{el.style.overflowY="hidden";el.style.paddingBottom="0px";if(wr){wr.style.overflow="hidden";wr.style.flex="1";}}
     return()=>{el.style.zoom="1.12";el.style.background="";el.style.overflowY="";el.style.paddingBottom="";if(wr){wr.style.overflow="";wr.style.flex="";}};},[phase,_zoomDom184]);
   const stagedRef45=useRef(false);/* [7.999.45 taccuino PO SIT #3 «001, eroe >= 43,3 u»] la scena ha messo in posizione l'eroe: finche' non si torna a 'playing' il motore non lo riscrive. Rosso __CPM_NO_STACCO45 */
-  useEffect(()=>{phaseRef.current=phase;try{window.__CPM_FASE496=phase;}catch(_e){}/* [giro 496] la cottura delle teste (src/16, _cotto496) rallenta negli highlight */if(phase==='playing')stagedRef45.current=false;},[phase]);
+  useEffect(()=>{phaseRef.current=phase;try{window.__CPM_FASE496=phase;}catch(_e){}/* [giro 496] la cottura delle teste (src/16, _cotto496) rallenta negli highlight */if(phase==='playing')stagedRef45.current=false;return ()=>{try{if(window.__CPM_FASE496===phase)window.__CPM_FASE496='';}catch(_e){}};/* [giro 508] fuori dalla partita nessuna fase vecchia: le teste delle altre scene non aspettano */},[phase]);
   // [7.150.0 direttiva PO «riprendere anche DENTRO la partita»] SNAPSHOT per la ripresa dopo background: su
   //   visibilitychange(hidden)/pagehide salvo clock+punteggio+momentum della partita in corso → se la WebView si
   //   ricarica (background mobile) si rientra in campo allo stesso minuto/punteggio (vedi CareerApp). SOLO contesti di
@@ -3183,6 +3183,12 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
      quindi vale dal prossimo gioco fluido. La ripresa salva la modalita' in corso (s166). Nessuna preferenza fra partite (oggi non ne
      esiste una: la scelta e' per partita). Rosso window.__CPM_NO_G476 = niente pulsante (la modalita' resta quella di partenza). */
   const _g476=!(typeof window!=='undefined'&&window.__CPM_NO_G476);
+  /* [giro 498 · PO-717 «Campo 2D ed il salta al ... si accavallano», foto 221-campo2d-salta] in panchina (attesa o sostituito) il tasto
+     «Salta ...» (bottom 14, right 14) e il tasto Campo 2D/Salienti (bottom SP.sm, right SP.sm, sopra di lui) stavano nello stesso
+     angolo: il secondo copriva il primo. Ora il Salta scrive la sua altezza misurata (--salta498h sul contenitore) e il tasto dei
+     salienti si appoggia SOPRA di lui con SP.sm di stacco. Rosso window.__CPM_NO_G498 = la disposizione di prima. */
+  const _g498=!(typeof window!=='undefined'&&window.__CPM_NO_G498);
+  const _rifSalta498=el=>{try{if(_g498&&el&&el.parentElement)el.parentElement.style.setProperty('--salta498h',el.offsetHeight+'px');}catch(_e){}};
   const [salienti476,setSalienti476]=useState(null);const salienti476Ref=useRef(null);useEffect(()=>{salienti476Ref.current=salienti476;},[salienti476]);
   const _base166=!!(soloHL||(_g243&&soloScelto243)||(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_SOLO166));
   const _solo166=!!((_g476&&salienti476!==null)?salienti476:_base166)&&!(typeof window!=='undefined'&&window.__CPM_NO_G166);
@@ -9783,10 +9789,15 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
        battiti passa un render); il lotto si ferma appena la fase esce da 'playing' (scena, fischio) o l'effetto viene smontato (pausa,
        scelta aperta). 12 ms di lotto ogni 16: resta il tempo di un fotogramma. Testimone __CPM_G166 (solo collaudo). */
     let _vivo166=true;
+    /* [giro 513] solo collaudo (?cpmtest=1): window.__CPM_LOTTO513 = tetto dei battiti per lotto (0 = cronometro fermo nei salienti). Misurato:
+       col protagonista in panchina i salienti corrono verso il fischio a una velocita' che dipende dalla CPU (banco a CPU x3: da 8' a 19' in
+       ~2,5 s di un solo stato; runner del treno 46856538154: partita finita prima degli stati di riscaldamento e sostituzione, tasti-498 «non giudicato»).
+       Una sonda che giudica la GEOMETRIA di quegli stati fissa il minuto con questo, invece di sperare che la macchina sia lenta. */
+    const _max513=(_CPM_TEST&&typeof window!=='undefined'&&typeof window.__CPM_LOTTO513==='number')?window.__CPM_LOTTO513:66;
     const _lotto166=()=>{const _t0=performance.now();let _n=0;
       if(golFino173Ref.current){if(_t0<golFino173Ref.current)return;golFino173Ref.current=0;setGolAvv173(null);}/* [giro 173] l'avviso sul gol: si aspetta, poi si riparte */
       if(_g253&&benchStart&&onBenchRef.current&&!subbedOffRef.current&&(clockRef.current|0)>=(((_CPM_TEST&&typeof window!=="undefined"&&window.__CPM_BENCH_MIN)||benchMinRef226.current)|0))return;/* [giro 253] al minuto d'ingresso la cronaca veloce aspetta la sostituzione */
-      while(_vivo166&&phaseRef.current==="playing"&&_n<66&&(performance.now()-_t0)<12&&!(_g253&&benchStart&&onBenchRef.current&&!subbedOffRef.current&&(clockRef.current|0)>=(((_CPM_TEST&&typeof window!=="undefined"&&window.__CPM_BENCH_MIN)||benchMinRef226.current)|0))){ReactDOM.flushSync(_batt166);_n++;
+      while(_vivo166&&phaseRef.current==="playing"&&_n<_max513&&(performance.now()-_t0)<12&&!(_g253&&benchStart&&onBenchRef.current&&!subbedOffRef.current&&(clockRef.current|0)>=(((_CPM_TEST&&typeof window!=="undefined"&&window.__CPM_BENCH_MIN)||benchMinRef226.current)|0))){ReactDOM.flushSync(_batt166);_n++;
         if(golPend173Ref.current){const _g=golPend173Ref.current;golPend173Ref.current=null;
           if(_sh173&&phaseRef.current==="playing"){golFino173Ref.current=performance.now()+2000;setGolAvv173(_g);
             if(_CPM_TEST&&typeof window!=='undefined'){try{(window.__CPM_GOL173=window.__CPM_GOL173||[]).push({..._g,t:Math.round(performance.now())});}catch(_e){}}
@@ -11756,6 +11767,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
      i comandi di gioco si spengono) li lascia vivi e spegne la velocita'. Rosso window.__CPM_NO_G475 = testata di prima. */
   const _g475=!(typeof window!=='undefined'&&window.__CPM_NO_G475);
   const _LATO475=28,_GAP475=44-_LATO475;
+  const _ptr500=(_g475&&!(typeof window!=='undefined'&&window.__CPM_NO_G500B))?'':' and (pointer:coarse)';/* [giro 500] vedi la barra (regola del giro 203) */
   const _fasiCmd475=["playing","hl_intro","hl_move","hl_choose","hl_result"].includes(phase);
   const _muto475=(()=>{try{return !!AudioMgr.getCfg().mute;}catch(_e){return false;}})();
   const _sty475=(on)=>({width:_LATO475,height:_LATO475,flex:"0 0 auto",boxSizing:"border-box",padding:0,margin:0,border:"none",borderRadius:RAD.xs,cursor:"pointer",
@@ -11907,8 +11919,20 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                 striscia invece di dividerla con lo stemma: a 360 col touch la striscia e' larga ~47 px). Solo col touch: col mouse il centro e' largo
                 ~126 px a 375 e le sigle entrano gia' (misurato), quindi la barra del PC/finestra stretta resta com'era. Col puntatore touch il centro (tasti con area di tocco da 44 px) occupa ~211 px a 375 e le sigle
                 restavano tagliate di 4-5 px («FF» per FFT, «WO» contro lo stemma). Rosso __CPM_NO_G203. */}
-            {!(typeof window!=='undefined'&&window.__CPM_NO_G203)&&<style>{'@media (max-width:419px) and (pointer:coarse){[data-cpm="barra"] [data-cpm="scudo-casa"],[data-cpm="barra"] [data-cpm="scudo-ospiti"]{padding:0 4px!important;gap:4px!important}[data-cpm="barra"] [data-cpm="scudo-casa"]>svg,[data-cpm="barra"] [data-cpm="scudo-ospiti"]>svg{width:22px;height:24.2px;flex:0 0 auto}}'
-              +'@media (max-width:389px) and (pointer:coarse){[data-cpm="barra"] [data-cpm="scudo-casa"],[data-cpm="barra"] [data-cpm="scudo-ospiti"]{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:1px!important;padding:0 3px!important}[data-cpm="barra"] [data-cpm="scudo-casa"]>svg,[data-cpm="barra"] [data-cpm="scudo-ospiti"]>svg{width:19px;height:20.9px}[data-cpm="barra"] [data-cpm="barra-nome-182"]{align-self:stretch;text-align:center!important;line-height:1.15}}'}</style>}
+            {/* [giro 500 PO-718] la regola qui sotto valeva solo col tocco perche' «col puntatore fine il centro e' largo ~126 px a 375»: dal giro 475 i
+               comandi della testata hanno l'area da 44 px con OGNI puntatore e il centro e' largo uguale (misurato a 375 nei rigori, mouse: 162 px contro
+               i 74 di prima; i nomi restavano con 20 px e tornava la sigla doppia «NRZ NRZ», rigori-296 B2). Con la 475 la regola vale per ogni puntatore.
+               Rosso __CPM_NO_G500B (solo tocco, come prima). */}
+            {!(typeof window!=='undefined'&&window.__CPM_NO_G203)&&<style>{'@media (max-width:419px)'+_ptr500+'{[data-cpm="barra"] [data-cpm="scudo-casa"],[data-cpm="barra"] [data-cpm="scudo-ospiti"]{padding:0 4px!important;gap:4px!important}[data-cpm="barra"] [data-cpm="scudo-casa"]>svg,[data-cpm="barra"] [data-cpm="scudo-ospiti"]>svg{width:22px;height:24.2px;flex:0 0 auto}}'
+              +'@media (max-width:389px)'+_ptr500+'{[data-cpm="barra"] [data-cpm="scudo-casa"],[data-cpm="barra"] [data-cpm="scudo-ospiti"]{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:1px!important;padding:0 3px!important}[data-cpm="barra"] [data-cpm="scudo-casa"]>svg,[data-cpm="barra"] [data-cpm="scudo-ospiti"]>svg{width:19px;height:20.9px}[data-cpm="barra"] [data-cpm="barra-nome-182"]{align-self:stretch;text-align:center!important;line-height:1.15}}'}</style>}
+            {/* [giro 495 · PO-718, riparazione di nomi-190/nomi-182] la testata del giro 475 (quattro posti da 28 px a passo 44 ai lati del
+                punteggio, con ogni puntatore) ha portato il centro da 117 a 234 px: a 375-390 px le strisce degli stemmi sono scese da 106-120 a
+                47-61 px e il nome aveva 10-16 px (nemmeno la sigla ci stava: «GRA» tagliata), a 412 col dito 24 px. Il motivo per cui la regola
+                del giro 203 valeva solo col dito («col mouse il centro e' largo ~126 px») non c'e' piu': sotto i 600 px, con ogni puntatore,
+                stemma SOPRA e nome SOTTO su tutta la striscia, e margini della barra e del centro stretti (barra 10→4, centro 6→0: l'area di
+                tocco dei tasti sporge 9 px, resta sopra la striscia e non sopra un altro tasto). Pulsanti, passo e punteggio del 475 invariati.
+                Rosso __CPM_NO_G495 (testata 475 con la barra di prima). */}
+            {_g475&&!(typeof window!=='undefined'&&window.__CPM_NO_G495)&&<style>{'@media (max-width:599px){[data-cpm="barra"]{padding:0 4px!important}[data-cpm="barra"]>[data-cpm="centro495"]{padding:0!important}[data-cpm="barra"] [data-cpm="scudo-casa"],[data-cpm="barra"] [data-cpm="scudo-ospiti"]{flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:1px!important;padding:0 3px!important}[data-cpm="barra"] [data-cpm="scudo-casa"]>svg,[data-cpm="barra"] [data-cpm="scudo-ospiti"]>svg{width:19px;height:20.9px;flex:0 0 auto}[data-cpm="barra"] [data-cpm="barra-nome-182"]{align-self:stretch;text-align:center!important;line-height:1.15}}'}</style>}
             <div data-cpm="barra" data-v2={1} data-specchio={_swap893?1:0} style={{height:60,boxSizing:"border-box",display:"flex",alignItems:"center",justifyContent:"space-between",flexDirection:_swap893?"row-reverse":"row",padding:"0 10px",borderBottom:"1px solid rgba(255,255,255,0.08)",background:TINTE.bg,flex:"0 0 auto",gap:6}}>
               {/* Home team — solo scudetto e nome: il risultato ora sta al centro, unico */}
               <div data-cpm="scudo-casa" key={"scudo-casa-"+(_swap893?1:0)} style={{display:"flex",alignItems:"center",gap:6,minWidth:0,flex:1,flexDirection:_swap893?"row-reverse":"row",justifyContent:"flex-start",animation:_swap893?"cpmSwapCasa905 .6s ease-out":"none",..._strisciaV2(_fH3)}}>
@@ -11917,7 +11941,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
               </div>
               {/* Centro — risultato UNICO, minuto col puntino, etichetta di competizione piccola sotto */}
               {!(typeof window!=='undefined'&&window.__CPM_NO_G96B_D15)&&<style>{'@media(pointer:coarse){.cpm-t40m:not([style*="position"]){position:relative;z-index:1;}.cpm-t40m::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,'+(_no108("13")?42:44)+'px);height:max(100%,'+(_no108("13")?42:44)+'px);transform:translate(-50%,-50%);}}'}</style>}{/* [giro 108 G180-13] l'area di tocco allargata passa da 42 a 44 px (la soglia del collaudo). Rosso __CPM_NO_G108_13 */}
-              <div style={{display:"flex",flexDirection:"column",alignItems:"center",flex:"0 0 auto",padding:"0 6px",minWidth:0}}>
+              <div data-cpm="centro495" style={{display:"flex",flexDirection:"column",alignItems:"center",flex:"0 0 auto",padding:"0 6px",minWidth:0}}>
                 <div data-cpm="comandi475" style={_g475?{display:"flex",alignItems:"center",gap:8}:{display:"contents"}}>
                 {_g475&&<div style={{display:"flex",gap:_GAP475}}>{_fasiCmd475&&_tPausa475}{_fasiCmd475&&!_sh173&&_tVel475}</div>}
                 <div data-cpm="risultato-v2" style={{fontSize:FS.h,fontWeight:900,lineHeight:1,letterSpacing:.4,fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap",background:TINTE.testo,borderRadius:RAD.xs,padding:"2px 9px",fontFamily:FONT_TV,fontWeight:800,..._g475?{height:_LATO475,boxSizing:"border-box",display:"flex",alignItems:"center"}:{}}}>
@@ -11978,7 +12002,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
               fotogrammi sospesi — «19 fps» sopra un campo che ne faceva settanta. Resta dov'e' nato: negli
               highlight, dove il 3D disegna davvero (e col rosso __CPM_NO917, che rimette il 3D continuo). */}
           {/* [7.999.168 PO-249, PO 14/10 con foto «3 fps»: «devi togliere completamente la scritta fps, è una cosa tecnica che al player non interessa»] il riquadrino degli fps non si mostra piu' al giocatore; la misura resta (window.__CPM_FPS907, bozze del taccuino). Si vede solo col rosso __CPM_NO_FPS249 o in collaudo con __CPM_SHOW_FPS. */}{(typeof window!=='undefined'&&(window.__CPM_NO_FPS249||window.__CPM_SHOW_FPS))&&(["hl_intro","hl_move","hl_choose","hl_result"].includes(phase)||(phase==="playing"&&typeof window!=='undefined'&&window.__CPM_NO917))&&fps907!=null&&(
-            <div data-cpm="fps907" style={{flex:"0 0 auto",textAlign:"center",fontSize:FS.body,fontWeight:800,fontVariantNumeric:"tabular-nums",color:"#fbbf24",letterSpacing:.6,padding:"3px 0",background:"rgba(5,8,16,0.82)",borderBottom:"1px solid rgba(251,191,36,0.35)"}}>{(typeof window!=="undefined"&&!window.__CPM_NO_HUD239)?(fps907+" fps"):fps907+" fps · "+((typeof window!=="undefined"&&window.__CPM_CGTRADER_HIGHLIGHT_OPTIMIZED&&!window.__CPM_NO_HUDCG)?("CGTrader · "+((window.__CPM_CGTRADER_CINEMA_ROSTER&&window.__CPM_CGTRADER_CINEMA_ROSTER.visible)||"?")+" corpi"):("corpi "+corpiInUso909))/* [23/09 POC] nella review CGTrader «corpi pieni» era falso (misurati 5 corpi disegnati, vision test da giocatore): l'etichetta dice il modello e i corpi davvero disegnati. Rosso __CPM_NO_HUDCG */}{/* [7.999.166 PO-239, PO 14/10 «Togliere dagli highlights eroe la scritta corpi CGTrader»] il chip mostra solo gli fps: il nome del modello e il conteggio dei corpi erano diagnostica di sviluppo. Rosso __CPM_NO_HUD239 */}</div>
+            <div data-cpm="fps907" style={{flex:"0 0 auto",textAlign:"center",fontSize:FS.body,fontWeight:800,fontVariantNumeric:"tabular-nums",color:"#fbbf24",letterSpacing:.6,padding:"3px 0",background:"rgba(5,8,16,0.82)",borderBottom:"1px solid rgba(251,191,36,0.35)"}}>{(typeof window!=="undefined"&&!window.__CPM_NO_HUD239)?(fps907+" fps"+((window.__CPM_SHOW_FPS&&window.__CPM_FOLLA129&&window.__CPM_FOLLA129.forma)?(" · folla "+window.__CPM_FOLLA129.forma):"")):fps907+" fps · "+((typeof window!=="undefined"&&window.__CPM_CGTRADER_HIGHLIGHT_OPTIMIZED&&!window.__CPM_NO_HUDCG)?("CGTrader · "+((window.__CPM_CGTRADER_CINEMA_ROSTER&&window.__CPM_CGTRADER_CINEMA_ROSTER.visible)||"?")+" corpi"):("corpi "+corpiInUso909))/* [23/09 POC] nella review CGTrader «corpi pieni» era falso (misurati 5 corpi disegnati, vision test da giocatore): l'etichetta dice il modello e i corpi davvero disegnati. Rosso __CPM_NO_HUDCG */}{/* [7.999.166 PO-239, PO 14/10 «Togliere dagli highlights eroe la scritta corpi CGTrader»] il chip mostra solo gli fps: il nome del modello e il conteggio dei corpi erano diagnostica di sviluppo. Rosso __CPM_NO_HUD239 */}</div>
           )}
 
           {/* ── Field + Panel: responsive layout ── */}
@@ -12464,7 +12488,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                   style={_d490?{position:"absolute",top:SP.sm,right:SP.sm,zIndex:26,width:44,height:44,boxSizing:"border-box",padding:0,borderRadius:RAD.xs,cursor:"pointer",
                     border:_solo166?`2px solid ${TINTE.oro}`:"1px solid rgba(244,241,234,0.22)",display:"inline-flex",alignItems:"center",justifyContent:"center",
                     background:"rgba(13,15,20,0.75)"/* TINTE.bg al 75%: icona chiara >= 4,5:1 anche sopra un fondo bianco (misurato dal guardiano) */,color:_solo166?TINTE.oro:TINTE.testo,fontFamily:FONT_TV,lineHeight:1}
-                    :{position:"absolute",...(_sc?{top:SP.sm}:{bottom:SP.sm}),right:SP.sm,zIndex:26,minHeight:44,minWidth:44,boxSizing:"border-box",padding:"0 12px",border:"none",borderRadius:RAD.xs,cursor:"pointer",
+                    :{position:"absolute",...(_sc?{top:SP.sm}:{bottom:(_g498&&onBench&&benchPhase!=="entering")?`calc(14px + var(--salta498h, 52px) + ${SP.sm}px)`:SP.sm}),right:SP.sm,zIndex:26,minHeight:44,minWidth:44,boxSizing:"border-box",padding:"0 12px",border:"none",borderRadius:RAD.xs,cursor:"pointer",
                     display:"inline-flex",alignItems:"center",gap:6,background:_solo166?TINTE.oro:TINTE.tasto,color:_solo166?TINTE.bg:TINTE.testo,fontFamily:FONT_TV,fontSize:FS.small,fontWeight:800,lineHeight:1.1,boxShadow:"0 2px 8px rgba(0,0,0,0.35)",textAlign:"left"}}>
                   {_d490&&_solo166&&<span data-cpm="puntino490" aria-hidden="true" style={{position:"absolute",top:4,right:4,width:7,height:7,borderRadius:"50%",background:TINTE.oro,pointerEvents:"none"}}/>}
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{(_sc?!_solo166:_solo166)
@@ -12795,7 +12819,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                         </span>
                       </div>
                     </div>
-                    <button onClick={()=>{clockRef.current=Math.max(clockRef.current,89);setClock(c=>Math.max(c,89));}} data-cpm="salta" style={{position:"absolute",bottom:14,right:14,zIndex:25,padding:_dito292?"13px 18px":"9px 16px",borderRadius:RAD.xl,border:"1px solid rgba(255,255,255,0.35)",background:"rgba(0,0,0,0.45)",color:"#fff",fontWeight:700,fontSize:FS.body,cursor:"pointer",backdropFilter:"blur(4px)",fontFamily:"inherit"}}>Salta al fischio finale →</button>
+                    <button ref={_rifSalta498} onClick={()=>{clockRef.current=Math.max(clockRef.current,89);setClock(c=>Math.max(c,89));}} data-cpm="salta" style={{position:"absolute",bottom:14,right:14,zIndex:25,padding:_dito292?"13px 18px":"9px 16px",borderRadius:RAD.xl,border:"1px solid rgba(255,255,255,0.35)",background:"rgba(0,0,0,0.45)",color:"#fff",fontWeight:700,fontSize:FS.body,cursor:"pointer",backdropFilter:"blur(4px)",fontFamily:"inherit"}}>Salta al fischio finale →</button>
                   </React.Fragment>
                 );
                 // [7.135.0 collaudo PO «anche quando inizio dalla panchina togliere il livello nero e fare il tasto salta
@@ -12812,7 +12836,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                       </div>{/* [7.145.0] via la riga punteggio (ridondante + invertita in trasferta) */}
                       <div style={{fontSize:FS.caption,color:"rgba(255,255,255,0.72)",fontStyle:"italic",lineHeight:1.4,maxWidth:340,margin:"3px auto 0"}}>{isWarmup?warmMsg:(benchReason||obsMsg)}</div>
                     </div>
-                    <button onClick={()=>{clockRef.current=benchMinute;setClock(benchMinute);setBenchPhase("entering");}} data-cpm="salta" style={{position:"absolute",bottom:14,right:14,zIndex:25,padding:_dito292?"13px 18px":"9px 16px",borderRadius:RAD.xl,border:"1px solid rgba(255,255,255,0.35)",background:"rgba(0,0,0,0.45)",color:"#fff",fontWeight:700,fontSize:FS.body,cursor:"pointer",backdropFilter:"blur(4px)",fontFamily:"inherit"}}>Salta l'attesa →</button>
+                    <button ref={_rifSalta498} onClick={()=>{clockRef.current=benchMinute;setClock(benchMinute);setBenchPhase("entering");}} data-cpm="salta" style={{position:"absolute",bottom:14,right:14,zIndex:25,padding:_dito292?"13px 18px":"9px 16px",borderRadius:RAD.xl,border:"1px solid rgba(255,255,255,0.35)",background:"rgba(0,0,0,0.45)",color:"#fff",fontWeight:700,fontSize:FS.body,cursor:"pointer",backdropFilter:"blur(4px)",fontFamily:"inherit"}}>Salta l'attesa →</button>
                   </React.Fragment>
                 );
               })()}

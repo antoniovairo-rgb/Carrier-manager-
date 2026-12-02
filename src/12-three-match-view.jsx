@@ -760,6 +760,39 @@ function ThreeMatchView(props){
        fotografico (r5-prima/r5-dopo, 6 scene campione). */
     const _R5ON=!(typeof window!=='undefined'&&window.__CPM_NO533);
     if(typeof window!=='undefined')window.__CPM_RINFO769=()=>{try{let lights=0,sh=0;scene.traverse(o=>{if(o.isLight){lights++;if(o.castShadow)sh++;}});return {programs:renderer.info.programs?renderer.info.programs.length:null,calls:renderer.info.render.calls,tri:renderer.info.render.triangles,tex:renderer.info.memory.textures,geo:renderer.info.memory.geometries,shadow:!!renderer.shadowMap.enabled,lights,sh,chk:renderer.debug?renderer.debug.checkShaderErrors:null};}catch(e){return {err:String(e)}}};/* [7.769 strumentazione test-only] quanti programmi shader esistono e quando nascono: il profilo CPU dice che l'apertura di scena passa 2,6 s in getShaderInfoLog/getProgramInfoLog */
+    /* [giro 497 · PO-715 seguito — strumentazione test-only] torri dei riflettori in partita: pali, testate (moderna = telaio spesso 0,32
+       con lampade; legacy = scatole 1,5x0,8x2,5), aloni e altezza apparente mediana della testata nella camera di adesso. Si calcola solo a richiesta. */
+    const _camV497=camera;if(typeof window!=='undefined'&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST)window.__CPM_TORRI497=(cs)=>{try{const out={pali:0,teste:0,moderne:0,legacy:0,aloni:0,inQuadro:0,altQ:null};const hs=[];
+      /* cs {x,y,z,lx,ly,lz}: camera di MISURA (stessa ottica di quella vera), perche' negli highlight il fotogramma disegnato e' ruotato dal quadro dell'eroe (giro 241) */
+      const camera=cs?(()=>{const c=_camV497.clone();c.position.set(cs.x,cs.y,cs.z);c.lookAt(cs.lx,cs.ly,cs.lz);c.updateMatrixWorld(true);return c;})():_camV497;camera.updateMatrixWorld(true);const el=renderer.domElement,H=el.clientHeight||1,W=el.clientWidth||1,_v=new THREE.Vector3();scene.updateMatrixWorld(true);
+      out.costo={oggetti:0,tri:0};scene.traverse(o=>{const u=o.userData||{};if(o.isSprite&&u.alone206)out.aloni++;
+        if((u.torre497||(o.isSprite&&u.alone206))&&o.geometry){out.costo.oggetti++;const g=o.geometry,n=g.index?g.index.count:(g.attributes.position?g.attributes.position.count:0);out.costo.tri+=Math.round(n/3)*(o.isInstancedMesh?o.count:1);}if(u.faro492==='palo')out.pali++;if(u.faro492!=='testa')return;out.teste++;
+        const q=o.geometry&&o.geometry.parameters||{};if(Math.abs((q.depth||0)-0.32)<1e-3)out.moderne++;else out.legacy++;
+        const b=new THREE.Box3().setFromObject(o);let y0=1e9,y1=-1e9,x0=1e9,x1=-1e9,dietro=false;
+        for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){_v.set(x,y,z).project(camera);if(_v.z>1)dietro=true;const px=(_v.x+1)/2*W,py=(1-_v.y)/2*H;y0=Math.min(y0,py);y1=Math.max(y1,py);x0=Math.min(x0,px);x1=Math.max(x1,px);}
+        const _w=new THREE.Vector3();o.getWorldPosition(_w);(out.lista=out.lista||[]).push({x:+_w.x.toFixed(1),y:+_w.y.toFixed(1),z:+_w.z.toFixed(1),sx:Math.round(x0),sy:Math.round(y0),dietro});if(!dietro&&x1>0&&x0<W&&y1>0&&y0<H){out.inQuadro++;hs.push((y1-y0)/H);}});
+      out.cam=[+camera.position.x.toFixed(1),+camera.position.y.toFixed(1),+camera.position.z.toFixed(1)];if(hs.length){hs.sort((a,b)=>a-b);out.altQ=+hs[Math.floor(hs.length/2)].toFixed(4);}return out;}catch(e){return {err:String(e)}}};
+    /* [giro 504 · PO-715 seguito, decisione PO 01/12 «Si', alzala» — strumentazione test-only] QUOTA DELLA TESTATA SOPRA IL TETTO. Per ogni
+       testata (faro492="testa"): il colmo di cio' che le sta DAVANTI verso il campo (raggi verticali dall'alto su 13 punti fra il palo e 18 u
+       verso il centro, esclusi la torre stessa, gli aloni e le sprite), la quota del fondo della testata sopra quel colmo in metri di scena e,
+       nella camera data (cs) o in quella disegnata, la stessa quota in frazione del quadro (fondo testata contro il punto piu' alto del colmo
+       sullo schermo; >0 = la testata si stacca dal tetto). Solo a richiesta. */
+    if(typeof window!=='undefined'&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST)window.__CPM_TORRI504=(cs)=>{try{
+      const camera=cs?(()=>{const c=_camV497.clone();c.position.set(cs.x,cs.y,cs.z);c.lookAt(cs.lx,cs.ly,cs.lz);c.updateMatrixWorld(true);return c;})():_camV497;camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);
+      const el=renderer.domElement,H=el.clientHeight||1,W=el.clientWidth||1;const teste=[],occ=[];
+      scene.traverse(o=>{const u=o.userData||{};if(u.faro492==='testa')teste.push(o);else if(o.isMesh&&o.visible&&!u.torre497&&!o.isSprite)occ.push(o);});
+      const rc=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0),_v=new THREE.Vector3(),_p=new THREE.Vector3();const lista=[];
+      for(const t of teste){const b=new THREE.Box3().setFromObject(t);t.getWorldPosition(_p);const fondo=b.min.y,cima=b.max.y;const L=Math.hypot(_p.x,_p.z)||1;
+        let colmo=0,cx=_p.x,cz=_p.z,syOcc=1e9;
+        for(let k=0;k<=12;k++){const d=k*1.5,x=_p.x-_p.x/L*d,z=_p.z-_p.z/L*d;rc.set(_v.set(x,400,z),dn);rc.far=800;const h=rc.intersectObjects(occ,false);
+          if(h.length){const y=h[0].point.y;if(y>colmo){colmo=y;cx=x;cz=z;}_v.set(x,y,z).project(camera);if(_v.z<1)syOcc=Math.min(syOcc,(1-_v.y)/2*H);}}
+        _v.set(_p.x,fondo,_p.z).project(camera);const dietro=_v.z>1;const syF=(1-_v.y)/2*H,sxF=(_v.x+1)/2*W;
+        lista.push({x:+_p.x.toFixed(1),z:+_p.z.toFixed(1),centrale:Math.abs(_p.x)<2,fondo:+fondo.toFixed(2),cima:+cima.toFixed(2),colmo:+colmo.toFixed(2),
+          quotaM:+(fondo-colmo).toFixed(2),inQuadro:!dietro&&sxF>=0&&sxF<=W&&syF>=0&&syF<=H,quotaQ:(!dietro&&syOcc<1e9)?+((syOcc-syF)/H).toFixed(4):null});}
+      const cen=lista.filter(q=>q.centrale),qq=lista.filter(q=>q.inQuadro&&q.quotaQ!=null);
+      return {n:lista.length,minQuotaM:lista.length?Math.min(...lista.map(q=>q.quotaM)):null,minQuotaMCentrali:cen.length?Math.min(...cen.map(q=>q.quotaM)):null,
+        quotaQCentraliInQuadro:cen.filter(q=>q.inQuadro&&q.quotaQ!=null).map(q=>q.quotaQ),minQuotaQInQuadro:qq.length?Math.min(...qq.map(q=>q.quotaQ)):null,
+        cam:[+camera.position.x.toFixed(1),+camera.position.y.toFixed(1),+camera.position.z.toFixed(1)],H,lista};}catch(e){return {err:String(e)}}};
     if(_R5ON){renderer.toneMapping=(typeof window!=='undefined'&&window.__CPM_TM552==='cineon')?THREE.CineonToneMapping:(typeof window!=='undefined'&&window.__CPM_TM552==='reinhard')?THREE.ReinhardToneMapping:(typeof window!=='undefined'&&window.__CPM_TM552==='none')?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=(typeof window!=='undefined'&&window.__CPM_EXPO552)?window.__CPM_EXPO552:((typeof window!=='undefined'&&window.__CPM_NO552)?0.78:((typeof window!=='undefined'&&window.__CPM_NO556)?0.60:0.52));/* [7.539.0 collaudo PO «i colori sono ancora un po' slavati», terza segnalazione — rosso __CPM_NO556] LA MISURA HA SPOSTATO IL BERSAGLIO DUE VOLTE. Cercavo il difetto nella NOTTE (il PO gioca di sera) e nella SATURAZIONE: sbagliato su entrambi i fronti. Congelando l'ORA con `__CPM_TOD` — cosa che la sonda del 7.537 non faceva, quindi misurava un'ora qualunque — di notte lo scarto col mondo pre-7.529 e' MINORE che di giorno (saturazione -3,2% contro -7,7%), e in entrambi i casi il numero grosso non e' il colore ma la LUCE: luminosita' +24,9% di notte e +39,7% di giorno, contrasto -6,0% e -8,5%. «Slavato» e' una scena troppo CHIARA e troppo PIATTA, non una scena poco colorata — ed e' per questo che il 7.537, che aveva agito sulla sola esposizione guardando la saturazione, non aveva chiuso la nota. Spazzolata la coppia luce x esposizione su scene congelate: luce x0,62 con esposizione 0,52 riporta la luminosita' al riferimento (+3,8%/-6,1% nei due giri) tenendo la saturazione a -5%. *//* [7.537.0 collaudo PO «i colori non sono ancora vividi come prima delle modifiche sulle luci» — rosso __CPM_NO552] LA DENSITA' TORNA DALL'ESPOSIZIONE, NON DALLA SATURAZIONE. Misurato su tre scene congelate a seed identico: col 7.536 la saturazione e' a -4,0% dal mondo pre-7.529 (poco), ma la luminosita' e' a +42% (molto) — ed e' quella che fa leggere «slavato». 0,78→0,60 riporta la scena verso la densita' di prima; il rosso riaccende il mondo del 7.536. *//* [7.531.0 collaudo PO dal telefono: «partita troppo troppo luminosa, i colori sono sbiaditi» — 1,02 in headless reggeva, sullo schermo vero lavava; 0,90 ancora chiara (screenshot 7.531, giorno velato): 0,78 — le intensita' del rig giorno (amb 0,66/hemi 0,46) sono dell'era SENZA tonemapping e con ACES si sommano */renderer.outputEncoding=THREE.sRGBEncoding;}/* esposizione 1,06->1,02: al primo giro fotografico tribune lavate */
     renderer.setClearColor(skyCol);
     /* [7.535.0] LA PERDITA DEL CONTESTO NON E' PIU' MUTA (vedi la nota gemella su `glbTry` in LiveMatch).
@@ -1191,6 +1224,14 @@ function ThreeMatchView(props){
       ca.getWorldPosition(W.K);fo.getWorldPosition(W.A);W.a.subVectors(W.A,W.K);W.b.subVectors(G,W.K);
       if(W.a.lengthSq()>1e-10&&W.b.lengthSq()>1e-10){W.q.setFromUnitVectors(W.a.normalize(),W.b.normalize());ca.getWorldQuaternion(W.qa).normalize();th.getWorldQuaternion(W.qb).normalize();ca.quaternion.copy(W.qb.invert().multiply(W.q).multiply(W.qa)).normalize();ca.updateWorldMatrix(false,true);}
       if(Qf){ca.getWorldQuaternion(W.qb).normalize();fo.quaternion.copy(W.qb.invert().multiply(Qf)).normalize();fo.updateWorldMatrix(false,true);}};
+    /* [giro 500 PO-718] orientamento del piede piantato: dalla presa si tiene solo l'IMBARDATA (il piede non gira sul prato quando il corpo
+       ruota), beccheggio e rollio vengono dalla posa. Misurato: con la quota dalla posa ma l'orientamento della presa (punta in giu' se il
+       piede era stato piantato in aria) la suola scendeva fino a 0,13 u sotto i corpi fermi; con l'orientamento dalla posa minimo -0,027. */
+    const _Y500=new THREE.Vector3(0,1,0),_v500a=new THREE.Vector3(),_v500b=new THREE.Vector3(),_q500=new THREE.Quaternion();
+    const _imbardata500=(qg,qp)=>{const az=(q,v)=>{v.set(0,0,1).applyQuaternion(q);if(Math.abs(v.y)>0.9)v.set(1,0,0).applyQuaternion(q);return Math.atan2(v.x,v.z);};
+      /* asse di riferimento: la z locale del piede, se non e' quasi verticale; la stessa scelta per presa e posa */
+      _v500a.set(0,0,1).applyQuaternion(qp);const useX=Math.abs(_v500a.y)>0.9;const yaw=(q)=>{_v500b.set(useX?1:0,0,useX?0:1).applyQuaternion(q);return Math.atan2(_v500b.x,_v500b.z);};
+      let d=yaw(qg)-yaw(qp);while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;_q500.setFromAxisAngle(_Y500,d);qg.copy(_q500).multiply(qp).normalize();};
     const _passi469=(av,aDt,puo)=>{try{if(!av||!av.root||!av._footL||!av._footR||!av.proc)return;
       const P=av._p469||(av._p469={w:0,pr:null,T:[new THREE.Vector3(),new THREE.Vector3()],Q:[new THREE.Quaternion(),new THREE.Quaternion()],f:[0,1].map(()=>({pin:null,p:new THREE.Vector3(),q:new THREE.Quaternion(),st:null,sf:new THREE.Vector3(),sq:new THREE.Quaternion()}))});
       const no=typeof window!=='undefined'&&window.__CPM_NO_G469;
@@ -1207,15 +1248,22 @@ function ThreeMatchView(props){
       const W=_W469,fw=W.f.set(Math.sin(av.root.rotation.y),0,Math.cos(av.root.rotation.y));const ry=rp.y;
       const ball=[av._ballL,av._ballR];const T=P.T,Q=P.Q;
       for(let i=0;i<2;i++){gambe[i][2].getWorldPosition(T[i]);gambe[i][2].getWorldQuaternion(Q[i]).normalize();}
+      /* [giro 500 PO-718, volano-366] la presa del 469 tiene il piede fermo IN PIANTA (contro lo scivolamento); la QUOTA la decide la posa,
+         piu' l'alzata del passo. Prima la presa bloccava anche la quota: il piede si pianta dove si trova quando la radice si ferma, anche a
+         mezz'aria (falcata della corsa), e il passo parte solo per lo scarto orizzontale, quindi un piede piantato in aria sopra il punto giusto
+         non scendeva piu' e con tutti e due il corpo restava sospeso. MISURATO (sonda di volano-366 su tutte le 8 scene, braccio verde):
+         lavoro/205 e unione 455 massimo 0,031 e 0,019 sopra i corpi fermi, 0 letture oltre 0,04; dall'unione 469 a main 0,05-0,144, 1-6
+         letture oltre 0,04 a corsa. Rosso __CPM_NO_G500D (quota piantata, come il 469). */
+      const _vy500=!(typeof window!=='undefined'&&window.__CPM_NO_G500D);
       const passa=P.f.some(F=>F.st);
       for(let i=0;i<2;i++){const F=P.f[i];
         if(on&&!F.pin&&!F.st){F.pin=F.p.copy(T[i]);F.q.copy(Q[i]);}/* anche il piede in aria: se la posa lo chiede altrove ci va con un passo, non in un fotogramma */
         if(F.pin&&F.pin.distanceTo(T[i])>_PASSI469.salto){F.pin.copy(T[i]);F.q.copy(Q[i]);F.st=null;}}
-      if(on&&!passa){let k=-1,dk=_PASSI469.tol;for(let i=0;i<2;i++){const F=P.f[i];if(!F.pin)continue;const d=Math.hypot(F.pin.x-T[i].x,F.pin.z-T[i].z);if(d>dk){dk=d;k=i;}}
+      if(on&&!passa){let k=-1,dk=_PASSI469.tol;for(let i=0;i<2;i++){const F=P.f[i];if(!F.pin)continue;const d=Math.hypot(F.pin.x-T[i].x,F.pin.z-T[i].z);if(d>dk&&!(_vy500&&T[1-i].y>T[i].y+0.02)){dk=d;k=i;}}/* [giro 500] si passa solo con l'altro piede in appoggio nella posa (non piu' alto di 2 cm): se la clip alza l'altro piede il passo aspetta che torni giu' */
         if(k>=0){const F=P.f[k];F.st={from:F.sf.copy(F.pin),qf:F.sq.copy(F.q),u:0};}}
       for(let i=0;i<2;i++){const F=P.f[i];if(!F.pin)continue;
-        if(F.st){F.st.u=Math.min(1,F.st.u+(aDt>0?aDt/_PASSI469.dur:1));const u=F.st.u,uh=Math.min(1,Math.max(0,(u-0.2)/0.6)),e=uh*uh*(3-2*uh);F.pin.lerpVectors(F.st.from,T[i],e);F.pin.y+=Math.sqrt(Math.sin(Math.PI*u))*_PASSI469.alza;/* prima si alza, poi va, poi scende: il piede non striscia */F.q.copy(F.st.qf).slerp(Q[i],e);if(u>=1){F.pin.copy(T[i]);F.q.copy(Q[i]);F.st=null;}}
-        W.G.copy(T[i]).lerp(F.pin,P.w);W.qg.copy(Q[i]).slerp(F.q,P.w);
+        if(F.st){F.st.u=Math.min(1,F.st.u+(aDt>0?aDt/_PASSI469.dur:1));const u=F.st.u,uh=Math.min(1,Math.max(0,(u-0.2)/0.6)),e=uh*uh*(3-2*uh);F.pin.lerpVectors(F.st.from,T[i],e);F.lift500=Math.sqrt(Math.sin(Math.PI*u))*_PASSI469.alza;F.pin.y+=F.lift500;/* prima si alza, poi va, poi scende: il piede non striscia */F.q.copy(F.st.qf).slerp(Q[i],e);if(u>=1){F.pin.copy(T[i]);F.q.copy(Q[i]);F.st=null;}}
+        W.G.copy(T[i]).lerp(F.pin,P.w);if(_vy500)W.G.y=T[i].y+(F.st?F.lift500:0)*P.w;/* [giro 500] quota dalla posa */W.qg.copy(Q[i]).slerp(F.q,P.w);if(_vy500)_imbardata500(W.qg,Q[i]);
         if(W.G.distanceToSquared(T[i])>1e-8||Math.abs(W.qg.dot(Q[i]))<0.99999){const g=gambe[i];_gamba469(g[0],g[1],g[2],W.G,W.qg,fw);}
 }
       gambe.forEach(g=>g.forEach(_uscita469));P.w0=P.w;
@@ -1531,6 +1579,7 @@ function ThreeMatchView(props){
     /* [7.907.0 — D7] triangoli disegnati in scena, per il contatore fps del PO (window.__CPM_FPS907 in
        src/15-live-match.jsx la legge da qui: la barra/HUD non ha un riferimento diretto al renderer three.js).
        Se il 3D e' spento questa funzione non esiste nemmeno → il chiamante ricade su tri:0. */
+    try{if(_CPM_TEST&&typeof window!=='undefined')window.__CPM_CAM499=camera;}catch(_e){}/* [giro 499] solo banco: la sonda della folla conta i tifosi nel quadro */
     if(typeof window!=='undefined')window.__CPM_TRI907=()=>{try{return (renderer&&renderer.info&&renderer.info.render&&renderer.info.render.triangles)||0;}catch(_e){return 0;}};
     // GLB = DEFAULT ON. Disattivabile: ?glb=0 (persiste), localStorage 'cpm-glb'='0', window.__CPM_GLB===false. (?glb=1 lo riattiva.)
     const _glbUrl=(typeof location!=='undefined')&&/[?&]glb=([01])\b/.exec(location.search||"");
@@ -4334,7 +4383,7 @@ function ThreeMatchView(props){
       // 5.47.17: prima del proprio turno il giocatore ASPETTA alla bocca del tunnel (idle leggero), poi entra
       if(walkT<(mesh._wDelay||0)&&_in411(mesh)){/* [giro 411 PO-677 — rosso __CPM_NO_G411] l'attesa e' la strada dentro il tunnel: la colonna
            cammina verso la bocca a passo d'ingresso e chi ha il ritardo d la raggiunge proprio a walkT = d (stesso orario d'uscita di prima) */
-        mesh.position.x=mesh._wStartX;mesh.position.z=_z411(mesh,walkT);
+        mesh.position.x=mesh._wStartX;mesh.position.z=_z411(mesh,walkT+((typeof window!=='undefined'&&window.__CPM_NO_G503)?0:dt));/* [giro 503 — rosso __CPM_NO_G503] la colonna nel tunnel si mette dove sara' a FINE fotogramma (walkT+dt), come chi cammina fuori (passo v*dt nello stesso fotogramma): col walkT di prima la posizione restava un fotogramma indietro rispetto al tempo di scena e, quando un fotogramma breve seguiva uno lungo, il passo disegnato superava 2,2 u/s (misurato 2,32 sul runner, 2,51 con __CPM_DTREAL) */
         const rawSp=Math.hypot(mesh.position.x-mesh._px,mesh.position.z-mesh._pz)/Math.max(dt,0.001);
         mesh._px=mesh.position.x;mesh._pz=mesh.position.z;mesh._sp+=(rawSp-mesh._sp)*Math.min(dt*8,1);const sp=mesh._sp;
         const da=((0-mesh.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;mesh.rotation.y+=da*Math.min(8*dt,1);mesh.rotation.z*=0.8;
@@ -4689,7 +4738,7 @@ function ThreeMatchView(props){
          «10u in 30 ms») il morsetto non morde. Con questo gancio la scena avanza del tempo davvero
          trascorso (tetto 0,3 s): pochi fotogrammi, ma nel tempo giusto. E' la regola del banco del
          06/09 vista dall'altro lato: chi rallenta il fotogramma non deve rallentare la partita. */
-      try{if(typeof window!=='undefined'&&window.__CPM_DTREAL)_rdt=Math.min(_raw708,0.3);}catch(_e819){}sr.current._dtReal708=Math.min(_raw708,0.3);if(_raw708>0.001&&_raw708<1)window.__CPM_FPS708=(window.__CPM_FPS708||60)*0.95+(1/_raw708)*0.05;/* [7.708.0 — IL TELEFONO DICHIARA I SUOI FPS] EMA del frame-rate reale, sempre attiva (una moltiplicazione a fotogramma): entra nel contesto delle bozze-nota, cosi' ogni nota KE del PO porta il numero che decide se il difetto «camera in tempo-di-scena» (riscalo revocato, verbale ai lerp) esiste sul suo dispositivo — vive solo sotto i 20fps. */last=now;const dt=(typeof window!=='undefined'&&window.__CPM_FROZEN)?0:_rdt;
+      try{if(typeof window!=='undefined'&&window.__CPM_DTREAL)_rdt=Math.min(_raw708,0.3);}catch(_e819){}try{if((_CPM_TEST||_SIT_TEST)&&typeof window!=='undefined'&&window.__CPM_DTALT503){sr.current._alt503=!sr.current._alt503;_rdt=sr.current._alt503?1/60:0.1;}}catch(_e503){}/* [giro 503] solo collaudo (ingresso-285, bracci 503): dt di scena alterno 1/60 · 0,1 a ogni fotogramma, cioe' un fotogramma breve dopo uno lungo come sul runner conteso, deterministico su qualunque macchina */sr.current._dtReal708=Math.min(_raw708,0.3);if(_raw708>0.001&&_raw708<1)window.__CPM_FPS708=(window.__CPM_FPS708||60)*0.95+(1/_raw708)*0.05;/* [7.708.0 — IL TELEFONO DICHIARA I SUOI FPS] EMA del frame-rate reale, sempre attiva (una moltiplicazione a fotogramma): entra nel contesto delle bozze-nota, cosi' ogni nota KE del PO porta il numero che decide se il difetto «camera in tempo-di-scena» (riscalo revocato, verbale ai lerp) esiste sul suo dispositivo — vive solo sotto i 20fps. */last=now;const dt=(typeof window!=='undefined'&&window.__CPM_FROZEN)?0:_rdt;
       /* [7.536.0] IL TEMPO DI SCENA, ESPOSTO (solo collaudo). Le sonde misuravano finestre di OROLOGIO:
          headless, sotto la contesa di CPU di una passata piena, in un secondo d'orologio la scena vive
          una frazione di quello che vive a macchina scarica — e una misura di reattivita' («il difensore
@@ -7984,6 +8033,22 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
       /* [giro 129 PO-330] FOLLA A SAGOME: il tifo e' tre uniform (tempo, eccitazione, chi ha segnato) — nessuna tela ridisegnata.
          Sotto ?cpmtest=1 resta ferma come la folla di prima (presentazione, il gate non la valida) salvo __CPM_FOLLA129_ANIM;
          __CPM_FOLLA129_EX/_GS forzano il tifo per le foto, solo in prova. */
+      /* [giro 499 PO-716] DECLASSAMENTO AUTOMATICO DELLA FOLLA 3D. Si contano solo i fotogrammi DISEGNATI (la sospensione 7.917 esce
+         prima di qui; un buco oltre 0,6 s e' una pausa, non un fotogramma). Finestre di 5 s: la prima si butta (compilazione degli
+         shader), poi DUE finestre di fila sotto FPS_DECL499 (22 fps) e i corpi 3D lasciano il posto alle sagome, e la scelta si
+         ricorda (localStorage 'cpm-folla-decl'). Armato solo con la forma automatica: '3d' scelto a mano non si declassa mai. Sul
+         banco e' spento (gli fps headless non provano nulla) salvo __CPM_FOLLA499_SOGLIA; rosso __CPM_NO_G499B = non scatta mai.
+         Zero allocazioni: un oggetto per partita su sr.current. Testimone __CPM_FOLLA499_D. */
+      if(sr.current.crowdMats&&sr.current.crowdMats.folla129&&sr.current.crowdMats.folla129.mesh&&sr.current.crowdMats.folla129.mesh.userData.forma499==="3d"){
+        let _d=sr.current._d499;if(!_d){const _fm=(typeof formaFolla499==='function')?formaFolla499():{auto:false};let _on=!!_fm.auto&&!_CPM_TEST,_so=FPS_DECL499;
+          try{if(_CPM_TEST&&typeof window!=='undefined'&&+window.__CPM_FOLLA499_SOGLIA>0){_on=!!_fm.auto;_so=+window.__CPM_FOLLA499_SOGLIA;}if(typeof window!=='undefined'&&window.__CPM_NO_G499B)_on=false;}catch(_e){}
+          _d=sr.current._d499={on:_on,soglia:_so,last:0,fr:0,t:0,fin:0,bassi:0,fps:0};}
+        if(_d.on){const _g=_d.last?(now-_d.last)/1000:0;_d.last=now;if(_g>0&&_g<0.6){_d.fr++;_d.t+=_g;}
+          if(_d.t>=5){const _fps=_d.fr/_d.t;_d.fr=0;_d.t=0;_d.fin++;_d.fps=_fps;
+            if(_d.fin>1){_d.bassi=_fps<_d.soglia?_d.bassi+1:0;
+              if(_d.bassi>=2){_d.on=false;let _ok=false;try{_ok=sr.current.crowdMats.folla129.aSagome();}catch(_e){}
+                try{if(!_CPM_TEST)localStorage.setItem('cpm-folla-decl','1');}catch(_e){}}}
+            try{if(typeof window!=='undefined')window.__CPM_FOLLA499_D={fps:+_fps.toFixed(1),fin:_d.fin,bassi:_d.bassi,soglia:_d.soglia,on:_d.on};}catch(_e){}}}}
       if(sr.current.crowdMats&&sr.current.crowdMats.folla129){const _U=sr.current.crowdMats.folla129.U;
         const _an=!_CPM_TEST||(typeof window!=='undefined'&&!!window.__CPM_FOLLA129_ANIM);
         _U.uT.value=_an?now*0.001:0;_U.uEx.value=_an?_atmoExc:0;_U.uGs.value=_an?(goalBurstT>=0?(goalBurstStadHome?1:-1):0):0;
@@ -14002,7 +14067,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
             //   morbido (τ≈0.22s) — clampWhenFinished tiene la posa finale estrema e il ritorno secco era uno snap.
             const _gTgt=_a._gName?1:0;_a._gw+=(_gTgt-_a._gw)*Math.min(dt*(_gTgt>_a._gw?10:((_ai===0&&!_a._gName&&sr.current._rel342!=null&&sr.current._rel342===(propsRef.current&&propsRef.current.hlSitKey)&&_g342On())?12:4.5)),1);/* [giro 342] chiuso per ripartire: la corsa rientra in 0,1 s, non in 0,25 */
             if(_a._gAct)_a._gAct.weight=_a._gw;
-            if(_ai===0&&hero){const S34=sr.current._t34;if(S34&&_a._t34&&_a._gAct===_a._t34&&(_a._gName==='kick'||(_rinc144()&&(_a._gName==='cross'||_a._gName==='longPass')))&&_a._gw>0.2){const r=_a._t34.getClip()._root34,tc=_a._t34.time,h=0.04;const vv=Math.max(0,(_tiro34D(r,tc+h)-_tiro34D(r,Math.max(0,tc-h)))/(2*h))*S34.sc*S34.fit;const yaw=(_a._tgt517!=null)?_a._tgt517:hero.rotation.y;hero._t34v={on:true,vx:Math.sin(yaw)*vv,vz:Math.cos(yaw)*vv};}else hero._t34v=null;}/* [7.999.34] l'eroe avanza quanto il bacino della clip */
+            if(_ai===0&&hero){const S34=sr.current._t34;if(S34&&_a._t34&&_a._gAct===_a._t34&&(_a._gName==='kick'||(_rinc144()&&(_a._gName==='cross'||_a._gName==='longPass')))&&_a._gw>0.2){const r=_a._t34.getClip()._root34,tc=_a._t34.time,h=0.04;const vv=Math.max(0,(_tiro34D(r,tc+h)-_tiro34D(r,Math.max(0,tc-h)))/(2*h))*S34.sc*S34.fit;const _ry513=(!(typeof window!=='undefined'&&window.__CPM_NO_G513T)&&_a.root)?_a.root.rotation.y:null;/* [giro 513] avanza dove GUARDA il corpo, non lungo la mira: il bacino della clip va avanti nel verso del corpo. Misurato (tiro-caricato gi0, testimone __CPM_TIRO34): mira 146-163 gradi, corpo 134-141, scarto fermo per tutto il gesto (11-22 gradi) e piede d'appoggio che scivola a 2,0-2,7 u/s, rosso sul runner (2,54 · 2,56). Rosso __CPM_NO_G513T */const yaw=_ry513!=null?_ry513:((_a._tgt517!=null)?_a._tgt517:hero.rotation.y);hero._t34v={on:true,vx:Math.sin(yaw)*vv,vz:Math.cos(yaw)*vv};}else hero._t34v=null;}/* [7.999.34] l'eroe avanza quanto il bacino della clip */
             /* [7.678.0 — IPOTESI PROVATA E REVOCATA, e con lei una lezione sullo strumento.
                Col metro del 7.677 il residuo del 113 sembrava tutto nel CROSSFADE fra due parate
                («dive + block»): ho reso il fade quattro volte piu' rapido per il solo portiere e la
@@ -14894,7 +14959,7 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
         /* secondo trattenitore, stessa classe (snapshot dopo il primo rimedio): _kitTexCache → texture della maglia → ascoltatore del renderer → contesto → canvas → scena */
         if(typeof _kitTexCache!=='undefined')Object.values(_kitTexCache).forEach(t=>{try{if(t&&t.isTexture)t.dispose();}catch(_e){}});
       }catch(_e275){}}
-      try{if(typeof _rilascia276==='function')_rilascia276();}catch(_e276){}/* [giro 276] terzo trattenitore della stessa classe: la maschera del viso del giro 240 (uniform, non proprieta' del materiale). Rosso __CPM_NO_G276 */
+      try{if(typeof _rilascia276==='function')_rilascia276();}catch(_e276){}try{if(typeof rilascia470==='function')rilascia470();}catch(_e508){}/* [giro 508] quarto trattenitore: le cache delle teste (src/16). Rosso __CPM_NO_G508 *//* [giro 276] terzo trattenitore della stessa classe: la maschera del viso del giro 240 (uniform, non proprieta' del materiale). Rosso __CPM_NO_G276 */
 
       };const _p3_219=()=>{
       try{renderer.forceContextLoss();}catch(e){}try{renderer.dispose();}catch(e){}// 5.69.3: rilascia il contesto WebGL della partita a fine match → non si accumula tra una partita e l'altra

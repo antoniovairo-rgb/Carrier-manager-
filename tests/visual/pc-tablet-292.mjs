@@ -39,7 +39,7 @@ const IN_PAGINA = {
     const W = document.documentElement.clientWidth, H = innerHeight, r2 = r => [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
     const vis = e => { const cs = getComputedStyle(e), r = e.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.1 && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < W; };
     const cvs = [...document.querySelectorAll('canvas')].filter(vis).sort((a, c) => c.getBoundingClientRect().width * c.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height);
-    const pausa = [...document.querySelectorAll('button')].find(x => /^(⏸|▶)$/.test((x.textContent || '').trim()) && vis(x));
+    const pausa = [...document.querySelectorAll('button')].find(x => (/^(⏸|▶)$/.test((x.textContent || '').trim()) || x.getAttribute('data-cpm') === 'pausa475') && vis(x));/* [giro 495] dal giro 475 la pausa e' un'icona SVG (data-cpm="pausa475"), non piu' il testo ⏸/▶: col solo testo la scheda era «non misurabile» su ogni formato e il giudizio usciva prima degli altri punti, rosso compreso */
     let card = null; if (pausa && cvs[0]) { let a = pausa; while (a && !a.contains(cvs[0])) a = a.parentElement; if (a) card = r2(a.getBoundingClientRect()); }
     const btn = [...document.querySelectorAll('button,[role=button]')].filter(vis).map(x => { const r = x.getBoundingClientRect();
       /* [7.999.180] AREA DI TOCCO EFFETTIVA (stesso criterio di c180-lib EXTRA108): rettangolo del tasto unito al suo ::after trasparente

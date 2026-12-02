@@ -334,6 +334,8 @@ html.cpm-t213 [data-premuto213="b"],html.cpm-t213 [data-premuto213="a"]{scale:.9
 html.cpm-t213 [data-pos213]{position:relative;}
 html.cpm-t213 [data-premuto213="b"]::before,html.cpm-t213 [data-premuto213="a"]::after{content:"";position:absolute;inset:-2.5%;}
 @media(prefers-reduced-motion:reduce){html.cpm-t213 [data-premuto213]{scale:none!important;}}
+/* [giro 417 PO-681] partita in pausa: i comandi di gioco sono spenti (il contenitore della partita li marca data-spento417; pausa, velo, audio e taccuino restano vivi). [giro 500 PO-718] riga rimessa: l'unione del giro 490 in lavoro/206 (731265a) l'aveva tolta risolvendo il conflitto con la 475 */
+[data-pausa417] button[data-spento417]{opacity:.35!important;filter:grayscale(.85)!important;pointer-events:none!important;cursor:default!important;}
 /* [giro 475 PO-705] comandi della testata della partita: area di tocco con OGNI puntatore (anche il mouse del PC), disegno 28x28. Larga 46 e non 44: col tocco213 il tasto premuto scala a .96 e l'area resta >= 44. Alta 52 e spostata in basso: la barra sta in cima al contenitore della partita (overflow nascosto) e il tasto vi tocca il bordo, quindi sopra l'area si taglia — misurato: 46 centrati davano 35 px utili; cosi' ne restano 45, tutti sotto il bordo */
 .cpm-t475{position:relative;z-index:2;}
 .cpm-t475::after{content:"";position:absolute;left:50%;top:-6px;width:46px;height:52px;transform:translateX(-50%);}

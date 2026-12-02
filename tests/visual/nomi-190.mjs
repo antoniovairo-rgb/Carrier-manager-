@@ -17,6 +17,7 @@ import fs from 'fs';
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH) process.env.PLAYWRIGHT_BROWSERS_PATH = '/opt/pw-browsers';
 const ROSSO = process.env.CPM_ROSSO190 === '1';
+const ROSSO495 = process.env.CPM_ROSSO495 === '1';/* [giro 495] __CPM_NO_G495: la barra di prima della riparazione (testata 475 coi nomi stretti) → DEVE uscire 1 */
 const FOTO = process.env.CPM_FOTO190 || '';
 if (FOTO) fs.mkdirSync(FOTO, { recursive: true });
 const fails = [], oks = [];
@@ -29,7 +30,7 @@ async function nuovaPagina(vp) {
   const page = await browser.newPage({ viewport: vp, deviceScaleFactor: FOTO ? 2 : 1 });
   await installCdnRoutes(page);
   const errors = []; page.on('pageerror', e => errors.push(String(e.message).slice(0, 200)));
-  await page.addInitScript((rosso) => { window.__CPM_GLB = false; if (rosso) { window.__CPM_NO_G190D = 1; window.__CPM_NO_G190E = 1; } }, ROSSO);
+  await page.addInitScript((rosso) => { window.__CPM_GLB = false; if (rosso === true) { window.__CPM_NO_G190D = 1; window.__CPM_NO_G190E = 1; } if (rosso === 495) window.__CPM_NO_G495 = 1; }, ROSSO495 ? 495 : ROSSO);
   return { page, errors };
 }
 const cens = {};
@@ -108,5 +109,5 @@ try {
 await browser.close(); srv.close();
 ok(!!cens[375] && cens[375].sigla < PARTENZA_SIGLE_375 / 2, `375px: club in sigla ${cens[375] ? cens[375].sigla : '—'} (partenza ${PARTENZA_SIGLE_375}, soglia < ${PARTENZA_SIGLE_375 / 2})`);
 ok(!!cens[390], `390px misurato: ${cens[390] ? JSON.stringify(cens[390]) : 'no'}`);
-console.log(`\n${ROSSO ? '[braccio ROSSO __CPM_NO_G190D+E] ' : ''}nomi-190: ${fails.length ? 'ROSSO' : 'VERDE'} (${oks.length} ok · ${fails.length} ko)`);
+console.log(`\n${ROSSO ? '[braccio ROSSO __CPM_NO_G190D+E] ' : ''}${ROSSO495 ? '[braccio ROSSO __CPM_NO_G495] ' : ''}nomi-190: ${fails.length ? 'ROSSO' : 'VERDE'} (${oks.length} ok · ${fails.length} ko)`);
 process.exit(fails.length ? 1 : 0);

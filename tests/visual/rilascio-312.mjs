@@ -14,6 +14,10 @@
    rilasciare, altrimenti il guardiano non guarda niente. Con CPM_NO_G312=1 la guardia e' spenta anche nel braccio verde:
    il guardiano deve uscire ROSSO (braccio da provare: `CPM_NO_G312=1 npm run rilascio-312` → uscita 1).
 
+ [giro 505, PO-720] A: regola pura dei tag mancanti (tagMancanti). B4: «due versioni manuali senza tag» su un secondo remoto finto —
+   il rilascio crea i due tag annotati sui commit giusti (l'ultimo «X: …» di main, non il commit di governo dopo) nello STESSO push.
+   Rosso: CPM_NO_G505=1 = comportamento di prima (nessun tag) → B4 cade, uscita 1.
+
      npm run rilascio-312            (≈ 20-40 s: un clone --shared, due build-src) */
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -68,6 +72,33 @@ ok(!nota.includes('*/') && !nota.includes('\n') && nota.includes('Unione svilupp
   const x1 = R.leggiConRipiego338(leggi, 'a', 'M', 'P'), x2 = R.leggiConRipiego338(leggi, 'b', 'M', 'P'), x3 = R.leggiConRipiego338(leggi, 'b', 'M', null), x4 = R.leggiConRipiego338(leggi, 'c', 'M', 'P');
   ok(x1.valore === 1 && x1.da === 'main' && x2.valore === 3 && x2.da === 'ripiego 338' && x3.valore === null && x4.valore === null,
     `[338] ripiego: main vince (${x1.da}) · manca su main → appoggio (${x2.da}) · appoggio cancellato → niente (${x3.valore}) · manca ovunque → niente (${x4.valore})`); }
+
+/* [giro 505] regola pura dei tag mancanti */
+{ const st = [
+    { sha: 's0', oggetto: 'BACKLOG: x', versione: '7.999.220' },
+    { sha: 's1', oggetto: '7.999.221: unione di lavoro/206 (rilascio automatico del vagone)', versione: '7.999.221' },
+    { sha: 's2', oggetto: 'Governo: deroga', versione: '7.999.221' },
+    { sha: 's3', oggetto: '7.999.221: risolti i segni di conflitto', versione: '7.999.221' },
+    { sha: 's4', oggetto: 'Governo: 7.999.221 pubblicata a mano', versione: '7.999.221' },
+    { sha: 's5', oggetto: 'Unione sviluppo/x in lavoro/207', versione: '7.999.222' },
+    { sha: 's6', oggetto: 'Governo: y', versione: '7.999.222' },
+    { sha: 's7', oggetto: '7.999.223: unione di lavoro/208', versione: '7.999.223' },
+    { sha: 's8', oggetto: '7.999.224: unione di lavoro/209', versione: '7.999.224' }];
+  const t = R.tagMancanti({ storia: st, tagEsistenti: ['7.999.220', '7.999.219'], versioneNuova: '7.999.223' });
+  ok(JSON.stringify(t.map(x => [x.versione, x.commit])) === JSON.stringify([['7.999.221', 's3'], ['7.999.222', 's5']]),
+    `[505] regola: 221 → ultimo «7.999.221: …» (s3), 222 senza titolo → primo commit con la versione (s5), 220 gia' taggata e 223 in rilascio esclusi: ${JSON.stringify(t.map(x => [x.versione, x.commit]))}`);
+  ok(R.tagMancanti({ storia: st, tagEsistenti: [], versioneNuova: '7.999.224' }).length === 0, '[505] senza nessun tag v* non si recupera niente');
+  /* [giro 511] rilasci a mano del PO: titolo «X — …», con un commit di governo PRIMA (stessa versione) e dopo */
+  const st2 = [
+    { sha: 'g0', oggetto: 'Governo: PO-722 precisato', versione: '7.999.223' },
+    { sha: 'pre224', oggetto: 'Governo: preparazione', versione: '7.999.224' },
+    { sha: '406263a9', oggetto: '7.999.224 — volti: teste pronte prima del fischio (giro 502) + nasi (giro 507), rilascio manuale PO', versione: '7.999.224' },
+    { sha: 'g1', oggetto: 'Governo: 7.999.224 volti pubblicata a mano', versione: '7.999.224' },
+    { sha: '4fdd468b', oggetto: '7.999.225 — prepartita: tasto «momenti salienti» (giri 509+510), rilascio manuale PO', versione: '7.999.225' },
+    { sha: 'g2', oggetto: 'Governo: PO-725', versione: '7.999.225' }];
+  const t2 = R.tagMancanti({ storia: st2, tagEsistenti: ['7.999.223'], versioneNuova: '7.999.226' });
+  ok(JSON.stringify(t2.map(x => [x.versione, x.commit])) === JSON.stringify([['7.999.224', '406263a9'], ['7.999.225', '4fdd468b']]),
+    `[511] rilasci a mano «X — …»: 224 → 406263a9 e 225 → 4fdd468b per titolo, non il commit di governo prima: ${JSON.stringify(t2.map(x => [x.versione, x.commit]))}`); }
 
 /* ---------------------------------------------------------------- B. percorso vero su un remoto finto */
 console.log('\n== B. percorso vero su un remoto finto ==');
@@ -152,6 +183,46 @@ try {
   const prima3 = refs();
   x = node(W, 'pubblica', '--decisione', dec); ok(x.status !== 0, 'B3 push atomico RIFIUTATO col ramo mosso');
   ok(refs() === prima3, 'B3 nessun ramo e nessun tag cambiato sul remoto');
+
+  /* B4. [giro 505] due versioni manuali senza tag: secondo remoto finto. main: tag v<T> sul commit di governo, poi «T+1: unione…»,
+     una riparazione «T+1: risolti…», un commit di governo, «T+2: unione…», un commit di governo; il lavoro parte da li' e rilascia T+3. */
+  const REM2 = path.join(TMP, 'remoto505.git'), W2 = path.join(TMP, 'lavoro505');
+  g(TMP, 'init', '-q', '--bare', REM2);
+  fs.writeFileSync(path.join(REM2, 'objects/info/alternates'), path.join(ROOT, '.git/objects') + '\n' + path.join(REM, 'objects') + '\n');
+  g(REM2, 'update-ref', 'refs/heads/main', main1);
+  g(TMP, 'clone', '-q', '--shared', REM2, W2);
+  g(W2, 'checkout', '-q', '-B', 'm', 'origin/main');
+  const T0 = R.leggiVersione(fs.readFileSync(path.join(W2, R.FILE_VERSIONE), 'utf8'));
+  const T1 = R.prossimaVersione([T0]), T2 = R.prossimaVersione([T1]), T3 = R.prossimaVersione([T2]);
+  g(W2, ...chi, 'tag', '-a', 'v' + T0, '-m', 'tag di partenza (prova 505)');
+  const manuale = v => { for (const f of [R.FILE_VERSIONE, 'CARRIER-MANAGER-AV.html']) { const fp = path.join(W2, f); fs.writeFileSync(fp, R.alzaVersione(fs.readFileSync(fp, 'utf8'), v, `[${v}] rilascio manuale (prova 505)`)); }
+    g(W2, 'add', '-A'); g(W2, ...chi, 'commit', '-q', '-m', `${v}: unione di lavoro/x (rilascio manuale, prova 505)`); return g(W2, 'rev-parse', 'HEAD'); };
+  const commitFile = (f, msg) => { fs.writeFileSync(path.join(W2, f), msg + '\n'); g(W2, 'add', '-A'); g(W2, ...chi, 'commit', '-q', '-m', msg); return g(W2, 'rev-parse', 'HEAD'); };
+  manuale(T1);
+  const fix1 = commitFile('fix-505.txt', `${T1}: risolti i segni di conflitto (prova 505)`);
+  commitFile('docs/governo/prova-505.txt', `Governo: ${T1} pubblicata a mano [skip ci]`);
+  const m2 = manuale(T2);
+  commitFile('docs/governo/prova-505.txt', `Governo: ${T2} pubblicata a mano [skip ci]`);
+  g(W2, 'push', '-q', '--follow-tags', 'origin', 'HEAD:refs/heads/main');
+  g(W2, 'push', '-q', 'origin', 'refs/tags/v' + T0);
+  g(W2, 'checkout', '-q', '-B', 'svil505', 'HEAD'); commitFile('svil-505.txt', 'giro 505 prova');
+  g(W2, 'fetch', '-q', 'origin'); g(W2, 'checkout', '-q', '-B', 'lav505', 'origin/main');
+  g(W2, ...chi, 'merge', '-q', '--no-ff', 'svil505', '-m', 'Unione sviluppo/giro505-tag-mancanti in lavoro/prova-505');
+  g(W2, 'push', '-q', 'origin', 'HEAD:refs/heads/lavoro/prova-505');
+  const sha5 = g(W2, 'rev-parse', 'HEAD'), dec5 = path.join(TMP, 'decisione505.json');
+  const es5 = path.join(TMP, 'esito505.json'); fs.writeFileSync(es5, JSON.stringify({ ...base(), commit: sha5 }));
+  x = node(W2, 'decidi', '--esito', es5, '--modo', 'auto', '--ramo', 'lavoro/prova-505', '--sha', sha5, '--uscita', dec5);
+  d = JSON.parse(fs.readFileSync(dec5, 'utf8'));
+  ok(d.rilascia === true && d.versione === T3, `B4 [505] rilascia ${d.versione} (atteso ${T3}) — ${d.motivi.join(' | ')}`);
+  ok(JSON.stringify((d.tag_mancanti || []).map(t => [t.tag, t.commit])) === JSON.stringify([['v' + T1, fix1], ['v' + T2, m2]]),
+    `B4 [505] tag mancanti decisi: ${JSON.stringify((d.tag_mancanti || []).map(t => [t.tag, t.commit.slice(0, 8)]))} (attesi v${T1}→${fix1.slice(0, 8)}, v${T2}→${m2.slice(0, 8)})`);
+  x = node(W2, 'prepara', '--decisione', dec5); ok(x.status === 0, 'B4 prepara' + (x.status ? ': ' + (x.stderr || x.stdout).slice(-400) : ''));
+  x = node(W2, 'pubblica', '--decisione', dec5); ok(x.status === 0, 'B4 pubblica' + (x.status ? ': ' + (x.stderr || '').slice(-400) : ''));
+  const r2 = r => { const y = spawnSync('git', ['rev-parse', '-q', '--verify', r], { cwd: REM2, encoding: 'utf8' }); return y.status === 0 ? y.stdout.trim() : null; };
+  ok(r2(`refs/tags/v${T1}^{commit}`) === fix1 && r2(`refs/tags/v${T2}^{commit}`) === m2, `B4 [505] sul remoto v${T1} → ${String(r2(`refs/tags/v${T1}^{commit}`)).slice(0, 8)} · v${T2} → ${String(r2(`refs/tags/v${T2}^{commit}`)).slice(0, 8)}`);
+  ok(r2(`refs/tags/v${T1}`) && g(REM2, 'cat-file', '-t', `refs/tags/v${T1}`) === 'tag' && /rilascio manuale, tag creato dal rilascio automatico del /.test(g(REM2, 'cat-file', '-p', `refs/tags/v${T1}`)), 'B4 [505] tag annotato con messaggio leggibile');
+  ok(r2(`refs/tags/v${T0}^{commit}`) === main1, `B4 [505] tag esistente v${T0} non toccato`);
+  ok(/refs\/tags\/v[0-9.]+:refs\/tags\/v/.test(x.stdout) && (x.stdout.match(/refs\/tags\//g) || []).length >= 6 && r2(`refs/tags/v${T3}^{commit}`) === r2('refs/heads/main'), `B4 [505] i tre tag nello STESSO push atomico del rilascio ${T3}`);
 } catch (err) { ok(false, 'percorso B interrotto: ' + (err.stderr || err.message).toString().slice(-600)); }
 finally { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch {} }
 

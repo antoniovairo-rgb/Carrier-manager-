@@ -1,17 +1,17 @@
 {
- "versione": "7.999.225",
- "precedente": "7.999.224",
+ "versione": "7.999.226",
+ "precedente": "7.999.225",
  "quando": "2026-12-01T08:02:57.358Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
- "ramo_lavoro": "sviluppo/giro510-salienti-deciso",
+ "ramo_lavoro": "lavoro/209",
  "commit_lavoro": "56a8df384b65d54a8776010ecc70fd146a721e94",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
   "Unione sviluppo/giro496-teste-accese in lavoro/208 (contiene 488, 491, 493)"
  ],
- "nota": "Prepartita PO-724: giri 509 (niente scorrimento) + 510 (tasto momenti salienti più deciso). Rilascio a mano su decisione PO 01/12 «più deciso, poi rilascio».",
+ "nota": "Vagone lavoro/209 (serata, torri, folla 3D, tasti, giri 495-501/503/505/508/511/513). Rilascio a mano su decisione PO 02/12 «Rilascia subito»; trenino 46928740000 399/448 verdi, rossi residui dichiarati.",
  "treno": {
   "tipo": "banco della madre",
   "guardiani": 3,
@@ -19,5 +19,5 @@
   "dettaglio": "teste-496 5/5 + rosso, visi-493 + rosso, partita-vera 2/2"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-01T21:55:03Z"
+ "data": "2026-12-02T20:24:47Z"
 }

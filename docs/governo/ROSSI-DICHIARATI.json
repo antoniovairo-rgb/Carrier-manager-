@@ -1,6 +1,6 @@
 {
   "_": "giro 308 (PO-592): rossi DICHIARATI della versione pubblicata. Il riepilogo del treno (tests/visual/ci-treno-308.mjs riunisci) separa «rosso noto» (in `banco`: rosso anche sul banco, identico alla base) e «rosso noto del runner» (in `solo_runner`: rosso sul runner, verde sul banco) dal «rosso nuovo» (tutto il resto). Si aggiorna a ogni rilascio dalla riga della ROADMAP. Un guardiano tolto da qui torna a contare come rosso nuovo.",
-  "versione": "7.999.225",
+  "versione": "7.999.226",
   "fonte": "docs/governo/ROADMAP.md (ramo poc/marioprada-character-system), riga del 21/11: «Rossi dichiarati identici alla base: prima-partita-237, scena-motore-147, tpose-196, interazioni-226, rassegna-200, store-236, difficolta-156, box-fischio-169, coreografie-244 e nomi-219 oltre tetto (braccio verde verde)»; solo_runner: taratura 44830113928 («5 parti fallite tutte verdi sul banco») · 22/11: rossi del treno della 201 (44947424529) dichiarati «da verificare» per scelta del PO",
   "banco": {
     "prima-partita-237": "rosso identico alla base",
@@ -56,7 +56,9 @@
     "maxischermo-458": "dichiarato per decisione PO 30/11 («Riparo i 2, dichiaro i 19»): rosso del trenino 46418540040 (lavoro/207) e ROSSO ANCHE su main 7.999.221 sul banco della madre (stessa uscita): non nato dalla 222, arrivato con la 221 pubblicata senza controlli. Resta aperto: va riparato con un giro.",
     "ritiro-489": "dichiarato per decisione PO 02/12 («Rosso noto ora, correggi poi»): col riferimento nuovo del giro 512 (stessa zona del ritratto, PO «Cambia riferimento») le teste cotte risultano piu' CHIARE della foto — difetto vero del gioco, non dello strumento. Resta aperto: un giro scurisce la resa delle teste (dopo la 7.999.226) e poi si toglie da qui.",
     "testo-grande-400": "dichiarato per decisione PO 02/12 sera («Dichiarali entrambi», giro 513): a testo 200% il sottopancia della cronaca (com661, line-clamp 3) tronca le righe lunghe; il guardiano lo vede a lotteria secondo la riga presente al momento della foto. Difetto vero: resta aperto in PO-732.",
-    "tocco3d-219": "dichiarato per decisione PO 02/12 sera («Dichiarali entrambi», giro 513): G3 su PC misura il disegno software (SwiftShader) del fotogramma sul banco/runner, non JavaScript (22-60 ms nel blocco piu' lungo; uguale a teste spente; non separa i bracci). Resta aperto in PO-733: G3 deve giudicare il solo tempo di JavaScript."
+    "tocco3d-219": "dichiarato per decisione PO 02/12 sera («Dichiarali entrambi», giro 513): G3 su PC misura il disegno software (SwiftShader) del fotogramma sul banco/runner, non JavaScript (22-60 ms nel blocco piu' lungo; uguale a teste spente; non separa i bracci). Resta aperto in PO-733: G3 deve giudicare il solo tempo di JavaScript.",
+    "teste-502": "dichiarato per decisione PO 02/12 sera («Rilascia subito»): rosso sul runner due volte (battito max nelle schermate d'attesa 574 e 740 ms, soglia 250) mentre la pre-cottura delle teste gira nel prepartita; sul banco verde (61-182 ms). Identico a quanto e' online dalla 7.999.224: la 226 non peggiora. Resta aperto in PO-734.",
+    "pulsante-477": "dichiarato per decisione PO 02/12 sera («Rilascia subito»): rosso nel braccio rosso del guardiano (rosso490 G: scena accesa senza bordo/puntino), non nel gioco; gia' segnato come instabile da riparare (01/12). Resta aperto in PO-735."
   },
   "solo_runner": {
     "salti-274": "runner 62,6 contro soglia 60 (taratura 44830113928, parte 9); verde sul banco",

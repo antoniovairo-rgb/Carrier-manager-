@@ -65,7 +65,7 @@ try {
     await page.waitForFunction(() => typeof window.__CPM_MIGRATE === 'function' && typeof window._auditCopyright === 'function', null, { timeout: 60000 });
     const d = await page.evaluate(() => ({ cl: CLUBS.map(c => [c.id, c.n, c.a]), st: { bvb: CLUB_STADIUMS.bvb, s04: CLUB_STADIUMS.s04 },
       testo: JSON.stringify([CLUBS.map(c => c.n), U18_CLUBS.map(c => c.n || c.name), U18_CLUBS_P2.map(c => c.n || c.name), STADIUM_POOLS, CLUB_STADIUMS, LEAGUE_RECORDS, EURO_COMP_WINNERS]),
-      hits: window._auditCopyright().filter(h => !/-453: /.test(h)) /* [giro 453] le parole del 453 le giudica nomi-453 */ }));
+      hits: window._auditCopyright().filter(h => !/-453: /.test(h) && !(/^STADIO-458 /.test(h) && _CR_ZONE453.some(w => h.endsWith(' ~ ' + w)))) /* [giro 453] le parole del 453 le giudica nomi-453. [giro 495] anche negli striscioni (righe STADIO-458 del giro 458, che chiudono con «~ parola della lista 453»): questo guardiano spegne il 453 apposta, quindi li' tornano le citta' vere; nomi-453 le giudica a 0 col 453 acceso. Le righe 458 «nome di prima» e «anno di fondazione» restano giudicate qui. */ }));
     const by = Object.fromEntries(d.cl.map(([i, n, a]) => [i, [n, a]]));
     const diversi = Object.keys(DEF).filter(i => !by[i] || by[i][0] !== DEF[i][0] || by[i][1] !== DEF[i][1]);
     giudica(diversi.length === 0, `A · ${Object.keys(DEF).length}/${Object.keys(DEF).length} club col nome e la sigla definitivi`,

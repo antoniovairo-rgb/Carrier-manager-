@@ -38,6 +38,19 @@
        guardiani rilascio-312 e trenino-317 girano su un remoto finto SENZA quel ramo e devono uscire rossi.
    L'interruttore in prova si legge e si riporta ma non ferma (la prova e' un avvio a mano esplicito).
 
+   [giro 505, PO-720 «Al prossimo trenino aggiorni il tag»] TAG DEI RILASCI MANUALI. Le versioni pubblicate a mano dalle sessioni
+   cloud (dove il push dei tag e' rifiutato) restano senza tag. «decidi» elenca in `tag_mancanti` ogni versione che sta su main fra
+   l'ultimo tag v* esistente (escluso) e quella che si rilascia (esclusa) e che non ha un tag; «prepara» crea un tag annotato per
+   ciascuna, «pubblica» li porta nello STESSO push --atomic (mai force). Regola del commit (deterministica, funzione pura tagMancanti):
+     storia = commit di main in --first-parent dopo il commit dell'ultimo tag, ognuno con il GAME_VERSION che porta src/07 in quel commit;
+     per la versione X vince l'ULTIMO commit il cui titolo comincia con «X:» e che porta GAME_VERSION X (unione «X: unione di lavoro/…»
+     o la sua riparazione «X: risolti …», come la 7.999.221 -> 9e2a9905); se nessun titolo comincia con «X:», il PRIMO commit che porta X.
+     I commit di governo successivi («Governo: X pubblicata a mano») non vincono mai: il loro titolo non comincia con «X:».
+   [giro 511] vale come titolo anche «X — …», la forma dei rilasci a mano del PO: 7.999.224 → 406263a9 e 7.999.225 → 4fdd468b vincono
+     per titolo e non piu' per ripiego (un commit precedente con la stessa versione non li scavalcherebbe).
+   Un tag che esiste gia' non si tocca; senza nessun tag v* non si recupera niente (non c'e' un inizio). In prova i nomi sono
+   prova-v<X>-<corsa>, come il tag del vagone. Rosso: CPM_NO_G505=1 = comportamento di prima (nessun tag aggiunto).
+
    Rosso del guardiano: CPM_NO_G312=1 fa ignorare a «decidi» i rossi nuovi e i non giudicati (il difetto che il guardiano
    deve vedere). Variabili: CPM_REMOTO (default origin), CPM_RAMO_MAIN (default main), CPM_RAMO_POC (solo ripiego/rosso 338), CPM_RILASCIO_AUTO (variabile di repository; «spento» ferma sempre), CPM_CORSA, CPM_CORSA_URL.
    ============================================================================ */
@@ -87,6 +100,39 @@ export function alzaVersione(testo, versione, nota) {
   if (!/^const GAME_VERSION="[0-9.]+";\/\*.*\*\/$/.test(vecchia)) throw new Error('la riga di GAME_VERSION non ha la forma «const GAME_VERSION="x";/* nota *\/»');
   righe[idx[0]] = `const GAME_VERSION="${versione}";/* ${nota} */`;
   return righe.join('\n');
+}
+
+/** [giro 505] Tag mancanti dei rilasci manuali. storia: [{sha, oggetto, versione}] di main in first-parent, dal piu' vecchio al piu'
+    nuovo, dopo il commit dell'ultimo tag. Ritorna [{versione, commit, oggetto, regola}] in ordine di versione. Pura: la prova il guardiano. */
+export function tagMancanti({ storia, tagEsistenti, versioneNuova }) {
+  const tags = (tagEsistenti || []).filter(v => /^\d+(\.\d+)+$/.test(v));
+  if (!tags.length || !versioneNuova) return [];
+  const ultimo = [...tags].sort(confrontaVersioni).at(-1), giaTag = new Set(tags);
+  const versioni = [...new Set((storia || []).map(c => c.versione).filter(Boolean))]
+    .filter(v => confrontaVersioni(v, ultimo) > 0 && confrontaVersioni(v, versioneNuova) < 0 && !giaTag.has(v)).sort(confrontaVersioni);
+  return versioni.map(v => {
+    const con = storia.filter(c => c.versione === v);
+    const titolati = con.filter(c => { const o = String(c.oggetto || ''); return o.startsWith(v + ':') || o.startsWith(v + ' — '); });/* [giro 511] anche il titolo dei rilasci a mano del PO, «X — …» (7.999.224 → 406263a9, 7.999.225 → 4fdd468b) */
+    const c = titolati.length ? titolati.at(-1) : con[0];
+    return { versione: v, commit: c.sha, oggetto: c.oggetto, regola: titolati.length ? `ultimo commit di main «${v}: …» o «${v} — …»` : `primo commit di main con GAME_VERSION ${v}` };
+  });
+}
+/** [giro 505] storia di main per tagMancanti: first-parent dopo il commit dell'ultimo tag v*, GAME_VERSION letto per commit (cache per blob). */
+export function storiaDopoUltimoTag(cwd, refMain, tagEsistenti) {
+  const tags = (tagEsistenti || []).filter(v => /^\d+(\.\d+)+$/.test(v));
+  if (!tags.length) return [];
+  const ultimo = [...tags].sort(confrontaVersioni).at(-1);
+  const tc = gitProva(cwd, ['rev-parse', '-q', '--verify', `refs/tags/v${ultimo}^{commit}`]);
+  if (tc.status !== 0) return [];
+  const out = git(cwd, ['log', '--first-parent', '--reverse', '--format=%H%x09%s', `${tc.stdout.trim()}..${refMain}`]);
+  const cache = new Map();
+  return out.split('\n').filter(Boolean).map(r => {
+    const [sha, ...o] = r.split('\t');
+    const b = gitProva(cwd, ['rev-parse', '-q', '--verify', `${sha}:${FILE_VERSIONE}`]);
+    let versione = null;
+    if (b.status === 0) { const id = b.stdout.trim(); if (!cache.has(id)) cache.set(id, leggiVersione(git(cwd, ['cat-file', 'blob', id]))); versione = cache.get(id); }
+    return { sha, oggetto: o.join('\t'), versione };
+  });
 }
 
 /** LA DECISIONE. Tutto cio' che ferma il rilascio finisce in `motivi`; si rilascia solo con `motivi` vuoto. */
@@ -215,12 +261,22 @@ async function cmdDecidi(o, cwd) {
   let versione = null, nota = null; try { versione = prossimaVersione([vLav, vBase, ...tags]); nota = componiNota({ versione, precedente: vBase || vLav, unioni, corsa }); } catch (err) { d.rilascia = false; d.motivi.push('versione: ' + err.message); }
   const tag = modo === 'prova' ? `prova-v${versione}-${corsa || 'locale'}` : `v${versione}`;
   if (versione && gitProva(cwd, ['rev-parse', '-q', '--verify', `refs/tags/${tag}`]).status === 0) { d.rilascia = false; d.motivi.push(`il tag ${tag} esiste gia'`); }
+  /* [giro 505] tag mancanti dei rilasci manuali (la decisione si ferma solo per le ragioni di prima: un errore qui si dichiara) */
+  let tag_mancanti = [];
+  if (process.env.CPM_NO_G505 === '1') d.note.push('[rosso 505] CPM_NO_G505=1: tag mancanti NON recuperati');
+  else if (versione) { try {
+    const tv = tags.filter(v => /^\d+(\.\d+)+$/.test(v));
+    tag_mancanti = tagMancanti({ storia: storiaDopoUltimoTag(cwd, `refs/remotes/${c.remoto}/${c.main}`, tv), tagEsistenti: tv, versioneNuova: versione })
+      .map(t => ({ ...t, tag: modo === 'prova' ? `prova-v${t.versione}-${corsa || 'locale'}` : `v${t.versione}` }))
+      .filter(t => gitProva(cwd, ['rev-parse', '-q', '--verify', `refs/tags/${t.tag}`]).status !== 0);
+    if (tag_mancanti.length) d.note.push(`tag mancanti dei rilasci manuali: ${tag_mancanti.map(t => `${t.tag} → ${t.commit.slice(0, 8)}`).join(', ')}`);
+  } catch (err) { tag_mancanti = []; d.note.push('tag mancanti: non calcolati (' + err.message + '), il rilascio procede senza'); } }
   const suff = corsa || 'locale';
   const dest = modo === 'prova'
     ? { lavoro: `prova/cd-${suff}-lavoro`, main: `prova/cd-${suff}-main`, ...(c.viaPoc ? { poc: `prova/cd-${suff}-poc` } : {}) /* [rosso 338] */ }
     : { lavoro: ramo, main: c.main, ...(c.viaPoc ? { poc: c.appoggio } : {}) /* [rosso 338] */ };
   const out = { quando: new Date().toISOString(), modo, ramo, sha, corsa, corsa_url: process.env.CPM_CORSA_URL || null, ...d,
-    versione, precedente: vBase, versione_lavoro: vLav, nota, tag, dest, basi: { lavoro: sha, main: punte[c.main], ...(c.viaPoc ? { poc: punte[c.base] } : {}) /* [rosso 338] */ }, unioni,
+    versione, precedente: vBase, versione_lavoro: vLav, nota, tag, tag_mancanti, dest, basi: { lavoro: sha, main: punte[c.main], ...(c.viaPoc ? { poc: punte[c.base] } : {}) /* [rosso 338] */ }, unioni,
     blocco: blocco ? { attivo: !!blocco.attivo, rossi: (blocco.rossi || []).map(x => x.guardiano), corsa: blocco.corsa || null } : null,
     trenino: sceltaAttesa ? { tipo: sceltaAttesa.tipo, guardiani: sceltaAttesa.guardiani.length, merge_base: sceltaAttesa.base.merge_base, base: sceltaAttesa.base.come } : null,
     treno: esito ? { tipo: esito.tipo || null, guardiani: esito.guardiani, verdi: esito.verdi, parti: `${esito.parti_arrivate}/${esito.parti_attese}`, mappa_intera: esito.mappa_intera,
@@ -287,9 +343,14 @@ function cmdPrepara(o, cwd) {
   if (d.basi.main && gitProva(cwd, ['merge-base', '--is-ancestor', d.basi.main, nuovo]).status !== 0) throw new Error(`main (${d.basi.main}) non e' antenato del commit nuovo: niente fast-forward, mi fermo`);
   /* 4. tag annotato: il messaggio e' leggibile senza credenziali (API git/tags) */
   git(cwd, [...chi, 'tag', '-a', d.tag, nuovo, '-m', `${d.versione} — rilascio automatico del vagone\n\n${d.nota}\n\nTreno: ${d.corsa_url || d.corsa || 'locale'} · ${d.treno ? `${d.treno.verdi}/${d.treno.guardiani} verdi, rossi noti ${(d.treno.rossi_noti || []).length}, noti del runner ${(d.treno.rossi_noti_runner || []).length}` : ''}`]);
+  /* 5. [giro 505] tag annotati dei rilasci manuali, su commit gia' in main (antenati del commit nuovo) */
+  for (const t of d.tag_mancanti || []) {
+    if (gitProva(cwd, ['merge-base', '--is-ancestor', t.commit, nuovo]).status !== 0) throw new Error(`tag mancante ${t.tag}: ${t.commit} non sta nella storia del main nuovo, mi fermo`);
+    git(cwd, [...chi, 'tag', '-a', t.tag, t.commit, '-m', `${t.versione} — rilascio manuale, tag creato dal rilascio automatico del ${d.versione}\n\nCommit: ${t.commit} «${t.oggetto}»\nRegola: ${t.regola} (giro 505, PO-720)`]);
+  }
   const r = { ...d, commit_lavoro: lav, commit_main: nuovo, ...(viaPoc ? { commit_poc: nuovo } : {}) /* [rosso 338] */ };
   fs.writeFileSync(o.decisione, JSON.stringify(r, null, 1) + '\n');
-  console.log(`pronto: lavoro ${lav} · main ${nuovo} · tag ${d.tag}`);
+  console.log(`pronto: lavoro ${lav} · main ${nuovo} · tag ${d.tag}${(d.tag_mancanti || []).length ? ' · tag manuali ' + d.tag_mancanti.map(t => t.tag).join(', ') : ''}`);
   scriviOutput('commit_main', nuovo);
   return r;
 }
@@ -298,7 +359,8 @@ function cmdPubblica(o, cwd) {
   const d = JSON.parse(fs.readFileSync(o.decisione, 'utf8')), c = contesto(cwd);
   if (!d.commit_main || !d.commit_lavoro) throw new Error('prima «prepara»');
   /* UN push atomico, senza force: se un ramo non avanza in fast-forward il server rifiuta TUTTO. [giro 338] lavoro + main + tag */
-  const refs = [`${d.commit_lavoro}:refs/heads/${d.dest.lavoro}`, ...(d.dest.poc ? [`${d.commit_main}:refs/heads/${d.dest.poc}`] : []) /* [rosso 338] */, `${d.commit_main}:refs/heads/${d.dest.main}`, `refs/tags/${d.tag}:refs/tags/${d.tag}`];
+  const refs = [`${d.commit_lavoro}:refs/heads/${d.dest.lavoro}`, ...(d.dest.poc ? [`${d.commit_main}:refs/heads/${d.dest.poc}`] : []) /* [rosso 338] */, `${d.commit_main}:refs/heads/${d.dest.main}`, `refs/tags/${d.tag}:refs/tags/${d.tag}`,
+    ...(d.tag_mancanti || []).map(t => `refs/tags/${t.tag}:refs/tags/${t.tag}`) /* [giro 505] stesso push atomico */];
   const r = spawnSync('git', ['push', '--atomic', '--porcelain', c.remoto, ...refs], { cwd, encoding: 'utf8' });
   process.stdout.write(r.stdout || ''); process.stderr.write(r.stderr || '');
   if (r.status !== 0) throw new Error('push atomico rifiutato (niente e\' stato pubblicato)');
