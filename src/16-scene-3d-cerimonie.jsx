@@ -1531,7 +1531,7 @@ function _n470(x,y,z){const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);l
   const a=_h470(ix,iy,iz),b=_h470(ix+1,iy,iz),c=_h470(ix,iy+1,iz),d=_h470(ix+1,iy+1,iz),e=_h470(ix,iy,iz+1),f=_h470(ix+1,iy,iz+1),g=_h470(ix,iy+1,iz+1),h=_h470(ix+1,iy+1,iz+1);
   return (a+(b-a)*fx)*(1-fy)*(1-fz)+(c+(d-c)*fx)*fy*(1-fz)+(e+(f-e)*fx)*(1-fy)*fz+(g+(h-g)*fx)*fy*fz;}
 function _img470(url,lato){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cv.height=lato;const g=cv.getContext('2d');g.drawImage(im,0,0,lato,lato);ok(g.getImageData(0,0,lato,lato));}catch(e){ko(e);}};im.onerror=()=>ko(new Error('immagine '+url));im.src=url;});}
-function _glb470(url){return new Promise((ok,ko)=>{try{new THREE.GLTFLoader().load(url,g=>{let m=null;g.scene.traverse(o=>{if(o.isMesh&&!m)m=o;});if(m&&_v488()&&m.geometry.attributes.uv2){/* [giro 488] seconda impaginazione: volto a 0,73 mm per texel invece di 1,00 (tools/teste-470.py, impagina488) */m.geometry.setAttribute('uvPrima',m.geometry.attributes.uv);m.geometry.setAttribute('uv',m.geometry.attributes.uv2);m.geometry.deleteAttribute('uv2');}m?ok(m.geometry):ko(new Error('maglia '+url));},undefined,ko);}catch(e){ko(e);}});}
+function _glb470(url){return new Promise((ok,ko)=>{try{new THREE.GLTFLoader().load(url,g=>{try{(window.__CPM_FATTI233=window.__CPM_FATTI233||{})[url]=1;}catch(_e508){}/* [giro 508] registro dei GLB arrivati (giro 233): le teste lo saltavano e peso-403 le dava «chieste e mai caricate» */let m=null;g.scene.traverse(o=>{if(o.isMesh&&!m)m=o;});if(m&&_v488()&&m.geometry.attributes.uv2){/* [giro 488] seconda impaginazione: volto a 0,73 mm per texel invece di 1,00 (tools/teste-470.py, impagina488) */m.geometry.setAttribute('uvPrima',m.geometry.attributes.uv);m.geometry.setAttribute('uv',m.geometry.attributes.uv2);m.geometry.deleteAttribute('uv2');}m?ok(m.geometry):ko(new Error('maglia '+url));},undefined,ko);}catch(e){ko(e);}});}
 function _base470(){return (typeof window!=='undefined'&&window.__CPM_BASE470)||'./';}
 /* vertici doppi (bordo delle isole UV) → rappresentante: serve a ricalcolare normali SENZA cucitura dopo lo spostamento della chioma */
 function _salda470(geo){if(geo.userData.rep470)return geo.userData.rep470;const p=geo.attributes.position,n=p.count,rep=new Uint32Array(n),mappa=new Map();
@@ -1716,7 +1716,7 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
     for(let g=0;g<2;g++){const t=R.cima.slice();for(let j=1;j<63;j++)R.cima[j]=(t[j-1]+2*t[j]+t[j+1])/4;}
     /* densita' della chioma: quanto sono «capelli» i capelli del ritratto (un rasato a zero ha un'ombra, non una chioma) */
     {const hs=[];const y0=Math.max(0,Math.round(riga[2]*L/1000)),y1=Math.round((R.oy-0.55*iod)*L/1000);for(let y=y0;y<y1;y+=2)for(let x=Math.round((R.cxo-1.6*iod)*L/1000);x<(R.cxo+1.6*iod)*L/1000;x+=2){if(x<0||x>=L||bg[y*L+x])continue;hs.push(cap[y*L+x]);}hs.sort((a,b)=>a-b);R.dens=hs.length?hs[Math.floor(hs.length*0.96)]:0;}
-    S.rit[k].q.forEach(f=>{try{f(R);}catch(_e){}});const q=S.rit[k].q;S.rit[k]=R;R.q=q;}).catch(()=>{delete S.rit[k];});}
+    const q=S.rit[k].q;S.rit[k]=R;q.forEach(f=>{try{f(R);}catch(_e){}});q.length=0;/* [giro 508 · memoria-275] la coda delle attese NON resta sul ritratto in cache: R.q=q teneva per sempre le chiusure dei corpi (av) della partita vecchia → la sua scena e il suo renderer (snapshot: TESTE470.rit[k].q → av → parent → scena). R nasce con ok:true: chi arriva dopo e' servito subito, la coda non serve piu' */}).catch(()=>{delete S.rit[k];});}
 /* il MODELLO della testa di un giocatore: sagoma → spessore della chioma per angolo; copertura dei capelli in ogni punto del cranio */
 function _modello470(R,clsF,Vx){const S=TESTE470,riga=R.riga,ang=(S.dati&&S.dati.ang)||[],cls=clsF||riga[8]||'D',V=Vx||S.VOL[cls]||S.VOL.D,sag=riga[5];
   /* la cima del ritratto (chioma compresa) va sulla cima del cranio piu' lo spessore tipico della classe */
@@ -2018,7 +2018,22 @@ const _CODA496={q:[],vivo:false,fette:0,msMax:0,ms:0};
 /* turno: un lavoro alla volta; chi non chiama fatto() entro 20 s (ritratto mai arrivato) lascia il posto al successivo */
 const _TURNO496={q:[],vivo:false};
 function _turno496(job){if(!_v496()){job(()=>{});return;}const T=_TURNO496;T.q.push(job);if(T.vivo)return;T.vivo=true;
-  const via=()=>{const j=T.q.shift();if(!j){T.vivo=false;return;}let chiuso=false;const fatto=()=>{if(chiuso)return;chiuso=true;clearTimeout(tm);setTimeout(via,0);},tm=setTimeout(fatto,20000);try{j(fatto);}catch(_e){fatto();}};via();}
+  const via=(w0)=>{if(T.q.length&&_lento508()){const w=w0||Date.now();if(Date.now()-w<12000){setTimeout(()=>via(w),250);return;}}/* [giro 508] negli highlight e nelle cerimonie la lettura del ritratto (~240 ms in un colpo sul banco) aspetta il gioco fluido, tetto 12 s */
+    const j=T.q.shift();if(!j){T.vivo=false;return;}let chiuso=false;const fatto=()=>{if(chiuso)return;chiuso=true;clearTimeout(tm);setTimeout(()=>via(),0);},tm=setTimeout(fatto,20000);try{j(fatto);}catch(_e){fatto();}};via();}
+/* [giro 508] FASI IN CUI LE TESTE CEDONO IL PASSO. Misurato sul banco (trenino 46608948557, rifatto su main 222 · main 223 · lavoro/209 e a
+   teste spente): portiere-265 (rientro del portiere nella scelta) e cerimonie-192 B (coppa in premiazione) sono verdi su 222 e a teste
+   spente, rossi su 223 — la scena forzata subito dopo l'apertura gira mentre 22 teste sono in cottura, e la lettura del ritratto e' un
+   compito unico. Negli highlight (hl_*), in cerimonia ('ceremony', src/12) e nella serie dei rigori ('shootout'; lotteria-191: 2 cambi non giudicati per corsa a teste accese, 0-1 a teste spente) la lettura aspetta e la cottura scende alla fetta minima.
+   La fase la scrive LiveMatch (src/15) e la azzera allo smontaggio. Rosso __CPM_NO_G508B: le fasi del giro 496. */
+/* [giro 508] I DATI DELLA TESTA NON SI COPIANO CON IL CORPO. Object3D.copy (ogni clone, SkeletonUtils.clone compreso) copia userData con
+   JSON.parse(JSON.stringify(...)): con le teste accese userData.testa470 porta la figurina letta e cotta (ritratto, coperture, trama) e la
+   maglia della testa porta la geometria originale (geo0_470). Misurato (profilo CPU, gi86 in scelta, banco): _passoNaturale7 (src/12, un
+   clone del corpo per ogni clip nuova) → clone → copy 3,27 s su 4 s, fotogrammi da ~400 ms invece di ~85; portiere-265 «non giudicato».
+   Le due voci diventano proprieta' NON enumerabili: si leggono e scrivono come prima, la copia JSON le salta (il clone di misura non porta
+   la testa, come prima non portava una testa funzionante: la trama diventava un oggetto vuoto). Rosso __CPM_NO_G508C. */
+function _nasc508(o,k,v){try{if(typeof window!=='undefined'&&window.__CPM_NO_G508C){o[k]=v;return v;}Object.defineProperty(o,k,{value:v,writable:true,configurable:true,enumerable:false});}catch(_e){o[k]=v;}return v;}
+function _quando508(f,w0){try{const w=w0||Date.now();if(_lento508()&&Date.now()-w<12000){setTimeout(()=>_quando508(f,w),250);return;}}catch(_e){}f();}
+function _lento508(){try{if(typeof window==='undefined'||window.__CPM_NO_G508B)return false;const f=String(window.__CPM_FASE496||'');return f.indexOf('hl_')===0||f==='ceremony'||f==='shootout';}catch(_e){return false;}}
 /* tetto della memoria delle figurine cotte (S.rit): ognuna tiene la trama 512² (1 MB + mipmap) e le coperture (0,5 MB). Senza tetto, una
    sessione lunga ne accumulava una per ogni giocatore incontrato. Si tengono le 48 usate piu' di recente (due partite); chi esce resta
    valido per i corpi che gia' la usano (riferimento loro), si ricuoce se torna. */
@@ -2030,7 +2045,7 @@ function _cotto496(M,pelleHex,poi){if(!_v496()||_x496('F')){let c=null;try{c=_cu
   /* budget della fetta ADATTIVO: il 30 % del tempo passato dalla fetta precedente (disegno e il resto del gioco), fra 8 e 40 ms. Telefono a
      60 fps: ~8 ms per fotogramma. Fotogrammi lenti (banco, disegno software ~150 ms): fino a 40 ms, altrimenti le 22 teste arrivavano dopo
      minuti (misurato: 12 su 66 corpi dopo 120 s con 8 ms fissi; visi-491 B ne vuole 16 entro 90 s) */
-  const passo=()=>{const t0=(typeof performance!=='undefined'?performance.now():Date.now());const m=_VM496;_VM496={};let fz='';try{fz=String(window.__CPM_FASE496||'');}catch(_e){}const bud=(C.fine&&fz.indexOf('hl_')!==0)?Math.min(40,Math.max(8,0.3*(t0-C.fine))):8;/* negli highlight (gesti, esiti a tempo) solo la fetta minima: misurato con corpi-073, fotogrammi d'esito 161-178 senza teste, 128-135 (e una scena a 0) col budget adattivo */
+  const passo=()=>{const t0=(typeof performance!=='undefined'?performance.now():Date.now());const m=_VM496;_VM496={};let fz='';try{fz=String(window.__CPM_FASE496||'');}catch(_e){}const bud=(C.fine&&fz.indexOf('hl_')!==0&&!_lento508())?Math.min(40,Math.max(8,0.3*(t0-C.fine))):8;/* negli highlight (gesti, esiti a tempo) solo la fetta minima: misurato con corpi-073, fotogrammi d'esito 161-178 senza teste, 128-135 (e una scena a 0) col budget adattivo */
     try{while(C.q.length){const J=C.q[0];if(!J.g)J.g=_cuoci470g(J.M,J.pelleHex);let r;try{r=J.g.next();}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}r={done:true,value:null};}
         if(r.done){C.q.shift();_VM496=m;try{J.poi(r.value);}catch(_e){}_VM496={};}
         if((typeof performance!=="undefined"?performance.now():Date.now())-t0>bud)break;}}finally{_VM496=m;}
@@ -2114,7 +2129,7 @@ function _veste470(av){try{const U=av&&av.userData&&av.userData.testa470;if(!U||
     av.traverse(m=>{if(!m.isMesh||!m.material)return;const src=Array.isArray(m.material)?m.material:[m.material];let testa=false;
       const nx=src.map(b=>{if(!b)return b;const nome=(b.userData&&b.userData.base225)||(/^KorwardNativeHair_/.test(b.name)?'Material.002':b.name);if(nome!=='Material.002')return b;testa=true;return _materiale470(b,U);});
       if(!testa)return;m.material=Array.isArray(m.material)?nx:nx[0];fatti++;
-      if(!m.userData.geo0_470)m.userData.geo0_470=m.geometry;const lod=S.LOD[m.userData.geo0_470.attributes.position.count];if(!lod||m.userData.chioma470===U.n)return;m.userData.chioma470=U.n;
+      if(!m.userData.geo0_470)_nasc508(m.userData,'geo0_470',m.geometry);const lod=S.LOD[m.userData.geo0_470.attributes.position.count];if(!lod||m.userData.chioma470===U.n)return;m.userData.chioma470=U.n;
       _geo470(lod,geo=>{const U2=av.userData.testa470;if(!U2||U2.n!==U.n)return;try{const kf491=_corp491(m);m.geometry=_chioma470(geo,U2.mod,kf491);U2.g491=kf491||U2.g491||null;U2.geo=(U2.geo||0)+1;if(lod!=='lod2')_nodo470(av,m,U2);_ricci478(av,m,U2,lod);}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}});});
     return fatti;}catch(_e){try{if(typeof window!=='undefined')window.__CPM_ERR470=String(_e&&_e.stack||_e);}catch(_e2){}return 0;}}
 /* «lunghi raccolti»: il NODO dietro la testa. Geometria nostra (icosfera con rilievo di ciocche, 320 triangoli), figlia dell'osso della testa. */
@@ -2196,19 +2211,27 @@ function _ricci478(av,sm,U,lod){try{const S=TESTE470,T=THREE,M=U.mod;if(!sm.isSk
 /* testa470(corpo, figurina, opzioni): figurina = {n, file, p} (aspettoFigurina225) oppure {n, file, p} dato a mano (banco). Asincrona. */
 function testa470(av,fig,opz){try{if(!av||!fig||typeof THREE==='undefined'||typeof document==='undefined')return false;const n=typeof fig==='object'?fig.n:fig;if(n==null)return false;
     const gia=av.userData.testa470;if(gia&&gia.n===n){_veste470(av);return true;}
-    const U=av.userData.testa470={n,pelle:(opz&&opz.pelle)||(typeof fig==='object'&&fig.p)||null,tex:null,mod:null,rit:null},file=(typeof fig==='object'&&fig.file)||(opz&&opz.file);if(!file)return false;
+    const U=_nasc508(av.userData,'testa470',{n,pelle:(opz&&opz.pelle)||(typeof fig==='object'&&fig.p)||null,tex:null,mod:null,rit:null}),file=(typeof fig==='object'&&fig.file)||(opz&&opz.file);if(!file)return false;
     /* [giro 496] UNA FIGURINA ALLA VOLTA (_turno496): lettura del ritratto + cottura in fila. In parallelo le 22 letture restavano vive insieme
        in attesa della cottura (heap misurato 350 MB contro 140): ora ce n'e' una sola viva, come quando la cottura era immediata. */
     _turno496(fatto=>{_prep470(()=>{const S=TESTE470,riga=S.dati.t[n+''];if(!riga||av.userData.testa470!==U){fatto();return;}
       _leggi470(n,file,riga,U.pelle,R=>{if(av.userData.testa470!==U){fatto();return;}try{U.rit=R;if(!R.mod)R.mod=_modello470(R);U.mod=R.mod;_lru496(n,R);
           /* [giro 496] la cottura va in coda e a fette (_cotto496): chi chiede la stessa figurina mentre cuoce aspetta la stessa trama */
-          const fine=()=>{if(av.userData.testa470!==U||!R.tex)return;try{U.tex=R.tex;_veste470(av);U.pronta=true;}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}};
+          const fine0=()=>{if(av.userData.testa470!==U||!R.tex)return;try{U.tex=R.tex;_veste470(av);U.pronta=true;}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}},fine=()=>_quando508(fine0);/* [giro 508] la testa pronta si indossa fuori dalle fasi lente (nuova trama e nuovo programma al primo disegno) */
           if(R.tex){fine();fatto();return;}if(R.cuoce){R.cuoce.push(fine);fatto();return;}R.cuoce=[fine];
           _cotto496(R.mod,U.pelle,c=>{try{if(c){const t=new THREE.CanvasTexture(c.cv);t.flipY=false;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;R.tex=t;R.cotta={cov8:c.cov8,den8:c.den8,cv:(typeof window!=='undefined'&&window.__LAB_TIENI470)?c.cv:null,lato:c.lato,bc:c.bc,bMento:c.bMento};R.d=R.val=R.cap=R.bg=R.ps=R.val2=R.volto=null;/* il ritratto letto non serve piu': resta la copertura (262 KB) */}}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}const q=R.cuoce;R.cuoce=null;(q||[]).forEach(f=>{try{f();}catch(_e){}});fatto();});
         }catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}fatto();}});});});
     return true;}catch(_e){return false;}}
 function via470(av){try{if(!av)return;const L=[];av.traverse(o=>{if(o.userData&&(o.userData.nodo470||o.userData.ricci478))L.push(o);});L.forEach(o=>o.parent&&o.parent.remove(o));delete av.userData.testa470;
     av.traverse(m=>{if(!m.isMesh||!m.material)return;if(m.userData.geo0_470){m.geometry=m.userData.geo0_470;delete m.userData.chioma470;}const f=b=>{const g=b&&TESTE470.fatti.get(b);return (g&&g.sotto)||b;};m.material=Array.isArray(m.material)?m.material.map(f):f(m.material);});}catch(_e){}}
+/* [giro 508 · memoria-275] LE CACHE DELLE TESTE NON TENGONO IN VITA LA PARTITA FINITA. Misurato (memoria-275 + istantanea dell'heap,
+   teste accese 223): all'avvio della 2ª partita 2 scene, 3 renderer, corpi animati 869→1846; con __CPM_NO_TESTE496 1 scena. Due catene:
+   TESTE470.rit[k].q → chiusure dei corpi (corretta in _leggi470) e TESTE470.geo[lod] → attributo → buffer WebGL del contesto vecchio →
+   tela → suoi ascoltatori → scena. Stessa classe dei giri 53/276: cio' che sopravvive alla partita e fu caricato dal suo renderer va
+   liberato allo smontaggio (il 'dispose' toglie l'aggancio; geometria, immagine e dati restano, il renderer dopo li ricarica al primo uso).
+   Chiamato dal passo 2 dello smontaggio rimandato (giro 219, src/12): mai dentro il clic. Rosso __CPM_NO_G508. */
+function rilascia470(){try{if(typeof window!=='undefined'&&window.__CPM_NO_G508)return 0;const S=TESTE470;let n=0;const via=o=>{try{if(o&&(o.isBufferGeometry||o.isTexture)){o.dispose();n++;}}catch(_e){}};
+  Object.keys(S.geo).forEach(k=>via(S.geo[k]));Object.keys(S.rit).forEach(k=>{const R=S.rit[k];if(R){via(R.tex);via(R.mk496);}});via(S.atl478);return n;}catch(_e){return 0;}}
 /*TESTE470-FINE*/
 /* asse della cerniera del gomito destro e posa di riferimento dell'avambraccio, letti dalla clip (running, altrimenti walk): due campioni
    della traccia dell'avambraccio col massimo angolo fra loro; l'asse e' nello spazio dell'omero. Una volta per pacchetto. */

@@ -161,6 +161,11 @@ jobs:
           t0=$(date +%s)
           npm install --no-audit --no-fund
           echo "CPM_INSTALL_S=$(( $(date +%s) - t0 ))" >> "$GITHUB_ENV"
+      - name: Python con numpy e Pillow (giro 508)
+        # [giro 508] volto-478 (dentro teste-470) chiama volto-478-prove.py: sul runner mancava numpy → «NON GIUDICATO» in entrambi i bracci (trenino 46608948557)
+        run: |
+          python3 -c "import numpy, PIL" 2>/dev/null || python3 -m pip install --quiet --user --break-system-packages numpy pillow || sudo apt-get install -y -q python3-numpy python3-pil
+          python3 -c "import numpy, PIL; print('numpy', numpy.__version__, 'Pillow', PIL.__version__)"
       - name: Chromium (Playwright, nel runner)
         run: |
           t0=$(date +%s)

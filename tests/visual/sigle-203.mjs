@@ -31,7 +31,7 @@ async function apri(vp, touch) {
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: FOTO ? 2 : 1, hasTouch: touch, isMobile: touch });
   const page = await ctx.newPage(); await installCdnRoutes(page);
   page.on('pageerror', e => errors.push(String(e.message).slice(0, 200)));
-  await page.addInitScript((rosso) => { window.__CPM_GLB = false; if (rosso === 203) window.__CPM_NO_G203 = 1; if (rosso === 254) window.__CPM_NO_G254 = 1; }, ROSSO254 ? 254 : ROSSO ? 203 : 0);
+  await page.addInitScript((rosso) => { window.__CPM_GLB = false; if (rosso === 203) { window.__CPM_NO_G203 = 1; window.__CPM_NO_G495 = 1; }/* [giro 508] il giro 495 ha dato ai nomi la riga sotto lo stemma (sotto i 600 px): con quello spazio le sigle larghe non si tagliano piu' e il rosso del 203 era cieco (trenino 46608948557). Il rosso rimette anche la barra di prima del 495, quella in cui il difetto del 203 viveva */ if (rosso === 254) window.__CPM_NO_G254 = 1; }, ROSSO254 ? 254 : ROSSO ? 203 : 0);
   await openMatch(page, port, { skipLoadAll: true, name: 'Collaudo Sigle' });
   await page.waitForFunction(() => typeof window.__CPM_BARRA203 === 'function' && !!document.querySelector('[data-cpm="barra-nome-182"]'), null, { timeout: 60000 });
   await page.evaluate(() => { window.__CPM_FROZEN = true; });   // il 3D si ferma: si misura la barra, non la scena
