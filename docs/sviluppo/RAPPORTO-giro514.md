@@ -168,7 +168,7 @@ Simulato, non misurato. La prova vera è il primo trenino dopo l'unione.
 | `notte-333` | ✅ | — |
 | `treno-330` | ✅ | — |
 | `treno-tempo-358` | ✅ (tetto di sicurezza delle parti a 4.200 s invariato: con obiettivo 2.100 ogni parte resta sotto) | — |
-| `rilascio-312` | vedi esito del commit | — |
+| `rilascio-312` | ✅ (dopo il commit 68e3484e) | ✅ `CPM_NO_G312=1`: ROSSO, 4 falliti |
 
 Nota di metodo: il braccio rosso di `deploy-326` legge i workflow dal commit `c0dd9cf`. Nel clone parziale della sessione quel commit
 non c'era e il braccio si fermava con un'eccezione invece di giudicare. Ho risolto con `git fetch --shallow-since=2026-11-15 origin main`.
