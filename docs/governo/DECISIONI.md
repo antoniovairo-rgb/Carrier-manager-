@@ -2317,3 +2317,6 @@ PO: «Nuove richieste, se non dichiarate prioritarie, vanno in coda come tutte l
 PO: «ma perchè i giri non riescono a pushare e committare più in autonomia??» → scelta «Sì, anche lavoro/». In `.claude/settings.json`
 ci sono permessi espliciti per git add, git commit e git push verso `sviluppo/*` e `lavoro/*` (+ format-patch). Il push su `main` resta
 escluso: rilasci e governo li fa la sessione madre. Vale per le sessioni che partono dopo il commit d657e97f.
+
+## 02/12 07:40 — ritiro-489: cambia il riferimento, non i visi
+Il guardiano confrontava il viso 3D con la mediana occhi-naso della figurina (ombre comprese); col viso fedele al ritratto (teste 223) era rosso per costruzione. PO: «Cambia riferimento» → confronto con la stessa zona del ritratto misurata in 3D, soglia invariata, rosso che deve cadere (giro 512).
