@@ -2324,3 +2324,6 @@ Il guardiano confrontava il viso 3D con la mediana occhi-naso della figurina (om
 ## 02/12 ~15:40 — Trenini più veloci; ritiro-489 rosso noto
 PO: «riusciamo a fare trenini più veloci? altrimenti il backlog non finirà mai» → «Giro velocità + vagoni piccoli». Misura dell'ultimo trenino (46856538154): 36 parti, tetto 15 macchine = 3 ondate, parti stimate 69 min durate 80-100 (riprove dei rossi), 3h30. Giro 514: tetto 18, una sola riprova nel trenino, parti ~45 min, misura prima/dopo. La madre unisce ogni giro appena finisce (vagoni piccoli).
 ritiro-489: «Rosso noto ora, correggi poi» → in ROSSI-DICHIARATI; dopo la 226 un giro scurisce la resa delle teste.
+
+## 02/12 ~17:50 — 226: due rossi dichiarati, rilascio a mano se resta solo il blocco
+Giro 513: «Dichiarali entrambi» → testo-grande-400 (PO-732) e tocco3d-219 (PO-733) in ROSSI-DICHIARATI. Il BLOCCO del treno grande di stanotte (girato senza il 508) fermerebbe la 226 fino al treno di stanotte: «A mano se resta solo il blocco» → se il trenino 46928740000 finisce con soli rossi dichiarati, la madre pubblica a mano.
