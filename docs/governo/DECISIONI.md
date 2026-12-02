@@ -2320,3 +2320,7 @@ escluso: rilasci e governo li fa la sessione madre. Vale per le sessioni che par
 
 ## 02/12 07:40 — ritiro-489: cambia il riferimento, non i visi
 Il guardiano confrontava il viso 3D con la mediana occhi-naso della figurina (ombre comprese); col viso fedele al ritratto (teste 223) era rosso per costruzione. PO: «Cambia riferimento» → confronto con la stessa zona del ritratto misurata in 3D, soglia invariata, rosso che deve cadere (giro 512).
+
+## 02/12 ~15:40 — Trenini più veloci; ritiro-489 rosso noto
+PO: «riusciamo a fare trenini più veloci? altrimenti il backlog non finirà mai» → «Giro velocità + vagoni piccoli». Misura dell'ultimo trenino (46856538154): 36 parti, tetto 15 macchine = 3 ondate, parti stimate 69 min durate 80-100 (riprove dei rossi), 3h30. Giro 514: tetto 18, una sola riprova nel trenino, parti ~45 min, misura prima/dopo. La madre unisce ogni giro appena finisce (vagoni piccoli).
+ritiro-489: «Rosso noto ora, correggi poi» → in ROSSI-DICHIARATI; dopo la 226 un giro scurisce la resa delle teste.
