@@ -13,5 +13,16 @@
       "marketplace": "claude-mem",
       "plugin": "claude-mem"
     }
-  ]
+  ],
+  "permissions": {
+    "allow": [
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push -u origin sviluppo/*)",
+      "Bash(git push origin sviluppo/*)",
+      "Bash(git push -u origin lavoro/*)",
+      "Bash(git push origin lavoro/*)",
+      "Bash(git format-patch:*)"
+    ]
+  }
 }

@@ -2312,3 +2312,8 @@ Verifica 190: ball-alive ROSSO (fermo 14,5 s) e bg-rhythm ROSSO (1,13×). Rieseg
 
 ## 01/12 09:40 — Le richieste nuove vanno in coda
 PO: «Nuove richieste, se non dichiarate prioritarie, vanno in coda come tutte le altre.» La madre registra la richiesta in BACKLOG col suo numero di coda e NON lancia un giro finché non arriva il suo turno, salvo che il PO la dichiari prioritaria. Occasione: PO-721 (tasti Compra/Fonda senza soldi), giro 506 lanciato subito e fermato dopo due minuti.
+
+## 01/12 ~22:00 — I giri salvano da soli su sviluppo/ e lavoro/
+PO: «ma perchè i giri non riescono a pushare e committare più in autonomia??» → scelta «Sì, anche lavoro/». In `.claude/settings.json`
+ci sono permessi espliciti per git add, git commit e git push verso `sviluppo/*` e `lavoro/*` (+ format-patch). Il push su `main` resta
+escluso: rilasci e governo li fa la sessione madre. Vale per le sessioni che partono dopo il commit d657e97f.

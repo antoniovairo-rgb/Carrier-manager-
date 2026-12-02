@@ -3,27 +3,99 @@
  "attivo": true,
  "rossi": [
   {
-   "guardiano": "tiro-caricato",
+   "guardiano": "rilascio-312",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "pulsante-477",
+   "guardiano": "teste-470",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "attaccatura-414",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "prestacco-422",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "trenino-317",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "testo-grande-400",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "testa-419",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "cerimonie-192",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "memoria-275",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "testa-tempismo",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "peso-403",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "portiere-265",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "barriera-73",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "tasti-498",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "sigle-203",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "ritiro-489",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "lotteria-191",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "tocco3d-219",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "impulsi-memoria-154",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "tabellone-214",
    "classe": "rosso_nuovo"
   }
  ],
  "sbloccati": [
-  "statura-eroe-431",
-  "portiere-410"
+  "tiro-caricato",
+  "pulsante-477"
  ],
- "quando": "2026-12-01T04:24:15.227Z",
- "commit": "33714640fe4f018c351b4491f0a1f695843efb57",
- "ramo": "lavoro/207",
- "corsa": "46551034871",
- "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/46551034871",
+ "quando": "2026-12-02T04:30:31.373Z",
+ "commit": "ce35d86a65850c623faf6ea1563903264900f5c3",
+ "ramo": "lavoro/209",
+ "corsa": "46784891970",
+ "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/46784891970",
  "treno": {
-  "guardiani": 436,
-  "verdi": 387,
-  "parti": "35/35"
+  "guardiani": 445,
+  "verdi": 384,
+  "parti": "36/36"
  },
  "storia": [
   {
@@ -82,6 +154,15 @@
    "rossi": [
     "statura-eroe-431",
     "portiere-410"
+   ]
+  },
+  {
+   "quando": "2026-12-01T04:24:15.227Z",
+   "commit": "33714640fe4f018c351b4491f0a1f695843efb57",
+   "corsa": "46551034871",
+   "rossi": [
+    "tiro-caricato",
+    "pulsante-477"
    ]
   }
  ]
