@@ -87,7 +87,18 @@ ok(!nota.includes('*/') && !nota.includes('\n') && nota.includes('Unione svilupp
   const t = R.tagMancanti({ storia: st, tagEsistenti: ['7.999.220', '7.999.219'], versioneNuova: '7.999.223' });
   ok(JSON.stringify(t.map(x => [x.versione, x.commit])) === JSON.stringify([['7.999.221', 's3'], ['7.999.222', 's5']]),
     `[505] regola: 221 → ultimo «7.999.221: …» (s3), 222 senza titolo → primo commit con la versione (s5), 220 gia' taggata e 223 in rilascio esclusi: ${JSON.stringify(t.map(x => [x.versione, x.commit]))}`);
-  ok(R.tagMancanti({ storia: st, tagEsistenti: [], versioneNuova: '7.999.224' }).length === 0, '[505] senza nessun tag v* non si recupera niente'); }
+  ok(R.tagMancanti({ storia: st, tagEsistenti: [], versioneNuova: '7.999.224' }).length === 0, '[505] senza nessun tag v* non si recupera niente');
+  /* [giro 511] rilasci a mano del PO: titolo «X — …», con un commit di governo PRIMA (stessa versione) e dopo */
+  const st2 = [
+    { sha: 'g0', oggetto: 'Governo: PO-722 precisato', versione: '7.999.223' },
+    { sha: 'pre224', oggetto: 'Governo: preparazione', versione: '7.999.224' },
+    { sha: '406263a9', oggetto: '7.999.224 — volti: teste pronte prima del fischio (giro 502) + nasi (giro 507), rilascio manuale PO', versione: '7.999.224' },
+    { sha: 'g1', oggetto: 'Governo: 7.999.224 volti pubblicata a mano', versione: '7.999.224' },
+    { sha: '4fdd468b', oggetto: '7.999.225 — prepartita: tasto «momenti salienti» (giri 509+510), rilascio manuale PO', versione: '7.999.225' },
+    { sha: 'g2', oggetto: 'Governo: PO-725', versione: '7.999.225' }];
+  const t2 = R.tagMancanti({ storia: st2, tagEsistenti: ['7.999.223'], versioneNuova: '7.999.226' });
+  ok(JSON.stringify(t2.map(x => [x.versione, x.commit])) === JSON.stringify([['7.999.224', '406263a9'], ['7.999.225', '4fdd468b']]),
+    `[511] rilasci a mano «X — …»: 224 → 406263a9 e 225 → 4fdd468b per titolo, non il commit di governo prima: ${JSON.stringify(t2.map(x => [x.versione, x.commit]))}`); }
 
 /* ---------------------------------------------------------------- B. percorso vero su un remoto finto */
 console.log('\n== B. percorso vero su un remoto finto ==');

@@ -46,6 +46,8 @@
      per la versione X vince l'ULTIMO commit il cui titolo comincia con «X:» e che porta GAME_VERSION X (unione «X: unione di lavoro/…»
      o la sua riparazione «X: risolti …», come la 7.999.221 -> 9e2a9905); se nessun titolo comincia con «X:», il PRIMO commit che porta X.
      I commit di governo successivi («Governo: X pubblicata a mano») non vincono mai: il loro titolo non comincia con «X:».
+   [giro 511] vale come titolo anche «X — …», la forma dei rilasci a mano del PO: 7.999.224 → 406263a9 e 7.999.225 → 4fdd468b vincono
+     per titolo e non piu' per ripiego (un commit precedente con la stessa versione non li scavalcherebbe).
    Un tag che esiste gia' non si tocca; senza nessun tag v* non si recupera niente (non c'e' un inizio). In prova i nomi sono
    prova-v<X>-<corsa>, come il tag del vagone. Rosso: CPM_NO_G505=1 = comportamento di prima (nessun tag aggiunto).
 
@@ -110,9 +112,9 @@ export function tagMancanti({ storia, tagEsistenti, versioneNuova }) {
     .filter(v => confrontaVersioni(v, ultimo) > 0 && confrontaVersioni(v, versioneNuova) < 0 && !giaTag.has(v)).sort(confrontaVersioni);
   return versioni.map(v => {
     const con = storia.filter(c => c.versione === v);
-    const titolati = con.filter(c => String(c.oggetto || '').startsWith(v + ':'));
+    const titolati = con.filter(c => { const o = String(c.oggetto || ''); return o.startsWith(v + ':') || o.startsWith(v + ' — '); });/* [giro 511] anche il titolo dei rilasci a mano del PO, «X — …» (7.999.224 → 406263a9, 7.999.225 → 4fdd468b) */
     const c = titolati.length ? titolati.at(-1) : con[0];
-    return { versione: v, commit: c.sha, oggetto: c.oggetto, regola: titolati.length ? `ultimo commit di main «${v}: …»` : `primo commit di main con GAME_VERSION ${v}` };
+    return { versione: v, commit: c.sha, oggetto: c.oggetto, regola: titolati.length ? `ultimo commit di main «${v}: …» o «${v} — …»` : `primo commit di main con GAME_VERSION ${v}` };
   });
 }
 /** [giro 505] storia di main per tagMancanti: first-parent dopo il commit dell'ultimo tag v*, GAME_VERSION letto per commit (cache per blob). */

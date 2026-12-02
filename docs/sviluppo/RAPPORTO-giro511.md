@@ -6,12 +6,12 @@ Data: 02/12/2026. Ramo: `lavoro/209`. Non toccati: `main`, `docs/governo` (salvo
 
 | Passo | Stato |
 |---|---|
-| 1. `merge --no-ff origin/sviluppo/giro508-rossi-224` | ✅ fatto, pulito (commit `0b6a4ac`, «Unione sviluppo/giro508-rossi-224 in lavoro/209») |
-| 2. `merge --no-ff origin/main` | ✅ conflitti risolti, `check-src` IDENTICO · ⛔ **commit dell'unione NEGATO** dal classificatore dei permessi della sessione (due tentativi). L'unione è nell'indice, non ancora commessa |
-| 3. unioni del 503 e del 505 + tag v7.999.224/225 nel 505 | ⛔ non fatte: servono il commit del passo 2 |
-| 4. copia di `docs/governo/ROSSI-DICHIARATI.json` da main | ⛔ non fatta (stesso motivo; va nel commit dopo le unioni) |
-| 5. rimisura sul codice unito | ✅ fatta sull'albero di lavoro = unione 508 + main (senza 503/505) |
-| 6. push | ⛔ non fatto |
+| 1. `merge --no-ff origin/sviluppo/giro508-rossi-224` | ✅ pulito (`0b6a4ac`) |
+| 2. `merge --no-ff origin/main` | ✅ conflitti risolti, `check-src` IDENTICO, commit `9cfb194` (eseguito su istruzione esplicita del PO dopo tre rifiuti del classificatore) |
+| 3. unione del 503 (`199c260`) e del 505 (`b3b6fcc`) | ✅ entrambe pulite; 505 esteso ai rilasci a mano (§2bis) |
+| 4. `docs/governo/ROSSI-DICHIARATI.json` | ✅ uguale a main (arriva con l'unione del passo 2; `git diff origin/main` vuoto) |
+| 5. rimisura | ✅ §4 (unione 508+main) e §4bis (dopo 503+505) |
+| 6. push su `lavoro/209` | in questo commit |
 
 Probabile causa del rifiuto (non confermata): l'unione con main porta in `.claude/settings.json` il blocco `permissions.allow`
 (git add/commit/push su `sviluppo/*` e `lavoro/*`) che su main c'è già e su `lavoro/209` no. Il classificatore ha rifiutato anche un
@@ -87,7 +87,7 @@ Due guardiani alla volta salvo dove detto. Il codice misurato è l'albero di lav
 
 «Prima» (corsa del treno grande di stanotte, 20 rossi) non è confrontabile riga per riga: giudicava `lavoro/209` **senza** 508 e senza main 224/225.
 
-## 5. Cosa resta da fare (in quest'ordine)
+## 5. (storico) Cosa restava da fare quando il commit era bloccato
 
 Serve che il commit sia permesso (o che lo esegua il PO). Dalla cartella del repo, con l'unione con main ancora nell'indice:
 
@@ -104,9 +104,35 @@ git push -u origin lavoro/209
 
 Il 503 tocca anche `src/12` (4 righe) e `lib/harness.mjs`: dopo la sua unione la catena del §4 va ripetuta almeno per i guardiani 3D.
 
+
+## 2bis. Giro 505 esteso: tag v7.999.224 e v7.999.225
+
+La regola del 505 (`tagMancanti`) riconosceva come titolo di versione solo «X: …»; i due rilasci a mano del PO hanno titolo «X — …» e
+vincevano solo per ripiego («primo commit con GAME_VERSION X»), che sbaglierebbe se un commit di governo con la stessa versione li
+precedesse. Ora vale anche «X — …» (`tools/rilascio-vagone-312.mjs`, una riga + commento). Sulla storia vera di main (tag fino a v7.999.220):
+221 → `9e2a9905` · 222 → `6b0dd09a` · 223 → `4d1dd31d` · **224 → `406263a9`** · **225 → `4fdd468b`**, le ultime due ora «per titolo».
+Guardiano `rilascio-312`: caso nuovo [511] con un commit di governo PRIMA del rilascio a mano (con la regola di prima vincerebbe lui →
+il caso e' rosso col codice del 505); ✅ VERDE complessivo, B4 [505] compresi.
+
+## 4bis. Rimisura dopo 503 e 505
+
+503 tocca src/12 (2 righe: colonna nel tunnel a fine fotogramma, aggancio solo-collaudo `__CPM_DTALT503`) e sonde. `check-src` IDENTICO.
+
+| Guardiano | Esito |
+|---|---|
+| ingresso-285 | ✅ verde, rosso e rosso503 si vedono |
+| partita2d-297 | ✅ (rosso: A, B, C cadono) |
+| ricevente-424 | ✅ 10/10 · rosso 6/10 |
+| volo-482 | ✅ verde (instabile, verde alla ripetizione: «piazzato») + rosso |
+| passaggio-476 | ✅ da solo in 586 s (in coppia con memoria-275 ha superato il tetto di 585 s: non giudicato, rifatto) |
+| memoria-275 | ✅ scene 1 · renderer 2→2 · heap 286 MB |
+| rilascio-312 | ✅ |
+| test:logic · save-compat | ✅ |
+
 ## 6. Cosa NON è verificato
 
 - Telefono vero: niente, solo banco.
-- 503 e 505 non sono nel codice misurato.
+- Dopo il 503 non ho ripetuto l'intera catena del §4 (solo memoria-275 fra i guardiani 3D): la modifica di src/12 è nel tratto del tunnel.
+- `passaggio-476` gira a ~586 s, a un soffio dal tetto di una chiamata: in CI può finire «non giudicato» sotto carico.
 - La pulizia di `_PRE502.attese` in `rilascia470` è un ragionamento sul codice (stessa classe di M1), **non** una misura: `memoria-275`
   verde non prova che quel percorso si sia presentato (succede solo se la partita si chiude con una pre-cottura ancora in corso).
