@@ -127,7 +127,18 @@ export async function launchBrowser() {
   const executablePath = process.env.CPM_CHROME
     || (systemChrome && fs.existsSync(systemChrome) ? systemChrome : null);
   if (executablePath) _opts.executablePath = executablePath;
-  return chromium.launch(_opts);
+  const br = await chromium.launch(_opts);
+  /* [giro 503] CPM_CPU_LENTO=<n>: ogni pagina aperta da questo browser gira con la CPU rallentata n volte (CDP
+     Emulation.setCPUThrottlingRate), per riprodurre sul banco il runner GitHub conteso. Solo strumento di collaudo: senza la
+     variabile il browser e' quello di sempre. */
+  const lento = +process.env.CPM_CPU_LENTO || 0;
+  if (lento > 1) {
+    const frena = async pg => { try { const cdp = await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: lento }); } catch (e) {} };
+    const nc = br.newContext.bind(br);
+    br.newContext = async (...a) => { const c = await nc(...a); const np = c.newPage.bind(c); c.newPage = async (...q) => { const pg = await np(...q); await frena(pg); return pg; }; return c; };
+    br.newPage = async (...a) => { const c = await br.newContext(...a); const pg = await c.newPage(); pg.close = (o => async (...q) => { await o(...q); await c.close().catch(() => {}); })(pg.close.bind(pg)); return pg; };
+  }
+  return br;
 }
 
 /* Route-interception: serve le UMD CDN (React/Three/Babel/Phaser) da node_modules locali.
@@ -212,7 +223,7 @@ export async function openMatch(page, port, opts) {
   if (!await clickByText(page, 'INIZIA I PROVINI')) throw new Error('flusso: "INIZIA I PROVINI" non trovato');
   await sleep(400);
   if (!await clickByText(page, 'Inizia il provino')) throw new Error('flusso: "Inizia il provino" non trovato');
-  await page.waitForFunction(() => typeof window.__CPM_FORCE_SIT === 'function' && typeof window.__CPM_STATE === 'function' && typeof window.__CPM_PROBE === 'function', null, { timeout: 30000 });/* [30/09] terzo argomento; 30 s = il limite che valeva di fatto finora (il 20000 scritto non era mai applicato) */
+  await page.waitForFunction(() => typeof window.__CPM_FORCE_SIT === 'function' && typeof window.__CPM_STATE === 'function' && typeof window.__CPM_PROBE === 'function', null, { timeout: 120000 });/* [giro 503] 30 → 120 s: sotto carico (tre pagine, CPU x4 come il runner) il provino montava in 30-60 s e volo-482 finiva «non giudicato: Timeout 30000ms» su scelte intere. Il tetto serve a non appendersi (PROCESSO, regola 4): se scade, l'eccezione resta. *//* [30/09] terzo argomento; 30 s = il limite che valeva di fatto finora (il 20000 scritto non era mai applicato) */
   // [5.76.0 ARC-1a] skipLoadAll: lascia la partita REALE in `playing` (clock vero, niente force) — per il live-smoke
   if (opts && opts.skipLoadAll) { await sleep(300); return { total: 0 }; }
   const total = await page.evaluate(() => window.__CPM_LOAD_ALL());

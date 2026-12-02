@@ -28,7 +28,7 @@ export async function apri(b, port, rossi, extra) {
 }
 
 /* apre la scena (indice del catalogo o occasione del motore), aspetta la scelta, risolve, aspetta la fine vera */
-export async function gioca(pg, sc, k, esito, { letturaMs = 2500, kind = null, dove = 'centro' } = {}) {
+export async function gioca(pg, sc, k, esito, { letturaMs = 2500, kind = null, dove = 'centro', letturaScena = false } = {}) {
   const st = await pg.evaluate(([sc]) => { try {
     let idx = sc.gi, temp = false;
     if (sc.occ) { const sit = scenaDalMotoreFascia({ tipo: 'fascia', x: sc.occ[0], y: sc.occ[1], press: sc.occ[2], liberi: 2, cast: { ricevente: { nome: 'Rossi' }, difensore: { nome: 'Langer' } } }, { name: 'Fasce364', stats: { tiro: 70, tecnica: 70, passaggio: 70, dribbling: 70, velocità: 70, fisico: 70 }, ovr: 70 }, sc.seme);
@@ -37,19 +37,35 @@ export async function gioca(pg, sc, k, esito, { letturaMs = 2500, kind = null, d
     /* 'interno': il giocatore ha portato l'eroe al bordo interno e avanzato della zona di movimento (quello che fa chi punta la porta) */
     if (sc.dove === 'interno') { pos.x = mz.x[1]; pos.y = pos.y > 50 ? mz.y[0] : mz.y[1]; }
     window.__CPM_F364.length = 0; if (window.__CPM_G241W) window.__CPM_G241W.length = 0; window.__CPM_FINE241 = null; window.__CPM_BJ478 = [];
-    window.__CPM_FROZEN = false; window.__CPM_FORCE_INTRO = sc.intro ? 1 : 0; window.__CPM_FORCE_INTRO_MS = 2200; window.__CPM_FORCE_SIT(idx, true, pos);
+    window.__CPM_FROZEN = false; window.__CPM_FORCE_INTRO = sc.intro ? 1 : 0; window.__CPM_FORCE_INTRO_MS = sc.introScena ? 600000 : 2200; window.__CPM_FORCE_SIT(idx, true, pos);
     return { idx, temp, pos, y0: (z.y[0] + z.y[1]) / 2, text: sit.text, zones: sit.zones, az: sit.actions.map(a => a.label || a.l || a.text), rew: sit.actions.map(a => a.reward || a.rew) };
-  } catch (e) { return { err: String(e && e.message) }; } }, [{ ...sc, dove, intro: !process.env.CPM_NO_INTRO }]);
+  } catch (e) { return { err: String(e && e.message) }; } }, [{ ...sc, dove, intro: !process.env.CPM_NO_INTRO, introScena: !!letturaScena }]);
   if (st.err) return { err: st.err };
   if (k >= st.az.length) { if (st.temp) await pg.evaluate(() => SITUATIONS.pop()); return { err: 'azione assente', st }; }
-  await pg.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_choose', null, { timeout: 30000 }).catch(() => {});
-  await sleep(letturaMs);
+  /* [giro 503] con letturaScena anche l'introduzione dura in TEMPO DI SCENA: 2,2 s di parete (setTimeout del gioco) erano pochi fotogrammi
+     sul runner e molti sul telefono, e i corpi arrivavano alla lettura in punti diversi (gi69/1: ricevente a z -1,7 · -6,2 · -6,5 su tre
+     pagine nuove). L'introduzione si allunga (600 s) e la sonda la chiude col tasto del gioco (Invio, ascoltato dall'introduzione) quando
+     il testimone conta 2,2 s di scena in hl_intro. */
+  if (letturaScena && !process.env.CPM_NO_INTRO) {
+    await pg.waitForFunction(() => { const F = window.__CPM_F364 || []; let i = F.length - 1; if (i < 0 || F[i].ph !== 'hl_intro') return false; const u = F[i]; let j = i; while (j > 0 && F[j - 1].ph === 'hl_intro' && F[j - 1].ck <= F[j].ck && F[j - 1].sk === u.sk) j--; return u.ck - F[j].ck >= 2.2; }, null, { timeout: 120000, polling: 50 }).catch(() => {});
+    await pg.evaluate(() => { if (window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_intro') document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+  }
+  await pg.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'hl_choose', null, { timeout: letturaScena ? 120000 : 30000 }).catch(() => {});/* [giro 503] con letturaScena il tetto e' 120 s: serve a non appendersi, non a decidere */
+  /* [giro 503] letturaScena: la lettura dura letturaMs di TEMPO DI SCENA (ck del testimone, fotogrammi in hl_choose della scena in corso),
+     non di parete: sul runner conteso 2,5 s di parete erano ~0,4 s di scena. Il tetto (2 min) serve solo a non appendersi: se scade,
+     letturaS dice quanta lettura c'e' stata e chi giudica la dichiara non giudicata. Senza l'opzione: attesa di parete come prima. */
+  let letturaS = null;
+  if (letturaScena) {
+    const span = () => pg.evaluate(() => { const F = window.__CPM_F364 || []; let i = F.length - 1; while (i >= 0 && F[i].ph !== 'hl_choose') i--; if (i < 0) return 0; const u = F[i]; let j = i; while (j > 0 && F[j - 1].ph === 'hl_choose' && F[j - 1].ck <= F[j].ck && F[j - 1].sk === u.sk) j--; return u.ck - F[j].ck; }).catch(() => 0);
+    await pg.waitForFunction((L) => { const F = window.__CPM_F364 || []; let i = F.length - 1; while (i >= 0 && F[i].ph !== 'hl_choose') i--; if (i < 0) return false; const u = F[i]; let j = i; while (j > 0 && F[j - 1].ph === 'hl_choose' && F[j - 1].ck <= F[j].ck && F[j - 1].sk === u.sk) j--; return u.ck - F[j].ck >= L; }, letturaMs / 1000, { timeout: 120000, polling: 50 }).catch(() => {});
+    letturaS = +(await span()).toFixed(2);
+  } else await sleep(letturaMs);
   const nScelta = await pg.evaluate(([k, e, kd]) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_FORCE_KIND = kd || undefined; const n = window.__CPM_F364.length; window.__CPM_RESOLVE(k); return n; }, [k, esito, kind]);
-  await pg.waitForFunction(() => window.__CPM_FINE241 != null, null, { timeout: 30000 }).catch(() => {});
+  const fineOk = await pg.waitForFunction(() => window.__CPM_FINE241 != null, null, { timeout: letturaScena ? 120000 : 30000 }).then(() => true).catch(() => false);/* [giro 503] con letturaScena 120 s: sotto carico la scena non finiva in 30 s di parete e la registrazione si chiudeva prima del passaggio («senza ricevente») */
   await sleep(900);
   const r = await pg.evaluate(() => ({ F: window.__CPM_F364.slice(), fine: window.__CPM_FINE241, bj: (window.__CPM_BJ478 || []).slice(), out: window.__CPM_OUTCOME || null }));
   await pg.evaluate((t) => { window.__CPM_FORCE_KIND = undefined; if (t) SITUATIONS.pop(); }, st.temp);
-  return { st, nScelta, ...r, errori: (pg.__err364 || []).slice() };
+  return { st, nScelta, letturaS, fineOk, ...r, errori: (pg.__err364 || []).slice() };
 }
 
 /* un numero per difetto, tutto dai fotogrammi del testimone */
