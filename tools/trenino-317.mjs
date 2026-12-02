@@ -94,14 +94,20 @@ export function scriptChePrendono(file, scripts) {
  * pkg/pkgBase: package.json di tests/visual alla punta e alla base (oggetti).
  * → { tipo:'trenino'|'completo', guardiani:[], sentinelle:[], perFile:{file:[...]|'neutro'}, scoperti:[], motivo }
  */
-/** [giro 328] parete attesa di un elenco: stesso taglio in parti di ci-treno-308 piano() (obiettivo 4200 s, il piu' lungo nella parte
+/** [giro 328] parete attesa di un elenco: stesso taglio in parti di ci-treno-308 piano() (obiettivo OBIETTIVO_514 s, il piu' lungo nella parte
  *  piu' leggera, parti in piu' finche' una parte con piu' d'un guardiano sfora) e `tetto` macchine che prendono le parti in ordine.
  *  Durate da docs/governo/DURATE-GUARDIANI.json (300 s se manca). E' un CONFRONTO fra due piani, non l'orologio del runner. */
-export const TETTI_328 = { trenino: 15, grande: 15 };/* [giro 329, decisione PO 22/11 19:40] trenino 4 → 15 *//* = TETTO_TRENINO / TETTO_GRANDE di ci-treno-308 (il guardiano lo controlla) */
+export const TETTI_328 = { trenino: 18, grande: 18 };/* [giro 329, decisione PO 22/11 19:40] trenino 4 → 15. [giro 514, PO-729] 15 → 18: 20 macchine meno 2 (deploy + custode/sveglia) */
+/** [giro 514, PO-729] OBIETTIVO DI UNA PARTE (secondi attesi): unica sorgente per ci-treno-308 piano(), pareteAttesa e mappa-stretta-328.
+ *  Era 4200 (~70 min). Simulato sulle durate vere del treno 46856538154 (449 guardiani, 2320 min di guardiani, costo fisso 101 s a parte):
+ *  con 18 macchine 70 min → mediana 162 min a parete, 35 min → 149 (p90 180 → 160); sotto i 35 si guadagnano 3 min col doppio delle
+ *  macchine accese (docs/sviluppo/RAPPORTO-giro514.md). Un guardiano solo piu' lungo dell'obiettivo resta in una parte da solo; il tetto
+ *  di sicurezza di una parte (4200 s, timeout del job) lo giudica treno-tempo-358 e non cambia. */
+export const OBIETTIVO_514 = 2100;/* = TETTO_TRENINO / TETTO_GRANDE di ci-treno-308 (il guardiano lo controlla) */
 /** [giro 330, PO-626 b] margine prima del completo: il trenino deve essere piu' lento della mappa intera di almeno questa frazione */
 export const MARGINE_330 = 0.10;
 export function pareteAttesa(nomi, durate, tetto) {
-  const v = nomi.map(n => (durate[n] && durate[n].s) || 300), tot = v.reduce((a, b) => a + b, 0), OB = 4200;
+  const v = nomi.map(n => (durate[n] && durate[n].s) || 300), tot = v.reduce((a, b) => a + b, 0), OB = OBIETTIVO_514;
   if (!v.length) return { parti: 0, somma_s: 0, parete_s: 0 };
   const taglia = N => { const p = Array.from({ length: N }, () => ({ s: 0, k: 0 })); for (const x of [...v].sort((a, b) => b - a)) { const q = p.reduce((m, y) => (y.s < m.s ? y : m), p[0]); q.s += x; q.k++; } return p; };
   let N = Math.max(1, Math.min(v.length, Math.ceil(tot / OB))), p = taglia(N); while (N < Math.min(v.length, 256) && p.some(y => y.s > OB && y.k > 1)) p = taglia(++N);

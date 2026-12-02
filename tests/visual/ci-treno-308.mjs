@@ -15,7 +15,7 @@
      node ci-treno-308.mjs esegui "g1 g2 g3"     → gioca i guardiani in fila (npm run -s), misura, scrive out/ci-parte/riepilogo.json; esce 0
      node ci-treno-308.mjs riunisci <cartella>   → tabella unica + classificazione dei rossi; esce 0
 
-   Variabili: CPM_TRENO_ELENCO="g1 g2" (al posto della mappa intera) · CPM_TRENO_OBIETTIVO_S (default 4200) ·
+   Variabili: CPM_TRENO_ELENCO="g1 g2" (al posto della mappa intera) · CPM_TRENO_OBIETTIVO_S (default OBIETTIVO_514 di tools/trenino-317.mjs: 2100 dal giro 514, era 4200) ·
    CPM_TRENO_BILANCIO_S (bilancio di una parte, default 6600 = 110 min) · CPM_TRENO_MATRICE (la matrice del piano, per «riunisci»).
    NON riprova i rossi (un rosso e' un rosso: confronto pulito col banco). NON scrive STABILITA.json. Non tocca il gioco. */
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import os from 'node:os';
@@ -107,7 +107,7 @@ async function leggiLogParte330(nome) {
   if (!r.ok) throw new Error(`log del job ${job.id}: ${r.status}`);
   return r.text();
 }
-export const TETTO_GRANDE = 15, TETTO_TRENINO = 15, MACCHINE_ACCOUNT = 20;   /* [giro 326] vedi piano(). [giro 329, decisione PO 22/11 19:40] trenino 4 → 15:
+export const TETTO_GRANDE = 18, TETTO_TRENINO = 18, MACCHINE_ACCOUNT = 20;   /* [giro 514, PO-729] 15 → 18: restano 2 macchine (deploy + custode/sveglia della notte); guardiano deploy-326 sezione C */   /* [giro 326] vedi piano(). [giro 329, decisione PO 22/11 19:40] trenino 4 → 15:
    due corse da 15 non stanno nelle 20, quindi il workflow ha UNA concorrenza per tutte le corse del treno (una alla volta, senza annullare) */
 function piano() {
   const { CATENE, MAPPA } = leggiCatene();
@@ -121,7 +121,7 @@ function piano() {
   const voci = nomi.flatMap(n => spezza358(n).map(q => { const k = q.split('@')[1], d = D[n] || {};
     const s = k ? (d.pezzi && d.pezzi[k]) || Math.round((d.s || 300) / Object.keys(PEZZI_358[n]).length) : d.s || 300;
     return { n: q, s, fonte: d.fonte || 'stimata' }; }));
-  const OB = +process.env.CPM_TRENO_OBIETTIVO_S || 4200, tot = voci.reduce((a, v) => a + v.s, 0);
+  const OB = +process.env.CPM_TRENO_OBIETTIVO_S || T360.OBIETTIVO_514,/* [giro 514] parti da ~35 min invece di ~70 */ tot = voci.reduce((a, v) => a + v.s, 0);
   /* il piu' lungo per primo nella parte piu' leggera; si aggiungono parti finche' la piu' lunga sta nell'obiettivo
      (o contiene un guardiano solo, che piu' corto di cosi' non si fa) */
   const taglia = N => { const parti = Array.from({ length: N }, (_, i) => ({ parte: i + 1, guardiani: [], attesi_s: 0 }));
@@ -156,7 +156,8 @@ if (cmd === 'piano') {
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
     (p.tipo === 'trenino' ? `### TRENINO (giro 317): ${p.scelta.motivo}\n\nultimo rilascio ${p.scelta.base_come} · antenato comune ${p.scelta.merge_base.slice(0, 8)}\n\n`
       : p.tipo === 'completo' ? `### TRENO COMPLETO al posto del trenino (giro 317): ${p.scelta.motivo}\n\n` : '') +
-    `### Piano del treno: ${p.riassunto.guardiani} guardiani in ${p.riassunto.parti} parti, al massimo ${p.paralleli} alla volta (giro 326)\n\nsomma attesa ${Math.round(p.riassunto.somma_s / 60)} min · parte piu' lunga ~${Math.round(p.riassunto.parte_piu_lunga_s / 60)} min · obiettivo ${Math.round(p.riassunto.obiettivo_s / 60)} min · durate: ${JSON.stringify(p.riassunto.per_fonte)}\n`);
+    `### Piano del treno: ${p.riassunto.guardiani} guardiani in ${p.riassunto.parti} parti, al massimo ${p.paralleli} alla volta (giro 326, tetto 18 dal giro 514)\n\nsomma attesa ${Math.round(p.riassunto.somma_s / 60)} min · parte piu' lunga ~${Math.round(p.riassunto.parte_piu_lunga_s / 60)} min · obiettivo ${Math.round(p.riassunto.obiettivo_s / 60)} min · durate: ${JSON.stringify(p.riassunto.per_fonte)}\n\n`
+    + `riprove dei rossi: nessuna, in nessun tipo di treno (giro 514: ogni guardiano si gioca una volta sola, un rosso e' rosso al primo giro; le riprove esistono solo in ci-runner.mjs sul banco)\n`);
 } else if (cmd === 'esegui') {
   const nomi = (process.argv[3] || '').split(/\s+/).filter(Boolean);
   const OUT = process.env.CPM_PARTE_OUT || path.join(QUI, 'out/ci-parte');/* [giro 330] cartella propria per il guardiano treno-330 */ fs.mkdirSync(OUT, { recursive: true });
