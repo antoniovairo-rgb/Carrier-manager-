@@ -9789,10 +9789,15 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
        battiti passa un render); il lotto si ferma appena la fase esce da 'playing' (scena, fischio) o l'effetto viene smontato (pausa,
        scelta aperta). 12 ms di lotto ogni 16: resta il tempo di un fotogramma. Testimone __CPM_G166 (solo collaudo). */
     let _vivo166=true;
+    /* [giro 513] solo collaudo (?cpmtest=1): window.__CPM_LOTTO513 = tetto dei battiti per lotto (0 = cronometro fermo nei salienti). Misurato:
+       col protagonista in panchina i salienti corrono verso il fischio a una velocita' che dipende dalla CPU (banco a CPU x3: da 8' a 19' in
+       ~2,5 s di un solo stato; runner del treno 46856538154: partita finita prima degli stati di riscaldamento e sostituzione, tasti-498 «non giudicato»).
+       Una sonda che giudica la GEOMETRIA di quegli stati fissa il minuto con questo, invece di sperare che la macchina sia lenta. */
+    const _max513=(_CPM_TEST&&typeof window!=='undefined'&&typeof window.__CPM_LOTTO513==='number')?window.__CPM_LOTTO513:66;
     const _lotto166=()=>{const _t0=performance.now();let _n=0;
       if(golFino173Ref.current){if(_t0<golFino173Ref.current)return;golFino173Ref.current=0;setGolAvv173(null);}/* [giro 173] l'avviso sul gol: si aspetta, poi si riparte */
       if(_g253&&benchStart&&onBenchRef.current&&!subbedOffRef.current&&(clockRef.current|0)>=(((_CPM_TEST&&typeof window!=="undefined"&&window.__CPM_BENCH_MIN)||benchMinRef226.current)|0))return;/* [giro 253] al minuto d'ingresso la cronaca veloce aspetta la sostituzione */
-      while(_vivo166&&phaseRef.current==="playing"&&_n<66&&(performance.now()-_t0)<12&&!(_g253&&benchStart&&onBenchRef.current&&!subbedOffRef.current&&(clockRef.current|0)>=(((_CPM_TEST&&typeof window!=="undefined"&&window.__CPM_BENCH_MIN)||benchMinRef226.current)|0))){ReactDOM.flushSync(_batt166);_n++;
+      while(_vivo166&&phaseRef.current==="playing"&&_n<_max513&&(performance.now()-_t0)<12&&!(_g253&&benchStart&&onBenchRef.current&&!subbedOffRef.current&&(clockRef.current|0)>=(((_CPM_TEST&&typeof window!=="undefined"&&window.__CPM_BENCH_MIN)||benchMinRef226.current)|0))){ReactDOM.flushSync(_batt166);_n++;
         if(golPend173Ref.current){const _g=golPend173Ref.current;golPend173Ref.current=null;
           if(_sh173&&phaseRef.current==="playing"){golFino173Ref.current=performance.now()+2000;setGolAvv173(_g);
             if(_CPM_TEST&&typeof window!=='undefined'){try{(window.__CPM_GOL173=window.__CPM_GOL173||[]).push({..._g,t:Math.round(performance.now())});}catch(_e){}}

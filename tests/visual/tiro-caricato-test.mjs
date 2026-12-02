@@ -20,6 +20,8 @@ for (const [gs, as, piede] of CASI) {
   if (process.env.CPM_NOPASSO || RED) await page.addInitScript(() => { window.__CPM_NO_PASSO37 = 1; });
   /* [giro 426] rosso del pallone dal lato del mancino: CPM_NO_G426=1 → gi0/L torna a 0,165-0,81 u (una volta su sei sopra 0,7) */
   if (process.env.CPM_NO_G426 === '1') await page.addInitScript(() => { window.__CPM_NO_G426 = 1; });
+  /* [giro 513] rosso della direzione d'avanzamento: CPM_NO_G513T=1 → l'eroe avanza lungo la mira e non dove guarda il corpo (gi0: 2,36-2,63 u/s a CPU x3) */
+  if (process.env.CPM_NO_G513T === '1') await page.addInitScript(() => { window.__CPM_NO_G513T = 1; });
   await openMatch(page, port, { skipLoadAll: true, name: 'Tiro34' }); await sleep(1500);
   await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, { timeout: 60000 }).catch(() => {});
   await page.evaluate(g => { window.__CPM_TIRO34 = null; window.__CPM_FORCE_SIT(g, false); window.__CPM_FROZEN = false; }, gi);

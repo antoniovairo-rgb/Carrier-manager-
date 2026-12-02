@@ -24,10 +24,13 @@ async function cerimonia(flags, kind, finche, extra) {
   await p.evaluate(k => { window.__CPM_FORCE_CEREMONY({ name: 'COPPA NAZIONALE', kind: k }); }, kind);
   await p.waitForFunction(() => { const W = window.__CPM_COACH77; return W && W.fr.some(f => f.glb === 1); }, null, { timeout: 40000 }).catch(() => {});
   await p.evaluate(() => { window.__CPM_COACH77 = { fr: [] }; window.__CPM_CER476 = []; window.__CPM_G192B = { fr: [] }; window.__CPM_CERT_SET = 0; });
-  await p.waitForFunction(finche, null, { timeout: 90000 }).catch(() => {});
+  /* [giro 513] si attende l'EVENTO (finche), col suo tempo: sul runner conteso il tempo di scena scorre piu' lento e 90 s di parete non
+     bastavano all'alzata della coppa (treno 46856538154: «B eroe capitano» con alzataMani null, 61 campioni, nessun fotogramma «lift»).
+     Il tetto e' d'attesa, non di giudizio; se l'evento non arriva, la misura lo DICHIARA (giunto=false → «non giudicato» = rosso). */
+  const tw0 = Date.now(); const giunto = await p.waitForFunction(finche, null, { timeout: +process.env.CPM_ATTESA192 || 300000 }).then(() => true).catch(() => false); const attesa = Math.round((Date.now() - tw0) / 1000);
   const r = await p.evaluate(() => ({ F: (window.__CPM_COACH77 || { fr: [] }).fr.filter(f => f.glb === 1), C: (window.__CPM_CER476 || []).map(w => w.coach && w.coach.v).filter(v => v != null),
     T: (window.__CPM_G192B || { fr: [] }).fr, beats: (window.__CPM_CER425 || {}).beats || [] }));
-  await p.close(); return r;
+  await p.close(); r.giunto = giunto; r.attesa = attesa; return r;
 }
 function misuraA(r) {
   const sl = [], fac = [];
@@ -43,7 +46,7 @@ function misuraB(r) {
     if (!(dmin(a) <= 0.35 && dm <= 0.35)) salto = Math.max(salto, dd);/* in mano a qualcuno la coppa si muove con le sue braccia: non e' un salto */
     if (!c.r && dm > 0.35) volo += dd; }
   const L = r.T.filter(f => f.b === 'lift' && f.e).map(f => d3(f.t, f.e));
-  return { campioni: T.length, volo: +volo.toFixed(2), salto: +salto.toFixed(2), capitano: r.T.some(f => f.cap), passaggio: r.beats.includes('pass'), alzataMani: med(L) };
+  return { campioni: T.length, volo: +volo.toFixed(2), salto: +salto.toFixed(2), capitano: r.T.some(f => f.cap), passaggio: r.beats.includes('pass'), alzataMani: med(L), giunto: r.giunto, attesaS: r.attesa };
 }
 const fineCaptain = () => { const W = window.__CPM_G192B; return W && W.fr.some(f => f.b === 'pass' || f.b === 'lift'); };
 if (SOLO.includes('A')) {
@@ -59,7 +62,7 @@ if (SOLO.includes('B')) {
   righe.push('B verde ' + JSON.stringify(v), 'B rosso ' + JSON.stringify(r), 'B eroe capitano ' + JSON.stringify(ec), 'B eroe capitano rosso ' + JSON.stringify(ecR));
   if (!(v.campioni >= 15 && v.volo <= 0.6 && v.salto <= 0.35 && v.capitano)) guasti.push('B verde: la coppa vola ' + JSON.stringify(v));
   if (!(r.campioni >= 15 && r.volo >= 1.5)) guasti.push('B rosso: il difetto non si vede ' + JSON.stringify(r));
-  if (!(ec.campioni >= 10 && ec.volo <= 0.6 && ec.salto <= 0.35 && !ec.capitano && !ec.passaggio && ec.alzataMani != null && ec.alzataMani <= 0.6)) guasti.push('B eroe capitano: ' + JSON.stringify(ec));
+  if (!(ec.campioni >= 10 && ec.volo <= 0.6 && ec.salto <= 0.35 && !ec.capitano && !ec.passaggio && ec.alzataMani != null && ec.alzataMani <= 0.6)) guasti.push('B eroe capitano' + (ec.giunto ? '' : ` (NON GIUDICATO: l'alzata non e' arrivata in ${ec.attesaS} s)`) + ': ' + JSON.stringify(ec));
   if (!(ecR.capitano && ecR.passaggio)) guasti.push('B eroe capitano rosso: il difetto non si vede ' + JSON.stringify(ecR));
 }
 /* D · PO-407 parata: colore del pullman (pixel della fiancata contro l'esadecimale del club, saturazione e tono) e coppa davvero fra le

@@ -46,7 +46,7 @@ function misuraDom() {
     return sch && cont; };
   const s = document.querySelector('[data-cpm="salienti476"]');
   const salte = [...document.querySelectorAll('[data-cpm="salta"]')].filter(vis);
-  const out = { f, velo: !!document.querySelector('[data-cpm="solo-166-velo"]'), modo: s ? s.getAttribute('data-modo') : null, coppie: [] };
+  const out = { f, min: (() => { try { return window.__CPM_CLOCK() | 0; } catch (e) { return null; } })(), bm: window.__CPM_BENCH_MIN || null/* [giro 513] minuto e minuto d'ingresso: il motivo di uno stato senza tasti */, velo: !!document.querySelector('[data-cpm="solo-166-velo"]'), modo: s ? s.getAttribute('data-modo') : null, coppie: [] };
   if (s && vis(s)) { const qs = R(s); out.sal = { ...qs, centro: mio(s, qs), dentro: dentro(s, qs) }; }
   out.salte = salte.map(e => { const q = R(e); return { ...q, testo: (e.textContent || '').trim().slice(0, 30), centro: mio(e, q), dentro: dentro(e, q) }; });
   /* E: il tasto dei salienti, rialzato sopra il Salta, non finisce sopra la colonna delle voci (cronaca, panchina) */
@@ -64,6 +64,9 @@ async function vista(browser, port, v, o) {
   const page = await ctx.newPage(); await installCdnRoutes(page);
   const errs = []; page.on('pageerror', e => errs.push(String(e && e.message || e).slice(0, 160)));
   await page.addInitScript(([r]) => { window.__CPM_GLB = false; if (r) window.__CPM_NO_G498 = 1; window.__CPM_BENCH_MIN = 99;
+    /* [giro 513] nei salienti col protagonista fuori la cronaca veloce corre al fischio a velocita' di CPU (runner: partita finita prima
+       degli stati di riscaldamento e sostituzione, D «non giudicato»): si giudica la geometria, quindi il minuto sta fermo (src/15) */
+    window.__CPM_LOTTO513 = 0;
     for (const [k, x] of Object.entries({ 'cpm-devtools': '0', 'cpm-match-speed': '1', 'cpm-intro-seen': '1' })) { try { localStorage.setItem(k, x); } catch (e) {} } }, [!!o.rosso]);
   const S = { err: null, stati: {} };
   const campiona = async (nome, ms = 2200) => {
@@ -127,7 +130,7 @@ function giudica(r, o_rosso = false) {
     for (const [st, L] of Object.entries(S.stati)) {
       const entrambi = L.filter(m => m.sal && m.salte.length);
       const im = Math.max(0, ...L.flatMap(m => m.coppie.map(c => c.inter))); interMax = Math.max(interMax, im);
-      righe.push(`  [${v}] ${st}: ${L.length} campioni, ${entrambi.length} coi due tasti, fasi ${[...new Set(L.map(m => m.f))].join('/')}, intersezione max ${im} px²`);
+      righe.push(`  [${v}] ${st}: ${L.length} campioni, ${entrambi.length} coi due tasti, fasi ${[...new Set(L.map(m => m.f))].join('/')}, minuti ${L.length ? Math.min(...L.map(m => m.min)) + '-' + Math.max(...L.map(m => m.min)) : '-'} (ingresso ${[...new Set(L.map(m => m.bm))].join('/')}), intersezione max ${im} px²`);
       if (im > 0) ko.A.push(`${v} ${st}: intersezione ${im} px²`);
       const iv = Math.max(0, ...L.map(m => m.voci || 0)); if (iv > 0 && !o_rosso) ko.E.push(`${v} ${st}: tasto salienti sopra la colonna delle voci (${iv} px²)`);
       for (const m of L) {

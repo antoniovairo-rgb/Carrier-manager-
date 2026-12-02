@@ -55,8 +55,18 @@ const LEGGI = () => { const W = window.__G219; return { tFine: W.tFine, tClic: W
 
 async function tocca(riga, p, cdp, mobile, sel, f) {
   await p.evaluate(ARMA, f);
+  /* [giro 513] solo collaudo: CPM_PROF219=1 → profilo della CPU dal tocco alla fine (funzioni piu' pesanti per tempo proprio), per attribuire G3 */
+  const PROF = process.env.CPM_PROF219 === '1'; let pcdp = null; if (PROF) { try { pcdp = await p.context().newCDPSession(p); await pcdp.send('Profiler.enable'); await pcdp.send('Profiler.setSamplingInterval', { interval: 500 }); await pcdp.send('Profiler.start'); } catch (e) { pcdp = null; } }
   const r = await misura(p, mobile ? cdp : null, mobile, { trova: perSel(sel), effetto: `try{return window.__CPM_PHASE()!==${JSON.stringify(f)};}catch(e){return false;}`, finestra: 12000, dopo: 900 }).catch(e => ({ err: e.message }));
   await sleep(700); const w = await p.evaluate(LEGGI).catch(() => null);
+  if (pcdp) { try { const { profile } = await pcdp.send('Profiler.stop'); const by = {}; for (const nd of profile.nodes) by[nd.id] = nd; const self = {}; for (let i = 0; i < profile.samples.length; i++) { const nd = by[profile.samples[i]]; const cf = nd.callFrame; const k = (cf.functionName || '(anonima)') + '@' + (cf.url || '').split('/').pop().slice(0, 30) + ':' + cf.lineNumber; self[k] = (self[k] || 0) + (profile.timeDeltas[i] || 0) / 1000; }
+    /* blocco contiguo piu' lungo (campioni non inattivi di fila): funzioni per tempo proprio e catene dalla radice */
+    const par = {}; for (const nd of profile.nodes) for (const c of (nd.children || [])) par[c] = nd.id; const inatt = nd => /^\((idle|program)\)$/.test(nd.callFrame.functionName);/* il raccoglitore fa parte del compito */
+    let best = null, cur = null; for (let i = 0; i < profile.samples.length; i++) { const nd = by[profile.samples[i]], dt = (profile.timeDeltas[i + 1] || 0) / 1000; if (inatt(nd)) { if (cur && (!best || cur.ms > best.ms)) best = cur; cur = null; continue; } if (!cur) cur = { ms: 0, i0: i, i1: i }; cur.ms += dt; cur.i1 = i; } if (cur && (!best || cur.ms > best.ms)) best = cur;
+    if (best) { const sf = {}, ch = {}; for (let i = best.i0; i <= best.i1; i++) { const nd = by[profile.samples[i]], dt = (profile.timeDeltas[i + 1] || 0) / 1000; const cf = nd.callFrame; const k = (cf.functionName || '(anonima)') + ':' + cf.lineNumber; sf[k] = (sf[k] || 0) + dt; const cc = []; let q = nd.id; while (q != null) { const z = by[q]; if (z.callFrame.functionName && z.callFrame.functionName !== '(root)') cc.push(z.callFrame.functionName + ':' + z.callFrame.lineNumber); q = par[q]; } const kc = cc.reverse().slice(0, 5).join(' > '); ch[kc] = (ch[kc] || 0) + dt; }
+      riga.blocco = { ms: Math.round(best.ms), funzioni: Object.entries(sf).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [k, Math.round(v)]), catene: Object.entries(ch).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => [k, Math.round(v)]) }; }
+    riga.cottura = await p.evaluate(() => ({ c: window.__CPM_COTTURA496 || null, l: window.__CPM_LETTURA502 || null, f: window.__CPM_FASE496 || null })).catch(() => null);
+    riga.prof = Object.entries(self).filter(([k]) => !/^\((idle|program)\)/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => [k, Math.round(v)]); } catch (e) { riga.prof = 'profilo non letto: ' + e.message; } }
   if (!r || r.err || r.t0 == null || !w) { Object.assign(riga, { assente: true, err: !r ? 'tasto «Salta» non trovato' : r.err ? r.err : r.t0 == null ? 'il tocco non e\' arrivato al tasto' : 'testimone non letto' }); return; }
   const fine = w.tFine == null ? null : w.tFine - r.t0; const m = /pointerdown\+0:attesa(\d+)/.exec(r.eventi || ''); const mc = /click\+(\d+):attesa(\d+)/.exec(r.eventi || '');
   const clicElab = w.tClic != null ? Math.round(w.tClic - r.t0) : (mc ? (+mc[1] + +mc[2]) : null);/* ms dal tocco all'elaborazione del clic (orologio della pagina) */
@@ -108,7 +118,7 @@ async function cerimonia(p, o) {
 /* una pagina: 'A' = ingresso + premiazione (una partita vera li ha entrambi) · 'B' = festa */
 async function pagina(braccio, dove, quale, rip) {
   const mobile = dove === 'tel'; const vp = mobile ? { width: 375, height: 667 } : { width: 1366, height: 768 }; const rosso = braccio === 'rosso';
-  const init = { __CPM_PRESENT: 1, __CPM_WALKTEST74: 1, __CPM_T196ON: 1, __CPM_TOD: 'night', ...(rosso ? { __CPM_NO_G219: 1 } : {}) };
+  const init = { __CPM_PRESENT: 1, __CPM_WALKTEST74: 1, __CPM_T196ON: 1, __CPM_TOD: 'night', ...(rosso ? { __CPM_NO_G219: 1 } : {}), ...(process.env.CPM_INIT219 ? JSON.parse(process.env.CPM_INIT219) : {})/* [giro 513] solo collaudo: bandiere in piu' per attribuire un rosso (es. {"__CPM_NO_TESTE496":1} = teste spente) */ };
   const A = await apriCarriera166({ vp, mobile, init, glb: true, nome: 'Tocco Tre D' }); const p = A.page; const cdp = await A.ctx.newCDPSession(p);
   const freno = async (on) => { if (mobile) await cdp.send('Emulation.setCPUThrottlingRate', { rate: on ? 4 : 1 }); };
   const riga = (scena) => { const r = { braccio, dove, scena, rip }; RIGHE.push(r); return r; };
