@@ -586,6 +586,8 @@
     "misura-412": "node misura-412.mjs",
     "attaccatura-414": "node attaccatura-414.mjs",
     "misura-414": "node misura-414.mjs",
+    "capelli-526": "node capelli-526.mjs",
+    "misura-526": "node misura-526.mjs",
     "cerimonie-192": "node cerimonie-192.mjs",
     "gala-presentatori-516": "node gala-presentatori-516.mjs",
     "scene-178": "node scene-178.mjs && CPM_ROSSO=1 node scene-178.mjs && CPM_ROSSO=331 CPM_SCENE=intro CPM_INTRO_FMT=tel,tel412 node scene-178.mjs",
