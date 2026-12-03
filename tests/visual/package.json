@@ -300,6 +300,7 @@
     "collaudo-110": "node collaudo-110.mjs",
     "hud-c3": "node hud-c3.mjs",
     "design-system": "node design-system.mjs",
+    "contrasto-517": "node contrasto-517.mjs",
     "coinvolgimento": "node coinvolgimento-reparti.mjs",
     "catene": "node catene-possesso.mjs",
     "memoria": "node memoria-927.mjs",

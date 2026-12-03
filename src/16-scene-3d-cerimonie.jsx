@@ -136,12 +136,19 @@ function poolMister155(res,trust,style,matches){const v=_g155("D15");
    Real, Atletico…): la riga ora non ne usa. Rosso __CPM_NO_G155_B8. */
 function etichettaPrimaParte155(n){const x=n||"club precedente";return _g155("B8")?"Prima parte con il "+x+":":"Prima parte: "+x+" —";}
 function trofeiOro155(c){if(_g155("B1")||!c||!c.trofei)return "";return " · 🏆 "+c.trofei;}
+/* [giro 517 PO-738 «Testo illeggibile»] la card della fase d'eta' nel riepilogo di fine stagione aveva fondo e bordo CHIARI scritti
+   a mano (#f0fdf4…) sotto testi del tema scuro: citazione TH.text 1,03-1,08:1, sottotitolo TH.muted 2,3-2,4:1. Ora fondo, bordo e
+   tinta del titolo vengono dalle varianti semantiche scure del tema unico (bgGreen/bdGreen/txGreen…, Fine carriera = superficie
+   neutra): ogni testo >= 5,9:1. `col` resta il colore del DATO (la Home lo passa da semTesto945). Rosso __CPM_NO_G517. */
+function _g517(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G517);}catch(_e){return true;}}
+function _tinta517(ph,k){if(!_g517())return ph;const t={g:[TH.bgGreen,TH.bdGreen,TH.txGreen],b:[TH.bgBlue,TH.bdBlue,TH.txBlue],a:[TH.bgAmber,TH.bdAmber,TH.txAmber],p:[TH.bgPurple,TH.bdPurple,TH.txPurple],n:[TH.surface2,TH.border,TH.muted]}[k];
+  return {...ph,bg:t[0],border:t[1],tx:t[2]};}
 function getCareerPhase(age){
-  if(age<=21)return{label:"Giovane promessa",e:"🌱",desc:"Stai costruendo le basi. Il tuo meglio è ancora davanti.",col:"#16a34a",bg:"#f0fdf4",border:"#bbf7d0"};
-  if(age<=26)return{label:(_g155("D10")?"Titolare affermato":"Anni della maturità")/* [giro 155 D10] «Titolare affermato» e' la FASE D'ETA' 22-26, non il ruolo: in Home accanto a «Riserva» nel Profilo sembrava una contraddizione. Rosso __CPM_NO_G155_D10 */,e:"⭐",desc:"Hai trovato la tua dimensione. Ora è il momento di importi.",col:"#2563eb",bg:"#eff6ff",border:"#bfdbfe"};
-  if(age<=30)return{label:"Nel pieno della carriera"/* [7.999.49 parte A] «Forma» e' la condizione fisica: la fase d'eta' non la usa */,e:"🔥",desc:"Questo è il tuo picco. Ogni stagione conta doppio.",col:"#d97706",bg:"#fff7ed",border:"#fed7aa"};
-  if(age<=34)return{label:"Veterano",e:"🎖️",desc:"L'esperienza vale oro. Guida i giovani con il tuo esempio.",col:"#7c3aed",bg:"#f5f3ff",border:"#ddd6fe"};
-  return{label:"Fine carriera",e:"👟",desc:"Ogni partita potrebbe essere l'ultima. Goditi il momento.",col:"#64748b",bg:"#f8fafc",border:"#e2e8f0"};
+  if(age<=21)return _tinta517({label:"Giovane promessa",e:"🌱",desc:"Stai costruendo le basi. Il tuo meglio è ancora davanti.",col:"#16a34a",bg:"#f0fdf4",border:"#bbf7d0"},"g");
+  if(age<=26)return _tinta517({label:(_g155("D10")?"Titolare affermato":"Anni della maturità")/* [giro 155 D10] «Titolare affermato» e' la FASE D'ETA' 22-26, non il ruolo: in Home accanto a «Riserva» nel Profilo sembrava una contraddizione. Rosso __CPM_NO_G155_D10 */,e:"⭐",desc:"Hai trovato la tua dimensione. Ora è il momento di importi.",col:"#2563eb",bg:"#eff6ff",border:"#bfdbfe"},"b");
+  if(age<=30)return _tinta517({label:"Nel pieno della carriera"/* [7.999.49 parte A] «Forma» e' la condizione fisica: la fase d'eta' non la usa */,e:"🔥",desc:"Questo è il tuo picco. Ogni stagione conta doppio.",col:"#d97706",bg:"#fff7ed",border:"#fed7aa"},"a");
+  if(age<=34)return _tinta517({label:"Veterano",e:"🎖️",desc:"L'esperienza vale oro. Guida i giovani con il tuo esempio.",col:"#7c3aed",bg:"#f5f3ff",border:"#ddd6fe"},"p");
+  return _tinta517({label:"Fine carriera",e:"👟",desc:"Ogni partita potrebbe essere l'ultima. Goditi il momento.",col:"#64748b",bg:"#f8fafc",border:"#e2e8f0"},"n");
 }
 function getSeasonNarrative(goals,assists,matches,playerPos,numTeams,isChampion,isRelegated,extra){
   // extra: {coachStyle, clubPrestige, season, isPromoted, euroChamp, cupChamp}
@@ -4496,8 +4503,8 @@ function SeasonAwardsScreen({awards,player,season,club,onContinue}){
 
       {/* All-time */}
       {allTime.beaten&&(
-        <Card style={{marginBottom:10,padding:"12px 16px",background:"#fdf4ff",border:"1.5px solid #e9d5ff"}}>
-          <div style={{fontSize:FS.body,fontWeight:900,color:"#7c3aed",marginBottom:4}}>👑 SEI IL MIGLIOR MARCATORE DI SEMPRE!</div>
+        <Card data-cpm="record517" style={{marginBottom:10,padding:"12px 16px",background:_g517()?TH.bgPurple:"#fdf4ff",border:"1.5px solid "+(_g517()?TH.bdPurple:"#e9d5ff")}}>
+          <div style={{fontSize:FS.body,fontWeight:900,color:_g517()?TH.txPurple:"#7c3aed",marginBottom:4}}>👑 SEI IL MIGLIOR MARCATORE DI SEMPRE!</div>
           <div style={{fontSize:FS.caption,color:TH.muted}}>{player.totalGoals||0} gol in carriera — hai superato {allTime.record.name} ({allTime.record.goals} gol)</div>{/* [7.35.1] niente ere in anni reali */}
         </Card>
       )}
@@ -4860,11 +4867,11 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
       )}
 
       {/* Fase carriera + narrativa */}
-      <Card style={{marginBottom:12,padding:"12px 14px",background:phase.bg,border:"1px solid "+phase.border}}>
+      <Card data-cpm="fase517" style={{marginBottom:12,padding:"12px 14px",background:phase.bg,border:"1px solid "+phase.border}}>
         <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
           <span style={{fontSize:FS.title}}>{phase.e}</span>
           <div>
-            <div style={{fontSize:FS.small,fontWeight:800,color:phase.col}}>{phase.label} · {player.age} anni</div>
+            <div data-cpm="fase517-titolo" style={{fontSize:FS.small,fontWeight:800,color:phase.tx||phase.col}}>{phase.label} · {player.age} anni</div>
             <div style={{fontSize:FS.caption,color:TH.muted}}>{phase.desc}</div>
           </div>
         </div>
@@ -4905,7 +4912,7 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
               })}
             </div>
           )}
-          {euroChamp&&<div style={{fontSize:FS.caption,fontWeight:700,color:TH.txAmber,background:"#fef08a",padding:"4px 8px",borderRadius:RAD.xs,textAlign:"center"}}>🏆 Campione {euroSig(euro.competition)}!</div>}
+          {euroChamp&&<div style={{fontSize:FS.caption,fontWeight:700,color:TH.txAmber,background:_g517()?TH.bgAmber:"#fef08a",padding:"4px 8px",borderRadius:RAD.xs,textAlign:"center"}}>🏆 Campione {euroSig(euro.competition)}!</div>}
           {euroElim&&(()=>{
             /* [7.302.0 collaudo PO «frase sgrammaticata e ripetitiva sull'eliminazione dalla KCC»]
                la riga componeva «Eliminati in fase {label}» con label = «Eliminato» quando `euro.phase`
