@@ -2332,3 +2332,7 @@ Giro 513: «Dichiarali entrambi» → testo-grande-400 (PO-732) e tocco3d-219 (P
 PO: «Risolvi definitivamente la questione commit e push» → regole di `.claude/settings.json` allargate a tutte le forme (`:*` e spazio, sviluppo/lavoro/prova; force e main negati) + `extra_allowed_tools` alla creazione di ogni giro + nel mandato UN comando git per chiamata (niente `cd &&`/heredoc, che non combaciano con le regole). Verifica con una sessione di prova (ramo `prova/permessi-0312`) prima di dichiararlo risolto.
 PO: «E non fermiamoci mai finché c'è backlog» → la madre tiene sempre giri in corsa dalla testa della coda (4 alla volta), unisce e rilascia appena finiscono, con un controllo orario automatico in questa sessione; di notte si lavora, ma nessuna domanda al PO fra le 23 e le 7.
 PO: «Dopo solo una giornata… aspetta almeno 7-8 giornate» → PO-741 (con PO-726).
+
+## 03/12 ~22:05 — fallo cercato (giro 524) e progetto beta
+PO: area che decide il rigore del fallo cercato = **area disegnata**; il rigore del fallo cercato riuscito è **sempre** fischiato e lo batte chi dice il **patto** (giri 249/257).
+PO: «ha senso portare il gioco sul progetto beta?» → «Sposta tutto subito». La madre scrive le consegne in `docs/governo/CONSEGNE.md` e il PO apre il progetto beta sul repo.
