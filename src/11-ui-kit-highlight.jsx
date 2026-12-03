@@ -2413,7 +2413,14 @@ function sviluppoColore178(renderer,scene,opts){try{
       if(s.fog&&s.fog.color&&!s.fog._f178){s.fog.color.convertSRGBToLinear();s.fog._f178=1;}
       s.traverse(o=>{if(o.isLight){if(luce!==1){L.push(o,o.intensity);o.intensity*=luce;}return;}const m=o.material;if(!m)return;
         if(m.vertexColors&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.color&&!(o.geometry.userData&&o.geometry.userData._v178)){/* colori per vertice (coriandoli): anch'essi sRGB, una volta */
-          const A=o.geometry.attributes.color,a=A.array,f=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);if(a&&!(a instanceof Uint8Array)){for(let i=0;i<a.length;i++)a[i]=f(a[i]);A.needsUpdate=true;}(o.geometry.userData||(o.geometry.userData={}))._v178=1;}
+          const A=o.geometry.attributes.color,a=A.array,f=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);
+          /* [giro 516 · PO-737 «i presentatori sono spariti»] dal giro 403 (WebP, glTF-Transform) i GLB degli attori Rocketbox hanno i
+             vertici INTERFOGLIATI: posizione, normale, colore, uv, ossa e pesi nello stesso array (passo 72 byte). Su un attributo interfogliato
+             A.array e' l'array INTERO, e il ciclo qui sotto convertiva in lineare anche posizioni, normali e (letti come float) gli indici delle
+             ossa: corpi schiacciati e sfrangiati. Si convertono solo le componenti del colore, vertice per vertice. Rosso __CPM_NO_G516. */
+          if(A.isInterleavedBufferAttribute&&!(typeof window!=='undefined'&&window.__CPM_NO_G516)){if(a instanceof Float32Array){const G=['getX','getY','getZ','getW'],S=['setX','setY','setZ','setW'],k4=Math.min(4,A.itemSize);for(let i=0;i<A.count;i++)for(let k=0;k<k4;k++)A[S[k]](i,f(A[G[k]](i)));A.data.needsUpdate=true;}
+            try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST){const w=(window.__CPM_G516=window.__CPM_G516||{interfogliati:0});w.interfogliati++;}}catch(_e){}}
+          else if(a&&!(a instanceof Uint8Array)){for(let i=0;i<a.length;i++)a[i]=f(a[i]);A.needsUpdate=true;}(o.geometry.userData||(o.geometry.userData={}))._v178=1;}
         if(Array.isArray(m)){for(let i=0;i<m.length;i++)_linMat178(m[i]);}else _linMat178(m);});}catch(_e){}
     if(pB)pB.call(this,r,s,c,t);};
   scene.onAfterRender=function(r,s,c){for(let i=0;i<L.length;i+=2)L[i].intensity=L[i+1];L.length=0;if(pA)pA.call(this,r,s,c);};

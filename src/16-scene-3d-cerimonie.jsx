@@ -3733,6 +3733,15 @@ function GalaScena2D({beat,heroWins,avatarId=0,seed=7,act=0,club=null}){
       <StrisciaScena948 club={club} tono={vinto?"#d4a017":null}/>
     </div>);
 }
+/* [giro 516 · PO-737] TAGLIA DI UN CORPO SCHELETRATO, misurata sui vertici dopo la pelle (SkinnedMesh.boneTransform, la stessa somma
+   pesata che fa la scheda grafica): altezza, larghezza e profondita' del riquadro in metri di mondo, vertici misurati e vertici rotti
+   (indice d'osso fuori dallo scheletro o coordinata non finita). Solo banco (__CPM_PRES516). */
+function misura516(root){try{if(!root)return null;root.updateMatrixWorld(true);const v=new THREE.Vector3(),mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity];let n=0,rotti=0;
+  root.traverse(m=>{if(!m.isSkinnedMesh||!m.visible||!m.skeleton)return;const P=m.geometry.attributes.position,J=m.geometry.attributes.skinIndex,nb=m.skeleton.bones.length;const passo=Math.max(1,Math.floor(P.count/1500));
+    for(let i=0;i<P.count;i+=passo){let ok=true;if(J)for(let k=0;k<4;k++){const j=k===0?J.getX(i):k===1?J.getY(i):k===2?J.getZ(i):J.getW(i);if(!(j>=0&&j<nb&&Math.floor(j)===j)){ok=false;break;}}
+      if(ok){try{m.boneTransform(i,v);v.applyMatrix4(m.matrixWorld);}catch(_e){ok=false;}}
+      if(!ok||!isFinite(v.x+v.y+v.z)){rotti++;continue;}n++;mn[0]=Math.min(mn[0],v.x);mn[1]=Math.min(mn[1],v.y);mn[2]=Math.min(mn[2],v.z);mx[0]=Math.max(mx[0],v.x);mx[1]=Math.max(mx[1],v.y);mx[2]=Math.max(mx[2],v.z);}});
+  const r=x=>+x.toFixed(3);return {n,rotti,alto:n?r(mx[1]-mn[1]):0,largo:n?r(mx[0]-mn[0]):0,fondo:n?r(mx[2]-mn[2]):0,piedi:n?r(mn[1]):null};}catch(e){return {errore:String(e).slice(0,120)};}}
 function GalaStage3D({beat,heroWins,avatarId=0,seed=7,act=0,senzaCorpi=false}){
   const ref=React.useRef(null);const st=React.useRef({beat:0,heroWins:false,act:0});
   st.current.beat=beat;st.current.heroWins=!!heroWins;st.current.act=act|0;/* [7.144.0] atto corrente → alternanza presentatori */
@@ -3957,6 +3966,7 @@ function GalaStage3D({beat,heroWins,avatarId=0,seed=7,act=0,senzaCorpi=false}){
         if(aF&&aF.scene)presF=mkActorG(aF,{at:{x:-1.62,y:0,z:-0.62},rotY:0.55,height:1.70});/* [7.328.0] fuori dal footprint del podio (era -1.15 = gambe nella pedana) */
         if(presM||presF)env.visible=true;/* la busta torna in scena SOLO con chi la regge */
         if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST){try{window.__CPM_GALA52={presentatore:!!presM,presentatrice:!!presF};}catch(_e){}}
+        if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST){try{window.__CPM_PRES516=()=>({presentatore:misura516(presM&&presM.root),presentatrice:misura516(presF&&presF.root)});}catch(_e){}}/* [giro 516] taglia dei presentatori, misurata sui vertici dopo la pelle */
       }).catch(()=>{});
       /* [7.999.51 PO «il momento in 3D», «in abito da sera»] l'eroe torna sul palco col CORPO DELLA PARTITA (lo stesso della festa di
          vittoria), vestito da mkTux51. Dal 7.85 _bodyG non veniva mai caricato: il vincitore non poteva salire. Rosso __CPM_NO_GALA51. */
