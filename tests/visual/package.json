@@ -508,6 +508,7 @@
     "piazzato-204": "node piazzato-204.mjs",
     "tabellone-214": "node tabellone-214.mjs",
     "maxischermo-458": "node maxischermo-458.mjs",
+    "tabellone-521": "node tabellone-521.mjs",
     "sonda-458": "node sonda-458.mjs",
     "sonda-214": "node sonda-214.mjs",
     "pullman-204": "node pullman-204.mjs",
