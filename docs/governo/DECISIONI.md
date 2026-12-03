@@ -2327,3 +2327,8 @@ ritiro-489: «Rosso noto ora, correggi poi» → in ROSSI-DICHIARATI; dopo la 22
 
 ## 02/12 ~17:50 — 226: due rossi dichiarati, rilascio a mano se resta solo il blocco
 Giro 513: «Dichiarali entrambi» → testo-grande-400 (PO-732) e tocco3d-219 (PO-733) in ROSSI-DICHIARATI. Il BLOCCO del treno grande di stanotte (girato senza il 508) fermerebbe la 226 fino al treno di stanotte: «A mano se resta solo il blocco» → se il trenino 46928740000 finisce con soli rossi dichiarati, la madre pubblica a mano.
+
+## 03/12 ~20:55 — commit e push dei giri, «non fermiamoci mai», confronto progetto/posizione
+PO: «Risolvi definitivamente la questione commit e push» → regole di `.claude/settings.json` allargate a tutte le forme (`:*` e spazio, sviluppo/lavoro/prova; force e main negati) + `extra_allowed_tools` alla creazione di ogni giro + nel mandato UN comando git per chiamata (niente `cd &&`/heredoc, che non combaciano con le regole). Verifica con una sessione di prova (ramo `prova/permessi-0312`) prima di dichiararlo risolto.
+PO: «E non fermiamoci mai finché c'è backlog» → la madre tiene sempre giri in corsa dalla testa della coda (4 alla volta), unisce e rilascia appena finiscono, con un controllo orario automatico in questa sessione; di notte si lavora, ma nessuna domanda al PO fra le 23 e le 7.
+PO: «Dopo solo una giornata… aspetta almeno 7-8 giornate» → PO-741 (con PO-726).
