@@ -54,7 +54,7 @@ export async function misura458(browser, port, caso) {
     if (out.walk) {
       await page.waitForFunction(() => window.__CPM_COPRE458 && (window.__CPM_SCENET || 0) > 1.5, null, { timeout: 60000 }).catch(() => {});
       let fotoIng = false, fotoInno = false; const t0 = Date.now();
-      while ((await ph()) === 'walkout' && Date.now() - t0 < 240000) {
+      while ((await ph()) === 'walkout' && Date.now() - t0 < 240000 && !(caso.maxCoreo && [...out.ingresso, ...out.inno].filter(m => m && m.pxCoreo >= 400 && m.pxBoard >= 200).length >= caso.maxCoreo)) {/* [giro 521] maxCoreo: fermarsi dopo N campioni con coreografia E pannello in quadro (i primi dell'ingresso guardano il tunnel) */
         const inno = await page.evaluate(() => !!window.__CPM_INNO206ON).catch(() => false);
         const m = await mis(); if (m) (inno ? out.inno : out.ingresso).push(m);
         if (process.env.CPM_BISECT && m && m.coperti > 0.004 && !out.bis) { out.bis = await page.evaluate(() => { const T = window.__CPM3D; const cats = {
