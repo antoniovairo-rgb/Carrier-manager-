@@ -124,10 +124,11 @@ console.log('\n== B. PO-626 a: il treno grande di notte si rimette in coda da so
     'treno-notte-330.yml: cron 01:07, actions: write, veglia del custode, concorrenza propria (fuori da treno-guardiani)');
   const src = fs.readFileSync(path.join(ROOT, 'tools/custode-notte-330.mjs'), 'utf8');
   ok(/inputs: \{ tipo: 'notte' \}/.test(src) && /verifica-guardiani\.yml/.test(src), 'il custode avvia verifica-guardiani.yml con tipo=notte (stesso percorso del cron di prima)');
-  /* macchine: treno 15 + custode 1 + deploy 1 + Validate Situations a mano (2 job) */
+  /* macchine: treno + custode 1 + deploy 1. [giro 514, PO-729] tetto 18: Validate Situations (a mano, 2 job, raro) non ha piu' un posto
+     riservato e, se lanciato mentre il treno e' pieno, aspetta in coda (dichiarato; il deploy no) */
   const P = fs.readFileSync(path.join(QUI, 'ci-treno-308.mjs'), 'utf8').match(/TETTO_GRANDE = (\d+), TETTO_TRENINO = (\d+)/);
-  const peggio = Math.max(+P[1], +P[2]) + 1 + 1 + 2;
-  ok(peggio <= 20, `macchine nel caso peggiore: treno ${Math.max(+P[1], +P[2])} + custode 1 + deploy 1 + Validate Situations 2 = ${peggio} ≤ 20`);
+  const peggio = Math.max(+P[1], +P[2]) + 1 + 1;
+  ok(peggio <= 20, `macchine nel caso peggiore: treno ${Math.max(+P[1], +P[2])} + custode 1 + deploy 1 = ${peggio} ≤ 20 (Validate Situations a mano aspetta in coda se il treno e' pieno: giro 514)`);
 }
 
 /* ------------------------------------------------ C. margine del 10% */
@@ -141,7 +142,7 @@ console.log('\n== C. PO-626 b: treno completo solo se il trenino e\' piu\' lento
   ok(c5 === 'trenino', `trenino piu' lento del 5% (6000 contro 5700 s): ${c5} (atteso trenino)`);
   ok(c15 === 'completo', `trenino piu' lento del 15% (6000 contro 5200 s): ${c15} (atteso completo, anche col rosso)`);
   ok(c0 === 'trenino', `trenino lungo quanto la mappa: ${c0}`);
-  ok(T.MARGINE_330 === 0.10 && T.TETTI_328.trenino === 15, `margine dichiarato ${T.MARGINE_330}, tetti ripristinati ${T.TETTI_328.trenino}/${T.TETTI_328.grande}`);
+  ok(T.MARGINE_330 === 0.10 && T.TETTI_328.trenino === 18, `margine dichiarato ${T.MARGINE_330}, tetti ripristinati ${T.TETTI_328.trenino}/${T.TETTI_328.grande}`);
 }
 
 /* ------------------------------------------------ D. carriera di giorno, E. riga della macchina */

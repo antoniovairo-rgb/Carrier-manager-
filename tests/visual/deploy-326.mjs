@@ -17,6 +17,9 @@
       TETTO_GRANDE, il trenino TETTO_TRENINO; treno grande + trenino + un posto per il passo di servizio di ciascuno + il deploy
       stanno nelle 20 macchine. [giro 329] Col trenino a 15 due corse insieme non ci stanno: il workflow del treno deve avere una
       concorrenza UNICA senza annullare (una corsa alla volta) e allora 15 + deploy lascia sempre posti liberi. Il tetto non allunga il treno (stesso numero di ondate del tetto 20).
+      [giro 514, PO-729] tetto 18 (treno grande, mappa, completo, trenino): fuori dal treno restano ESATTAMENTE due macchine, una per il
+      deploy e una per il custode/sveglia della notte (treno-notte-330.yml: job lunghi fino a 300 min che convivono col treno). Regola:
+      tetto <= 20 - 2. Braccio rosso interno sempre giocato: con tetto 19 la regola deve cadere.
    D. CODA SIMULATA (prima/dopo): sul piano vero della mappa intera, un deploy che arriva a treno appena partito aspetta
       (senza tetto) quanto la parte piu' corta, (col tetto) zero.
 
@@ -102,6 +105,11 @@ ok(cap.peggio <= MACCHINE - 1 || (!cap.unica && cap.peggio <= MACCHINE), `${cap.
 /* braccio rosso interno, sempre giocato: gli stessi tetti col gruppo per ramo del giro 317 sforano se il trenino e' alzato */
 { const vecchio = capienza('concurrency:\n  group: treno-guardiani-${{ github.ref }}\n  cancel-in-progress: true\n', tG, tT);
   ok(tT <= 4 || (!vecchio.unica && vecchio.peggio > MACCHINE), `braccio rosso interno: col gruppo per ramo del giro 317 i tetti ${tG}/${tT} farebbero ${vecchio.peggio} macchine (${vecchio.peggio > MACCHINE ? 'oltre le 20: serve la concorrenza unica' : 'nelle 20'})`); }
+/* [giro 514, PO-729] due posti fuori dal treno: deploy + custode/sveglia (treno-notte-330.yml) */
+const RISERVA514 = 2, regola514 = t => t <= MACCHINE - RISERVA514;
+ok(regola514(Math.max(tG, tT)), `tetto del treno ${Math.max(tG, tT)} ≤ ${MACCHINE} − ${RISERVA514}: fuori dal treno restano ${MACCHINE - Math.max(tG, tT)} macchine (deploy + custode/sveglia della notte)`);
+ok(!regola514(MACCHINE - RISERVA514 + 1) && regola514(MACCHINE - RISERVA514), `braccio rosso interno 514: col tetto ${MACCHINE - RISERVA514 + 1} resterebbe una macchina sola (cade), col tetto ${MACCHINE - RISERVA514} due (regge)`);
+ok(NO || (tG === 18 && tT === 18), `tetti dichiarati dal giro 514: treno grande ${tG}, trenino ${tT} (attesi 18/18)`);
 let pianoVero = null;
 try { pianoVero = JSON.parse(execFileSync('node', ['ci-treno-308.mjs', 'piano'], { cwd: QUI, encoding: 'utf8', env: { ...process.env, CPM_TRENO_ELENCO: '', CPM_TRENO_TIPO: 'mappa', GITHUB_OUTPUT: '', GITHUB_STEP_SUMMARY: '' }, stdio: ['ignore', 'pipe', 'ignore'] })); } catch (e) { }
 ok(!!pianoVero, 'piano della mappa intera calcolato');
