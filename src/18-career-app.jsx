@@ -6819,12 +6819,12 @@ const getThisWeekMatchday=()=>{
     const ams=ritiroFriendlies(player,plan);
     const _stLbl={titolare:"parti TITOLARE",subentro:"entri dalla panchina",panchina:"resti in panchina 90'",nc:"non sei tra i convocati"};
     const _bs=[
-      {e:plan.loc.e,t:`Destinazione ${plan.loc.n}`,sub:`${plan.days} giorni · clima ${plan.loc.clima}`,body:(<span>Il pullman della squadra arriva a <strong>{plan.loc.n}</strong>: {plan.loc.fl}. Base al <strong>{plan.hotel}</strong>, si lavora al <strong>{plan.centro}</strong> — i teloni <strong>{plan.sponsor}</strong> già montati a bordo campo. {plan.signings.length>0?`Con la squadra viaggiano ${plan.signings.length} volti nuovi del mercato.`:"Il gruppo è quello della scorsa stagione: si riparte da certezze."}</span>)},
-      {e:plan.prep.e,t:"La decisione dello staff",sub:`intensità ${plan.prep.int}`,body:(<span>Riunione tecnica la prima sera. Il mister ha deciso: la preparazione sarà <strong>{plan.prep.l}</strong> — a pesare, {plan.prep.reason}. Rischio infortuni {plan.prep.risk}; nessuno ti ha chiesto un parere: qui si lavora.</span>)},
-      {e:"🗓️",t:"La vita del ritiro",sub:"i giorni al campo",body:(<span>{plan.events.map((ev,i)=>(<span key={i} style={{display:"block",marginBottom:5}}>{ev.e} <strong>{ev.t}</strong> — {ev.d}</span>))}</span>)},
-      {e:"📋",t:"Le gerarchie del mister",sub:"il responso dello staff",body:(<span>{plan.inRole?(<span style={{display:"block",marginBottom:6}}>📰 Dal mercato: <strong>{plan.inRole.name}</strong> ({plan.inRole.role}) si allena già col gruppo.</span>):null}A fine ritiro il vice ti chiama in ufficio. <strong>{verdict.msg}</strong> D'ora in poi parlerà solo il campo.</span>)},
-      ...ams.map((a,i)=>({e:"🤝",t:`Amichevole ${i+1} · ${a.kind}`,sub:`${player.club?.n||"Noi"} ${a.hs}-${a.as} ${a.opp}`,body:(<span>La decisione dello staff: <strong>{_stLbl[a.status]||a.status}</strong>{a.status==="subentro"?` al ${a.min}'`:""}.{a.rat!=null?(<span> Il tuo voto: <strong>{a.rat}</strong>{a.rat>=7.2?" — il mister prende appunti.":a.rat<5.5?" — gambe ancora imballate.":"."}</span>):a.status==="nc"?" Fa male, ma la risposta si dà in allenamento.":" Dalla panchina si impara: studia chi gioca al posto tuo."}</span>)})),
-      {e:"🧭",t:"La tua risposta",sub:"l'unica cosa che decidi tu",choice:true,body:(<span>La società organizza, il mister decide, lo staff misura. A te resta la cosa più importante: <strong>come vivi questo ritiro</strong>.</span>)}];
+      {k5:"arrivo",e:plan.loc.e,t:`Destinazione ${plan.loc.n}`,sub:`${plan.days} giorni · clima ${plan.loc.clima}`,body:(<span>Il pullman della squadra arriva a <strong>{plan.loc.n}</strong>: {plan.loc.fl}. Base al <strong>{plan.hotel}</strong>, si lavora al <strong>{plan.centro}</strong> — i teloni <strong>{plan.sponsor}</strong> già montati a bordo campo. {plan.signings.length>0?`Con la squadra viaggiano ${plan.signings.length} volti nuovi del mercato.`:"Il gruppo è quello della scorsa stagione: si riparte da certezze."}</span>)},
+      {k5:"staff",e:plan.prep.e,t:"La decisione dello staff",sub:`intensità ${plan.prep.int}`,body:(<span>Riunione tecnica la prima sera. Il mister ha deciso: la preparazione sarà <strong>{plan.prep.l}</strong> — a pesare, {plan.prep.reason}. Rischio infortuni {plan.prep.risk}; nessuno ti ha chiesto un parere: qui si lavora.</span>)},
+      {k5:"vita",e:"🗓️",t:"La vita del ritiro",sub:"i giorni al campo",body:(<span>{plan.events.map((ev,i)=>(<span key={i} style={{display:"block",marginBottom:5}}>{ev.e} <strong>{ev.t}</strong> — {ev.d}</span>))}</span>)},
+      {k5:"gerarchie",e:"📋",t:"Le gerarchie del mister",sub:"il responso dello staff",body:(<span>{plan.inRole?(<span style={{display:"block",marginBottom:6}}>📰 Dal mercato: <strong>{plan.inRole.name}</strong> ({plan.inRole.role}) si allena già col gruppo.</span>):null}A fine ritiro il vice ti chiama in ufficio. <strong>{verdict.msg}</strong> D'ora in poi parlerà solo il campo.</span>)},
+      ...ams.map((a,i)=>({k5:"amichevole",e:"🤝",t:`Amichevole ${i+1} · ${a.kind}`,sub:`${player.club?.n||"Noi"} ${a.hs}-${a.as} ${a.opp}`,body:(<span>La decisione dello staff: <strong>{_stLbl[a.status]||a.status}</strong>{a.status==="subentro"?` al ${a.min}'`:""}.{a.rat!=null?(<span> Il tuo voto: <strong>{a.rat}</strong>{a.rat>=7.2?" — il mister prende appunti.":a.rat<5.5?" — gambe ancora imballate.":"."}</span>):a.status==="nc"?" Fa male, ma la risposta si dà in allenamento.":" Dalla panchina si impara: studia chi gioca al posto tuo."}</span>)})),
+      {k5:"risposta",e:"🧭",t:"La tua risposta",sub:"l'unica cosa che decidi tu",choice:true,body:(<span>La società organizza, il mister decide, lo staff misura. A te resta la cosa più importante: <strong>come vivi questo ritiro</strong>.</span>)}];
     /* [giro 481 PO-708] BOZZE 3D, SPENTE: solo con window.__CPM_RITIRO481 il racconto guadagna due battute con la scena del campo di ritiro
        (RitiroStage481, src/16): la seduta di tiri dopo «La vita del ritiro» e la foto di squadra prima della scelta finale. Nessuna delle due
        scrive nel salvataggio. __CPM_R481_SOLO (solo banco di prova) apre il racconto direttamente su una delle due. */
@@ -6840,11 +6840,17 @@ const getThisWeekMatchday=()=>{
     const _nomi489=(()=>{try{let ros=[];try{ros=generateTeamRoster(player.club,player.season||1)||[];}catch(_e){}const io=String(player.name||"");
       return {eroe:io||"eroe",mister:(player.coach&&player.coach.name)||"mister",compagni:ros.slice(0,12).map(x=>x&&x.name).filter(n=>n&&n!==io).slice(0,10)};}catch(_e){return null;}})();/* i nomi della rosa, come in partita: chiave della figurina */
     const _modo489=_b.scena==="foto"?"foto":"vivo",_vivo489=_campo489&&_b.scena!=="tiri";
+    /* [giro 518 PO-739] una scena per pagina (sceneRitiro518, src/16: pura, dal seme club+stagione) e il racconto in UNA schermata: la tela 3D
+       cede altezza (fino a 96 px) invece di far scorrere la scheda, che non ha piu' un tetto. Rosso __CPM_NO_G518 = giro 489. */
+    const _on518=_campo489&&(typeof _g518==='function')&&_g518();
+    const _sc518=_on518?sceneRitiro518(_bs.map(b=>b.scena==="foto"?"foto":b.scena==="tiri"?"tiri481":(b.k5||"amichevole")),Math.abs(hashStr(String((player.club&&player.club.id)||"x")+"|r518|"+(player.season||1))),plan.events):null;
+    try{if(_sc518&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&Array.isArray(window.__CPM_R518_FORZA))window.__CPM_R518_FORZA.forEach((x,k)=>{if(x&&_sc518[k]!=="foto"&&k<_sc518.length)_sc518[k]=x;});}catch(_e){}/* solo banco: scene forzate per pagina (il guardiano le prova tutte e dieci) */
+    const _modoSt=_b.scena==="foto"?"foto":((_sc518&&_sc518[_i])||"vivo");
     return(
-    <div style={{position:"fixed",inset:0,zIndex:9997,background:"linear-gradient(180deg,#07131f 0%,#0c2233 55%,#123047 100%)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:18}}>
-      <div style={{fontSize:FS.caption,fontWeight:800,letterSpacing:3,textTransform:"uppercase",color:"rgba(255,255,255,0.55)",marginBottom:8}}>Ritiro pre-campionato · Stagione {player.season||1}</div>
-      {_campo489&&(<div key="campo489" data-cpm="ritiro489" data-modo={_modo489} style={{position:"relative",width:"100%",maxWidth:440,height:_b.scena==="foto"?"31vh":"27vh",borderRadius:RAD.sm,overflow:"hidden",marginBottom:10,flexShrink:0,border:"1px solid rgba(255,255,255,0.14)",display:_vivo489?"block":"none"}}>
-        <RitiroStage481 key="campo489" club={player.club} avatarId={player.avatarId} plan={plan} idea="campo" modo={_modo489} pausa={!_vivo489} nomi={_nomi489} heroNum={player.jerseyNum||0} stagione={player.season||1} comando={(_b.scena==="foto"&&r481&&r481.scatto)?{tipo:"scatto",n:r481.scatto}:null} onFoto={(u)=>setR481(s=>({...(s||{}),foto:u}))}/>
+    <div style={{position:"fixed",inset:0,zIndex:9997,background:"linear-gradient(180deg,#07131f 0%,#0c2233 55%,#123047 100%)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:_on518?"max(10px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom))":18}}>
+      <div style={{fontSize:FS.caption,fontWeight:800,letterSpacing:_on518?2:3,textTransform:"uppercase",color:"rgba(255,255,255,0.55)",marginBottom:_on518?6:8,textAlign:"center"}}>Ritiro pre-campionato · Stagione {player.season||1}</div>
+      {_campo489&&(<div key="campo489" data-cpm="ritiro489" data-modo={_modo489} data-scena518={_on518?_modoSt:undefined} style={{position:"relative",width:"100%",maxWidth:440,height:_b.scena==="foto"?"31vh":"27vh",borderRadius:RAD.sm,overflow:"hidden",marginBottom:_on518?8:10,flexShrink:_on518?1:0,minHeight:_on518?96:undefined,border:"1px solid rgba(255,255,255,0.14)",display:_vivo489?"block":"none"}}>
+        <RitiroStage481 key="campo489" club={player.club} avatarId={player.avatarId} plan={plan} idea="campo" modo={_on518?_modoSt:_modo489} pausa={!_vivo489} nomi={_nomi489} heroNum={player.jerseyNum||0} stagione={player.season||1} comando={(_b.scena==="foto"&&r481&&r481.scatto)?{tipo:"scatto",n:r481.scatto}:null} onFoto={(u)=>setR481(s=>({...(s||{}),foto:u}))}/>
         {_b.scena==="foto"&&r481&&r481.scatto&&!_f481&&(<div style={{position:"absolute",inset:0,background:"#fff"}}/>)}
         {_b.scena==="foto"&&_f481&&(<div style={{position:"absolute",inset:0,background:"rgba(7,19,31,0.86)",display:"flex",alignItems:"center",justifyContent:"center"}}>
           <div data-cpm="cartolina489" style={{background:"#f7f4ec",padding:"8px 8px 26px",transform:"rotate(-3deg)",boxShadow:"0 10px 30px rgba(0,0,0,0.6)",width:"78%",animation:"logoIn 0.5s ease-out",position:"relative"}}>
@@ -6855,7 +6861,7 @@ const getThisWeekMatchday=()=>{
       {_b.scena==="tiri"&&(<div data-cpm="ritiro481" style={{position:"relative",width:"100%",maxWidth:440,height:"40vh",borderRadius:RAD.sm,overflow:"hidden",marginBottom:10,flexShrink:0,border:"1px solid rgba(255,255,255,0.14)"}}>
         <RitiroStage481 key="tiri" club={player.club} avatarId={player.avatarId} plan={plan} idea="tiri" stagione={player.season||1} comando={_t481?{tipo:"tiro",scelta:_t481.scelta,esito:_t481.esito,n:_t481.n}:null}/>
       </div>)}
-      <Card key={_i} style={{maxWidth:440,width:"100%",padding:"18px 18px 14px",maxHeight:_b.scena?"36vh":(_campo489?"44vh":"72vh"),overflowY:"auto",animation:"logoIn 0.4s ease-out"}}>
+      <Card key={_i} style={_on518?{maxWidth:440,width:"100%",padding:"14px 14px 12px",flexShrink:0,animation:"logoIn 0.4s ease-out"}:{maxWidth:440,width:"100%",padding:"18px 18px 14px",maxHeight:_b.scena?"36vh":(_campo489?"44vh":"72vh"),overflowY:"auto",animation:"logoIn 0.4s ease-out"}}>
         <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
           <span style={{fontSize:FS.h}}>{_b.e}</span>
           <div>
@@ -6875,9 +6881,9 @@ const getThisWeekMatchday=()=>{
           <div style={{color:TH.muted,marginTop:6}}>Bozza: probabilità {_t481.prob}%. L'effetto proposto (un punto di forma o di fiducia) NON è applicato.</div></div>)}
         {_b.scena==="foto"&&(<div style={{fontSize:FS.caption,color:TH.text,lineHeight:1.55}}>{_f481?(_on489?"Fatta. Finirà nel corridoio della sede, accanto a quelle delle altre stagioni, e la cartolina resta nel tuo diario.":"Fatta. Finirà nel corridoio della sede, accanto a quelle delle altre stagioni."):(_on489?"Ultimo giorno. Il fotografo del club mette tutti in posa davanti alla porta: due file, il mister in fondo.":"Ultimo giorno. Il fotografo del club mette tutti in posa davanti al telone: due file, il mister di lato.")}
           {!_f481&&(<div style={{marginTop:9}}><Btn v="outline" fw onClick={()=>setR481(s=>({...(s||{}),scatto:Date.now()}))}>📸 Scatta</Btn></div>)}</div>)}
-        {_b.choice&&(<div style={{display:"flex",flexDirection:"column",gap:7,marginTop:9}}>
+        {_b.choice&&(<div style={{display:"flex",flexDirection:"column",gap:_on518?6:7,marginTop:_on518?8:9}}>
           {RITIRO_BEHAVIORS.map(b=>(
-            <button key={b.id} onClick={()=>doRitiro2(b.id)} style={{width:"100%",textAlign:"left",padding:"11px 12px",borderRadius:RAD.sm,border:`1px solid ${TH.cardBorder}`,background:TH.surface2,cursor:"pointer",fontFamily:"inherit",display:"flex",alignItems:"center",gap:8}}>
+            <button key={b.id} onClick={()=>doRitiro2(b.id)} style={{width:"100%",textAlign:"left",padding:_on518?"9px 11px":"11px 12px",minHeight:44,borderRadius:RAD.sm,border:`1px solid ${TH.cardBorder}`,background:TH.surface2,cursor:"pointer",fontFamily:"inherit",display:"flex",alignItems:"center",gap:8}}>
               <span style={{fontSize:FS.title,flexShrink:0}}>{b.e}</span>
               <div style={{flex:1}}>
                 <div style={{fontSize:FS.small,fontWeight:800,color:TH.text}}>{b.l}</div>
@@ -6887,7 +6893,7 @@ const getThisWeekMatchday=()=>{
             </button>))}
         </div>)}
       </Card>
-      <div style={{display:"flex",gap:5,margin:"12px 0 8px"}}>{_bs.map((_,i)=>(<span key={i} style={{width:i===_i?20:7,height:7,borderRadius:RAD.xs,background:i<=_i?"#f59e0b":"rgba(255,255,255,0.28)",transition:"all .25s"}}/>))}</div>
+      <div style={{display:"flex",gap:5,margin:_on518?"10px 0 8px":"12px 0 8px",flexShrink:0}}>{_bs.map((_,i)=>(<span key={i} style={{width:i===_i?20:7,height:7,borderRadius:RAD.xs,background:i<=_i?"#f59e0b":"rgba(255,255,255,0.28)",transition:"all .25s"}}/>))}</div>
       {!_last&&(<div style={{display:"flex",gap:8,width:"100%",maxWidth:440}}>
         <Btn v="primary" fw onClick={()=>setRitiroEvent({beat:_i+1})}>Avanti →</Btn>
         <Btn v="ghost" onClick={()=>setRitiroEvent({beat:_n-1})} style={{flexShrink:0}}>Vai al finale</Btn>

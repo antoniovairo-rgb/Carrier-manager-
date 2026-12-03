@@ -1302,6 +1302,7 @@ function _auditCopyrightSafety(){
     // 5.49.3 — giornali/media: scan delle testate (NEWSPAPERS) e dei giornali dei giornalisti (JOURNALIST_POOL) contro i brand reali
     if(typeof NEWSPAPERS!=="undefined")subScan("NEWS",NEWSPAPERS.map(n=>n.name+" "+(n.short||"")));
     if(typeof JOURNALIST_POOL!=="undefined")subScan("JOURNO",JOURNALIST_POOL.map(j=>j.paper));
+    if(typeof CARTELLI518!=="undefined")subScan("CARTELLI",CARTELLI518);if(typeof RITIRO_SPONSOR!=="undefined")subScan("SPONSOR_RITIRO",RITIRO_SPONSOR);/* [giro 518 PO-739] i cartelloni del campo del ritiro: nomi inventati, anche loro contro i brand reali */
     // [5.96.0 CR-1] scope ESTESO: stadi (pool+assegnazioni+U18), allenatori, e ROSTER GENERATI
     //   contro le combinazioni full-name (prima il gate era cieco: «Stade Vélodrome B» era assegnato in-game)
     if(typeof STADIUMS!=="undefined")subScan("STADIUM",[...STADIUMS,...STADIUM_POOLS.flatMap(sp=>sp.s),...Object.values(CLUB_STADIUMS)]);
