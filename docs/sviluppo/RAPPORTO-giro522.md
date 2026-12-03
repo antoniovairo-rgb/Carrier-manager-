@@ -55,7 +55,11 @@ rosso {"sala":{"etichetta":false,"risposte":0},"durante":{"week":39},"dopo":{"pr
 - `npm run mappa-unica`: ✅ verde col verde, rosso con la mappa vecchia.
 - `node ci-runner.mjs giro presentazione-522` (guardiano + 17 sentinelle): vedi sotto.
 
-ESITI_CATENA
+Catena `giro presentazione-522` sul build 7.999.228 + patch: **18/18 verdi**, nessun passo instabile:
+presentazione-522 (30 s) · mappa-unica · test:logic · save-compat · replay (46 s) · migrazione-194 · design-system · tema-unico ·
+griglia-mobile (178 s) · render-3d-023 · tunnel-285 · home-298 · web-237 · career-critical (304 s) · battito-264 (386 s) ·
+partita-vera (657 s) · gk-dive-sync · schermate-97. Le foto e `docs/governo/STABILITA.json` riscritte dalla catena non sono committate
+(il giro non tocca docs/governo; la riga di stabilita' la scrive il treno).
 
 ## Cosa resta aperto
 
