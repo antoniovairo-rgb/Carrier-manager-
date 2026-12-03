@@ -78,6 +78,7 @@ jobs:
           CPM_ENTRO_NOTTE: ${{ github.event_name == 'schedule' && '05:47' || '' }}
           CPM_ENTRO_SVEGLIA359: ${{ inputs.notte && '05:47' || '' }}
         run: node tools/custode-notte-330.mjs veglia --scadenza-min 280 --passo-s 60 --ref "${{ github.event.repository.default_branch }}" --esito /tmp/esito-notte.json
+      # [giro 519] la notte dell'esito la fissa il custode all'avvio (notteCustode): una corsa delle 01:01 e' della notte che comincia.
       # [giro 333, PO-631] l'esito della notte (partito / non partito) va in docs/governo/TRENO-NOTTE.json su main, dove lo legge la
       # pagina di governo. Solo per le corse del cron (giro 359: e per quelle della sveglia, inputs.notte); un record gia' presente per la stessa notte non si riscrive (niente commit inutili).
       # Push senza force sulla punta di main, riprova fino a 4 volte rileggendolo. Non fa mai fallire la corsa.
@@ -88,7 +89,7 @@ jobs:
           RAMO: main  # [giro 338] il ramo di appoggio non esiste piu': l'esito della notte va su main (solo docs/governo: nessun deploy)
         run: |
           F=docs/governo/TRENO-NOTTE.json
-          [ -f /tmp/esito-notte.json ] || node --input-type=module -e 'import { notteDi } from "./tools/notte-333.mjs"; import fs from "node:fs"; fs.writeFileSync("/tmp/esito-notte.json", JSON.stringify({ notte: notteDi(Date.now()), esito: "non_partito", perche: "il custode si e fermato senza scrivere un esito" }))'
+          [ -f /tmp/esito-notte.json ] || node --input-type=module -e 'import { notteCustode } from "./tools/notte-333.mjs"; import fs from "node:fs"; fs.writeFileSync("/tmp/esito-notte.json", JSON.stringify({ notte: notteCustode(Date.now()).notte, esito: "non_partito", perche: "il custode si e fermato senza scrivere un esito" }))'
           cp tools/notte-333.mjs /tmp/notte-333.mjs
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git sparse-checkout set tools docs/governo
@@ -96,8 +97,9 @@ jobs:
             git fetch -q --depth 1 origin "+refs/heads/$RAMO:refs/remotes/origin/$RAMO"
             git checkout -q -B notte-333 "origin/$RAMO"
             rm -f /tmp/nuovo-notte.json
-            node /tmp/notte-333.mjs registra --esito /tmp/esito-notte.json --prec "$F" --uscita /tmp/nuovo-notte.json
-            [ -f /tmp/nuovo-notte.json ] || { echo "### Esito della notte: gia' registrato, nessun commit" >> "$GITHUB_STEP_SUMMARY"; break; }
+            node /tmp/notte-333.mjs registra --esito /tmp/esito-notte.json --prec "$F" --uscita /tmp/nuovo-notte.json | tee /tmp/registra-notte.txt
+            # [giro 519] il riepilogo dice PERCHE' non si scrive (notte gia' «partito», corsa fuori finestra, esito mancante), mai un «gia' registrato» generico
+            [ -f /tmp/nuovo-notte.json ] || { echo "### Esito della notte: nessun commit — $(tail -n 1 /tmp/registra-notte.txt)" >> "$GITHUB_STEP_SUMMARY"; break; }
             cp /tmp/nuovo-notte.json "$F"; git add "$F"
             git commit -q -m "Treno grande di notte: $(node -p 'const j=require("/tmp/nuovo-notte.json");j.notte+" "+j.esito') (custode $GITHUB_RUN_ID)"
             if git push -q origin "HEAD:refs/heads/$RAMO"; then echo "### Esito della notte scritto su $RAMO: $(node -p 'require("/tmp/nuovo-notte.json").esito')" >> "$GITHUB_STEP_SUMMARY"; break; fi
