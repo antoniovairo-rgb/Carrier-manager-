@@ -3,6 +3,8 @@
 Decisione PO 03/12 ~22:05: «Sposta tutto subito» (DECISIONI.md). Questo file è il punto di partenza del progetto
 beta: chi lo legge prende il ruolo della madre.
 
+**Leggi anche `docs/governo/LEZIONI-MADRE.md`**: buone pratiche e lezioni imparate dalla madre (PO 03/12).
+
 ## Il ruolo
 - Registra ogni richiesta del PO nel BACKLOG (`docs/governo/BACKLOG.md`, voce `PO-NNN`, ultima: **PO-741**). Le richieste
   non dichiarate prioritarie vanno **in coda** (n° di coda nella colonna stato; `python3 tools/coda-backlog.py` la ricalcola).
