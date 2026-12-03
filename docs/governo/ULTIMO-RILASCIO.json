@@ -1,23 +1,23 @@
 {
- "versione": "7.999.229",
- "precedente": "7.999.228",
+ "versione": "7.999.230",
+ "precedente": "7.999.229",
  "quando": "2026-12-01T08:02:57.358Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
- "commit_lavoro": "56a8df384b65d54a8776010ecc70fd146a721e94",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro496-teste-accese in lavoro/208 (contiene 488, 491, 493)"
+  "Unione sviluppo/giro521-tabellone-curve in main (7.999.230)",
+  "Unione sviluppo/giro523-testa-compagno in main (7.999.230)"
  ],
- "nota": "Giri 522 (presentazione con Simula) e 524 (fallo cercato: rigore in area, punizione fuori). Rilascio a mano (PO «non fermiamoci mai»).",
+ "nota": "Giri 523 (compagno che incorna sale con la clip di testa, PO-664) e 521 (maxischermo delle curve misurato su 14 stadi, PO-593 non riprodotto). Rilascio a mano (PO 03/12 23:13).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 3,
-  "verdi": 3,
-  "dettaglio": "teste-496 5/5 + rosso, visi-493 + rosso, partita-vera 2/2"
+  "guardiani": 6,
+  "verdi": 6,
+  "dettaglio": "testa-380 6/6 + rosso, tabellone-521 14/14 + rosso, test:logic, save-compat, deploy-326, mappa-unica"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-03T21:39:56Z"
+ "data": "2026-12-03T23:00:00Z"
 }

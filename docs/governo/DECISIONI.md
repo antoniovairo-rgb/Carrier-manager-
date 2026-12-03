@@ -2336,3 +2336,7 @@ PO: «Dopo solo una giornata… aspetta almeno 7-8 giornate» → PO-741 (con PO
 ## 03/12 ~22:05 — fallo cercato (giro 524) e progetto beta
 PO: area che decide il rigore del fallo cercato = **area disegnata**; il rigore del fallo cercato riuscito è **sempre** fischiato e lo batte chi dice il **patto** (giri 249/257).
 PO: «ha senso portare il gioco sul progetto beta?» → «Sposta tutto subito». La madre scrive le consegne in `docs/governo/CONSEGNE.md` e il PO apre il progetto beta sul repo.
+
+## 03/12 23:13 Roma — rilasci senza conferma e notte
+PO: «La 7.999.229 è già online (l'ho verificata). Il prossimo rilascio è la 7.999.230. Unisci e rilascia i giri finiti senza chiedermi conferma, salvo quando c'è una mia decisione da prendere. Fra le 23 e le 7 non farmi domande: lavora e lasciami il riepilogo per la mattina.»
+PO 23:39: «Leggi docs/governo/LEZIONI-MADRE.md e applicalo da subito.»
