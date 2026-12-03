@@ -17,12 +17,33 @@
   "permissions": {
     "allow": [
       "Bash(git add:*)",
+      "Bash(git add *)",
       "Bash(git commit:*)",
+      "Bash(git commit *)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git fetch:*)",
+      "Bash(git merge:*)",
+      "Bash(git push -u origin sviluppo/:*)",
+      "Bash(git push origin sviluppo/:*)",
+      "Bash(git push -u origin lavoro/:*)",
+      "Bash(git push origin lavoro/:*)",
+      "Bash(git push -u origin prova/:*)",
+      "Bash(git push origin prova/:*)",
       "Bash(git push -u origin sviluppo/*)",
       "Bash(git push origin sviluppo/*)",
       "Bash(git push -u origin lavoro/*)",
       "Bash(git push origin lavoro/*)",
+      "Bash(git push -u origin prova/*)",
+      "Bash(git push origin prova/*)",
       "Bash(git format-patch:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push -u origin main:*)"
     ]
   }
 }
