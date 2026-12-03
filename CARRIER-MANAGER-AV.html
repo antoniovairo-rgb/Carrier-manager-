@@ -58221,6 +58221,7 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const[retirementData,setRetirementData]=useState(null);
   const[currentMatchDerby,setCurrentMatchDerby]=useState(null);
   const[interviewModal,setInterviewModal]=useState(null); // {q, paper, opponent, matchCtx}
+  const[simPres522,setSimPres522]=useState(false);/* [giro 522 · PO-659] «Simula» aspetta la sala stampa della presentazione */
   const[interviewFeedback,setInterviewFeedback]=useState(null); // {tone, label, ef} shown briefly
   const[coachModal,setCoachModal]=useState(null); // {dialogue, chosen} — Parla col Mister
   // 5.49.21 — CERIMONIA TROFEO: rileva quando player.trophies cresce (campionato/coppa/europeo/nazionale) → festeggiamento
@@ -61049,6 +61050,18 @@ const getThisWeekMatchday=()=>{
     return{q:{q:pv.prestito?"Benvenuto a {club}: arrivi in prestito, cosa vuoi dimostrare in questi mesi?":"Benvenuto a {club}! Cosa ti ha convinto a sceglierci e cosa prometti ai tifosi?",
       a:PRES_TONI.map(t=>({tone:_ton[t.k]||"diplomatico",txt:String(t.l).replace(/[«»]/g,""),ef:{},pres:t.k}))},
       paper:j||NEWSPAPERS[0],journalistId:j?j.id:null,opponent:oppName||null,matchCtx:"presentazione"};};
+  /* [giro 522 · PO-659, residuo di PO-214] «Simula» saltava la presentazione al club nuovo: la sala stampa si apriva solo da «Gioca»
+     (startMatch) e la simulazione passava oltre, lasciando il riquadro in Home per settimane. Ora anche «Simula» (i due tasti del prompt
+     della partita) apre prima la sala stampa: il prompt resta sotto, nascosto; chiusa la prima pagina la partita si simula col prompt
+     ancora valido (decisione del mister compresa). Chiusa senza rispondere, il prompt torna e non si simula nulla. La simulazione da
+     banco (__CPM_CAREER) e la corsa di giro 163 (solo Primavera) non passano di qui. Rosso __CPM_NO_G522 = comportamento di prima. */
+  const _g522=()=>!(typeof window!=='undefined'&&(window.__CPM_NO_G522||window.__CPM_NO_PRES214));
+  const simula522=()=>{try{if(!_g522()||!showMatchPrompt||!presentazioneView(player))return false;
+    setSimPres522(true);setInterviewModal(presIntervista214(player,showMatchPrompt.opponentName||null));return true;}catch(_e){return false;}};
+  useEffect(()=>{if(!simPres522||interviewModal)return;setSimPres522(false);
+    if(presentazioneView(player)||!showMatchPrompt)return;
+    if(player.isSuspended)setPlayer(p=>({...p,isSuspended:false}));simulateAndAdvance();
+  },[simPres522,interviewModal]);// eslint-disable-line
   const doPresentazione=(t)=>{setPlayer(p=>{const cn=(p.club&&p.club.n)||"il club";return{...p,
     presentedClub:(p.club&&p.club.id)||"",
     ...t.fx(p),
@@ -65359,7 +65372,7 @@ const getThisWeekMatchday=()=>{
       )}
 
       {/* == Match Prompt — Gioca / Simula / Annulla == */}
-      {showMatchPrompt&&(
+      {showMatchPrompt&&!(simPres522&&interviewModal)/* [giro 522] sotto la sala stampa il prompt aspetta */&&(
         /* [23/09 POC — collaudo PO «schermata fuori standard / uniformita'»] stesso Modal del kit del pop-up della
            settimana: allineato a sinistra, stemma dell'avversario al posto del pallone gigante, decisione del mister
            con i token semantici, azione primaria del kit. Rosso __CPM_NO_MATCHPROMPT23. */
@@ -65416,7 +65429,7 @@ const getThisWeekMatchday=()=>{
                   {player.isSuspended?"⛔ Non puoi giocare (squalificato)":player.injured?`🩹 ${L.cannotPlayInjured}`:coachDecision?.status==="bench"?`🪑 Gioca (inizio in panchina)`:`🎮 ${L.playMatch} la partita`}
                 </Btn>
               )}
-              <Btn onClick={()=>{if(player.isSuspended)setPlayer(p=>({...p,isSuspended:false}));simulateAndAdvance();}} v="secondary" fw>
+              <Btn onClick={()=>{if(simula522())return;/* [giro 522] */if(player.isSuspended)setPlayer(p=>({...p,isSuspended:false}));simulateAndAdvance();}} v="secondary" fw>
                 {player.injured?`⏭️ ${L.skipAndRecover}`:player.isSuspended?"⚡ Simula la partita (squalificato)":coachDecision?.status==="not_called"?"⚡ Simula partita (non convocato)":`⚡ ${L.simulateMatch} e avanza settimana`}
               </Btn>
               <Btn onClick={()=>setShowMatchPrompt(null)} v="ghost" fw>
@@ -65459,7 +65472,7 @@ const getThisWeekMatchday=()=>{
                 <Btn data-cpm="solo-166" data-pesante213="" onClick={()=>{soloChiesta166Ref.current=true;setShowMatchPrompt(null);setCoachDecision(null);startMatch();}} v="secondary" size="lg" fw>Gioca solo i momenti salienti{_g287()&&sotto287("solo-166-nota",_g229()?"Giochi solo le tue azioni, il resto della partita scorre veloce. Il risultato lo decide la stessa partita.":"Partita senza posta in palio: giochi solo le tue azioni. Il risultato lo decide la stessa partita.")}</Btn>{/* [giro 287 PO-546] nota dentro il tasto */}
                 {!_g287()&&<div data-cpm="solo-166-nota" style={{fontSize:FS.small,color:TH.muted,lineHeight:1.45}}>{_g229()?"Giochi solo le tue azioni, il resto della partita scorre veloce. Il risultato lo decide la stessa partita.":"Partita senza posta in palio: giochi solo le tue azioni. Il risultato lo decide la stessa partita."}</div>}
               </>)}
-              <Btn data-cpm="simula-conferma" data-pesante213=""/* [giro 213] 136 ms di lavoro sincrono misurati */ onClick={()=>{if(player.isSuspended)setPlayer(p=>({...p,isSuspended:false}));simulateAndAdvance();}} v={simula302?"primary":"secondary"} size="lg" fw>
+              <Btn data-cpm="simula-conferma" data-pesante213=""/* [giro 213] 136 ms di lavoro sincrono misurati */ onClick={()=>{if(simula522())return;/* [giro 522] */if(player.isSuspended)setPlayer(p=>({...p,isSuspended:false}));simulateAndAdvance();}} v={simula302?"primary":"secondary"} size="lg" fw>
                 {player.injured?L.skipAndRecover:"Simula e avanza la settimana"}
               </Btn>
               <Btn onClick={()=>setShowMatchPrompt(null)} v="ghost" fw>Non ora</Btn>
