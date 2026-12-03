@@ -1,17 +1,17 @@
 {
- "versione": "7.999.227",
- "precedente": "7.999.226",
+ "versione": "7.999.228",
+ "precedente": "7.999.227",
  "quando": "2026-12-01T08:02:57.358Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
- "ramo_lavoro": "lavoro/210",
+ "ramo_lavoro": "main",
  "commit_lavoro": "56a8df384b65d54a8776010ecc70fd146a721e94",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
   "Unione sviluppo/giro496-teste-accese in lavoro/208 (contiene 488, 491, 493)"
  ],
- "nota": "Giri 514 (treno veloce, trenino 46963534908 completo e pulito), 516 (presentatori galà), 517 (contrasto card), 518 (ritiro 3D), 515 (guardiano volti). Rilascio a mano su decisione PO 03/12 (blocco del treno di notte non tolto: custode non partito, giro 519).",
+ "nota": "Giri 520 (difesa sui volti neri + testimone TESTE520 + interruttori da indirizzo) e 519 (custode della notte). Rilascio a mano su decisione PO.",
  "treno": {
   "tipo": "banco della madre",
   "guardiani": 3,
@@ -19,5 +19,5 @@
   "dettaglio": "teste-496 5/5 + rosso, visi-493 + rosso, partita-vera 2/2"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-03T09:12:29Z"
+ "data": "2026-12-03T19:49:33Z"
 }
