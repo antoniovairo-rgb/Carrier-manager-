@@ -2175,7 +2175,15 @@ function _pos502(geo,M){const G=TESTE470.geo;let lod=null;for(const l of ['lod0'
 function _chioma470(geo,M,kf){const S=TESTE470,T=THREE,n=geo.attributes.position.count,P502=_pos502(geo,M),pos=new Float32Array(P502.pos);let mosso=P502.mosso;
   /* [giro 491] il fattore inverso della corporatura (_corp491): pieno dal mento in su, nullo alla base del collo (la cucitura col corpo resta dov'e') */
   if(kf){const fx=1/kf.kx,fz=1/kf.kz;for(let i=0;i<n;i++){const t=_ss470(1.43,1.52,pos[i*3+1]);if(t<=0)continue;pos[i*3]=S.CX+(pos[i*3]-S.CX)*(1+(fx-1)*t);pos[i*3+2]=S.CZ+(pos[i*3+2]-S.CZ)*(1+(fz-1)*t);}}
-  const g=new T.BufferGeometry();g.setIndex(geo.index);g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',geo.attributes.uv);g.setAttribute('skinIndex',geo.attributes.skinIndex);g.setAttribute('skinWeight',geo.attributes.skinWeight);
+  /* [giro 520 · PO-736] ATTRIBUTI PROPRI PER OGNI CHIOMA (rosso __CPM_NO_G520 = condivisi come prima). Prima la chioma metteva nella sua
+     geometria gli STESSI oggetti attributo della sorgente in cache (indice, uv, skinIndex, skinWeight): in three r128 il buffer WebGL e' uno
+     per oggetto attributo e per renderer, quindi tutte le chiome dello stesso livello disegnavano dagli stessi buffer, e il 'dispose' di
+     UNA qualunque di quelle geometrie (onGeometryDispose → attributes.remove su ogni attributo) cancellava i buffer di tutte, mentre i loro
+     VAO restavano legati ai buffer cancellati (il confronto di WebGLBindingStates guarda l'oggetto attributo, non il buffer). Ora ogni
+     chioma ha oggetti attributo SUOI che puntano allo STESSO array (memoria JS: zero in piu'; scheda grafica: un buffer per corpo). */
+  const _p520=_g520(),_a520=a=>{if(!_p520||!a)return a;const b=new T.BufferAttribute(a.array,a.itemSize,a.normalized);b.usage=a.usage;b.name=a.name;return b;};
+  const g=new T.BufferGeometry();g.setIndex(_a520(geo.index));g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',_a520(geo.attributes.uv));g.setAttribute('skinIndex',_a520(geo.attributes.skinIndex));g.setAttribute('skinWeight',_a520(geo.attributes.skinWeight));
+  g.userData.propria520=_p520;g.addEventListener('dispose',()=>{g.userData.morta520=(g.userData.morta520|0)+1;});/* testimone 520: quante volte questa geometria e' stata liberata */
   /* i vertici doppi restano coincidenti (stessa funzione, stessa posizione): le normali si sommano sul rappresentante */
   const rep=_salda470(geo),nor=new Float32Array(n*3),I=geo.index.array;
   for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2],e1x=pos[b*3]-pos[a*3],e1y=pos[b*3+1]-pos[a*3+1],e1z=pos[b*3+2]-pos[a*3+2],e2x=pos[c*3]-pos[a*3],e2y=pos[c*3+1]-pos[a*3+1],e2z=pos[c*3+2]-pos[a*3+2],nx=e1y*e2z-e1z*e2y,ny=e1z*e2x-e1x*e2z,nz=e1x*e2y-e1y*e2x;
@@ -2288,7 +2296,7 @@ function testa470(av,fig,opz){try{if(!av||!fig||typeof THREE==='undefined'||type
       /* [giro 502] la testa NON si serializza: three.js clona un corpo copiando userData con JSON, e la testa e' circolare (R.mod.R). Misurato in
          partita: col corpo gia' vestito ogni SkeletonUtils.clone falliva, _passoNaturale7 (src/12) non memorizzava la cadenza e riclonava il corpo
          A OGNI FOTOGRAMMA (80 % della CPU dell'ingresso, fotogrammi da 0,2 a 1,5 s). Il clone ora riesce e nasce senza testa. */
-      if(_v502())try{Object.defineProperty(U,'toJSON',{value:()=>undefined,enumerable:false});}catch(_e){}return null;})()||(typeof fig==='object'&&fig.file)||(opz&&opz.file);if(!file)return false;
+      if(_v502())try{Object.defineProperty(U,'toJSON',{value:()=>undefined,enumerable:false});}catch(_e){}return null;})()||(typeof fig==='object'&&fig.file)||(opz&&opz.file);if(!file)return false;try{Object.defineProperty(U,'fig520',{value:{fig,opz:opz||null},writable:true,configurable:true,enumerable:false});}catch(_e520){}/* [giro 520] per ricuocere una testa persa (difesa520) */
     /* [giro 496] UNA FIGURINA ALLA VOLTA (_turno496): lettura del ritratto + cottura in fila. In parallelo le 22 letture restavano vive insieme
        in attesa della cottura (heap misurato 350 MB contro 140): ora ce n'e' una sola viva, come quando la cottura era immediata. */
     const tc502=_ora502();/* [giro 502] testimone dei tempi per corpo (solo se la sonda ha creato window.__CPM_T502) */
@@ -2309,7 +2317,7 @@ function via470(av){try{if(!av)return;const L=[];av.traverse(o=>{if(o.userData&&
    tela → suoi ascoltatori → scena. Stessa classe dei giri 53/276: cio' che sopravvive alla partita e fu caricato dal suo renderer va
    liberato allo smontaggio (il 'dispose' toglie l'aggancio; geometria, immagine e dati restano, il renderer dopo li ricarica al primo uso).
    Chiamato dal passo 2 dello smontaggio rimandato (giro 219, src/12): mai dentro il clic. Rosso __CPM_NO_G508. */
-function rilascia470(){try{if(typeof window!=='undefined'&&window.__CPM_NO_G508)return 0;const S=TESTE470;let n=0;const via=o=>{try{if(o&&(o.isBufferGeometry||o.isTexture)){o.dispose();n++;}}catch(_e){}};
+function rilascia470(){_V520=null;/* [giro 520] il testimone non tiene in vita il renderer della partita finita */try{if(typeof window!=='undefined'&&window.__CPM_NO_G508)return 0;const S=TESTE470;let n=0;const via=o=>{try{if(o&&(o.isBufferGeometry||o.isTexture)){o.dispose();n++;}}catch(_e){}};
   Object.keys(S.geo).forEach(k=>via(S.geo[k]));Object.keys(S.rit).forEach(k=>{const R=S.rit[k];if(R){via(R.tex);via(R.mk496);}});via(S.atl478);
   /* [giro 511] anche la pre-cottura del 502: i corpi della partita finita in attesa di una testa in pre-cottura (_PRE502.attese) sono chiusure che tengono il corpo → la scena. Allo smontaggio non c'e' piu' nessuno da vestire */
   try{if(typeof _PRE502!=='undefined'){Object.keys(_PRE502.attese).forEach(k=>delete _PRE502.attese[k]);}}catch(_e){}
@@ -2429,6 +2437,65 @@ function preparaTeste502(nomi){try{if(!_v502()||typeof window==='undefined'||win
           _leggi470(fg.n,fg.file,riga,fg.p,R=>{try{if(!R.mod)R.mod=_modello470(R);_lru496(fg.n,R);if(R.tex){chiudi('memoria',fatto);return;}if(R.cuoce){R.cuoce.push(()=>{});chiudi('cotta',fatto);return;}R.cuoce=[];
               _cotto496(R.mod,fg.p,c=>{_tex502(R,c);const q=R.cuoce;R.cuoce=null;(q||[]).forEach(f=>{try{f();}catch(_e){}});chiudi('cotta',fatto);_salva502(R,fg.p);});}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}chiudi('senza',fatto);}});});});});});};
   if(typeof VOLTI23!=='undefined'&&VOLTI23.idx)vai();else if(typeof voltiPronti225==='function')voltiPronti225(8000).then(vai);return P;}catch(_e){return null;}}
+
+/* [giro 520 · PO-736] DIFESA DELLE TESTE + TESTIMONE SUL DISPOSITIVO (decisione PO 03/12 «Difesa nel codice + testimone»).
+   Sul banco il volto nero della foto 226 non si riproduce (rapporto 515): questa e' una DIFESA, non una cura dimostrata.
+   1) INTERRUTTORI DA INDIRIZZO per l'attribuzione sul telefono, letti una volta al caricamento e MAI salvati:
+      ?no508=M2,C1,C2 (anche uno solo: ?no508=M2) → __CPM_NO_G508 (M2, rilascio delle cache) · __CPM_NO_G508C (C1, testa non enumerabile)
+      · __CPM_NO_G508B (C2, teste nelle fasi lente); ?teste=0 → __CPM_NO_TESTE496 (testa nativa del pacchetto); ?no520=1 → __CPM_NO_G520.
+   2) AUTODIFESA (difesa520, chiamata dal ciclo della partita ogni ~1,5 s): una testa la cui trama e' persa — tela sorgente a 0×0, tela 2D
+      col contesto perso, tela VUOTA (campione 8×8 tutto a zero, 3 trame per giro a rotazione) — si toglie (testa nativa, mai nera) e si
+      ricuoce da capo (la cache di quella figurina si butta: la memoria su disco 502 o la cottura la rifanno). Una trama del renderer che la
+      scheda grafica non riconosce piu' (gl.isTexture falso) si ricarica (dispose: three la ricarica al disegno dopo). Atlante dei ricci perso:
+      si ridisegna. Al massimo 2 ricotture per figurina, poi resta la testa nativa. Rosso __CPM_NO_G520 (anche attributi condivisi).
+   3) TESTIMONE (testimone520): solo lettura, entra nella nota del taccuino del PO. Niente dati personali: numeri di figurina, non nomi. */
+let _V520=null;
+const DIF520={giri:0,controlli:0,campioni:0,perse:0,ricotte:0,native:0,rinunce:0,glTex:0,atl:0,motivi:{},rr:0,tent:{}};
+function _g520(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G520);}catch(_e){return true;}}
+(function(){try{if(typeof window==='undefined'||!window.location)return;const q=new URLSearchParams(window.location.search||''),on=[];
+  const no=String(q.get('no508')||'').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+  if(no.indexOf('M2')>=0){window.__CPM_NO_G508=1;on.push('no508=M2');}if(no.indexOf('C1')>=0){window.__CPM_NO_G508C=1;on.push('no508=C1');}if(no.indexOf('C2')>=0){window.__CPM_NO_G508B=1;on.push('no508=C2');}
+  if(q.get('teste')==='0'){window.__CPM_NO_TESTE496=1;on.push('teste=0');}if(q.get('no520')==='1'){window.__CPM_NO_G520=1;on.push('no520=1');}
+  window.__CPM_URL520=on;}catch(_e){}})();
+function _int520(){try{const w=window,a=[];[['__CPM_NO_G508','M2'],['__CPM_NO_G508C','C1'],['__CPM_NO_G508B','C2'],['__CPM_NO_TESTE496','teste0'],['__CPM_NO_G520','no520']].forEach(([k,n])=>{if(w[k])a.push(n);});return a;}catch(_e){return [];}}
+/* stato della tela sorgente: null = sana per i controlli economici */
+function _tela520(img){try{if(!img)return 'senza';if(!(img.width|0)||!(img.height|0))return '0x0';if(img.getContext){const c=img.getContext('2d');if(c&&typeof c.isContextLost==='function'&&c.isContextLost())return 'persa';}return null;}catch(_e){return 'errore';}}
+/* campione 8×8 della tela (rimpicciolita): {a: somma alfa, s: somma rgb, px: pixel centrale} */
+function _campione520(img){try{const S=TESTE470;let c=S.cv520;if(!c){c=document.createElement('canvas');c.width=c.height=8;S.cv520=c;}const g=c.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,8,8);g.drawImage(img,0,0,8,8);const d=g.getImageData(0,0,8,8).data;let a=0,s=0;for(let i=0;i<d.length;i+=4){s+=d[i]+d[i+1]+d[i+2];a+=d[i+3];}const j=(4*8+4)*4;DIF520.campioni++;return {a,s,px:[d[j],d[j+1],d[j+2],d[j+3]]};}catch(_e){return null;}}
+function _glVivo520(rn,tex){try{const pr=rn.properties.get(tex);if(!pr||!pr.__webglTexture)return null;return rn.getContext().isTexture(pr.__webglTexture);}catch(_e){return null;}}
+function _ricuoci520(av,U,perche,giro){const S=TESTE470,k=U.n+'',F=U.fig520;DIF520.perse++;DIF520.motivi[perche]=(DIF520.motivi[perche]|0)+1;
+  const R=S.rit[k];if(R&&R.tex===U.tex){delete S.rit[k];try{R.tex.dispose();}catch(_e){}}
+  via470(av);DIF520.native++;/* i tre livelli di dettaglio dello stesso giocatore sono tre corpi con la stessa figurina: una perdita = un tentativo */if(!giro.has(k)){giro.add(k);DIF520.tent[k]=(DIF520.tent[k]|0)+1;}const t=DIF520.tent[k];
+  if(t>2||!F||!F.fig){DIF520.rinunce++;return;}try{if(testa470(av,F.fig,F.opz||undefined))DIF520.ricotte++;}catch(_e){}}
+function difesa520(rn,sc,cam){if(rn)_V520={rn,sc,cam};if(!_g520()||!rn||!sc)return 0;DIF520.giri++;const S=TESTE470,per=new Map();let lista=[];
+  try{sc.traverse(o=>{const U=o.userData&&o.userData.testa470;if(U&&U.tex&&U.pronta)lista.push([o,U]);});}catch(_e){return 0;}
+  const tex=[];lista.forEach(([o,U])=>{if(tex.indexOf(U.tex)<0)tex.push(U.tex);});
+  tex.forEach(t=>{DIF520.controlli++;let m=_tela520(t.image);if(!m&&_glVivo520(rn,t)===false){try{t.dispose();DIF520.glTex++;}catch(_e){}}if(m)per.set(t,m);});
+  for(let i=0;i<Math.min(3,tex.length);i++){const t=tex[(DIF520.rr++)%tex.length];if(per.has(t))continue;const c=_campione520(t.image);if(c&&c.a===0&&c.s===0)per.set(t,'vuota');}
+  let n=0;const giro=new Set();lista.forEach(([o,U])=>{const m=per.get(U.tex);if(m){_ricuoci520(o,U,m,giro);n++;}});
+  /* l'atlante dei ricci (tela 256², condiviso da tutti i ricci) */
+  try{if(S.atl478&&S.cv478){let m=_tela520(S.cv478);if(!m&&(DIF520.giri%4)===0){const c=_campione520(S.cv478);if(c&&c.a===0)m='vuota';}
+    if(m){const vecchia=S.atl478;S.atl478=null;const nuova=_atl478();sc.traverse(x=>{const ms=x.material?(Array.isArray(x.material)?x.material:[x.material]):[];ms.forEach(mt=>{if(mt&&mt.map===vecchia)mt.map=nuova;});});try{vecchia.dispose();}catch(_e){}DIF520.atl++;DIF520.motivi['atl-'+m]=(DIF520.motivi['atl-'+m]|0)+1;}}}catch(_e){}
+  return n;}
+/* il testimone: le teste in quadro (al massimo 8, le piu' vicine), stato della trama e dei buffer, scheda grafica */
+function testimone520(){try{const V=_V520;if(!V||!V.rn)return {nessunaScena:1,int:_int520(),url:(typeof window!=='undefined'&&window.__CPM_URL520)||[]};const T=THREE,rn=V.rn,sc=V.sc,cam=V.cam,gl=rn.getContext(),S=TESTE470;
+  let gpu=null;try{const e=gl.getExtension('WEBGL_debug_renderer_info');gpu=String(e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)).slice(0,90);}catch(_e){}
+  const out={v:(typeof GAME_VERSION!=='undefined'?GAME_VERSION:'?'),gpu,glErr:(()=>{try{return gl.getError();}catch(_e){return -1;}})(),glPerso:(()=>{try{return gl.isContextLost()?1:0;}catch(_e){return -1;}})(),
+    int:_int520(),fase:(typeof window!=='undefined'&&window.__CPM_FASE496)||null,dif:{giri:DIF520.giri,perse:DIF520.perse,ricotte:DIF520.ricotte,rinunce:DIF520.rinunce,glTex:DIF520.glTex,atl:DIF520.atl,motivi:DIF520.motivi},teste:[]};
+  const L=[],p=new T.Vector3(),q=new T.Vector3();sc.traverse(o=>{const U=o.userData&&o.userData.testa470;if(!U)return;let vis=true;for(let x=o;x;x=x.parent)if(!x.visible)vis=false;
+    o.traverse(m=>{if(!m.isSkinnedMesh||!m.material||!vis)return;let v=true;for(let x=m;x&&x!==o;x=x.parent)if(!x.visible)v=false;if(!v)return;const mt=Array.isArray(m.material)?m.material[0]:m.material,key=mt.customProgramCacheKey?mt.customProgramCacheKey():'';
+      const nm=(mt.userData&&mt.userData.base225)||mt.name;if(!/t470/.test(key)&&nm!=='Material.002'&&!/^KorwardNativeHair_/.test(mt.name||''))return;
+      const ob=m.skeleton&&m.skeleton.bones.find(b=>/^head$/i.test(b.name));if(ob)ob.getWorldPosition(p);else m.getWorldPosition(p);q.copy(p);if(cam)q.project(cam);const dentro=!cam||(q.z<1&&Math.abs(q.x)<=1.05&&Math.abs(q.y)<=1.05);if(!dentro)return;L.push({o,U,m,mt,key,d:cam?cam.position.distanceTo(p):0});});});
+  L.sort((a,b)=>a.d-b.d);out.inQuadro=L.length;
+  L.slice(0,8).forEach(({U,m,mt,key,d})=>{const g=m.geometry,nv0=m.userData.geo0_470?m.userData.geo0_470.attributes.position.count:g.attributes.position.count,t=mt.map;
+    const r={n:U.n,lod:S.LOD[nv0]||nv0,d:+d.toFixed(1),testa:/t470/.test(key)?'nuova':'nativa',pronta:U.pronta?1:0};
+    if(t){const pr=rn.properties.get(t)||{},img=t.image;r.tr={img:img?((img.width|0)+'x'+(img.height|0)):'-',tela:_tela520(img),gl:pr.__webglTexture?1:0,vivo:_glVivo520(rn,t),ver:t.version,pv:pr.__version==null?null:pr.__version};
+      if(img&&(img.width|0)){const c=_campione520(img);if(c)r.tr.px=c.px,r.tr.a=c.a;}}
+    const src=S.geo[(S.LOD[nv0])];r.buf={chioma:g.userData&&g.userData.mosso470!=null?1:0,propria:g.userData&&g.userData.propria520?1:0,condivisa:(src&&src.isBufferGeometry&&(g.index===src.index||g.attributes.uv===src.attributes.uv))?1:0,morta:(g.userData&&g.userData.morta520)|0};
+    out.teste.push(r);});
+  if(S.atl478&&S.cv478){const pr=rn.properties.get(S.atl478)||{};out.ricci={img:S.cv478.width+'x'+S.cv478.height,tela:_tela520(S.cv478),gl:pr.__webglTexture?1:0,vivo:_glVivo520(rn,S.atl478)};}
+  return out;}catch(e){return {errore:String(e&&e.message||e).slice(0,120)};}}
+if(typeof window!=='undefined'){try{window.__CPM_TESTE520=testimone520;window.__CPM_DIF520=DIF520;}catch(_e){}}
 /*TESTE470-FINE*/
 /* asse della cerniera del gomito destro e posa di riferimento dell'avambraccio, letti dalla clip (running, altrimenti walk): due campioni
    della traccia dell'avambraccio col massimo angolo fra loro; l'asse e' nello spazio dell'omero. Una volta per pacchetto. */

@@ -3264,9 +3264,11 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   const _bugFmt=(n)=>`[KE ${n.ctx.v}] ${n.ctx.when||""} · ${n.ctx.min}' · ${n.ctx.phase}${n.ctx.fps?` · ${n.ctx.fps}fps`:""}${n.ctx.opp?` · vs ${n.ctx.opp} (${n.ctx.score||"-"})`:""}\n`/* [7.708.1] gli fps nel TESTO della nota: il 7.708.0 li aveva messi nel contesto ma non nella stampa — le prime note dal telefono sono arrivate senza il numero per cui la release era nata */
     +(n.ctx.sit?`SIT${n.ctx.gi>=0?` #${n.ctx.gi}`:""}${n.ctx.intent?` [${n.ctx.intent}]`:""}: «${n.ctx.sit}»\n`:"")
     +(n.ctx.act?`AZIONE: «${n.ctx.act}» → esito ${n.ctx.out||"?"}${n.ctx.ok===false?" (fallita)":n.ctx.ok===true?" (riuscita)":""}\n`:"")
-    +`NOTA: ${n.txt}`;
+    +`NOTA: ${n.txt}`
+    +(n.teste520?`\nTESTE520: ${(()=>{try{return JSON.stringify(n.teste520);}catch(_e){return '?';}})()}`:"");
   const _bugSave=(copy)=>{const n=bugNote;if(!n)return;
     const rec={...n,t:Date.now()};
+    try{if(typeof testimone520==='function'){const _t520=testimone520();if(_t520)rec.teste520=_t520;}}catch(_e520){}/* [giro 520 · PO-736] testimone delle teste in quadro (trama, tela, buffer, scheda grafica): la nota porta con se' la causa */
     try{const cur=JSON.parse(safeLS.get("cpm-bugnotes")||"[]");cur.unshift(rec);safeLS.set("cpm-bugnotes",JSON.stringify(cur.slice(0,60)));}catch(_e){}
     if(copy){try{navigator.clipboard.writeText(_bugFmt(rec)).catch(()=>{});}catch(_e){}}
     setBugNote(null);setPaused(false);};

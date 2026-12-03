@@ -575,6 +575,7 @@
     "teste-496": "node teste-496.mjs && CPM_NO496=1 node teste-496.mjs",
     "teste-502": "node teste-502.mjs && CPM_NO502=1 node teste-502.mjs",
     "volti-507": "node volti-507.mjs && CPM_NO507=1 node volti-507.mjs",
+    "volti-difesa-520": "node volti-difesa-520.mjs && CPM_ROSSO520=1 CPM_BRACCI=M node volti-difesa-520.mjs && CPM_ROSSO520=1 CPM_BRACCI=T node volti-difesa-520.mjs",
     "volti-neri-515": "CPM_SAVE=save-c177-s5w20 CPM_PARTITE=2 CPM_TOD=night CPM_ATT=15000 CPM_TAG=g515 node misura-515.mjs --guardiano && CPM_SAVE=save-c177-s5w20 CPM_PARTITE=2 CPM_TOD=day CPM_ATT=15000 CPM_TAG=g515 node misura-515.mjs --guardiano && CPM_ROSSO515=1 CPM_ATT=15000 CPM_TAG=r515 node misura-515.mjs --guardiano",
     "teste-488": "node teste-488-volti.mjs && CPM_NO488=1 node teste-488-volti.mjs",
     "volto-478": "node volto-478-guardiano.mjs",
