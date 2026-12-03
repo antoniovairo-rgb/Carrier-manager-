@@ -54,7 +54,7 @@ console.log('\n== B. la notte finisce alle 05:47 UTC per tutti i custodi ==');
   ok(s3 <= h('06:10'), `custode partito a notte finita (06:10): scadenza ${ora(s3)}, gia' passata`);
   ok(ora(s4) === '18:40', `custode avviato a mano alle 14:00: scadenza relativa ${ora(s4)} (280 min)`);
   ok(N.notteDi(h('00:30')) === '2026-11-23' && N.notteDi(h('01:07')) === '2026-11-24', `notte di un istante: 00:30 → ${N.notteDi(h('00:30'))}, 01:07 → ${N.notteDi(h('01:07'))}`);
-  const src = leggi('tools/custode-notte-330.mjs'), iS = src.indexOf('if (Date.now() > scad)'), iA = src.indexOf("if (d.azione === 'accoda')");
+  const src = leggi('tools/custode-notte-330.mjs'), iS = Math.max(src.indexOf('if (Date.now() > scad)'), src.indexOf('if (ora() > scad)')), iA = src.indexOf("if (d.azione === 'accoda')");
   ok(iS > 0 && iA > 0 && iS < iA, `nel custode la scadenza si guarda prima di accodare (${iS < iA ? 'si' : 'NO'})`);
 }
 
@@ -109,7 +109,7 @@ async function custodeFinto({ entro, occupato }) {
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const esito = path.join(W, `esito-${entro || 'mano'}-${occupato ? 'occ' : 'lib'}.json`);
   const env = { ...process.env, GITHUB_API_URL: `http://127.0.0.1:${srv.address().port}`, GITHUB_REPOSITORY: 'finto/finto', GH_TOKEN: 'finto', CPM_ENTRO_NOTTE: entro, GITHUB_STEP_SUMMARY: '', GITHUB_RUN_ID: '' };
-  const p = spawn('node', [path.join(ROOT, 'tools/custode-notte-330.mjs'), 'veglia', '--passo-s', '1', '--scadenza-min', '1', '--esito', esito], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const p = spawn('node', [path.join(ROOT, 'tools/custode-notte-330.mjs'), 'veglia', '--passo-s', '1', '--scadenza-min', '1', '--esito', esito, '--adesso', '2026-11-24T03:00:00Z'/* [giro 519] orologio fisso: il braccio non dipende piu' dall'ora reale */], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = ''; p.stdout.on('data', d => log += d); p.stderr.on('data', d => log += d);
   const fine = await new Promise(r => { const t = setTimeout(() => { p.kill(); r('tetto'); }, 90000); p.on('exit', c => { clearTimeout(t); r(c); }); });
   srv.close();

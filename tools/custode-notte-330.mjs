@@ -26,7 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scadenza as scadenza333, notteDi } from './notte-333.mjs';/* [giro 333, PO-630/631] scadenza assoluta della notte + esito scritto */
+import { scadenza as scadenza333, notteDi, notteCustode } from './notte-333.mjs';/* [giro 333, PO-630/631] scadenza assoluta della notte + esito scritto */
 
 export const WORKFLOW_TRENO = 'verifica-guardiani.yml';
 const BOT = 'github-actions[bot]';
@@ -90,10 +90,23 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const cmd = process.argv[2], o = args();
   if (cmd !== 'veglia') { console.error('uso: node tools/custode-notte-330.mjs veglia [--scadenza-min 280] [--entro 05:47] [--passo-s 60] [--ref main] [--esito file.json]'); process.exit(2); }
   const repo = process.env.GITHUB_REPOSITORY, ref = o.ref || process.env.CPM_REF_NOTTE || 'main';
+  /* [giro 519] orologio: quello vero, o (solo guardiano) uno finto che parte da --adesso e corre --scala volte piu' in fretta */
+  const t0 = Date.now(), base = typeof o.adesso === 'string' ? Date.parse(o.adesso) : t0, scala = +o.scala || 1, ora = () => base + (Date.now() - t0) * scala;
+  const entro = typeof o.entro === 'string' ? o.entro : (process.env.CPM_ENTRO_NOTTE || process.env.CPM_ENTRO_SVEGLIA359 || (process.env.CPM_ENTRO_NOTTE ?? '05:47'));
+  /* [giro 519] la notte del custode si fissa ALL'AVVIO con notteCustode (non con notteDi al momento di scrivere): la corsa delle 01:01:58
+     del 03/12 e' della notte del 03/12, non di quella del 02/12 gia' finita */
+  const pn = process.env.CPM_NO_G519 === '1' ? null : notteCustode(base);
   /* [giro 333] la notte finisce per tutti alle --entro (UTC): il custode di riserva non veglia oltre, e oltre non accoda */
-  const scad = scadenza333({ avvio: Date.now(), scadenzaMin: +o['scadenza-min'] || 280, entro: typeof o.entro === 'string' ? o.entro : (process.env.CPM_ENTRO_NOTTE || process.env.CPM_ENTRO_SVEGLIA359 || (process.env.CPM_ENTRO_NOTTE ?? '05:47'))/* [giro 359] avviato dalla sveglia: stessa fine della notte del cron */ })/* CPM_ENTRO_NOTTE='' = avvio a mano: solo la scadenza relativa */, passo = (+o['passo-s'] || 60) * 1000;
-  const esito = (e, perche, treno) => { if (!o.esito) return; try { fs.writeFileSync(o.esito, JSON.stringify({ notte: notteDi(Date.now()), esito: e, perche, treno: treno ?? null, custode: process.env.GITHUB_RUN_ID || null, url: process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}` : '', scritto: new Date().toISOString() }) + '\n'); } catch (err) { console.log('esito non scritto: ' + err.message); } };
-  const dal = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z').toISOString();
+  const scad = scadenza333({ avvio: base, scadenzaMin: +o['scadenza-min'] || 280, entro/* [giro 359] avviato dalla sveglia: stessa fine della notte del cron */ })/* CPM_ENTRO_NOTTE='' = avvio a mano: solo la scadenza relativa */, passo = (+o['passo-s'] || 60) * 1000;
+  const esito = (e, perche, treno) => { if (!o.esito) return; try { fs.writeFileSync(o.esito, JSON.stringify({ notte: pn ? pn.notte : notteDi(ora()), stato: pn ? pn.stato : null, esito: e, perche, treno: treno ?? null, custode: process.env.GITHUB_RUN_ID || null, url: process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}` : '', scritto: new Date().toISOString() }) + '\n'); } catch (err) { console.log('esito non scritto: ' + err.message); } };
+  const dal = pn ? `${pn.notte}T00:00:00.000Z` : new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z').toISOString();
+  if (pn) console.log(`${new Date(base).toISOString()} notte ${pn.notte} (${pn.stato}) · veglia fino alle ${new Date(scad).toISOString().slice(0, 16)}Z`);
+  /* [giro 519] una corsa di notte arrivata la sera (GitHub ritarda gli schedule di ore: 22:38 del 02/12) non e' il custode di nessuna
+     notte: non accoda (il treno grande alle 22:38 perderebbe le unioni della sera), non scrive, e la sveglia non la conta */
+  if (pn && entro && pn.stato === 'presto') {
+    const t = `### Treno grande di notte (custode giro 330): ⏭️ corsa fuori finestra (${new Date(base).toISOString().slice(11, 16)} UTC, la notte ${pn.notte} comincia alle 01:07) — non accodo, la notte la coprono cron e sveglia`;
+    console.log(t.slice(4)); esito('fuori_finestra', `avviato alle ${new Date(base).toISOString().slice(11, 16)} UTC, prima della finestra`, null); riassunto(t); process.exit(0);
+  }
   let mia = null, ultimo = '', accodamenti = 0;
   while (true) {
     let d;
@@ -102,7 +115,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     mia = d.mia;
     if (d.azione === 'fatto') { esito('partito', d.perche, d.treno ?? mia); riassunto(`### Treno grande di notte (custode giro 330): ✅ ${d.perche} · accodamenti ${accodamenti}`); break; }
     /* [giro 333] la scadenza si guarda PRIMA di accodare: un custode di riserva partito a notte finita non avvia nulla */
-    if (Date.now() > scad) { const t = `### Treno grande di notte (custode giro 330): ⛔ NON accodato entro la scadenza — ${d.perche}`; console.log('::warning::' + t.slice(4)); esito('non_partito', `non accodato entro le ${new Date(scad).toISOString().slice(11, 16)} UTC — ${d.perche}`, null); riassunto(t); break; }
+    if (ora() > scad) { const t = `### Treno grande di notte (custode giro 330): ⛔ NON accodato entro la scadenza — ${d.perche}`; console.log('::warning::' + t.slice(4)); esito('non_partito', `non accodato entro le ${new Date(scad).toISOString().slice(11, 16)} UTC — ${d.perche}`, null); riassunto(t); break; }
     if (d.azione === 'accoda') {
       const t0 = new Date(Date.now() - 5000).toISOString();
       try {

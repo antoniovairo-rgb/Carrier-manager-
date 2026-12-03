@@ -12,6 +12,7 @@
         cron non e' scattato), la pagina lo deduce dall'assenza del record dopo la scadenza: anche quello e' «non partito».
 
    Funzioni pure (le prova tests/visual/notte-333.mjs):
+     notteCustode(adesso)           → [giro 519] notte e stato (dentro/anticipo/tardi/presto) di un custode partito a quell'istante
      notteDi(adesso)                → la notte (AAAA-MM-GG UTC) a cui appartiene un istante: dalle 01:07 UTC in poi e' la notte del giorno
      scadenza({avvio, scadenzaMin, entro}) → istante (ms) oltre il quale il custode smette di vegliare
      registra(prec, nuovo)          → il record da scrivere, o null se quello che c'e' gia' basta (niente commit inutili)
@@ -39,16 +40,51 @@ export function notteDi(adesso) {
   return giorno(t - min(ORA_NOTTE) * 60000);
 }
 
+/* [giro 519] A QUALE NOTTE APPARTIENE UN CUSTODE. notteDi() mette il confine alle 01:07: una corsa «schedule» arrivata alle 01:01:58
+   del 03/12 (GitHub ritarda gli schedule di ore: misurato 09:44, 12:14, 17:16, 19:53, 22:38, 01:01) cadeva nella notte del 02/12,
+   la cui fine (05:47 del 02/12) era passata da 19 ore: il custode dichiarava «non accodato» senza provarci e il record del 02/12
+   («partito») faceva dire al registro «niente da scrivere». Qui il giorno si divide in quattro:
+     dentro   01:07 → 05:47 della notte n                    → veglia per n
+     tardi    05:47 → 20:30 (SERA)                            → custode in ritardo per n: non accoda, scrive «non partito» (se manca)
+     presto   20:30 → 01:07 - TOLLERANZA della notte dopo     → non e' il custode di nessuna notte: non accoda, non scrive, non copre
+     anticipo 01:07 - TOLLERANZA → 01:07 della notte dopo      → e' gia' il custode della notte che comincia: veglia per lei
+   Rosso: CPM_NO_G519=1 = giro 333 (notteDi e basta). */
+export const SERA = '20:30';
+export const TOLLERANZA_MIN = 20;
+const NO519 = () => process.env.CPM_NO_G519 === '1';
+export function notteCustode(adesso) {
+  const t = +new Date(adesso), n = notteDi(t);
+  const fin = x => ({ inizio: Date.parse(`${x}T${ORA_NOTTE}:00Z`), fine: Date.parse(`${x}T${ENTRO}:00Z`) });
+  if (NO519()) return { notte: n, stato: 'dentro', ...fin(n) };
+  const a = fin(n);
+  if (t < a.fine) return { notte: n, stato: 'dentro', ...a };
+  const n2 = notteDi(t + 86400000), b = fin(n2);
+  if (t >= b.inizio - TOLLERANZA_MIN * 60000) return { notte: n2, stato: 'anticipo', ...b };
+  if (t >= b.inizio - (min(ORA_NOTTE) + 24 * 60 - min(SERA)) * 60000) return { notte: n2, stato: 'presto', ...b };/* la sera della notte dopo (puo' stare il giorno prima) */
+  return { notte: n, stato: 'tardi', ...a };
+}
+
 export function scadenza({ avvio, scadenzaMin = 280, entro = ENTRO }) {
   const a = +new Date(avvio), rel = a + scadenzaMin * 60000;
   if (NO() || !entro) return rel;
-  const ass = Date.parse(notteDi(a) + 'T' + entro + ':00Z');
+  const ass = Date.parse(notteCustode(a).notte + 'T' + entro + ':00Z');
   return Math.min(rel, ass);
+}
+
+/* [giro 519] perche' non si scrive: mai piu' un «niente da scrivere» generico */
+export function percheNo(prec, nuovo) {
+  if (NO()) return 'CPM_NO_G333=1';
+  if (!nuovo || !nuovo.notte || !nuovo.esito) return 'esito del custode mancante o illeggibile';
+  if (nuovo.esito === 'fuori_finestra') return `corsa fuori dalla finestra della notte (${nuovo.perche || 'presto'}): non e' il custode di nessuna notte, la notte ${nuovo.notte} la coprono cron e sveglia`;
+  if (prec && prec.notte === nuovo.notte && prec.esito === 'partito') return `notte ${nuovo.notte} gia' registrata «partito» (corsa ${prec.treno ?? '?'}): un «${nuovo.esito}» non la sovrascrive`;
+  if (prec && prec.notte === nuovo.notte && prec.esito === nuovo.esito) return `notte ${nuovo.notte} gia' registrata con lo stesso esito «${nuovo.esito}»`;
+  return null;
 }
 
 export function registra(prec, nuovo) {
   if (NO()) return null;
   if (!nuovo || !nuovo.notte || !nuovo.esito) return null;
+  if (nuovo.esito === 'fuori_finestra') return null;
   if (prec && prec.notte === nuovo.notte && (prec.esito === 'partito' || prec.esito === nuovo.esito)) return null;
   const storia = [{ notte: nuovo.notte, esito: nuovo.esito, treno: nuovo.treno ?? null },
     ...((prec && prec.storia) || []).filter(s => s.notte !== nuovo.notte)].slice(0, 14);
@@ -82,6 +118,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try { nuovo = JSON.parse(fs.readFileSync(o.esito, 'utf8')); } catch (e) { console.log('esito del custode illeggibile: ' + e.message); }
   const r = registra(prec, nuovo);
   if (r) { fs.writeFileSync(o.uscita, JSON.stringify(r, null, 2) + '\n'); console.log(`da scrivere: notte ${r.notte} ${r.esito}`); }
-  else console.log('niente da scrivere (record gia\' presente per questa notte, o esito mancante)');
+  else console.log('niente da scrivere — ' + (percheNo(prec, nuovo) || 'motivo non classificato'));
   process.exit(0);
 }

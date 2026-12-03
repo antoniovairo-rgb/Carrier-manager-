@@ -22,7 +22,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { notteDi, ORA_NOTTE, ENTRO, FILE_NOTTE } from './notte-333.mjs';
+import { notteDi, ORA_NOTTE, ENTRO, FILE_NOTTE, TOLLERANZA_MIN } from './notte-333.mjs';
 
 export const WORKFLOW_CUSTODE = 'treno-notte-330.yml';
 export const SERA = '20:30';          // da quest'ora una sveglia puo' dormire fino alla notte (01:07 - 20:30 = 4 h 37 < timeout del job)
@@ -49,7 +49,11 @@ export function sveglia({ adesso, runs = [], mio = null, rec = null }) {
   if (!dentro && t < sera) return { azione: 'niente', notte: n, perche: `fuori finestra (${iso(t).slice(11, 16)} UTC): la sveglia arma dalle ${SERA} UTC` };
   if (rec && rec.notte === n && rec.esito === 'partito') return { azione: 'niente', notte: n, perche: `notte ${n} gia' coperta: treno grande partito (registro)` };
   const altri = runs.filter(r => r.id !== mio);
-  const cu = altri.find(r => custodeVivo(r) && r.created_at >= iso(sera));
+  /* [giro 519] copre la notte solo un custode nato nella SUA finestra (da 01:07 - TOLLERANZA_MIN): la notte del 03/12 la sveglia ha
+     contato la corsa «schedule» arrivata alle 22:38 del 02/12 (e poi quella delle 01:01:58, che si credeva della notte prima) e non ha
+     avviato nulla. Rosso CPM_NO_G519=1 = dalla sera, come il giro 359. */
+  const da519 = process.env.CPM_NO_G519 === '1' ? sera : inizio - TOLLERANZA_MIN * 60000;
+  const cu = altri.find(r => custodeVivo(r) && r.created_at >= iso(da519));
   if (cu) return { azione: 'niente', notte: n, perche: `notte ${n} gia' coperta: custode ${cu.id} (${cu.event}, ${cu.status}${cu.conclusion ? '/' + cu.conclusion : ''})` };
   if (dentro) return { azione: 'avvia', notte: n, perche: `notte ${n} in corso senza custode: lo avvio` };
   const dorme = altri.find(r => r.event === 'workflow_run' && r.status === 'in_progress');
