@@ -780,6 +780,7 @@
     "home-484": "node home-484.mjs",
     "presentazione-522": "node presentazione-522.mjs",
     "club-337": "node club-337.mjs && CPM_ROSSO=1 node club-337.mjs",
+    "europa-530": "node europa-530.mjs && CPM_ROSSO=1 node europa-530.mjs",
     "obiettivo-374": "node obiettivo-374.mjs",
     "pulsanti-263": "node pulsanti-263.mjs",
     "patto-227": "node patto-227.mjs",

@@ -1676,10 +1676,30 @@ function stagioneChiusa374(p,oraGiocata){try{
   const lega=((p&&p.calendar)||[]).filter(m=>m&&(!m.type||m.type==="league"));
   if(!lega.length)return true;/* calendario assente: nessun modo di saperlo, si resta alla regola di prima */
   return !lega.some(m=>!m.played&&m!==oraGiocata);}catch(_e){return true;}}
-function statoObiettivo374(obj,cur,chiusa){
+function statoObiettivo374(obj,cur,chiusa,maturo){
   const ok=objDone(obj,cur);
+  if(obj&&obj.type==="standing"&&!chiusa&&maturo===false&&_g374())return{k:"presto",done:false};/* [giro 530 · PO-741] prima dell'8ª giornata nessun giudizio sulla posizione */
   if(!obj||obj.type!=="standing"||chiusa||!_g374())return{k:ok?"fatto":(obj&&obj.type==="standing")?"mancato":"in_corso",done:ok};
   return{k:ok?"in_linea":"sotto",done:false};}
+/* [giro 530 · PO-726 + PO-741] UNA REGOLA SOLA PER LA ZONA EUROPA, E NESSUN CONFRONTO PRIMA DELL'8ª GIORNATA.
+   PO-726: la testata della Classifica diceva «−10 dalla zona Europa» (prima 2 posti) mentre la tabella colorava 7 posti europei.
+   La regola VERA e' quella che a fine stagione manda il club in coppa (src/18, rollover: «_epos<=(_pairPre?6:1)»): prima divisione
+   con serie B (lato alto di LEAGUE_PAIRS) → primi 7 · prima divisione senza serie B (Lusitana, Oranje, Belga, Anatolica) → primi 2
+   · seconde divisioni e Primavera → nessuno. postiEuropa530 e' quella regola: la leggono rollover, colori e legenda della tabella e
+   ambizione337. PO-741 («dopo solo una giornata non si puo' tirare una linea sulla solidita' del progetto… aspetta almeno 7-8
+   giornate»): il confronto fra ambizione/obiettivo del club e posizione (riga della testata, «Adesso» della scheda Club, «in linea /
+   sotto» degli obiettivi, i testi del progetto del club che citano il posto) parte dall'8ª giornata giocata dal club.
+   Rosso __CPM_NO_G530 = tutto com'era. Guardiano `npm run europa-530`. */
+const _g530=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G530);
+const GIORNATE_CONFRONTO_530=8;
+function postiEuropa530(lg){
+  if(/^Primavera/i.test(lg||""))return 0;
+  if(LEAGUE_PAIRS.some(([u,l])=>l===lg))return 0;
+  return LEAGUE_PAIRS.some(([u])=>u===lg)?7:2;}
+function giornate530(p,st){try{const cid=p&&p.club&&p.club.id,cn=p&&p.club&&p.club.n;
+  const r=(st||(p&&p.standings)||[]).find(x=>x&&((cid&&x.id===cid)||(cn&&(x.n||x.name)===cn)));return (r&&r.played)|0;}catch(_e){return 0;}}
+function confronto530(p,st){return !_g530()||giornate530(p,st)>=GIORNATE_CONFRONTO_530;}
+if(typeof window!=="undefined"){window.__CPM_EU530={postiEuropa530,giornate530,confronto530,soglia:GIORNATE_CONFRONTO_530};}
 if(typeof window!=="undefined"){window.__CPM_OBJ374=statoObiettivo374;window.__CPM_CHIUSA374=stagioneChiusa374;}
 /* [7.296.0 collaudo PO «obiettivi personali non allineati con la stessa logica al cambio club»] La quota di
    stagione giocata con la maglia ATTUALE, in UN solo criterio: giornate di campionato dell'eroe su giornate
