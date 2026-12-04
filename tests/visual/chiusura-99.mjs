@@ -124,7 +124,7 @@ async function partitaVera(sd, rosso) {
 async function partitaVera0(ctx, sd, rosso) {
   const page = await ctx.newPage(); await installCdnRoutes(page);
   const sv = JSON.parse(JSON.stringify(save)); const pl = sv.player || sv; pl.name = pl.name + ' ' + sd;
-  await page.addInitScript(([s, r, p1]) => { if (p1) window.__CPM_B4PRIMO = 1;/* [giro 104] CPM_B4PRIMO=1: lettura vecchia del ricevente (primo fotogramma di hl_result), per la prova */ window.__CPM_GLB = false; window.__CPM_REC = true; window.__CPM_B4REC = true; window.__CPM_G99DIAG = true; window.__CPM_PRESENT = 1; if (r) window.__CPM_NO_G99RIC = 1; localStorage.setItem('cpm-match-speed', '4'); localStorage.setItem('cpm-v3', JSON.stringify(s)); }, [sv, rosso, !!process.env.CPM_B4PRIMO]);
+  await page.addInitScript(([s, r, p1]) => { if (p1) window.__CPM_B4PRIMO = 1;/* [giro 104] CPM_B4PRIMO=1: lettura vecchia del ricevente (primo fotogramma di hl_result), per la prova */ window.__CPM_GLB = false; window.__CPM_REC = true; window.__CPM_B4REC = true; window.__CPM_G99DIAG = true; window.__CPM_PRESENT = 1; if (r) window.__CPM_NO_G99RIC = 1; localStorage.setItem('cpm-match-speed', '2')/* [giro 557 PO-748] '4' fuori da MATCH_SPEEDS: il gioco lo riscriveva a 1×; '2' e' il 2× vero */; localStorage.setItem('cpm-v3', JSON.stringify(s)); }, [sv, rosso, !!process.env.CPM_B4PRIMO]);
   await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => !!document.getElementById('root').children.length, null, { timeout: 60000 }); await sleep(1200);
   try { await page.getByText('Continua', { exact: false }).first().click({ timeout: 5000 }); } catch (e) {}

@@ -32,7 +32,7 @@ for (const braccio of BRACCI) {
   const rosso = braccio === 'rosso';
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 } }); const page = await ctx.newPage(); await installCdnRoutes(page);
   const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 140))); page.on('console', m => { if (m.type() === 'error' && !/BABEL/.test(m.text())) errs.push('console: ' + String(m.text()).slice(0, 200)); });
-  await page.addInitScript(o => { window.__CPM_GLB = false; window.__CPM_REC = true; if (o.r) window.__CPM_NO_COL286 = 1; localStorage.setItem('cpm-match-speed', '4'); localStorage.setItem('cpm-v3', JSON.stringify(o.s)); }, { r: rosso, s: SAVE });
+  await page.addInitScript(o => { window.__CPM_GLB = false; window.__CPM_REC = true; if (o.r) window.__CPM_NO_COL286 = 1; localStorage.setItem('cpm-match-speed', '2')/* [giro 557 PO-748] '4' fuori da MATCH_SPEEDS: il gioco lo riscriveva a 1×; '2' e' il 2× vero */; localStorage.setItem('cpm-v3', JSON.stringify(o.s)); }, { r: rosso, s: SAVE });
   await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 120000 });
   await page.waitForFunction(() => !!document.getElementById('root').children.length, null, { timeout: 60000 }); await sleep(1200);
   /* (A) regola pura — solo nel braccio verde */

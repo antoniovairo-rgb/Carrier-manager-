@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "controlli-lunghi-541": "node controlli-lunghi-541.mjs",
+    "controlli-lunghi-557": "node controlli-lunghi-557.mjs",
     "lineetta-181": "node lineetta-181.mjs",
     "altezza-114": "node altezza-114.mjs",
     "prossima-131": "node prossima-131.mjs",
