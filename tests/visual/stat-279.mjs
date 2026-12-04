@@ -12,6 +12,7 @@
    Uso: CPM_CHROME=/opt/pw-browsers/chromium PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node stat-279.mjs --guardiano */
 import fs from 'fs'; import path from 'path';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 543 PO-532] si aspetta il salvataggio, non un tempo fisso */
 
 if (process.argv.includes('--guardiano')) process.env.CPM_GIUDICA = '1';
 const N = +(process.env.CPM_PARTITE279 || 20), VAR_MIN = +(process.env.CPM_VAR_MIN || 0.7), ROSSO = process.env.CPM_ROSSO || '';
@@ -39,7 +40,7 @@ await page.waitForFunction(() => { const r = document.getElementById('root'); re
 await sleep(1500);
 try { await page.getByText('CONTINUA', { exact: false }).first().click({ timeout: 8000 }); } catch (e) {}
 await page.waitForFunction(() => !!window.__CPM_CAREER && !!window.__CPM_STAT279, { timeout: 30000 });
-await sleep(1200);
+await attendiSalvataggio543(page, { motivo: 'stat-279: carriera aperta e salvata' });/* [giro 543] era sleep(1200) */
 
 const leggi = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('cpm-v3')).player; } catch (e) { return null; } });
 
@@ -75,11 +76,15 @@ const uguali = (a, b) => a && b && a.length === b.length && a.every((x, i) => Ma
 
 const partite = [], incoerenti = []; let iter = 0, prima = await leggi();
 while (partite.length < N && iter++ < 600) {
+  const nPasso = await contaSalvataggi543(page);
   const res = await page.evaluate(() => { const C = window.__CPM_CAREER; const r = C.step(); C.dismiss(); return r; });
-  if (res === 'seasonEnd') { await page.evaluate(() => window.__CPM_CAREER.startNewSeason()); await sleep(900); await page.evaluate(() => window.__CPM_CAREER.dismiss()); prima = await leggi(); continue; }
+  if (res === 'seasonEnd') { const nNuova = await contaSalvataggi543(page); await page.evaluate(() => window.__CPM_CAREER.startNewSeason());
+    await attendiSalvataggio543(page, { dopo: nNuova, motivo: 'stat-279: stagione nuova salvata' });/* [giro 543] era sleep(900) */
+    await page.evaluate(() => window.__CPM_CAREER.dismiss()); await attendiSalvataggio543(page, { motivo: 'stat-279: chiusura salvata' }); prima = await leggi(); continue; }
   if (res && String(res).startsWith('blocked:')) { await page.evaluate(() => window.__CPM_CAREER.clearTournaments()); continue; }
   if (res && String(res).startsWith('error:')) { console.log('errore handler: ' + res); break; }
-  await sleep(800); /* l'autosave della carriera e' differito di 600 ms */
+  /* [giro 543] era sleep(800) («l'autosave della carriera e' differito di 600 ms»): si aspetta la scrittura del passo, allineata e ferma */
+  await attendiSalvataggio543(page, { dopo: nPasso, motivo: `stat-279: passo ${res} salvato` });
   const dopo = await leggi(); if (!dopo) break;
   const a = (prima && prima.matchHistory) || [], b = dopo.matchHistory || [];
   if (b.length > a.length && prima && (prima.season === dopo.season)) {
