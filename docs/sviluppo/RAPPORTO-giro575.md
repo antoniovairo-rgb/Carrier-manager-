@@ -72,7 +72,15 @@ Foto per il collaudo a occhio (12 fotogrammi, vista da davanti, dal lato del dif
 
 ## Controlli
 
-ESITI_QUI
+- **`npm run rientro-575`**: verde A ✓ · B ✓ · C 6/6 scene con le clip nuove; rosso (`__CPM_NO_G575` + `CPM_ROSSO575`) B senza clip,
+  C 0/6 con `change-direction` su tutte. `✅ PASS rientro-575` (235 s). Riga nella MAPPA esistente di src/12-13, `mappa-unica` verde.
+- **Catena** `node ci-runner.mjs giro rientro-575 doppio-572 sterzata-570 dribbling-226` (i quattro guardiani dei dribbling + 17
+  sentinelle): **21/21 verdi** su 7.999.246 + rami 570/572 + questo giro, nessun passo ripetuto: rientro-575 (231 s), doppio-572 (214 s),
+  sterzata-570 (202 s), dribbling-226 (648 s), mappa-unica, test:logic, save-compat, replay, migrazione-194, design-system, tema-unico,
+  griglia-mobile, render-3d-023, tunnel-285, home-298, web-237, career-critical, battito-264, partita-vera, gk-dive-sync, schermate-97.
+  Le foto rigenerate da griglia-mobile (`docs/collaudo-grafico`) e la riga di `STABILITA.json` le ho rimesse com'erano.
+- Non girati qui (li gira il treno con la mappa intera, decisione PO 20/11): il gate `validate-situations` e gli altri guardiani della
+  riga di src/12.
 
 ## Cosa resta aperto
 
