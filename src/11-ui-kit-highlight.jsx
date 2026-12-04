@@ -3029,7 +3029,8 @@ function deriveHL(sit,act){
   }
   if(type==="cross"){
     // CINE-7: "secondo palo / palo lontano" va riconosciuto anche dalla label (non solo dal testo) → attiva regia FAR_POST
-    if(/rientr|a rientrare/.test(lbl))variant="cross_cutback";
+    if(/rabona/.test(lbl)&&!(typeof window!=='undefined'&&window.__CPM_NO_G587))variant="cross_rabona";/* [giro 587 PO-759] la rabona ha il suo gesto (rabona587) */
+    else if(/rientr|a rientrare/.test(lbl))variant="cross_cutback";
     else if(/secondo palo|palo lontano|profond|arretrat/.test(lbl)||cn.fpCross)variant="cross_far_post";
     else if(/basso|teso|raso/.test(lbl))variant="cross_low_driven";
     else variant=(act&&hlPreDribble(lbl))?"cross_after_dribble":"cross_near_post";/* [7.999.145 PO-068] il cross dopo la finta (rosso __CPM_NO_DOPPIO148) */

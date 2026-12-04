@@ -228,6 +228,24 @@ const UC576={pass:0.96,strike:0.33};/* contatto della base: `pass` CONTATTO_CLIP
 function _fasi576(K,uc){return K.map(c=>({u:c.f<=1?c.f*uc:uc+(c.f-1)*(1-uc),o:c.o}));}
 function _passo576(base,root,lato,nome,K,uc){const c=_sterzata570(base,root,lato,nome,_fasi576(K,uc));if(c&&base&&base._root34)c._root34=base._root34;return c;}
 /* PASSAGGI576-FINE */
+/* RABONA587-INIZIO */
+/* [giro 587 PO-759 — LA RABONA FATTA DA NOI, ordine dei gesti deciso il 04/12 «Valuta tu, per me ok»: elastico, tunnel, sombrero,
+   rabona, hocus pocus, uno per giro] Dal 01/10 (7.999.95) la scena «Fascia chiusa — cross difficile» offriva «Cross d'esterno» al posto
+   di «Rabona cross», e dal 06/10 la variante cross_rabona si risolveva sul cross normale: nessuna clip. Qui la rabona e' una tabella
+   per la funzione dei passaggi del giro 576 (_passo576 = _sterzata570 in FASE f sul contatto della base `pass`): la gamba che calcia
+   carica DIETRO e passa ALLE SPALLE di quella d'appoggio (coscia F+ = piede verso l'altro lato, polpaccio piegato), colpisce il pallone
+   dall'altra parte del piede d'appoggio con le gambe incrociate, poi si scioglie. Busto un po' indietro e verso il lato del piede che
+   calcia, braccio opposto largo. Tabella scritta per il DESTRO (lato +1 su `pass~m`); lato -1 = specchio sulla base sinistra.
+   Arriva sull'eroe come gesto della CONCLUSIONE (variante cross_rabona, GESTI.cross -> clip 'rabona'). Rosso __CPM_NO_G587. */
+const CHIAVI587=[
+  {f:0.00},
+  {f:0.40,o:{thigh_r:{R:-14,F:14},calf_r:{R:-40},spine_02:{R:4,F:4},upperarm_l:{F:20},upperarm_r:{F:-10}}},
+  {f:0.70,o:{thigh_l:{R:5},calf_l:{R:-10},thigh_r:{R:-10,F:34},calf_r:{R:-70},foot_r:{R:-10},spine_02:{R:8,F:8},upperarm_l:{F:40},upperarm_r:{F:-22}}},
+  {f:1.00,o:{thigh_l:{R:8},calf_l:{R:-14},thigh_r:{R:-16,F:40},calf_r:{R:-48},foot_r:{R:-16,U:16},spine_02:{R:8,F:10},upperarm_l:{F:48},upperarm_r:{F:-26}}},
+  {f:1.40,o:{thigh_l:{R:4},calf_l:{R:-8},thigh_r:{R:14,F:26},calf_r:{R:-24},spine_02:{R:6,F:8},upperarm_l:{F:36},upperarm_r:{F:-18}}},
+  {f:2.00,o:{thigh_r:{R:8,F:8},spine_02:{R:2,F:3},upperarm_l:{F:12}}}];
+function _rabona587(base,root,lato,nome){return _passo576(base,root,lato,nome||('rabona587'+(lato>0?'~m':'')),CHIAVI587,UC576.pass);}
+/* RABONA587-FINE */
 /* VELO578-INIZIO */
 /* [giro 578 PO-759 — IL VELO FATTO DA NOI, censimento gesti PO-754 del 04/12] Il velo non aveva clip: la scena «Fai il velo per il
    compagno!» (gi110) era sospesa dalla pesca (GESTI_PROMESSI, 7.999.97). Qui e' la stessa funzione della sterzata (_sterzata570, base =
@@ -379,6 +397,7 @@ const _PIEDE_CLIP31={'kick':'L','kick~m':'R','pass':'L','pass~m':'R','penalty':'
    come `mx-strike-foward-jog`) ereditano piede e contatto della loro base: il contatto non si sposta (tabelle in fase, _fasi576). */
 for(const _k576 in PASSI576){const _n=PASSI576[_k576][0];_PIEDE_CLIP31[_n]='L';_PIEDE_CLIP31[_n+'~m']='R';CONTATTO_CLIP[_n]=CONTATTO_CLIP['pass'];CONTATTO_CLIP[_n+'~m']=CONTATTO_CLIP['pass~m'];
   _PIEDE_CLIP31[_n+'-corsa']='R';_PIEDE_CLIP31[_n+'-corsa~m']='L';CONTATTO_CLIP[_n+'-corsa']=CONTATTO_CLIP['mx-strike-foward-jog'];CONTATTO_CLIP[_n+'-corsa~m']=CONTATTO_CLIP['mx-strike-foward-jog~m'];}
+_PIEDE_CLIP31['rabona587']='L';_PIEDE_CLIP31['rabona587~m']='R';CONTATTO_CLIP['rabona587']=CONTATTO_CLIP['pass'];CONTATTO_CLIP['rabona587~m']=CONTATTO_CLIP['pass~m'];/* [giro 587 PO-759] la rabona sulla base `pass`: stesso piede e stesso contatto */
 function _scegliGesto23(a,want,ai,chiave,lbl,lato){
   const _nm=x=>((x&&x.getClip&&x.getClip())||{}).name,W=(typeof window!=='undefined')?(window.__CPM_VAR23=window.__CPM_VAR23||{}):{};
   const _segna=(act,r)=>{try{const n=r||_nm(act)||'?';(W[want]=W[want]||{})[n]=(W[want][n]||0)+1;
@@ -2400,6 +2419,9 @@ function ThreeMatchView(props){
           const _sR=_mxAnims23.find(x=>x&&x.name==='mx-strike-foward-jog'),_sL=_mxAnims23.find(x=>x&&x.name==='mx-strike-foward-jog~m');
           if(_sR&&_sL&&_sR._root34){const _rt=av.mx.getRoot();if(!_sR._ps576){_sR._ps576={};for(const k of ['cross','longPass']){const [n,K]=PASSI576[k];_sR._ps576[k]={R:_passo576(_sR,_rt,1,n+'-corsa',K,UC576.strike),L:_passo576(_sL,_rt,-1,n+'-corsa~m',K,UC576.strike)};}}
             const g={};for(const k of ['cross','longPass']){const c=_sR._ps576[k];const aR=_mk576(c.R),aL=_mk576(c.L);if(aR)g[k]={R:aR,L:aL||aR};}av._gCorsa576=g;}}catch(_e576){}}
+        /* [giro 587 PO-759] la rabona: tabella CHIAVI587 con la funzione dei passaggi (_passo576) su `pass` (sinistro) e `pass~m` (destro), come il cross
+           del giro 576; il piede dell'eroe sceglie fra le due (_PIEDE_CLIP31). Senza le basi o col rosso __CPM_NO_G587 non c'e' (la variante torna al cross). */
+        out.rabona=null;if(av._gVar&&_mxAnims23.length&&!(typeof window!=='undefined'&&window.__CPM_NO_G587)){try{const _pb=_clip1(map.pass),_pm=_mxAnims23.find(x=>x&&x.name==='pass~m');if(_pb&&_pm){const _rt=av.mx.getRoot();if(!_pb._rb587)_pb._rb587={L:_rabona587(_pb,_rt,-1),R:_rabona587(_pm,_rt,1)};const _mk587=c=>{if(!c)return null;const a=av.mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);return a;};const aL=_mk587(_pb._rb587.L),aR=_mk587(_pb._rb587.R);if(aL&&aR){out.rabona=aL;av._gVar.rabona=[aL,aR];}}}catch(_e587){}}
         try{const M=(window.__CPM_MKG23=window.__CPM_MKG23||{chiamate:0,conVarianti:0,clip:0});M.chiamate++;M.clip=_mxAnims23.length;if(av._gVar&&Object.keys(av._gVar).length)M.conVarianti++;}catch(_e){}};
 
       /* [7.907.0 — D7] costruzione dei 23 CH38 (eroe + 21 + arbitro) estratta in funzione RIUSABILE, parametrica
@@ -4643,7 +4665,7 @@ function ThreeMatchView(props){
         shot_chip:{clip:'kick',prof:'campana'},shot_volley:{clip:'volley',prof:'tesa'}},
       penalty:{base:{clip:'penalty',prof:'tesa'},penalty_panenka:{clip:'penalty',prof:'campana'}},
       freekick:{base:{clip:'kick',prof:null}},
-      cross:{base:{clip:'cross',prof:'campana'},cross_near_post:{clip:'cross',prof:'campana'},cross_far_post:{clip:'cross',prof:'campana'},cross_low_driven:{clip:'cross',prof:'tesa'},cross_cutback:{clip:'pass',prof:null},cross_after_dribble:{clip:'cross',prof:'campana'}},
+      cross:{base:{clip:'cross',prof:'campana'},cross_near_post:{clip:'cross',prof:'campana'},cross_far_post:{clip:'cross',prof:'campana'},cross_low_driven:{clip:'cross',prof:'tesa'},cross_cutback:{clip:'pass',prof:null},cross_after_dribble:{clip:'cross',prof:'campana'},...((typeof window!=='undefined'&&window.__CPM_NO_G587)?{}:{cross_rabona:{clip:'rabona',prof:'campana'}})/* [giro 587 PO-759] la rabona ha la sua clip (rabona587); col rosso torna all'alias del cross */},
       header:{base:{clip:'header',prof:null},header_diving:{clip:'header',prof:'tesa'},header_far_post:{clip:'header',prof:null}},
       dribble:{base:{clip:'dribble',prof:null},dribble_feint:{clip:'finta',prof:null},dribble_inside:{clip:'rientro',prof:null}/* [giro 575 PO-755] fatti da noi (_rientro575/_finta575); col rosso __CPM_NO_G575 i gesti sono la vecchia `change` */,dribble_outside:{clip:'sterzata',prof:null}/* [giro 570 PO-525] la sterzata fatta da noi (_sterzata570); col rosso __CPM_NO_G570 il gesto `sterzata` e' la vecchia `change` */,double_step:{clip:'doppio',prof:null}/* [giro 572 PO-505] il doppio passo fatto da noi (_doppio572); col rosso __CPM_NO_G572 il gesto `doppio` e' la vecchia `change` */,roulette:{clip:'ruleta',prof:null}},
       pass:{base:{clip:'pass',prof:null},pass_ground:{clip:'shortPass',prof:null},pass_lofted:{clip:'longPass',prof:'campana'},one_two:{clip:'shortPass',prof:null},heel:{clip:'heel',prof:null}/* [giro 578 PO-759] il tacco ha la sua clip (tacco576, giro 576) */},

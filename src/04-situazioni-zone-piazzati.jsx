@@ -155,10 +155,11 @@ const GESTI_PROMESSI=[
 /* [giro 578 PO-759] velo (clip velo578, fatta da noi sulla conduzione) e tacco (clip tacco576 del giro 576) hanno il loro gesto: la scena
    «Fai il velo per il compagno!» torna nella pesca e il tacco torna fra le opzioni. Rosso __CPM_NO_G578 (di nuovo scollegati). */
 /* [giro 584 PO-759] l'elastico (clip elastico584, fatta da noi sulla conduzione): gi93 torna «Elastico in area!». Rosso __CPM_NO_G584. */
-const GESTI_COLLEGATI={velo:'velo578',tacco:'tacco576',elastico:'elastico584'};
+/* [giro 587 PO-759] la rabona (clip rabona587, fatta da noi sul passaggio): «Fascia chiusa» torna a offrire «Cross di rabona». Rosso __CPM_NO_G587. */
+const GESTI_COLLEGATI={velo:'velo578',tacco:'tacco576',elastico:'elastico584',rabona:'rabona587'};
 const _G578={velo:1,tacco:1};
 function richiedeDi(t){const out=[];for(const [k,re] of GESTI_PROMESSI)if(re.test(t||""))out.push(k);return out;}
-function gestoCollegato(k){if(GESTI_COLLEGATI[k]&&!(_G578[k]&&typeof window!=='undefined'&&window.__CPM_NO_G578)&&!(k==='elastico'&&typeof window!=='undefined'&&window.__CPM_NO_G584))return true;try{const w=typeof window!=='undefined'&&window.__CPM_GESTI_COLLEGATI;return !!(w&&w[k]);}catch(_e){return false;}}
+function gestoCollegato(k){if(GESTI_COLLEGATI[k]&&!(_G578[k]&&typeof window!=='undefined'&&window.__CPM_NO_G578)&&!(k==='elastico'&&typeof window!=='undefined'&&window.__CPM_NO_G584)&&!(k==='rabona'&&typeof window!=='undefined'&&window.__CPM_NO_G587))return true;try{const w=typeof window!=='undefined'&&window.__CPM_GESTI_COLLEGATI;return !!(w&&w[k]);}catch(_e){return false;}}
 function _noRichiede(){return typeof window!=='undefined'&&!!window.__CPM_NO_RICHIEDE;}
 function azioneDisegnabile(a){if(!a||_noRichiede())return true;return (a.richiede||[]).every(gestoCollegato);}
 function sitSospesa(sit){if(!sit||_noRichiede())return false;if((sit.richiede||[]).some(k=>!gestoCollegato(k)))return true;
@@ -281,7 +282,7 @@ S("🌀 Difensore di fronte — come lo superi?",["bordo","area"],{x:[72,95],y:[
 S("🔄 Il cross arriva alto — tentazione assoluta in area!",["area"],{x:[84,97],y:[25,75]},{x:[85,94],y:[35,65]},[
   A("🔄 Rovesciata spettacolare","fisico",14,"goal","miss",22),A("🦵 Colpo di testa normale","fisico",4,"goal","miss",14),A("🔙 Controllo e appoggio","tecnica",1,"assist","intercept",6)],true,0,"🔄 Il cross arriva alto. Tenti la rovesciata? Alta difficoltà, massima gloria!","special",null,{pressure:"high",support:2,nearby_def:3,lanes:[]}),
 S("🦶 Fascia chiusa — cross difficile, angolo stretto!",["trequarti","bordo"],{x:[60,85],y:[10,30]},{x:[65,78],y:[15,40]},[
-  A("🦶 Cross d'esterno","passaggio",10,"assist","miss",18),A("⚡ Cross normale","passaggio",3,"assist","intercept",10),A("🎯 Tiro a giro","tiro",5,"goal","miss",14)],false,3,"🦶 Hai spazio sulla fascia. Tenti il cross d'esterno per sorprendere la difesa?","special",null,{pressure:"medium",support:0,nearby_def:2,lanes:["overlap_left"]}),
+  A("🦶 Cross di rabona","passaggio",10,"assist","miss",18),A("⚡ Cross normale","passaggio",3,"assist","intercept",10),A("🎯 Tiro a giro","tiro",5,"goal","miss",14)],false,3,"🦶 Hai spazio sulla fascia. Tenti la rabona per sorprendere la difesa?","special",null,{pressure:"medium",support:0,nearby_def:2,lanes:["overlap_left"]})/* [giro 587 PO-759] la rabona ha la sua clip (rabona587): tornano l'azione e la domanda di prima del 7.999.95 */,
 
 /* === NUOVE SITUATIONS SPRINT 27 === */
 /* Tiro da 30 metri */
