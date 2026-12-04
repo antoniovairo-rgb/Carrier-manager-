@@ -2942,6 +2942,7 @@ function _aerialContactY0(P,isHL,isResult,preStrike){
 function hlPreDribble(label){try{if(typeof window!=='undefined'&&window.__CPM_NO_DOPPIO148)return null;}catch(_e){}
   const l=String(label||'').toLowerCase();
   if(/elastic|flip.?flap/.test(l)&&!(typeof window!=='undefined'&&window.__CPM_NO_G584))return 'elastico';/* [giro 584 PO-759] l'elastico prima della giocata: clip fatta da noi (elastico584, src/12) */
+  if(/sombrero/.test(l)&&!(typeof window!=='undefined'&&window.__CPM_NO_G586))return 'sombrero';/* [giro 586 PO-759] il sombrero prima della giocata: clip fatta da noi (sombrero586, src/12) e pallone sopra il difensore */
   if(/\bvelo\b/.test(l)&&!(typeof window!=='undefined'&&window.__CPM_NO_G578))return 'velo';/* [giro 578 PO-759] il velo prima della giocata: clip fatta da noi (velo578, src/12) */
   if(/roulette|ruleta|veronica|marsiglies|giravolta/.test(l))return 'roulette';
   if(/doppio passo|step-?over/.test(l))return 'double_step';
@@ -3213,6 +3214,12 @@ function buildHLTimeline(hl,o){
        lo scatto finale andava di 2 verso l'ESTERNO. Da largo (18 o piu' dal centro), se l'azione promette il rientro, lo scatto
        taglia dentro fino a 11 dal centro (dentro la larghezza dell'area piccola piu' un passo) e avanza meno; il marcatore resta
        sull'esterno, saltato. Le altre conduzioni e i dribbling non larghi restano com'erano. */
+    /* [giro 586 PO-759] IL SOMBRERO: il pallone sale sopra il difensore e l'eroe gli gira attorno per riprenderlo dietro di lui. Il tratto
+       «feint» dura 0,7 s e porta l'eroe OLTRE il difensore (che resta dov'e', vedi src/12 _du226.s586x); poi lo scatto e il tiro. */
+    if(hl.pre==='sombrero'&&!(typeof window!=='undefined'&&window.__CPM_NO_G586)){
+      beats[beats.length-1]={tag:'feint',dur:0.7,ball:{from:'HERO',to:'HERO',kind:'dribble'},moves:[mv('HERO',sx+11,clamp(sy+side*2,6,94),true),mv('DEF1',sx+7,sy)]};
+      B('burst',0.40,{from:'HERO',to:'HERO',kind:'dribble'},[mv('HERO',sx+18,clamp(sy+side*1,6,94),true),mv('DEF1',sx+8,clamp(sy+side*1,6,94))]);
+    } else
     if(_lat364>=18&&!_no364('R')&&/rientr|accentr|converg|taglia dentro/i.test(String(o.lbl||''))){
       const _yi=50+_sg364*11,_xb=Math.min(sx+11,90);
       beats[beats.length-1]={tag:'feint',dur:0.30,ball:{from:'HERO',to:'HERO',kind:'dribble'},moves:[mv('HERO',sx+5,clamp(sy-_sg364*4,6,94),true),mv('DEF1',sx+8,clamp(sy+_sg364*2,6,94))]};
