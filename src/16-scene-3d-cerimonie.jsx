@@ -2122,7 +2122,28 @@ function _cotto496(M,pelleHex,poi){if(!_v496()||_x496('F')){let c=null;try{c=_cu
   _dopo496(passo);}
 /* prossimo compito senza la pinza di 4 ms di setTimeout annidati (MessageChannel); il disegno resta fra un compito e l'altro */
 let _MC496=null;const _MCQ496=[];
-function _dopo496(f){try{if(!_MC496&&typeof MessageChannel!=='undefined'){_MC496=new MessageChannel();_MC496.port1.onmessage=()=>{const g=_MCQ496.shift();if(g)g();};}if(_MC496){_MCQ496.push(f);_MC496.port2.postMessage(0);return;}}catch(_e){}setTimeout(f,0);}
+function _dopo496(f){try{if(!_MC496&&typeof MessageChannel!=='undefined'){_MC496=new MessageChannel();_MC496.port1.onmessage=_msg534;}if(_MC496){_MCQ496.push(f);_MC496.port2.postMessage(0);return;}}catch(_e){}setTimeout(f,0);}
+/* [giro 534 · PO-734] NELLE SCHERMATE D'ATTESA LE TESTE RESPIRANO. Misurato (misura-534.mjs, partita vera, banco): sul runner il battito
+   delle schermate d'attesa (scheda del prepartita e formazioni) arrivava a 574-740 ms con la pre-cottura del 502 e a 0 ms senza (braccio
+   rosso di teste-502, treno del 04/12); sul banco a CPU x4 le fette delle teste (lettura, cottura, salvataggio: tutte passano da _dopo496)
+   correvano A RAFFICA, un compito dietro l'altro senza un attimo libero, per 118-152 ms di fila, e si sommavano al disegno del cambio di
+   schermata (scheda → formazioni: 226 ms di buco, 58 delle teste). Qui, SOLO nelle schermate d'attesa (fase 'matchday' e 'formations'):
+     1) RESPIRO: una raffica di compiti delle teste dura al massimo 50 ms; poi il filo principale resta libero 12 ms prima del compito
+        dopo (misurato a CPU x1: con 30/16 le teste pronte all'ingresso scendevano da 66/66 a 54/66; con 50/12 il lavoro resta ~80%). L'ordine della fila non cambia (i messaggi si rimandano, i compiti restano in _MCQ496 nell'ordine in cui sono).
+     2) CAMBIO DI SCHERMATA: per 400 ms dopo un cambio di fase le teste aspettano (il disegno della schermata nuova passa da solo).
+     3) TOCCO: per 250 ms dopo un tocco o un tasto le teste aspettano (la risposta al tocco passa da sola).
+   Fuori dalle schermate d'attesa (ingresso in campo, partita, cerimonie) niente cambia: li' comandano i giri 496/502/508.
+   Testimone window.__CPM_RES534 {respiri, attese, raffica (ms max di una raffica nelle schermate d'attesa)}. Rosso __CPM_NO_G534. */
+const _RES534={b0:0,ult:0,fase:'',tf:0,tin:0,debito:0,timer:0,respiri:0,attese:0,raffica:0,tocco:false};
+function _v534(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G534);}catch(_e){return true;}}
+function _attende534(a){const R=_RES534;try{if(!_v534())return 0;const f=String(window.__CPM_FASE496||'');if(f!==R.fase){R.fase=f;R.tf=a;}if(f!=='matchday'&&f!=='formations')return 0;
+  if(!R.tocco){R.tocco=true;try{const su=()=>{R.tin=_ora502();};window.addEventListener('pointerdown',su,{capture:true,passive:true});window.addEventListener('keydown',su,{capture:true,passive:true});}catch(_e){}}
+  if(a-R.tf<400){R.attese++;return 400-(a-R.tf);}if(R.tin&&a-R.tin<250){R.attese++;return 250-(a-R.tin);}
+  if(R.ult&&a-R.ult<=4&&a-R.b0>50){R.respiri++;return 12;}return 0;}catch(_e){return 0;}}
+function _msg534(){const R=_RES534,a=_ora502(),w=_attende534(a);
+  if(w>0){R.debito++;if(!R.timer)R.timer=setTimeout(()=>{R.timer=0;const n=R.debito;R.debito=0;for(let i=0;i<n;i++){try{_MC496.port2.postMessage(0);}catch(_e){}}},w);return;}
+  const g=_MCQ496.shift();if(!g)return;if(a-R.ult>4)R.b0=a;try{g();}finally{R.ult=_ora502();const f=R.fase;if(f==='matchday'||f==='formations'){const d=R.ult-R.b0;if(d>R.raffica)R.raffica=Math.round(d);}
+    try{if(typeof window!=='undefined')window.__CPM_RES534={respiri:R.respiri,attese:R.attese,raffica:R.raffica};}catch(_e){}}}
 /* [giro 474 · difetto 5] IL RILIEVO DEL VISO. La testa ripulita conserva l'ESPRESSIONE del modello del pacchetto: arcata sopraccigliare
    a spigolo e inclinata verso il naso, bocca piegata in giu', e sulla fronte i resti delle ciocche scolpite. Sotto una luce radente
    (la notte) quel rilievo fa ombra e ogni volto, anche il piu' sereno, sembra accigliato. Qui il rilievo si NEUTRALIZZA nella geometria:
