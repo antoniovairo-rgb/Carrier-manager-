@@ -1,6 +1,6 @@
 {
- "versione": "7.999.233",
- "precedente": "7.999.232",
+ "versione": "7.999.234",
+ "precedente": "7.999.233",
  "quando": "2026-12-01T08:02:57.358Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
@@ -8,15 +8,17 @@
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro529-tunnel-nero in main (7.999.233)"
+  "Unione sviluppo/giro528-acquisti-senza-soldi in main (7.999.234)",
+  "Unione sviluppo/giro531-confronto-procuratore in main (7.999.234)",
+  "Unione sviluppo/giro533-cronaca-testo-grande in main (7.999.234)"
  ],
- "nota": "Giro 529 (niente parete nera dietro la bocca del tunnel, PO-722 b). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Giri 528 (acquisti senza soldi spenti, PO-721), 531 (confronto col procuratore in una schermata, PO-728), 533 (cronaca col testo grande, PO-732). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 6,
-  "verdi": 6,
-  "dettaglio": "tunnel-529 + rosso, tunnel-245 + rossi, test:logic, save-compat, deploy-326, mappa-unica"
+  "guardiani": 11,
+  "verdi": 11,
+  "dettaglio": "acquisti-528, confronto-531, cronaca-testo-533 (verde + rosso), testo-grande-400 90/90, design-system, griglia-mobile, career-critical, test:logic, save-compat, deploy-326, mappa-unica"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T08:20:00Z"
+ "data": "2026-12-04T08:55:00Z"
 }
