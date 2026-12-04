@@ -4774,15 +4774,20 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
   const isRelegated=!_isYouth99&&_hasLower98&&playerPos>=numTeams-3;/* [6.99.0] in Primavera non si retrocede */
   const isPromoted=!_isTopFlight132&&playerPos<=2&&!isChampion;
   // Sprint 132: European zone flags for top-flight leagues
-  const _isCL132=_isTopFlight132&&playerPos>=1&&playerPos<=3&&!isChampion;
-  const _isEL132=_isTopFlight132&&playerPos>=4&&playerPos<=5;
-  const _isConL132=_isTopFlight132&&playerPos===6;
+  /* [PO-765] la coppa del posto e' quella che il rollover assegna (coppaPerPosto763 / postiEuropa530): senza serie B 1-2 CL · 3 EL · 4 Conf.
+     Prima qui c'erano 1-4 / 5-6 / 7 per ogni lega. Rosso __CPM_NO_G765 = com'era. */
+  const _g765=!(typeof window!=='undefined'&&window.__CPM_NO_G765);
+  const _pe765=_g765?postiEuropa530(_curLg99):7;
+  const _cp765=(_g765&&_isTopFlight132&&playerPos>=0&&playerPos<_pe765)?coppaPerPosto763(_curLg99,playerPos):null;
+  const _isCL132=_g765?(_cp765==="UCL"&&!isChampion):(_isTopFlight132&&playerPos>=1&&playerPos<=3&&!isChampion);
+  const _isEL132=_g765?_cp765==="UEL":(_isTopFlight132&&playerPos>=4&&playerPos<=5);
+  const _isConL132=_g765?_cp765==="UECL":(_isTopFlight132&&playerPos===6);
   const _isEuroZone132=_isCL132||_isEL132||_isConL132;
   // [7.157.0 collaudo PO «qualificato in Conference ma la competizione non è partita»] AUDIT: il motore è corretto
   //   (top-7 → Europa: 1-4 Champions · 5-6 Europa · 7° Conference), ma la Salernum aveva chiuso 8° = un posto
   //   SOTTO lo spot Conference → nessuna Europa, e la schermata non lo diceva. Scelta PO: regola invariata +
   //   AVVISO trasparente quando si manca l'Europa per un soffio (8°, subito sotto il 7° Conference).
-  const _justMissedEuro132=_isTopFlight132&&!isChampion&&!isRelegated&&!_isEuroZone132&&playerPos===7;
+  const _justMissedEuro132=_isTopFlight132&&!isChampion&&!isRelegated&&!_isEuroZone132&&playerPos===_pe765&&_pe765>0;
   const bgColor=isChampion?"rgba(245,158,11,0.14)":(isPromoted||_isEuroZone132)?"rgba(34,197,94,0.12)":isRelegated?"rgba(239,68,68,0.12)":TH.surface2;/* [7.178.0 RC-15] */
   const borderColor=isChampion?"#fde68a":(isPromoted||_isEuroZone132)?"#bbf7d0":isRelegated?"#fecaca":TH.cardBorder;
   const statusEmoji=isChampion?"🏆":_isCL132?"🌍":_isEL132?"🟠":_isConL132?"🟢":isPromoted?"⬆️":isRelegated?"⬇️":"🏁";
@@ -4945,7 +4950,7 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
         {/* [7.157.0] «a un soffio dall'Europa»: 8° = subito sotto lo spot Conference (7°) → l'Europa non parte. Chiarisce PERCHÉ, così non sembra un bug. */}
         {_justMissedEuro132&&<div style={{marginTop:8}}>
           <div style={{fontSize:FS.body,fontWeight:900,color:TH.goldText,letterSpacing:0.3}}>🎯 A un soffio dall'Europa!</div>
-          <div style={{marginTop:3,fontSize:FS.caption,fontWeight:700,color:TH.muted,fontStyle:"italic"}}>8° posto — la zona Conference chiude al 7°. Bastava una posizione: l'anno prossimo l'Europa è a un passo.</div>
+          <div style={{marginTop:3,fontSize:FS.caption,fontWeight:700,color:TH.muted,fontStyle:"italic"}}>{(_pe765+1)+"° posto — la zona "+(_pe765===2?"Coppa dei Campioni":"Conference")+" chiude al "+_pe765+"°."} Bastava una posizione: l'anno prossimo l'Europa è a un passo.</div>
         </div>}
       </section>
       <section data-cpm="finestagione-numeri-v2" style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",background:TH.card,border:"1px solid "+TH.cardBorder,borderRadius:RAD.lg,padding:"12px 4px",marginBottom:_sb(SP.sm)}}>
