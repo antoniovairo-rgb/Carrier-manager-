@@ -2193,13 +2193,25 @@ function _chioma470(geo,M,kf){const S=TESTE470,T=THREE,n=geo.attributes.position
   g.setAttribute('normal',new T.BufferAttribute(nor,3));if(geo.boundingSphere)g.boundingSphere=geo.boundingSphere.clone();else g.computeBoundingSphere();g.boundingSphere.radius+=0.06;g.userData.mosso470=mosso;return g;}
 const _lin470=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
 /* il materiale: quello della testa gia' tinto dal giro 225/240 (stessa compensazione delle luci), con la trama cotta al posto di quella del pacchetto */
-function _materiale470(base,U){const S=TESTE470,T=THREE,gia=S.fatti.get(base);if(gia&&gia.n===U.n)return base;const sotto=(gia&&gia.sotto)||base,c=sotto.clone();c.userData=Object.assign({},sotto.userData||{});S.fatti.set(c,{n:U.n,sotto});
+/* [giro 532 · PO-730, decisione PO 02/12 «Rosso noto ora, correggi poi»] LE TESTE COTTE USCIVANO PIU' CHIARE DEL RITRATTO. La compensazione
+   delle luci (RESA240 → uK470) e' tarata sulla pelle del CORPO e sulla mediana del riquadro della figurina (ombre comprese); la testa cotta
+   e' il ritratto stesso, e confrontata con la STESSA ZONA del ritratto (testimone _rif532: stessa camera, stessi pixel) usciva piu' chiara e
+   piu' slavata: ritiro di giorno 12 teste su 12, +8,1 L* di mediana; partita +3,0 di notte e +2,4 di giorno (misura-532.mjs). Un fattore
+   per canale, per scena e ora, sulla sola PELLE delle teste cotte (fuori dalla chioma cotta, cov8): corpo, collo, capelli e riccioli non
+   cambiano. Scene non misurate: 1. Tarato con le iterazioni di misura-532 (rapporto 532). Rosso window.__CPM_NO_G532 (fattore 1 ovunque). */
+const D532={'ritiro-day':[0.77,0.731,0.739],'ritiro-dusk':[0.683,0.786,0.848],partita:{night:[0.947,0.97,0.964],day:[0.985,0.924,0.958],dusk:[0.95,0.912,0.925]}};
+const _g532=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G532);
+let _D532P=null;/* partita: un vettore condiviso (come la compensazione viva del giro 240), aggiornato con l'ora della partita (src/12) */
+function _d532(chiave,tod){try{const t=(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_D532)||null;if(!_g532())return [1,1,1];const r=(t&&t[chiave])||D532[chiave];if(Array.isArray(r))return r;if(r&&typeof r==='object')return r[tod]||r.night||[1,1,1];return [1,1,1];}catch(_e){return [1,1,1];}}
+function d532Partita(tod){try{if(typeof THREE==='undefined')return;if(!_D532P)_D532P=new THREE.Vector3(1,1,1);const q=_d532('partita',tod);_D532P.set(q[0],q[1],q[2]);}catch(_e){}}
+function _materiale470(base,U,av){const S=TESTE470,T=THREE,gia=S.fatti.get(base);if(gia&&gia.n===U.n)return base;const sotto=(gia&&gia.sotto)||base,c=sotto.clone();c.userData=Object.assign({},sotto.userData||{});S.fatti.set(c,{n:U.n,sotto});
   const pg=U.rit.pe,tg=[_lin470(pg[0]),_lin470(pg[1]),_lin470(pg[2])],u225=sotto.userData&&sotto.userData.u225,bs=[203,133,109],fb=(sotto.userData&&sotto.userData.lin240===false)?(v=>v/255):_lin470;
   const pm=u225?[fb(bs[0])*u225.x,fb(bs[1])*u225.y,fb(bs[2])*u225.z]:tg,K=new T.Vector3(pm[0]/Math.max(tg[0],1e-3),pm[1]/Math.max(tg[1],1e-3),pm[2]/Math.max(tg[2],1e-3));S.fatti.get(c).K=K;
   let mk496=null;if(_v496x('C')&&U.rit&&U.rit.cotta&&U.rit.cotta.cov8){const R=U.rit;if(!R.mk496){const t=new T.DataTexture(R.cotta.cov8,S.S,S.S,T.LuminanceFormat,T.UnsignedByteType);t.flipY=false;t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;R.mk496=t;}mk496=R.mk496;}
+  const d532v=(sotto.userData&&sotto.userData.auto240)?(_D532P||(d532Partita('night'),_D532P)):(()=>{const q=_d532((av&&av.userData&&av.userData.scena240)||'');return new T.Vector3(q[0],q[1],q[2]);})();S.fatti.get(c).d532=d532v;/* [giro 532] */
   const prima=sotto.onBeforeCompile,chiave=sotto.customProgramCacheKey?sotto.customProgramCacheKey():'';c.map=U.tex;if(c.color)c.color.set(0xffffff);
-  c.onBeforeCompile=(sh,r)=>{try{if(prima)prima.call(sotto,sh,r);}catch(_e){}sh.uniforms.uK470={value:K};sh.uniforms.uResa470=sh.uniforms.uResa240||{value:new T.Vector3(1,1,1)};
-    sh.fragmentShader='uniform vec3 uK470;\nuniform vec3 uResa470;\n'+sh.fragmentShader.replace('#include <color_fragment>','{vec3 t470=texture2D(map,vUv).rgb;diffuseColor.rgb=pow(t470,vec3(2.2))*uK470*uResa470;diffuseColor.a=1.0;}\n#include <color_fragment>');
+  c.onBeforeCompile=(sh,r)=>{try{if(prima)prima.call(sotto,sh,r);}catch(_e){}sh.uniforms.uK470={value:K};sh.uniforms.uResa470=sh.uniforms.uResa240||{value:new T.Vector3(1,1,1)};sh.uniforms.uD532={value:d532v};if(mk496)sh.uniforms.uMk532={value:mk496};
+    sh.fragmentShader='uniform vec3 uK470;\nuniform vec3 uResa470;\nuniform vec3 uD532;\n'+(mk496?'uniform sampler2D uMk532;\n':'')+sh.fragmentShader.replace('#include <color_fragment>','{vec3 t470=texture2D(map,vUv).rgb;diffuseColor.rgb=pow(t470,vec3(2.2))*uK470*uResa470*'+(mk496?'mix(uD532,vec3(1.0),texture2D(uMk532,vUv).r)':'uD532')+';diffuseColor.a=1.0;}\n#include <color_fragment>');
     /* [giro 496 · PO-713] IL VELO SUI CAPELLI SCURI. Misurato (misura-496-capelli.mjs): l'albedo della chioma a luce piatta e' gia' piu' scuro
        della figurina (×0,76), ma sotto le luci del giorno la chioma esce ×1,83: un velo ADDITIVO di +16-20 di luminanza, la speculare del
        materiale della pelle, che su un capello scuro domina e lo fa «marrone». Dove la cottura dice chioma (cov8, la stessa copertura)
@@ -2208,7 +2220,7 @@ function _materiale470(base,U){const S=TESTE470,T=THREE,gia=S.fatti.get(base);if
   c.customProgramCacheKey=()=>chiave+'|t470'+(mk496?'|s496':'');c.needsUpdate=true;return c;}
 function _veste470(av){try{const U=av&&av.userData&&av.userData.testa470;if(!U||!U.tex||!U.mod||typeof THREE==='undefined')return 0;const S=TESTE470;let fatti=0;
     av.traverse(m=>{if(!m.isMesh||!m.material)return;const src=Array.isArray(m.material)?m.material:[m.material];let testa=false;
-      const nx=src.map(b=>{if(!b)return b;const nome=(b.userData&&b.userData.base225)||(/^KorwardNativeHair_/.test(b.name)?'Material.002':b.name);if(nome!=='Material.002')return b;testa=true;return _materiale470(b,U);});
+      const nx=src.map(b=>{if(!b)return b;const nome=(b.userData&&b.userData.base225)||(/^KorwardNativeHair_/.test(b.name)?'Material.002':b.name);if(nome!=='Material.002')return b;testa=true;return _materiale470(b,U,av);});
       if(!testa)return;m.material=Array.isArray(m.material)?nx:nx[0];fatti++;
       if(!m.userData.geo0_470)_nasc508(m.userData,'geo0_470',m.geometry);const lod=S.LOD[m.userData.geo0_470.attributes.position.count];if(!lod||m.userData.chioma470===U.n)return;m.userData.chioma470=U.n;
       _geo470(lod,geo=>{const U2=av.userData.testa470;if(!U2||U2.n!==U.n)return;try{const kf491=_corp491(m);m.geometry=_chioma470(geo,U2.mod,kf491);U2.g491=kf491||U2.g491||null;U2.geo=(U2.geo||0)+1;if(lod!=='lod2')_nodo470(av,m,U2);_ricci478(av,m,U2,lod);}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}});});
@@ -2736,6 +2748,21 @@ function rifaiPelle240(av){try{const u=av&&av.userData;if(u&&u.fig240&&u.fig240.
 /* TESTIMONE (solo con window.__CPM_G240W={chiedi:true}, armato dalla sonda/guardiano pelle-240): per ogni corpo CGTrader visibile della
    scena, chi e' (userData.chi240 sul corpo o su un genitore), che testa ha (variante dei capelli) e il COLORE RESO del viso: primo piano
    del viso con le luci e lo sviluppo della scena, mediana dei pixel di pelle al centro. Sola lettura: un fotogramma di prova per corpo. */
+/* [giro 532 · PO-730] TESTIMONE «STESSA ZONA DEL RITRATTO» (solo con window.__CPM_G240W.rif532, sola lettura). Il primo piano del testimone
+   240 legge la pelle RESA del viso; qui, con la stessa camera e sugli STESSI pixel, si disegna la sola testa cotta col ritratto com'e'
+   (trama cotta, senza luci ne' compensazioni, uscita lineare: i valori sRGB della figurina) e il resto del corpo in verde puro, che si scarta.
+   r.rif532 = mediana del ritratto su quei pixel, r.reso532 = mediana della resa sugli stessi pixel: il confronto della decisione PO 02/12. */
+function _rif532(renderer,cam2,c,px,n,R,Wd,Hd,r,W){try{const T=THREE,S=TESTE470;let av=null;for(let x=c.ms[0],k=0;x&&k<16&&!av;x=x.parent,k++)if(x.userData&&x.userData.testa470)av=x;
+  const U=av&&av.userData.testa470;r.cotta532=!!(U&&U.tex&&U.pronta);if(!r.cotta532)return;
+  const tmp=[],verde=new T.MeshBasicMaterial({color:0x00ff00,skinning:true,toneMapped:false,fog:false}),rit=new T.MeshBasicMaterial({map:U.tex,skinning:true,toneMapped:false,fog:false}),sw=[];tmp.push(verde,rit);
+  for(const m of c.ms){const a=Array.isArray(m.material)?m.material:[m.material];sw.push([m,m.material]);const nx=a.map(mt=>{const f=mt&&S.fatti&&S.fatti.get(mt);return (f&&f.K)?rit:verde;});m.material=Array.isArray(m.material)?nx:nx[0];}
+  const oe=renderer.outputEncoding,ac=renderer.autoClear,cc=renderer.getClearColor(new T.Color()),ca=renderer.getClearAlpha(),tm=renderer.toneMapping;
+  try{renderer.outputEncoding=T.LinearEncoding;renderer.toneMapping=T.NoToneMapping;renderer.setClearColor(0x00ff00,1);renderer.autoClear=false;renderer.clear(true,true,true);for(const m of c.ms)if(m.visible)renderer.render(m,cam2);
+    const gl=renderer.getContext(),p2=new Uint8Array(n*n*4);gl.readPixels(Math.round(Wd/2)-R,Math.round(Hd/2)-R,n,n,gl.RGBA,gl.UNSIGNED_BYTE,p2);
+    const a=[[],[],[]],b=[[],[],[]];for(let i=0;i<px.length;i+=4){if(!(px[i]>px[i+1]&&px[i+1]>px[i+2]&&px[i]>70))continue;if(p2[i]<8&&p2[i+1]>247&&p2[i+2]<8)continue;if(p2[i]+p2[i+1]+p2[i+2]<30)continue;for(let k=0;k<3;k++){a[k].push(p2[i+k]);b[k].push(px[i+k]);}}
+    const md=z=>{z.sort((x,y)=>x-y);return z[z.length>>1];};r.px532=a[0].length;if(a[0].length>=30){r.rif532=a.map(md);r.reso532=b.map(md);}
+    if(W.foto532&&W.foto532.length<(W.fotoMax532||0)){const fx=(buf)=>{const cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d'),im=g.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n*4;x++)im.data[y*n*4+x]=(x%4===3)?255:buf[(n-1-y)*n*4+x];g.putImageData(im,0,0);return cv.toDataURL('image/png');};W.foto532.push({nome:r.nome,resa:fx(px),ritratto:fx(p2)});}
+  }finally{renderer.outputEncoding=oe;renderer.toneMapping=tm;renderer.autoClear=ac;renderer.setClearColor(cc,ca);for(const [m,mt] of sw)m.material=mt;for(const t of tmp)t.dispose();}}catch(_e){r.err532=String(_e&&_e.message||_e);}}
 function misuraPelle240(scena,renderer,scene,camera){try{if(typeof window==='undefined'||typeof THREE==='undefined')return;const W=window.__CPM_G240W;if(!W||!W.chiedi||!renderer||!scene)return;
   if(W.scena&&String(scena).indexOf(W.scena)!==0)return;W.chiedi=false;const T=THREE,per=new Map();
   scene.traverseVisible(o=>{if(!o.isSkinnedMesh||!o.skeleton||!o.skeleton.bones||!o.skeleton.bones.length)return;const k=o.skeleton.bones[0];let c=per.get(k);if(!c){c={ms:[],bs:o.skeleton.bones};per.set(k,c);}c.ms.push(o);});
@@ -2761,7 +2788,7 @@ function misuraPelle240(scena,renderer,scene,camera){try{if(typeof window==='und
       per.forEach(o2=>{if(o2!==c)for(const m of o2.ms){if(m.visible){m.visible=false;vic.push(m);}}});
       renderer.render(scene,cam2);for(const o of vic)o.visible=true;const R=Math.max(4,Math.min(Math.floor((Math.min(Wd,Hd)-2)/2),Math.round(Hd*((W.raggio>0&&W.raggio<=0.3)?W.raggio:0.05)))),n=2*R+1,px=new Uint8Array(n*n*4);/* [giro 331] il lato del riquadro letto lo puo' chiedere chi arma il testimone (W.raggio, frazione dell'altezza; senza, il 5% di sempre). MISURATO nella serata: il primo piano punta 7 cm sopra l'osso della testa, cioe' alla BOCCA; con la testa che si muove nel saluto il riquadro del 5% cade ora sulle labbra (194,110,93) ora sulla guancia (224,170,141), e lo stesso viso sta a 2,4 o a 27 dalla figurina. Con un riquadro largo la mediana e' della pelle del viso, non del punto dove cade il centro */gl.readPixels(Math.round(Wd/2)-R,Math.round(Hd/2)-R,n,n,gl.RGBA,gl.UNSIGNED_BYTE,px);
       const q=[[],[],[]];for(let i=0;i<px.length;i+=4){if(px[i]>px[i+1]&&px[i+1]>px[i+2]&&px[i]>70){q[0].push(px[i]);q[1].push(px[i+1]);q[2].push(px[i+2]);}}
-      r.px=q[0].length;if(q[0].length>=30)r.reso=q.map(z=>{z.sort((x,y)=>x-y);return z[z.length>>1];});if(W.foto&&W.foto.length<(W.fotoMax||0)){try{const S=Math.min(Wd,Hd,360),fx=new Uint8Array(S*S*4);gl.readPixels(Math.round(Wd/2-S/2),Math.round(Hd/2-S/2),S,S,gl.RGBA,gl.UNSIGNED_BYTE,fx);const cv=document.createElement('canvas');cv.width=S;cv.height=S;const g2=cv.getContext('2d'),im=g2.createImageData(S,S);for(let y=0;y<S;y++)for(let x=0;x<S*4;x++){const v=fx[(S-1-y)*S*4+x];im.data[y*S*4+x]=(x%4===3)?255:v;}g2.putImageData(im,0,0);W.foto.push(cv.toDataURL('image/jpeg',0.85));}catch(_e){}}}catch(_e){}
+      r.px=q[0].length;if(q[0].length>=30)r.reso=q.map(z=>{z.sort((x,y)=>x-y);return z[z.length>>1];});if(W.rif532)_rif532(renderer,cam2,c,px,n,R,Wd,Hd,r,W);if(W.foto&&W.foto.length<(W.fotoMax||0)){try{const S=Math.min(Wd,Hd,360),fx=new Uint8Array(S*S*4);gl.readPixels(Math.round(Wd/2-S/2),Math.round(Hd/2-S/2),S,S,gl.RGBA,gl.UNSIGNED_BYTE,fx);const cv=document.createElement('canvas');cv.width=S;cv.height=S;const g2=cv.getContext('2d'),im=g2.createImageData(S,S);for(let y=0;y<S;y++)for(let x=0;x<S*4;x++){const v=fx[(S-1-y)*S*4+x];im.data[y*S*4+x]=(x%4===3)?255:v;}g2.putImageData(im,0,0);W.foto.push(cv.toDataURL('image/jpeg',0.85));}catch(_e){}}}catch(_e){}
     out.corpi.push(r);});
   for(const o of veli)o.visible=true;
   out.maschera={stato:_MASC240.stato,capelli:_MASC240.cap};

@@ -2193,7 +2193,7 @@ function ThreeMatchView(props){
          premiazione e festa, che usano questi stessi corpi). Chi ha un nome (i ventuno + l'eroe) prende i capelli dalla classe della
          sua figurina e la pelle dal colore misurato sul ritratto, con lo stesso metodo della serata (giro 225: aspettoFigurina225,
          _pelle225). Arbitro, panchine, mascotte e assistenti non hanno figurina: restano dal seme. Rosso __CPM_NO_G240. */
-      const _resaViva240=new THREE.Vector3(1,1,1);sr.current._resa240=()=>{try{const q=resa240('partita',tod);_resaViva240.set(q[0],q[1],q[2]);}catch(_e){}};sr.current._resa240();/* la compensazione delle luci di base dell'ora (giorno · tramonto · notte): un vettore condiviso da tutti i materiali di pelle */
+      const _resaViva240=new THREE.Vector3(1,1,1);sr.current._resa240=()=>{try{const q=resa240('partita',tod);_resaViva240.set(q[0],q[1],q[2]);if(typeof d532Partita==='function')d532Partita(tod);/* [giro 532] fattore delle teste cotte per l'ora della partita */}catch(_e){}};sr.current._resa240();/* la compensazione delle luci di base dell'ora (giorno · tramonto · notte): un vettore condiviso da tutti i materiali di pelle */
       const _aspetto240=(proc,appr)=>{try{if(!proc||proc._nf==null||proc._nf===''||typeof _g240!=='function'||!_g240()||typeof aspettoFigurina225!=='function')return appr;const fg=aspettoFigurina225(proc._nf);if(!fg)return appr;return Object.assign({},appr||{},fg.hair?{hair:fg.hair}:null,{_fig240:fg});}catch(_e){return appr;}};
       /* [giro 412 · PO-612 — rosso __CPM_NO_G412] STATURA E CORPORATURA DALLA FIGURINA. Misurato (misura-412, ingresso, 22 corpi): la
          figurina dichiara 165-195 cm e un peso, ma in partita ogni corpo non-eroe era alto 1,8 (fisso: ~189 cm suola-cima per tutti) e
