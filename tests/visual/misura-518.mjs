@@ -43,6 +43,15 @@ export async function percorri(b, port, vp, init, cb, attesa) {
     await page.waitForFunction(() => { const D = window.__CPM_R481_DBG; return D && D.uomini.length && D.uomini.every(u => { const h = u.av.userData.cpmNativeHair; return h && h.applied; }); }, null, { timeout: 60000 }).catch(() => {});
     for (let k = 0; k < 14; k++) {
       await sleep(attesa || 2600);
+      /* [giro 534] il testimone __CPM_R518 si scrive ogni 12 fotogrammi (src/16): sul treno (pochi fotogrammi al secondo) dopo 2,6 s di parete
+         poteva essere ancora quello della pagina PRIMA (notte del 04/12: arrivo·arrivo·tifosi·tifosi·…·foto·foto). Si aspetta che dica la scena
+         che la pagina dichiara (data-scena518, o data-modo senza il giro 518) e poi una sua scrittura fresca, cosi' il repertorio delle clip
+         ha almeno due letture. Tetto 40 s: se non arriva si misura lo stesso e il giudizio lo dice. */
+      await page.waitForFunction(() => { const d = document.querySelector('[data-cpm=ritiro489]'); if (!d || d.style.display === 'none') return true;
+        const att = d.getAttribute('data-scena518') || d.getAttribute('data-modo'); const s = window.__CPM_R518;
+        if (!(s && s.scena === att)) { window.__CPM_R518_PRIMA534 = null; return false; }
+        if (!window.__CPM_R518_PRIMA534) { window.__CPM_R518_PRIMA534 = s; return false; } return s !== window.__CPM_R518_PRIMA534; }, null, { timeout: 40000, polling: 100 }).catch(() => {});
+      await page.evaluate(() => { window.__CPM_R518_PRIMA534 = null; });
       const pg = { n: k, scroll: await misuraScroll(page), firma: await firma(page) };
       if (cb) await cb(page, pg, k);
       out.pagine.push(pg);

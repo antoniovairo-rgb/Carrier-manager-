@@ -37,7 +37,7 @@ function braccio(nome, env) {
       if (g) { A.fr += g.n; A.loco += g.loco; A.sul += (g.sul | 0); Ff.fr += g.n; Ff.sul += (g.sul | 0);
         for (const [k, z] of Object.entries(g.cause || {})) { if (SCIV.test(k)) continue; const c = A.cause[k] || (A.cause[k] = { c: 0, sk: 0, d: 0 }); c.c += z.c; c.sk += z.sk; c.d += z.d; } }
       for (const [k, B] of Object.entries(e.v.b)) if (k.endsWith('|ferma')) { A.cont += B.cont; A.sk += B.sk; Ff.cont += B.cont; Ff.sk += B.sk; }
-      for (const p of e.v.ep) { if (p[10] !== 'ferma' || SCIV.test(p[6] || '')) continue; A.ep.push(p[3]); if (p[11] != null && p[11] > 0.5 && p[12] != null && p[12] > 0.05) A.epCorsa.push(p[3]); } }
+      for (const p of e.v.ep) { if (p[10] !== 'ferma' || SCIV.test(p[6] || '')) continue; A.ep.push(p[3]); if (p[11] != null && p[11] > 0.5 && p[12] != null && p[12] > 0.05) { A.epCorsa.push(p[3]); (A.epCD || (A.epCD = [])).push({ fam: f, gi: e.gi, out: e.out, hl: p[0], clip: p[1], fase: p[2], cm: p[3], gesto: p[6], lod: p[7], corsa: p[11], cad: p[12] }); } } }
     console.log(`  ${nome.padEnd(5)} ${f.padEnd(9)} corpi-fotogrammi a radice ferma ${Ff.fr} · corsa sul posto ${Ff.fr ? (100 * Ff.sul / Ff.fr).toFixed(1) : '—'}% · scivola ${Ff.cont ? (100 * Ff.sk / Ff.cont).toFixed(1) : '—'}% (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   }
   return A;
@@ -59,6 +59,9 @@ const sulV = pct(V.sul, V.fr), sulR = pct(R.sul, R.fr), skV = pct(V.sk, V.cont),
 const c1 = sulV <= 3, c2 = sulR >= 5, c3 = !V.epCorsa.length || medC < 5, c4 = skV <= skR + 3;
 console.log(`\n  [${c1 ? 'ok' : 'NO'}] verde: corsa sul posto ${f1(sulV)}% <= 3%`);
 console.log(`  [${c2 ? 'ok' : 'NO'}] rosso __CPM_NO_G455: corsa sul posto ${f1(sulR)}% >= 5% (il guardiano vede il difetto)`);
+/* [giro 534] notte del 04/12: UN appoggio da 55 cm (su 192) e nessun dettaglio per cercarlo; sul banco 0 su 236/189/210 (CPU x1/x4/x6). Ora il
+   guardiano stampa scena, clip, gesto e dettaglio di ogni appoggio con la corsa accesa del verde, cosi' il prossimo si puo' riprodurre. */
+if (V.epCD && V.epCD.length) V.epCD.slice(0, 8).forEach(d => console.log('  (verde, appoggio con la corsa accesa) ' + JSON.stringify(d)));
 console.log(`  [${c3 ? 'ok' : 'NO'}] verde: appoggi a radice ferma con la corsa accesa ${V.epCorsa.length}, mediana ${f1(medC)} cm < 5 cm`);
 console.log(`  [${c4 ? 'ok' : 'NO'}] verde non peggiora: scivola a radice ferma ${f1(skV)}% <= rosso ${f1(skR)}% + 3`);
 console.log(`  (dichiarato, non giudicato: bersaglio PO «~2-3% e appoggio mediano < 5 cm» per TUTTE le cause — verde ${f1(skV)}% · ${f1(q(V.ep, 0.5))} cm)`);

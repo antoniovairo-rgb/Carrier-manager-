@@ -21,7 +21,10 @@ async function braccio(rosso) {
   await page.waitForFunction(() => window.__CPM_GLB_READY, null, { timeout: 60000 }).catch(() => {});
   await page.evaluate(() => window.__CPM_FORCE_WALKOUT && window.__CPM_FORCE_WALKOUT());
   let fermi = 0, calmi = 0, inWalk = 0, corpi = 0; const t0 = Date.now(); let visto = false;
-  while (Date.now() - t0 < 90000) { await sleep(500);
+  /* [giro 534] il walkout si segue fino alla sua FINE (tempo di scena), non per 90 s di parete: sul treno del 04/12 la scena avanzava a ~1/7
+     del reale e a 90 s i corpi erano ancora in cammino (182 letture ferme contro le 200 richieste; sul banco con la CPU contesa 97, la scena
+     a 6,9 s di 16). Tetto 90 s per VEDERE il walkout, poi fino a 480 s di parete per finirlo. */
+  while (Date.now() - t0 < (visto ? 480000 : 90000)) { await sleep(500);
     const r = await page.evaluate(() => ({ ph: window.__CPM_PHASE && window.__CPM_PHASE(), c: Object.values((window.__CPM_WALK197 || {}).c || {}) }));
     if (r.ph !== 'walkout') { if (visto) break; continue; } visto = true; inWalk++; corpi = Math.max(corpi, r.c.length);
     for (const x of r.c) { if (x.it == null || x.sp >= 0.5 || (x.run || 0) > 0.3) continue; fermi++; if (x.it <= 1.05) calmi++; } }
