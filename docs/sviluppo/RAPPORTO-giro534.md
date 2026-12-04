@@ -59,3 +59,39 @@ Fuori dalle schermate d'attesa niente cambia. Testimone `window.__CPM_RES534`. R
   livelli bassi): spezzarli cambierebbe la firma del disco 502 e non e' servito per il guardiano.
 - Il giro 532 (teste cotte piu' scure) lavora su src/16: questo giro tocca solo il pianificatore `_dopo496` e un blocco nuovo prima di
   `_neutro474`, niente nella cottura.
+
+---
+
+## Ripresa dopo lo stop del rilascio (04/12 mattina)
+
+**Cosa ha fermato il rilascio** (banco della madre): teste-502 P rosso 2 volte su 2 sul ramo (pronte a 5 s 51/66 e 54/66, cotte 18/21;
+disco della seconda sessione 17-18/21) contro main verde 5/5 (66/66, 21/21, battito 83 ms). La prima taratura (raffica 50 ms + 12 ms
+VUOTI, pausa 400 ms) toglieva tempo alla cottura: la pre-cottura non finiva piu' entro il prepartita.
+
+**Riprodotto sul mio banco nella stessa corsa** (`misura-534.mjs`, braccio main = `__CPM_NO_G534`, che e' esattamente il percorso di main):
+a CPU x2 teste cotte all'ingresso 7 contro 10 di main, pronte 21/66 contro 30/66; a CPU x1 la cottura finiva in 18,4 s contro 16,6 s.
+
+**Tarature provate** (teste cotte all'ingresso, CPU x1.25, ramo contro main nella stessa corsa; rumore fra due corse ±2):
+
+| taratura | ramo | main |
+|---|---|---|
+| 50 ms + 12 ms vuoti, pausa 400 | x2: 7 · pronte 21/66 | x2: 10 · 30/66 |
+| 80 ms + 4 ms vuoti | x2: 8 · 27/66 | x2: 9 · 30/66 |
+| 100 ms + 4 ms vuoti, pausa 250 | 16 · 17 | 17 · 19 |
+| respiro condizionato ai timer fermi | 15 · 17 | 18 · 18 (scartato: il rosso non si separava piu', catena verde 427 ms) |
+| solo pause / solo respiro | 18 · 17 / 17 · 17 | — |
+| **finale: 100 ms poi la fila dei timer (0 ms vuoti), pausa 150, fette 16 ms** | **17 · 16 · 16** | **16 · 17 · 16** |
+
+Con la taratura finale: CPU x1 21/21 cotte, 66/66 a 0 s e a 5 s, cottura in 18,0-18,1 s contro 18,8 s di main nella stessa serie.
+
+**Controlli dopo la ritaratura:**
+- `respiro-534` ✅ 2/2. Il criterio principale ora e' la QUOTA del lavoro delle teste in catene oltre 250 ms (a CPU x4): verde 0-0,015,
+  rosso 0,439-0,484 (soglie ≤ 0,10 e ≥ 0,20); catena massima verde 151-281 ms (≤ 450), rosso 526-2.523 (≥ 400). La catena massima da sola
+  non bastava: nel rosso una corsa e' scesa a 526 ms. Nelle coppie a x1.25 la quota e' 0 sul ramo e 0,82-0,88 su main.
+- `teste-502` verde ✅ 5/5 (P 66/66 · 66/66 · battito 68 ms · 21/21; D 21/21 dal disco) · rosso ✅ 3/3.
+- `teste-496` ✅ · `test:logic` ✅ · `mappa-unica` ✅ · `check-src` ✅.
+- Non rigirati dopo la ritaratura: `volti-507`, `capelli-526`, `teste-470` (verdi sulla prima taratura; la ritaratura cambia solo i tempi
+  del pianificatore nelle schermate d'attesa, non cio' che si cuoce: la firma del disco 502 non cambia).
+
+**Resta aperto:** il banco della madre e' piu' lento del mio: che teste-502 P resti ≥ 60/66 la' non posso confermarlo senza rigirarlo.
+Sul mio banco al limite (x1.25) ramo e main sono alla pari nella stessa corsa.
