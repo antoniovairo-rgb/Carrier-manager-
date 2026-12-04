@@ -707,6 +707,20 @@ const SCIA151=0.35;
    campo congelato: la PORTA vista dal dischetto col tiro deciso dal motore della serie (direzione, alto/basso, fuori, parato), e un
    quadro di PREMIAZIONE (coppa, titolo, punteggio) con la riga che dice che e' la versione 2D. Nessun asset: CSS ed emoji.
    Gli esiti restano quelli di soState/soFx (nessuna decisione nuova). */
+/* [giro 527 · PO-704 — rosso __CPM_NO_G527] TITOLO E SOTTOTITOLO DELLA FESTA DA UN POSTO SOLO. Il titolo viene dal tipo di trofeo,
+   il sottotitolo dal nome della cerimonia: quando il nome dice la stessa cosa del titolo («CAMPIONI!» sotto «CAMPIONI!», foto
+   472-dopo-360x640-cima) il sottotitolo si toglie. La promozione non e' un titolo vinto: «PROMOSSI!». Usata dalla banda della
+   rassegna (due forme) e dalla testata della premiazione 3D. */
+function testiFesta527(c){
+  const k=c&&c.kind;const nome=(c&&c.name)?String(c.name):"";
+  if(typeof window!=='undefined'&&window.__CPM_NO_G527)return{titolo:k==="league"?"CAMPIONI!":k==="int"?"TRIONFO!":"TITOLO VINTO!",sotto:nome||null};
+  const titolo=k==="league"?"CAMPIONI!":k==="int"?"TRIONFO!":k==="promo"?"PROMOSSI!":"TITOLO VINTO!";
+  const n=(x)=>String(x||"").toUpperCase().replace(/[^A-Z0-9À-Ý]/g,"");
+  const ns=n(nome);
+  const doppio=!ns||ns===n(titolo)||(n(titolo).indexOf(ns)===0)||ns==="CAMPIONI"||ns==="TITOLO"||ns==="TITOLOVINTO"||ns==="TRIONFO"||ns==="PROMOSSI";
+  return{titolo,sotto:doppio?null:nome};
+}
+try{if(typeof window!=='undefined')window.__CPM_TESTI527=testiFesta527;}catch(_e527){}
 function Riserva2D205({fase,soState=null,soFx=null,ceremony=null,kitCasa="#8e1f33",kitOspiti="#e2e8f0",golCasa=0,golOsp=0,siglaCasa="",siglaOsp="",squadra="",stretto=false}){
   const [tirato,setTirato]=React.useState(false);
   const k=fase==="shootout"&&soFx?soFx:null,key=k?k.key:null;
@@ -2808,7 +2822,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     if(soState.done){
       const t=setTimeout(()=>{soDoneRef.current=true;
         const _fin=(context==="euroMondiale_ko"&&player.euroMondiale?.koPhase==="final")||(context==="euro_ko"&&player.euro?.phase==="final")||(context==="cup"&&(player.cup?.round||0)>=4)||(context==="nationsCup"&&!!player.nationsCupQueue?.isFinal);/* [7.327.0 collaudo PO «ho vinto ai rigori e non e' partito il festeggiamento 3D»] la finale di Coppa delle Nazioni mancava dal cancello: il 7.72.2 le aveva dato i RIGORI (_koSeed natcup|final) ma nessuno le aveva dato la CERIMONIA — vinta ai rigori si andava dritti a ended */
-        if(soState.won&&_fin){setCeremony({name:context==="cup"?"COPPA NAZIONALE":context==="nationsCup"?"COPPA DELLE NAZIONI":"CAMPIONI!",kind:context==="cup"?"cup":context==="nationsCup"?"int":"euro"});setPhase("ceremony");}
+        if(soState.won&&_fin){/* [giro 527 PO-704] finale ai rigori: il trofeo ha il SUO nome (titleStakes), non «CAMPIONI!» generico */const _ts527=(!(typeof window!=='undefined'&&window.__CPM_NO_G527)&&titleStakes&&titleStakes.name)?titleStakes:null;setCeremony(_ts527?{name:_ts527.name,kind:_ts527.kind||"cup"}:{name:context==="cup"?"COPPA NAZIONALE":context==="nationsCup"?"COPPA DELLE NAZIONI":"CAMPIONI!",kind:context==="cup"?"cup":context==="nationsCup"?"int":"euro"});setPhase("ceremony");}
         else setPhase("ended");
       },3600);
       return()=>clearTimeout(t);
@@ -12318,8 +12332,8 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                 ):(
                 <div style={{position:"absolute",top:0,left:0,right:0,zIndex:24,pointerEvents:"none",padding:"14px 12px",textAlign:"center",background:"linear-gradient(180deg,rgba(94,15,29,0.72),rgba(94,15,29,0))"}}>
                   <div style={{fontSize:FS.caption,letterSpacing:3,color:"#f0b33a",fontWeight:800}}>🏆 PREMIAZIONE</div>
-                  <div style={{fontSize:isNarrow?20:26,fontWeight:900,color:"#fff",letterSpacing:1,marginTop:2,textShadow:"0 2px 10px rgba(0,0,0,0.6)"}}>{ceremony?.kind==="league"?"CAMPIONI!":ceremony?.kind==="int"?"TRIONFO!":"TITOLO VINTO!"}</div>
-                  {ceremony?.name&&<div style={{fontSize:isNarrow?12:14,color:"#ffe9b8",fontWeight:700,marginTop:1}}>{ceremony.name}</div>}
+                  <div style={{fontSize:isNarrow?20:26,fontWeight:900,color:"#fff",letterSpacing:1,marginTop:2,textShadow:"0 2px 10px rgba(0,0,0,0.6)"}}>{testiFesta527(ceremony).titolo}</div>
+                  {testiFesta527(ceremony).sotto&&<div style={{fontSize:isNarrow?12:14,color:"#ffe9b8",fontWeight:700,marginTop:1}}>{testiFesta527(ceremony).sotto}</div>}
                 </div>)}
                 {/* [7.31.0] chiusura blocco premiazione qui sotto; l'overlay RIGORI è il Fragment successivo */}
                 <button onClick={skipCeremony} data-cpm="salta" data-pesante213=""/* [giro 213] 767 ms di lavoro sincrono misurati */ className="cpm-t40m" style={{position:"absolute",bottom:14,right:14,zIndex:25,padding:_dito292?"13px 18px":"9px 16px",borderRadius:RAD.xl,border:"1px solid rgba(255,255,255,0.35)",background:"rgba(0,0,0,0.45)",color:"#fff",fontWeight:700,fontSize:FS.body,cursor:"pointer",backdropFilter:"blur(4px)"}}>{ceremony&&ceremony.light?"Salta festeggiamenti →":"Salta premiazione →"}</button>
@@ -13374,15 +13388,15 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
           {ceremony&&!ceremony.light&&_g202()&&(<div data-cpm="festa-v2" style={{margin:"-8px -8px 10px",padding:"8px 12px",borderRadius:RAD.md,background:TINTE.bg,boxShadow:"inset 0 0 0 1.5px "+TINTE.oro,position:"relative",overflow:"hidden",display:"flex",alignItems:"center",gap:12,textAlign:"left"}}>{/* [giro 202] la festa in una banda sola: trofeo accanto al titolo, stesse tre righe */}
             <div style={{fontSize:34,lineHeight:1,flexShrink:0,animation:"trophyRise 1s ease-out, trophyGlow 1.6s ease-in-out infinite 1s"}}>🏆</div>
             <div style={{minWidth:0}}>
-              <div style={{fontSize:FS.h,color:TINTE.testo,letterSpacing:1,textShadow:"0 2px 8px rgba(0,0,0,0.4)",fontFamily:FONT_TV,fontWeight:800,lineHeight:1}}>{ceremony.kind==="league"?"CAMPIONI!":ceremony.kind==="int"?"TRIONFO!":"TITOLO VINTO!"}</div>
-              <div style={{fontSize:FS.caption,fontWeight:700,color:TINTE.oro,marginTop:3,letterSpacing:"0.16em",textTransform:"uppercase"}}>{ceremony.name}</div>
+              <div style={{fontSize:FS.h,color:TINTE.testo,letterSpacing:1,textShadow:"0 2px 8px rgba(0,0,0,0.4)",fontFamily:FONT_TV,fontWeight:800,lineHeight:1}}>{testiFesta527(ceremony).titolo}</div>
+              {testiFesta527(ceremony).sotto&&<div data-cpm="festa-sotto527" style={{fontSize:FS.caption,fontWeight:700,color:TINTE.oro,marginTop:3,letterSpacing:"0.16em",textTransform:"uppercase"}}>{testiFesta527(ceremony).sotto}</div>}
               <div style={{fontSize:FS.caption,color:"rgba(255,255,255,0.85)",marginTop:2}}>{_natCtx686?(player.nation||"Nazionale"):(player.club?.n||player.club?.name||"")} · Stagione {player.season||1}</div>
             </div>
           </div>)}
           {ceremony&&!ceremony.light&&!_g202()&&(<div data-cpm="festa-v2" style={{margin:"-8px -8px 16px",padding:"16px 12px",borderRadius:RAD.md,background:TINTE.bg,boxShadow:"inset 0 0 0 1.5px "+TINTE.oro,position:"relative",overflow:"hidden"}}>{/* [PO-302 tappa 3 · V2Festa] fondo notte con la cornice in oro, titolo in carattere TV */}
             <div style={{fontSize:46,lineHeight:1,animation:"trophyRise 1s ease-out, trophyGlow 1.6s ease-in-out infinite 1s"}}>🏆</div>
-            <div style={{fontSize:FS.display,fontWeight:900,color:TINTE.testo,letterSpacing:1,marginTop:6,textShadow:"0 2px 8px rgba(0,0,0,0.4)",fontFamily:FONT_TV,fontWeight:800,lineHeight:1}}>{ceremony.kind==="league"?"CAMPIONI!":ceremony.kind==="int"?"TRIONFO!":"TITOLO VINTO!"}</div>
-            <div style={{fontSize:FS.caption,fontWeight:700,color:TINTE.oro,marginTop:3,letterSpacing:"0.16em",textTransform:"uppercase"}}>{ceremony.name}</div>
+            <div style={{fontSize:FS.display,fontWeight:900,color:TINTE.testo,letterSpacing:1,marginTop:6,textShadow:"0 2px 8px rgba(0,0,0,0.4)",fontFamily:FONT_TV,fontWeight:800,lineHeight:1}}>{testiFesta527(ceremony).titolo}</div>
+            {testiFesta527(ceremony).sotto&&<div data-cpm="festa-sotto527" style={{fontSize:FS.caption,fontWeight:700,color:TINTE.oro,marginTop:3,letterSpacing:"0.16em",textTransform:"uppercase"}}>{testiFesta527(ceremony).sotto}</div>}
             <div style={{fontSize:FS.caption,color:"rgba(255,255,255,0.85)",marginTop:2}}>{/* [7.686.0 collaudo PO con screenshot: sotto «Coppa delle Nazioni» c'era scritto «FC Merseyside»] CHI ALZA IL TROFEO. Il sottotitolo della premiazione mostrava SEMPRE il club, anche quando il trofeo e' della NAZIONALE: in una Coppa delle Nazioni vinta con la Spagna leggere il nome del club inglese e' una cosa che non sta ne' in cielo ne' in terra. Nei contesti di nazionale si scrive la NAZIONE. */}{_natCtx686?(player.nation||"Nazionale"):(player.club?.n||player.club?.name||"")} · Stagione {player.season||1}</div>
           </div>)}
           </div>
