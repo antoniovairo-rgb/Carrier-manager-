@@ -2411,7 +2411,7 @@ function ThreeMatchView(props){
           const gb=new THREE.Box3().setFromObject(visual);visual.position.y-=gb.min.y;visual.updateMatrixWorld(true);
           visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});
           const kit=fig._isCoach?_suit:(fig._home?_homeKit:_awayKit);
-          if(_m553){try{visual.userData.chi240={nome:_m553.chiave,ruolo:index%8===6?'mister':'vice',tipo:'mister'};visual.userData.m553={chi:(fig._home?'casa':'ospiti')+'-'+(index%8===6?'mister':'vice'),chiave:_m553.chiave,n:_m553.fg.n,h:_m553.h};}catch(_e){}}
+          if(_m553){try{visual.userData.chi240={nome:_m553.chiave,ruolo:index%8===6?'mister':'vice',tipo:'mister',salto:_m553.z|0};visual.userData.m553={chi:(fig._home?'casa':'ospiti')+'-'+(index%8===6?'mister':'vice'),chiave:_m553.chiave,n:_m553.fg.n,h:_m553.h};}catch(_e){}}
           _applyHyperBuild(visual,appr);_applyHyperKit(visual,kit,appr);_applyCgtraderNativeHair(visual,appr);
           const mx=new THREE.AnimationMixer(visual),pose=mx.clipAction(seated?sitClip:idleClip);pose.play();pose.timeScale=seated?0:1;mx.setTime(seated?(window.__CPM_SITT293!=null?+window.__CPM_SITT293:0):(index%3)*0.2);/* seduti: UN fotogramma fermo della clip (il sit-clap vivo era un applauso/mano in testa) — nessun mixer da aggiornare */
           const fb=pat=>{let r=null;visual.traverse(o=>{if(!r&&o.isBone&&pat.test(o.name||''))r=o;});return r;};
@@ -2437,7 +2437,7 @@ function ThreeMatchView(props){
       const _misterCg553=(pk)=>{try{const m=(_staff553()||{}).casaM;if(!m||!pk||!pk.scene)return null;const visual=_cloneHyperVisual(pk,hashStr('mister553'));visual.updateMatrixWorld(true);
         const sk=_skeletonWorldHeight(visual),raw=new THREE.Box3().setFromObject(visual),rawH=sk.height>0.5?sk.height:Math.max(0.1,raw.max.y-raw.min.y);visual.scale.setScalar(_scalaCorpo21()*(m.h/rawH));visual.updateMatrixWorld(true);
         visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});
-        visual.userData.chi240={nome:m.chiave,ruolo:'mister',tipo:'mister'};visual.userData.m553={chi:'premiazione',chiave:m.chiave,n:m.fg.n,h:m.h};
+        visual.userData.chi240={nome:m.chiave,ruolo:'mister',tipo:'mister',salto:m.z|0};visual.userData.m553={chi:'premiazione',chiave:m.chiave,n:m.fg.n,h:m.h};
         _applyHyperBuild(visual,m.ap);_applyHyperKit(visual,{shirt:'#232a35',shorts:'#171b22',socks:'#12141a',shoes:'#0b0b0d'},m.ap);_applyCgtraderNativeHair(visual,m.ap);return visual;}catch(_e){try{console.warn('[CPM-553] mister premiazione',_e&&_e.message);}catch(_ee){}return null;}};
       const _replaceMascotsWithHyper=(pkg,mascots)=>{
         if(!(_hyperFull||(_hyperIntro&&!(typeof window!=='undefined'&&window.__CPM_NO_BIMBI23)))||!mascots||!mascots.length)return [];
@@ -11324,7 +11324,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
               if(W.fr.length<600){const _p=(o)=>{if(!o)return null;o.updateWorldMatrix(true,false);const v=new THREE.Vector3();o.getWorldPosition(v);return[+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(3)];};
                 const _ch=(b)=>b?(b.children||[]).find(c=>c.isBone)||null:null;
                 const _g=_co._glb434;let _hd=null,_pe=null,_tL=null,_tR=null;
-                if(_g&&!_co._bn77){const m={};_g.traverse(b=>{if(!b.isBone)return;const n=(b.name||'').replace(/[:_. ]/g,'').toLowerCase();if(!m.hd&&/head$/.test(n))m.hd=b;if(!m.pe&&/pelvis$|hips$/.test(n))m.pe=b;if(!m.tL&&/(ltoe0?|lefttoebase)$/.test(n))m.tL=b;if(!m.tR&&/(rtoe0?|righttoebase)$/.test(n))m.tR=b;});_co._bn77=m;}
+                if(_g&&!_co._bn77){const m={};_g.traverse(b=>{if(!b.isBone)return;const n=(b.name||'').replace(/[:_. ]/g,'').toLowerCase();if(!m.hd&&/head$/.test(n))m.hd=b;if(!m.pe&&/pelvis$|hips$/.test(n))m.pe=b;if(!m.tL&&/(ltoe0?|lefttoebase)$|^balll$/.test(n))m.tL=b;if(!m.tR&&/(rtoe0?|righttoebase)$|^ballr$/.test(n))m.tR=b;/* [giro 553] + punte del corpo del pacchetto (ball_l/ball_r) */});_co._bn77=m;}
                 const B=_co._bn77||{};
                 const _hL=_co._glbArms434?_ch(_co._fL434):null,_hR=_co._glbArms434?_ch(_co._fR434):null;
                 let _hLp=_p(_hL),_hRp=_p(_hR);
