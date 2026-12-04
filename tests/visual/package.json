@@ -317,6 +317,7 @@
     "pallino-sostituito": "node pallino-sostituito.mjs",
     "completamento": "node completamento.mjs",
     "armo-scelte": "node armo-scelte.mjs",
+    "mister-583": "node mister-583.mjs",
     "varieta-scene": "node varieta-scene.mjs",
     "rndm-conteggio": "node rndm-conteggio.mjs",
     "caduta-eroe": "node caduta-eroe-test.mjs",
