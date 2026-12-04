@@ -49,8 +49,9 @@ Su un telefono lento la rincorsa (0,3 s) puo' ancora non avere un suo fotogramma
 | lotteria-191 (7 bracci) | ✅ verde telefono 6/6 · PC 6/6 · PC CPU ×6 fermo diretto 6/6, sguardo max 0° · rosso 567 fermo diretto 0/6 · rossi B, C, D visti |
 | lotteria-191, prima stesura della sonda (ultimo campione) | ❌ PC normale 1 cambio non giudicato su 6 (non riprodotto in 2 corse isolate): per questo la sonda ora legge ogni fotogramma |
 | mappa-unica | ✅ (lotteria-191 ha gia' le righe di src/12 e src/15) |
-| rigori-296 | _in corso_ |
-| catena del giro | _in corso_ |
+| rigori-296 | ❌ come su main: B1-B4, B6 e C verdi (cerimonia 17,8-18,8 s, ripartenza dopo il rigore del compagno); i bracci rossi B5 e B7 (sigla doppia nella striscia) non si vedono. Rigirati B5,B7 sul build di main 7.999.244: stesso rosso. E' il rosso gia' in `ROSSI-DICHIARATI.json` («ROSSO ANCHE su main»), sulla striscia dei nomi, che questo giro non tocca |
+| catena del giro (`node ci-runner.mjs giro lotteria-191`) | ✅ 18/18: mappa-unica, test:logic, save-compat, replay, migrazione-194, design-system, tema-unico, griglia-mobile, render-3d-023, tunnel-285, home-298, web-237, lotteria-191, career-critical, battito-264, partita-vera, gk-dive-sync, schermate-97 |
+| validate-situations e mappa intera | non girati qui: per la regola del 20/11 li gira il treno. Il gate forza le situazioni e non passa dalla lotteria |
 
 ## Cosa resta aperto
 
