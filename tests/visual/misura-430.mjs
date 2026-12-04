@@ -43,7 +43,7 @@ const sw = (p) => p.evaluate(async () => { const o = { controllo: !!(navigator.s
   return o; }).catch(() => null);
 
 const b = await launchBrowser();
-const ctx = await b.newContext(VP === 'pc' ? { viewport: { width: 1366, height: 768 } } : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+const ctx = await b.newContext(VP === 'pc' ? { viewport: { width: 1366, height: 768 }, serviceWorkers: 'allow' } : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, serviceWorkers: 'allow' }); /* [giro 555] misura il service worker: fuori dal blocco del banco */
 await ctx.addInitScript(AGGANCIO430);
 const out = { url: URLG, vp: VP, quando: new Date().toISOString(), scene: [] };
 const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message).slice(0, 120)));

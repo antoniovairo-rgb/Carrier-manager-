@@ -132,6 +132,17 @@ export async function launchBrowser({ args = [], privacy542 = true } = {}) {
     || (systemChrome && fs.existsSync(systemChrome) ? systemChrome : null);
   if (executablePath) _opts.executablePath = executablePath;
   const br = await chromium.launch(_opts);
+  /* [giro 555 PO-750] IL BANCO GIRA SENZA SERVICE WORKER. Il gioco registra sw.js al primo caricamento; da li' in poi, nello stesso
+     contesto, il service worker serve le richieste ai CDN FUORI dalle rotte di installCdnRoutes e una pagina ricaricata o riaperta
+     resta in attesa della rete (Timeout di prossima-456 e collaudo-471 in sessione cloud dal giro 549). Ogni contesto aperto da
+     questo browser (anche via br.newPage, che passa da newContext) nasce con serviceWorkers:'block', SALVO chi lo dichiara da se':
+     i controlli che giudicano proprio il service worker (sw-cache-120, misura-430) passano serviceWorkers:'allow'.
+     Rosso: CPM_NO_G555=1 (o __CPM_NO_G555=1) = contesti come prima. Guardiano: npm run banco-sw-555. */
+  if (!(process.env.CPM_NO_G555 === '1' || process.env.__CPM_NO_G555 === '1')) {
+    const nc555 = br.newContext.bind(br);
+    br.newContext = async (o = {}, ...r) => nc555(('serviceWorkers' in (o || {})) ? o : { ...(o || {}), serviceWorkers: 'block' }, ...r);
+    br.__CPM_G555 = true;
+  }
   /* [giro 503] CPM_CPU_LENTO=<n>: ogni pagina aperta da questo browser gira con la CPU rallentata n volte (CDP
      Emulation.setCPUThrottlingRate), per riprodurre sul banco il runner GitHub conteso. Solo strumento di collaudo: senza la
      variabile il browser e' quello di sempre. */
