@@ -21,6 +21,7 @@
    Uso: PAR=3 node gol-eroe-154.mjs (campione fisso 10+10 partite, ~35 min) · K=1,2,.. o N=12 K0=12 per altri semi   ·   SOLO=verde|rosso per un braccio solo (misura)   ·   OUT=file.jsonl per le righe. */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { leggiRegistro563 } from './registro-gol-563.mjs';/* [giro 563] regola unica del registro gol (lo 0-0 si giudica) */
 
 const SAVES = { s12: JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.json', import.meta.url))),
   c177: (() => { const d = JSON.parse(fs.readFileSync(new URL('./fixtures/save-c177-s5w20.json', import.meta.url))); return typeof d['cpm-v3'] === 'string' ? JSON.parse(d['cpm-v3']) : d['cpm-v3']; })() };/* dump di localStorage: il salvataggio vero e' la chiave cpm-v3 */
@@ -31,6 +32,7 @@ const SOLO = process.env.SOLO || '';
 const BMIN = +(process.env.BMIN ?? 0.2), BMAX = +(process.env.BMAX ?? 1.2);/* fascia gol dell'eroe per partita: vedi rapporto giro 154 */
 const OUT = process.env.OUT || '';
 const NOPROV = !!process.env.CPM_NOPROV;
+const NO563 = !!process.env.CPM_NO_G563;/* [giro 563] rosso: registro gol assente = dato mancante anche sullo 0-0 (comportamento di prima) */
 const PMIN = Math.max(3, Math.ceil(N / 2));/* [giro 249] pavimento di copertura delle provocazioni: meta' del campione, mai sotto tre (regola 7.495). Non tutte le partite si possono provocare: con l'eroe sostituito o in panchina al 90' il motore non accetta l'eroe battitore (eroeAttivo falso) *//* [giro 249] solo misura: niente rigore provocato (il guardiano com'era) */
 
 async function gioca(b, url, k, rosso) {
@@ -71,12 +73,13 @@ async function gioca(b, url, k, rosso) {
       const M = window.__CPM_MOTORE_OBJ && window.__CPM_MOTORE_OBJ();
       const H = M ? M.HERO : null;
       const E = M && M.pagelle ? (M.pagelle() || []).find(p => p && p.eroe) : null;
-      const log = (M && M._S && M._S._golLog) || null;
+      const log = null;/* [giro 563] il registro si legge sotto, con la regola unica di registro-gol-563.mjs */
       const ev = (window.__CPM_EV && window.__CPM_EV()) || [];
       const chron = ev.filter(e => e && e.ev === 'chronicle').map(e => ({ min: e.min, txt: String(e.txt || '').slice(0, 110) }));
       return { hero: H, log, pagella: E ? { gol: E.gol | 0, assist: E.assist | 0, voto: E.voto } : null, chron,
         acc75: window.__CPM_PAG75 | 0, voto20: window.__CPM_VOTO20, g154: (M && M._S && M._S.conta) ? (M._S.conta.g154 | 0) : null };
     }));
+    { const reg = await page.evaluate(leggiRegistro563, NO563); rec.log = reg.log; rec.vuoto563 = reg.vuoto; rec.tab563 = reg.tab; }/* [giro 563] 0-0 del motore senza registro = nessun gol */
     rec.score = await page.evaluate(() => window.__CPM_SCORE && window.__CPM_SCORE());
     for (let i = 0; i < 6 && rec.registrato == null; i++) {
       rec.registrato = await page.evaluate(() => { const r = window.__CPM_ENDRESULT20 && window.__CPM_ENDRESULT20(); return r ? { gol: r.goals | 0, assist: r.assists | 0, rating: r.rating } : null; });
@@ -110,7 +113,7 @@ await Promise.all(browsers.map(async (b) => {
     let x = await gioca(b, url, k, r);
     if (x.err || !x.log || !x.registrato) { console.log(`  k${k} ${r ? 'rosso' : 'verde'}: ${x.err || 'misura incompleta'} — riprovo una volta`); x = await gioca(b, url, k, r); }
     ris.push(x); if (OUT) fs.appendFileSync(OUT, JSON.stringify(x) + '\n');
-    console.log(`k${k} ${x.save} ${r ? 'rosso' : 'verde'}: ${JSON.stringify(x.score)} · provocato ${x.prov ? x.prov.min + "'" + (x.prov.eroeBatt ? ' eroe' : ' NON eroe' + (x.prov.fuori ? ' (eroe fuori dal campo)' : x.prov.fuori === false ? ' (eroe in campo)' : '')) + ' g154 ' + x.prov.g154 + '→' + x.g154 : '—'} · eroe fluido gol ${x.golFluido ? x.golFluido.length : '?'}${x.golFluido && x.golFluido.length ? ' ' + JSON.stringify(x.golFluido) : ''} · assist fluido ${x.assFluido ? x.assFluido.length : '?'} · scena gol ${x.golScena} ass ${x.assScena} · registrato ${JSON.stringify(x.registrato)} · pagella ${JSON.stringify(x.pagella)} · ${x.fine} ${x.sec}s${x.err ? ' ERR ' + x.err : ''}`);
+    console.log(`k${k} ${x.save} ${r ? 'rosso' : 'verde'}: ${JSON.stringify(x.score)} · provocato ${x.prov ? x.prov.min + "'" + (x.prov.eroeBatt ? ' eroe' : ' NON eroe' + (x.prov.fuori ? ' (eroe fuori dal campo)' : x.prov.fuori === false ? ' (eroe in campo)' : '')) + ' g154 ' + x.prov.g154 + '→' + x.g154 : '—'} · eroe fluido gol ${x.golFluido ? x.golFluido.length : '?'}${x.golFluido && x.golFluido.length ? ' ' + JSON.stringify(x.golFluido) : ''} · assist fluido ${x.assFluido ? x.assFluido.length : '?'} · scena gol ${x.golScena} ass ${x.assScena} · registrato ${JSON.stringify(x.registrato)} · pagella ${JSON.stringify(x.pagella)} · ${x.fine} ${x.sec}s${x.vuoto563 ? ' · registro gol assente col tabellone del motore a 0-0 (giro 563)' : ''}${x.err ? ' ERR ' + x.err : ''}`);
     if (x.racconto && x.racconto.some(a => a.length)) console.log('    cronaca: ' + JSON.stringify(x.racconto));
   }
 }));
@@ -133,7 +136,7 @@ if (SOLO !== 'rosso') {
   for (const x of V) if (x.registrato.gol !== x.pagella.gol || x.registrato.assist !== x.pagella.assist) err.push(`k${x.k} verde: registrato ${x.registrato.gol}+${x.registrato.assist} ≠ pagella ${x.pagella.gol}+${x.pagella.assist}`);
   for (const x of V) if (x.acc75 > 0) err.push(`k${x.k} verde: ${x.acc75} gol dell'eroe accreditati dal live come gioco fluido (giro 75)`);
   if (V.length && !(media >= BMIN && media <= BMAX)) err.push(`verde: gol dell'eroe per partita ${media.toFixed(2)} fuori dalla fascia [${BMIN}, ${BMAX}]`);
-  righe.push(`VERDE: ${V.length}/${N} partite valide · rigori provocati all'eroe passati al compagno ${V.filter(x => x.prov && x.prov.eroeBatt && (x.g154 | 0) > (x.prov.g154 | 0)).length}/${V.filter(x => x.prov && x.prov.eroeBatt).length} · gol eroe fluido ${gf} · assist eroe fluido ${af} · gol eroe in scena ${gs} · gol eroe registrati per partita ${Number.isFinite(media) ? media.toFixed(2) : '—'} (fascia ${BMIN}-${BMAX}) · partite con gol dell'eroe ${V.filter(x => x.registrato.gol > 0).length}/${V.length}`);
+  righe.push(`VERDE: ${V.length}/${N} partite valide · rigori provocati all'eroe passati al compagno ${V.filter(x => x.prov && x.prov.eroeBatt && (x.g154 | 0) > (x.prov.g154 | 0)).length}/${V.filter(x => x.prov && x.prov.eroeBatt).length} · gol eroe fluido ${gf} · assist eroe fluido ${af} · gol eroe in scena ${gs} · gol eroe registrati per partita ${Number.isFinite(media) ? media.toFixed(2) : '—'} (fascia ${BMIN}-${BMAX}) · partite con gol dell'eroe ${V.filter(x => x.registrato.gol > 0).length}/${V.length} · partite 0-0 senza registro (giro 563) ${V.filter(x => x.vuoto563).length}`);
 }
 if (SOLO !== 'verde') {
   const gf = sum(R, x => x.golFluido.length), af = sum(R, x => x.assFluido.length);
