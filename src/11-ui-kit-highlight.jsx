@@ -2941,6 +2941,7 @@ function _aerialContactY0(P,isHL,isResult,preStrike){
    direzione (il «doppio passo» non ha una clip dedicata: si vede il cambio di direzione, dichiarato). */
 function hlPreDribble(label){try{if(typeof window!=='undefined'&&window.__CPM_NO_DOPPIO148)return null;}catch(_e){}
   const l=String(label||'').toLowerCase();
+  if(/\bvelo\b/.test(l)&&!(typeof window!=='undefined'&&window.__CPM_NO_G578))return 'velo';/* [giro 578 PO-759] il velo prima della giocata: clip fatta da noi (velo578, src/12) */
   if(/roulette|ruleta|veronica|marsiglies|giravolta/.test(l))return 'roulette';
   if(/doppio passo|step-?over/.test(l))return 'double_step';
   if(/\brientra e\b|finta a rientrare|rientra sul|rientra col/.test(l))return 'dribble_inside';
@@ -3020,7 +3021,8 @@ function deriveHL(sit,act){
      Misurate tre azioni che promettono «rasoterra» e alzano il pallone fino a 1,80u, fra cui gi111,
      la scena segnalata. Due varianti bastano: una promessa di palla a terra e una di palla alta. */
   if(type==="pass"){
-    if(/uno-?due|dai e vai|triangol/.test(lbl))variant="one_two";
+    if(/\btacc(o|hetto)\b/.test(lbl)&&!(typeof window!=='undefined'&&window.__CPM_NO_G578))variant="heel";/* [giro 578 PO-759] il colpo di tacco ha il suo gesto (tacco576) */
+    else if(/uno-?due|dai e vai|triangol/.test(lbl))variant="one_two";
     else if(/raso ?terra|rasoterra|raso|a terra|piatto|corto|scarico/.test(lbl))variant="pass_ground";
     else if(/lanci|lungo|parabola|campanil|scavalc|alto|pallonett/.test(lbl))variant="pass_lofted";
   }
