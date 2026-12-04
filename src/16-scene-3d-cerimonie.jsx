@@ -1542,6 +1542,26 @@ function _v507(){const M=_VM496;if(M&&M.v507!==undefined)return M.v507;let r=fal
 function _v554(){const M=_VM496;if(M&&M.v554!==undefined)return M.v554;let r=false;try{r=_v507()&&!(typeof window!=='undefined'&&window.__CPM_NO_G554);}catch(_e){}if(M)M.v554=r;return r;}
 function _k554(){let K={a0:50,a1:100};try{const w=typeof window!=='undefined'&&window.__CPM_K554;if(w&&((typeof _CPM_TEST!=='undefined'&&_CPM_TEST)||window.LAB))K=Object.assign({},K,w);}catch(_e){}return K;}
 function _dT554(d,az){if(!(d>0)||!_v554())return d*(1-_ss470(54,74,az));const K=_k554();return d*(1-_ss470(K.a0,K.a1,az));}
+/* [giro 568 · PO-753] TRE PUNTI APERTI DEL 554. Rosso window.__CPM_NO_G568 (tutto come il 554); solo banco: window.__CPM_X568 ('S' stempiati ·
+   'N' nuca) spegne un punto per l'attribuzione, window.__CPM_K568 i parametri.
+   a) STEMPIATI. Misurato (linea-554.mjs): dietro la tempia la linea dei capelli cadeva ancora di 33-45 mm in 8° (capelli pieni: mediana
+      27,5). Causa: la linea e' quella anatomica del pacchetto (che fra 56° e 72° scende di ~60 mm per tutti: e' la basetta) PIU' lo
+      spostamento della tempia che si spegne; i due cali si sommano nello stesso tratto. Qui, SOLO per chi e' stempiato, la linea che ne
+      risulta non scende piu' ripida di K.s mm per grado: dove scenderebbe di piu', resta piu' alta (la tempia scoperta prosegue in diagonale
+      verso l'orecchio). Prima di 50° e dove la linea non e' ripida non cambia niente; spostamento <= 0 identico, bit per bit. K.s = 2,5:
+      misurato, il gradino medio degli stempiati scende a quello dei capelli pieni (provati 3,4 · 3,0 · 2,5).
+   c) NUCA PIU' SCURA DELLA FIGURINA nei ricci (classi C e M, misurata con nuca-568.mjs: −7…−13 L* sulle chiome chiare contro −2 degli
+      altri tagli). Causa misurata: sotto i riccioli di geometria il fondo del 478 ha luce media 0,74 (in sRGB: circa meta' della luce in
+      lineare) e i riccioli coprono solo in parte (senza riccioli la nuca e' 1-5 L* piu' scura ancora). Qui il fondo tiene luce media
+      K.nuca = 0,95 con lo STESSO contrasto (0,42: i ciottoli del 478 erano il contrasto, non la luce). Provati 0,86 e 0,95. Le chiome
+      lisce brizzolate (F, L) restano piu' scure per un'altra causa, misurata e non corretta qui (vedi rapporto 568). */
+function _v568(k){const M=_VM496,c='v568'+(k||'');if(M&&M[c]!==undefined)return M[c];let r=false;try{r=_v554()&&!(typeof window!=='undefined'&&window.__CPM_NO_G568)&&!(k&&typeof window.__CPM_X568==='string'&&window.__CPM_X568.indexOf(k)>=0);}catch(_e){}if(M)M[c]=r;return r;}
+function _k568(){let K={s:2.5,nuca:0.95};try{const w=typeof window!=='undefined'&&window.__CPM_K568;if(w&&((typeof _CPM_TEST!=='undefined'&&_CPM_TEST)||window.LAB))K=Object.assign({},K,w);}catch(_e){}return K;}
+function _att568(az){const S=TESTE470,a=S.dati.att[0],y=S.dati.att[1];let k=0;while(k<a.length-2&&az>a[k+1])k++;const t=Math.min(1,Math.max(0,(az-a[k])/(a[k+1]-a[k])));return y[k]*(1-t)+y[k+1]*t;}
+/* spostamento della linea al lato «lato» e all'azimut az (m): quello del 554, con la pendenza limitata per gli stempiati (tabella per grado, una volta per testa) */
+function _dT568(M,lato,az){const d=M.dTemp[lato];if(!(d>0)||!_v568('S'))return _dT554(d,az);
+  if(!M.t568)M.t568=[null,null];let T=M.t568[lato];if(!T){const s=_k568().s/1000;T=new Float32Array(181);let prec=-1e9;for(let a=0;a<=180;a++){const an=_att568(a),e=an+_dT554(d,a),ec=a>=50?Math.max(e,prec-s):e;T[a]=ec-an;prec=ec;}M.t568[lato]=T;}
+  const x=Math.min(180,Math.max(0,az)),i=Math.min(179,x|0),t=x-i;return T[i]*(1-t)+T[i+1]*t;}
 function _x507(k){try{return typeof window!=='undefined'&&typeof window.__CPM_X507==='string'&&window.__CPM_X507.indexOf(k)>=0;}catch(_e){return false;}}
 function _k507(){let K={a:0.10,D:0.022,fa:0.25,fb:0.8,fn:9};try{const w=typeof window!=='undefined'&&window.__CPM_K507;if(w&&((typeof _CPM_TEST!=='undefined'&&_CPM_TEST)||window.LAB))K=Object.assign({},K,w);}catch(_e){}return K;}
 /* NASO: dopo l'accorciamento del 488 (18 %) e del 493 (14 %) la sporgenza dalla radice resta ~20 mm e la punta e' uno SPIGOLO di profilo (dorso dritto
@@ -1829,7 +1849,7 @@ function _modello470(R,clsF,Vx){const S=TESTE470,riga=R.riga,ang=(S.dati&&S.dati
       const qx=M.mx(px,py,pz,q2),xa=0,xb=qx<0?0:1,az=Math.atan2(Math.abs(dx),dz)*180/Math.PI;
       wf=_ss470(0.15,0.45,uz)*(1-_ss470(50,64,az)*(1-alto))*_ss470(1.596,1.612,py)*(xb>xa?1:0);davanti=_ss470(0.30,0.60,R.camp(R.cap,qx,q2[1]))*(cls==='R'?dens:1)*_ss470(S.YSOPR-0.004,S.YSOPR+0.008,py);/* sotto le sopracciglia il ritratto non decide: la basetta, vista di taglio sul bordo, non si legge di fronte */
       if(M.dTemp){/* lo spostamento della tempia vale alla tempia e si spegne prima della basetta (74°); il bordo e' piu' morbido sulla basetta e sui rasati */
-        const mz=cls==='R'?0.011:(0.004+0.005*_ss470(64,80,az)*(1-_ss470(96,110,az))),zl=_zona474(px,py-_dT554(M.dTemp[dx>0?1:0],az),pz,mz);return ((zl*(1-alto+alto*_ss470(0.25,0.6,Math.max(cimaV,M.cimaC||0)))*dens)*(1-wf)+davanti*wf)*(1-or);}}
+        const mz=cls==='R'?0.011:(0.004+0.005*_ss470(64,80,az)*(1-_ss470(96,110,az))),zl=_zona474(px,py-_dT568(M,dx>0?1:0,az),pz,mz);return ((zl*(1-alto+alto*_ss470(0.25,0.6,Math.max(cimaV,M.cimaC||0)))*dens)*(1-wf)+davanti*wf)*(1-or);}}
     else{wf=_ss470(0.15,0.45,uz)*_ss470(0.6,0.95,R.camp(R.val,q2[0],q2[1]))*(py>S.EY+0.02?1:0);davanti=_ss470(0.22,0.50,R.camp(R.cap,q2[0],q2[1]))*(cls==='R'?dens:1);}
     /* [giro 474 · difetto 2] la maschera del cuoio capelluto e' per VERTICE (gradini di 15 mm sull'attaccatura): nel 474 la copertura la
        decidono il ritratto e la linea anatomica, che sono funzioni continue; la maschera per vertice resta solo allo spostamento */
@@ -1970,7 +1990,7 @@ function* _cuoci470g(M,pelleHex){const Y502=_v502()?255:1023;/* [giro 502] cessi
   const v488c=R.lim&&_v488(),v493g=R.lim&&_v493(),gm493=[];
   /* [giro 493] solo banco: window.__CPM_X493 spegne uno strato per l'attribuzione delle chiazze (S cucitura dei lati · C cucitura del mento · B barba · R ritratto · G accordo della luce sotto la bocca) */
   const X493=(typeof window!=='undefined'&&typeof window.__CPM_X493==='string')?window.__CPM_X493:'';
-  const grana=M.V[3],K502=_k502(M),K507f=K502&&_v507()&&!_x507('F')?_k507():null;
+  const grana=M.V[3],v568N=_v568('N'),K568=_k568(),K502=_k502(M),K507f=K502&&_v507()&&!_x507('F')?_k507():null;
   /* [giro 488] il volto non si porta piu' alla carnagione del catalogo sui bordi (era la toppa arancione su mandibola e mento dei volti
      scuri): tiene OVUNQUE la tinta del ritratto, senza la luce di studio; e' la pelle dei lati che lo segue (cucitura, qui sotto) */
   const eK488=(R.lim&&_v488())?0:1;
@@ -2045,7 +2065,7 @@ function* _cuoci470g(M,pelleHex){const Y502=_v502()?255:1023;/* [giro 502] cessi
         const fili=_n470(th*46,el*5,1.7)*0.6+_n470(th*120,el*9,4.1)*0.4,ricci=_ss470(0.25,0.75,_n470(px*120,py*120,pz*120))*0.6+_n470(px*330,py*330,pz*330)*0.4,gr=fili*(1-grana)+ricci*grana;
         let lum=(0.70-0.16*grana)+(0.62+0.34*grana)*gr;
         if(R.lim){const kv=Math.min(0.6,Math.max(0.2,(R.k4&&R.k4.var)||0.3)),ux=dx/r,uy=dy/r,uz=dz/r;
-          if(grana>=0.9){const w=_ciocche474(px,py,pz,M.passo),cl=w[0],sopra=w[1],hh=w[2];const w2=_ciocche474(px+0.31,py+0.17,pz+0.23,M.passo*0.48)[0];lum=(0.66+0.40*cl+0.10*(w2-0.5))*(1+0.12*sopra*cl)*(0.92+0.16*hh);lum=1+(lum-0.95)*(0.7+0.7*kv);if(_v478())lum=0.74+(lum-0.95)*0.42;/* [giro 478] sotto i riccioli di geometria la trama e' il FONDO in ombra: piu' scura e con meno contrasto (i ciottoli erano questi) */}
+          if(grana>=0.9){const w=_ciocche474(px,py,pz,M.passo),cl=w[0],sopra=w[1],hh=w[2];const w2=_ciocche474(px+0.31,py+0.17,pz+0.23,M.passo*0.48)[0];lum=(0.66+0.40*cl+0.10*(w2-0.5))*(1+0.12*sopra*cl)*(0.92+0.16*hh);lum=1+(lum-0.95)*(0.7+0.7*kv);if(_v478())lum=(v568N?K568.nuca:0.74)+(lum-0.95)*0.42;/* [giro 478] sotto i riccioli di geometria la trama e' il FONDO in ombra: piu' scura e con meno contrasto (i ciottoli erano questi) */}
           else{const gf=_fili474(ux,uy,uz,grana>0.2?1:0),amp=0.10+0.30*kv;lum=1+(gf-0.5)*2*amp+0.06*Math.cos((_flusso474(ux,uy,uz)[1]-0.95)*3.2);
             if(grana>0.2){const w=_ciocche474(px,py,pz,0.017);lum*=0.90+0.16*w[0];}}}
         let h0=ca[0]*lum,h1=ca[1]*lum,h2=ca[2]*lum;

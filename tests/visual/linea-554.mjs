@@ -10,7 +10,7 @@ const MAN = JSON.parse(fs.readFileSync(new URL('../../assets/portraits/ai/manife
 const man = n => MAN.find(x => +x.id.replace(/\D/g, '') === +n);
 export async function linee(camp, no) { const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
   const ctx = await b.newContext({ viewport: { width: 300, height: 300 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
-  await p.addInitScript(([no, k]) => { if (no) window.__CPM_NO_G554 = 1; if (k) window.__CPM_K554 = JSON.parse(k); }, [no, process.env.CPM_K554 || '']);
+  await p.addInitScript(([no, k, k8, x8, n8]) => { if (no) window.__CPM_NO_G554 = 1; if (k) window.__CPM_K554 = JSON.parse(k); /* [giro 568] */ if (k8) window.__CPM_K568 = JSON.parse(k8); if (x8) window.__CPM_X568 = x8; if (n8) window.__CPM_NO_G568 = 1; }, [no, process.env.CPM_K554 || '', process.env.CPM_K568 || '', process.env.CPM_X568 || '', process.env.CPM_NO568 === '1']);
   await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 });
   await p.evaluate(() => new Promise(r => _prep470(r)));
   const out = {};
