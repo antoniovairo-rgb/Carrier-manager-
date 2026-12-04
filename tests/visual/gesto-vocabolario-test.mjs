@@ -32,7 +32,7 @@ const CASI = [
   ['shot', 'shot_volley', 'volley'], ['shot', 'shot_chip', 'kick'], ['shot', null, 'kick'],
   ['penalty', 'penalty_panenka', 'penalty'], ['penalty', null, 'penalty'],
   ['freekick', null, 'kick'], ['cross', null, 'cross'], ['header', null, 'header'],
-  ['tackle', 'lunge', 'kick'], ['tackle', 'press', null], ['tackle', 'call', null],
+  ['tackle', 'lunge', 'allungo'], ['tackle', 'press', 'pressing'], ['tackle', 'call', 'chiamata'], /* [giro 582 PO-758] gesti difensivi fatti da noi */
   ['tackle', 'aerial', 'header'], ['tackle', 'slide', 'tackle'], ['tackle', null, 'tackle'],
   ['dribble', null, 'dribble'], ['pass', null, 'pass'], ['build', null, 'dribble'],
 ];
