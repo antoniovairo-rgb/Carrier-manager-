@@ -25,7 +25,12 @@ for (const [gi, ai] of CASI) {
   if (process.env.CPM_DUMP && W) (await import('node:fs')).writeFileSync(process.env.CPM_DUMP + '-gi' + gi + '.json', JSON.stringify(W.f));
   if (!W || W.f.length < 10) { out.push({ gi, ai, err: 'testimone vuoto', f: W && W.f.length }); console.log(JSON.stringify(out[out.length - 1])); continue; }
   const F = W.f, h0 = Math.min(...F.slice(0, 5).map(x => x.hy));
-  let im = 0; F.forEach((x, i) => { if (x.d < F[im].d) im = i; });
+  /* [giro 558] l'incontro si cerca SOLO nei fotogrammi col gesto di testa montato: sul banco (04/12, gi171 azione 0, 2° giro) il minimo
+     cadeva sul primo fotogramma della scena (t 0,015 s, nessun gesto, salto 0) e il controllo passava senza aver guardato il colpo.
+     Nessun fotogramma col gesto = non giudicato = rosso. Rosso del rimedio: CPM_INCONTRO_OVUNQUE=1 (minimo su tutta la scena, come prima). */
+  const conG = process.env.CPM_INCONTRO_OVUNQUE === '1' ? F.map((x, i) => i) : F.map((x, i) => (x.g === 'header' ? i : -1)).filter(i => i >= 0);
+  if (!conG.length) { out.push({ gi, ai, err: 'nessun fotogramma col gesto di testa (non giudicato)', f: F.length }); console.log(JSON.stringify(out[out.length - 1])); continue; }
+  let im = conG[0]; for (const i of conG) if (F[i].d < F[im].d) im = i;
   /* [7.999.109] il picco si cerca ATTORNO al contatto (±1 s) e mai dentro l'esultanza («lift»): prima il massimo su tutta la scena
      prendeva il salto della festa dopo il gol e dichiarava uno scarto di 1,6 s su un colpo di testa giusto (gi171 azione 1). */
   let ip = im; F.forEach((x, i) => { if (Math.abs(x.t - F[im].t) <= 1 && x.g !== 'lift' && x.hy > F[ip].hy) ip = i; });
@@ -38,6 +43,7 @@ const ok = out.filter(r => r.scarto != null); console.log('scarto medio', (ok.re
    il salto e' umano (al massimo 1,0 u; prima 2,2-2,5). Rosso: CPM_RED=1 → __CPM_NO_TESTA33 → torna lo scarto di +0,5 s → FALLISCE. */
 const err = []; const okk = (c, m) => { if (!c) err.push(m); console.log((c ? 'ok   ' : 'NO   ') + m); };
 okk(ok.length >= 4, `scene di testa misurate: ${ok.length}`);
+for (const r of out.filter(r => r.err)) okk(false, `gi${r.gi} azione ${r.ai}: ${r.err}`);/* [giro 558] un caso non misurato non sparisce piu' dal conto: e' rosso */
 for (const r of ok) { okk(Math.abs(r.scarto) <= 0.15, `gi${r.gi}: picco del salto al contatto (scarto ${r.scarto} s)`); okk(r.dMin <= 0.4, `gi${r.gi}: il pallone arriva alla testa (${r.dMin} u)`); okk(r.saltoAlPicco <= 1.0, `gi${r.gi}: salto umano (${r.saltoAlPicco} u)`); }
 if (err.length) { console.log('\nTESTA TEMPISMO: FALLITO (' + err.length + ')' + (RED ? ' — atteso col rosso' : '')); process.exit(1); }
 console.log('\nTESTA TEMPISMO: PASS'); process.exit(0);

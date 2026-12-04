@@ -11,7 +11,11 @@ const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.j
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
 async function braccio(rossi) {
   const o = { errs: [] };
-  const p = await b.newPage({ viewport: { width: 412, height: 915 } }); await installCdnRoutes(p);
+  /* [giro 558] contesto col service worker BLOCCATO: il gioco registra sw.js al primo caricamento e al ricaricamento della parata il
+     service worker chiede i CDN fuori dalle rotte del banco (in sessione cloud: «Timeout 60000ms» su __CPM_PARATA198_C, 2 giri su 2).
+     Stesso rimedio di backup-167 e degli altri guardiani che ricaricano la pagina. */
+  const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
+  const p = await ctx.newPage(); await installCdnRoutes(p);
   p.on('pageerror', e => o.errs.push(String(e.message).slice(0, 120)));
   await p.addInitScript(x => { for (const k of x.r) window[k] = 1; localStorage.setItem('cpm-v3', JSON.stringify(x.s)); }, { s: SAVE, r: rossi });
   await p.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });
@@ -29,7 +33,7 @@ async function braccio(rossi) {
     ReactDOM.createRoot(document.getElementById('parata')).render(React.createElement(window.__CPM_PARATA198_C, { club, euroWin: false, avatarId: 0, heroNum: 77 })); });
   await p.waitForFunction(() => !!window.__CPM_FOLLA137, null, { timeout: 30000 }).catch(() => {});
   o.folla = await p.evaluate(() => window.__CPM_FOLLA137 || null);
-  await p.close(); return o;
+  await p.close(); await ctx.close(); return o;
 }
 const V = await braccio([]), R = await braccio(['__CPM_NO_GALAFOV137', '__CPM_NO_FLASH137', '__CPM_NO_FOLLA137']);
 await b.close(); srv.close();

@@ -27,7 +27,20 @@ async function cerimonia(flags, kind, finche, extra) {
   /* [giro 513] si attende l'EVENTO (finche), col suo tempo: sul runner conteso il tempo di scena scorre piu' lento e 90 s di parete non
      bastavano all'alzata della coppa (treno 46856538154: «B eroe capitano» con alzataMani null, 61 campioni, nessun fotogramma «lift»).
      Il tetto e' d'attesa, non di giudizio; se l'evento non arriva, la misura lo DICHIARA (giunto=false → «non giudicato» = rosso). */
-  const tw0 = Date.now(); const giunto = await p.waitForFunction(finche, null, { timeout: +process.env.CPM_ATTESA192 || 300000 }).then(() => true).catch(() => false); const attesa = Math.round((Date.now() - tw0) / 1000);
+  /* [giro 558] L'ATTESA SEGUE I FOTOGRAMMI, NON L'OROLOGIO. La cerimonia avanza sul tempo di scena (ceremonyT += aDt, dt tappato a
+     0,05): all'alzata dell'eroe capitano servono ~80 fotogrammi dopo l'inizio, qualunque sia la loro durata. Sul runner conteso (treni
+     02/12 e 04/12) e sul banco con la CPU rallentata x6 un fotogramma della cerimonia coi corpi accesi dura ~4-5 s: 300 s di parete
+     davano ~60 fotogrammi e il braccio «eroe capitano» usciva NON GIUDICATO (misurato: CPU x6, 51 campioni, alzata mai arrivata in 240 s).
+     Ora si aspetta finche' la scena va avanti: si conta ogni requestAnimationFrame della pagina e ci si ferma solo se per
+     CPM_STALLO192 s (90) non arriva un fotogramma nuovo, o al tetto CPM_ATTESA192 (1200 s). Se l'evento non arriva resta «non giudicato».
+     Rosso del rimedio: CPM_ATTESA_PARETE192=1 (tetto di parete di prima, 300 s). */
+  await p.evaluate(() => { if (window.__CPM_F558 == null) { window.__CPM_F558 = 0; const t = () => { window.__CPM_F558++; requestAnimationFrame(t); }; requestAnimationFrame(t); } });
+  const tw0 = Date.now(); let giunto = false;
+  if (process.env.CPM_ATTESA_PARETE192 === '1') giunto = await p.waitForFunction(finche, null, { timeout: +process.env.CPM_ATTESA192 || 300000 }).then(() => true).catch(() => false);
+  else { const tetto = +process.env.CPM_ATTESA192 || 1200000, stallo = (+process.env.CPM_STALLO192 || 90) * 1000; let f0 = -1, tf = Date.now();
+    while (Date.now() - tw0 < tetto) { const s = await p.evaluate(fn => ({ ok: !!(0, eval)('(' + fn + ')')(), f: window.__CPM_F558 | 0 }), finche.toString());
+      if (s.ok) { giunto = true; break; } if (s.f !== f0) { f0 = s.f; tf = Date.now(); } else if (Date.now() - tf > stallo) break; await sleep(2000); } }
+  const attesa = Math.round((Date.now() - tw0) / 1000);
   const r = await p.evaluate(() => ({ F: (window.__CPM_COACH77 || { fr: [] }).fr.filter(f => f.glb === 1), C: (window.__CPM_CER476 || []).map(w => w.coach && w.coach.v).filter(v => v != null),
     T: (window.__CPM_G192B || { fr: [] }).fr, beats: (window.__CPM_CER425 || {}).beats || [] }));
   await p.close(); r.giunto = giunto; r.attesa = attesa; return r;
