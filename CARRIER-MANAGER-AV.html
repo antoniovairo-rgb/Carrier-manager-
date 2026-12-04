@@ -21213,7 +21213,7 @@ function ThreeMatchView(props){
     /* [23/09 POC] per l'EROE il gesto atteso e' quello dell'opzione scelta dal giocatore: famiglia e variante della scena, tradotte
        dalla stessa tabella GESTI che monta la clip. Per gli altri, la riga di BRAIN_GESTI. */
     const _nomi23=(e,idx,nomi)=>{try{if(idx===21&&e&&e.fam&&typeof gestoDi==='function'){const g=gestoDi(e.fam,e.variante);if(g&&g.clip&&nomi.indexOf(g.clip)<0)return [g.clip].concat(nomi);}}catch(_e){}return nomi;};
-    const _G582=!(typeof window!=='undefined'&&window.__CPM_NO_G582);
+    const _G582=!(typeof window!=='undefined'&&window.__CPM_NO_G582);/* [7.999.250] la tabella GESTI e' estratta da sola da data-coherence (computeArc): li' _G582 non esiste, quindi la tabella lo legge con typeof (verde) */
     const GESTI={
       shot:{base:{clip:'kick',prof:'tesa'},shot_power:{clip:'kick',prof:'tesa'},shot_first_time:{clip:'kick',prof:'tesa'},
         shot_one_on_one:{clip:'kick',prof:null},shot_curled:{clip:'kick',prof:null},
@@ -21225,7 +21225,7 @@ function ThreeMatchView(props){
       dribble:{base:{clip:'dribble',prof:null},dribble_feint:{clip:'finta',prof:null},dribble_inside:{clip:'rientro',prof:null}/* [giro 575 PO-755] fatti da noi (_rientro575/_finta575); col rosso __CPM_NO_G575 i gesti sono la vecchia `change` */,dribble_outside:{clip:'sterzata',prof:null}/* [giro 570 PO-525] la sterzata fatta da noi (_sterzata570); col rosso __CPM_NO_G570 il gesto `sterzata` e' la vecchia `change` */,double_step:{clip:'doppio',prof:null}/* [giro 572 PO-505] il doppio passo fatto da noi (_doppio572); col rosso __CPM_NO_G572 il gesto `doppio` e' la vecchia `change` */,roulette:{clip:'ruleta',prof:null}},
       pass:{base:{clip:'pass',prof:null},pass_ground:{clip:'shortPass',prof:null},pass_lofted:{clip:'longPass',prof:'campana'},one_two:{clip:'shortPass',prof:null},heel:{clip:'heel',prof:null}/* [giro 578 PO-759] il tacco ha la sua clip (tacco576, giro 576) */},
       build:{base:{clip:'dribble',prof:null}},
-      tackle:{base:{clip:'tackle',prof:null},lunge:{clip:_G582?'allungo':'kick',prof:null},press:{clip:_G582?'pressing':null,prof:null},call:{clip:_G582?'chiamata':null,prof:null},slide:{clip:'tackle',prof:null}}};/* [giro 582 PO-758] allungo, pressing e chiamata hanno il loro gesto (_difesa582); col rosso __CPM_NO_G582 tornano tiro / corsa / corsa */
+      tackle:{base:{clip:'tackle',prof:null},lunge:{clip:(typeof _G582==='undefined'||_G582)?'allungo':'kick',prof:null},press:{clip:(typeof _G582==='undefined'||_G582)?'pressing':null,prof:null},call:{clip:(typeof _G582==='undefined'||_G582)?'chiamata':null,prof:null},slide:{clip:'tackle',prof:null}}};/* [giro 582 PO-758] allungo, pressing e chiamata hanno il loro gesto (_difesa582); col rosso __CPM_NO_G582 tornano tiro / corsa / corsa */
     /* [7.999.145 PO-068, decisione PO 06/10] TOLTI I DOPPIONI: shot_placed, step_over, feint, hocus_pocus, short_pass, long_pass,
        chip_pass e backheel avevano la stessa clip e lo stesso profilo di una variante gia' usata; tackle/aerial non era
        raggiungibile (gli stacchi difensivi escono come colpo di testa) e si risolve sulla riga base del colpo di testa. cross_rabona e heel tolti finche' non arriva una clip
