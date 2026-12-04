@@ -7,6 +7,8 @@ const src = process.env.CPM_SRC || path.resolve(path.dirname(new URL(import.meta
 const txt = fs.readFileSync(src, 'utf8');
 /* [giro 578 PO-759] un gesto scritto in GESTI_COLLEGATI (src/04) ha la sua clip e la parola torna ammessa (oggi: tacco). */
 const COLL = ((txt.match(/const GESTI_COLLEGATI=\{([^}]*)\}/) || [])[1] || '').split(',').map(x => x.split(':')[0].trim()).filter(Boolean);
+/* [giro 588 PO-759] una voce aggiunta a parte (GESTI_COLLEGATI.hocus_pocus=...) conta come collegata; hocus_pocus ammette la parola «hocus». */
+for (const m of txt.matchAll(/GESTI_COLLEGATI\.(\w+)=/g)) COLL.push(m[1]); if (COLL.includes('hocus_pocus')) COLL.push('hocus');
 const PAROLE = ['elastico', 'tunnel', 'hocus', 'rabona', 'tacco'].filter(w => !COLL.includes(w));
 const VIETATE = new RegExp('\\b(' + PAROLE.join('|') + ')\\b' + (COLL.includes('tunnel') ? '' : '|(tra|fra|in mezzo al)le gambe'), 'i');/* anche il tunnel detto a parole («Scatto tra le gambe», #166) */
 console.log(`gesti collegati: ${COLL.join(', ') || 'nessuno'} · parole vietate: ${PAROLE.join(', ')}`);
