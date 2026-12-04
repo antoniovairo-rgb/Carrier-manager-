@@ -103,7 +103,7 @@ export function analizza({ dati, nPre, ...ex }) {
   const inDrib = f => (f.tl && (f.tl[2] === 'dribble' || f.tl[2] === 'carry') && (f.tl[3] === 'HERO' || f.tl[4] === 'HERO' || (!f.tl[3] && !f.tl[4]))) || (f.fn && f.fn[0] < f.fn[1]) || f.at === 'dribble';
   /* «controllato»: tratto di dribbling, pallone a terra, nessun arco in volo, nessun post-arco, e l'esito non e' ancora la perdita
      (sul dribbling perso il pallone DEVE staccarsi: actType dribble con ok=false non e' «controllato») */
-  const controllato = f => inDrib(f) && f.b[1] < 0.6 && !f.arc && !f.pa && !(f.at === 'dribble' && f.ok === false);
+  const controllato = f => inDrib(f) && f.b[1] < 0.6 && !f.arc && !f.pa && !(f.at === 'dribble' && f.ok === false) && !(f.tl && f.tl[2] === 'tunnel') /* [giro 585] nel tunnel il pallone lascia il piede apposta (passa fra le gambe e l'eroe lo riprende): quel tratto lo giudica tunnel-585 */;
   const D = F.filter(inDrib), C = F.filter(controllato);
   const dP = C.map(piede);
   const stacc = dP.filter(d => d > S.D_PIEDE).length;

@@ -156,13 +156,15 @@ const GESTI_PROMESSI=[
    «Fai il velo per il compagno!» torna nella pesca e il tacco torna fra le opzioni. Rosso __CPM_NO_G578 (di nuovo scollegati). */
 /* [giro 584 PO-759] l'elastico (clip elastico584, fatta da noi sulla conduzione): gi93 torna «Elastico in area!». Rosso __CPM_NO_G584. */
 /* [giro 587 PO-759] la rabona (clip rabona587, fatta da noi sul passaggio): «Fascia chiusa» torna a offrire «Cross di rabona». Rosso __CPM_NO_G587. */
-const GESTI_COLLEGATI={velo:'velo578',tacco:'tacco576',elastico:'elastico584',rabona:'rabona587'};
+/* [giro 585 PO-759] il tunnel (clip tunnel585, fatta da noi sulla conduzione, e pallone che passa fra i piedi del difensore del duello): gi98 torna
+   «Tunnel in area! Passa in mezzo.». Rosso __CPM_NO_G585. */
+const GESTI_COLLEGATI={velo:'velo578',tacco:'tacco576',elastico:'elastico584',rabona:'rabona587',tunnel:'tunnel585'};
 /* [giro 586 PO-759] il sombrero (clip sombrero586, fatta da noi sulla conduzione, e pallone sopra il difensore): in «Roulette sul difensore!»
    la seconda azione torna «Sombrero sul difensore e tiro». Rosso __CPM_NO_G586 (di nuovo scollegato: l'azione non e' disegnabile e sparisce dalle opzioni). */
 GESTI_COLLEGATI.sombrero='sombrero586';
 const _G578={velo:1,tacco:1};
 function richiedeDi(t){const out=[];for(const [k,re] of GESTI_PROMESSI)if(re.test(t||""))out.push(k);return out;}
-function gestoCollegato(k){if(GESTI_COLLEGATI[k]&&!(_G578[k]&&typeof window!=='undefined'&&window.__CPM_NO_G578)&&!(k==='elastico'&&typeof window!=='undefined'&&window.__CPM_NO_G584)&&!(k==='rabona'&&typeof window!=='undefined'&&window.__CPM_NO_G587)&&!(k==='sombrero'&&typeof window!=='undefined'&&window.__CPM_NO_G586))return true;try{const w=typeof window!=='undefined'&&window.__CPM_GESTI_COLLEGATI;return !!(w&&w[k]);}catch(_e){return false;}}
+function gestoCollegato(k){if(GESTI_COLLEGATI[k]&&!(_G578[k]&&typeof window!=='undefined'&&window.__CPM_NO_G578)&&!(k==='elastico'&&typeof window!=='undefined'&&window.__CPM_NO_G584)&&!(k==='rabona'&&typeof window!=='undefined'&&window.__CPM_NO_G587)&&!(k==='sombrero'&&typeof window!=='undefined'&&window.__CPM_NO_G586)&&!(k==='tunnel'&&typeof window!=='undefined'&&window.__CPM_NO_G585))return true;try{const w=typeof window!=='undefined'&&window.__CPM_GESTI_COLLEGATI;return !!(w&&w[k]);}catch(_e){return false;}}
 function _noRichiede(){return typeof window!=='undefined'&&!!window.__CPM_NO_RICHIEDE;}
 function azioneDisegnabile(a){if(!a||_noRichiede())return true;return (a.richiede||[]).every(gestoCollegato);}
 function sitSospesa(sit){if(!sit||_noRichiede())return false;if((sit.richiede||[]).some(k=>!gestoCollegato(k)))return true;
@@ -426,8 +428,8 @@ S("🏃 Dribbling sulla linea di fondo!",["area"],{x:[82,98],y:[10,25]},{x:[84,9
   A("↗️ Cross al centro da fondo","passaggio",6,"assist","intercept",12),A("🌀 Scarta il portiere da fondo","dribbling",-2,"goal","miss_easy",18),A("🦵 Tiro da angolo impossibile","tiro",-8,"goal","miss",14)],false,-1,"","off",null,{pressure:"medium",support:1,nearby_def:1,lanes:["overlap_left"]}),
 S("🌀 Scarta il portiere in uscita!",["area","bordo"],{x:[76,96],y:[28,72]},{x:[78,88],y:[33,67]},[
   A("🌀 Scarta col dribbling e tiro","dribbling",4,"goal","miss_easy",20),A("💥 Tiro diretto sul portiere","tiro",-4,"goal","miss",12),A("↗️ Assist al compagno libero","passaggio",5,"assist","intercept",8)],false,-1,"","off",null,{pressure:"medium",support:1,nearby_def:1,lanes:[],cn:{oneOnOne:true}}),
-S("🌀 Dribbling stretto in area!",["area"],{x:[80,97],y:[25,75]},{x:[82,92],y:[30,70]},[
-  A("🌀 Dribbling stretto e tiro netto","dribbling",8,"goal","loose",22),A("🦵 Tiro diretto più sicuro","tiro",3,"goal","miss",13),A("↩️ Retropassaggio fuori area","passaggio",2,"assist","intercept",8)],false,-1,"","off",null,{pressure:"high",support:1,nearby_def:2,lanes:[]}),
+S("🌀 Tunnel in area! Passa in mezzo.",["area"],{x:[80,97],y:[25,75]},{x:[82,92],y:[30,70]},[/* [giro 585 PO-759] il tunnel ha la sua clip (tunnel585) e il pallone passa fra i piedi del difensore: tornano titolo e azione di prima del 7.999.95 */
+  A("🌀 Tunnel e tiro netto","dribbling",8,"goal","loose",22),A("🦵 Tiro diretto più sicuro","tiro",3,"goal","miss",13),A("↩️ Retropassaggio fuori area","passaggio",2,"assist","intercept",8)],false,-1,"","off",null,{pressure:"high",support:1,nearby_def:2,lanes:[]}),
 S("⚡ Scatto puro — nessuno ti segue!",["trequarti","bordo"],{x:[55,88],y:[20,80]},{x:[58,72],y:[28,72]},[
   A("⚡ Scatto esplosivo in profondità e tiro","velocità",9,"goal","intercept",22),A("🎯 Controllo e conclude","tecnica",5,"goal","intercept",16),A("↗️ Cross al volo in corsa","passaggio",4,"assist","intercept",10)],false,-1,"","off",null,{pressure:"low",support:1,nearby_def:0,lanes:["overlap_right"],bs:"feet"}),
 S("🔄 Finta e cross dalla fascia!",["bordo","trequarti"],{x:[60,88],y:[5,30]},{x:[62,76],y:[8,25]},[
