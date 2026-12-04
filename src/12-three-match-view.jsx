@@ -63,6 +63,172 @@ function _specchiaClip23(clip,root,nome){try{
   const out=new THREE.AnimationClip(nome||clip.name+'~m',clip.duration,tr);
   try{(window.__CPM_SPECCHIO23=window.__CPM_SPECCHIO23||{})[out.name]={fotogrammi:T.length,erroreMax:+err.toFixed(4),asse:'xyz'[ax]};}catch(_e){}
   return out;}catch(e){try{(window.__CPM_SPECCHIO23=window.__CPM_SPECCHIO23||{}).errore=String(e&&e.message||e);}catch(_e){}return null;}}
+/* STERZATA570-INIZIO */
+/* [giro 570 PO-525 — LA STERZATA FATTA DA NOI, decisione PO 18/11 16:40: «Fatta da noi» come il doppio passo, niente clip CMU]
+   Finta, rientro, sterzata e doppio passo montavano la stessa clip `change-direction` (giro 226): la sterzata non si distingueva.
+   Qui la sterzata e' una clip costruita AL CARICAMENTO a fotogrammi chiave sul corpo del gioco: base = la conduzione (`dribble`, la
+   corsa col pallone del pacchetto), sopra cinque pose chiave (carica · tocco d'esterno · spinta · uscita · ritorno) scritte come
+   rotazioni attorno agli assi del CORPO (avanti/su/destra, misurati sulle ossa al primo fotogramma), convertite nello spazio del
+   padre di ogni osso con la cinematica diretta della base: L' = W(padre)^-1 · R · W(padre) · L. Le ossa senza chiave restano quelle
+   della base. Lato +1 = tocco col destro verso destra; lato -1 = specchio (ossa _l<->_r, angoli laterali col segno opposto).
+   SCHEMA RIUSABILE per il doppio passo (PO-505): stessa funzione, altra tabella di chiavi. Rosso __CPM_NO_G570 (torna `change`). */
+const CHIAVI570=[
+  {u:0.00},
+  {u:0.18,o:{pelvis:{U:9},spine_02:{F:-6},thigh_r:{R:-10},calf_r:{R:-42}}},
+  {u:0.38,o:{pelvis:{U:-12},spine_02:{F:10,R:-6},thigh_r:{F:-28,U:26,R:16},calf_r:{R:-22},foot_r:{R:-14},thigh_l:{R:6},calf_l:{R:-24},upperarm_l:{F:38},upperarm_r:{F:-22}}},
+  {u:0.56,o:{pelvis:{U:-26},spine_02:{F:12,R:-10},thigh_r:{F:-10,R:24},calf_r:{R:-40},thigh_l:{R:-16},calf_l:{R:-26},upperarm_l:{F:30},upperarm_r:{F:-14}}},
+  {u:0.76,o:{pelvis:{U:-14},spine_02:{F:6,R:-5},thigh_r:{R:10},calf_r:{R:-15},upperarm_l:{F:14},upperarm_r:{F:-6}}},
+  {u:1.00}];
+function _sterzata570(base,root,lato,nome,K){try{K=K||CHIAVI570;/* [giro 572] la tabella delle chiavi e' un parametro: il doppio passo passa CHIAVI572 */
+  if(!base||!root)return null;const B={};root.traverse(o=>{if(o.isBone&&!B[o.name])B[o.name]=o;});
+  if(!B.pelvis||!B.thigh_l||!B.thigh_r||!B.head)return null;
+  const sw=n=>lato<0?(/_r$/.test(n)?n.slice(0,-2)+'_l':(/_l$/.test(n)?n.slice(0,-2)+'_r':n)):n;
+  const par=n=>{const p=B[n].parent;return (p&&p.isBone&&B[p.name]===p)?p.name:null;};
+  const dep=n=>{let d=0,p=par(n);while(p){d++;p=par(p);}return d;};const ord=Object.keys(B).sort((a,b)=>dep(a)-dep(b));
+  const TR={};base.tracks.forEach(t=>{const i=t.name.lastIndexOf('.'),b=t.name.slice(0,i),k=t.name.slice(i+1);if(B[b])(TR[b]=TR[b]||{})[k]=t.createInterpolant();});
+  const D=base.duration,FPS=30,NF=Math.max(2,Math.round(D*FPS)+1),T=[];for(let i=0;i<NF;i++)T.push(Math.min(D,i/FPS));
+  const Q=()=>new THREE.Quaternion(),V=()=>new THREE.Vector3();
+  const pose=t=>{const q={},W={},P={};ord.forEach(n=>{const iq=TR[n]&&TR[n].quaternion,ip=TR[n]&&TR[n].position;q[n]=iq?Q().fromArray(iq.evaluate(t)).normalize():B[n].quaternion.clone();
+    const p=ip?V().fromArray(ip.evaluate(t)):B[n].position.clone();const pa=par(n);W[n]=pa?W[pa].clone().multiply(q[n]):q[n].clone();P[n]=pa?P[pa].clone().add(p.applyQuaternion(W[pa])):p;});return {q,W,P};};
+  /* assi del corpo dal primo fotogramma della base */
+  const P0=pose(0).P;const U=P0.head.clone().sub(P0.pelvis).normalize();const Rv=P0.thigh_r.clone().sub(P0.thigh_l);Rv.addScaledVector(U,-Rv.dot(U)).normalize();const F=V().crossVectors(U,Rv).normalize();
+  const AX={F,U,R:Rv},SEGNO={F:lato<0?-1:1,U:lato<0?-1:1,R:1};
+  const ease=x=>x*x*(3-2*x);
+  const ang=(bn,ax,u)=>{let k=1;while(k<K.length-1&&K[k].u<u)k++;const a=K[k-1],b=K[k];const va=(a.o&&a.o[bn]&&a.o[bn][ax])||0,vb=(b.o&&b.o[bn]&&b.o[bn][ax])||0;
+    const s=ease(Math.max(0,Math.min(1,(u-a.u)/Math.max(1e-4,b.u-a.u))));return (va+(vb-va)*s)*Math.PI/180;};
+  const OSSA=[];K.forEach(c=>{for(const bn in (c.o||{}))if(OSSA.indexOf(bn)<0)OSSA.push(bn);});
+  const out={};const last={};
+  for(let fi=0;fi<NF;fi++){const t=T[fi],u=t/Math.max(1e-4,D),{q}=pose(t),W2={};
+    ord.forEach(n=>{const pa=par(n);const R=Q();const src=sw(n);/* n e' l'osso del corpo; src la riga della tabella (gemello se specchio) */
+      if(OSSA.indexOf(src)>=0){for(const ax of ['U','F','R']){const a=ang(src,ax,u);if(a)R.premultiply(Q().setFromAxisAngle(AX[ax],a*SEGNO[ax]));}}
+      W2[n]=R.multiply(pa?W2[pa].clone().multiply(q[n]):q[n].clone());
+      if(OSSA.indexOf(src)>=0){const lq=pa?W2[pa].clone().invert().multiply(W2[n]):W2[n].clone();lq.normalize();if(last[n]&&last[n].dot(lq)<0){lq.x=-lq.x;lq.y=-lq.y;lq.z=-lq.z;lq.w=-lq.w;}last[n]=lq;(out[n]=out[n]||[]).push(lq.x,lq.y,lq.z,lq.w);}});}
+  const tr=base.tracks.filter(t=>{const i=t.name.lastIndexOf('.');return !(out[t.name.slice(0,i)]&&t.name.slice(i+1)==='quaternion');}).map(t=>t.clone());
+  for(const n in out)tr.push(new THREE.QuaternionKeyframeTrack(n+'.quaternion',T.slice(),out[n]));
+  const c=new THREE.AnimationClip(nome||('sterzata570'+(lato<0?'~m':'')),D,tr);
+  try{(window.__CPM_G570C=window.__CPM_G570C||{})[c.name]={fotogrammi:NF,ossa:Object.keys(out).length,durata:+D.toFixed(3)};}catch(_e){}
+  return c;}catch(e){try{(window.__CPM_G570C=window.__CPM_G570C||{}).errore=String(e&&e.message||e);}catch(_e){}return null;}}
+/* STERZATA570-FINE */
+/* DOPPIOPASSO572-INIZIO */
+/* [giro 572 PO-505 — IL DOPPIO PASSO FATTO DA NOI, decisione PO 18/11 07:10: «Fatta da noi», doppio passo a fotogrammi chiave]
+   Il doppio passo montava `change-direction` (giro 226: un giro su se stessi di 179 gradi), lo stesso gesto di rientro e finta.
+   Qui e' la stessa funzione della sterzata (_sterzata570, base = conduzione) con un'altra tabella: DUE giri della gamba SOPRA il
+   pallone, senza toccarlo — prima il destro (dentro, davanti al pallone, sopra, fuori a destra; il corpo finta a destra), poi il
+   sinistro (stesso giro verso sinistra; il corpo finta a sinistra), poi l'uscita. Assi del corpo come nel 570: F avanti, U su, R
+   destra; coscia R+ = piede avanti, F- = piede a destra, polpaccio R- = ginocchio piegato; busto F+ = testa verso destra; bacino
+   U- = si gira a destra. Lato -1 = specchio (si comincia col sinistro). Rosso __CPM_NO_G572 (torna `change`). */
+const CHIAVI572=[
+  {u:0.00},
+  {u:0.10,o:{spine_02:{F:-4},calf_l:{R:-10},calf_r:{R:-14}}},
+  {u:0.20,o:{pelvis:{U:8},spine_02:{F:-7},thigh_r:{R:34,F:22},calf_r:{R:-46},thigh_l:{R:-4},calf_l:{R:-14},upperarm_r:{F:-16},upperarm_l:{F:10}}},
+  {u:0.31,o:{pelvis:{U:-8},spine_02:{F:8},thigh_r:{R:36,F:-14,U:18},calf_r:{R:-58},foot_r:{R:-10},thigh_l:{R:-6},calf_l:{R:-16},upperarm_l:{F:30},upperarm_r:{F:-14}}},
+  {u:0.42,o:{pelvis:{U:-20},spine_02:{F:20,R:-4},thigh_r:{R:8,F:-24},calf_r:{R:-16},thigh_l:{R:-8},calf_l:{R:-20},upperarm_l:{F:42},upperarm_r:{F:-10}}},
+  {u:0.55,o:{pelvis:{U:-6},spine_02:{F:6},thigh_l:{R:34,F:-22},calf_l:{R:-46},thigh_r:{F:-12,R:-4},calf_r:{R:-14},upperarm_l:{F:16},upperarm_r:{F:-10}}},
+  {u:0.66,o:{pelvis:{U:8},spine_02:{F:-8},thigh_l:{R:36,F:14,U:-18},calf_l:{R:-58},foot_l:{R:-10},thigh_r:{R:-6},calf_r:{R:-16},upperarm_r:{F:-30},upperarm_l:{F:14}}},
+  {u:0.77,o:{pelvis:{U:20},spine_02:{F:-20,R:-4},thigh_l:{R:8,F:24},calf_l:{R:-16},thigh_r:{R:-8},calf_r:{R:-20},upperarm_r:{F:-42},upperarm_l:{F:10}}},
+  {u:0.89,o:{pelvis:{U:6},spine_02:{F:-5,R:-6},thigh_l:{F:8},calf_l:{R:-10},upperarm_r:{F:-12}}},
+  {u:1.00}];
+function _doppio572(base,root,lato,nome){return _sterzata570(base,root,lato,nome||('doppio572'+(lato<0?'~m':'')),CHIAVI572);}
+/* DOPPIOPASSO572-FINE */
+/* RIENTROFINTA575-INIZIO */
+/* [giro 575 PO-755 — RIENTRO E FINTA DI CORPO FATTI DA NOI, censimento gesti PO-754 del 04/12]
+   Rientro (`dribble_inside`) e finta di corpo (`dribble_feint`) montavano ancora `change-direction`: un giro su se stessi di 179
+   gradi (misura del giro 570), lo stesso gesto per due giocate diverse. Qui sono due tabelle di chiavi per la stessa funzione della
+   sterzata (_sterzata570, base = conduzione). Assi del corpo come nel 570/572: F avanti, U su, R destra; coscia R+ = piede avanti,
+   F- = piede a destra (F+ a sinistra), U+ = punta in dentro, U- = punta in fuori (interno del piede verso il pallone); polpaccio
+   R- = ginocchio piegato; busto F+ = testa verso destra; bacino U+ = si gira a sinistra, U- a destra.
+   RIENTRO (lato +1, destro): piccola apertura verso l'esterno, tocco d'INTERNO col destro che porta il pallone dentro (gamba che
+   attraversa davanti al corpo, punta in fuori), il bacino si gira a sinistra (circa 30 gradi, non 179), spinta di sinistro, uscita.
+   FINTA DI CORPO (lato +1): baricentro giu', passo e spalla a SINISTRA senza toccare il pallone, poi spinta dall'altra parte e uscita
+   a destra col destro d'esterno. Lato -1 = specchio (mancino). Rosso __CPM_NO_G575 (tornano entrambi `change`). */
+const CHIAVI575R=[
+  {u:0.00},
+  {u:0.16,o:{pelvis:{U:-7},spine_02:{F:5},thigh_r:{R:-10},calf_r:{R:-42},calf_l:{R:-14}}},
+  {u:0.36,o:{pelvis:{U:14},spine_02:{F:-10,R:-6},thigh_r:{R:22,F:20,U:-28},calf_r:{R:-20},foot_r:{R:-12},thigh_l:{R:6},calf_l:{R:-26},upperarm_r:{F:-38},upperarm_l:{F:22}}},
+  {u:0.56,o:{pelvis:{U:30},spine_02:{F:-12,R:-10},thigh_r:{R:-14,F:8},calf_r:{R:-38},thigh_l:{R:22},calf_l:{R:-30},upperarm_r:{F:-30},upperarm_l:{F:14}}},
+  {u:0.78,o:{pelvis:{U:16},spine_02:{F:-6,R:-5},thigh_l:{R:10},calf_l:{R:-15},upperarm_r:{F:-14},upperarm_l:{F:6}}},
+  {u:1.00}];
+const CHIAVI575F=[
+  {u:0.00},
+  {u:0.14,o:{spine_02:{F:-4},calf_l:{R:-16},calf_r:{R:-16}}},
+  {u:0.32,o:{pelvis:{U:16},spine_02:{F:-28,R:-8},thigh_l:{F:16,R:10},calf_l:{R:-30},thigh_r:{R:-6},calf_r:{R:-22},upperarm_r:{F:-30},upperarm_l:{F:10}}},
+  {u:0.48,o:{pelvis:{U:2},spine_02:{F:4,R:-8},thigh_l:{F:8},calf_l:{R:-34},thigh_r:{R:-4},calf_r:{R:-26}}},
+  {u:0.66,o:{pelvis:{U:-20},spine_02:{F:22,R:-6},thigh_r:{R:16,F:-20,U:20},calf_r:{R:-22},foot_r:{R:-10},thigh_l:{R:-10},calf_l:{R:-28},upperarm_l:{F:34},upperarm_r:{F:-12}}},
+  {u:0.84,o:{pelvis:{U:-8},spine_02:{F:5,R:-4},calf_r:{R:-14},upperarm_l:{F:12}}},
+  {u:1.00}];
+function _rientro575(base,root,lato,nome){return _sterzata570(base,root,lato,nome||('rientro575'+(lato<0?'~m':'')),CHIAVI575R);}
+function _finta575(base,root,lato,nome){return _sterzata570(base,root,lato,nome||('finta575'+(lato<0?'~m':'')),CHIAVI575F);}
+/* RIENTROFINTA575-FINE */
+/* PASSAGGI576-INIZIO */
+/* [giro 576 PO-756 — PASSAGGIO CORTO, LANCIO, CROSS E TACCO FATTI DA NOI, censimento gesti PO-754 del 04/12]
+   Passaggio corto, lancio, cross e tacco montavano lo stesso gesto: `pass` (calcio da fermo, contatto a u 0,96) per compagni, corto e
+   tacco; per l'eroe lancio e cross la clip del tiro in corsa `mx-strike-foward-jog` (decisione PO 06/10 «rincorsa», contatto a u 0,33)
+   — cioe' lo stesso gesto del tiro. Qui ogni giocata ha la SUA tabella di chiavi per la funzione della sterzata (_sterzata570), sopra
+   la base che il gioco suona gia': `pass` (destra = `pass~m`) e, per cross e lancio dell'eroe, il tiro in corsa (destra = originale).
+   Le tabelle si scrivono in FASE f e non in u: f 0..1 = fino al contatto della base, f 1..2 = dal contatto alla fine (_fasi576), cosi'
+   la stessa tabella vale sulle due basi e il contatto (CONTATTO_CLIP, _C34) non si sposta. Assi del corpo come nel 570: F avanti, U su,
+   R destra; coscia R+ = piede avanti, U- = punta in fuori (piatto), F+ = piede verso sinistra (accompagnamento incrociato); polpaccio
+   R- = ginocchio piegato; piede R- = punta giu' (collo); busto R+ = indietro, F- = testa a sinistra; bacino U+ = si gira a sinistra;
+   braccio sinistro F+ / destro F- = si apre. Tabelle scritte per il DESTRO (lato +1); lato -1 = specchio sulla base sinistra.
+   CORTO: piatto, punta aperta, poco caricamento, busto sopra il pallone. LANCIO: caricamento lungo, busto indietro, braccio opposto
+   alto, gamba che sale dopo il contatto. CROSS: corpo inclinato lontano dal pallone, braccio opposto largo, bacino che si apre e gamba
+   che accompagna incrociando. TACCO: la gamba scavalca il pallone e torna indietro col tallone, ginocchio piegato.
+   Rosso __CPM_NO_G576 (tornano `pass` e il tiro in corsa). */
+const CHIAVI576C=[
+  {f:0.00},
+  {f:0.50,o:{thigh_r:{R:-20,U:-30},calf_r:{R:-35},foot_r:{U:-10},spine_02:{R:-5},upperarm_l:{F:10},upperarm_r:{F:-8}}},
+  {f:0.70,o:{thigh_r:{R:-4,U:-45},calf_r:{R:-15},foot_r:{U:-12},spine_02:{R:-6},upperarm_l:{F:14},upperarm_r:{F:-12}}},
+  {f:1.00,o:{thigh_r:{R:14,U:-50},calf_r:{R:-4},foot_r:{U:-14},spine_02:{R:-6},upperarm_l:{F:16},upperarm_r:{F:-12}}},
+  {f:1.50,o:{thigh_r:{R:22,U:-45},foot_r:{U:-12},spine_02:{R:-5},upperarm_l:{F:14},upperarm_r:{F:-10}}},
+  {f:2.00,o:{thigh_r:{R:18,U:-38},spine_02:{R:-4}}}];
+const CHIAVI576L=[
+  {f:0.00},
+  {f:0.30,o:{thigh_r:{R:-22},calf_r:{R:-45},upperarm_l:{F:15}}},
+  {f:0.50,o:{thigh_r:{R:-35},calf_r:{R:-70},spine_02:{R:2},upperarm_l:{F:30}}},
+  {f:0.70,o:{thigh_r:{R:-24},calf_r:{R:-65},spine_02:{R:8},upperarm_l:{F:50},upperarm_r:{F:-18}}},
+  {f:1.00,o:{thigh_r:{R:28},calf_r:{R:-8},foot_r:{R:-15},spine_02:{R:14},upperarm_l:{F:58},upperarm_r:{F:-24}}},
+  {f:1.50,o:{thigh_r:{R:50},calf_r:{R:-5},spine_02:{R:16},upperarm_l:{F:55},upperarm_r:{F:-20}}},
+  {f:2.00,o:{thigh_r:{R:45},spine_02:{R:12},upperarm_l:{F:45},upperarm_r:{F:-15}}}];
+const CHIAVI576X=[
+  {f:0.00},
+  {f:0.50,o:{pelvis:{U:-18},spine_02:{F:-8},thigh_r:{R:-30,U:-15},calf_r:{R:-60},upperarm_l:{F:35}}},
+  {f:0.70,o:{pelvis:{U:-10},spine_02:{F:-16,R:4},thigh_r:{R:-6,U:-22},calf_r:{R:-45},upperarm_l:{F:60},upperarm_r:{F:-16}}},
+  {f:1.00,o:{pelvis:{U:6},spine_02:{F:-20,R:6},thigh_r:{R:24,U:-22},calf_r:{R:-6},foot_r:{R:-10},upperarm_l:{F:65},upperarm_r:{F:-22}}},
+  {f:1.50,o:{pelvis:{U:14},spine_02:{F:-18,R:4},thigh_r:{R:36,F:28,U:-10},calf_r:{R:-10},upperarm_l:{F:60},upperarm_r:{F:-18}}},
+  {f:2.00,o:{pelvis:{U:10},spine_02:{F:-14},thigh_r:{R:28,F:30},upperarm_l:{F:50},upperarm_r:{F:-14}}}];
+const CHIAVI576T=[
+  {f:0.00},
+  {f:0.40,o:{thigh_r:{R:18},calf_r:{R:-12}}},
+  {f:0.70,o:{thigh_r:{R:10},calf_r:{R:-40},spine_02:{R:-6}}},
+  {f:1.00,o:{thigh_r:{R:-45},calf_r:{R:-60},foot_r:{R:20},spine_02:{R:-12},upperarm_l:{F:18},upperarm_r:{F:-18}}},
+  {f:1.50,o:{thigh_r:{R:-42},calf_r:{R:-55},spine_02:{R:-10}}},
+  {f:2.00,o:{thigh_r:{R:-30},calf_r:{R:-35},spine_02:{R:-6}}}];
+const PASSI576={shortPass:['corto576',CHIAVI576C],longPass:['lancio576',CHIAVI576L],cross:['cross576',CHIAVI576X],heel:['tacco576',CHIAVI576T]};
+const UC576={pass:0.96,strike:0.33};/* contatto della base: `pass` CONTATTO_CLIP u 0,96 · tiro in corsa _C34 0,43 s su 1,30 */
+function _fasi576(K,uc){return K.map(c=>({u:c.f<=1?c.f*uc:uc+(c.f-1)*(1-uc),o:c.o}));}
+function _passo576(base,root,lato,nome,K,uc){const c=_sterzata570(base,root,lato,nome,_fasi576(K,uc));if(c&&base&&base._root34)c._root34=base._root34;return c;}
+/* PASSAGGI576-FINE */
+/* VELO578-INIZIO */
+/* [giro 578 PO-759 — IL VELO FATTO DA NOI, censimento gesti PO-754 del 04/12] Il velo non aveva clip: la scena «Fai il velo per il
+   compagno!» (gi110) era sospesa dalla pesca (GESTI_PROMESSI, 7.999.97). Qui e' la stessa funzione della sterzata (_sterzata570, base =
+   conduzione) con la sua tabella: il corpo si apre come per ricevere, la gamba (destra, lato +1) si alza davanti e passa SOPRA il
+   pallone da destra a sinistra senza toccarlo, il bacino segue la finta, poi il piede si appoggia oltre il pallone e il corpo si
+   rigira per lasciarlo scorrere e partire. Assi come nel 570: F avanti, U su, R destra; coscia R+ = piede avanti, F+ = piede a
+   sinistra; polpaccio R- = ginocchio piegato; busto F+ = testa a destra, R+ = indietro; bacino U+ = si gira a sinistra. Lato -1 =
+   specchio (mancino). Arriva sull'eroe come gesto di PREPARAZIONE (hlPreDribble → 'velo', tratto «feint» della sequenza). Rosso
+   __CPM_NO_G578 (niente clip: il tratto torna alla finta generica, la scena torna sospesa). */
+const CHIAVI578V=[
+  {u:0.00},
+  {u:0.14,o:{spine_02:{R:-6},calf_l:{R:-18},calf_r:{R:-18},upperarm_l:{F:8},upperarm_r:{F:-8}}},
+  {u:0.32,o:{pelvis:{U:6},spine_02:{F:-6,R:-4},thigh_r:{R:42,F:-6},calf_r:{R:-62},foot_r:{R:12},thigh_l:{R:-4},calf_l:{R:-22},upperarm_l:{F:24},upperarm_r:{F:-26}}},
+  {u:0.48,o:{pelvis:{U:16},spine_02:{F:8,R:-6},thigh_r:{R:34,F:24},calf_r:{R:-66},foot_r:{R:10},thigh_l:{R:-6},calf_l:{R:-24},upperarm_l:{F:30},upperarm_r:{F:-20}}},
+  {u:0.64,o:{pelvis:{U:10},spine_02:{F:6,R:-4},thigh_r:{R:6,F:18},calf_r:{R:-22},thigh_l:{R:-12},calf_l:{R:-26},upperarm_l:{F:20},upperarm_r:{F:-14}}},
+  {u:0.82,o:{pelvis:{U:-10},spine_02:{F:-5,R:-6},thigh_l:{R:16},calf_l:{R:-22},thigh_r:{R:-8},calf_r:{R:-20},upperarm_r:{F:-16},upperarm_l:{F:8}}},
+  {u:1.00}];
+function _velo578(base,root,lato,nome){return _sterzata570(base,root,lato,nome||('velo578'+(lato<0?'~m':'')),CHIAVI578V);}
+/* il tacco (tacco576) manda il pallone DIETRO il corpo: durante il gesto il corpo da' le spalle al bersaglio, come la rovesciata (_mira20) */
+function _tacco578(a){try{if(typeof window!=='undefined'&&(window.__CPM_NO_G578||window.__CPM_NO_G578M))return false;const c=a&&a._gAct&&a._gAct.getClip&&a._gAct.getClip();return !!(c&&/^tacco576/.test(c.name||''));}catch(_e){return false;}}
+/* VELO578-FINE */
 /* [7.999.20] LA MIRA DEL CORPO DURANTE IL GESTO, in un posto solo.
    (a) senza bersaglio nessuna mira: nel 7.999.19 `null + 0` valeva 0 e il corpo si girava verso l'angolo zero;
    (b) appunti PO «colpo di testa non in direzione della porta»: su un tiro SBAGLIATO il bersaglio dell'arco e' fuori dallo specchio
@@ -74,7 +240,7 @@ function _mira20(a,px,pz,tx,tz,goalX,eroe){if(!a||a._tgt517==null)return null;co
   /* [giro 121 PO-323, rosso __CPM_NO_G121M] il corpo mira la LINEA di porta (48,6, piano dei pali), non goalX = AWAY_GOAL_X = 46 (la rete
      interna dei sorgenti 3D). Con lo stacco in area (eroe a x 44, 4,2-4,6 u dalla linea, ancora G117A) il punto a 46 sta 2 u davanti
      e uno scarto laterale di 2,4 u diventava 40-50° di rotazione: misurato 38° corpo↔porta al contatto (angolo-117, caso in area). *//* x della LINEA di porta: il bersaglio di un tiro sbagliato puo' stare davanti alla porta (x 41,5 misurato) */
-  if(a._gAct&&a._gAct===a._gScissor&&!W.__CPM_NO_ROV19)t+=Math.PI;return t;}
+  if(a._gAct&&a._gAct===a._gScissor&&!W.__CPM_NO_ROV19)t+=Math.PI;if(_tacco578(a))t+=Math.PI;/* [giro 578] il tacco: spalle al bersaglio */return t;}
 /* [giro 19 PO-242 «Conduci palla al piede e tira» fallito, collaudi 164 N1 / 165 K1. Rosso __CPM_NO_COND242] il ramo «conduzione persa»
    (5.43.5) saltava l'arco di tiro anche quando l'azione finisce in TIRO e il motore registra tiro parato/fuori: il riquadro diceva
    «Grande parata», il campo mostrava un contrasto e il portiere restava fermo (3 parate su 3). Vero se l'azione e' una conclusione
@@ -123,6 +289,10 @@ const CONTATTO_CLIP={'kick':{dx:false,u:0.9},'kick~m':{dx:true,u:0.9,w:0.18},'mx
   'mx-strike-foward-jog':{dx:true,u:0.38,w:0.06},'mx-strike-foward-jog~m':{dx:false,u:0.38,w:0.06},'mx-scissor-kick':{dx:true,u:0.29,w:0.06,alto:true},
   'pass':{dx:false,u:0.96,w:0.1},'pass~m':{dx:true,u:0.96,w:0.1},'penalty':{dx:true,u:0.54,w:0.08},'penalty~m':{dx:false,u:0.54,w:0.08}};
 const _PIEDE_CLIP31={'kick':'L','kick~m':'R','pass':'L','pass~m':'R','penalty':'R','penalty~m':'L','mx-kick-soccerball':'L','mx-kick-soccerball-2':'R'};
+/* [giro 576 PO-756] le clip fatte da noi su `pass` (senza suffisso = sinistro, come `pass`) e sul tiro in corsa (senza suffisso = destro,
+   come `mx-strike-foward-jog`) ereditano piede e contatto della loro base: il contatto non si sposta (tabelle in fase, _fasi576). */
+for(const _k576 in PASSI576){const _n=PASSI576[_k576][0];_PIEDE_CLIP31[_n]='L';_PIEDE_CLIP31[_n+'~m']='R';CONTATTO_CLIP[_n]=CONTATTO_CLIP['pass'];CONTATTO_CLIP[_n+'~m']=CONTATTO_CLIP['pass~m'];
+  _PIEDE_CLIP31[_n+'-corsa']='R';_PIEDE_CLIP31[_n+'-corsa~m']='L';CONTATTO_CLIP[_n+'-corsa']=CONTATTO_CLIP['mx-strike-foward-jog'];CONTATTO_CLIP[_n+'-corsa~m']=CONTATTO_CLIP['mx-strike-foward-jog~m'];}
 function _scegliGesto23(a,want,ai,chiave,lbl,lato){
   const _nm=x=>((x&&x.getClip&&x.getClip())||{}).name,W=(typeof window!=='undefined')?(window.__CPM_VAR23=window.__CPM_VAR23||{}):{};
   const _segna=(act,r)=>{try{const n=r||_nm(act)||'?';(W[want]=W[want]||{})[n]=(W[want][n]||0)+1;
@@ -131,6 +301,10 @@ function _scegliGesto23(a,want,ai,chiave,lbl,lato){
      rovesciata (Mixamo, cartella del PO). Rosso __CPM_NO_ROVESCIATA23. Il contatto si allinea all'impatto al montaggio (vedi sotto). */
   if(ai===0&&a._gScissor&&lbl&&/rovesciat|sforbiciat/i.test(String(lbl))&&(want==='kick'||want==='volley'))return _segna(a._gScissor);
   if(want==='miss'&&ai===0&&a._gDisapp)return _segna(a._gDisapp);/* [7.999.41] l'occasione sprecata dell'eroe: il disappunto del PO */
+  if(want==='sterzata'){const _s570=(ai===0&&_PIEDE31==='L'&&a._gSterzL570)?a._gSterzL570:a.gestures.sterzata;return _s570?_segna(_s570,_nm(_s570)):_s570;}/* [giro 570] il mancino sterza col sinistro; il testimone __CPM_VAR23.sterzata porta il nome vero della clip */
+  if(want==='doppio'){const _d572=(ai===0&&_PIEDE31==='L'&&a._gDoppioL572)?a._gDoppioL572:a.gestures.doppio;return _d572?_segna(_d572,_nm(_d572)):_d572;}/* [giro 572] il mancino comincia col sinistro; il testimone __CPM_VAR23.doppio porta il nome vero della clip */
+  if(want==='rientro'||want==='finta'){const _x575=(ai===0&&_PIEDE31==='L'&&a[want==='rientro'?'_gRientroL575':'_gFintaL575'])?a[want==='rientro'?'_gRientroL575':'_gFintaL575']:a.gestures[want];return _x575?_segna(_x575,_nm(_x575)):_x575;}/* [giro 575 PO-755] rientro e finta di corpo fatti da noi; il mancino usa lo specchio */
+  if(want==='velo'){const _v578=(ai===0&&_PIEDE31==='L'&&a._gVeloL578)?a._gVeloL578:a.gestures.velo;return _v578?_segna(_v578,_nm(_v578)):_v578;}/* [giro 578 PO-759] il velo fatto da noi; il mancino usa lo specchio */
   if(want==='ruleta')return a._gRuleta?_segna(a._gRuleta):(a.gestures.feint?_segna(a.gestures.feint):a.gestures.feint);/* [7.999.39] */
   const base=a.gestures[want];if(!base)return base;
   let v=(a._gVar&&a._gVar[want])||[base];
@@ -2154,13 +2328,24 @@ function ThreeMatchView(props){
         catch:['mx-goalkeeper-catch-3','mx-goalkeeper-catch-4'],
         gkThrow:['mx-goalkeeper-overhand-throw','mx-goalkeeper-pass'],goalKick:['mx-goalkeeper-drop-kick'],gkReady:['mx-goalkeeper-idle','mx-goalkeeper-idle-2']};
       const _PESO23={};
-      const _mkGestures=(av,map)=>{if(!av)return;const out={};av._mx342=_mxAnims23;/* [giro 342] le clip del pacchetto, per il profilo di collaudo __CPM_CLIP342 e per la variante di testa */for(const k in map){const c=_clip1(map[k]);if(!c){out[k]=null;continue;}const a=av.mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);out[k]=a;}if(!out.lift&&_mxAnims23.length&&!(typeof window!=='undefined'&&window.__CPM_NO_ESULTA31)){const _cv=_mxAnims23.find(x=>x&&x.name==='mx-victory');if(_cv){const a=av.mx.clipAction(_cv);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);out.lift=a;if(!out.celebrate)out.celebrate=a;}}/* [7.999.31] esultanza vera (clip del PO) al posto di `celebrate`, che nel pacchetto non c'e' */if(!av._idleDif&&_mxAnims23.length&&!(typeof window!=='undefined'&&window.__CPM_NO_ATTESA32)){const _cd=_mxAnims23.find(x=>x&&x.name==='mx-defend-ready');if(_cd){_aTerra366(_cd,av);const a=av.mx.clipAction(_cd);a.play();a.setEffectiveWeight(0);a.time=(_cd.duration||1)*((av.lx||0)*0.37%1+1)%1;av._idleDif=a;}}/* [7.999.32] seconda posa ferma: l'attesa in difesa (Goalkeeper Idle del PO) */av.gestures=out;av._gw=0;av._gName=null;av._gAct=null;
+      const _mkGestures=(av,map)=>{if(!av)return;const out={};av._mx342=_mxAnims23;/* [giro 342] le clip del pacchetto, per il profilo di collaudo __CPM_CLIP342 e per la variante di testa */for(const k in map){const c=_clip1(map[k]);if(!c){out[k]=null;continue;}const a=av.mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);out[k]=a;}if(!out.lift&&_mxAnims23.length&&!(typeof window!=='undefined'&&window.__CPM_NO_ESULTA31)){const _cv=_mxAnims23.find(x=>x&&x.name==='mx-victory');if(_cv){const a=av.mx.clipAction(_cv);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);out.lift=a;if(!out.celebrate)out.celebrate=a;}}/* [7.999.31] esultanza vera (clip del PO) al posto di `celebrate`, che nel pacchetto non c'e' */if(!av._idleDif&&_mxAnims23.length&&!(typeof window!=='undefined'&&window.__CPM_NO_ATTESA32)){const _cd=_mxAnims23.find(x=>x&&x.name==='mx-defend-ready');if(_cd){_aTerra366(_cd,av);const a=av.mx.clipAction(_cd);a.play();a.setEffectiveWeight(0);a.time=(_cd.duration||1)*((av.lx||0)*0.37%1+1)%1;av._idleDif=a;}}/* [7.999.32] seconda posa ferma: l'attesa in difesa (Goalkeeper Idle del PO) */{const _ch570=map.change&&out.change,_db570=_clip1(map.dribble);out.sterzata=_ch570||null;av._gSterzL570=null;if(_ch570&&_db570&&!(typeof window!=='undefined'&&window.__CPM_NO_G570)){try{if(!_db570._st570){const _rt=av.mx.getRoot();_db570._st570={R:_sterzata570(_db570,_rt,1,'sterzata570'),L:_sterzata570(_db570,_rt,-1,'sterzata570~m')};}const _mk570=c=>{if(!c)return null;const a=av.mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);return a;};const _r570=_mk570(_db570._st570.R);if(_r570){out.sterzata=_r570;av._gSterzL570=_mk570(_db570._st570.L);}}catch(_e570){}}}/* [giro 570 PO-525] la sterzata: clip costruita a fotogrammi chiave sulla conduzione (vedi _sterzata570), destra e specchiata; senza base o col rosso resta `change` */{const _ch572=map.change&&out.change,_db572=_clip1(map.dribble);out.doppio=_ch572||null;av._gDoppioL572=null;if(_ch572&&_db572&&!(typeof window!=='undefined'&&window.__CPM_NO_G572)){try{if(!_db572._dp572){const _rt=av.mx.getRoot();_db572._dp572={R:_doppio572(_db572,_rt,1),L:_doppio572(_db572,_rt,-1)};}const _mk572=c=>{if(!c)return null;const a=av.mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);return a;};const _r572=_mk572(_db572._dp572.R);if(_r572){out.doppio=_r572;av._gDoppioL572=_mk572(_db572._dp572.L);}}catch(_e572){}}}/* [giro 572 PO-505] il doppio passo: stessa funzione della sterzata con la tabella CHIAVI572 (due giri della gamba sopra il pallone), destro e specchiato; senza base o col rosso resta `change` */{const _ch575=map.change&&out.change,_db575=_clip1(map.dribble);out.rientro=_ch575||null;out.finta=_ch575||null;av._gRientroL575=null;av._gFintaL575=null;if(_ch575&&_db575&&!(typeof window!=='undefined'&&window.__CPM_NO_G575)){try{if(!_db575._rf575){const _rt=av.mx.getRoot();_db575._rf575={R:_rientro575(_db575,_rt,1),L:_rientro575(_db575,_rt,-1),FR:_finta575(_db575,_rt,1),FL:_finta575(_db575,_rt,-1)};}const _mk575=c=>{if(!c)return null;const a=av.mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);return a;};const _r575=_mk575(_db575._rf575.R);if(_r575){out.rientro=_r575;av._gRientroL575=_mk575(_db575._rf575.L);}const _f575=_mk575(_db575._rf575.FR);if(_f575){out.finta=_f575;av._gFintaL575=_mk575(_db575._rf575.FL);}}catch(_e575){}}}/* [giro 575 PO-755] rientro e finta di corpo: stessa funzione della sterzata con le tabelle CHIAVI575R/CHIAVI575F, destri e specchiati; senza base o col rosso restano `change` */{const _db578=_clip1(map.dribble);out.velo=null;av._gVeloL578=null;if(map.change&&_db578&&!(typeof window!=='undefined'&&window.__CPM_NO_G578)){try{if(!_db578._vl578){const _rt=av.mx.getRoot();_db578._vl578={R:_velo578(_db578,_rt,1),L:_velo578(_db578,_rt,-1)};}const _mk578=c=>{if(!c)return null;const a=av.mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);return a;};const _r578=_mk578(_db578._vl578.R);if(_r578){out.velo=_r578;av._gVeloL578=_mk578(_db578._vl578.L);}}catch(_e578){}}}/* [giro 578 PO-759] il velo: stessa funzione della sterzata con la tabella CHIAVI578V, destro e specchiato; senza base o col rosso nessun gesto (il tratto suona la finta generica) */av.gestures=out;av._gw=0;av._gName=null;av._gAct=null;
         for(const _k381 of ['tackle','standTackle']){const _a381=out[_k381];if(!_a381)continue;const _c381=_a381.getClip();if(_aTerra381(_c381,av)){/* [giro 381] la clip e' cambiata dopo che le azioni avevano gia' i loro interpolanti: si punta quello della traccia del bacino ai nuovi tempi e valori (niente uncache, che rompeva la cache del mixer) */const _ti381=_c381.tracks.findIndex(t=>/(^|\.|\/)pelvis\.position$/.test(t.name)),_tr381=_c381.tracks[_ti381];for(const _x381 of (av.mx._actions||[])){if(_x381.getClip()!==_c381)continue;const _ip=_x381._interpolants&&_x381._interpolants[_ti381];if(_ip){_ip.parameterPositions=_tr381.times;_ip.sampleValues=_tr381.values;_ip._cachedIndex=0;}}}}
         if(!(typeof window!=='undefined'&&window.__CPM_NO_CADUTA8)){for(const [k,n] of [['trip','mx-soccer-trip'],['fallen','mx-fallen-idle'],['standUp','mx-standing-up']]){const c=_mxAnims23.find(x=>x&&x.name===n);if(!c||out[k])continue;const a=av.mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);out[k]=a;}}/* [7.999.8] i tre gesti della caduta */
         av._gHead145=null;av._gThigh145=null;{const _h5=_mxAnims23.find(x=>x&&x.name==='mx-header-stand'),_t5=_mxAnims23.find(x=>x&&x.name==='mx-receive-thigh');if(_h5){const a=av.mx.clipAction(_h5);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);av._gHead145=a;}if(_t5){const a=av.mx.clipAction(_t5);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);av._gThigh145=a;}}av._gDisapp=null;{const _ds=_mxAnims23.find(x=>x&&x.name==='mx-disappunto');if(_ds&&!(typeof window!=='undefined'&&window.__CPM_NO_DISAPP41)){const a=av.mx.clipAction(_ds);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);av._gDisapp=a;}}/* [7.999.41] disappunto (clip del PO «Golf Bad Shot», tratto 0,5-2,6 s: mani alla testa, si piega) */av._gRuleta=null;{const _ru=_mxAnims23.find(x=>x&&x.name==='mx-ruleta');if(_ru&&!(typeof window!=='undefined'&&window.__CPM_NO_RULETA39)){const a=av.mx.clipAction(_ru);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);av._gRuleta=a;}}/* [7.999.39] la ruleta (clip del PO «Soccer Spin», 1,27 s, sul posto) */av._gScissor=null;{const _sc=_mxAnims23.find(x=>x&&x.name==='mx-scissor-kick');if(_sc&&!(typeof window!=='undefined'&&window.__CPM_NO_ROVESCIATA23)){const a=av.mx.clipAction(_sc);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);av._gScissor=a;}}
         av._gStrike34=null;if(!(typeof window!=='undefined'&&window.__CPM_NO_TIRO34)){const _R34=_mxAnims23.find(x=>x&&x.name==='mx-strike-foward-jog'),_L34=_mxAnims23.find(x=>x&&x.name==='mx-strike-foward-jog~m');if(_R34&&_R34._root34){const _mk34=c=>{if(!c)return null;const a=av.mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);return a;};const _r=_mk34(_R34);av._gStrike34={R:_r,L:_mk34(_L34)||_r};}}/* [7.999.34] tiro caricato dell'eroe */
         av._gVar=null;if(_mxAnims23.length&&!(typeof window!=='undefined'&&window.__CPM_NO_MXCLIP)){const v={};for(const k in out){if(!out[k]||!_VAR23[k])continue;const acts=[];for(let i=0;i<(_PESO23[k]||1);i++)acts.push(out[k]);
           _VAR23[k].forEach(n=>{const c=_mxAnims23.find(x=>x&&x.name===n);if(!c)return;const a=av.mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);acts.push(a);});if(acts.length>1)v[k]=acts;}av._gVar=v;}
+        /* [giro 576 PO-756] passaggio corto, lancio, cross e tacco: ognuno il suo gesto (tabelle CHIAVI576*, funzione della sterzata) sopra
+           `pass` (sinistro) e `pass~m` (destro) — sostituiscono la coppia pass/pass~m del sorteggio, il piede dell'eroe sceglie come prima.
+           Per l'eroe, cross e lancio col tiro in corsa (rincorsa 144) hanno le loro copie sul tiro in corsa: av._gCorsa576. Senza le basi
+           o col rosso __CPM_NO_G576 resta tutto com'era. Costruite una volta per clip di base (cache sulla clip). */
+        av._gCorsa576=null;if(av._gVar&&_mxAnims23.length&&!(typeof window!=='undefined'&&window.__CPM_NO_G576)){try{const _pb=_clip1(map.pass),_pm=_mxAnims23.find(x=>x&&x.name==='pass~m');
+          const _mk576=c=>{if(!c)return null;const a=av.mx.clipAction(c);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.setEffectiveWeight(0);return a;};
+          if(_pb&&_pm){const _rt=av.mx.getRoot();if(!_pb._ps576){_pb._ps576={};for(const k in PASSI576){const [n,K]=PASSI576[k];_pb._ps576[k]={L:_passo576(_pb,_rt,-1,n,K,UC576.pass),R:_passo576(_pm,_rt,1,n+'~m',K,UC576.pass)};}}
+            for(const k in PASSI576){if(!map[k])continue;const c=_pb._ps576[k];const aL=_mk576(c.L),aR=_mk576(c.R);if(aL&&aR){out[k]=aL;av._gVar[k]=[aL,aR];}}}
+          const _sR=_mxAnims23.find(x=>x&&x.name==='mx-strike-foward-jog'),_sL=_mxAnims23.find(x=>x&&x.name==='mx-strike-foward-jog~m');
+          if(_sR&&_sL&&_sR._root34){const _rt=av.mx.getRoot();if(!_sR._ps576){_sR._ps576={};for(const k of ['cross','longPass']){const [n,K]=PASSI576[k];_sR._ps576[k]={R:_passo576(_sR,_rt,1,n+'-corsa',K,UC576.strike),L:_passo576(_sL,_rt,-1,n+'-corsa~m',K,UC576.strike)};}}
+            const g={};for(const k of ['cross','longPass']){const c=_sR._ps576[k];const aR=_mk576(c.R),aL=_mk576(c.L);if(aR)g[k]={R:aR,L:aL||aR};}av._gCorsa576=g;}}catch(_e576){}}
         try{const M=(window.__CPM_MKG23=window.__CPM_MKG23||{chiamate:0,conVarianti:0,clip:0});M.chiamate++;M.clip=_mxAnims23.length;if(av._gVar&&Object.keys(av._gVar).length)M.conVarianti++;}catch(_e){}};
 
       /* [7.907.0 — D7] costruzione dei 23 CH38 (eroe + 21 + arbitro) estratta in funzione RIUSABILE, parametrica
@@ -4406,8 +4591,8 @@ function ThreeMatchView(props){
       freekick:{base:{clip:'kick',prof:null}},
       cross:{base:{clip:'cross',prof:'campana'},cross_near_post:{clip:'cross',prof:'campana'},cross_far_post:{clip:'cross',prof:'campana'},cross_low_driven:{clip:'cross',prof:'tesa'},cross_cutback:{clip:'pass',prof:null},cross_after_dribble:{clip:'cross',prof:'campana'}},
       header:{base:{clip:'header',prof:null},header_diving:{clip:'header',prof:'tesa'},header_far_post:{clip:'header',prof:null}},
-      dribble:{base:{clip:'dribble',prof:null},dribble_feint:{clip:'feint',prof:null},dribble_inside:{clip:'change',prof:null},dribble_outside:{clip:'change',prof:null},double_step:{clip:'change',prof:null},roulette:{clip:'ruleta',prof:null}},
-      pass:{base:{clip:'pass',prof:null},pass_ground:{clip:'shortPass',prof:null},pass_lofted:{clip:'longPass',prof:'campana'},one_two:{clip:'shortPass',prof:null}},
+      dribble:{base:{clip:'dribble',prof:null},dribble_feint:{clip:'finta',prof:null},dribble_inside:{clip:'rientro',prof:null}/* [giro 575 PO-755] fatti da noi (_rientro575/_finta575); col rosso __CPM_NO_G575 i gesti sono la vecchia `change` */,dribble_outside:{clip:'sterzata',prof:null}/* [giro 570 PO-525] la sterzata fatta da noi (_sterzata570); col rosso __CPM_NO_G570 il gesto `sterzata` e' la vecchia `change` */,double_step:{clip:'doppio',prof:null}/* [giro 572 PO-505] il doppio passo fatto da noi (_doppio572); col rosso __CPM_NO_G572 il gesto `doppio` e' la vecchia `change` */,roulette:{clip:'ruleta',prof:null}},
+      pass:{base:{clip:'pass',prof:null},pass_ground:{clip:'shortPass',prof:null},pass_lofted:{clip:'longPass',prof:'campana'},one_two:{clip:'shortPass',prof:null},heel:{clip:'heel',prof:null}/* [giro 578 PO-759] il tacco ha la sua clip (tacco576, giro 576) */},
       build:{base:{clip:'dribble',prof:null}},
       tackle:{base:{clip:'tackle',prof:null},lunge:{clip:'kick',prof:null},press:{clip:null,prof:null},call:{clip:null,prof:null},slide:{clip:'tackle',prof:null}}};
     /* [7.999.145 PO-068, decisione PO 06/10] TOLTI I DOPPIONI: shot_placed, step_over, feint, hocus_pocus, short_pass, long_pass,
@@ -4415,7 +4600,7 @@ function ThreeMatchView(props){
        raggiungibile (gli stacchi difensivi escono come colpo di testa) e si risolve sulla riga base del colpo di testa. cross_rabona e heel tolti finche' non arriva una clip
        vera (rabona e tacco restano in GESTI_PROMESSI). Chi produce ancora un nome vecchio (il motore sceglie `shot_placed`)
        viene risolto sul gemello: nessun cambio a schermo. double_step monta il cambio di direzione, roulette la clip del PO. */
-    const GESTI_ALIAS={shot:{shot_placed:'shot_one_on_one'},dribble:{step_over:'double_step',feint:'dribble_feint',hocus_pocus:'dribble_feint'},pass:{short_pass:'pass_ground',long_pass:'pass_lofted',chip_pass:'pass_lofted',backheel:'base',heel:'base'},tackle:{aerial:'header/base'},cross:{cross_rabona:'base'}};
+    const GESTI_ALIAS={shot:{shot_placed:'shot_one_on_one'},dribble:{step_over:'double_step',feint:'dribble_feint',hocus_pocus:'dribble_feint'},pass:{short_pass:'pass_ground',long_pass:'pass_lofted',chip_pass:'pass_lofted',backheel:'heel'},tackle:{aerial:'header/base'},cross:{cross_rabona:'base'}};
     const gestoDi=(fam,varn)=>{const f=GESTI[fam];if(!f)return null;if(varn&&!f[varn]&&GESTI_ALIAS[fam]&&GESTI_ALIAS[fam][varn]){varn=GESTI_ALIAS[fam][varn];if(varn.indexOf('/')>0){const _p=varn.split('/');return gestoDi(_p[0],_p[1]==='base'?null:_p[1]);}}
       if(typeof window!=='undefined'&&window.__CPM_NO547)return f.base||null;/* prova del rosso: tabella appiattita alla riga base — le varianti perdono la firma */
       return (varn&&f[varn])||f.base||null;};
@@ -9651,7 +9836,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
                003 del PO, «esito bugiardo»). Ora il tratto di finta condotto dall'eroe arma un gesto, come il pre-stacco di testa (7.999.33):
                la ruleta se l'azione la promette (clip del PO), altrimenti la finta generica. Rosso __CPM_NO_FINTA39. */
             if(sg&&sg.tag==='feint'&&!actType&&(sg.fromId==='HERO'||sg.toId==='HERO')&&!(sr.current._h226&&sr.current._h226.on)&&!(typeof window!=='undefined'&&window.__CPM_NO_FINTA39)){const S39=sr.current;
-              if(!S39._fnt39||S39._fnt39.k!==P.hlSitKey){const _r39=/roulette|ruleta|veronica|marsiglies|giravolta/.test(String((propsRef.current&&propsRef.current.hlActLbl)||'').toLowerCase());const _p148=(typeof hlPreDribble==='function')?hlPreDribble((propsRef.current&&propsRef.current.hlActLbl)||''):null;S39._fnt39={k:P.hlSitKey,t:0,r:_r39,dur:_r39?1.0:0.55,c:_p148&&_p148!=='roulette'?'change':null};if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{(window.__CPM_DOPPIO148=window.__CPM_DOPPIO148||[]).push({k:P.hlSitKey,pre:_p148,r:_r39});}catch(_e){}}}}
+              if(!S39._fnt39||S39._fnt39.k!==P.hlSitKey){const _r39=/roulette|ruleta|veronica|marsiglies|giravolta/.test(String((propsRef.current&&propsRef.current.hlActLbl)||'').toLowerCase());const _p148=(typeof hlPreDribble==='function')?hlPreDribble((propsRef.current&&propsRef.current.hlActLbl)||''):null;S39._fnt39={k:P.hlSitKey,t:0,r:_r39,dur:_r39?1.0:0.55,c:_p148&&_p148!=='roulette'?(_p148==='dribble_outside'?'sterzata':(_p148==='double_step'?'doppio':(_p148==='dribble_inside'?'rientro':(_p148==='dribble_feint'?'finta':(_p148==='velo'?'velo':'change'))))):null};if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{(window.__CPM_DOPPIO148=window.__CPM_DOPPIO148||[]).push({k:P.hlSitKey,pre:_p148,r:_r39});}catch(_e){}}}}
             if(sr.current._fnt39&&sr.current._fnt39.k===P.hlSitKey&&!(sr.current._h226&&sr.current._h226.on))sr.current._fnt39.t+=aDt;
             /* [7.387.0 collaudo PO «SALTO del pallone — sembra un teletrasporto», quattro segnalazioni]
                IL PALLONE NON SI TELEPORTA AL CAMBIO DI BEAT. Ogni beat porta il pallone da `from` a `to`
@@ -13932,7 +14117,8 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
             giocava col facing dell'avvicinamento. Turn-rate dedicato, continuo per tutto il gesto. */
             let _da=((_a._aim517-_a.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;_a.root.rotation.y+=_da*Math.min(dt*7,1);
             if(_ai===0&&_a._tgt517!=null&&ballArcTgtX!=null&&ballArcTgtX>=AWAY_GOAL_X-6&&typeof window!=='undefined'){try{const _df20=(t)=>((t-_a.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI,_pa20=_df20(Math.atan2(GOAL_LINE_X-_p.position.x,-3.66-_p.position.z)),_pb20=_df20(Math.atan2(GOAL_LINE_X-_p.position.x,3.66-_p.position.z));const _fuori20=(Math.sign(_pa20)!==Math.sign(_pb20)&&Math.abs(_pa20)+Math.abs(_pb20)<Math.PI)?0:Math.min(Math.abs(_pa20),Math.abs(_pb20));(window.__CPM_MIRA20=window.__CPM_MIRA20||[]).length<400&&window.__CPM_MIRA20.push({g:_a._gName,porta:+(_fuori20*180/Math.PI).toFixed(0),tz:+ballArcTgtZ.toFixed(1)});/* [7.999.21] quanto il corpo guarda FUORI dallo specchio fra i pali (0 = dentro), non la distanza dal centro */}catch(_e){}}
-            if(_a._gAct&&_a._gAct===_a._gScissor&&_a._tgt517!=null&&typeof window!=='undefined'){try{const _d19=Math.abs(((_a._tgt517-_a.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI);window.__CPM_ROV19={spalle:+(_d19*180/Math.PI).toFixed(0),t:+((_a._gAct.time)||0).toFixed(2)};}catch(_e){}}}
+            if(_a._gAct&&_a._gAct===_a._gScissor&&_a._tgt517!=null&&typeof window!=='undefined'){try{const _d19=Math.abs(((_a._tgt517-_a.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI);window.__CPM_ROV19={spalle:+(_d19*180/Math.PI).toFixed(0),t:+((_a._gAct.time)||0).toFixed(2)};}catch(_e){}}
+            if(_ai===0&&_a._tgt517!=null&&typeof window!=='undefined'&&window.__CPM_REC){try{const _c78=_a._gAct&&_a._gAct.getClip&&_a._gAct.getClip();if(_c78&&/^tacco576/.test(_c78.name||'')){const _u78=(_a._gAct.time||0)/Math.max(1e-3,_c78.duration||1);if(_u78>=0.9&&_u78<=1.0){const _d78=Math.abs(((_a._tgt517-_a.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*180/Math.PI;const W78=(window.__CPM_G578T=window.__CPM_G578T||{n:0,min:999,max:0});W78.n++;W78.min=Math.min(W78.min,Math.round(_d78));W78.max=Math.max(W78.max,Math.round(_d78));}}}catch(_e){}}/* [giro 578] testimone del tacco: angolo fra l'avanti del corpo e il bersaglio del pallone attorno al contatto (u 0,9-1,0 della clip): di spalle = vicino a 180 (entrambi i bracci; rosso __CPM_NO_G578M) */}
           else if(_gsp>0.03&&!_a._isGk&&!_fin415){const _ta=Math.atan2(_gdx,_gdz);let _da=((_ta-_a.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;_a.root.rotation.y+=_da*Math.min(dt*5.5,1);}
           else if(_ai===0&&!_a._gName&&propsRef.current&&(propsRef.current.hlType==="penalty"||propsRef.current.hlType==="freekick"||propsRef.current.hlSetPiece)){
             /* [7.311.0 collaudo PO «postura sbagliata sulle punizioni»] il CH38 ruota SOLO col movimento: fermo
@@ -14184,7 +14370,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
               const _dir23=(_a.proc===oppMesh&&oppDiveDir)?oppDiveDir:((sr.current._presaRev&&sr.current._presaRev.tuffo&&_a.proc===sr.current._presaRev.proc)?sr.current._presaRev.dir:0);
               const _lato23=(_a._isGk&&(_want==='dive'||_want==='block')&&_dir23&&_a.visualRoot)?(function(){try{const q=new THREE.Quaternion();_a.visualRoot.getWorldQuaternion(q);const lz=new THREE.Vector3(1,0,0).applyQuaternion(q).z;return Math.abs(lz)>0.2?((lz*_dir23>0)?1:-1):0;}catch(_e){return 0;}})():0;
               if(_a._isGk&&(_a.proc===oppMesh||(sr.current._presaRev&&_a.proc===sr.current._presaRev.proc))&&typeof window!=='undefined'&&/tuffo|si distende|in volo/i.test(String((propsRef.current&&propsRef.current.hlOutText)||''))){try{const _T=(window.__CPM_TESTO23=window.__CPM_TESTO23||{coerente:0,incoerente:0,gesti:[]});if(_want==='dive')_T.coerente++;else if(_want!=='gkThrow'&&_want!=='gkReady')_T.incoerente++;if(_T.gesti.length<12)_T.gesti.push(_want);}catch(_e){}}
-              _a._gAct=_scegliGesto23(_a,_want,_ai,propsRef.current&&propsRef.current.hlSitKey,propsRef.current&&propsRef.current.hlActLbl,_lato23);_a._gAct.reset().play();if(_ai===0){_a._t34=null;const S34=sr.current._t34;if((_want==='kick'||(_rinc144()&&(_want==='cross'||_want==='longPass')))&&_a._gStrike34&&S34&&S34.k===(propsRef.current&&propsRef.current.hlSitKey)&&!(typeof window!=='undefined'&&window.__CPM_NO_TIRO34)){const st=(S34.piede==='L'?_a._gStrike34.L:_a._gStrike34.R)||_a._gStrike34.R;if(st&&st!==_a._gAct){try{_a._gAct.stop();_a._gAct.setEffectiveWeight(0);}catch(_e){}_a._gAct=st;st.reset().play();st.time=Math.max(0,S34.C-Math.max(0,-ballArcT)*S34.fit);_a._t34=st;}}}/* [7.999.34] il tiro caricato: la clip parte in modo che il piede arrivi al pallone quando parte l'arco */if(_ai===0&&!(typeof window!=='undefined'&&window.__CPM_NO_CLIP145)){const _sp145=Math.hypot(hero._hvx||0,hero._hvz||0);let _alt145=null,_t0145=0;
+              _a._gAct=_scegliGesto23(_a,_want,_ai,propsRef.current&&propsRef.current.hlSitKey,propsRef.current&&propsRef.current.hlActLbl,_lato23);_a._gAct.reset().play();if(_ai===0){_a._t34=null;const S34=sr.current._t34;if((_want==='kick'||(_rinc144()&&(_want==='cross'||_want==='longPass')))&&_a._gStrike34&&S34&&S34.k===(propsRef.current&&propsRef.current.hlSitKey)&&!(typeof window!=='undefined'&&window.__CPM_NO_TIRO34)){const _c576=(_want!=='kick'&&_a._gCorsa576)?_a._gCorsa576[_want]:null;/* [giro 576 PO-756] cross e lancio col loro gesto in corsa */const st=(_c576&&(S34.piede==='L'?_c576.L:_c576.R))||(S34.piede==='L'?_a._gStrike34.L:_a._gStrike34.R)||_a._gStrike34.R;if(st&&st!==_a._gAct){try{_a._gAct.stop();_a._gAct.setEffectiveWeight(0);}catch(_e){}_a._gAct=st;st.reset().play();st.time=Math.max(0,S34.C-Math.max(0,-ballArcT)*S34.fit);_a._t34=st;}}}/* [7.999.34] il tiro caricato: la clip parte in modo che il piede arrivi al pallone quando parte l'arco */if(_ai===0&&typeof window!=='undefined'&&/^(pass|shortPass|longPass|cross|heel)$/.test(_want)){try{const _T=(window.__CPM_G576=window.__CPM_G576||{});const _n=((_a._gAct&&_a._gAct.getClip&&_a._gAct.getClip())||{}).name||'?';(_T[_want]=_T[_want]||{})[_n]=(_T[_want][_n]||0)+1;}catch(_e){}}/* [giro 576] testimone: la clip che l'eroe suona davvero per ogni passaggio/cross, dopo lo scambio col tiro in corsa (entrambi i bracci) */if(_ai===0&&!(typeof window!=='undefined'&&window.__CPM_NO_CLIP145)){const _sp145=Math.hypot(hero._hvx||0,hero._hvz||0);let _alt145=null,_t0145=0;
   if(_want==='header'&&_a._gHead145&&_sp145<1.5&&typeof window!=='undefined'&&window.__CPM_SI_TESTA145){/* SOSPESO (misura 06/10, scene forzate gi1/gi36/gi44): con lo stacco da fermo la testa resta a 3,0-3,3 u dal pallone su due scene su tre, contro 1,1 della clip di testa attuale — peggiora; resta provabile con __CPM_SI_TESTA145 */_alt145=_a._gHead145;_t0145=Math.max(0,1.2-Math.max(0,-ballArcT));}/* [7.999.144] stacco da fermo: apice (contatto) a 1,2 s di clip, quando parte l'arco */
   else if(_want==='receive'&&_a._gThigh145&&ball&&ball.position.y>0.6){_alt145=_a._gThigh145;}/* [7.999.144] pallone alto: controllo di coscia */
   if(_alt145&&_alt145!==_a._gAct){try{_a._gAct.stop();_a._gAct.setEffectiveWeight(0);}catch(_e){}_a._gAct=_alt145;_alt145.reset().play();_alt145.time=_t0145;if(typeof window!=='undefined'&&(window.__CPM_REC||_CPM_TEST)){const W=(window.__CPM_CLIP145=window.__CPM_CLIP145||{testa:0,coscia:0});W[_alt145===_a._gHead145?'testa':'coscia']++;}}}if(_a._gAct===_a._gScissor&&ballArcActive){/* contatto della rovesciata a 0,8 s di clip (picco di velocita' del piede, provino-clip): la clip parte in modo che il piede arrivi alla palla all'impatto */try{_a._gAct.time=Math.max(0,Math.min(0.8+ballArcT,(_a._gAct.getClip().duration||2.8)-0.05));window.__CPM_ROVESCIATA23={montata:1,arcT:+ballArcT.toFixed(3),t0:+_a._gAct.time.toFixed(3)};}catch(_e){}}if(_ai===0&&typeof window!=='undefined'&&window.__CPM_CGTRADER_HIGHLIGHT_OPTIMIZED){try{const _M=(window.__CPM_CGTRADER_MOUNTS=window.__CPM_CGTRADER_MOUNTS||{}),_k=String((propsRef.current&&propsRef.current.hlSitKey)||'?');(_M[_k]=_M[_k]||[]).length<12&&_M[_k].push(String(_want));}catch(_e){}}/* [23/09 POC] montaggi VERI dell'eroe (dopo le guardie): __CPM_G000 conta i tentativi prima della guardia 7.396 */
