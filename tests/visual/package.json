@@ -615,6 +615,7 @@
     "mister-553": "CPM_FOTO=0 CPM_GIUDICA=1 node misura-553.mjs && CPM_FOTO=0 CPM_ROSSO=1 CPM_GIUDICA=1 node misura-553.mjs",
     "teste-568": "node teste-568.mjs && CPM_NO568=1 node teste-568.mjs",
     "abito-573": "CPM_FOTO=0 CPM_GIUDICA=1 node misura-573.mjs && CPM_FOTO=0 CPM_ROSSO=1 CPM_GIUDICA=1 node misura-573.mjs",
+    "barba-589": "node barba-589.mjs && CPM_NO589=1 node barba-589.mjs",
     "misura-526": "node misura-526.mjs",
     "cerimonie-192": "node cerimonie-192.mjs",
     "gala-presentatori-516": "node gala-presentatori-516.mjs",
