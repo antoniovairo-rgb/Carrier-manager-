@@ -1,6 +1,6 @@
 {
- "versione": "7.999.236",
- "precedente": "7.999.235",
+ "versione": "7.999.237",
+ "precedente": "7.999.236",
  "quando": "2026-12-01T08:02:57.358Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
@@ -8,15 +8,15 @@
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro536-rossi-197 in main (7.999.236)"
+  "Unione claude/project-thread-zn141q (giro 538, rossi del treno del 04/12) in main (7.999.237)"
  ],
- "nota": "Giro 536 (porto del 386: connessioni affiancate nella rassegna, finale-202 non più cieco, PO-516). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Giro 538 (i quattro rossi del treno di notte: sonde corrette, nessun difetto del gioco). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 7,
-  "verdi": 6,
-  "dettaglio": "finale-202 verde + rosso, test:logic, save-compat, deploy-326, mappa-unica, design-system; rassegna-200 11/14 (B rosso dichiarato)"
+  "guardiani": 8,
+  "verdi": 8,
+  "dettaglio": "ritiro-518, fila-206, barriera-73, ferma-455 (verde + rossi), test:logic, save-compat, deploy-326, mappa-unica"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T09:55:00Z"
+ "data": "2026-12-04T10:25:00Z"
 }
