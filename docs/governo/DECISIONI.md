@@ -2347,3 +2347,6 @@ PO: «I rilasci devono essere senza sosta fino a quando c'è backlog» → ogni 
 
 ## 04/12 11:06 Roma — rilasci a mano senza tag
 PO, scheda «Come sistemiamo i rilasci a mano senza tag (rilascio-312 rosso)?» → scelta «Un giro adatta treno e controllo»: rilascio-312 e la scelta del trenino leggono l'ultimo rilascio da ULTIMO-RILASCIO.json anche senza tag; nessun tag v* dai rilasci a mano (ogni tag farebbe pubblicare android-build sulla traccia interna di Play). Voce PO-747.
+
+## 04/12 13:32 Roma — niente recupero dei tag
+PO, scheda «Il rilascio automatico, quando riparte, deve recuperare i tag 221→240?» → «No: un giro toglie il recupero»: il rilascio automatico tagga solo la sua versione, le versioni a mano restano senza tag (nessuna pubblicazione su Play per loro). Giro 559, voce PO-752.

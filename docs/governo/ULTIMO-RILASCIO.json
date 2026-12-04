@@ -1,23 +1,26 @@
 {
- "versione": "7.999.244",
- "precedente": "7.999.243",
- "quando": "2026-12-04T13:36:13Z",
+ "versione": "7.999.245",
+ "precedente": "7.999.244",
+ "quando": "2026-12-04T14:35:36Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro534-precottura-teste in main (7.999.244)",
-  "Unione sviluppo/giro548-scossa-camera in main (7.999.244)"
+  "Unione sviluppo/giro544-parata-stabile in main (7.999.245)",
+  "Unione sviluppo/giro552-buildup-sync in main (7.999.245)",
+  "Unione sviluppo/giro555-banco-sw in main (7.999.245)",
+  "Unione sviluppo/giro559-niente-recupero-tag in main (7.999.245)",
+  "Giro 551 (PO-746): festa-3d nella MAPPA"
  ],
- "nota": "Giri 534 ripreso (pre-cottura teste) e 548 (scossa della camera). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Giri 544, 552, 555, 559, 551: solo controlli e treno, gioco invariato. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 23,
-  "verdi": 23,
-  "dettaglio": "teste-502 + ci-runner giro respiro-534 volti-507 capelli-526 scossa-548 validate-situations + 17 sentinelle"
+  "guardiani": 25,
+  "verdi": 25,
+  "dettaglio": "ci-runner giro banco-sw-555 parata-100 buildup-sync rilasci-546 festa-3d prossima-456 + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T13:36:13Z"
+ "data": "2026-12-04T14:35:36Z"
 }
