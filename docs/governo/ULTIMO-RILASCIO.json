@@ -1,25 +1,30 @@
 {
- "versione": "7.999.248",
- "precedente": "7.999.247",
- "quando": "2026-12-04T18:45:00Z",
+ "versione": "7.999.249",
+ "precedente": "7.999.248",
+ "quando": "2026-12-04T20:57:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro563-gol-eroe-zero in main (7.999.248)",
-  "Unione sviluppo/giro565-cerimonie-192 in main (7.999.248)",
-  "Unione sviluppo/giro566-testa-tempismo-rosso in main (7.999.248)",
-  "Unione claude/project-thread-pttmjd in main (7.999.248)"
+  "Unione sviluppo/giro567-rigori-tempo-scena in main (7.999.249)",
+  "Unione sviluppo/giro569-testa-pallone-fermo in main (7.999.249)",
+  "Unione sviluppo/giro570-sterzata in main (7.999.249)",
+  "Unione sviluppo/giro572-doppio-passo in main (7.999.249)",
+  "Unione sviluppo/giro557-controlli-2x in main (7.999.249)",
+  "Unione claude/project-thread-pkjtxd in main (7.999.249)",
+  "Unione claude/project-thread-pvj9lx in main (7.999.249)",
+  "Unione sviluppo/giro576-passaggi-cross in main (7.999.249)",
+  "Unione sviluppo/giro574-assist in main (7.999.249)"
  ],
- "nota": "Giri 563, 565, 566 e censimento dei gesti: solo controlli, gioco invariato. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Gesti fatti da noi (sterzata, doppio passo, rientro, finta, passaggi, cross), testa, rigori, assist, terza e quarta in Europa. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 21,
-  "verdi": 21,
-  "dettaglio": "ci-runner giro gol-eroe-154 gol-zero-563 cerimonie-192 testa-tempismo + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
+  "guardiani": 31,
+  "verdi": 30,
+  "dettaglio": "ci-runner giro (guardiani dei giri 557, 567, 569, 570, 572, 574, 575, 576, europa-763 + 17 sentinelle): unico rosso rigori-296, dichiarato; rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T18:45:00Z"
+ "data": "2026-12-04T20:57:00Z"
 }
