@@ -12,6 +12,8 @@
      - 0 errori di pagina.
    VERDE: ingresso senza alcun procedurale/CH38 e 16/16 CGTrader entro la fine dell'ingresso · partita 16/16 CGTrader, 0 procedurali, 0 CH38 ·
    appoggio entro tolleranza · fps >= CPM_FPS_REL (0,85) del rosso e >= CPM_FPS_ABS (3, pavimento headless software) · errori 0.
+   [giro 571] «piedi dal suolo» dei corpi CGTrader = la punta PIU' BASSA delle due (la clip d'attesa alza un piede con l'altro piantato);
+   la media di prima resta stampata (`piediMediaMax`), `CPM_PIEDI_MEDIA571=1` torna al metro di prima. Il braccio rosso non cambia.
    ROSSO: il guardiano deve vederlo (almeno una violazione). CPM_FORZA_ROSSO=1 applica il rosso anche al braccio verde (prova del guardiano).
    Foto in out/panchina-293 e, se CPM_FOTO_DIR e' dato, anche li' (po293-<braccio>-<fase>.png).
    NON VERIFICATO: Chromium software (SwiftShader) non e' l'Android del PO: fps/triangoli sono indicativi, il confronto vale fra i due bracci.
@@ -57,6 +59,24 @@ const hook = async (page) => {
       if (!o.visible) { if (sk) t.spenti++; continue; }
       if (sk && cg) t.cgtrader++; else if (sk && ch) t.ch38++; else if (!sk && o.children.length > 2) t.proc++; else if (sk) t.cgtrader++;
     } return t; }, [posti, ids]).catch(() => null);
+  /* [giro 571, decisione della madre 04/12] appoggio dei corpi CGTrader: la PUNTA PIU' BASSA, non la media delle due.
+     Misurato al giro 564 (__CPM_PANCA564): la clip d'attesa alza ciclicamente una punta di 27-30 cm con l'altra piantata
+     a 1,5-2 cm, e la media delle due (il metro del gancio 7.904 in src/12) superava 0,15 su corpi che NON volano.
+     Le ossa sono le stesse del gancio (ball_l/ball_r o LeftToeBase/RightToeBase): i corpi GLB sono gli ultimi `glb` uuid
+     di `ids` (src/12: [...benchFigs, ..._glbList.root]), nello stesso ordine di `appoggio`. Il rosso (procedurali, nessuno
+     scheletro) resta col metro del gancio: minimo del riquadro, che e' gia' il punto piu' basso. La media resta stampata. */
+  if (h && h.appoggio && h.glb && ids && ids.length >= h.glb && !process.env.CPM_PIEDI_MEDIA571) {
+    const basse = await page.evaluate((rid) => { const T = window.__CPM3D; if (!T || !T.scene) return null;
+      const out = [];
+      for (const u of rid) { const o = T.scene.children.find(c => c.uuid === u); if (!o) { out.push(null); continue; }
+        o.updateMatrixWorld(true); let L = null, R = null;
+        o.traverse(n => { if (!n.isBone) return; const nm = n.name || ''; if (!L && /^(?:ball\.l_|ball_l)$|LeftToeBase$/i.test(nm)) L = n; if (!R && /^(?:ball\.r_|ball_r)$|RightToeBase$/i.test(nm)) R = n; });
+        const ys = [L, R].filter(Boolean).map(b => { const e = b.matrixWorld.elements; return e[13]; });
+        out.push(ys.length ? +Math.abs(Math.min(...ys)).toFixed(4) : null); }
+      return out; }, ids.slice(ids.length - h.glb)).catch(() => null);
+    if (basse && basse.length === h.appoggio.length) h.appoggio.forEach((a, i) => { a.piediMedia = a.piedi; if (basse[i] != null) a.piedi = basse[i]; });
+    else h.appoggio.forEach(a => { a.piediMedia = a.piedi; a.piedi = null; });/* non letto = rosso (nPiedi < 16), mai la media in silenzio */
+  }
   if (h && sc) h.tipi = { cgtrader: sc.cgtrader, ch38: sc.ch38, proc: sc.proc }, h.scena = sc;
   else if (h) h.tipi = h.tipi || { cgtrader: 0, ch38: 0, proc: 0 };
   return h;
@@ -115,10 +135,10 @@ async function giro(braccio) {
     for (const lato of ['home', 'away']) {
       /* camera FRONTALE dal campo (la laterale del 7.904 qui finisce contro i cartelloni): inquadra tutta la fila di 6 + mister e vice */
       await page.evaluate(l => { const bx = l === 'away' ? 14 : -14; window.__CPM_CAM904 = { x: bx + (bx < 0 ? 3 : -3), y: 7.5, z: -30.5, lx: bx + (bx < 0 ? 3 : -3), ly: 0.6, lz: -38.2 }; }, lato); await sleep(5000);
-      for (let i = 0; i < 5; i++) { const h = await hook(page); if (h && h.appoggio) { h.appoggio.filter(a => a.home === (lato === 'home')).forEach(a => { if (a.piedi != null) ap.piedi.push(a.piedi); if (a.bacino != null) ap.bacino.push(a.bacino); }); if (h.tri != null) tri2.push(h.tri); fuori = Math.max(fuori, h.fuori || 0); P.tipiDugout = h.tipi; } await sleep(700); }
+      for (let i = 0; i < 5; i++) { const h = await hook(page); if (h && h.appoggio) { h.appoggio.filter(a => a.home === (lato === 'home')).forEach(a => { if (a.piedi != null) ap.piedi.push(a.piedi); if (a.piediMedia != null) (ap.media = ap.media || []).push(a.piediMedia); if (a.bacino != null) ap.bacino.push(a.bacino); }); if (h.tri != null) tri2.push(h.tri); fuori = Math.max(fuori, h.fuori || 0); P.tipiDugout = h.tipi; } await sleep(700); }
       out.foto['dugout-' + lato] = await foto(cdp, () => ultimo, 'dugout-' + lato, braccio);
     }
-    P.piediMax = ap.piedi.length ? +Math.max(...ap.piedi).toFixed(3) : null; P.bacinoMax = ap.bacino.length ? +Math.max(...ap.bacino).toFixed(3) : null; P.nPiedi = ap.piedi.length; P.nBacino = ap.bacino.length;
+    P.piediMax = ap.piedi.length ? +Math.max(...ap.piedi).toFixed(3) : null; P.bacinoMax = ap.bacino.length ? +Math.max(...ap.bacino).toFixed(3) : null; P.nPiedi = ap.piedi.length; P.piediMediaMax = ap.media ? +Math.max(...ap.media).toFixed(3) : null;/* giro 571: il vecchio metro, solo stampato */ P.nBacino = ap.bacino.length;
     P.triDugout = tri2.length ? Math.round(media(tri2)) : null; P.fuoriQuadro = fuori;
     await page.evaluate(() => window.__CPM_CAM_RESET904 && window.__CPM_CAM_RESET904()); await sleep(1500);
     out.foto.partita = await foto(cdp, () => ultimo, 'partita', braccio);
