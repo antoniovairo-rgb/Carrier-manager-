@@ -1,24 +1,23 @@
 {
- "versione": "7.999.243",
- "precedente": "7.999.242",
- "quando": "2026-12-04T12:25:23Z",
+ "versione": "7.999.244",
+ "precedente": "7.999.243",
+ "quando": "2026-12-04T13:36:13Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro540-partita-lenta in main (7.999.243)",
-  "Unione sviluppo/giro545-salvataggio-nuovo in main (7.999.243)",
-  "Unione sviluppo/giro547-risoluzione-adattiva in main (7.999.243)"
+  "Unione sviluppo/giro534-precottura-teste in main (7.999.244)",
+  "Unione sviluppo/giro548-scossa-camera in main (7.999.244)"
  ],
- "nota": "Giri 540 (partita che rallenta), 545 (salvataggi più nuovi), 547 (risoluzione adattiva). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Giri 534 ripreso (pre-cottura teste) e 548 (scossa della camera). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
   "guardiani": 23,
   "verdi": 23,
-  "dettaglio": "ci-runner giro lentezza-540 fluidita-547 rassegna-200 validate-situations typing-shortcuts test:vision + 17 sentinelle"
+  "dettaglio": "teste-502 + ci-runner giro respiro-534 volti-507 capelli-526 scossa-548 validate-situations + 17 sentinelle"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T12:25:23Z"
+ "data": "2026-12-04T13:36:13Z"
 }
