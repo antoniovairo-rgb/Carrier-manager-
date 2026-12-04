@@ -51134,7 +51134,7 @@ function _cotto496(M,pelleHex,poi){if(!_v496()||_x496('F')){let c=null;try{c=_cu
   /* budget della fetta ADATTIVO: il 30 % del tempo passato dalla fetta precedente (disegno e il resto del gioco), fra 8 e 40 ms. Telefono a
      60 fps: ~8 ms per fotogramma. Fotogrammi lenti (banco, disegno software ~150 ms): fino a 40 ms, altrimenti le 22 teste arrivavano dopo
      minuti (misurato: 12 su 66 corpi dopo 120 s con 8 ms fissi; visi-491 B ne vuole 16 entro 90 s) */
-  const passo=()=>{const t0=(typeof performance!=='undefined'?performance.now():Date.now());if(C.fine)C.gap=(C.gap||0)+(t0-C.fine);const m=_VM496;_VM496={};let fz='';try{fz=String(window.__CPM_FASE496||'');}catch(_e){}const bud=(C.fine&&fz.indexOf('hl_')!==0&&!_lento508())?Math.min(40,Math.max(8,0.3*(t0-C.fine))):8;/* negli highlight (gesti, esiti a tempo) solo la fetta minima: misurato con corpi-073, fotogrammi d'esito 161-178 senza teste, 128-135 (e una scena a 0) col budget adattivo */
+  const passo=()=>{const t0=(typeof performance!=='undefined'?performance.now():Date.now());if(C.fine)C.gap=(C.gap||0)+(t0-C.fine);const m=_VM496;_VM496={};let fz='';try{fz=String(window.__CPM_FASE496||'');}catch(_e){}const bud=Math.max(_fetta534(),(C.fine&&fz.indexOf('hl_')!==0&&!_lento508())?Math.min(40,Math.max(8,0.3*(t0-C.fine))):8);/* negli highlight (gesti, esiti a tempo) solo la fetta minima: misurato con corpi-073, fotogrammi d'esito 161-178 senza teste, 128-135 (e una scena a 0) col budget adattivo */
     try{while(C.q.length){const J=C.q[0];if(!J.g)J.g=_cuoci470g(J.M,J.pelleHex);let r;const tq=_ora502();try{r=J.g.next();}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}r={done:true,value:null};}
         {const d=_ora502()-tq,et=(r&&typeof r.value==='string')?r.value:('dopo '+(J.et||'inizio'));if(r&&typeof r.value==='string')J.et=r.value;const T=_CODA496.tratti||(_CODA496.tratti={});if(!(T[et]>=d))T[et]=+d.toFixed(1);}/* [giro 502] durata massima per tratto (fra due cessioni) */
         if(r.done){C.q.shift();if(_v502()){const v=r.value,f=J.poi;_dopo496(()=>{try{f(v);}catch(_e){}});}else{_VM496=m;try{J.poi(r.value);}catch(_e){}_VM496={};}}/* [giro 502] la consegna (texture, _veste470, salvataggio) in un compito suo: dentro la fetta arrivava a 200 ms col telefono simulato */
@@ -51145,7 +51145,35 @@ function _cotto496(M,pelleHex,poi){if(!_v496()||_x496('F')){let c=null;try{c=_cu
   _dopo496(passo);}
 /* prossimo compito senza la pinza di 4 ms di setTimeout annidati (MessageChannel); il disegno resta fra un compito e l'altro */
 let _MC496=null;const _MCQ496=[];
-function _dopo496(f){try{if(!_MC496&&typeof MessageChannel!=='undefined'){_MC496=new MessageChannel();_MC496.port1.onmessage=()=>{const g=_MCQ496.shift();if(g)g();};}if(_MC496){_MCQ496.push(f);_MC496.port2.postMessage(0);return;}}catch(_e){}setTimeout(f,0);}
+function _dopo496(f){try{if(!_MC496&&typeof MessageChannel!=='undefined'){_MC496=new MessageChannel();_MC496.port1.onmessage=_msg534;}if(_MC496){_MCQ496.push(f);_MC496.port2.postMessage(0);return;}}catch(_e){}setTimeout(f,0);}
+/* [giro 534 · PO-734] NELLE SCHERMATE D'ATTESA LE TESTE RESPIRANO. Misurato (misura-534.mjs, partita vera, banco): sul runner il battito
+   delle schermate d'attesa (scheda del prepartita e formazioni) arrivava a 574-740 ms con la pre-cottura del 502 e a 0 ms senza (braccio
+   rosso di teste-502, treno del 04/12); sul banco a CPU x4 le fette delle teste (lettura, cottura, salvataggio: tutte passano da _dopo496)
+   correvano A RAFFICA, un compito dietro l'altro senza un attimo libero, per 118-152 ms di fila, e si sommavano al disegno del cambio di
+   schermata (scheda → formazioni: 226 ms di buco, 58 delle teste). Qui, SOLO nelle schermate d'attesa (fase 'matchday' e 'formations'):
+     1) RESPIRO: una raffica di compiti delle teste dura al massimo 100 ms; poi il compito dopo passa dalla FILA DEI TIMER (setTimeout 0):
+        i timer del gioco e il disegno gia' in attesa passano prima, senza tempo vuoto. L'ordine della fila non cambia (si rimandano i
+        messaggi, i compiti restano in _MCQ496). Ritaratura dopo lo stop del rilascio (banco della madre: teste-502 P 51-54/66 con la prima
+        taratura 50 ms + 12 ms VUOTI): col tempo vuoto la cottura finiva ~10% dopo main; senza, stesse teste pronte di main nella stessa corsa.
+     2) CAMBIO DI SCHERMATA: per 150 ms dopo un cambio di fase le teste aspettano (il disegno della schermata nuova passa da solo).
+     3) TOCCO: per 150 ms dopo un tocco o un tasto le teste aspettano (la risposta al tocco passa da sola).
+   Fuori dalle schermate d'attesa (ingresso in campo, partita, cerimonie) niente cambia: li' comandano i giri 496/502/508.
+   Nelle schermate d'attesa la fetta di lettura e cottura e' 16 ms (_fetta534). Testimone window.__CPM_RES534 {respiri, attese, raffica};
+   sul banco window.__CPM_RESP534 (array) riceve l'istante di ogni ripresa dopo un respiro, window.__CPM_K534 cambia la taratura. Rosso __CPM_NO_G534. */
+const _K534={b:100,r:0,h:150};/* raffica massima e respiro (ms); sul banco window.__CPM_K534 */
+const _RES534={b0:0,ult:0,fase:'',tf:0,tin:0,debito:0,timer:0,resp:false,respiri:0,attese:0,raffica:0,tocco:false};
+function _v534(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G534);}catch(_e){return true;}}
+function _attende534(a){const R=_RES534;try{if(!_v534())return 0;const f=String(window.__CPM_FASE496||'');if(f!==R.fase){R.fase=f;R.tf=a;}if(f!=='matchday'&&f!=='formations')return 0;let K=_K534;try{const w=window.__CPM_K534;if(w&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST)K=Object.assign({},K,w);}catch(_e){}
+  if(!R.tocco){R.tocco=true;try{const su=()=>{R.tin=_ora502();};window.addEventListener('pointerdown',su,{capture:true,passive:true});window.addEventListener('keydown',su,{capture:true,passive:true});}catch(_e){}}
+  if(a-R.tf<K.h){R.attese++;return K.h-(a-R.tf);}if(R.tin&&a-R.tin<K.h){R.attese++;return K.h-(a-R.tin);}
+  
+  if(R.ult&&!R.resp&&a-R.ult<=2&&a-R.b0>K.b){R.respiri++;R.resp=true;return Math.max(0.01,K.r);}return 0;}catch(_e){return 0;}}
+/* fetta delle teste nelle schermate d'attesa: 16 ms invece di 8 (meno compiti, meno spese di passaggio: recupera il tempo dei respiri) */
+function _fetta534(){try{if(!_v534())return 0;const f=String(window.__CPM_FASE496||'');if(f!=='matchday'&&f!=='formations')return 0;let F=16;try{const w=window.__CPM_K534;if(w&&w.f!=null&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST)F=w.f;}catch(_e){}return F;}catch(_e){return 0;}}
+function _msg534(){const R=_RES534,a=_ora502(),w=_attende534(a);
+  if(w>0){R.debito++;if(!R.timer)R.timer=setTimeout(()=>{R.timer=0;const n=R.debito;R.debito=0;for(let i=0;i<n;i++){try{_MC496.port2.postMessage(0);}catch(_e){}}},w);return;}
+  const g=_MCQ496.shift();if(!g)return;if(a-R.ult>2||R.resp){R.b0=a;if(R.resp){R.resp=false;try{const T=window.__CPM_RESP534;if(T&&T.length<5000)T.push(Math.round(a*10)/10);}catch(_e){}}}try{g();}finally{R.ult=_ora502();const f=R.fase;if(f==='matchday'||f==='formations'){const d=R.ult-R.b0;if(d>R.raffica)R.raffica=Math.round(d);}
+    try{if(typeof window!=='undefined')window.__CPM_RES534={respiri:R.respiri,attese:R.attese,raffica:R.raffica};}catch(_e){}}}
 /* [giro 474 · difetto 5] IL RILIEVO DEL VISO. La testa ripulita conserva l'ESPRESSIONE del modello del pacchetto: arcata sopraccigliare
    a spigolo e inclinata verso il naso, bocca piegata in giu', e sulla fronte i resti delle ciocche scolpite. Sotto una luce radente
    (la notte) quel rilievo fa ombra e ogni volto, anche il piu' sereno, sembra accigliato. Qui il rilievo si NEUTRALIZZA nella geometria:
@@ -51403,7 +51431,7 @@ function _ora502(){return typeof performance!=='undefined'?performance.now():Dat
 const _LET502={fette:0,msMax:0,ms:0};
 function _x502(k){try{return typeof window!=='undefined'&&typeof window.__CPM_X502==='string'&&window.__CPM_X502.indexOf(k)>=0;}catch(_e){return false;}}/* solo banco: F = lettura in un colpo, D = niente disco */
 function _fette502(gf){return new Promise((ok,ko)=>{if(!_v502()||_x502('F')){try{const g=gf();let r=g.next();while(!r.done)r=g.next();ok(r.value);}catch(e){ko(e);}return;}
-  const g=gf();let ip=0;const passo=()=>{const t0=_ora502();let r=null,fine=false;try{for(;;){const a=_ora502();r=g.next();const d=_ora502()-a;if(d>_LET502.msMax)_LET502.msMax=d;{const SG=_LET502.seg||(_LET502.seg=[]);if(!(SG[ip]>=d))SG[ip]=+d.toFixed(1);ip++;}if(r.done){fine=true;break;}if(_ora502()-t0>8)break;}}catch(e){ko(e);return;}
+  const g=gf();let ip=0;const passo=()=>{const t0=_ora502();let r=null,fine=false;try{for(;;){const a=_ora502();r=g.next();const d=_ora502()-a;if(d>_LET502.msMax)_LET502.msMax=d;{const SG=_LET502.seg||(_LET502.seg=[]);if(!(SG[ip]>=d))SG[ip]=+d.toFixed(1);ip++;}if(r.done){fine=true;break;}if(_ora502()-t0>Math.max(8,_fetta534()))break;}}catch(e){ko(e);return;}
     const d=_ora502()-t0;_LET502.fette++;_LET502.ms+=d;try{if(typeof window!=='undefined')window.__CPM_LETTURA502={fette:_LET502.fette,ms:Math.round(_LET502.ms),msMax:+_LET502.msMax.toFixed(1),passi:_LET502.seg||null};}catch(_e){}
     if(fine)ok(r.value);else _dopo496(passo);};_dopo496(passo);});}
 /* ---- disco ---- */
