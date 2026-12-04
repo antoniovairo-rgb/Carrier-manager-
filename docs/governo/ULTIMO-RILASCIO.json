@@ -1,22 +1,22 @@
 {
- "versione": "7.999.238",
- "precedente": "7.999.237",
- "quando": "2026-12-04T09:36:15Z",
+ "versione": "7.999.239",
+ "precedente": "7.999.238",
+ "quando": "2026-12-04T09:51:27Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro535-serata-saltato in main (7.999.238)"
+  "Unione sviluppo/giro532-teste-chiare in main (7.999.239)"
  ],
- "nota": "Giro 535 (PO-740: nella serata di presentazione nessun giocatore saltato). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Giro 532 (PO-730: teste 3D cotte non più più chiare del ritratto). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
   "guardiani": 9,
   "verdi": 9,
-  "dettaglio": "serata-535, serata-261, serata-314, presentazione-142, career-critical, test:logic, save-compat, deploy-326, mappa-unica"
+  "dettaglio": "teste-chiare-532, pelle-240, ritiro-489, capelli-526, career-critical, test:logic, save-compat, deploy-326, mappa-unica"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T09:36:15Z"
+ "data": "2026-12-04T09:51:27Z"
 }
