@@ -775,6 +775,8 @@
     "dribbling-226": "node dribbling-226.mjs",
     "sterzata-570": "node sterzata-570.mjs",
     "provini-570": "node provini-570.mjs",
+    "doppio-572": "node doppio-572.mjs",
+    "provini-572": "node provini-572.mjs",
     "camera-241": "node camera-241.mjs",
     "misura-241": "node misura-241.mjs",
     "misura-241-gi55": "node misura-241-gi55.mjs",
