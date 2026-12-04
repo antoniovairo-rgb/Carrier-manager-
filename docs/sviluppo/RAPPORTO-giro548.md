@@ -67,7 +67,12 @@ Il verde non dipende dagli fps.
 
 - `scossa-548` verde + rosso: ✅ (sopra).
 - `mappa-unica`: ✅.
-- Catena del giro (`node ci-runner.mjs giro scossa-548 camera-241` = 2 guardiani + 17 sentinelle): esito in fondo.
+- Catena del giro (`node ci-runner.mjs giro scossa-548 camera-241` = 2 guardiani + 17 sentinelle) sul build del commit
+  46a1c97: **19/19 verdi**, nessun passo ripetuto. Passi: scossa-548 · camera-241 · mappa-unica · test:logic · save-compat ·
+  replay · migrazione-194 · design-system · tema-unico · griglia-mobile · render-3d-023 · tunnel-285 · home-298 · web-237 ·
+  career-critical · battito-264 · partita-vera · gk-dive-sync · schermate-97.
+  Le foto rigenerate dalla catena in `docs/collaudo-grafico` e `docs/governo/STABILITA.json` non sono committate.
+- Non girati: il gate `validate-situations` e il resto della riga src/12 della MAPPA (li gira il treno al push su `lavoro/**`).
 
 ## Cosa resta aperto
 
