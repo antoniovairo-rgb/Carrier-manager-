@@ -11,7 +11,8 @@
                   fotogramma lungo salta la finestra, il primo fotogramma dopo il nero prima del calcio;
      D portiere — fuori dal nero, fino alla fine del tiro, nessun campione con un portiere non di turno dentro il quadro.
    Un cambio senza campioni utili per un giudizio = NON GIUDICATO = rosso.
-   Uso: node lotteria-191.mjs                    guardiano: verde telefono 375x812 + verde PC 1280x800 + i tre rossi (telefono)
+   Uso: node lotteria-191.mjs                    guardiano: verde telefono 375x812 + verde PC 1280x800 + PC con CPU x6 verde e rosso
+                                                 __CPM_NO_G567 (giro 567) + i tre rossi (telefono); CPM_CPU=6 rallenta i bracci della sonda
         CPM_FOTO=<cartella> CPM_ROSSI=BCD|''     sonda con foto (telefono e PC) del braccio indicato (default: verde)
         CPM_SOLO=telefono|pc                       un solo schermo */
 import fs from 'node:fs';
@@ -26,11 +27,11 @@ const mkSave = () => ({ phase: 'career', player: { name: 'Lotteria Probe', natio
   stats: { 'velocità': 80, tecnica: 79, fisico: 78, 'mentalità': 80, tiro: 82, passaggio: 79, dribbling: 81, posizionamento: 80 },
   form: 70, fatigue: 10, morale: 68, contract: { duration: 3, wage: 12000, expiresAtSeason: 7 } } });
 
-async function braccio(schermo, rossi, foto) {
+async function braccio(schermo, rossi, foto, cpu = +(process.env.CPM_CPU || 1)) {
   const pg = await browser.newPage({ viewport: SCHERMI[schermo] }); await installCdnRoutes(pg);
   const errs = []; pg.on('pageerror', e => errs.push(String(e.message).slice(0, 160)));
   await pg.addInitScript(([sv, r]) => { window.__CPM_GLB = true; window.__CPM_SO191 = [];
-    for (const c of r) window['__CPM_NO_G191' + c] = 1; localStorage.setItem('cpm-v3', JSON.stringify(sv)); }, [mkSave(), rossi]);
+    for (const c of r) window[c.length > 1 ? '__CPM_NO_G' + c : '__CPM_NO_G191' + c] = 1; localStorage.setItem('cpm-v3', JSON.stringify(sv)); }, [mkSave(), rossi]);
   await pg.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });
   await pg.waitForFunction(() => document.getElementById('root')?.children.length > 0, null, { timeout: 90000 }); await sleep(1500);
   try { await pg.getByText('Continua', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {}
@@ -41,9 +42,13 @@ async function braccio(schermo, rossi, foto) {
   await pg.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'playing', null, { timeout: 60000 }).catch(() => {});
   await pg.evaluate(() => window.__CPM_AUTOPLAY && window.__CPM_AUTOPLAY(false));
   await pg.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 60000 }).catch(() => {});
+  if (cpu > 1) { const cdp = await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu }); }
   await pg.evaluate(() => { window.__CPM_SO_FORCE && window.__CPM_SO_FORCE(); const C = (window.__CPM_C191 = []); const t0 = performance.now();
-    window.__CPM_C191T = setInterval(() => { const W = window.__CPM_SO191 || []; const w = W[W.length - 1]; if (!w || C.length > 4000) return;
-      C.push({ t: +(performance.now() - t0).toFixed(0), key: w.key, u: w.u, sh: w.sh, ang: w.ang, altri: w.altri.length, gkT: w.gkT, st: !!document.querySelector('[data-cpm="stacco191"]') }); }, 50); });
+    /* [giro 567] si leggono TUTTI i fotogrammi disegnati (numerati dal testimone), non l'ultimo al momento del campione: a fotogrammi lenti
+       due fotogrammi possono cadere fra due campioni. Il nero viene dal testimone (stesso commit del 3D) quando c'e', altrimenti dal DOM. */
+    let ult = 0; window.__CPM_C191T = setInterval(() => { const W = window.__CPM_SO191 || []; if (C.length > 4000) return; const dom = !!document.querySelector('[data-cpm="stacco191"]');
+      for (const w of W) { if (!(w.n > ult)) continue; ult = w.n;
+        C.push({ t: +(performance.now() - t0).toFixed(0), key: w.key, u: w.u, sh: w.sh, ang: w.ang, altri: w.altri.length, gkT: w.gkT, st: w.st != null ? (w.st || dom && w === W[W.length - 1]) : dom }); } }, 50); });
   const scatti = []; let ultimaK = null; const fatti = new Set(); const t0 = Date.now();
   while (Date.now() - t0 < 60000) {
     const s = await pg.evaluate(() => { const C = window.__CPM_C191 || []; return { c: C[C.length - 1] || null, ph: window.__CPM_PHASE && window.__CPM_PHASE() }; });
@@ -73,11 +78,11 @@ async function braccio(schermo, rossi, foto) {
     return { k, campioni: S.length, stacco, angMax: fermo.length ? Math.max(...fermo.map(c => c.ang)) : null, nFermo: fermo.length, primo,
       portiereAltro: tiro.filter(c => c.altri > 0).length, nTiro: tiro.length, finito }; }).filter(x => x.finito);
   if (process.env.CPM_DUMP) for (const x of cambi) if (!x.nFermo) console.log('DUMP r' + x.k + ' ' + C.filter(c => c.key === x.k).slice(0, 40).map(c => `${c.t}:${c.st ? 'N' : '-'}${(c.u - c.sh).toFixed(2)}`).join(' '));
-  return { schermo, rossi: rossi.join(''), errs: errs.length, cambi, scatti };
+  return { schermo: schermo + (cpu > 1 ? ' cpu×' + cpu : ''), rossi: rossi.join(''), errs: errs.length, cambi, scatti };
 }
 
 const giudica = (r) => { const g = r.cambi; const n = g.length;
-  return { n, stacco: g.filter(x => x.stacco).length, sguardoOk: g.filter(x => x.angMax != null && x.angMax <= SOGLIA_ANG).length, sguardoNG: g.filter(x => x.angMax == null).length,
+  return { n, fermoDiretto: g.filter(x => x.nFermo > 0 && !x.primo).length, stacco: g.filter(x => x.stacco).length, sguardoOk: g.filter(x => x.angMax != null && x.angMax <= SOGLIA_ANG).length, sguardoNG: g.filter(x => x.angMax == null).length,
     angMax: g.length ? Math.max(...g.map(x => x.angMax == null ? -1 : x.angMax)) : null, portiereOk: g.filter(x => x.nTiro > 0 && x.portiereAltro === 0).length, portiereNG: g.filter(x => !x.nTiro).length,
     portiereFot: g.reduce((a, x) => a + x.portiereAltro, 0) }; };
 const stampa = (r) => { console.log(`${r.schermo} ${r.rossi ? 'ROSSO ' + r.rossi : 'VERDE'} errs=${r.errs} ` + JSON.stringify(giudica(r)));
@@ -94,6 +99,16 @@ const vT = await braccio('telefono', []); stampa(vT); const vP = await braccio('
 for (const v of [vT, vP]) { const g = giudica(v);
   const pass = v.errs === 0 && g.n >= 3 && g.stacco === g.n && g.sguardoOk === g.n && g.portiereOk === g.n;
   esiti.push(`${pass ? '✅' : '❌'} verde ${v.schermo}: ${g.n} cambi · stacco ${g.stacco}/${g.n} · sguardo <=${SOGLIA_ANG}° ${g.sguardoOk}/${g.n} (max ${g.angMax}°, non giudicati ${g.sguardoNG}) · senza portiere altrui ${g.portiereOk}/${g.n} (non giudicati ${g.portiereNG})`); ok = ok && pass; }
+/* [giro 567] TELEFONO LENTO: CPU x6 con la vista da PC (la piu' pesante: fotogrammi da 0,7-0,9 s, misurato su main). Verde: ogni cambio ha
+   un fotogramma FERMO e girato prima della rincorsa fuori dal nero, giudicato direttamente (non col ripiego del «primo fotogramma dopo il
+   nero»). Rosso __CPM_NO_G567 (la linea del tempo che salta le finestre): almeno un cambio senza quel fotogramma. */
+if (!process.env.CPM_NO_LENTO) {
+  const vL = await braccio('pc', [], null, 6); stampa(vL); const gL = giudica(vL);
+  const passL = vL.errs === 0 && gL.n >= 3 && gL.fermoDiretto === gL.n && gL.sguardoOk === gL.n && gL.stacco === gL.n && gL.portiereOk === gL.n;
+  esiti.push(`${passL ? '✅' : '❌'} verde ${vL.schermo}: fermo e girato prima della rincorsa ${gL.fermoDiretto}/${gL.n} · sguardo <=${SOGLIA_ANG}° ${gL.sguardoOk}/${gL.n} (max ${gL.angMax}°) · stacco ${gL.stacco}/${gL.n} · senza portiere altrui ${gL.portiereOk}/${gL.n}`); ok = ok && passL;
+  const rL = await braccio('pc', ['567'], null, 6); stampa(rL); const gR = giudica(rL);
+  const vistoL = gR.n >= 3 && gR.fermoDiretto < gR.n;
+  esiti.push(`${vistoL ? '✅' : '❌'} rosso __CPM_NO_G567 (${rL.schermo}): ${vistoL ? 'il difetto si vede' : 'rosso NON visto'} (fermo diretto ${gR.fermoDiretto}/${gR.n})`); ok = ok && vistoL; }
 for (const c of ['B', 'C', 'D']) { const r = await braccio('telefono', [c]); stampa(r); const g = giudica(r);
   const visto = g.n >= 3 && (c === 'B' ? g.stacco === 0 : c === 'C' ? g.sguardoOk < g.n && g.sguardoNG === 0 : g.portiereOk < g.n && g.portiereNG === 0);
   esiti.push(`${visto ? '✅' : '❌'} rosso __CPM_NO_G191${c}: ${visto ? 'il difetto si vede' : 'rosso NON visto'} (${JSON.stringify(g)})`); ok = ok && visto; }
