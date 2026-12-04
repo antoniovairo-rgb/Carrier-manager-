@@ -207,14 +207,46 @@ export function sceltaBersaglio(rami, contieneMain) {
 }
 
 /* ---------------------------------------------------------------- git */
-/** Ultimo rilascio: il tag v<versione> piu' alto (raggiungibile o no), altrimenti la punta di main. */
+/* [giro 546, PO-747 «Un giro adatta treno e controllo», decisione PO 04/12 11:06] dalla 7.999.221 i rilasci a mano NON hanno il tag
+   v<versione> (ogni tag v* fa partire android-build, che pubblica su Play) e non lo avranno: l'ultimo rilascio si legge da
+   docs/governo/ULTIMO-RILASCIO.json sul main. Se la sua versione e' piu' alta del tag v* piu' alto, la base e' il commit di main
+   (--first-parent) che la pubblica: un campo «commit_main» del file se c'e' ed e' nella storia di main, altrimenti l'ULTIMO commit il cui
+   titolo comincia con «X — » o «X:» (stessa regola del giro 505/511 per i tag mancanti). Se nessun commit la porta, si dichiara e si
+   torna al tag. Il rilascio automatico non cambia: mette il tag della sua versione, quindi tag e file coincidono e vince il tag.
+   Rosso: CPM_NO_G546=1 = comportamento di prima (solo tag). */
+export const FILE_ULTIMO_546 = 'docs/governo/ULTIMO-RILASCIO.json';
+const cmpVer546 = (a, b) => { const x = String(a).replace(/^v/, '').split('.').map(Number), y = String(b).replace(/^v/, '').split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+/** [giro 546] pura: dal file e dalla storia di main (first-parent, dal piu' nuovo; [{sha, oggetto}]) il commit della versione del file. */
+export function commitDaUltimo546({ ultimo, storia, ancestore }) {
+  const v = ultimo && typeof ultimo.versione === 'string' && /^\d+(\.\d+)+$/.test(ultimo.versione) ? ultimo.versione : null;
+  if (!v) return null;
+  if (ultimo.commit_main && /^[0-9a-f]{7,40}$/.test(ultimo.commit_main) && (!ancestore || ancestore(ultimo.commit_main)))
+    return { versione: v, sha: ultimo.commit_main, regola: 'campo commit_main di ULTIMO-RILASCIO.json' };
+  const c = (storia || []).find(x => { const o = String(x.oggetto || ''); return o.startsWith(v + ' — ') || o.startsWith(v + ':'); });
+  return c ? { versione: v, sha: c.sha, oggetto: c.oggetto, regola: `ultimo commit di main «${v} — …» o «${v}: …»` } : { versione: v, sha: null };
+}
+/** Ultimo rilascio: il tag v<versione> piu' alto (raggiungibile o no) o, se ULTIMO-RILASCIO.json di main dice una versione piu' alta
+    [giro 546], il commit di main che la pubblica; altrimenti la punta di main. */
 export function ultimoRilascio(cwd, remoto = process.env.CPM_REMOTO || 'origin', main = process.env.CPM_RAMO_MAIN || 'main') {
   const tags = gitProva(cwd, ['tag', '--list', 'v*']).stdout.split('\n').filter(t => /^v\d+(\.\d+)+$/.test(t));
-  const cmp = (a, b) => { const x = a.slice(1).split('.').map(Number), y = b.slice(1).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
-  if (tags.length) { const t = tags.sort(cmp).at(-1); return { ref: t, sha: git(cwd, ['rev-parse', `${t}^{commit}`]), come: `tag ${t}` }; }
-  const r = gitProva(cwd, ['rev-parse', '-q', '--verify', `refs/remotes/${remoto}/${main}`]);
-  if (r.status === 0) return { ref: `${remoto}/${main}`, sha: r.stdout.trim(), come: `nessun tag v*: punta di ${remoto}/${main}` };
-  return { ref: main, sha: git(cwd, ['rev-parse', main]), come: `nessun tag v*: punta di ${main} locale` };
+  const rm = gitProva(cwd, ['rev-parse', '-q', '--verify', `refs/remotes/${remoto}/${main}`]);
+  const refMain = rm.status === 0 ? `refs/remotes/${remoto}/${main}` : main, nomeMain = rm.status === 0 ? `${remoto}/${main}` : `${main} locale`;
+  const t = tags.length ? tags.sort(cmpVer546).at(-1) : null;
+  let nota546 = '';
+  if (process.env.CPM_NO_G546 !== '1') { try {
+    let ultimo = null; try { ultimo = JSON.parse(leggiDa(cwd, refMain, FILE_ULTIMO_546) || 'null'); } catch {}
+    if (ultimo && ultimo.versione && (!t || cmpVer546(ultimo.versione, t) > 0)) {
+      const log = gitProva(cwd, ['log', '--first-parent', '--format=%H%x09%s', '-n', '400', refMain]);
+      const storia = log.status === 0 ? log.stdout.split('\n').filter(Boolean).map(r => { const [sha, ...o] = r.split('\t'); return { sha, oggetto: o.join('\t') }; }) : [];
+      const ancestore = s => gitProva(cwd, ['merge-base', '--is-ancestor', s, refMain]).status === 0;
+      const c = commitDaUltimo546({ ultimo, storia, ancestore });
+      if (c && c.sha) return { ref: c.sha, sha: git(cwd, ['rev-parse', `${c.sha}^{commit}`]), come: `ULTIMO-RILASCIO ${c.versione} senza tag: ${c.regola} (${c.sha.slice(0, 8)})`, versione: c.versione };
+      if (c) nota546 = ` [giro 546: ULTIMO-RILASCIO dice ${c.versione} ma nessun commit di main la porta]`;
+    }
+  } catch (err) { nota546 = ` [giro 546: ULTIMO-RILASCIO non letto: ${err.message}]`; } }
+  if (t) return { ref: t, sha: git(cwd, ['rev-parse', `${t}^{commit}`]), come: `tag ${t}${nota546}` };
+  if (rm.status === 0) return { ref: `${remoto}/${main}`, sha: rm.stdout.trim(), come: `nessun tag v*: punta di ${nomeMain}${nota546}` };
+  return { ref: main, sha: git(cwd, ['rev-parse', main]), come: `nessun tag v*: punta di ${main} locale${nota546}` };
 }
 /** [giro 328] per ogni possibile sonda: i file di codice che alla punta ne nominano il nome (git grep, escluso il file stesso) */
 export function riferimentiDaGit(cwd, sha, files) {
