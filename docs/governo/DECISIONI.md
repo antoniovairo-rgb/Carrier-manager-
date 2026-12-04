@@ -2350,3 +2350,6 @@ PO, scheda «Come sistemiamo i rilasci a mano senza tag (rilascio-312 rosso)?» 
 
 ## 04/12 13:32 Roma — niente recupero dei tag
 PO, scheda «Il rilascio automatico, quando riparte, deve recuperare i tag 221→240?» → «No: un giro toglie il recupero»: il rilascio automatico tagga solo la sua versione, le versioni a mano restano senza tag (nessuna pubblicazione su Play per loro). Giro 559, voce PO-752.
+
+## 04/12 18:08 Roma — vestito del mister 3D
+PO, scheda «Come vesti il mister 3D in panchina e nelle scene?» → «Giacca in partita, tuta in ritiro»: in partita e nelle cerimonie il mister veste giacca (non più l'abito scuro a tinta unita), nel ritiro e negli allenamenti la tuta del club. Voce PO-648 (seguito del giro 564).
