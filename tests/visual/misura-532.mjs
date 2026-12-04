@@ -25,7 +25,8 @@ export async function passata(page, scena, fotoMax) {
 }
 /* piu' passate (i corpi si muovono, le luci cambiano poco): per corpo la mediana delle passate */
 export async function misuraScena(page, scena, passate, fotoMax) { const per = {}; let foto = null;
-  for (let g = 0; g < passate; g++) { const r = await passata(page, scena, g === 0 ? fotoMax : 0); if (r.errore) { await sleep(700); continue; } if (g === 0) foto = r.foto;
+  for (let g = 0; g < passate; g++) { const resto = fotoMax ? fotoMax - (foto ? foto.length : 0) : 0; const r = await passata(page, scena, resto > 0 ? resto : 0); if (r.errore) { await sleep(700); continue; }
+    if (fotoMax && r.foto) { foto = foto || []; for (const f of r.foto) if (foto.length < fotoMax && !foto.some(x => x.nome === f.nome)) foto.push(f); }/* [giro 556] foto raccolte su tutte le passate, un volto una volta (in partita una passata ne fotografa uno o due) */
     for (const c of r.corpi) { if (!c.cotta || !c.rif) continue; const o = per[c.nome] || (per[c.nome] = { nome: c.nome, ruolo: c.ruolo, k: c.k, v: [] }); o.v.push(c); } await sleep(700); }
   const corpi = Object.values(per).map(o => { const rif = [0, 1, 2].map(i => med(o.v.map(c => c.rif[i]))), reso = [0, 1, 2].map(i => med(o.v.map(c => c.reso[i])));
     return { nome: o.nome, ruolo: o.ruolo, k: o.k, n: o.v.length, rif, reso, dL: +(lab(reso)[0] - lab(rif)[0]).toFixed(1), dE: +dE(reso, rif).toFixed(1) }; });

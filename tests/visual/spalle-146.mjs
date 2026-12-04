@@ -31,7 +31,7 @@ const srv = await M.startServer(); const port = srv.address().port; const browse
 async function braccio(rosso) {
   const vp = { width: VW, height: VH }, tag = `guardiano-${rosso ? rosso.replace(/^__CPM_/, '') : 'verde'}-${VW}x${VH}`; const S = [];
   S.push(...await M.scenaPartita(browser, port, vp, rosso, tag)); S.push(...await M.scenaIntro(browser, port, vp, rosso, tag)); S.push(...await M.scenaPresentazione(browser, port, vp, rosso, tag)); S.push(...await M.scenaPanchina(browser, port, vp, rosso, tag));
-  const ko = [], ok = S.filter(x => !x.errore && x.H && x.chi !== 'trofeo'), r3 = x => +x.toFixed(3);
+  const ko = [], tutti571 = S.filter(x => !x.errore && x.H && x.chi !== 'trofeo'), ok = tutti571.filter(x => !x.q571), r3 = x => +x.toFixed(3);
   S.filter(x => x.errore).forEach(x => ko.push('non giudicato: ' + x.errore));
   const fuori = (k, [a, b], nome) => { const L = ok.filter(x => !(x[k] >= a && x[k] <= b)); if (L.length) ko.push(`${nome} fuori da [${a}, ${b}] su ${L.length} campioni: ` + [...new Set(L.map(x => `${x.scena}/${x.chi} ${x[k]}`))].slice(0, 6).join(' · ')); };
   fuori('SjAj', SJAJ, 'spalle/anche'); fuori('SjH', SJH, 'spalle/statura'); fuori('manoH', MANO, 'mano/statura'); fuori('uaH', UA, 'omero/statura'); fuori('faH', FA, 'avambraccio/statura');
@@ -44,7 +44,14 @@ async function braccio(rosso) {
   const alz = x => x.scena === 'premiazione' && x.chi === 'eroe', gest = x => x.scena === 'highlight' && /^gesto/.test(x.fase || '');
   const fermi = ok.filter(x => !alz(x) && !gest(x)), lista = (L, f) => [...new Set(L.map(f))].slice(0, 6).join(' · ');
   const po = ok.filter(x => x.qS == null || x.pro == null || x.nuca == null); if (po.length) ko.push(`non giudicato: postura non misurata su ${po.length} campioni`);
-  let L = fermi.filter(x => !(x.qS * x.H / x.Aj <= QFERMO)); if (L.length) ko.push(`spalle ALTE da fermi (quota/anche > ${QFERMO}) su ${L.length}: ` + lista(L, x => `${x.scena}/${x.chi} ${r3(x.qS * x.H / x.Aj)}`));
+  /* [giro 571] quota «da fermi» = MEDIANA di ogni corpo nella sua fase (scena/fase/chi): un corpo fermo che respira con la clip d'attesa
+     ha una quota che oscilla di ~0,1 in un ciclo, e un campione solo era un sorteggio. Soglia invariata. Dove la fase ha un campione solo
+     (tutte le scene tranne la scelta degli highlight) il giudizio e' quello di prima. Rilievo per corpo, coi due estremi stampati.
+     CPM_NO_G571=1: campione singolo, come prima. */
+  const q571 = x => x.qS * x.H / x.Aj, gru = {};
+  for (const x of tutti571.filter(x => !alz(x) && !gest(x))) (gru[`${x.scena}/${x.fase}/${x.chi}`] = gru[`${x.scena}/${x.fase}/${x.chi}`] || []).push(q571(x));
+  let L = Object.entries(gru).map(([k, a]) => ({ k, m: med(a), lo: Math.min(...a), hi: Math.max(...a), n: a.length })).filter(g => !(g.m <= QFERMO));
+  if (L.length) ko.push(`spalle ALTE da fermi (quota/anche > ${QFERMO}, mediana del corpo) su ${L.length}: ` + lista(L, g => `${g.k} ${r3(g.m)}${g.n > 1 ? ` [${r3(g.lo)}..${r3(g.hi)} su ${g.n}]` : ''}`));
   L = ok.filter(x => alz(x) && !(x.qS <= QALZ && x.collo >= COLLOALZ)); if (L.length) ko.push(`alzata: spalle verso le orecchie (quota ${L[0].qS} > ${QALZ} o collo ${L[0].collo} < ${COLLOALZ})`);
   if (!ok.some(alz)) ko.push('non giudicato: alzata del trofeo non misurata');
   L = ok.filter(x => !(x.pro <= PROMAX)); if (L.length) ko.push(`spalle PROTRATTE (pro > ${PROMAX}) su ${L.length}: ` + lista(L, x => `${x.scena}/${x.chi} ${x.pro}`));

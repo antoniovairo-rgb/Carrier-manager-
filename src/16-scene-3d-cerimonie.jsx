@@ -1263,9 +1263,9 @@ const K_FOLLA225=0.5;/* taratura misurata: vedi rapporto giro 225 */
 const RESA225=[0.90,0.68,0.58];/* le luci della serata (guadagno 2,3 + sviluppo del colore) schiariscono e sbiadiscono la pelle: senza questo fattore il viso RESO sta a 11-20 (CIE76) dal viso della figurina anche col colore di base identico. Misurato sul fotogramma, non sul materiale */
 const _CAP225={neri:'#141210',castani:'#3a2410',biondi:'#dcb64c',rossi:'#b5491f',brizzolati:'#3a2410'};/* [giro 489] «brizzolati» esiste solo fra i volti dello staff: il corpo non ha una testa grigia, resta castano (dichiarato nel rapporto 489) *//* un colore per classe: cgVarianteCapelli li porta a black/brown/blond/auburn */
 const _BASE225={'Material.001':[208,143,113],'Material.002':[203,133,109],HyperLegLeft:[187,130,102],HyperLegRight:[187,130,102]};/* pelle delle texture del corpo CGTrader (mediana dei pixel di pelle, misurata sul GLB) */
-function aspettoFigurina225(chiave,tipo){try{const I=VOLTI23.idx;if(!I||chiave==null||chiave==="")return null;const n=voltoId23(tipo||'giocatore',chiave,0);/* [giro 489] tipo: 'mister' per il mister del ritiro (stesso volto di NpcFaceCoach); senza, 'giocatore' come sempre */if(n==null)return null;
+function aspettoFigurina225(chiave,tipo,salto){try{const I=VOLTI23.idx;if(!I||chiave==null||chiave==="")return null;const n=voltoId23(tipo||'giocatore',chiave,salto|0);/* [giro 553] salto: lo staff della panchina passa al volto successivo del gruppo se e' gia' preso (una persona, una faccia); senza, 0 come sempre *//* [giro 489] tipo: 'mister' per il mister del ritiro (stesso volto di NpcFaceCoach); senza, 'giocatore' come sempre */if(n==null)return null;
   const r=I.g.find(x=>x.n===n)||I.s.find(x=>x.n===n);return r?{n,k:r.k,h:r.h,p:r.p||null,hair:_CAP225[r.h]||null,file:I.base+r.f}:null;}catch(_e){return null;}}
-try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined')window.__CPM_FIG240=(n,t)=>aspettoFigurina225(n,t);}catch(_e){}/* [giro 240] solo banco di prova: la figurina di un nome, per il guardiano pelle-240 */
+try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined')window.__CPM_FIG240=(n,t,z)=>aspettoFigurina225(n,t,z);}catch(_e){}/* [giro 240] solo banco di prova: la figurina di un nome, per il guardiano pelle-240 */
 function voltiPronti225(ms){return new Promise(res=>{try{if(VOLTI23.idx||VOLTI23.stato==='assente'||VOLTI23.stato==='spento')return res();
   let fatto=false;const f=()=>{if(fatto)return;fatto=true;try{VOLTI23.ascolta.delete(f);}catch(_e){}res();};VOLTI23.ascolta.add(f);_caricaVolti23();setTimeout(f,ms||4000);}catch(_e){res();}});}
 /* la pelle del corpo prende il colore del ritratto: solo i pixel di pelle (saturi e caldi) si moltiplicano, calzettoni, scarpe, occhi e denti restano */
@@ -1533,6 +1533,35 @@ function _forma491(V,W){const S=TESTE470,ok=(v,a,b)=>typeof v==='number'&&v>a&&v
 /* [giro 507 · PO-713] nota del PO 01/12 sulle teste online: «per i volti occhio ai nasi pronunciati ed alla fronte troppo alta».
    Rosso: window.__CPM_NO_G507 (la testa torna quella del giro 502). Solo banco: window.__CPM_K507 (parametri), window.__CPM_X507 ('N' naso · 'A' attaccatura · 'F' fili). */
 function _v507(){const M=_VM496;if(M&&M.v507!==undefined)return M.v507;let r=false;try{r=_v502()&&_v496()&&_v493()&&!(typeof window!=='undefined'&&window.__CPM_NO_G507);}catch(_e){}if(M)M.v507=r;return r;}
+/* [giro 554 · PO-693/PO-696] STEMPIATI: «le figurine mostrano tempie scoperte e fronte alta». Misurato (linea-554.mjs, modello del gioco): la
+   stempiatura letta sul ritratto alla tempia (M.dTemp, 48-60°) si spegneva fra 54° e 74°, dove la linea del pacchetto e' gia' all'altezza della
+   basetta: la linea dei capelli cadeva di 38-73 mm in 8° (capelli pieni 25-38) e di tre quarti si vedeva uno SCALINO, la chioma di lato che torna
+   avanti come un blocco. Il ritratto oltre i 60° non si legge (vede il lato di taglio: misurato, letture fuori scala). Qui, SOLO per chi e'
+   stempiato (spostamento positivo), lo spostamento si spegne piu' indietro e piu' piano: la tempia scoperta scende in diagonale verso
+   l'orecchio, come nelle figurine. Capelli pieni (spostamento <= 0): identici. Rosso window.__CPM_NO_G554; banco window.__CPM_K554 {a0,a1}. */
+function _v554(){const M=_VM496;if(M&&M.v554!==undefined)return M.v554;let r=false;try{r=_v507()&&!(typeof window!=='undefined'&&window.__CPM_NO_G554);}catch(_e){}if(M)M.v554=r;return r;}
+function _k554(){let K={a0:50,a1:100};try{const w=typeof window!=='undefined'&&window.__CPM_K554;if(w&&((typeof _CPM_TEST!=='undefined'&&_CPM_TEST)||window.LAB))K=Object.assign({},K,w);}catch(_e){}return K;}
+function _dT554(d,az){if(!(d>0)||!_v554())return d*(1-_ss470(54,74,az));const K=_k554();return d*(1-_ss470(K.a0,K.a1,az));}
+/* [giro 568 · PO-753] TRE PUNTI APERTI DEL 554. Rosso window.__CPM_NO_G568 (tutto come il 554); solo banco: window.__CPM_X568 ('S' stempiati ·
+   'N' nuca) spegne un punto per l'attribuzione, window.__CPM_K568 i parametri.
+   a) STEMPIATI. Misurato (linea-554.mjs): dietro la tempia la linea dei capelli cadeva ancora di 33-45 mm in 8° (capelli pieni: mediana
+      27,5). Causa: la linea e' quella anatomica del pacchetto (che fra 56° e 72° scende di ~60 mm per tutti: e' la basetta) PIU' lo
+      spostamento della tempia che si spegne; i due cali si sommano nello stesso tratto. Qui, SOLO per chi e' stempiato, la linea che ne
+      risulta non scende piu' ripida di K.s mm per grado: dove scenderebbe di piu', resta piu' alta (la tempia scoperta prosegue in diagonale
+      verso l'orecchio). Prima di 50° e dove la linea non e' ripida non cambia niente; spostamento <= 0 identico, bit per bit. K.s = 2,5:
+      misurato, il gradino medio degli stempiati scende a quello dei capelli pieni (provati 3,4 · 3,0 · 2,5).
+   c) NUCA PIU' SCURA DELLA FIGURINA nei ricci (classi C e M, misurata con nuca-568.mjs: −7…−13 L* sulle chiome chiare contro −2 degli
+      altri tagli). Causa misurata: sotto i riccioli di geometria il fondo del 478 ha luce media 0,74 (in sRGB: circa meta' della luce in
+      lineare) e i riccioli coprono solo in parte (senza riccioli la nuca e' 1-5 L* piu' scura ancora). Qui il fondo tiene luce media
+      K.nuca = 0,95 con lo STESSO contrasto (0,42: i ciottoli del 478 erano il contrasto, non la luce). Provati 0,86 e 0,95. Le chiome
+      lisce brizzolate (F, L) restano piu' scure per un'altra causa, misurata e non corretta qui (vedi rapporto 568). */
+function _v568(k){const M=_VM496,c='v568'+(k||'');if(M&&M[c]!==undefined)return M[c];let r=false;try{r=_v554()&&!(typeof window!=='undefined'&&window.__CPM_NO_G568)&&!(k&&typeof window.__CPM_X568==='string'&&window.__CPM_X568.indexOf(k)>=0);}catch(_e){}if(M)M[c]=r;return r;}
+function _k568(){let K={s:2.5,nuca:0.95};try{const w=typeof window!=='undefined'&&window.__CPM_K568;if(w&&((typeof _CPM_TEST!=='undefined'&&_CPM_TEST)||window.LAB))K=Object.assign({},K,w);}catch(_e){}return K;}
+function _att568(az){const S=TESTE470,a=S.dati.att[0],y=S.dati.att[1];let k=0;while(k<a.length-2&&az>a[k+1])k++;const t=Math.min(1,Math.max(0,(az-a[k])/(a[k+1]-a[k])));return y[k]*(1-t)+y[k+1]*t;}
+/* spostamento della linea al lato «lato» e all'azimut az (m): quello del 554, con la pendenza limitata per gli stempiati (tabella per grado, una volta per testa) */
+function _dT568(M,lato,az){const d=M.dTemp[lato];if(!(d>0)||!_v568('S'))return _dT554(d,az);
+  if(!M.t568)M.t568=[null,null];let T=M.t568[lato];if(!T){const s=_k568().s/1000;T=new Float32Array(181);let prec=-1e9;for(let a=0;a<=180;a++){const an=_att568(a),e=an+_dT554(d,a),ec=a>=50?Math.max(e,prec-s):e;T[a]=ec-an;prec=ec;}M.t568[lato]=T;}
+  const x=Math.min(180,Math.max(0,az)),i=Math.min(179,x|0),t=x-i;return T[i]*(1-t)+T[i+1]*t;}
 function _x507(k){try{return typeof window!=='undefined'&&typeof window.__CPM_X507==='string'&&window.__CPM_X507.indexOf(k)>=0;}catch(_e){return false;}}
 function _k507(){let K={a:0.10,D:0.022,fa:0.25,fb:0.8,fn:9};try{const w=typeof window!=='undefined'&&window.__CPM_K507;if(w&&((typeof _CPM_TEST!=='undefined'&&_CPM_TEST)||window.LAB))K=Object.assign({},K,w);}catch(_e){}return K;}
 /* NASO: dopo l'accorciamento del 488 (18 %) e del 493 (14 %) la sporgenza dalla radice resta ~20 mm e la punta e' uno SPIGOLO di profilo (dorso dritto
@@ -1820,7 +1849,7 @@ function _modello470(R,clsF,Vx){const S=TESTE470,riga=R.riga,ang=(S.dati&&S.dati
       const qx=M.mx(px,py,pz,q2),xa=0,xb=qx<0?0:1,az=Math.atan2(Math.abs(dx),dz)*180/Math.PI;
       wf=_ss470(0.15,0.45,uz)*(1-_ss470(50,64,az)*(1-alto))*_ss470(1.596,1.612,py)*(xb>xa?1:0);davanti=_ss470(0.30,0.60,R.camp(R.cap,qx,q2[1]))*(cls==='R'?dens:1)*_ss470(S.YSOPR-0.004,S.YSOPR+0.008,py);/* sotto le sopracciglia il ritratto non decide: la basetta, vista di taglio sul bordo, non si legge di fronte */
       if(M.dTemp){/* lo spostamento della tempia vale alla tempia e si spegne prima della basetta (74°); il bordo e' piu' morbido sulla basetta e sui rasati */
-        const mz=cls==='R'?0.011:(0.004+0.005*_ss470(64,80,az)*(1-_ss470(96,110,az))),zl=_zona474(px,py-M.dTemp[dx>0?1:0]*(1-_ss470(54,74,az)),pz,mz);return ((zl*(1-alto+alto*_ss470(0.25,0.6,Math.max(cimaV,M.cimaC||0)))*dens)*(1-wf)+davanti*wf)*(1-or);}}
+        const mz=cls==='R'?0.011:(0.004+0.005*_ss470(64,80,az)*(1-_ss470(96,110,az))),zl=_zona474(px,py-_dT568(M,dx>0?1:0,az),pz,mz);return ((zl*(1-alto+alto*_ss470(0.25,0.6,Math.max(cimaV,M.cimaC||0)))*dens)*(1-wf)+davanti*wf)*(1-or);}}
     else{wf=_ss470(0.15,0.45,uz)*_ss470(0.6,0.95,R.camp(R.val,q2[0],q2[1]))*(py>S.EY+0.02?1:0);davanti=_ss470(0.22,0.50,R.camp(R.cap,q2[0],q2[1]))*(cls==='R'?dens:1);}
     /* [giro 474 · difetto 2] la maschera del cuoio capelluto e' per VERTICE (gradini di 15 mm sull'attaccatura): nel 474 la copertura la
        decidono il ritratto e la linea anatomica, che sono funzioni continue; la maschera per vertice resta solo allo spostamento */
@@ -1961,7 +1990,7 @@ function* _cuoci470g(M,pelleHex){const Y502=_v502()?255:1023;/* [giro 502] cessi
   const v488c=R.lim&&_v488(),v493g=R.lim&&_v493(),gm493=[];
   /* [giro 493] solo banco: window.__CPM_X493 spegne uno strato per l'attribuzione delle chiazze (S cucitura dei lati · C cucitura del mento · B barba · R ritratto · G accordo della luce sotto la bocca) */
   const X493=(typeof window!=='undefined'&&typeof window.__CPM_X493==='string')?window.__CPM_X493:'';
-  const grana=M.V[3],K502=_k502(M),K507f=K502&&_v507()&&!_x507('F')?_k507():null;
+  const grana=M.V[3],v568N=_v568('N'),K568=_k568(),K502=_k502(M),K507f=K502&&_v507()&&!_x507('F')?_k507():null;
   /* [giro 488] il volto non si porta piu' alla carnagione del catalogo sui bordi (era la toppa arancione su mandibola e mento dei volti
      scuri): tiene OVUNQUE la tinta del ritratto, senza la luce di studio; e' la pelle dei lati che lo segue (cucitura, qui sotto) */
   const eK488=(R.lim&&_v488())?0:1;
@@ -2036,7 +2065,7 @@ function* _cuoci470g(M,pelleHex){const Y502=_v502()?255:1023;/* [giro 502] cessi
         const fili=_n470(th*46,el*5,1.7)*0.6+_n470(th*120,el*9,4.1)*0.4,ricci=_ss470(0.25,0.75,_n470(px*120,py*120,pz*120))*0.6+_n470(px*330,py*330,pz*330)*0.4,gr=fili*(1-grana)+ricci*grana;
         let lum=(0.70-0.16*grana)+(0.62+0.34*grana)*gr;
         if(R.lim){const kv=Math.min(0.6,Math.max(0.2,(R.k4&&R.k4.var)||0.3)),ux=dx/r,uy=dy/r,uz=dz/r;
-          if(grana>=0.9){const w=_ciocche474(px,py,pz,M.passo),cl=w[0],sopra=w[1],hh=w[2];const w2=_ciocche474(px+0.31,py+0.17,pz+0.23,M.passo*0.48)[0];lum=(0.66+0.40*cl+0.10*(w2-0.5))*(1+0.12*sopra*cl)*(0.92+0.16*hh);lum=1+(lum-0.95)*(0.7+0.7*kv);if(_v478())lum=0.74+(lum-0.95)*0.42;/* [giro 478] sotto i riccioli di geometria la trama e' il FONDO in ombra: piu' scura e con meno contrasto (i ciottoli erano questi) */}
+          if(grana>=0.9){const w=_ciocche474(px,py,pz,M.passo),cl=w[0],sopra=w[1],hh=w[2];const w2=_ciocche474(px+0.31,py+0.17,pz+0.23,M.passo*0.48)[0];lum=(0.66+0.40*cl+0.10*(w2-0.5))*(1+0.12*sopra*cl)*(0.92+0.16*hh);lum=1+(lum-0.95)*(0.7+0.7*kv);if(_v478())lum=(v568N?K568.nuca:0.74)+(lum-0.95)*0.42;/* [giro 478] sotto i riccioli di geometria la trama e' il FONDO in ombra: piu' scura e con meno contrasto (i ciottoli erano questi) */}
           else{const gf=_fili474(ux,uy,uz,grana>0.2?1:0),amp=0.10+0.30*kv;lum=1+(gf-0.5)*2*amp+0.06*Math.cos((_flusso474(ux,uy,uz)[1]-0.95)*3.2);
             if(grana>0.2){const w=_ciocche474(px,py,pz,0.017);lum*=0.90+0.16*w[0];}}}
         let h0=ca[0]*lum,h1=ca[1]*lum,h2=ca[2]*lum;
@@ -2227,25 +2256,36 @@ const _lin470=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)
    piu' slavata: ritiro di giorno 12 teste su 12, +8,1 L* di mediana; partita +3,0 di notte e +2,4 di giorno (misura-532.mjs). Un fattore
    per canale, per scena e ora, sulla sola PELLE delle teste cotte (fuori dalla chioma cotta, cov8): corpo, collo, capelli e riccioli non
    cambiano. Scene non misurate: 1. Tarato con le iterazioni di misura-532 (rapporto 532). Rosso window.__CPM_NO_G532 (fattore 1 ovunque). */
-const D532={'ritiro-day':[0.77,0.731,0.739],'ritiro-dusk':[0.683,0.786,0.848],partita:{night:[0.947,0.97,0.964],day:[0.985,0.924,0.958],dusk:[0.95,0.912,0.925]}};
+const D532={'ritiro-day':_g556d()?[0.732,0.767,0.656]:[0.77,0.731,0.739],/* [giro 556] ritarato col terreno grigio sulla pelle (misura-532, rapporto 556) */'ritiro-dusk':[0.683,0.786,0.848],partita:_g556d()?{night:[0.926,0.97,0.935],day:[0.964,0.917,0.923],dusk:[0.95,0.912,0.925]}:{night:[0.947,0.97,0.964],day:[0.985,0.924,0.958],dusk:[0.95,0.912,0.925]}};/* [giro 556] notte e giorno ritarati come il ritiro di giorno; tramonto non ritarato (misura con un volto solo, rapporto 556) */
+function _g556d(){return !(typeof window!=='undefined'&&window.__CPM_NO_G556);}/* [giro 556] il rosso torna anche al D532 di prima */
 const _g532=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G532);
 let _D532P=null;/* partita: un vettore condiviso (come la compensazione viva del giro 240), aggiornato con l'ora della partita (src/12) */
 function _d532(chiave,tod){try{const t=(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_D532)||null;if(!_g532())return [1,1,1];const r=(t&&t[chiave])||D532[chiave];if(Array.isArray(r))return r;if(r&&typeof r==='object')return r[tod]||r.night||[1,1,1];return [1,1,1];}catch(_e){return [1,1,1];}}
 function d532Partita(tod){try{if(typeof THREE==='undefined')return;if(!_D532P)_D532P=new THREE.Vector3(1,1,1);const q=_d532('partita',tod);_D532P.set(q[0],q[1],q[2]);}catch(_e){}}
+const _U556={value:1};/* [giro 556] interruttore condiviso (1 = correzione accesa; il rosso lo mette a 0 alla creazione del materiale; la sonda lo commuta sulla stessa pagina) */
 function _materiale470(base,U,av){const S=TESTE470,T=THREE,gia=S.fatti.get(base);if(gia&&gia.n===U.n)return base;const sotto=(gia&&gia.sotto)||base,c=sotto.clone();c.userData=Object.assign({},sotto.userData||{});S.fatti.set(c,{n:U.n,sotto});
   const pg=U.rit.pe,tg=[_lin470(pg[0]),_lin470(pg[1]),_lin470(pg[2])],u225=sotto.userData&&sotto.userData.u225,bs=[203,133,109],fb=(sotto.userData&&sotto.userData.lin240===false)?(v=>v/255):_lin470;
   const pm=u225?[fb(bs[0])*u225.x,fb(bs[1])*u225.y,fb(bs[2])*u225.z]:tg,K=new T.Vector3(pm[0]/Math.max(tg[0],1e-3),pm[1]/Math.max(tg[1],1e-3),pm[2]/Math.max(tg[2],1e-3));S.fatti.get(c).K=K;
   let mk496=null;if(_v496x('C')&&U.rit&&U.rit.cotta&&U.rit.cotta.cov8){const R=U.rit;if(!R.mk496){const t=new T.DataTexture(R.cotta.cov8,S.S,S.S,T.LuminanceFormat,T.UnsignedByteType);t.flipY=false;t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;R.mk496=t;}mk496=R.mk496;}
   const d532v=(sotto.userData&&sotto.userData.auto240)?(_D532P||(d532Partita('night'),_D532P)):(()=>{const q=_d532((av&&av.userData&&av.userData.scena240)||'');return new T.Vector3(q[0],q[1],q[2]);})();S.fatti.get(c).d532=d532v;/* [giro 532] */
-  const prima=sotto.onBeforeCompile,chiave=sotto.customProgramCacheKey?sotto.customProgramCacheKey():'';c.map=U.tex;if(c.color)c.color.set(0xffffff);
+  const prima=sotto.onBeforeCompile,chiave=sotto.customProgramCacheKey?sotto.customProgramCacheKey():'';c.map=U.tex;const g556=true;_U556.value=(typeof window!=='undefined'&&window.__CPM_NO_G556)?0:1;if(c.color)c.color.set(0xffffff);
   c.onBeforeCompile=(sh,r)=>{try{if(prima)prima.call(sotto,sh,r);}catch(_e){}sh.uniforms.uK470={value:K};sh.uniforms.uResa470=sh.uniforms.uResa240||{value:new T.Vector3(1,1,1)};sh.uniforms.uD532={value:d532v};if(mk496)sh.uniforms.uMk532={value:mk496};
     sh.fragmentShader='uniform vec3 uK470;\nuniform vec3 uResa470;\nuniform vec3 uD532;\n'+(mk496?'uniform sampler2D uMk532;\n':'')+sh.fragmentShader.replace('#include <color_fragment>','{vec3 t470=texture2D(map,vUv).rgb;diffuseColor.rgb=pow(t470,vec3(2.2))*uK470*uResa470*'+(mk496?'mix(uD532,vec3(1.0),texture2D(uMk532,vUv).r)':'uD532')+';diffuseColor.a=1.0;}\n#include <color_fragment>');
     /* [giro 496 · PO-713] IL VELO SUI CAPELLI SCURI. Misurato (misura-496-capelli.mjs): l'albedo della chioma a luce piatta e' gia' piu' scuro
        della figurina (×0,76), ma sotto le luci del giorno la chioma esce ×1,83: un velo ADDITIVO di +16-20 di luminanza, la speculare del
        materiale della pelle, che su un capello scuro domina e lo fa «marrone». Dove la cottura dice chioma (cov8, la stessa copertura)
        la speculare cala dell'85 %. */
-    if(mk496&&sh.fragmentShader.indexOf('#include <aomap_fragment>')>=0){sh.uniforms.uMk496={value:mk496};sh.fragmentShader='uniform sampler2D uMk496;\n'+sh.fragmentShader.replace('#include <aomap_fragment>','{float s496=1.0-0.85*texture2D(uMk496,vUv).r;reflectedLight.directSpecular*=s496;reflectedLight.indirectSpecular*=s496;}\n#include <aomap_fragment>');}};
-  c.customProgramCacheKey=()=>chiave+'|t470'+(mk496?'|s496':'');c.needsUpdate=true;return c;}
+    if(mk496&&sh.fragmentShader.indexOf('#include <aomap_fragment>')>=0){sh.uniforms.uMk496={value:mk496};sh.fragmentShader='uniform sampler2D uMk496;\n'+sh.fragmentShader.replace('#include <aomap_fragment>','{float s496=1.0-0.85*texture2D(uMk496,vUv).r;reflectedLight.directSpecular*=s496;reflectedLight.indirectSpecular*=s496;}\n#include <aomap_fragment>');}
+    /* [giro 556 · PO-743] LE MACCHIE VERDE OLIVA SU NASO E PALPEBRE. Misurato (sonda-556.mjs): il materiale della testa cotta ha la sola trama;
+       le macchie stanno sui triangoli con la normale verso il basso (ali del naso, piega delle palpebre), che prendono la luce di emisfero dal
+       lato «terreno», il cui colore e' il PRATO (ritiro 0x4f8038, partita pal.grassA). Col colore del terreno uguale al cielo le macchie
+       spariscono. Il ritratto ha gia' le sue ombre e il suo colore: sulla sola PELLE delle teste cotte (fuori dalla chioma cotta, cov8) il
+       le normali rivolte in BASSO (peso del cielo sotto 0,5) tengono la LUMINANZA della luce di emisfero ma la TINTA della normale orizzontale
+       (meta' cielo e meta' terreno), quindi non diventano verdi; le normali orizzontali e verso l'alto restano identiche. Le prime due stesure
+       (terreno grigio; tinta orizzontale su tutte le normali) spostavano la tinta di TUTTO il viso verso il rosso di 4-5 gradi. Corpo, capelli, teste non cotte: invariati. Rosso window.__CPM_NO_G556. */
+    if(g556){const L=T.ShaderChunk.lights_pars_begin,a='vec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );';
+      if(L&&L.indexOf(a)>=0&&sh.fragmentShader.indexOf('#include <lights_pars_begin>')>=0){sh.uniforms.uG556=_U556;sh.fragmentShader='uniform float uG556;\n'+sh.fragmentShader.replace('#include <lights_pars_begin>',L.replace(a,'vec3 g556=hemiLight.groundColor;g556=mix(g556,vec3(dot(g556,vec3(0.2126,0.7152,0.0722))),uG556'+(mk496?'*(1.0-texture2D(uMk532,vUv).r)':'')+');vec3 irradiance = mix( g556, hemiLight.skyColor, hemiDiffuseWeight );'));const F=S.fatti.get(c);if(F)F.g556=1;}}};
+  c.customProgramCacheKey=()=>chiave+'|t470'+(mk496?'|s496':'')+(g556?'|g556':'');c.needsUpdate=true;return c;}
 function _veste470(av){try{const U=av&&av.userData&&av.userData.testa470;if(!U||!U.tex||!U.mod||typeof THREE==='undefined')return 0;const S=TESTE470;let fatti=0;
     av.traverse(m=>{if(!m.isMesh||!m.material)return;const src=Array.isArray(m.material)?m.material:[m.material];let testa=false;
       const nx=src.map(b=>{if(!b)return b;const nome=(b.userData&&b.userData.base225)||(/^KorwardNativeHair_/.test(b.name)?'Material.002':b.name);if(nome!=='Material.002')return b;testa=true;return _materiale470(b,U,av);});
@@ -2467,10 +2507,23 @@ function _subito502(av,U,n,tc,coda){try{if(!_v502())return false;const S=TESTE47
 const _PRE502={attese:{},stato:{},chiesti:0,pronti:0,disco:0,memoria:0,cotti:0,t0:0,tFine:0};
 function _corpiCg502(){try{if(window.__CPM_GLB===false)return false;try{if(localStorage.getItem('cpm-glb')==='0'||/[?&]glb=0\b/.test((window.location&&window.location.search)||''))return false;}catch(_e){}
   return typeof _hyperQ23==='function'&&_hyperQ23()==='cgtrader-highlight-optimized';}catch(_e){return false;}}
+/* [giro 553 · PO-699 «anche il mister ha la sua figurina!»] LO STAFF DELLA PANCHINA DALLA FIGURINA «MISTER». casa = nome del mister della
+   partita (la chiave di NpcFaceCoach: la figurina che il giocatore vede), osp = chiave del club avversario; i vice «vice/»+chiave. Una
+   persona, una faccia: chi trova il volto gia' preso passa al successivo del gruppo (salto di voltoId23, come Figurina sullo schermo).
+   Corporatura dallo stesso seme del ritiro ('mister/'+nome, giro 489); statura dal seme del nome, 1,70-1,86 (la figurina del mister non
+   la stampa). Pura: stesse chiavi, stesso staff (panchina, premiazione, pre-cottura del prepartita). */
+function staff553(casa,osp){try{if(typeof aspettoFigurina225!=='function'||typeof voltoId23!=='function'||typeof VOLTI23==='undefined'||!VOLTI23.idx)return null;
+  const c=String(casa||'mister'),o=String(osp||'mister/ospiti'),usati=new Set(),out={};
+  [['casaM',c],['ospM',o],['casaV','vice/'+c],['ospV','vice/'+o]].forEach(([k,ch])=>{let z=0,n=voltoId23('mister',ch,0);while(n!=null&&usati.has(n)&&z<24){z++;n=voltoId23('mister',ch,z);}
+    const fg=n!=null?aspettoFigurina225(ch,'mister',z):null;if(!fg)return;usati.add(fg.n);const sl=(typeof _slugVolto==='function')?_slugVolto(ch):ch;
+    const ap=Object.assign({},appearanceFromSeed(hashStr('mister/'+sl)),fg.hair?{hair:fg.hair}:null,{_fig240:fg});
+    out[k]={chiave:ch,fg,ap,z,h:+(1.70+(hashStr('statura553/'+sl)%17)/100).toFixed(2)};});
+  return Object.keys(out).length?out:null;}catch(_e){return null;}}
+function chiaveOspiti553(club){const c=club||{};return 'mister/'+(c.id||c.n||'ospiti');}
 function preparaTeste502(nomi){try{if(!_v502()||typeof window==='undefined'||window.__CPM_NO_PRE502||!_g470()||typeof THREE==='undefined'||typeof document==='undefined')return null;if(!_corpiCg502()||typeof _g240!=='function'||!_g240())return null;
-  const P=_PRE502,L=[];(nomi||[]).forEach(x=>{const s=String(x||'').trim();if(s&&L.indexOf(s)<0)L.push(s);});if(!L.length)return P;
+  const P=_PRE502,L=[];(nomi||[]).forEach(x=>{if(x&&typeof x==='object'){if(x.n!=null&&x.file&&!L.some(y=>y&&typeof y==='object'&&y.n===x.n))L.push(x);return;}/* [giro 553] una figurina gia' risolta (lo staff della panchina: figurine «mister») */const s=String(x||'').trim();if(s&&L.indexOf(s)<0)L.push(s);});if(!L.length)return P;
   const testim=()=>{try{window.__CPM_PRE502={chiesti:P.chiesti,pronti:P.pronti,disco:P.disco,memoria:P.memoria,cotti:P.cotti,msDaInizio:P.t0?Math.round(_ora502()-P.t0):0,msTutte:P.tFine?Math.round(P.tFine-P.t0):null,avvio:Math.round(P.t0)};}catch(_e){}};
-  const vai=()=>{L.forEach(nome=>{const fg=aspettoFigurina225(nome);if(!fg||!fg.file)return;const k=fg.n+'';if(P.stato[k])return;P.stato[k]='coda';P.chiesti++;if(!P.t0)P.t0=_ora502();P.tFine=0;testim();
+  const vai=()=>{L.forEach(nome=>{const fg=(nome&&typeof nome==='object')?nome:aspettoFigurina225(nome);if(!fg||!fg.file)return;const k=fg.n+'';if(P.stato[k])return;P.stato[k]='coda';P.chiesti++;if(!P.t0)P.t0=_ora502();P.tFine=0;testim();
       const chiudi=(st,fatto)=>{P.stato[k]=st;{const A=P.attese[k];if(A){delete P.attese[k];A.forEach(f=>{try{f();}catch(_e){}});}}/* i corpi che aspettavano questa testa passano davanti */if(st!=='senza'){P.pronti++;if(st==='disco')P.disco++;else if(st==='memoria')P.memoria++;else P.cotti++;}if(P.pronti>=P.chiesti)P.tFine=_ora502();testim();fatto();};
       _turno496(fatto=>{_prep470(()=>{const S=TESTE470,riga=S.dati&&S.dati.t[k];if(!riga){chiudi('senza',fatto);return;}const R0=S.rit[k];if(R0&&R0.ok&&R0.tex){_lru496(fg.n,R0);chiudi('memoria',fatto);return;}
         _disco502(fg.n,riga,fg.p,()=>{const R1=S.rit[k];if(R1&&R1.ok&&R1.tex){chiudi(R1.disco502?'disco':'memoria',fatto);return;}
@@ -2805,7 +2858,7 @@ function misuraPelle240(scena,renderer,scene,camera){try{if(typeof window==='und
       if(nm==='Material.002'||/^KorwardNativeHair_/.test(nm))testa=/^KorwardNativeHair_/.test(nm)?nm.slice(18):'originale';if(mt.userData&&mt.userData.pelle225)tinti++;}}
     if(!testa||!B.head||!B.upperarm_l||!B.upperarm_r){out.altri++;return;}
     let chi=null;for(let x=c.ms[0],k=0;x&&k<14&&!chi;x=x.parent,k++)if(x.userData&&x.userData.chi240)chi=x.userData.chi240;
-    const r={nome:(chi&&chi.nome)||null,ruolo:(chi&&chi.ruolo)||null,capelli:testa,tinti,reso:null,px:0};if(W.dettagli){r.mats=[];for(const m of c.ms)for(const mt of (Array.isArray(m.material)?m.material:[m.material])){if(mt&&mt.map)r.mats.push({n:mt.name,b:(mt.userData&&mt.userData.base225)||null,enc:mt.map.encoding,col:mt.color?mt.color.getHexString():null,em:mt.emissive?mt.emissive.getHexString():null,u:(mt.userData&&mt.userData.u225)?[+mt.userData.u225.x.toFixed(3),+mt.userData.u225.y.toFixed(3),+mt.userData.u225.z.toFixed(3)]:null,lin:mt.userData&&mt.userData.lin240,tipo:mt.type,mesh:m.name});}}if(!r.nome&&!W.tutti){out.corpi.push(r);return;}/* i corpi senza nome si contano e basta: il primo piano costa un fotogramma */
+    const r={nome:(chi&&chi.nome)||null,ruolo:(chi&&chi.ruolo)||null,tipo:(chi&&chi.tipo)||null,salto:(chi&&chi.salto)|0,/* [giro 553] lo staff porta una figurina «mister» (tipo, salto): il guardiano la cerca con quelli */capelli:testa,tinti,reso:null,px:0};if(W.dettagli){r.mats=[];for(const m of c.ms)for(const mt of (Array.isArray(m.material)?m.material:[m.material])){if(mt&&mt.map)r.mats.push({n:mt.name,b:(mt.userData&&mt.userData.base225)||null,enc:mt.map.encoding,col:mt.color?mt.color.getHexString():null,em:mt.emissive?mt.emissive.getHexString():null,u:(mt.userData&&mt.userData.u225)?[+mt.userData.u225.x.toFixed(3),+mt.userData.u225.y.toFixed(3),+mt.userData.u225.z.toFixed(3)]:null,lin:mt.userData&&mt.userData.lin240,tipo:mt.type,mesh:m.name});}}if(!r.nome&&!W.tutti){out.corpi.push(r);return;}/* i corpi senza nome si contano e basta: il primo piano costa un fotogramma */
     try{B.head.getWorldPosition(hp);B.upperarm_r.getWorldPosition(a);B.upperarm_l.getWorldPosition(b);side.copy(a).sub(b);side.y=0;if(side.lengthSq()<1e-8)throw 0;side.normalize();fwd.copy(up).cross(side).normalize();
       let k=1;if(B.foot_l){B.foot_l.getWorldPosition(a);const h=hp.y-a.y;if(h>0.6&&h<3)k=h/1.5;}
       /* il viso segue il collo: in corsa la testa e' piegata in avanti e un primo piano «orizzontale» inquadrava i capelli (misurato sull'eroe in gioco) */
