@@ -2356,3 +2356,6 @@ PO, scheda «Come vesti il mister 3D in panchina e nelle scene?» → «Giacca i
 
 ## 04/12 18:43 Roma — doppio passo approvato a occhio
 PO, sulle foto del giro 572 (PO-505): «Si sembra un doppio passo». Il doppio passo fatto da noi (stessa funzione della sterzata del giro 570) esce nella 7.999.249.
+
+## 04/12 18:47 Roma — terza e quarta in Europa nelle leghe senza serie B
+PO, dopo la foto della Classifica Liga Anatolica («La terza non si qualifica in nessuna coppa??»): «Almeno terza e quarta le premierei con Europa League e conferenze, è fattibile?» → nelle prime divisioni senza serie B (Lusitana, Oranje, Belga, Anatolica) i posti europei passano da 2 a 4: 1ª-2ª Coppa dei Campioni, 3ª Coppa Europa, 4ª Coppa Conference. Le leghe con serie B restano 1-4 / 5-6 / 7. Voce PO-763.

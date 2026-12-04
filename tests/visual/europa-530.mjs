@@ -65,7 +65,7 @@ async function home() { await page.evaluate(() => window.__CPM_CAREER.goTab('das
 await page.addInitScript(() => {}); await page.evaluate(() => { window.norm0 = s => String(s || '').replace(/\s+/g, ' ').trim(); });
 
 /* A — colori della tabella per ogni prima divisione */
-{ const regola = lg => [['Lega A'], ['Premier Division'], ['Deutsche Liga'], ['Ligue Nationale'], ['Liga Ibérica']].some(([u]) => u === lg) ? 7 : 2;
+{ const regola = lg => [['Lega A'], ['Premier Division'], ['Deutsche Liga'], ['Ligue Nationale'], ['Liga Ibérica']].some(([u]) => u === lg) ? 7 : 4;/* [PO-763] senza serie B: 4 posti (1-2 CL, 3 EL, 4 Conf) */
   await metti(18, 21); await page.evaluate(() => window.__CPM_CAREER.goTab('standings')); await sleep(700);
   const leghe = await page.evaluate(() => { const sec = LEAGUE_PAIRS.map(x => x[1]); return [...new Set(CLUBS.filter(c => !c.isU18).map(c => c.lg))].filter(l => !sec.includes(l) && !/^Primavera/i.test(l)); });
   for (const lg of leghe) {
@@ -79,7 +79,7 @@ await page.addInitScript(() => {}); await page.evaluate(() => { window.norm0 = s
     const e = [];
     if (m.eu !== att) e.push(`${m.eu} righe europee colorate, il rollover ne premia ${att}`);
     if (api !== null && api !== regola(lg)) e.push(`postiEuropa530 ${api} ≠ regola ${regola(lg)}`);
-    if (att < 5 && (m.el || m.conf)) e.push('legenda con EL/Conf che non esistono');
+    if (att < 5 && (m.el || m.conf)) e.push('legenda con EL (5-6)/Conf (7) che in questa lega non esistono');
     if (e.length) no('A', `${lg}: ${e.join(' · ')}`);
     console.log(`A ${lg}: ${m.eu}/${m.n} colorate (attese ${att})${m.el ? ' · legenda EL' : ''}${m.conf ? ' · legenda Conf' : ''}`);
   }

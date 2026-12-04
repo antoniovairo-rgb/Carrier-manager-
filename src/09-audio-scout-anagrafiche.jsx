@@ -1695,11 +1695,25 @@ const GIORNATE_CONFRONTO_530=8;
 function postiEuropa530(lg){
   if(/^Primavera/i.test(lg||""))return 0;
   if(LEAGUE_PAIRS.some(([u,l])=>l===lg))return 0;
-  return LEAGUE_PAIRS.some(([u])=>u===lg)?7:2;}
+  return LEAGUE_PAIRS.some(([u])=>u===lg)?7:(_g763()?4:2);}
+/* [PO-763 · decisione PO 04/12 17:47] «Almeno terza e quarta le premierei con Europa League e Conference». Nelle prime divisioni
+   senza serie B (Lusitana, Oranje, Belga, Anatolica) i posti europei passano da 2 a 4: 1ª-2ª Coppa dei Campioni, 3ª Coppa Europa,
+   4ª Coppa Conference. coppaPerPosto763 e' la sola tabella posto→coppa: la leggono rollover (notifica e girone), colori e legenda
+   della Classifica. Le leghe con serie B restano 1-4 UCL · 5-6 UEL · 7 UECL. Rosso __CPM_NO_G763 = 2 posti, entrambi Coppa dei
+   Campioni (com'era). Guardiano `npm run europa-763`. */
+function _g763(){return !(typeof window!=='undefined'&&window.__CPM_NO_G763);}
+function coppaPerPosto763(lg,i){
+  if(_g763()&&!/^Primavera/i.test(lg||"")&&!LEAGUE_PAIRS.some(([u,l])=>u===lg||l===lg))return i<=1?"UCL":i===2?"UEL":"UECL";
+  return i<=3?"UCL":i<=5?"UEL":"UECL";}
+/* legenda della Classifica: [zona, testo] per i posti europei (dopo il campione) */
+function _leg763(lg,n){const out=[];const nome={UCL:["cl","⬆ CL"],UEL:["el","🟠 EL"],UECL:["conf","🟢 Conf."]};
+  for(const c of ["UCL","UEL","UECL"]){const pos=[];for(let i=0;i<n;i++)if(coppaPerPosto763(lg,i)===c)pos.push(i+1);
+    if(pos.length)out.push([nome[c][0],nome[c][1]+" ("+(pos.length>1?pos[0]+"-"+pos[pos.length-1]:pos[0])+")"]);}
+  return out;}
 function giornate530(p,st){try{const cid=p&&p.club&&p.club.id,cn=p&&p.club&&p.club.n;
   const r=(st||(p&&p.standings)||[]).find(x=>x&&((cid&&x.id===cid)||(cn&&(x.n||x.name)===cn)));return (r&&r.played)|0;}catch(_e){return 0;}}
 function confronto530(p,st){return !_g530()||giornate530(p,st)>=GIORNATE_CONFRONTO_530;}
-if(typeof window!=="undefined"){window.__CPM_EU530={postiEuropa530,giornate530,confronto530,soglia:GIORNATE_CONFRONTO_530};}
+if(typeof window!=="undefined"){window.__CPM_EU530={postiEuropa530,coppaPerPosto763,giornate530,confronto530,soglia:GIORNATE_CONFRONTO_530};}
 if(typeof window!=="undefined"){window.__CPM_OBJ374=statoObiettivo374;window.__CPM_CHIUSA374=stagioneChiusa374;}
 /* [7.296.0 collaudo PO «obiettivi personali non allineati con la stessa logica al cambio club»] La quota di
    stagione giocata con la maglia ATTUALE, in UN solo criterio: giornate di campionato dell'eroe su giornate
