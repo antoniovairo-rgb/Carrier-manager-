@@ -980,6 +980,12 @@ const _FONT23="'Barlow','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-ser
 function _passoFS23(t,disp,scala,peso){for(const f of scala){if(_largTesto23(t,f,peso)<=disp)return f;}return null;}
 /* [23/09 POC] cifre in euro leggibili: 1.000 €, 25.000 €, 1,2 mln € */
 function fmtEuro23(v){v=Math.round(+v||0);if(Math.abs(v)>=1e6)return (v/1e6).toLocaleString('it-IT',{maximumFractionDigits:1})+" mln €";return v.toLocaleString('it-IT')+" €";}
+/* [giro 531 · PO-728, foto PO 01/12 «Contorno della figurina non si vede bene»] LA CORNICE CHIARA STACCA DAL RITRATTO. La cornice
+   standard (grigio chiaro, PO-208) attorno a un ritratto col fondo bianco, separati da un filo BIANCO: tre chiari uno dentro l'altro, il
+   bordo non si legge. Quando la cornice e' chiara (contrasto col bianco sotto 1,6:1) il filo fra cornice e ritratto diventa scuro, col
+   token del tema (TH.cardBorder): stessa regola per tutte le figurine, come vuole PO-208. Rosso __CPM_NO_G531 = il filo bianco. */
+function _contorno531(c1){if(typeof window!=='undefined'&&window.__CPM_NO_G531)return "0 0 0 1px rgba(255,255,255,0.85)";
+  return _rap944("#ffffff",c1)<1.6?"0 0 0 1.5px "+TH.cardBorder:"0 0 0 1px rgba(255,255,255,0.85)";}
 function FigurinaKorward23({url,tipo,nome,ruolo,col,col2,w,h,titolo,style,rest,chiave,fis369}){
   const D=datiFigurina23(tipo,chiave,nome,ruolo,col,col2,fis369);
   const c1=D.col||TH.primary,c2=D.col2||TH.primaryDk||TH.primary;
@@ -1032,7 +1038,7 @@ function FigurinaKorward23({url,tipo,nome,ruolo,col,col2,w,h,titolo,style,rest,c
         fontWeight:FW.bold,letterSpacing:w>=140?3:1,fontSize:hTop>=18?FS.small:FS.caption,lineHeight:1,textShadow:inkMarchio==="#ffffff"?"0 1px 2px rgba(0,0,0,.35)":"none",whiteSpace:"nowrap",overflow:"hidden"}}>
         {w>=140&&<span style={{width:Math.round(w*0.07),height:1,background:inkMarchio==="#ffffff"?"rgba(255,255,255,0.7)":inkMarchio}}/>}{_largTesto23("KORWARD",hTop>=18?FS.small:FS.caption,FW.bold)+6*(w>=140?3:1)<=lato?"KORWARD":null}{w>=140&&<span style={{width:Math.round(w*0.07),height:1,background:inkMarchio==="#ffffff"?"rgba(255,255,255,0.7)":inkMarchio}}/>}</div>}
       <div style={{position:"absolute",left:bordo,top:topF,width:lato,height:altoF,background:TH.card,overflow:"hidden",
-        borderRadius:ragF,boxShadow:"0 0 0 1px rgba(255,255,255,0.85)"}}>
+        borderRadius:ragF,boxShadow:_contorno531(c1)}}>
         {_g236()&&<div aria-hidden="true" className="fig236" data-iniziali={[D.nome,D.cognome].filter(Boolean).map(x=>String(x).trim().charAt(0).toUpperCase()).join("").slice(0,2)||"·"}
           style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:FW.black,fontSize:Math.max(10,Math.round(lato*0.36)),color:TH.muted,background:"linear-gradient(160deg,"+TH.card+","+TH.track+")"}}/>}{/* [giro 236 punto 1] «figurina vuota nella scheda di fine Primavera»: il volto si carica pigro (loading=lazy) e, finche' non e' decodificato o se la rete non lo da', il riquadro era un rettangolo scuro vuoto. Ora sotto il volto ci sono le iniziali (disegnate dal CSS, fuori da innerText): a volto caricato non si vedono */}
         <img src={url} alt={[D.nome,D.cognome].filter(Boolean).join(" ")} width={lato} height={altoF} loading="lazy" decoding="async"
@@ -12824,6 +12830,17 @@ const AvvisoSalienti290=({style})=>{
   if(typeof window!=='undefined'&&(window.__CPM_NO_G290||window.__CPM_NO_G246||window.__CPM_NO_G243||window.__CPM_NO_G166))return null;
   return <div data-cpm="avviso-290" style={{fontSize:FS.small,color:TH.muted,lineHeight:1.4,textAlign:"center",overflowWrap:"anywhere",...(style||{})}}>{/* [giro 318 · PO-605] testo del PO; rosso __CPM_NO_G318 = il testo vecchio */}{typeof window!=='undefined'&&window.__CPM_NO_G318?"Nella pre-partita puoi giocare solo i momenti salienti":"Vuoi giocare solo i momenti salienti? Lo scegli nel pre-partita"}</div>;
 };
+/* [giro 531 · PO-728, foto PO 01/12 «evita Scroll»] LE FINESTRE-DIALOGO STANNO IN UNA SCHERMATA. Nel confronto col procuratore (e nel
+   primo incontro, stesso impianto) le risposte erano tasti «lg» (13 px sopra e sotto, 71 px su due righe) e le parole avevano interlinea
+   1,6: al telefono del PO (testo ~10% piu' grande del banco) l'ultima risposta toccava il bordo e la finestra scorreva. Stesso testo e
+   meno aria: tasto-risposta 8 px sopra e sotto con interlinea 1,3 (tocco >= 44 px) e corpo FS.body come le parole, parole a interlinea 1,4, riquadro 8 px sopra e sotto, 4 px fra
+   le battute e 8 px sotto la figurina; nel primo incontro le quattro ambizioni (brevi) su due colonne. La cornice (testa, corpo, piede) resta quella del ModalPannello. Rosso __CPM_NO_G531 = com'era. */
+function _g531(){return !(typeof window!=='undefined'&&window.__CPM_NO_G531);}
+const risposta531=()=>_g531()?{padding:`${SP.sm}px ${SP.lg}px`,minHeight:44,lineHeight:1.3,fontSize:FS.body}:{};/* corpo delle risposte = corpo delle parole del procuratore (FS.body) */
+const parole531=()=>_g531()?1.4:1.6;
+const riquadro531=()=>_g531()?`${SP.sm}px ${SP.lg}px`:`${SP.md}px ${SP.lg}px`;/* riquadro delle parole: 8 px sopra e sotto invece di 12 */
+const testata531=m=>_g531()?SP.sm:m;/* aria fra la figurina e le parole */
+const battuta531=()=>_g531()?SP.xs:SP.sm;
 /* StatBar — refactor Ondata 1: default (ramp 80/65 · track TH.cardBorder · mb 8 · h 4) invariato.
    tone opt-in: 'attribute' = ramp NON allarmante · 'win'/'draw'/'loss'/... = colore semantico. */
 const StatBar=({label,value,tone,track,height=4,mb=8})=>{
@@ -66868,22 +66885,22 @@ const getThisWeekMatchday=()=>{
           footer={<div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:SP.sm}}>
             {_ci377Sel?<Btn v="primary" size="lg" fw onClick={_chiudi377}>Chiudi</Btn>
               :_ask377.opzioni.map(o=>(
-                <Btn key={o.id} v="secondary" size="lg" fw style={{textAlign:"left",justifyContent:"flex-start",color:TH.text,fontWeight:FW.semibold}}
+                <Btn key={o.id} v="secondary" size="lg" fw style={{textAlign:"left",justifyContent:"flex-start",color:TH.text,fontWeight:FW.semibold,...risposta531()}}
                   onClick={()=>setCi377Sel(o.id)}>{o.label}</Btn>))}
           </div>}>
           <div data-cpm="confronto23">
-            <div style={{display:"flex",alignItems:"center",gap:SP.md,marginBottom:SP.md}}>
+            <div style={{display:"flex",alignItems:"center",gap:SP.md,marginBottom:testata531(SP.md)}}>
               <Figurina tipo="procuratore" chiave={_nm377} larg={52} col={TH.primary}/>
               <div><div style={{fontSize:FS.subhead,fontWeight:FW.bold,color:TH.text}}>{_nm377}</div>
                 <div style={{fontSize:FS.small,color:TH.muted}}>Il tuo procuratore · rapporto {agentRapportTier(player.agent.rapport)}</div></div>
             </div>
             {_ci377Sel?(
-              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:`${SP.md}px ${SP.lg}px`,fontSize:FS.body,color:TH.text,lineHeight:1.6}}>«{AGENT_CHECKIN_REPLY[_ci377Sel]||"Ricevuto."}»</div>
+              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:riquadro531(),fontSize:FS.body,color:TH.text,lineHeight:parole531()}}>«{AGENT_CHECKIN_REPLY[_ci377Sel]||"Ricevuto."}»</div>
             ):(
-              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:`${SP.md}px ${SP.lg}px`,fontSize:FS.body,color:TH.text,lineHeight:1.6}}>
-                <div style={{marginBottom:SP.sm}}>«{_ask377.apertura}»</div>
-                {_ask377.ricordo&&<div style={{fontSize:FS.small,color:TH.txAmber,marginBottom:SP.sm,fontStyle:"italic"}}>«{_ask377.ricordo}»</div>}
-                <div style={{marginBottom:SP.sm}}>«{_ask377.lettura}»</div>
+              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:riquadro531(),fontSize:FS.body,color:TH.text,lineHeight:parole531()}}>
+                <div style={{marginBottom:battuta531()}}>«{_ask377.apertura}»</div>
+                {_ask377.ricordo&&<div style={{fontSize:FS.small,color:TH.txAmber,marginBottom:battuta531(),fontStyle:"italic"}}>«{_ask377.ricordo}»</div>}
+                <div style={{marginBottom:battuta531()}}>«{_ask377.lettura}»</div>
                 <div style={{fontWeight:FW.bold}}>«{_ask377.domanda}»</div>
               </div>
             )}
@@ -66945,10 +66962,11 @@ const getThisWeekMatchday=()=>{
         <Modal open dismissable={false} width={440} title="Il primo incontro" pannelloCpm="procuratore253"
           footer={<div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:SP.sm}}>
             {!agentIntro.amb?(<>
+              <div data-cpm="ambizioni531" style={_g531()?{display:"grid",gridTemplateColumns:"1fr 1fr",gap:SP.sm}:{display:"contents"}}>{/* [giro 531] le quattro ambizioni sono brevi: su due colonne la finestra sta in una schermata (prima scorreva di 54-68 px) */}
               {_op376.map(o=>(
-                <Btn key={o.id} v="secondary" size="lg" fw style={{textAlign:"left",justifyContent:"flex-start",color:TH.text,fontWeight:FW.semibold}}
+                <Btn key={o.id} v="secondary" size="lg" fw style={{textAlign:"left",justifyContent:"flex-start",color:TH.text,fontWeight:FW.semibold,...risposta531(),...(_g531()?{padding:`${SP.sm}px ${SP.sm+2}px`,height:"100%",lineHeight:1.2}:{})}}
                   onClick={()=>setAgentIntro(a=>({...a,amb:o.id}))}>{o.label}</Btn>
-              ))}
+              ))}</div>
               <Btn v="ghost" fw onClick={()=>setAgentIntro(null)}>Ci penso ancora</Btn>
             </>):(<>
               <Btn v="primary" size="lg" fw onClick={_firma376}>{_firmaLbl376}</Btn>
@@ -66956,19 +66974,19 @@ const getThisWeekMatchday=()=>{
             </>)}
           </div>}>
           <div data-cpm="procuratore23">
-            <div style={{display:"flex",alignItems:"center",gap:SP.md,marginBottom:_sb(SP.md)/* [giro 97 PO-299 D18] 13,4 px fra la testata del procuratore e le sue parole. Rosso __CPM_NO_SPAZIO296 */}}>
+            <div style={{display:"flex",alignItems:"center",gap:SP.md,marginBottom:testata531(_sb(SP.md))/* [giro 97 PO-299 D18] 13,4 px fra la testata del procuratore e le sue parole. Rosso __CPM_NO_SPAZIO296 */}}>
               <Figurina tipo="procuratore" chiave={_nm376} larg={52} col={TH.primary}/>
               <div><div style={{fontSize:FS.subhead,fontWeight:FW.bold,color:TH.text}}>{_nm376}</div>
                 <div style={{fontSize:FS.small,color:TH.muted}}>Procuratore</div></div>
             </div>
             {!agentIntro.amb?(
-              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:`${SP.md}px ${SP.lg}px`,fontSize:FS.body,color:TH.text,lineHeight:1.6}}>
-                <div style={{marginBottom:SP.sm}}>«{_ln376.saluto}»</div>
-                <div style={{marginBottom:SP.sm}}>«{_ln376.ruolo}»</div>
+              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:riquadro531(),fontSize:FS.body,color:TH.text,lineHeight:parole531()}}>
+                <div style={{marginBottom:battuta531()}}>«{_ln376.saluto}»</div>
+                <div style={{marginBottom:battuta531()}}>«{_ln376.ruolo}»</div>
                 <div style={{fontWeight:FW.bold}}>«{_ln376.domanda}»</div>
               </div>
             ):(
-              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:`${SP.md}px ${SP.lg}px`,fontSize:FS.body,color:TH.text,lineHeight:1.6}}>«{_ln376.risposta}»</div>
+              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:riquadro531(),fontSize:FS.body,color:TH.text,lineHeight:parole531()}}>«{_ln376.risposta}»</div>
             )}
           </div>
         </Modal>);

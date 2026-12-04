@@ -623,6 +623,12 @@ const _FONT23="'Barlow','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-ser
 function _passoFS23(t,disp,scala,peso){for(const f of scala){if(_largTesto23(t,f,peso)<=disp)return f;}return null;}
 /* [23/09 POC] cifre in euro leggibili: 1.000 €, 25.000 €, 1,2 mln € */
 function fmtEuro23(v){v=Math.round(+v||0);if(Math.abs(v)>=1e6)return (v/1e6).toLocaleString('it-IT',{maximumFractionDigits:1})+" mln €";return v.toLocaleString('it-IT')+" €";}
+/* [giro 531 · PO-728, foto PO 01/12 «Contorno della figurina non si vede bene»] LA CORNICE CHIARA STACCA DAL RITRATTO. La cornice
+   standard (grigio chiaro, PO-208) attorno a un ritratto col fondo bianco, separati da un filo BIANCO: tre chiari uno dentro l'altro, il
+   bordo non si legge. Quando la cornice e' chiara (contrasto col bianco sotto 1,6:1) il filo fra cornice e ritratto diventa scuro, col
+   token del tema (TH.cardBorder): stessa regola per tutte le figurine, come vuole PO-208. Rosso __CPM_NO_G531 = il filo bianco. */
+function _contorno531(c1){if(typeof window!=='undefined'&&window.__CPM_NO_G531)return "0 0 0 1px rgba(255,255,255,0.85)";
+  return _rap944("#ffffff",c1)<1.6?"0 0 0 1.5px "+TH.cardBorder:"0 0 0 1px rgba(255,255,255,0.85)";}
 function FigurinaKorward23({url,tipo,nome,ruolo,col,col2,w,h,titolo,style,rest,chiave,fis369}){
   const D=datiFigurina23(tipo,chiave,nome,ruolo,col,col2,fis369);
   const c1=D.col||TH.primary,c2=D.col2||TH.primaryDk||TH.primary;
@@ -675,7 +681,7 @@ function FigurinaKorward23({url,tipo,nome,ruolo,col,col2,w,h,titolo,style,rest,c
         fontWeight:FW.bold,letterSpacing:w>=140?3:1,fontSize:hTop>=18?FS.small:FS.caption,lineHeight:1,textShadow:inkMarchio==="#ffffff"?"0 1px 2px rgba(0,0,0,.35)":"none",whiteSpace:"nowrap",overflow:"hidden"}}>
         {w>=140&&<span style={{width:Math.round(w*0.07),height:1,background:inkMarchio==="#ffffff"?"rgba(255,255,255,0.7)":inkMarchio}}/>}{_largTesto23("KORWARD",hTop>=18?FS.small:FS.caption,FW.bold)+6*(w>=140?3:1)<=lato?"KORWARD":null}{w>=140&&<span style={{width:Math.round(w*0.07),height:1,background:inkMarchio==="#ffffff"?"rgba(255,255,255,0.7)":inkMarchio}}/>}</div>}
       <div style={{position:"absolute",left:bordo,top:topF,width:lato,height:altoF,background:TH.card,overflow:"hidden",
-        borderRadius:ragF,boxShadow:"0 0 0 1px rgba(255,255,255,0.85)"}}>
+        borderRadius:ragF,boxShadow:_contorno531(c1)}}>
         {_g236()&&<div aria-hidden="true" className="fig236" data-iniziali={[D.nome,D.cognome].filter(Boolean).map(x=>String(x).trim().charAt(0).toUpperCase()).join("").slice(0,2)||"·"}
           style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:FW.black,fontSize:Math.max(10,Math.round(lato*0.36)),color:TH.muted,background:"linear-gradient(160deg,"+TH.card+","+TH.track+")"}}/>}{/* [giro 236 punto 1] «figurina vuota nella scheda di fine Primavera»: il volto si carica pigro (loading=lazy) e, finche' non e' decodificato o se la rete non lo da', il riquadro era un rettangolo scuro vuoto. Ora sotto il volto ci sono le iniziali (disegnate dal CSS, fuori da innerText): a volto caricato non si vedono */}
         <img src={url} alt={[D.nome,D.cognome].filter(Boolean).join(" ")} width={lato} height={altoF} loading="lazy" decoding="async"
