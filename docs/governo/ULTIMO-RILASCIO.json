@@ -1,22 +1,22 @@
 {
- "versione": "7.999.240",
- "precedente": "7.999.239",
- "quando": "2026-12-04T10:17:43Z",
+ "versione": "7.999.241",
+ "precedente": "7.999.240",
+ "quando": "2026-12-04T10:51:18Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro537-festa-giocata in main (7.999.240)"
+  "Unione sviluppo/giro542-privacy-banco in main (7.999.241)"
  ],
- "nota": "Giro 537 (PO-521: controllo della festa su partite giocate). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Giro 542 (PO-529: banco senza connessioni Google). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 7,
-  "verdi": 6,
-  "dettaglio": "festa-537, career-critical, test:logic, save-compat, deploy-326, mappa-unica verdi; festa-3d rosso anche su main (PO-746)"
+  "guardiani": 18,
+  "verdi": 18,
+  "dettaglio": "node ci-runner.mjs giro privacy-542 (guardiano + 17 sentinelle)"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T10:17:43Z"
+ "data": "2026-12-04T10:51:18Z"
 }
