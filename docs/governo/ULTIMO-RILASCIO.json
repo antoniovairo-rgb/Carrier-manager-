@@ -1,6 +1,6 @@
 {
- "versione": "7.999.235",
- "precedente": "7.999.234",
+ "versione": "7.999.236",
+ "precedente": "7.999.235",
  "quando": "2026-12-01T08:02:57.358Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
@@ -8,15 +8,15 @@
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro530-zona-europa in main (7.999.235)"
+  "Unione sviluppo/giro536-rossi-197 in main (7.999.236)"
  ],
- "nota": "Giro 530 (zona Europa con una regola sola, confronto col progetto dall'8a giornata, PO-726 + PO-741). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Giro 536 (porto del 386: connessioni affiancate nella rassegna, finale-202 non più cieco, PO-516). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 8,
-  "verdi": 8,
-  "dettaglio": "europa-530 + rosso, club-337, home-298, career-critical, test:logic, save-compat, deploy-326, mappa-unica"
+  "guardiani": 7,
+  "verdi": 6,
+  "dettaglio": "finale-202 verde + rosso, test:logic, save-compat, deploy-326, mappa-unica, design-system; rassegna-200 11/14 (B rosso dichiarato)"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T09:20:00Z"
+ "data": "2026-12-04T09:55:00Z"
 }
