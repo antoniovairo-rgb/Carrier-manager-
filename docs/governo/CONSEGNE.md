@@ -14,6 +14,9 @@ beta: chi lo legge prende il ruolo della madre.
   + giri 522/524, nessuno sblocco). Le regole stanno in `.claude/settings.json`; nel mandato: un comando git per chiamata.
 - Quando un giro finisce: leggi rapporto (`docs/sviluppo/RAPPORTO-giroNNN.md`) e foto **prima** di dire «fatto», unisci
   (vagoni piccoli), fai girare i guardiani della zona toccata e rilascia.
+- **Numeri delle voci (PO-NNN): li assegna solo il ramo di rilascio** (decisione coordinatore 04/12 22:27, dopo tre numeri doppi
+  in un giorno: PO-765, PO-766, PO-764). I giri non scrivono righe nel BACKLOG: mettono la richiesta nel rapporto come «Voce nuova: …»;
+  il numero si prende all'unione (primo libero sul ramo di rilascio). Un giro su una richiesta nuova del PO parte col numero chiesto prima al rilascio.
 - Ogni rilascio: riga in `ROADMAP.md` (più recente in alto, coi numeri), stato delle voci in BACKLOG, `ULTIMO-RILASCIO.json`,
   `python3 tools/coda-backlog.py`, `node tools/governo-html.mjs`, notifica al PO.
 
