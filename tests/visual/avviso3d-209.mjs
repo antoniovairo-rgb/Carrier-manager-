@@ -17,6 +17,7 @@
    Uso: node avviso3d-209.mjs · CPM_PARTE=verde|rosso · CPM_MISURA=1 (stampa e basta, esce 0) · CPM_FOTO=<cartella> CPM_TAG=<nome> */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 560 · PO-749] si aspetta il salvataggio, non un tempo fisso */
 import { SCHERMI, mkSave } from './misura-205.mjs';
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
 const PARTE = process.env.CPM_PARTE || 'tutto', MISURA = !!process.env.CPM_MISURA;
@@ -76,7 +77,9 @@ async function lento(schermo, flags) {
   g.push([/3D/.test(s.testo) && /lent|piano|internet/i.test(s.testo), `lento: testo «${(s.testo || '').slice(0, 140)}»`]);
   let rip = null;
   if (s.avv) {
-    await sleep(3000); const s2 = await stato(pg);
+    await sleep(3000);/* [giro 560] durata voluta: l'avviso deve RESTARE 3 s (non e' l'attesa del salvataggio) */
+    await attendiSalvataggio543(pg, { motivo: 'salvataggio fermo durante avviso' });
+    const s2 = await stato(pg);
     g.push([s2.avv && !s2.d2 && !s2.v2d && s2.att196, `lento: l'avviso resta e il 3D resta fermo (avviso ${s2.avv}, 2D ${s2.d2}, 3D sospeso ${s2.att196})`]);
     /* la rete torna: i file appesi ripartono, il tetto torna quello di sempre; Riprova */
     const r0 = rete.richieste; rete.libera = true; for (const r of rete.appesi.splice(0)) r.fallback().catch(() => {});
@@ -106,18 +109,22 @@ async function fallito(schermo, flags) {
   if (s.avv) {
     /* Riprova col caricamento che fallisce ancora: i file si richiedono di nuovo e l'avviso torna, con la stessa regola */
     const r0 = rete.richieste; await pg.click('[data-cpm="avviso3d209-riprova"]'); await sleep(800);
-    const via = await stato(pg); const B = await aspettaAvviso(pg, 30000); const b = B.s || {};
+    const via = { avv: await pg.evaluate(() => !!document.querySelector('[data-cpm="avviso3d209"]')) };/* [giro 560] «subito dopo il tocco» si legge solo l'avviso a schermo: il salvataggio qui non serviva */
+    const B = await aspettaAvviso(pg, 30000); const b = B.s || {};
     g.push([b.avv && b.mot === 'fallito' && b.nRip === 1 && rete.richieste - r0 >= 1 && B.C.every(c => !c.d2 && !c.v2d), `fallito: Riprova (${b.nRip}) richiede di nuovo i file CGTrader (${rete.richieste - r0} richieste) e l'avviso torna dopo ${((B.t + 800) / 1000).toFixed(1)} s (subito dopo il tocco: avviso ${via.avv}) · 2D mai`]);
     await pg.click('[data-cpm="avviso3d209-simula"]');
     let x = null, toast = ''; const t0 = Date.now();
     while (Date.now() - t0 < 20000) { x = await stato(pg); if (/\(sim\)|Vittoria|Pareggio|Sconfitta/.test(x.corpo)) toast = (x.corpo.match(/[^.·]{0,40}\(sim\)[^·]{0,60}/) || [x.corpo.slice(0, 80)])[0]; if (x.mh > s0.mh && x.carriera && toast) break; await sleep(400); }
     await foto(pg, `${schermo}-fallito-dopo-simula`);
-    await sleep(8000); const y = await stato(pg);
+    await sleep(8000);/* [giro 560] durata voluta: conta una volta «anche dopo altri 8 s» (intestazione) */
+    await attendiSalvataggio543(pg, { motivo: 'salvataggio fermo dopo gli 8 s' });
+    const y = await stato(pg);
     g.push([x && x.nSim === 1 && x.carriera && !x.avv, `simula: tasto premuto una volta (${x && x.nSim}), partita chiusa, carriera a schermo (${x && x.carriera})`]);
     g.push([!!toast, `simula: avviso del risultato «${toast}»`]);
     g.push([y.mh === s0.mh + 1 && y.cupN === (s0.cupN | 0) + 1 && y.mdPlayed === true && y.week === s0.week + 1, `simula: conta una volta (matchHistory ${s0.mh}→${y.mh}, Coppa ${s0.cupN}→${y.cupN}, gara giocata ${y.mdPlayed}, settimana ${s0.week}→${y.week}) dopo 8 s`]);
     g.push([!y.resume, `simula: nessuna ripresa della partita lasciata a meta' (cpm-match-resume «${y.resume.slice(0, 40)}»)`]);
-    await pg.reload({ waitUntil: 'load' }); await sleep(4000); try { await pg.getByText('Continua', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {} await sleep(3000);
+    await pg.reload({ waitUntil: 'load' }); await pg.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 60000 }).catch(() => {});
+    try { await pg.getByText('Continua', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {} await attendiSalvataggio543(pg, { motivo: 'salvataggio ricaricato' });
     const z = await stato(pg);
     g.push([z.mh === y.mh && z.cupN === y.cupN && z.mdPlayed === true && !z.avv && !(z.ph && /^(playing|walkout|hl_)/.test(z.ph)), `simula: dopo il ricaricamento stesso salvataggio (matchHistory ${z.mh}, Coppa ${z.cupN}) e nessuna partita riaperta (fase ${z.ph})`]);
   } else g.push([false, 'simula: non giudicato (nessun avviso)']);

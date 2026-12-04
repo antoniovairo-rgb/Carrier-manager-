@@ -121,8 +121,13 @@ export function senzaCommenti543(testo) {
 export function censisciAttese543(testo) {
   const L = senzaCommenti543(testo);
   const aiutanti = new Set();
+  /* [giro 560] il corpo di un aiutante finisce alla definizione successiva scritta in colonna 0: prima la finestra di 4 righe
+     attraversava la riga dopo e dava la lettura di `storia` a `testoSchede`, `ok`, `dismiss` (letture del salvataggio che non c'erano) */
+  const DEF_560 = /^(?:export\s+)?(?:const|let|var|async function|function)\s/;
   L.forEach((r, i) => { const m = r.match(/(?:const|let|async function|function)\s+([A-Za-z_$][\w$]*)\s*(?:=|\()/);
-    if (m && LETTURA_543.test(L.slice(i, i + 4).join('\n'))) aiutanti.add(m[1]); });
+    if (!m) return; let fine = Math.min(L.length, i + 4);
+    if (process.env.CPM_NO_G560 !== '1' && DEF_560.test(r)) for (let j = i + 1; j < fine; j++) if (DEF_560.test(L[j])) { fine = j; break; }
+    if (LETTURA_543.test(L.slice(i, fine).join('\n'))) aiutanti.add(m[1]); });
   const reA = aiutanti.size ? new RegExp('\\b(?:' + [...aiutanti].join('|') + ')\\s*\\(') : null;
   const defA = aiutanti.size ? new RegExp('(?:const|let|function)\\s+(?:' + [...aiutanti].join('|') + ')\\b') : null;
   const out = [];

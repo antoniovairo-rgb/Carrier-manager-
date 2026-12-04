@@ -1,0 +1,218 @@
+{
+ "_": "giro 560 (PO-749): righe dei dodici controlli riparati come erano su main alla base indicata, solo gli intorni delle attese fisse prima di una lettura del salvataggio e le definizioni degli aiutanti che lo leggono (le altre righe vuote). Serve al braccio rosso e al controllo «rilevatore non cieco» di attese-543.",
+ "base": "58662cf",
+ "file": {
+  "calendario-nazionale-test.mjs": {
+   "righe_totali": 58,
+   "attese": [
+    "30->31 sleep(1500)",
+    "34->36 sleep(1500)"
+   ],
+   "righe": {
+    "28": "   resta vuota nel browser di prova), si carica il salvataggio con l'amichevole inserita */",
+    "29": "async function carica(save, rosso, w) {",
+    "30": "  const p1 = await apriCon(save, rosso); await sleep(1500);",
+    "31": "  const sv = await p1.page.evaluate(() => JSON.parse(localStorage.getItem('cpm-v3') || '{}')); await p1.page.close();",
+    "32": "  const pl = sv.player || sv; pl.week = w; pl.calendar = (pl.calendar || []).filter(m => m.week !== w);",
+    "33": "  pl.calendar.push({ matchday: 1470 + w, week: w, opponentId: 'nt-bel', opponentName: 'Belgio', isHome: true, played: false, result: null, type: 'national', competition: 'Amichevole Internazionale' });",
+    "34": "  const { page, errs } = await apriCon(sv, rosso); errs.push(...p1.errs); await sleep(1500);",
+    "35": "  const R = await page.evaluate(() => {",
+    "36": "    const sv = JSON.parse(localStorage.getItem('cpm-v3') || '{}'); const p = sv.player || sv; const cal = p.calendar || [];"
+   }
+  },
+  "classifica-194.mjs": {
+   "righe_totali": 70,
+   "attese": [
+    "41->43 sleep(1500)"
+   ],
+   "righe": {
+    "39": "const t0 = Date.now(); let ph; while (Date.now() - t0 < 400000) { ph = await page.evaluate(() => window.__CPM_PHASE ? window.__CPM_PHASE() : null); if (ph === 'ended' || ph === 'ceremony') break; await sleep(800); }",
+    "40": "for (let k = 0; k < 20 && (await page.evaluate(() => { try { return window.__CPM_CAREER.snapshot().week; } catch (e) { return null; } })) !== 39; k++) { await page.keyboard.press('Enter'); await sleep(400); }",
+    "41": "await sleep(1500);",
+    "42": "const dopo = await stato();",
+    "43": "if (process.env.CPM_DUMP) { const sv = await page.evaluate(() => localStorage.getItem('cpm-v3')); fs.writeFileSync(process.env.CPM_DUMP, sv || ''); }/* [giro 13] salvataggio dopo la giornata, per misurare la migrazione MIG194 */"
+   }
+  },
+  "presentazione-214.mjs": {
+   "righe_totali": 48,
+   "attese": [
+    "33->34 sleep(2500)"
+   ],
+   "righe": {
+    "11": "const leggi = (page) => page.evaluate(() => { let p = null; try { const s = JSON.parse(localStorage.getItem('cpm-v3')); p = s.player || s; } catch (e) {} return { pres: p ? (p.presentedClub || '') : null, club: p && p.club ? p.club.id : null, fase: window.__CPM_PHASE ? window.__CPM_PHASE() : null }; });",
+    "31": "    try { await page.evaluate(() => window.__CPM_CAREER.dismiss()); } catch (e) {}",
+    "32": "  }",
+    "33": "  await sleep(2500);",
+    "34": "  const dopo = await leggi(page);"
+   }
+  },
+  "presentazione-522.mjs": {
+   "righe_totali": 55,
+   "attese": [
+    "24->25 sleep(1500)",
+    "30->31 sleep(2000)",
+    "38->39 sleep(3500)"
+   ],
+   "righe": {
+    "13": "const leggi = (page) => page.evaluate(() => { let p = null; try { const s = JSON.parse(localStorage.getItem('cpm-v3')); p = s.player || s; } catch (e) {} return { pres: p ? (p.presentedClub || '') : null, club: p && p.club ? p.club.id : null, week: p ? p.week : null, card: !!document.querySelector('[data-cpm=\"presentazione484\"]') }; });",
+    "22": "  try { await page.evaluate(() => window.__CPM_CAREER.dismiss()); } catch (e) {}",
+    "23": "  await page.evaluate(() => window.__CPM_CAREER.patch({ presentedClub: '', weekLived: true }));",
+    "24": "  await sleep(1500);",
+    "25": "  const prima = await leggi(page);",
+    "28": "  await sleep(1500);",
+    "29": "  try { await page.locator('[data-cpm=\"simula-conferma\"]').first().click({ timeout: 6000 }); passi.push('simula-conferma'); } catch (e) { passi.push('simula-conferma KO'); }",
+    "30": "  await sleep(2000);",
+    "31": "  const s0 = await sala(page); const durante = await leggi(page);",
+    "36": "    if (pp) { try { await page.getByRole('button', { name: 'Chiudi', exact: true }).first().click({ timeout: 5000 }); risp++; } catch (e) {} }",
+    "37": "  }",
+    "38": "  await sleep(3500);",
+    "39": "  const dopo = await leggi(page);"
+   }
+  },
+  "sequenza-483.mjs": {
+   "righe_totali": 93,
+   "attese": [
+    "84->86 sleep(900)"
+   ],
+   "righe": {
+    "82": "    for (const re of [/Continua|Inizia|Avanti|Torna alla Home/]) { try { await page.getByText(re).first().click({ timeout: 1500 }); mosso = true; } catch (e) {} }",
+    "83": "    if (!mosso) n++;",
+    "84": "    await sleep(900);",
+    "85": "  }",
+    "86": "  const fin = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('cpm-v3')); return (s.player || s).club.n; });"
+   }
+  },
+  "ritiro-489.mjs": {
+   "righe_totali": 113,
+   "attese": [
+    "65->65 sleep(1800)",
+    "69->69 sleep(900)",
+    "73->73 sleep(1800)"
+   ],
+   "righe": {
+    "28": "const leggi = (page) => page.evaluate((K) => { try { const p = JSON.parse(localStorage.getItem('cpm-v3')).player; const o = {}; K.forEach(k => o[k] = p[k]); o.diario = (p.diary || []).slice(-2); return o; } catch (e) { return null; } }, K);",
+    "63": "    await clicca(page, 'Scatta'); await sleep(2500); R.cartolinaVista = await page.evaluate(() => !!document.querySelector('[data-cpm=cartolina489]'));",
+    "64": "    for (let k = 0; k < 4; k++) { if (!(await clicca(page, '^Avanti →$'))) break; await sleep(700); }",
+    "65": "    R.scelta = await clicca(page, 'Testa bassa'); await sleep(1800); R.dopoScelta = await leggi(page);",
+    "67": "  /* D. salti: «Vai al finale» dalla prima scheda */",
+    "68": "  { const { ctx, page, err } = await apriRitiro(b, port, { __CPM_GLB: true, __CPM_TOD: TOD, ...init }); try { await sleep(1500);",
+    "69": "    R.vaiFinale = await clicca(page, '^Vai al finale$'); await sleep(900); R.sceltaFinale = await clicca(page, 'Testa bassa'); await sleep(1800); R.dopoFinale = await leggi(page);",
+    "71": "  /* D/E. «Salta il racconto» dal wizard */",
+    "72": "  { const ctx0 = await apriRitiroSenzaPartire(init); const { ctx, page, err } = ctx0; try {",
+    "73": "    R.salta = await page.locator('button', { hasText: /Salta il racconto/i }).last().click({ timeout: 8000 }).then(() => true).catch(() => false); await sleep(1800); R.dopoSalta = await leggi(page);"
+   }
+  },
+  "rassegna-200.mjs": {
+   "righe_totali": 133,
+   "attese": [
+    "92->94 sleep(400)"
+   ],
+   "righe": {
+    "27": "const storia = (page) => page.evaluate(() => ((JSON.parse(localStorage.getItem('cpm-v3') || '{}').player || {}).matchHistory || []).length);",
+    "90": "    ok(verde, t.every((x, i) => new RegExp('^' + (i + 1) + '/4').test(x || '')), `schede ${t.join(' → ')}`);",
+    "91": "    /* dalla 4 si torna alla 2 coi puntini, poi Salta */",
+    "92": "    await p.evaluate(() => { const d = document.querySelectorAll('[data-cpm=\"puntino200\"]'); if (d[1]) d[1].click(); }); await sleep(400);",
+    "93": "    const t2 = (await misuraFine(p) || {}).scheda;",
+    "94": "    const n0 = await storia(p); const salta = await clic(p, '[data-cpm=\"salta200\"]');"
+   }
+  },
+  "rassegna-224.mjs": {
+   "righe_totali": 180,
+   "attese": [
+    "126->127 sleep(1200)"
+   ],
+   "righe": {
+    "47": "async function riempi(page) {",
+    "48": "  return page.evaluate(() => {",
+    "49": "    const s = JSON.parse(localStorage.getItem('cpm-v3') || '{}'); const p = s.player || {}; const st = (p.standings || []).map(r => ({ ...r }));",
+    "124": "  const A = await apriCarriera166({ vp: pc ? { width: PC[0], height: PC[1] } : { width: 375, height: 667 }, mobile: !pc, init, nome: 'Collaudo Salienti' });",
+    "125": "  A.fx = await fissaAvversario472(A.page);/* [giro 472] avversario con nome fisso: una rinomina non cambia piu' la partita */",
+    "126": "  await apriPrompt166(A.page); const g = await gioca166(A.page, 'solo', { seme: SEME }); await sleep(1200);",
+    "127": "  let n = 0; if (g.finita) { n = await riempi(A.page); await sleep(600); await festa(A.page); A.sc = await leggiScenario472(A.page); }"
+   }
+  },
+  "anteprima-230.mjs": {
+   "righe_totali": 95,
+   "attese": [
+    "33->35 sleep(600)",
+    "57->58 sleep(1200)"
+   ],
+   "righe": {
+    "24": "async function riempi(page) {",
+    "25": "  return page.evaluate(() => {",
+    "26": "    const s = JSON.parse(localStorage.getItem('cpm-v3') || '{}'); const p = s.player || {}; const st = (p.standings || []).map(r => ({ ...r }));",
+    "31": "async function misura(page) {",
+    "32": "  await page.setViewportSize({ width: 375, height: 667 }); await sleep(600);",
+    "33": "  await page.evaluate(() => { const d = document.querySelectorAll('[data-cpm=\"puntino200\"]'); if (d[3]) d[3].click(); }); await sleep(600);",
+    "34": "  return page.evaluate(() => {",
+    "35": "    const s = JSON.parse(localStorage.getItem('cpm-v3') || '{}'); const p = s.player || {};",
+    "55": "async function braccio(init) {",
+    "56": "  const A = await apriCarriera166({ vp: { width: 375, height: 667 }, mobile: true, init, nome: 'Collaudo Salienti' });",
+    "57": "  await apriPrompt166(A.page); const g = await gioca166(A.page, 'solo', { seme: SEME }); await sleep(1200);",
+    "58": "  let n = 0, m = null; if (g.finita) { n = await riempi(A.page); await sleep(600); await festa(A.page); m = await attesaDopo(A.page, await misura(A.page)); }"
+   }
+  },
+  "avviso3d-209.mjs": {
+   "righe_totali": 146,
+   "attese": [
+    "79->79 sleep(3000)",
+    "108->109 sleep(800)",
+    "115->115 sleep(8000)",
+    "120->121 sleep(4000)"
+   ],
+   "righe": {
+    "27": "const stato = (pg) => pg.evaluate(() => { const q = s => document.querySelector(s); const P = JSON.parse(localStorage.getItem('cpm-v3') || '{}').player || {};",
+    "77": "  let rip = null;",
+    "78": "  if (s.avv) {",
+    "79": "    await sleep(3000); const s2 = await stato(pg);",
+    "106": "  if (s.avv) {",
+    "107": "    /* Riprova col caricamento che fallisce ancora: i file si richiedono di nuovo e l'avviso torna, con la stessa regola */",
+    "108": "    const r0 = rete.richieste; await pg.click('[data-cpm=\"avviso3d209-riprova\"]'); await sleep(800);",
+    "109": "    const via = await stato(pg); const B = await aspettaAvviso(pg, 30000); const b = B.s || {};",
+    "113": "    while (Date.now() - t0 < 20000) { x = await stato(pg); if (/\\(sim\\)|Vittoria|Pareggio|Sconfitta/.test(x.corpo)) toast = (x.corpo.match(/[^.·]{0,40}\\(sim\\)[^·]{0,60}/) || [x.corpo.slice(0, 80)])[0]; if (x.mh > s0.mh && x.carriera && toast) break; await sleep(400); }",
+    "114": "    await foto(pg, `${schermo}-fallito-dopo-simula`);",
+    "115": "    await sleep(8000); const y = await stato(pg);",
+    "118": "    g.push([y.mh === s0.mh + 1 && y.cupN === (s0.cupN | 0) + 1 && y.mdPlayed === true && y.week === s0.week + 1, `simula: conta una volta (matchHistory ${s0.mh}→${y.mh}, Coppa ${s0.cupN}→${y.cupN}, gara giocata ${y.mdPlayed}, settimana ${s0.week}→${y.week}) dopo 8 s`]);",
+    "119": "    g.push([!y.resume, `simula: nessuna ripresa della partita lasciata a meta' (cpm-match-resume «${y.resume.slice(0, 40)}»)`]);",
+    "120": "    await pg.reload({ waitUntil: 'load' }); await sleep(4000); try { await pg.getByText('Continua', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {} await sleep(3000);",
+    "121": "    const z = await stato(pg);"
+   }
+  },
+  "simula-215.mjs": {
+   "righe_totali": 142,
+   "attese": [
+    "102->102 sleep(8000)",
+    "121->122 sleep(4000)"
+   ],
+   "righe": {
+    "29": "const leggi = (pg) => pg.evaluate(() => { const q = s => document.querySelector(s); const P = JSON.parse(localStorage.getItem('cpm-v3') || '{}').player || {};",
+    "100": "    if (x.mh > s0.mh && x.carriera) break; await sleep(400); }",
+    "101": "  if (FOTO) await pg.screenshot({ path: `${FOTO}/${TAG}-${caso}-dopo.png` }).catch(() => {});",
+    "102": "  await sleep(8000); const y = await leggi(pg);",
+    "119": "  }",
+    "120": "  g.push([!y.resume, `${caso}: nessuna ripresa della partita lasciata a meta' («${(y.resume || '').slice(0, 30)}»)`]);",
+    "121": "  await pg.reload({ waitUntil: 'load' }); await sleep(4000); try { await pg.getByText('Continua', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {} await sleep(3000);",
+    "122": "  const z = await leggi(pg);"
+   }
+  },
+  "testata-209.mjs": {
+   "righe_totali": 115,
+   "attese": [
+    "45->46 sleep(1500)",
+    "95->95 sleep(1500)"
+   ],
+   "righe": {
+    "38": "const pClub = async () => page.evaluate(() => { try { const s = JSON.parse(localStorage.getItem('cpm-v3')); const p = s.player || s; return { club: p.club && p.club.n, a: p.club && p.club.a, lg: p.club && p.club.lg, week: p.week, loan: p.loan ? (p.loan.parentClub && p.loan.parentClub.n) : null }; } catch (e) { return 'err ' + e.message; } });",
+    "43": "  await sleep(1500);",
+    "44": "  for (let i = 0; i < 4; i++) { try { await page.getByText(/Continua|Inizia|Avanti/).first().click({ timeout: 2500 }); await sleep(700); } catch (e) { break; } }",
+    "45": "  await dismiss(); await sleep(1500);",
+    "46": "  console.log('dopo firma', id, type, JSON.stringify(await pClub()));",
+    "48": "const gioca = async () => {",
+    "49": "  const wks = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('cpm-v3')); const p = s.player || s; return (p.calendar || []).filter(m => !m.played && !m.type && m.week >= (p.week || 1)).sort((a, b) => a.week - b.week).map(m => [m.week, m.opponentName, m.isHome]); });",
+    "93": "    await page.getByRole('button', { name: 'Accetta', exact: true }).first().click({ timeout: 8000 }); await sleep(1500);",
+    "94": "    for (let i = 0; i < 4; i++) { try { await page.getByText(/Continua|Inizia|Avanti/).first().click({ timeout: 2500 }); await sleep(700); } catch (e) { break; } }",
+    "95": "    await sleep(1500); console.log('club ora', JSON.stringify(await pClub()), 'IV183', JSON.stringify(await page.evaluate(() => window.__CPM_IV183 || null)));"
+   }
+  }
+ }
+}

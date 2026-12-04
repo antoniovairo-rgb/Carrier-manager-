@@ -40,6 +40,7 @@ if (!process.argv[2]) {
   console.log('✅ sequenza-483 verde (intervista del vecchio club prima della firma, nessuna dopo) e il rosso si vede'); process.exit(0);
 }
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 560 · PO-749] si aspetta il salvataggio, non un tempo fisso */
 const ROSSO = process.argv[3] === 'rosso'; const FOTO = process.argv[4] || null;
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.json', import.meta.url)));
 const srv = await startServer(); const b = await launchBrowser();
@@ -83,6 +84,7 @@ const scena = async (SC) => {
     if (!mosso) n++;
     await sleep(900);
   }
+  await attendiSalvataggio543(page, { motivo: 'sequenza chiusa e salvata' });
   const fin = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('cpm-v3')); return (s.player || s).club.n; });
   console.log('SCENA', SC, 'club prima', club0, '· club dopo', fin);
   console.log('SEQ ' + SC + ' ' + JSON.stringify(seq));
