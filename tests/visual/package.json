@@ -786,6 +786,8 @@
     "passaggi-576": "node passaggi-576.mjs",
     "velo-578": "node velo-578.mjs",
     "elastico-584": "node elastico-584.mjs",
+    "tunnel-585": "node tunnel-585.mjs",
+    "provini-585": "node provini-585.mjs",
     "provini-584": "node provini-584.mjs",
     "provini-578": "node provini-578.mjs",
     "esultanze-577": "node esultanze-577.mjs",

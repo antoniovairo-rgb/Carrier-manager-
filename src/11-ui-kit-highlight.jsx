@@ -2941,7 +2941,8 @@ function _aerialContactY0(P,isHL,isResult,preStrike){
    direzione (il «doppio passo» non ha una clip dedicata: si vede il cambio di direzione, dichiarato). */
 function hlPreDribble(label){try{if(typeof window!=='undefined'&&window.__CPM_NO_DOPPIO148)return null;}catch(_e){}
   const l=String(label||'').toLowerCase();
-  if(/elastic|flip.?flap/.test(l)&&!(typeof window!=='undefined'&&window.__CPM_NO_G584))return 'elastico';/* [giro 584 PO-759] l'elastico prima della giocata: clip fatta da noi (elastico584, src/12) */
+  if(/elastic|flip.?flap/.test(l)&&!(typeof window!=='undefined'&&window.__CPM_NO_G584))return 'elastico';
+  if(/tunnel|(tra|fra|in mezzo al)le gambe/.test(l)&&!(typeof window!=='undefined'&&window.__CPM_NO_G585))return 'tunnel';/* [giro 585 PO-759] il tunnel prima del tiro: clip fatta da noi (tunnel585, src/12) e pallone fra i piedi del difensore *//* [giro 584 PO-759] l'elastico prima della giocata: clip fatta da noi (elastico584, src/12) */
   if(/\bvelo\b/.test(l)&&!(typeof window!=='undefined'&&window.__CPM_NO_G578))return 'velo';/* [giro 578 PO-759] il velo prima della giocata: clip fatta da noi (velo578, src/12) */
   if(/roulette|ruleta|veronica|marsiglies|giravolta/.test(l))return 'roulette';
   if(/doppio passo|step-?over/.test(l))return 'double_step';
@@ -3204,6 +3205,17 @@ function buildHLTimeline(hl,o){
     B('through',0.50,{from:'HERO',to:{pt:[sx+26,clamp(sy+side*5,6,94)]},kind:'through'},[mv('MATE1',sx+26,clamp(sy+side*5,6,94),true)]);
     B('control',0.25,{from:{pt:[sx+26,clamp(sy+side*5,6,94)]},to:'MATE1',kind:'carry'},[]);
     concl('MATE1','shot');
+  } else if(pat==='DRIBBLE_SHOT'&&hl.pre==='tunnel'&&!(typeof window!=='undefined'&&window.__CPM_NO_G585)){
+    /* [giro 585 PO-759 «il pallone deve passare tra le gambe del difensore»] IL TUNNEL. Il difensore aspetta DRITTO davanti all'eroe
+       (nessuna finta da cui farsi portare fuori); nel tratto «feint» l'eroe tocca il pallone in avanti e corre ATTORNO all'uomo, il
+       pallone va dritto (tipo 'tunnel': a terra, senza gobba) oltre il difensore; nel tratto «raccolta» l'eroe rientra sulla linea e
+       lo riprende. Il 3D (src/12, «TUNNEL585 VOLO») fa passare il pallone dal punto fra le caviglie del difensore vero. Rosso __CPM_NO_G585 (torna il dribbling di prima). */
+    set('DEF1',sx+8,sy);
+    B('slow',0.35,{from:'HERO',to:'HERO',kind:'carry'},[mv('HERO',sx+4,sy,true),mv('DEF1',sx+7,sy)]);
+    B('feint',0.42,{from:'HERO',to:{pt:[sx+10,sy]},kind:'tunnel'},[mv('HERO',sx+7.5,clamp(sy+side*2.6,6,94),true),mv('DEF1',sx+7,sy)]);
+    B('raccolta',0.42,{from:{pt:[sx+10,sy]},to:'HERO',kind:'tunnel'},[mv('HERO',sx+11,clamp(sy+side*0.8,6,94),true)]);
+    B('burst',0.40,{from:'HERO',to:'HERO',kind:'dribble'},[mv('HERO',sx+17,clamp(sy+side*0.5,6,94),true),mv('DEF1',sx+8,clamp(sy+side*1,6,94))]);
+    concl('HERO','shot');
   } else if(pat==='DRIBBLE_SHOT'){// DRIBBLING: rallentamento, finta, difensore sbilanciato, accelerazione, tiro
     set('DEF1',sx+8,sy);
     B('slow',0.35,{from:'HERO',to:'HERO',kind:'carry'},[mv('HERO',sx+5,sy,true),mv('DEF1',sx+7,sy)]);
