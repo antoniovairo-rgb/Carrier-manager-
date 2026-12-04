@@ -410,6 +410,26 @@ function _spalle146a(B){try{if(!B||typeof THREE==='undefined')return false;if(ty
   if(_spalle146(B)){[B.clavicle_l,B.clavicle_r].forEach(b=>{if(b&&b.userData.q21o)b.userData.q21o.copy(b.quaternion);});[B.upperarm_l,B.upperarm_r].forEach(b=>{if(b&&b.userData.q22o)b.userData.q22o.copy(b.quaternion);});}
   try{if(typeof window!=='undefined'&&B.upperarm_l&&B.upperarm_l.children){const fa=B.upperarm_l.children.find(c=>c.isBone&&/lowerarm_l$/.test(c.name));if(fa){const a0=new THREE.Vector3(),a1=new THREE.Vector3();B.upperarm_l.getWorldPosition(a0);fa.getWorldPosition(a1);const v=a1.sub(a0).normalize();(window.__CPM_BRACCIO22=window.__CPM_BRACCIO22||[]).length<600&&window.__CPM_BRACCIO22.push(+(Math.acos(Math.max(-1,Math.min(1,-v.y)))*180/Math.PI).toFixed(1));}}}catch(_e22){}
 }catch(_e){}}
+/* [giro 564 · PO-648 «il mister sembra uno zombie»] SGUARDO DELLO STAFF IN PANCHINA. Mister e vice stanno in piedi con la clip `idle`
+   del calciatore, che guarda a terra (misurato dal giro 457, ripreso qui: 23-34° sotto l'orizzonte). sguardo564 = quanto la testa
+   guarda sotto l'orizzonte rispetto alla sua posa di legame (bind), in gradi, positivo = in basso: il «davanti» della radice portato
+   nello spazio della testa in bind e riportato fuori con la rotazione ATTUALE della testa. alzaTesta564 riporta lo sguardo a `mira`
+   gradi ruotando collo (40%) e testa (60%) attorno all'asse laterale del corpo; va chiamata SUBITO dopo l'aggiornamento della clip
+   (che riscrive collo e testa) ed e' a retroazione: misura, corregge la differenza, non accumula. Il verso si tara alla prima chiamata.
+   Solo mister e vice: i giocatori seduti non passano di qui. Rosso __CPM_NO_G564. Guardiano `npm run sguardo-564`. */
+const _sq564={a:new THREE.Quaternion(),m:new THREE.Quaternion(),r:new THREE.Quaternion(),pw:new THREE.Quaternion(),rq:new THREE.Quaternion(),p:new THREE.Vector3(),s:new THREE.Vector3(),f:new THREE.Vector3(),lat:new THREE.Vector3(),M:new THREE.Matrix4()};
+function sguardo564(visual,root){try{const u=visual.userData;if(!u.sg564){let sm=null,head=null,neck=null;visual.traverse(o=>{if(!sm&&o.isSkinnedMesh&&o.skeleton&&o.skeleton.bones.some(b=>b.name==='head'))sm=o;if(o.isBone){if(o.name==='head')head=o;else if(o.name==='neck_01')neck=o;}});
+    if(!sm||!head)return null;const bi=sm.skeleton.bones.indexOf(head);const qb=new THREE.Quaternion();_sq564.M.copy(sm.skeleton.boneInverses[bi]).invert().premultiply(sm.bindMatrix).decompose(_sq564.p,qb,_sq564.s);u.sg564={sm,head,neck,qbi:qb.invert(),verso:0};}
+  const g=u.sg564,Q=_sq564;(root||visual).updateMatrixWorld(true);
+  (root||visual).matrixWorld.decompose(Q.p,Q.r,Q.s);g.sm.matrixWorld.decompose(Q.p,Q.m,Q.s);g.head.matrixWorld.decompose(Q.p,Q.a,Q.s);
+  Q.f.set(0,0,1).applyQuaternion(Q.r).applyQuaternion(Q.m.invert()).applyQuaternion(g.qbi).applyQuaternion(Q.a).normalize();
+  return Math.asin(Math.max(-1,Math.min(1,-Q.f.y)))*180/Math.PI;}catch(_e){return null;}}
+function alzaTesta564(visual,root,mira){try{if(typeof window!=='undefined'&&window.__CPM_NO_G564)return null;const m=mira==null?4:mira,s=sguardo564(visual,root);if(s==null)return null;const g=visual.userData.sg564,d=s-m;if(Math.abs(d)<0.5)return s;
+  const Q=_sq564,R=root||visual;R.getWorldQuaternion(Q.r);Q.lat.set(1,0,0).applyQuaternion(Q.r);Q.lat.y=0;if(Q.lat.lengthSq()<1e-6)return s;Q.lat.normalize();
+  const giro=(b,ang)=>{if(!b||!b.parent)return;b.parent.getWorldQuaternion(Q.pw);Q.rq.setFromAxisAngle(Q.lat,ang);b.quaternion.premultiply(Q.pw.clone().invert().multiply(Q.rq).multiply(Q.pw));b.updateMatrixWorld(true);};
+  const a=Math.max(-0.7,Math.min(0.7,-d*Math.PI/180*(g.verso||1)));giro(g.neck,a*0.4);giro(g.head,g.neck?a*0.6:a);
+  if(!g.verso){const s2=sguardo564(visual,root);if(s2!=null&&Math.abs(s2-m)>Math.abs(d)){g.verso=-1;giro(g.neck,-a*0.8);giro(g.head,-(g.neck?a*0.6:a)*2);}else g.verso=1;}
+  return s;}catch(_e){return null;}}
 function _ossa23(root){if(!root)return null;const u=root.userData||(root.userData={});if(u.b23)return u.b23;const B={};root.traverse(o=>{if(o.isBone&&/^(upperarm_[lr]|lowerarm_[lr]|clavicle_[lr]|spine_03|neck_01|thigh_[lr]|hand_[lr])$/.test(o.name))B[o.name]=o;});u.b23=B;return B;}/*/CORR23*/
 function _hyperQ23(){try{const q=(typeof location!=='undefined'&&new URLSearchParams(location.search).get('hyperCharacter'))||'';
   if(q)return q;if(typeof window!=='undefined'&&window.__CPM_NO_CGDEFAULT)return '';return 'cgtrader-highlight-optimized';}catch(_e){return '';}}
@@ -1581,10 +1601,20 @@ function ThreeMatchView(props){
       if(_CPM_TEST)window.__CPM_MISTER553=()=>{try{const out=[],_v=new THREE.Vector3();
         const an=(vis,chi,tipo)=>{if(!vis)return;vis.updateMatrixWorld(true);let head=null,lo=Infinity,hd=null;vis.traverse(o=>{if(o.isBone){o.getWorldPosition(_v);if(_v.y<lo)lo=_v.y;if(!head&&/^head$/i.test(o.name||''))head=o;}});
           const U=vis.userData||{},T=U.testa470,r={chi:(U.m553&&U.m553.chi)||chi,tipo,m553:U.m553||null,chi240:U.chi240||null,testa:T?{n:T.n,pronta:!!T.pronta,tex:!!T.tex}:null,hair:(U.cpmNativeHair&&U.cpmNativeHair.variant)||null};
-          if(head){head.getWorldPosition(_v);r.pos=[+_v.x.toFixed(2),+_v.y.toFixed(2),+_v.z.toFixed(2)];r.alto=+(_v.y+0.1*(U.m553?U.m553.h/1.8:1)-lo).toFixed(3);const w=_v.clone().project(camera);r.ndc=[+w.x.toFixed(3),+w.y.toFixed(3),+w.z.toFixed(3)];}
+          if(head){head.getWorldPosition(_v);r.pos=[+_v.x.toFixed(2),+_v.y.toFixed(2),+_v.z.toFixed(2)];r.alto=+(_v.y+0.1*(U.m553?U.m553.h/1.8:1)-lo).toFixed(3);const _sg=sguardo564(vis,vis.parent||vis);r.sguardo564=_sg==null?null:+_sg.toFixed(1);const w=_v.clone().project(camera);r.ndc=[+w.x.toFixed(3),+w.y.toFixed(3),+w.z.toFixed(3)];}
           let vis2=true;for(let x=vis;x;x=x.parent)if(!x.visible){vis2=false;break;}r.vis=vis2;let nm=0,nv=0;vis.traverse(o=>{if(o.isMesh){nm++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break;}if(v)nv++;}});r.maglie=[nv,nm];out.push(r);};
         (benchGlbAvatars||[]).forEach((a,i)=>{if(a&&a._isCoach904)an(a.visualRoot,(a._home904?'casa':'ospiti')+'-'+i,'panchina');});
         const cg=sr.current&&sr.current._cerCoachGrp;if(cg&&cg._glb434)an(cg._glb434,'premiazione',cg._glb434.userData&&cg._glb434.userData.m553?'pacchetto':'attore');else if(cg)out.push({chi:'premiazione',tipo:'manichino',vis:!!cg.visible,err553:sr.current._err553||null});
+        return out;}catch(e){return {err:String(e&&e.message||e)};}};
+      /* [giro 564] TESTIMONE DEI PIEDI DELLA PANCHINA (solo banco): per ogni corpo, la quota della punta (osso ball_l/ball_r, il metro di
+         __CPM_PANCHINA904 e di panchina-293) e la quota della SUOLA vera = il vertice piu' basso della maglia disegnata delle scarpe
+         (posizione deformata dalle ossa, come la disegna la scheda). Serve a dire se un «piedi dal suolo» e' il piede o la sonda. */
+      if(_CPM_TEST)window.__CPM_PANCA564=()=>{try{const out=[],v=new THREE.Vector3(),w=new THREE.Vector3();
+        (benchGlbAvatars||[]).forEach((a,i)=>{if(!a||!a.visualRoot)return;a.visualRoot.updateMatrixWorld(true);const fb=a._footBones904||{};const tq=[];
+          for(const b of [fb.toeL,fb.toeR])if(b){b.getWorldPosition(v);tq.push(+v.y.toFixed(4));}
+          let suola=Infinity,nv=0;a.visualRoot.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry||!o.geometry.attributes.position)return;let vis=true;for(let x=o;x;x=x.parent)if(!x.visible){vis=false;break;}if(!vis)return;
+            const P=o.geometry.attributes.position;for(let k=0;k<P.count;k++){v.fromBufferAttribute(P,k);o.boneTransform(k,v);w.copy(v).applyMatrix4(o.matrixWorld);if(w.y<suola)suola=w.y;nv++;}});
+          out.push({i,seduto:!!a._seated904,staff:!!a._isCoach904,casa:!!a._home904,punte:tq,suola:Number.isFinite(suola)?+suola.toFixed(4):null,nv});});
         return out;}catch(e){return {err:String(e&&e.message||e)};}};
     }
     /* [7.907.0 — D7] triangoli disegnati in scena, per il contatore fps del PO (window.__CPM_FPS907 in
@@ -2423,6 +2453,7 @@ function ThreeMatchView(props){
           if(seated){/* bacino sulla seduta (0,77) e piedi a terra non combaciano entrambi: il divario si ripartisce a meta' come nei 7.904 */dy=(-toeY+(0.77-hipY))/2;}
           else{dy=-toeY+0.04;}/* in piedi: la punta del piede a 4 cm dal suolo (osso della punta, non la suola) */
           root.position.y=dy;root.updateMatrixWorld(true);
+          if(fig._isCoach)alzaTesta564(visual,root,4);/* [giro 564] sguardo al campo anche prima del primo aggiornamento della clip */
           fig.visible=false;fig._nasc293=false;
           made.push({root,visualRoot:visual,mx,idle:pose,run:null,proc:fig,_hyper:true,_hyperBench:true,_hyperBench293:true,_seated904:seated,_isCoach904:!!fig._isCoach,_home904:!!fig._home,_ph904:fig._ph||index,_seatY904:dy,_footBones904:{toeL,toeR,hips},_cgLod:pkg._cgLod||null,_dt293:0,_inQ293:true});
         }catch(_e){try{console.warn('[CPM-293] corpo panchina fail',_e&&_e.message);}catch(_ee){}}});
@@ -10205,7 +10236,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           for(let _bi=0;_bi<benchGlbAvatars.length;_bi++){const av=benchGlbAvatars[_bi];if(!av||!av.root)continue;
             if(av._hyperBench293){
               if(_fr293){const sp=sr.current._sph293;sp.center.set(av.root.position.x,av.root.position.y+1.0,av.root.position.z);sp.radius=2.4;av._inQ293=sr.current._frs293.intersectsSphere(sp);av.root.visible=av._inQ293;}
-              if(av._seated904)continue;av._dt293+=dt;if(av._inQ293&&(sr.current._fc293+_bi)%3===0){av.mx.update(av._dt293);av._dt293=0;try{_spalle146(_ossa23(av.visualRoot||av.root));}catch(_e146){}/* [giro 146] la regola unica delle spalle anche in panchina */}else if(!av._inQ293)av._dt293=Math.min(av._dt293,0.5);
+              if(av._seated904)continue;av._dt293+=dt;if(av._inQ293&&(sr.current._fc293+_bi)%3===0){av.mx.update(av._dt293);av._dt293=0;try{_spalle146(_ossa23(av.visualRoot||av.root));}catch(_e146){}/* [giro 146] la regola unica delle spalle anche in panchina */if(av._isCoach904)alzaTesta564(av.visualRoot||av.root,av.root,4);/* [giro 564] lo staff guarda il campo, non a terra */}else if(!av._inQ293)av._dt293=Math.min(av._dt293,0.5);
               continue;}
             if(av.mx)av.mx.update(dt);
             const mine=_gsB2===0?0:((av._home904&&_gsB2>0)||(!av._home904&&_gsB2<0)?1:-1);
