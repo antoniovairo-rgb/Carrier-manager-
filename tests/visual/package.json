@@ -781,6 +781,7 @@
     "home-298": "node home-298.mjs && CPM_ROSSO=1 node home-298.mjs",
     "home-335": "node home-335.mjs",
     "home-484": "node home-484.mjs",
+    "presentazione-550": "node presentazione-550.mjs",
     "presentazione-522": "node presentazione-522.mjs",
     "club-337": "node club-337.mjs && CPM_ROSSO=1 node club-337.mjs",
     "europa-530": "node europa-530.mjs && CPM_ROSSO=1 node europa-530.mjs",
