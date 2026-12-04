@@ -2816,6 +2816,15 @@ const CELEBRATIONS=[
      fatto che non ci si muove. Braccia al cielo brevi, sul posto: e' un'esultanza sobria, non il nulla. */
   {id:"contained",    clip:"lift", heat:[0,1], run:0,   quiet:1,    desc:"esultanza contenuta, sul posto"},
   {id:"no_celebration",clip:null,  heat:[0,0], run:0,   mute:1,     desc:"non esulta (autorete)"},
+  /* [giro 577 PO-757] esultanze FATTE DA NOI (tabelle CHIAVI577 in src/12, base = posa ferma): sul posto, `clip:"lift"` resta il
+     canale (le braccia del pacchetto sono la rete se la clip nostra non c'e'), `gesto` dice quale clip nostra suonare. Stemma, orecchie e applauso col saltello
+     corto (0,35, come la sobria): senza `jump` il corpo salterebbe 1,2 come le braccia al cielo. Col rosso
+     __CPM_NO_G577 queste voci non esistono. */
+  {id:"airplane",     clip:"lift", gesto:"aereo577",    heat:[1,3], run:0, desc:"l'aeroplano: braccia larghe e il corpo che vira"},
+  {id:"cup_ears",     clip:"lift", gesto:"orecchie577", jump:0.35, heat:[1,3], run:0, desc:"mani alle orecchie: fatemi sentire"},
+  {id:"badge_tap",    clip:"lift", gesto:"petto577", jump:0.35,    heat:[0,3], run:0, desc:"batte lo stemma, l'altro braccio al cielo"},
+  {id:"applause",     clip:"lift", gesto:"applauso577", jump:0.35, heat:[0,2], run:0, desc:"applaude i tifosi"},
+  {id:"fists_roar",   clip:"lift", gesto:"pugni577",    heat:[2,3], run:0, desc:"l'urlo coi pugni chiusi"},
 ];
 
 /* Sceglie l'esultanza. Deterministica (seed), compatibile con lo SPAZIO reale e con le clip
@@ -2829,6 +2838,7 @@ function pickCelebration(ctx,opt){
   const heat=Math.max(0,Math.min(3,+c.heat||0));
   const pool=CELEBRATIONS.filter(x=>{
     if(x.mute)return false;
+    if(x.gesto&&typeof window!=='undefined'&&window.__CPM_NO_G577)return false;/* [giro 577] rosso: solo le esultanze di prima */
     if(heat<x.heat[0]||heat>x.heat[1])return false;
     if(x.clip&&have[x.clip]===false)return false;/* clip non montata → la voce non esiste */
     /* SPAZIO: una corsa che finirebbe dentro un palo o fuori dal campo non si sceglie */
