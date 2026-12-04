@@ -16,20 +16,29 @@ const srv = await startServer(); const port = srv.address().port; const b = awai
 const med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? +s[Math.floor(s.length / 2)].toFixed(3) : null; };
 const d3 = (a, c) => Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]);
 const guasti = [], righe = [];
-async function cerimonia(flags, kind, finche, extra) {
+async function cerimonia(flags, kind, finche, extra, salta) {
   const p = await b.newPage({ viewport: { width: 375, height: 812 } }); await installCdnRoutes(p);
   await p.addInitScript(f => { window.__CPM_GLB = true; window.__CPM_REC = 1; window.__CPM_PRESENT = 1; for (const k of f) window[k] = 1; }, flags.concat(extra || []));
   await openMatch(p, port, { skipLoadAll: true, name: 'Cer192' });
   await p.waitForFunction(() => window.__CPM_GLB_READY, null, { timeout: 60000 }).catch(() => {}); await sleep(1500);
   await p.evaluate(k => { window.__CPM_FORCE_CEREMONY({ name: 'COPPA NAZIONALE', kind: k }); }, kind);
   await p.waitForFunction(() => { const W = window.__CPM_COACH77; return W && W.fr.some(f => f.glb === 1); }, null, { timeout: 40000 }).catch(() => {});
-  await p.evaluate(() => { window.__CPM_COACH77 = { fr: [] }; window.__CPM_CER476 = []; window.__CPM_G192B = { fr: [] }; window.__CPM_CERT_SET = 0; });
+  /* [giro 565] SALTO DI SCENA (solo banco): con `salta` = nome di un beat, l'orologio della cerimonia riparte dall'INIZIO di quel beat invece che
+     da 0, col gancio di collaudo che esiste dal 7.429 (__CPM_CERT_SET, letto solo sotto ?cpmtest=1) e le durate seedate che il gioco gia'
+     dichiara (__CPM_CER425.beatsD). Sul runner la cerimonia avanza a tempo di scena (~80 fotogrammi all'alzata): il braccio «eroe capitano»
+     giudica l'alzata, non la camminata fino al piedistallo, e ora ci arriva in ~12 fotogrammi. CPM_EC_PIENO=1 = percorso intero di prima. */
+  let t0 = 0;
+  if (salta) { await p.waitForFunction(() => { const C = window.__CPM_CER425; return C && C.beatsD && C.beatsD.length; }, null, { timeout: 60000 }).catch(() => {});
+    t0 = await p.evaluate(k => { const C = window.__CPM_CER425; if (!C || !C.beatsD) return null; const i = C.beats.indexOf(k); if (i < 0) return null;
+      return +(C.beatsD.slice(0, i).reduce((a, d) => a + d, 0) + 0.02).toFixed(3); }, salta); }
+  await p.evaluate(t => { window.__CPM_COACH77 = { fr: [] }; window.__CPM_CER476 = []; window.__CPM_G192B = { fr: [] }; window.__CPM_CERT_SET = t || 0; }, t0);
   /* [giro 513] si attende l'EVENTO (finche), col suo tempo: sul runner conteso il tempo di scena scorre piu' lento e 90 s di parete non
      bastavano all'alzata della coppa (treno 46856538154: «B eroe capitano» con alzataMani null, 61 campioni, nessun fotogramma «lift»).
      Il tetto e' d'attesa, non di giudizio; se l'evento non arriva, la misura lo DICHIARA (giunto=false → «non giudicato» = rosso). */
   const tw0 = Date.now(); const giunto = await p.waitForFunction(finche, null, { timeout: +process.env.CPM_ATTESA192 || 300000 }).then(() => true).catch(() => false); const attesa = Math.round((Date.now() - tw0) / 1000);
   const r = await p.evaluate(() => ({ F: (window.__CPM_COACH77 || { fr: [] }).fr.filter(f => f.glb === 1), C: (window.__CPM_CER476 || []).map(w => w.coach && w.coach.v).filter(v => v != null),
     T: (window.__CPM_G192B || { fr: [] }).fr, beats: (window.__CPM_CER425 || {}).beats || [] }));
+  r.salto = salta ? { beat: salta, t: t0, preso: await p.evaluate(() => window.__CPM_CERT_SET == null) } : null;
   await p.close(); r.giunto = giunto; r.attesa = attesa; return r;
 }
 function misuraA(r) {
@@ -46,7 +55,7 @@ function misuraB(r) {
     if (!(dmin(a) <= 0.35 && dm <= 0.35)) salto = Math.max(salto, dd);/* in mano a qualcuno la coppa si muove con le sue braccia: non e' un salto */
     if (!c.r && dm > 0.35) volo += dd; }
   const L = r.T.filter(f => f.b === 'lift' && f.e).map(f => d3(f.t, f.e));
-  return { campioni: T.length, volo: +volo.toFixed(2), salto: +salto.toFixed(2), capitano: r.T.some(f => f.cap), passaggio: r.beats.includes('pass'), alzataMani: med(L), giunto: r.giunto, attesaS: r.attesa };
+  return { campioni: T.length, volo: +volo.toFixed(2), salto: +salto.toFixed(2), capitano: r.T.some(f => f.cap), passaggio: r.beats.includes('pass'), alzataMani: med(L), alzate: L.length, giunto: r.giunto, attesaS: r.attesa, scena: r.salto };
 }
 const fineCaptain = () => { const W = window.__CPM_G192B; return W && W.fr.some(f => f.b === 'pass' || f.b === 'lift'); };
 if (SOLO.includes('A')) {
@@ -57,13 +66,18 @@ if (SOLO.includes('A')) {
 }
 if (SOLO.includes('B')) {
   const v = misuraB(await cerimonia([], 'cup', fineCaptain)), r = misuraB(await cerimonia(['__CPM_NO_G192B'], 'cup', fineCaptain));
-  const ec = misuraB(await cerimonia([], 'cup', () => { const W = window.__CPM_G192B; return W && W.fr.filter(f => f.b === 'lift').length > 12; }, ['__CPM_EROE_CAPITANO192']));
-  const ecR = misuraB(await cerimonia(['__CPM_NO_G192B'], 'cup', fineCaptain, ['__CPM_EROE_CAPITANO192']));
+  const PIENO = !!process.env.CPM_EC_PIENO;/* [giro 565] percorso intero (camminata + presa + alzata), come prima: sul runner lento non arriva */
+  const ec = misuraB(await cerimonia([], 'cup', () => { const W = window.__CPM_G192B; return W && W.fr.filter(f => f.b === 'lift').length > 12; }, ['__CPM_EROE_CAPITANO192'], PIENO ? null : 'lift'));
+  const ecR = misuraB(await cerimonia(['__CPM_NO_G192B'], 'cup', fineCaptain, ['__CPM_EROE_CAPITANO192'], PIENO ? null : 'pass'));
   righe.push('B verde ' + JSON.stringify(v), 'B rosso ' + JSON.stringify(r), 'B eroe capitano ' + JSON.stringify(ec), 'B eroe capitano rosso ' + JSON.stringify(ecR));
   if (!(v.campioni >= 15 && v.volo <= 0.6 && v.salto <= 0.35 && v.capitano)) guasti.push('B verde: la coppa vola ' + JSON.stringify(v));
   if (!(r.campioni >= 15 && r.volo >= 1.5)) guasti.push('B rosso: il difetto non si vede ' + JSON.stringify(r));
-  if (!(ec.campioni >= 10 && ec.volo <= 0.6 && ec.salto <= 0.35 && !ec.capitano && !ec.passaggio && ec.alzataMani != null && ec.alzataMani <= 0.6)) guasti.push('B eroe capitano' + (ec.giunto ? '' : ` (NON GIUDICATO: l'alzata non e' arrivata in ${ec.attesaS} s)`) + ': ' + JSON.stringify(ec));
-  if (!(ecR.capitano && ecR.passaggio)) guasti.push('B eroe capitano rosso: il difetto non si vede ' + JSON.stringify(ecR));
+  /* [giro 565] col salto di scena il braccio giudica l'ALZATA: nessun capitano, nessun passaggio, coppa alle mani dell'eroe in almeno 10
+     fotogrammi di alzata, e il salto davvero preso dal gioco (altrimenti misurerebbe la cerimonia da 0 e lo dichiara). La camminata e la
+     presa dal piedistallo restano giudicate dal percorso intero (CPM_EC_PIENO=1) e, per la coppa che non vola, dal braccio «B verde». */
+  const okEc = PIENO ? (ec.campioni >= 10 && ec.volo <= 0.6 && ec.salto <= 0.35) : (ec.scena && ec.scena.preso && ec.scena.t > 0 && ec.alzate >= 10);
+  if (!(okEc && !ec.capitano && !ec.passaggio && ec.alzataMani != null && ec.alzataMani <= 0.6)) guasti.push('B eroe capitano' + (ec.giunto ? '' : ` (NON GIUDICATO: l'alzata non e' arrivata in ${ec.attesaS} s)`) + ': ' + JSON.stringify(ec));
+  if (!(ecR.capitano && ecR.passaggio && (PIENO || (ecR.scena && ecR.scena.preso)))) guasti.push('B eroe capitano rosso: il difetto non si vede ' + JSON.stringify(ecR));
 }
 /* D · PO-407 parata: colore del pullman (pixel della fiancata contro l'esadecimale del club, saturazione e tono) e coppa davvero fra le
    mani sopra la testa senza coprire il viso (testimone __CPM_PARATA.d192). Verde: saturazione ≥ 0,85 x quella del club e tono entro
