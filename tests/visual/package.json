@@ -869,7 +869,8 @@
     "lufs-402": "node lufs-402.mjs",
     "serata-492": "node serata-492.mjs",
     "torri-497": "node torri-497.mjs",
-    "torri-504": "node torri-504.mjs"
+    "torri-504": "node torri-504.mjs",
+    "serata-535": "node serata-535.mjs"
   },
   "dependencies": {
     "playwright": "^1.48.0",
