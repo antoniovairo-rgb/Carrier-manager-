@@ -309,13 +309,19 @@ function ambizione337(player,N){
   const lg=(player&&player.club&&player.club.lg)||"";
   const giov=(player.proStatus||"u18")!=="pro"||/^Primavera/i.test(lg);
   const seconda=LEAGUE_PAIRS.some(([u,l])=>l===lg),prima=LEAGUE_PAIRS.some(([u])=>u===lg);
-  const nAlta=giov?0:seconda?3:prima?7:2,nomeAlta=seconda?"zona promozione":"zona Europa";
+  const nAlta=giov?0:seconda?3:(_g530()?postiEuropa530(lg):(prima?7:2)),nomeAlta=seconda?"zona promozione":"zona Europa";/* [giro 530] la regola del rollover */
   const nRetro=(!giov&&prima&&N>6)?3:0;
   const so=Array.isArray(player.seasonObjectives)?player.seasonObjectives.find(o=>o&&o.type==="standing"&&o.target):null;
   const pr=(player.club&&player.club.p)||50,t=so?so.target:(pr>=80?3:pr>=65?6:pr>=50?9:12);
   const ob=t<=3?"titolo":t<=6?"europa":t<=9?"meta":"salvezza";let usato=ob;
+  if(_g530()&&!giov){/* [giro 530 · PO-726] dove la zona dell'obiettivo non esiste (niente retrocessione) o e' piu' stretta
+      dell'obiettivo (Europa ai primi 2, obiettivo «primi 6/9/12»), l'ambizione e' l'obiettivo stesso: «Finire nei primi N» */
+    if((usato==="meta"||usato==="salvezza")&&!nRetro)usato="posto";
+    if(usato==="europa"&&nAlta&&t>nAlta)usato="posto";
+    if(usato==="posto"&&t>=N)usato="titolo";}
   if((usato==="meta"||usato==="salvezza")&&!nRetro)usato="europa";
   if(usato==="europa"&&(!nAlta||N<=nAlta))usato="titolo";
+  if(usato==="posto"){return{t,ob,usato,nome:"Finire nei primi "+t,e:"🎯",nAlta,nomeAlta,nRetro,seconda,label:so?so.label:("Finisci nei primi "+t)};}
   const nome=usato==="titolo"?"Vincere il campionato":usato==="europa"?(seconda?"Salire di categoria":"Qualificarsi in Europa"):usato==="meta"?"Una stagione tranquilla":"Salvarsi";
   const e=usato==="titolo"?"🏆":usato==="europa"?(seconda?"⬆️":"🌍"):usato==="meta"?"⚖️":"🛡️";
   return{t,ob,usato,nome,e,nAlta,nomeAlta,nRetro,seconda,label:so?so.label:("Finisci nei primi "+t)};
@@ -328,6 +334,7 @@ function rigaObiettivo298(player,st){
   const{t,ob,usato,nAlta,nomeAlta,nRetro}=ambizione337(player,N);
   const M="\u2212";let testo;
   if(usato==="titolo")testo=mi===0?(st[1]?("In testa, +"+(me-P(1))):"In testa"):(M+(P(0)-me)+" dalla vetta");
+  else if(usato==="posto")testo=mi<t?("+"+(me-P(t))+" sull'obiettivo"):(M+(P(t-1)-me)+" dall'obiettivo");/* [giro 530] distanza dal posto dell'obiettivo */
   else if(usato==="europa")testo=mi<nAlta?("+"+(me-P(nAlta))+" sulla "+nomeAlta):(M+(P(nAlta-1)-me)+" dalla "+nomeAlta);
   else testo=mi>=N-nRetro?("In zona retrocessione, "+M+(P(N-nRetro-1)-me)):("+"+(me-P(N-nRetro))+(usato==="meta"?" sulla salvezza":" sulla zona retrocessione"));
   return{testo,ob,usato,primo:mi===0,target:t};
@@ -2954,7 +2961,7 @@ const getThisWeekMatchday=()=>{
     const evo=(p.clubEvo&&p.clubEvo.clubId===cid)?p.clubEvo:null;
     const shift=(p.clubPrestigeShifts||{})[cid]||0;
     const sd=ordinaClassifica259(p.standings||[],(a,b)=>((b.pts||0)-(a.pts||0))||(((b.gf||0)-(b.ga||0))-((a.gf||0)-(a.ga||0))));
-    const pos=sd.length?sd.findIndex(t=>t.id===cid||(t.n||t.name)===p.club.n)+1:0;
+    const pos=(sd.length&&confronto530(p,sd))?sd.findIndex(t=>t.id===cid||(t.n||t.name)===p.club.n)+1:0;/* [giro 530 · PO-741] prima dell'8ª giornata il progetto non si confronta col posto */
     const N=sd.length||18;const wk=p.week||1;const lg=p.club.lg||"";
     const _2a=(typeof LEAGUE_PAIRS!=="undefined")&&LEAGUE_PAIRS.some(pr=>pr[1]===lg);/* seconda divisione */
     /* forza REALE della rosa nel campionato: rango di prestigio EFFETTIVO (base + evoluzione), come in 7.207 */
@@ -5857,7 +5864,7 @@ const getThisWeekMatchday=()=>{
     }
     const _nextClubPre=_playerNextLgPre?{...player.club,lg:_playerNextLgPre}:(player.club||null);
     // Sprint 85: _willEuroPre after pair/relegation — guards: must be upper-tier league, not relegated
-    const _willEuroPre=(player.proStatus||"u18")==="pro"&&!!player.club&&_eposPre>=0&&_eposPre<=(_pairPre?6:1)&&_nTPre>0
+    const _willEuroPre=(player.proStatus||"u18")==="pro"&&!!player.club&&_eposPre>=0&&_eposPre<=(_g530()?postiEuropa530(_myLgPre)-1:(_pairPre?6:1))/* [giro 530] la regola unica */&&_nTPre>0
       &&(!_pairPre||_myLgPre===_pairPre[0])   // solo lega superiore (non Lega B etc.)
       &&(!_pairPre||_playerNextLgPre!==_pairPre[1]); // non retrocessa · [6.74.0 QA-10] con lega SENZA seconda divisione (_pairPre null) il vecchio confronto era null!==null → sempre false → «QUALIFICATO IN …» mai notificato in Liga Lusitana/Oranje/Belga/Anatolica
     // Sprint E-1: verifica promessa del mister a fine stagione
@@ -6130,7 +6137,7 @@ const getThisWeekMatchday=()=>{
       if((p.proStatus||"u18")==="pro"&&p.club&&nT>0&&_euroTierOk85){
         const _epos=sortedForShifts.findIndex(t=>(t.id&&t.id===(p.club?.id||p.club?.n))||(t.n&&t.n===(p.club?.n||p.club?.id)));
         // Sprint 86: leghe minori (senza coppia, es. Primeira Liga) top 2; leghe maggiori top 4
-        if(_epos>=0&&_epos<=(_pairPre?6:1)){// 5.50.4: top 7 nelle leghe maggiori (1-4 UCL,5-6 UEL,7 UECL)
+        if(_epos>=0&&_epos<=(_g530()?postiEuropa530(p.club?.lg)-1:(_pairPre?6:1))){/* [giro 530] la regola unica */// 5.50.4: top 7 nelle leghe maggiori (1-4 UCL,5-6 UEL,7 UECL)
           const _ec=_epos<=3?"UCL":_epos<=5?"UEL":"UECL";
           const _minP=_ec==="UCL"?78:_ec==="UEL"?62:50;
           const _maxP=_ec==="UCL"?99:_ec==="UEL"?88:74;
@@ -8481,7 +8488,7 @@ const getThisWeekMatchday=()=>{
         const mi=st.findIndex(x=>x.id===player.club?.id);
         const gap0=mi<0?null:!classificaViva371(st,player.club&&player.club.id,player.club&&player.club.n)?"Si parte da zero"/* [giro 371 · PO-420] niente «−0 dalla vetta» */:mi===0?(st[1]?("+"+(st[0].pts-st[1].pts)+" sulla seconda"):"In vetta"):("\u2212"+(st[0].pts-st[mi].pts)+" dalla vetta");
         /* [giro 298 PO-571] la riga segue l'obiettivo del club (rigaObiettivo298). Finche' nessuno ha giocato resta la riga di prima: la 1ª giornata e' di PO-420 (199). Rosso __CPM_NO_G298 */
-        const r298=(_g298()&&mi>=0&&st.some(x=>(x.played||0)>0))?rigaObiettivo298(player,st):null;const gap=r298?r298.testo:gap0;
+        const r298=(_g298()&&mi>=0&&st.some(x=>(x.played||0)>0)&&confronto530(player,st)/* [giro 530 · PO-741] prima dell'8ª giornata la distanza dalla vetta */)?rigaObiettivo298(player,st):null;const gap=r298?r298.testo:gap0;
         const lg=player.club?.lg||(player.proStatus==="u18"?"Primavera":"");
         if(_g260()&&_g235()){/* [giro 260 · decisione PO 17/11 C «Sì, solo in testata»] il nome della scheda sta SOLO nella testata compatta
           del giro 235: niente titolo grande qui. Distanza dalla vetta e forma restano, in una riga sotto la testata (solo in Classifica). Rosso __CPM_NO_G260 */
@@ -9874,7 +9881,7 @@ const getThisWeekMatchday=()=>{
             let _pos=99;
             if(obj.type==="standing"){const ss=ordinaClassifica259(player.standings||[],(a,b)=>b.pts-a.pts||(b.gd||0)-(a.gd||0));const ci=player.club?.id||player.club?.n;const pi=ss.findIndex(t=>t.id===ci||(t.n||t.name)===(player.club?.n||player.club?.name));_pos=pi>=0?pi+1:99;}
             const cur=objCurrent(obj,{g:player.goals||0,a:player.assists||0,m:player.matches||0},_objSpent(player),_pos);/* [7.294.0] club-scoped dopo un trasferimento */
-            const _s374=statoObiettivo374(obj,cur,stagioneChiusa374(player));const done=_s374.done;/* [giro 374 · PO-633] classifica «fatta» solo a stagione chiusa */
+            const _s374=statoObiettivo374(obj,cur,stagioneChiusa374(player),confronto530(player));const done=_s374.done;/* [giro 530] *//* [giro 374 · PO-633] classifica «fatta» solo a stagione chiusa */
             const pct=obj.type==="standing"?Math.min(100,Math.max(0,Math.round((1-(cur-1)/Math.max(1,obj.target))*100))):Math.min(100,Math.round((cur/Math.max(1,obj.target))*100));
             return(
               <div key={i} style={{marginBottom:i<(player.seasonObjectives||[]).length-1?10:0}}>
@@ -10399,7 +10406,9 @@ const getThisWeekMatchday=()=>{
           ?(i)=>(i===0?"champ":null)
           :_isSecondDiv96
           ?(i)=>{if(i===0)return"champ";if(i<3)return"promo";if(i>=N-3&&N>6&&!_noRel98)return"rel";return null;}
-          :(i)=>{if(i===0)return"champ";if(i<4)return"cl";if(i<6)return"el";if(i===6)return"conf";if(i>=N-3&&N>6&&!_noRel98)return"rel";return null;};
+          :(i)=>{const _pe=_g530()?postiEuropa530(selLg):7;/* [giro 530 · PO-726] i posti europei sono quelli che il rollover premia davvero */
+            if(i===0)return"champ";if(i<Math.min(4,_pe))return"cl";if(i<Math.min(6,_pe))return"el";if(i===6&&_pe>6)return"conf";if(i>=N-3&&N>6&&!_noRel98)return"rel";return null;};
+        const _pe530=_g530()?postiEuropa530(selLg):7;
         return(
         <div style={{display:"flex",flexDirection:"column",gap:8}}>
           {/* [23/09 POC — collaudo PO «i pulsanti di scelta lega sono troppo semplici», «farei piu' un elenco a discesa»]
@@ -10456,7 +10465,7 @@ const getThisWeekMatchday=()=>{
                 ?[[ZONE_COLORS.champ,"🏆 Campione Primavera"]]
                 :_isSecondDiv96
                 ?[[ZONE_COLORS.champ,"🏆 Campione (promossa)"],[ZONE_COLORS.promo,"⬆ Promosse (2-3)"],...(_noRel98?[]:[[ZONE_COLORS.rel,"⬇ Retrocesse (ultime 3)"]])]
-                :[[ZONE_COLORS.champ,"🏆 Campione"],[ZONE_COLORS.cl,"⬆ CL (1-4)"],[ZONE_COLORS.el,"🟠 EL (5-6)"],[ZONE_COLORS.conf,"🟢 Conf. (7)"],...(_noRel98?[]:[[ZONE_COLORS.rel,"⬇ Retrocesse"]])]).map(([c,l])=>(
+                :[[ZONE_COLORS.champ,"🏆 Campione"],[ZONE_COLORS.cl,"⬆ CL (1-"+Math.min(4,_pe530)+")"],...(_pe530>4?[[ZONE_COLORS.el,"🟠 EL (5-6)"]]:[]),...(_pe530>6?[[ZONE_COLORS.conf,"🟢 Conf. (7)"]]:[]),...(_noRel98?[]:[[ZONE_COLORS.rel,"⬇ Retrocesse"]])]).map(([c,l])=>(
                 <span key={l} style={{display:"inline-flex",alignItems:"center",gap:4,fontSize:FS.caption,color:TH.muted,fontWeight:FW.semibold}}><span style={{width:8,height:8,borderRadius:RAD.pill,background:c,display:"inline-block"}}/>{l}</span>
               ))}
             </div>
@@ -10856,8 +10865,8 @@ const getThisWeekMatchday=()=>{
                 con l'avanzamento. Rosso __CPM_NO_G337 = scheda di prima. Guardiano `npm run club-337` */
               const st=ordinaClassifica259(player.standings||[],(a,b)=>(b.pts-a.pts)||((b.gd||0)-(a.gd||0))||((b.gf||0)-(a.gf||0)));
               const am=ambizione337(player,st.length);const mi=st.findIndex(x=>x.id===club.id);
-              const giocato=mi>=0&&st.some(x=>(x.played||0)>0);const r298=giocato?rigaObiettivo298(player,st):null;
-              const centra=giocato&&mi+1<=am.t;const colPos=!giocato?TINTE.sec:centra?TINTE.verde:TINTE.rosso;
+              const giocato=mi>=0&&st.some(x=>(x.played||0)>0);const maturo=confronto530(player,st);/* [giro 530 · PO-741] */const r298=(giocato&&maturo)?rigaObiettivo298(player,st):null;
+              const centra=giocato&&mi+1<=am.t;const colPos=(!giocato||!maturo)?TINTE.sec:centra?TINTE.verde:TINTE.rosso;
               const _sp=_objSpent(player),tot={g:player.goals||0,a:player.assists||0,m:player.matches||0};
               const tuoi=[...objs.filter(o=>o&&o.type!=="standing").map(o=>{const cur=objCurrent(o,tot,_sp,99);return{k:"c"+o.type,label:o.label,cur,target:o.target,done:objDone(o,cur),txt:cur+" / "+o.target};}),
                 ...((persGoals(player)||[]).map(g=>({k:"p"+g.k,label:g.label,cur:g.k==="voto"?(g.cur||0):(g.cur||0),target:g.target,done:g.done,txt:g.k==="voto"?(g.cur!=null?g.cur+" ("+g.n+" gare)":"—"):(g.cur+" / "+g.target)})))];
@@ -10866,7 +10875,7 @@ const getThisWeekMatchday=()=>{
                 <div style={{fontSize:FS.small,fontWeight:FW.semibold,letterSpacing:"0.06em",textTransform:"uppercase",color:TINTE.sec}}>La stagione {player.season||1}</div>
                 <div style={riga}><span style={{fontSize:FS.small,color:TINTE.sec}}>Ambizione del club</span><span data-cpm="ambizione337" style={{fontSize:FS.body,fontWeight:FW.bold,color:TINTE.testo,textAlign:"right"}}>{am.e} {am.nome}</span></div>
                 <div style={riga}><span style={{fontSize:FS.small,color:TINTE.sec}}>Obiettivo</span><span data-cpm="obiettivo337" style={{fontSize:FS.body,fontWeight:FW.semibold,color:TINTE.testo,textAlign:"right"}}>{am.label}</span></div>
-                <div style={riga}><span style={{fontSize:FS.small,color:TINTE.sec}}>Adesso</span><span data-cpm="posizione337" data-esito337={!giocato?"attesa":centra?"si":"no"} className="cpm-num" style={{fontSize:FS.body,fontWeight:FW.bold,color:colPos,textAlign:"right"}}>{!giocato?"Si parte alla 1ª giornata":(mi+1)+"° · "+(centra?"in linea":"sotto l'obiettivo")}{r298?<span data-cpm="riga337" style={{display:"block",fontSize:FS.small,fontWeight:FW.semibold,color:TINTE.sec}}>{r298.testo}</span>:null}</span></div>
+                <div style={riga}><span style={{fontSize:FS.small,color:TINTE.sec}}>Adesso</span><span data-cpm="posizione337" data-esito337={!giocato?"attesa":!maturo?"presto":centra?"si":"no"} className="cpm-num" style={{fontSize:FS.body,fontWeight:FW.bold,color:colPos,textAlign:"right"}}>{!giocato?"Si parte alla 1ª giornata":!maturo?((mi+1)+"° · il confronto dopo l'"+GIORNATE_CONFRONTO_530+"ª giornata"):(mi+1)+"° · "+(centra?"in linea":"sotto l'obiettivo")}{r298?<span data-cpm="riga337" style={{display:"block",fontSize:FS.small,fontWeight:FW.semibold,color:TINTE.sec}}>{r298.testo}</span>:null}</span></div>
                 {tuoi.length>0&&<div data-cpm="tuoi337" style={{display:"flex",flexDirection:"column",gap:7,borderTop:"1px solid "+TINTE.bordo,paddingTop:8}}>
                   <div style={{fontSize:FS.small,fontWeight:FW.semibold,letterSpacing:"0.06em",textTransform:"uppercase",color:TINTE.sec}}>I tuoi obiettivi</div>
                   {tuoi.map(o=>{const pct=Math.max(0,Math.min(100,Math.round((o.cur/Math.max(0.01,o.target))*100)));return(<div key={o.k}>

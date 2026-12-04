@@ -32,7 +32,12 @@ function atteso({ target, tipo, pts, io }) {
   const nAlta = tipo === 'seconda' ? 3 : tipo === 'prima' ? 7 : 2, zona = tipo === 'seconda' ? 'zona promozione' : 'zona Europa';
   const nRetro = tipo === 'prima' && N > 6 ? 3 : 0;
   let ob = target <= 3 ? 'titolo' : target <= 6 ? 'europa' : target <= 9 ? 'meta' : 'salvezza';
-  if ((ob === 'meta' || ob === 'salvezza') && !nRetro) ob = 'europa';
+  /* [giro 530 · PO-726, decisione PO 04/12 «Distanza dall'obiettivo del club»] dove la zona dell'obiettivo non esiste o e' piu'
+     stretta dell'obiettivo, la riga misura la distanza dal posto dell'obiettivo (prima: si saliva alla zona Europa/promozione) */
+  if ((ob === 'meta' || ob === 'salvezza') && !nRetro) ob = 'posto';
+  if (ob === 'europa' && target > nAlta) ob = 'posto';
+  if (ob === 'posto' && target >= N) ob = 'titolo';
+  if (ob === 'posto') return io < target ? `+${me - pts[target]} sull'obiettivo` : `${M}${pts[target - 1] - me} dall'obiettivo`;
   if (ob === 'titolo') return io === 0 ? `In testa, +${me - pts[1]}` : `${M}${pts[0] - me} dalla vetta`;
   if (ob === 'europa') return io < nAlta ? `+${me - pts[nAlta]} sulla ${zona}` : `${M}${pts[nAlta - 1] - me} dalla ${zona}`;
   if (io >= N - 3) return `In zona retrocessione, ${M}${pts[N - 4] - me}`;

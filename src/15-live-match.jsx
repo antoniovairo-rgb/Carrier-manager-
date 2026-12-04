@@ -13545,7 +13545,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
             let _obj=[];try{const _sp=(typeof _objSpent==="function")?_objSpent(player):{g:0,a:0,m:0};const _sd=ordinaClassifica259(_dopo336||player.standings||[],(x,y)=>((y.pts||0)-(x.pts||0))||(((y.gf||0)-(y.ga||0))-((x.gf||0)-(x.ga||0))));
               const _pi=_sd.findIndex(t=>t.id===_cl.id||t.n===_cl.n);
               _obj=(player.seasonObjectives||[]).filter(o=>o&&o.label&&typeof objCurrent==="function").map(o=>{if(o.type==="standing"&&_pi<0)return null;const cur=objCurrent(o,{g:_gN||0,a:_aN||0,m:_mN||0},_sp,_pi+1);
-                const _s374=statoObiettivo374(o,cur,stagioneChiusa374(player,_dopo336?_md0336:null));/* [giro 374 · PO-633] classifica «fatta» solo a stagione chiusa; con la classifica DOPO la giornata la partita appena giocata conta come giocata */
+                const _s374=statoObiettivo374(o,cur,stagioneChiusa374(player,_dopo336?_md0336:null),confronto530(player,_dopo336||player.standings));/* [giro 530 · PO-741] *//* [giro 374 · PO-633] classifica «fatta» solo a stagione chiusa; con la classifica DOPO la giornata la partita appena giocata conta come giocata */
                 return{l:o.label,v:o.type==="standing"?(cur+"° ora"+(_s374.k==="in_linea"?" · in linea":_s374.k==="sotto"?" · sotto":"")):(cur+"/"+o.target),ok:_s374.done,k:_s374.k};}).filter(Boolean);}catch(_e){_obj=[];}
             const _oggi=[mStats.goals>0?(mStats.goals+" gol"):null,mStats.assists>0?(mStats.assists+" assist"):null].filter(Boolean);
             /* (c) anteprima della prossima */
