@@ -458,6 +458,7 @@
     "meta-conto-265": "node meta-conto-265.mjs",
     "acquisti-281": "CPM_PROVA_ROSSO=1 node acquisti-281.mjs",
     "staff-356": "CPM_PROVA_ROSSO=1 node staff-356.mjs",
+    "acquisti-528": "CPM_PROVA_ROSSO=1 node acquisti-528.mjs",
     "trainer-288": "CPM_PROVA_ROSSO=1 node trainer-288.mjs",
     "fisarmonica-341": "node fisarmonica-341.mjs",
     "carriera3-94": "node carriera3-94.mjs",
