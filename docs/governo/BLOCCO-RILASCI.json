@@ -3,51 +3,31 @@
  "attivo": true,
  "rossi": [
   {
+   "guardiano": "apertura-261",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "intro-292",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "toast-intervista-247",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "recupero-103",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "festa-oro-251",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "ritiro-518",
+   "classe": "rosso_nuovo"
+  },
+  {
    "guardiano": "rilascio-312",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "teste-470",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "attaccatura-414",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "prestacco-422",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "trenino-317",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "testo-grande-400",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "testa-419",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "cerimonie-192",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "memoria-275",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "testa-tempismo",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "peso-403",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "portiere-265",
    "classe": "rosso_nuovo"
   },
   {
@@ -55,47 +35,59 @@
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "tasti-498",
+   "guardiano": "ferma-455",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "sigle-203",
-   "classe": "rosso_nuovo"
+   "guardiano": "nomi-248",
+   "classe": "non_giudicato"
   },
   {
-   "guardiano": "ritiro-489",
-   "classe": "rosso_nuovo"
+   "guardiano": "kit-061",
+   "classe": "non_giudicato"
   },
   {
-   "guardiano": "lotteria-191",
-   "classe": "rosso_nuovo"
+   "guardiano": "stili-098",
+   "classe": "non_giudicato"
   },
   {
-   "guardiano": "tocco3d-219",
-   "classe": "rosso_nuovo"
+   "guardiano": "tetto-202",
+   "classe": "non_giudicato"
   },
   {
-   "guardiano": "impulsi-memoria-154",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "tabellone-214",
+   "guardiano": "fila-206",
    "classe": "rosso_nuovo"
   }
  ],
  "sbloccati": [
-  "tiro-caricato",
-  "pulsante-477"
+  "teste-470",
+  "attaccatura-414",
+  "prestacco-422",
+  "trenino-317",
+  "testo-grande-400",
+  "testa-419",
+  "cerimonie-192",
+  "memoria-275",
+  "testa-tempismo",
+  "peso-403",
+  "portiere-265",
+  "tasti-498",
+  "sigle-203",
+  "ritiro-489",
+  "lotteria-191",
+  "tocco3d-219",
+  "impulsi-memoria-154",
+  "tabellone-214"
  ],
- "quando": "2026-12-02T04:30:31.373Z",
- "commit": "ce35d86a65850c623faf6ea1563903264900f5c3",
- "ramo": "lavoro/209",
- "corsa": "46784891970",
- "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/46784891970",
+ "quando": "2026-12-04T04:21:27.952Z",
+ "commit": "009671c315c7543e9f9e9dc7c9f2ff0bd9bcc58f",
+ "ramo": "main",
+ "corsa": "47240862075",
+ "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/47240862075",
  "treno": {
-  "guardiani": 445,
-  "verdi": 384,
-  "parti": "36/36"
+  "guardiani": 458,
+  "verdi": 405,
+  "parti": "37/37"
  },
  "storia": [
   {
@@ -163,6 +155,33 @@
    "rossi": [
     "tiro-caricato",
     "pulsante-477"
+   ]
+  },
+  {
+   "quando": "2026-12-02T04:30:31.373Z",
+   "commit": "ce35d86a65850c623faf6ea1563903264900f5c3",
+   "corsa": "46784891970",
+   "rossi": [
+    "rilascio-312",
+    "teste-470",
+    "attaccatura-414",
+    "prestacco-422",
+    "trenino-317",
+    "testo-grande-400",
+    "testa-419",
+    "cerimonie-192",
+    "memoria-275",
+    "testa-tempismo",
+    "peso-403",
+    "portiere-265",
+    "barriera-73",
+    "tasti-498",
+    "sigle-203",
+    "ritiro-489",
+    "lotteria-191",
+    "tocco3d-219",
+    "impulsi-memoria-154",
+    "tabellone-214"
    ]
   }
  ]
