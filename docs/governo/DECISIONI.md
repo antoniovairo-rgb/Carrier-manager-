@@ -2344,3 +2344,6 @@ PO 23:39: «Leggi docs/governo/LEZIONI-MADRE.md e applicalo da subito.»
 ## 04/12 08:10 Roma — rilasci senza sosta
 PO: «Il sito mostra la 230» (verifica della 7.999.230 sul sito).
 PO: «I rilasci devono essere senza sosta fino a quando c'è backlog» → ogni giro finito si unisce e si rilascia subito, senza attese, finché c'è backlog.
+
+## 04/12 11:06 Roma — rilasci a mano senza tag
+PO, scheda «Come sistemiamo i rilasci a mano senza tag (rilascio-312 rosso)?» → scelta «Un giro adatta treno e controllo»: rilascio-312 e la scelta del trenino leggono l'ultimo rilascio da ULTIMO-RILASCIO.json anche senza tag; nessun tag v* dai rilasci a mano (ogni tag farebbe pubblicare android-build sulla traccia interna di Play). Voce PO-747.
