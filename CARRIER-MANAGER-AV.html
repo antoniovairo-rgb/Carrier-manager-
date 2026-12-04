@@ -52473,19 +52473,37 @@ function preparaTeste502(nomi){try{if(!_v502()||typeof window==='undefined'||win
       si ridisegna. Al massimo 2 ricotture per figurina, poi resta la testa nativa. Rosso __CPM_NO_G520 (anche attributi condivisi).
    3) TESTIMONE (testimone520): solo lettura, entra nella nota del taccuino del PO. Niente dati personali: numeri di figurina, non nomi. */
 let _V520=null;
-const DIF520={giri:0,controlli:0,campioni:0,perse:0,ricotte:0,native:0,rinunce:0,glTex:0,atl:0,motivi:{},rr:0,tent:{}};
+const DIF520={giri:0,controlli:0,campioni:0,perse:0,ricotte:0,native:0,rinunce:0,glTex:0,atl:0,motivi:{},rr:0,tent:{},ric590:{},gpuC:0,gpuR:0,rr590:0};
 function _g520(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G520);}catch(_e){return true;}}
 (function(){try{if(typeof window==='undefined'||!window.location)return;const q=new URLSearchParams(window.location.search||''),on=[];
   const no=String(q.get('no508')||'').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
   if(no.indexOf('M2')>=0){window.__CPM_NO_G508=1;on.push('no508=M2');}if(no.indexOf('C1')>=0){window.__CPM_NO_G508C=1;on.push('no508=C1');}if(no.indexOf('C2')>=0){window.__CPM_NO_G508B=1;on.push('no508=C2');}
-  if(q.get('teste')==='0'){window.__CPM_NO_TESTE496=1;on.push('teste=0');}if(q.get('no520')==='1'){window.__CPM_NO_G520=1;on.push('no520=1');}
+  if(q.get('teste')==='0'){window.__CPM_NO_TESTE496=1;on.push('teste=0');}if(q.get('no520')==='1'){window.__CPM_NO_G520=1;on.push('no520=1');}if(q.get('no590')==='1'){window.__CPM_NO_G590=1;on.push('no590=1');}
   window.__CPM_URL520=on;}catch(_e){}})();
-function _int520(){try{const w=window,a=[];[['__CPM_NO_G508','M2'],['__CPM_NO_G508C','C1'],['__CPM_NO_G508B','C2'],['__CPM_NO_TESTE496','teste0'],['__CPM_NO_G520','no520']].forEach(([k,n])=>{if(w[k])a.push(n);});return a;}catch(_e){return [];}}
+function _int520(){try{const w=window,a=[];[['__CPM_NO_G508','M2'],['__CPM_NO_G508C','C1'],['__CPM_NO_G508B','C2'],['__CPM_NO_TESTE496','teste0'],['__CPM_NO_G520','no520'],['__CPM_NO_G590','no590']].forEach(([k,n])=>{if(w[k])a.push(n);});return a;}catch(_e){return [];}}
 /* stato della tela sorgente: null = sana per i controlli economici */
 function _tela520(img){try{if(!img)return 'senza';if(!(img.width|0)||!(img.height|0))return '0x0';if(img.getContext){const c=img.getContext('2d');if(c&&typeof c.isContextLost==='function'&&c.isContextLost())return 'persa';}return null;}catch(_e){return 'errore';}}
 /* campione 8×8 della tela (rimpicciolita): {a: somma alfa, s: somma rgb, px: pixel centrale} */
 function _campione520(img){try{const S=TESTE470;let c=S.cv520;if(!c){c=document.createElement('canvas');c.width=c.height=8;S.cv520=c;}const g=c.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,8,8);g.drawImage(img,0,0,8,8);const d=g.getImageData(0,0,8,8).data;let a=0,s=0;for(let i=0;i<d.length;i+=4){s+=d[i]+d[i+1]+d[i+2];a+=d[i+3];}const j=(4*8+4)*4;DIF520.campioni++;return {a,s,px:[d[j],d[j+1],d[j+2],d[j+3]]};}catch(_e){return null;}}
 function _glVivo520(rn,tex){try{const pr=rn.properties.get(tex);if(!pr||!pr.__webglTexture)return null;return rn.getContext().isTexture(pr.__webglTexture);}catch(_e){return null;}}
+/* [giro 590 · PO-736] LA TRAMA SULLA SCHEDA GRAFICA. Il giro 520 guarda la TELA (dimensioni, contesto, campione) e se la scheda grafica
+   riconosce l'oggetto trama (gl.isTexture): una trama il cui caricamento sulla scheda e' fallito (memoria della scheda finita, scrittura
+   persa) resta un oggetto valido e la tela resta sana, ma il disegno legge (0,0,0,1): la testa e' NERA e i ricci diventano quadratini neri
+   pieni (alfa 1 = il ritaglio per alfa non toglie niente), cioe' la sagoma della foto 226. Qui si legge la trama DALLA SCHEDA (livello 0
+   agganciato a un framebuffer, la riga di mezzo, 3 trame ogni ~1,5 s) e si confronta con la tela in nove punti. Diversa → si ricarica subito (versione +1 e initTexture: una testa che in quel momento non si disegna non si ricaricherebbe); dopo 2
+   ricariche che non bastano → testa nativa e ricottura (strada del 520). Rosso __CPM_NO_G590. Interruttore da indirizzo ?no590=1. */
+function _g590(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G590);}catch(_e){return true;}}
+function gpu590(rn,tex){try{const pr=rn.properties.get(tex),img=tex&&tex.image;if(!pr||!pr.__webglTexture||!img||!(img.width|0)||!img.getContext)return null;
+  const gl=rn.getContext(),W=img.width|0,H=img.height|0,c2=img.getContext('2d',{willReadFrequently:true});if(!c2)return null;const S=TESTE470;
+  const fb0=gl.getParameter(gl.FRAMEBUFFER_BINDING);let fb=S.fb590;if(!fb||!gl.isFramebuffer(fb)){fb=gl.createFramebuffer();S.fb590=fb;}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,pr.__webglTexture,0);
+  const st=gl.checkFramebufferStatus(gl.FRAMEBUFFER),out={st:st===gl.FRAMEBUFFER_COMPLETE?1:0,conf:0,div:0,nero:0,g:[],t:[]};
+  /* UNA lettura dalla scheda per trama (la riga di mezzo: una lettura sincrona costa un'attesa della scheda, non se ne fanno cinque) */
+  if(out.st){const y=H>>1,row=S.row590&&S.row590.length>=W*4?S.row590:(S.row590=new Uint8Array(W*4));gl.readPixels(0,y,W,1,gl.RGBA,gl.UNSIGNED_BYTE,row);const d=c2.getImageData(0,y,W,1).data;
+    for(let k=1;k<=9;k++){const i=(((k/10)*W)|0)*4,px=[row[i],row[i+1],row[i+2],row[i+3]],q=[d[i],d[i+1],d[i+2],d[i+3]];out.g.push(px);out.t.push(q);
+      if(q[3]<200){if(q[3]===0){out.conf++;if(px[3]>128)out.div++;}continue;}out.conf++;const dd=Math.abs(px[0]-q[0])+Math.abs(px[1]-q[1])+Math.abs(px[2]-q[2])+Math.abs(px[3]-q[3]);if(dd>60)out.div++;if(px[0]+px[1]+px[2]<=6&&q[0]+q[1]+q[2]>40)out.nero++;}}
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,null,0);gl.bindFramebuffer(gl.FRAMEBUFFER,fb0);
+  out.persa=!out.st||(out.conf>=2&&out.div>=Math.ceil(out.conf*0.6));return out;}catch(_e){return null;}}
 function _ricuoci520(av,U,perche,giro){const S=TESTE470,k=U.n+'',F=U.fig520;DIF520.perse++;DIF520.motivi[perche]=(DIF520.motivi[perche]|0)+1;
   const R=S.rit[k];if(R&&R.tex===U.tex){delete S.rit[k];try{R.tex.dispose();}catch(_e){}}
   via470(av);DIF520.native++;/* i tre livelli di dettaglio dello stesso giocatore sono tre corpi con la stessa figurina: una perdita = un tentativo */if(!giro.has(k)){giro.add(k);DIF520.tent[k]=(DIF520.tent[k]|0)+1;}const t=DIF520.tent[k];
@@ -52495,16 +52513,19 @@ function difesa520(rn,sc,cam){if(rn)_V520={rn,sc,cam};if(!_g520()||!rn||!sc)retu
   const tex=[];lista.forEach(([o,U])=>{if(tex.indexOf(U.tex)<0)tex.push(U.tex);});
   tex.forEach(t=>{DIF520.controlli++;let m=_tela520(t.image);if(!m&&_glVivo520(rn,t)===false){try{t.dispose();DIF520.glTex++;}catch(_e){}}if(m)per.set(t,m);});
   for(let i=0;i<Math.min(3,tex.length);i++){const t=tex[(DIF520.rr++)%tex.length];if(per.has(t))continue;const c=_campione520(t.image);if(c&&c.a===0&&c.s===0)per.set(t,'vuota');}
+  if(_g590()){for(let i=0;i<Math.min(3,tex.length);i++){const t=tex[(DIF520.rr590=(DIF520.rr590|0)+1)%tex.length];if(per.has(t))continue;const r=gpu590(rn,t);DIF520.gpuC=(DIF520.gpuC|0)+1;if(!r||!r.persa)continue;
+    const k=t.uuid,v=(DIF520.ric590[k]|0);DIF520.motivi['gpu']=(DIF520.motivi['gpu']|0)+1;if(v<2){DIF520.ric590[k]=v+1;DIF520.gpuR=(DIF520.gpuR|0)+1;t.needsUpdate=true;try{rn.initTexture(t);}catch(_e){}}else per.set(t,'gpu');}}
   let n=0;const giro=new Set();lista.forEach(([o,U])=>{const m=per.get(U.tex);if(m){_ricuoci520(o,U,m,giro);n++;}});
   /* l'atlante dei ricci (tela 256², condiviso da tutti i ricci) */
   try{if(S.atl478&&S.cv478){let m=_tela520(S.cv478);if(!m&&(DIF520.giri%4)===0){const c=_campione520(S.cv478);if(c&&c.a===0)m='vuota';}
+    if(!m&&_g590()&&(DIF520.giri%4)===2){const r=gpu590(rn,S.atl478);DIF520.gpuC++;if(r&&r.persa){const v=DIF520.ric590.atl|0;DIF520.motivi['gpu-atl']=(DIF520.motivi['gpu-atl']|0)+1;if(v<2){DIF520.ric590.atl=v+1;DIF520.gpuR++;S.atl478.needsUpdate=true;try{rn.initTexture(S.atl478);}catch(_e){}}else m='gpu';}}
     if(m){const vecchia=S.atl478;S.atl478=null;const nuova=_atl478();sc.traverse(x=>{const ms=x.material?(Array.isArray(x.material)?x.material:[x.material]):[];ms.forEach(mt=>{if(mt&&mt.map===vecchia)mt.map=nuova;});});try{vecchia.dispose();}catch(_e){}DIF520.atl++;DIF520.motivi['atl-'+m]=(DIF520.motivi['atl-'+m]|0)+1;}}}catch(_e){}
   return n;}
 /* il testimone: le teste in quadro (al massimo 8, le piu' vicine), stato della trama e dei buffer, scheda grafica */
 function testimone520(){try{const V=_V520;if(!V||!V.rn)return {nessunaScena:1,int:_int520(),url:(typeof window!=='undefined'&&window.__CPM_URL520)||[]};const T=THREE,rn=V.rn,sc=V.sc,cam=V.cam,gl=rn.getContext(),S=TESTE470;
   let gpu=null;try{const e=gl.getExtension('WEBGL_debug_renderer_info');gpu=String(e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)).slice(0,90);}catch(_e){}
   const out={v:(typeof GAME_VERSION!=='undefined'?GAME_VERSION:'?'),gpu,glErr:(()=>{try{return gl.getError();}catch(_e){return -1;}})(),glPerso:(()=>{try{return gl.isContextLost()?1:0;}catch(_e){return -1;}})(),
-    int:_int520(),fase:(typeof window!=='undefined'&&window.__CPM_FASE496)||null,dif:{giri:DIF520.giri,perse:DIF520.perse,ricotte:DIF520.ricotte,rinunce:DIF520.rinunce,glTex:DIF520.glTex,atl:DIF520.atl,motivi:DIF520.motivi},teste:[]};
+    int:_int520(),fase:(typeof window!=='undefined'&&window.__CPM_FASE496)||null,dif:{giri:DIF520.giri,perse:DIF520.perse,ricotte:DIF520.ricotte,rinunce:DIF520.rinunce,glTex:DIF520.glTex,atl:DIF520.atl,gpuC:DIF520.gpuC,gpuR:DIF520.gpuR,motivi:DIF520.motivi},teste:[]};
   const L=[],p=new T.Vector3(),q=new T.Vector3();sc.traverse(o=>{const U=o.userData&&o.userData.testa470;if(!U)return;let vis=true;for(let x=o;x;x=x.parent)if(!x.visible)vis=false;
     o.traverse(m=>{if(!m.isSkinnedMesh||!m.material||!vis)return;let v=true;for(let x=m;x&&x!==o;x=x.parent)if(!x.visible)v=false;if(!v)return;const mt=Array.isArray(m.material)?m.material[0]:m.material,key=mt.customProgramCacheKey?mt.customProgramCacheKey():'';
       const nm=(mt.userData&&mt.userData.base225)||mt.name;if(!/t470/.test(key)&&nm!=='Material.002'&&!/^KorwardNativeHair_/.test(mt.name||''))return;
@@ -52513,12 +52534,12 @@ function testimone520(){try{const V=_V520;if(!V||!V.rn)return {nessunaScena:1,in
   L.slice(0,8).forEach(({U,m,mt,key,d})=>{const g=m.geometry,nv0=m.userData.geo0_470?m.userData.geo0_470.attributes.position.count:g.attributes.position.count,t=mt.map;
     const r={n:U.n,lod:S.LOD[nv0]||nv0,d:+d.toFixed(1),testa:/t470/.test(key)?'nuova':'nativa',pronta:U.pronta?1:0};
     if(t){const pr=rn.properties.get(t)||{},img=t.image;r.tr={img:img?((img.width|0)+'x'+(img.height|0)):'-',tela:_tela520(img),gl:pr.__webglTexture?1:0,vivo:_glVivo520(rn,t),ver:t.version,pv:pr.__version==null?null:pr.__version};
-      if(img&&(img.width|0)){const c=_campione520(img);if(c)r.tr.px=c.px,r.tr.a=c.a;}}
+      if(img&&(img.width|0)){const c=_campione520(img);if(c)r.tr.px=c.px,r.tr.a=c.a;}const g9=gpu590(rn,t);if(g9)r.tr.gpu={st:g9.st,conf:g9.conf,div:g9.div,nero:g9.nero,px:g9.g[0]};}
     const src=S.geo[(S.LOD[nv0])];r.buf={chioma:g.userData&&g.userData.mosso470!=null?1:0,propria:g.userData&&g.userData.propria520?1:0,condivisa:(src&&src.isBufferGeometry&&(g.index===src.index||g.attributes.uv===src.attributes.uv))?1:0,morta:(g.userData&&g.userData.morta520)|0};
     out.teste.push(r);});
-  if(S.atl478&&S.cv478){const pr=rn.properties.get(S.atl478)||{};out.ricci={img:S.cv478.width+'x'+S.cv478.height,tela:_tela520(S.cv478),gl:pr.__webglTexture?1:0,vivo:_glVivo520(rn,S.atl478)};}
+  if(S.atl478&&S.cv478){const pr=rn.properties.get(S.atl478)||{};out.ricci={img:S.cv478.width+'x'+S.cv478.height,tela:_tela520(S.cv478),gl:pr.__webglTexture?1:0,vivo:_glVivo520(rn,S.atl478),gpu:(()=>{const g9=gpu590(rn,S.atl478);return g9?{st:g9.st,conf:g9.conf,div:g9.div}:null;})()};}
   return out;}catch(e){return {errore:String(e&&e.message||e).slice(0,120)};}}
-if(typeof window!=='undefined'){try{window.__CPM_TESTE520=testimone520;window.__CPM_DIF520=DIF520;}catch(_e){}}
+if(typeof window!=='undefined'){try{window.__CPM_TESTE520=testimone520;window.__CPM_DIF520=DIF520;window.__CPM_GPU590=gpu590;}catch(_e){}}
 /*TESTE470-FINE*/
 /* asse della cerniera del gomito destro e posa di riferimento dell'avambraccio, letti dalla clip (running, altrimenti walk): due campioni
    della traccia dell'avambraccio col massimo angolo fra loro; l'asse e' nello spazio dell'omero. Una volta per pacchetto. */
