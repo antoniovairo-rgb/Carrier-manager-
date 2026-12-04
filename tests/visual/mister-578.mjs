@@ -2,9 +2,9 @@
 /* [giro 578 · PO-764] GUARDIANO della scheda della scelta in partita (mister/compagno/avversario/arbitro/tu).
    Partita vera sul salvataggio Primavera w38, autoplay, si aspetta la prima scheda [data-cpm=pop919] e si misura:
    (1) la frase della scheda NON compare anche nella cronaca dietro il velo ([data-cpm=com661]);
-   (2) la scheda sta in basso (bordo basso a <= 28 px dal fondo) e il risultato in alto resta scoperto (cima della scheda sotto i 130 px della testata: misurato 391 a 412x915, 219 a 360x780);
+   (2) la scheda e' quella nuova (fumetto [data-cpm=frase578]) e sta tutta nello schermo, al centro (scelta PO 04/12 «Al centro, solo ripulita»);
    (3) nessuna parola della scheda esce di lato (larghezza 360 e 412).
-   VERDE: tutto vero. ROSSO (__CPM_NO_G578, la finestra di prima): frase doppia e scheda al centro devono essere VISTE, o il guardiano e' cieco.
+   VERDE: tutto vero. ROSSO (__CPM_NO_G578, la finestra di prima): frase doppia e niente fumetto devono essere VISTI, o il guardiano e' cieco.
    Uso: node mister-578.mjs   (CPM_W=412 di base; esce 0 solo se il verde passa e il rosso vede il difetto) */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
@@ -29,11 +29,11 @@ async function braccio(rosso, W, H) {
   const m = await page.evaluate(() => {
     const pop = document.querySelector('[data-cpm="pop919"]'); const card = pop.querySelector('[data-cpm="finestra230"]');
     const r = card.getBoundingClientRect(); const H = innerHeight, W = innerWidth;
-    const frase = (pop.querySelector('[data-cpm="frase578"]') || card.children[1] || {}).innerText || '';
+    const f578 = pop.querySelector('[data-cpm="frase578"]'); const frase = (f578 || card.children[1] || {}).innerText || '';
     const pezzo = frase.replace(/\s+/g, ' ').trim().slice(0, 30);
     const com = document.querySelector('[data-cpm="com661"]'); const testoCom = com ? com.innerText.replace(/\s+/g, ' ') : '';
     let fuori = 0; card.querySelectorAll('*').forEach(e => { const q = e.getBoundingClientRect(); if (q.width && (q.right > W + 0.5 || q.left < -0.5)) fuori++; });
-    return { pezzo, doppia: !!pezzo && testoCom.includes(pezzo), fondo: Math.round(H - r.bottom), cima: Math.round(r.top), quotaCima: +(r.top / H).toFixed(3), fuori };
+    return { nuova: !!f578, centro: Math.abs((r.top + r.bottom) / 2 - H / 2) < 40, pezzo, doppia: !!pezzo && testoCom.includes(pezzo), fondo: Math.round(H - r.bottom), cima: Math.round(r.top), quotaCima: +(r.top / H).toFixed(3), fuori };
   });
   await page.close();
   return { W, rosso, giudicato: true, ...m };
@@ -41,8 +41,8 @@ async function braccio(rosso, W, H) {
 const ris = await Promise.all([braccio(false, 412, 915), braccio(false, 360, 780), braccio(true, 412, 915)]);
 for (const r of ris) console.log(JSON.stringify(r));
 const verdi = ris.filter(r => !r.rosso); const rosso = ris.find(r => r.rosso);
-const ver = verdi.every(r => r.giudicato && !r.doppia && r.fondo <= 28 && r.cima >= 130 && r.fuori === 0);
-const vedeRosso = rosso.giudicato && rosso.doppia && rosso.fondo > 28;
+const ver = verdi.every(r => r.giudicato && r.nuova && !r.doppia && r.centro && r.fondo >= 0 && r.cima >= 0 && r.fuori === 0);
+const vedeRosso = rosso.giudicato && rosso.doppia && !rosso.nuova;
 console.log(`verde ${ver ? 'OK' : 'ROSSO'} · il rosso vede il difetto: ${vedeRosso ? 'si' : 'NO (guardiano cieco)'}`);
 await b.close(); srv.close();
 process.exit(ver && vedeRosso ? 0 : 1);

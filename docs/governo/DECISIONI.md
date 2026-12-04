@@ -2362,3 +2362,9 @@ PO, dopo la foto della Classifica Liga Anatolica («La terza non si qualifica in
 
 ## 04/12 19:44 Roma — rientro, finta, passaggi e cross approvati a occhio
 PO, sulle foto dei giri 575 (PO-755) e 576 (PO-756): «Si vanno bene». Rientro, finta di corpo, passaggio corto, lancio e cross fatti da noi escono nella 7.999.249.
+
+## 04/12 20:47 Roma — velo e tacco approvati, gesti mancanti a nostra scelta
+PO, sulle foto del giro 578 (PO-759): «Valuta tu, per me ok». Velo e tacco escono nella 7.999.250. I gesti promessi dai testi e ancora senza scena si fanno uno per giro, in quest'ordine: elastico, tunnel, sombrero, rabona, hocus pocus (scelta della madre su delega del PO).
+
+## 04/12 sera Roma — scheda della scelta del mister in partita
+PO, sulla grafica del giro 580 (PO-765): «Al centro, solo ripulita». La scheda resta al centro, ripulita; esce nella 7.999.250.

@@ -15,6 +15,11 @@ Banco a 412×915, salvataggio Primavera w38, partita vera con autoplay (`foto-57
 - **Gerarchia:** il minuto compare due volte (testata e scheda), «Premio:»/«Rischio:» sono attaccati al testo e le righe non sono
   allineate, il numero della scelta è un carattere colorato.
 
+## Decisione del PO (04/12 20:45, scheda di decisione)
+
+Antonio ha scelto **«Al centro, solo ripulita»** fra tre opzioni (la prima stesura metteva la scheda in basso, ed era la consigliata).
+La scheda torna al centro col velo di prima (0,74); restano la grafica nuova e la frase non doppia. Il punto 1 qui sotto e' superato.
+
 ## Cosa cambia (solo `src/15-live-match.jsx`, `PopScelta919` + una condizione sul banner della cronaca)
 
 Interruttore `_g578()`; rosso `__CPM_NO_G578` = la finestra di prima, identica.
@@ -40,7 +45,8 @@ altre sonde (`pop919`, `finestra230`, `rp259`). GAME_VERSION non toccata.
 
 | Controllo | Esito |
 |---|---|
-| `npm run mister-578` (nuovo) | **verde** due volte: 412×915 fondo 12 px, cima 391 px, frase non doppia, 0 elementi fuori; 360×780 fondo 12, cima 219, 0 fuori. **Rosso** (`__CPM_NO_G578`) vede il difetto: frase doppia, scheda a 225 px dal fondo |
+| `npm run mister-578` dopo la decisione (al centro) | **verde**: 412×915 scheda nuova, centrata (cima e fondo 201 px), frase non doppia, 0 fuori; 360×780 centrata (107/107), 0 fuori. **Rosso** vede frase doppia e niente fumetto. Rigirati dopo la decisione: `design-system` verde, `test:logic` 51/51, `mappa-unica` verde; la catena lunga qui sotto e' della prima stesura (stesso file, cambia solo la posizione) |
+| `npm run mister-578` prima stesura (in basso) | **verde** due volte: 412×915 fondo 12 px, cima 391 px, frase non doppia, 0 elementi fuori; 360×780 fondo 12, cima 219, 0 fuori. **Rosso** (`__CPM_NO_G578`) vede il difetto: frase doppia, scheda a 225 px dal fondo |
 | `mappa-unica` | verde (riga src/15 con `mister-578`) |
 | `design-system` | verde |
 | `test:logic` | 51/51 |
@@ -54,8 +60,6 @@ Catena scelta: grafica (CLAUDE.md, direttiva 22/09): il motore non è toccato.
 
 ## Aperto
 
-- **Direzione da confermare sul telefono.** La scheda a 360×780 è alta 549 px (cima a 219): il risultato resta scoperto ma il
-  campo quasi no. Se Antonio preferisce una scheda più bassa, la prossima mossa è premio/rischio richiudibili.
 - **Nome del mister «Allegri»** (foto del banco): è in `COACH_NAMES` (src/08) ed è il cognome di un allenatore reale; non è nella
   lista di `_CR_PLAYERS`. Fuori dall'ambito di questo giro: da valutare per il controllo copyright.
 - Foto sul telefono vero non fatte: solo banco.

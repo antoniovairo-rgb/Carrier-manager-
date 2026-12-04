@@ -37088,9 +37088,9 @@ function FestaFine942({dati,onChiudi}){
    Resta SOLO la protezione dal rimbalzo del tocco, che e' un fatto fisico e non un'opinione: 250 ms.
    Rosso `__CPM_NO956` = il comportamento di ieri (1.200 ms). */
 /* [giro 578 · PO-764, Antonio 04/12 19:45 «Migliora la grafica delle interazioni con il mister in partita»] la scheda della scelta
-   (mister, compagno, avversario, arbitro, tu) diventa una scheda in basso: risultato e minuto restano visibili sopra, la frase sta in
+   (mister, compagno, avversario, arbitro, tu) resta al centro (scelta PO 04/12 «Al centro, solo ripulita»): la frase sta in
    un fumetto accanto alla faccia, il tempo e' un filo sul bordo alto, premio e rischio in colonna. E la frase NON si ripete piu' nella
-   cronaca dietro il velo (la foto del PO la mostrava due volte). Rosso __CPM_NO_G578 = la finestra al centro e la frase doppia. */
+   cronaca dietro il velo (la foto del PO la mostrava due volte). Rosso __CPM_NO_G578 = la finestra di prima e la frase doppia. */
 function _g578(){return !(typeof window!=='undefined'&&window.__CPM_NO_G578);}
 const _ARMO956=(typeof window!=='undefined'&&window.__CPM_NO956)?1200:250;
 
@@ -37115,14 +37115,14 @@ function PopScelta919({com,onScegli,player,coachName,avvNome,secondi}){
     return <Figurina tipo="giocatore" chiave={(player&&player.name)||"eroe"} larg={41}/>;
   })();
   if(_g578())return(
-    /* [giro 578] scheda IN BASSO: velo leggero in alto (risultato e minuto restano leggibili), pieno sotto; il dito la trova senza
-       risalire lo schermo. La difesa dal tocco involontario resta: il velo copre comunque tutto. */
-    <div data-cpm="pop919" data-g578="1" style={{position:"fixed",inset:0,zIndex:9998,display:"flex",flexDirection:"column",justifyContent:"flex-end",alignItems:"center",
-      padding:SP.md+"px "+SP.md+"px calc("+SP.md+"px + env(safe-area-inset-bottom))",
-      background:"linear-gradient(180deg,rgba(3,7,16,0.30) 0%,rgba(3,7,16,0.55) 30%,rgba(3,7,16,0.90) 62%)",animation:"cpmPop919Velo .18s ease-out"}}>
+    /* [giro 578 · scelta di Antonio 04/12 20:45 «Al centro, solo ripulita»] la scheda resta AL CENTRO col velo di prima; cambia solo
+       la grafica dentro (fumetto, minuto in pillola, tempo sul bordo alto, premio e rischio in colonna). La prima stesura la metteva in
+       basso: bocciata dal PO. */
+    <div data-cpm="pop919" data-g578="1" style={{position:"fixed",inset:0,zIndex:9998,display:"flex",alignItems:"center",justifyContent:"center",
+      padding:SP.lg,background:"rgba(3,7,16,0.74)",animation:"cpmPop919Velo .18s ease-out"}}>
       <div data-cpm="finestra230" style={{width:"100%",maxWidth:420,borderRadius:RAD.xl,overflow:"hidden",position:"relative",
         background:"linear-gradient(180deg,#1b2740 0%,#131d31 62%,#101827 100%)",
-        border:"1px solid rgba(148,163,184,0.30)",boxShadow:"0 -8px 40px rgba(0,0,0,0.55)",
+        border:"1px solid rgba(148,163,184,0.30)",boxShadow:"0 24px 64px rgba(0,0,0,0.62)",
         ...(finestraOn230()?finestraStd(TH):{}),
         animation:"cpmPop919 .26s cubic-bezier(.2,0,0,1)"}}>
         {/* il tempo che resta: un filo sul bordo alto della scheda, come un orologio di regia */}
