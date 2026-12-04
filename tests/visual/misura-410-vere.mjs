@@ -32,29 +32,31 @@ async function gioca(sd, flag) {
   await page.evaluate(s => window.__CPM_AUTOPLAY && window.__CPM_AUTOPLAY(true, { seed: s, tickMs: 150 }), sd);
   const t0 = Date.now(); let ph = '';
   while (Date.now() - t0 < TETTO) { ph = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()).catch(() => 'x'); if (ph === 'ended' || ph === 'ceremony' || ph === 'x') break; await sleep(1000); }
-  const [L, A, T] = await page.evaluate(() => [window.__V410 || [], window.__V410A || [], window.__V410T || []]).catch(() => [[], [], []]);
-  await ctx.close(); return { L, A, T, ph, sec: Math.round((Date.now() - t0) / 1000) };
+  const [L, A, T, g525] = await page.evaluate(() => [window.__V410 || [], window.__V410A || [], window.__V410T || [], window.__CPM_G525 | 0]).catch(() => [[], [], [], 0]);
+  await ctx.close(); return { L, A, T, g525, ph, sec: Math.round((Date.now() - t0) / 1000) };
 }
 function analizza(L, A, T) {
   const seg = []; let cur = null;
-  for (const f of L) { const r = f.isOpp && (f.cur === 'dive' || f.cur === 'block' || f.opp === 'gk_dive' || f.opp === 'gk_block');
-    if (!r) { cur = null; continue; } if (!cur) { cur = { fr: [] }; seg.push(cur); } cur.fr.push(f); }
+  for (let li = 0; li < L.length; li++) { const f = L[li]; const r = f.isOpp && (f.cur === 'dive' || f.cur === 'block' || f.opp === 'gk_dive' || f.opp === 'gk_block');
+    if (!r) { cur = null; continue; } if (!cur) { cur = { fr: [], pre: L.slice(Math.max(0, li - 40), li) }; seg.push(cur); } cur.fr.push(f); }
   const out = [];
   for (const s of seg) { const F = s.fr, t0 = F[0].t; const a = A.filter(q => q.t <= F[0].t + 50 && q.hk === F[0].hk).pop() || null;
     const iA = F.findIndex(f => f.arcT > 0.01); if (iA < 0) continue;
     let iC = -1; for (let i = iA; i < F.length; i++) if (F[i].bx >= F[i].gx - 0.25) { iC = i; break; }
     const hk = F[0].hk; const tg = T.filter(q => q.t <= t0 + 50 && q.hk === hk).pop() || null; const o = { act: F[0].opp, deciso: a && a.act, sito: tg && tg.tag, fase: a && a.ph, kind: F[0].ok, hk: F[0].hk, ht: F[0].ht, lat: a && a.lat, tt: a && a.tt, tp: a && a.tp, n: F.length };
     if (iC < 0 || F[iA].bx >= F[iA].gx - 0.25) { o.nc = 1; out.push(o); continue; }
-    const C = F[iC]; o.cur = C.cur; o.ct = C.ct; o.terra = C.cur === 'dive' && C.ct >= 1.25; o.vis = C.vz != null ? +Math.abs(C.bz - C.vz).toFixed(2) : null; o.vy = C.vy; o.by = C.by;
+    o.fr = F; o.pre = s.pre; o.preTuffo = s.pre.filter(f => f.hk === F[0].hk && (f.cur === 'dive' || f.cur === 'block' || f.cur === 'catch')).length; /* [giro 525] clip di parata montata nella scena PRIMA della reazione al tiro */ o.iC = iC; const C = F[iC]; o.latG = +Math.abs(C.bz - F[0].pz).toFixed(2); o.cur = C.cur; o.ct = C.ct; o.terra = C.cur === 'dive' && C.ct >= 1.25; o.vis = C.vz != null ? +Math.abs(C.bz - C.vz).toFixed(2) : null; o.vy = C.vy; o.by = C.by;
     const iS = F.findIndex(f => f.cur === 'dive' && f.ct >= 0.8); o.ant = iS >= 0 && iS <= iC ? +(C.arcT - F[iS].arcT).toFixed(2) : null; out.push(o); }
   return out;
 }
-const flag = process.env.CPM_FLAG || ''; const coda = [...SEMI], tutte = [];
+const flag = process.env.CPM_FLAG || ''; let g525tot = 0; const coda = [...SEMI], tutte = [];
 await Promise.all(Array.from({ length: PAR }, async () => { while (coda.length) { const sd = coda.shift(); const r = await gioca(sd, flag); const S = analizza(r.L, r.A, r.T);
   console.log(`\n== seme ${sd}${flag ? ' ' + flag : ''}: fase finale ${r.ph} · ${r.sec} s · fotogrammi del portiere ${r.L.length} · reazioni ${S.length}`);
-  for (const o of S) console.log(`  scena ${o.hk} ${o.ht || '?'} esito ${o.kind || '?'} tipo-arco ${o.tp || '?'} lato ${o.lat} testo-tuffo ${o.tt} · gesto ${o.act} (deciso ${o.deciso}, armato dal sito ${o.sito})` + (o.nc ? ' · contatto non trovato' : ` · al contatto clip ${o.cur} ${o.ct}${o.terra ? ' A TERRA' : ''} · stacco ${o.ant} s prima · pallone a ${o.vis} u dal bacino visibile (bacino a quota ${o.vy}, pallone a ${o.by})`));
-  tutte.push(...S); } }));
+  for (const o of S) console.log(`  scena ${o.hk} ${o.ht || '?'} esito ${o.kind || '?'} tipo-arco ${o.tp || '?'} lato ${o.lat} testo-tuffo ${o.tt} · gesto ${o.act} (deciso ${o.deciso}, armato dal sito ${o.sito})` + (o.nc ? ' · contatto non trovato' : ` · al contatto clip ${o.cur} ${o.ct}${o.preTuffo ? ` · TUFFO PRIMA DEL TIRO (${o.preTuffo} fotogrammi di clip di parata prima della reazione)` : ''}${o.terra ? ' A TERRA' : ''} · stacco ${o.ant} s prima · lato misurato (pallone al contatto - portiere a inizio reazione) ${o.latG} · pallone a ${o.vis} u dal bacino visibile (bacino a quota ${o.vy}, pallone a ${o.by})`));
+  S.forEach(o => { o.sd = sd; }); tutte.push(...S); console.log(`  (decisioni del portiere agganciate: ${r.A.length} · parate del brain trattenute dal giro 525: ${r.g525})`); g525tot += r.g525; } }));
 const P = tutte.filter(o => (o.kind === 'saved' || o.kind === 'save') && !o.nc);
-const cen = P.filter(o => o.lat < 2), lat = P.filter(o => o.lat >= 2);
+const LT = o => (o.lat != null ? o.lat : o.latG); const cen = P.filter(o => LT(o) < 2), lat = P.filter(o => LT(o) >= 2); /* [giro 525] lato nullo (decisione non agganciata) -> lato misurato sui corpi */
 console.log(`\nRIEPILOGO parate con contatto: ${P.length} · centrali (lato < 2) ${cen.length}: tuffi ${cen.filter(o => o.act === 'gk_dive').length}, pallone oltre 1 u dal bacino ${cen.filter(o => o.vis > 1).length} · laterali ${lat.length}: a terra al contatto ${lat.filter(o => o.terra).length}, pallone oltre 1,6 u dal bacino ${lat.filter(o => o.vis > 1.6).length}`);
+if (process.env.CPM_DUMP) fs.writeFileSync(process.env.CPM_DUMP, JSON.stringify(P)); /* [giro 525] fotogrammi delle parate */
+console.log('JSON525 ' + JSON.stringify({ parate: P.map(o => ({ sd: o.sd, hk: o.hk, ht: o.ht, act: o.act, cur: o.cur, ct: o.ct, terra: !!o.terra, vis: o.vis, vy: o.vy, by: o.by, lato: (o.lat != null ? o.lat : o.latG), pre: o.preTuffo || 0 })), partite: SEMI.length, g525: g525tot })); /* [giro 525] riga per il guardiano portiere-525 */
 await b.close(); srv.close(); process.exit(0);
