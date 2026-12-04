@@ -1,6 +1,6 @@
 {
- "versione": "7.999.230",
- "precedente": "7.999.229",
+ "versione": "7.999.231",
+ "precedente": "7.999.230",
  "quando": "2026-12-01T08:02:57.358Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
@@ -8,16 +8,16 @@
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro521-tabellone-curve in main (7.999.230)",
-  "Unione sviluppo/giro523-testa-compagno in main (7.999.230)"
+  "Unione sviluppo/giro525-parata-centrale in main (7.999.231)",
+  "Unione sviluppo/giro526-strisce-capelli in main (7.999.231)"
  ],
- "nota": "Giri 523 (compagno che incorna sale con la clip di testa, PO-664) e 521 (maxischermo delle curve misurato su 14 stadi, PO-593 non riprodotto). Rilascio a mano (PO 03/12 23:13).",
+ "nota": "Giri 525 (il portiere non si tuffa più prima del tiro, PO-676) e 526 (fascia bianca fra capelli e fronte non riprodotta, PO-678). Rilascio a mano (PO 03/12 23:13 e 04/12).",
  "treno": {
   "tipo": "banco della madre",
   "guardiani": 6,
   "verdi": 6,
-  "dettaglio": "testa-380 6/6 + rosso, tabellone-521 14/14 + rosso, test:logic, save-compat, deploy-326, mappa-unica"
+  "dettaglio": "portiere-525 0/8 + rosso, capelli-526 + rosso, test:logic, save-compat, deploy-326, mappa-unica"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-03T23:00:00Z"
+ "data": "2026-12-04T07:45:00Z"
 }

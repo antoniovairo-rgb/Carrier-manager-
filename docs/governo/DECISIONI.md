@@ -2340,3 +2340,7 @@ PO: «ha senso portare il gioco sul progetto beta?» → «Sposta tutto subito»
 ## 03/12 23:13 Roma — rilasci senza conferma e notte
 PO: «La 7.999.229 è già online (l'ho verificata). Il prossimo rilascio è la 7.999.230. Unisci e rilascia i giri finiti senza chiedermi conferma, salvo quando c'è una mia decisione da prendere. Fra le 23 e le 7 non farmi domande: lavora e lasciami il riepilogo per la mattina.»
 PO 23:39: «Leggi docs/governo/LEZIONI-MADRE.md e applicalo da subito.»
+
+## 04/12 08:10 Roma — rilasci senza sosta
+PO: «Il sito mostra la 230» (verifica della 7.999.230 sul sito).
+PO: «I rilasci devono essere senza sosta fino a quando c'è backlog» → ogni giro finito si unisce e si rilascia subito, senza attese, finché c'è backlog.
