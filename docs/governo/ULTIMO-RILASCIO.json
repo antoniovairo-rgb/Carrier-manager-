@@ -1,30 +1,29 @@
 {
- "versione": "7.999.249",
- "precedente": "7.999.248",
- "quando": "2026-12-04T20:57:00Z",
+ "versione": "7.999.250",
+ "precedente": "7.999.249",
+ "quando": "2026-12-04T22:59:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro567-rigori-tempo-scena in main (7.999.249)",
-  "Unione sviluppo/giro569-testa-pallone-fermo in main (7.999.249)",
-  "Unione sviluppo/giro570-sterzata in main (7.999.249)",
-  "Unione sviluppo/giro572-doppio-passo in main (7.999.249)",
-  "Unione sviluppo/giro557-controlli-2x in main (7.999.249)",
-  "Unione claude/project-thread-pkjtxd in main (7.999.249)",
-  "Unione claude/project-thread-pvj9lx in main (7.999.249)",
-  "Unione sviluppo/giro576-passaggi-cross in main (7.999.249)",
-  "Unione sviluppo/giro574-assist in main (7.999.249)"
+  "Unione sviluppo/giro573-abito-mister in main (7.999.250)",
+  "Unione sviluppo/giro577-esultanze in main (7.999.250)",
+  "Unione giro 579 (scivolate, diff netto) in main (7.999.250)",
+  "Unione giro 580 (scheda del mister) in main (7.999.250)",
+  "Unione sviluppo/giro578-velo-tacco in main (7.999.250)",
+  "Unione sviluppo/giro584-elastico in main (7.999.250)",
+  "Unione giro 582 (difesa, diff netto) in main (7.999.250)",
+  "Unione sviluppo/giro583-nomi-armo in main (7.999.250)"
  ],
- "nota": "Gesti fatti da noi (sterzata, doppio passo, rientro, finta, passaggi, cross), testa, rigori, assist, terza e quarta in Europa. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Mister in giacca, esultanze coi compagni, scivolate, scheda del mister, velo, tacco, elastico, gesti della difesa, nessun allenatore reale. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
   "guardiani": 31,
-  "verdi": 30,
-  "dettaglio": "ci-runner giro (guardiani dei giri 557, 567, 569, 570, 572, 574, 575, 576, europa-763 + 17 sentinelle): unico rosso rigori-296, dichiarato; rilascio-312 e trenino-317 su clone completo"
+  "verdi": 31,
+  "dettaglio": "ci-runner giro (12 guardiani dei giri) + giro validate-situations 18/18 sulla correzione del 582; rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T20:57:00Z"
+ "data": "2026-12-04T22:59:00Z"
 }
