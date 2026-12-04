@@ -12546,7 +12546,10 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
            const _el2D=_elLD+(_pinED-_elLD)*_wED;tLy=clamp(tPy+Math.tan(_el2D)*_hlD,0.4,26);}}
       }
       // Sprint 3D-11A: camera shake al gol — rumore sul target, decade in ~0.4s
-      if(shakePow>0.01){tPx+=Math.sin(now*24)*shakePow*0.7;tPz+=Math.cos(now*18)*shakePow*0.7;shakePow*=(1-dt*6);}else shakePow=0;
+      /* [giro 548 PO-582, riporta il giro 405 mai arrivato su main] col rosso __CPM_NO_G548 la scossa resta qui, sul BERSAGLIO di posizione:
+         passa dal lerp di posizione (kp ~ dt*2) e dalle passate di regia che vengono dopo, e a schermo ne arriva pochissima (misura in
+         docs/sviluppo/RAPPORTO-giro548.md). Senza il rosso la scossa si scrive solo sul fotogramma DISEGNATO (blocco «SCOSSA DEL FOTOGRAMMA»). */
+      if(typeof window!=='undefined'&&window.__CPM_NO_G548){if(shakePow>0.01){const _ox548=Math.sin(now*24)*shakePow*0.7,_oz548=Math.cos(now*18)*shakePow*0.7;tPx+=_ox548;tPz+=_oz548;sr.current._sc548r={x:_ox548,z:_oz548,p:shakePow};shakePow*=(1-dt*6);}else shakePow=0;}
       // [7.63.0 BL-10] STACCO d'esito: al primo frame drammatico TAGLIO NETTO (niente lerp) → regia TV, poi il punch-in stringe
       /* [7.306.0 collaudo PO «azione con rimorchio, un vero casino... la palla vola!» — chiude il residuo
          dichiarato nel 7.305.0] L'INQUADRATURA CONTIENE L'AZIONE. La rete del 7.305.0 agisce sul solo
@@ -14967,8 +14970,26 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
       }catch(_e301){}
       __w266c('R');
       if(typeof difesa520==='function'&&(!sr.current._t520||now-sr.current._t520>1500)){sr.current._t520=now;try{difesa520(renderer,scene,camera);}catch(_e520){}}/* [giro 520 · PO-736] autodifesa delle teste (trama o tela persa → testa nativa e ricottura) e scena per il testimone del taccuino; rosso __CPM_NO_G520 */
+      /* [giro 548 PO-582 — SCOSSA DEL FOTOGRAMMA, rosso __CPM_NO_G548] La scossa (gol, legno, rigore segnato) e' un effetto dello SCHERMO,
+         non una decisione della regia: si somma alla posizione della camera DISEGNATA dopo ogni passata (arbitro d'inerzia 7.521, lerp,
+         quadro dell'eroe 96a) e si toglie subito dopo il disegno: nessun lerp la smorza e la regia (codice 007) non la vede mai.
+         Ampiezza e decadimento quelli di prima (0,7 x potenza, x(1-6dt) a fotogramma); frequenze 24 e 18 rad al SECONDO (prima `now` era in
+         millisecondi: 24 rad/ms e' rumore a frequenza di fotogramma, un ronzio e non una scossa). Riporta il giro 405 (2323e8e). */
+      let _ap548=null;
+      if(!(typeof window!=='undefined'&&window.__CPM_NO_G548)){
+        if(shakePow>0.01&&camera){const _s548=now/1000,_ox548=Math.sin(_s548*24)*shakePow*0.7,_oz548=Math.cos(_s548*18)*shakePow*0.7;
+          sr.current._sc548r={x:_ox548,z:_oz548,p:shakePow};camera.position.x+=_ox548;camera.position.z+=_oz548;_ap548=[_ox548,_oz548];shakePow*=(1-dt*6);}
+        else shakePow=0;}
+      /* testimone (solo collaudo, window.__CPM_SCOSSA548 = []): per fotogramma la scossa chiesta (ox/oz/p) e la posizione della camera DISEGNATA
+         (cx/cz) e di REGIA (gx/gz = disegnata meno la scossa sommata qui) */
+      if(typeof window!=='undefined'&&Array.isArray(window.__CPM_SCOSSA548)&&camera){try{const W=window.__CPM_SCOSSA548,R=sr.current._sc548r,K=sr.current._k96;
+        if(W.length<6000)W.push({t:+now.toFixed(1),dt:+dt.toFixed(3),ph:(propsRef.current&&propsRef.current.matchPhase)||null,p:R?+R.p.toFixed(3):0,ox:R?+R.x.toFixed(4):0,oz:R?+R.z.toFixed(4):0,
+          cx:+camera.position.x.toFixed(4),cz:+camera.position.z.toFixed(4),gx:+(camera.position.x-(_ap548?_ap548[0]:0)).toFixed(4),gz:+(camera.position.z-(_ap548?_ap548[1]:0)).toFixed(4),k96:!!(K&&K.on)});
+      }catch(_e548){}}
+      sr.current._sc548r=null;
       if(sr.current._cut204!=null&&now-sr.current._cut204<300)renderer.clear();/* [giro 204] lo stacco della premiazione: 0,3 s di nero (il colore di sfondo e' quasi nero) */
       else if(!(typeof window!=='undefined'&&window.__CPM_ATT196===true&&!window.__CPM_NO_G196)){if(sr.current._noDis219)sr.current._noDis219=0;else if(!_pend219()){renderer.render(scene,camera);_vp469.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_vpOk469=true;/* [giro 469] la camera DISEGNATA, per il ritmo del mixer */}/* [giro 219] un tocco in coda passa prima del disegno */}/* [giro 196 PO-449] durante l'attesa dei corpi non si disegna: nessun fotogramma con corpi di riserva o in T-pose, nemmeno prima che la schermata opaca arrivi a schermo */
+      if(_ap548&&camera){camera.position.x-=_ap548[0];camera.position.z-=_ap548[1];camera.updateMatrixWorld();}/* [giro 548] la scossa vale solo per il fotogramma disegnato */
       sr.current._ap261f=0;sr.current._snapF261=null;if(sr.current._sosp261&&/^hl_/.test(P.matchPhase||'')&&!sr.current._sceneCut&&!sr.current._cutSnap)sr.current._sosp261=0;/* [giro 40 PO-261] la scena e' a schermo: da qui un salto torna visibile */
       if(sr.current._w232p){const _p232=sr.current._w232p;sr.current._w232p=null;_w232(_p232);}/* [7.999.162 PO-232] */
       if(typeof window!=='undefined'&&window.__CPM_T196W&&!(window.__CPM_ATT196===true&&!window.__CPM_NO_G196))_t196();/* [giro 196] testimone per fotogramma DISEGNATO */

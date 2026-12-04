@@ -103,6 +103,7 @@
     "pattinamento-451": "node pattinamento-451.mjs",
     "ferma-455": "node ferma-455.mjs",
     "volo-482": "node volo-482.mjs",
+    "scossa-548": "node scossa-548.mjs",
     "tiri-367": "node tiri-367.mjs",
     "festa-537": "node festa-537.mjs",
     "cronaca-testo-533": "node cronaca-testo-533.mjs && CPM_ROSSO533=1 node cronaca-testo-533.mjs",
