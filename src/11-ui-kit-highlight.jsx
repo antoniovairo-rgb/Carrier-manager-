@@ -123,6 +123,17 @@ const AvvisoSalienti290=({style})=>{
   if(typeof window!=='undefined'&&(window.__CPM_NO_G290||window.__CPM_NO_G246||window.__CPM_NO_G243||window.__CPM_NO_G166))return null;
   return <div data-cpm="avviso-290" style={{fontSize:FS.small,color:TH.muted,lineHeight:1.4,textAlign:"center",overflowWrap:"anywhere",...(style||{})}}>{/* [giro 318 · PO-605] testo del PO; rosso __CPM_NO_G318 = il testo vecchio */}{typeof window!=='undefined'&&window.__CPM_NO_G318?"Nella pre-partita puoi giocare solo i momenti salienti":"Vuoi giocare solo i momenti salienti? Lo scegli nel pre-partita"}</div>;
 };
+/* [giro 531 · PO-728, foto PO 01/12 «evita Scroll»] LE FINESTRE-DIALOGO STANNO IN UNA SCHERMATA. Nel confronto col procuratore (e nel
+   primo incontro, stesso impianto) le risposte erano tasti «lg» (13 px sopra e sotto, 71 px su due righe) e le parole avevano interlinea
+   1,6: al telefono del PO (testo ~10% piu' grande del banco) l'ultima risposta toccava il bordo e la finestra scorreva. Stesso testo e
+   meno aria: tasto-risposta 8 px sopra e sotto con interlinea 1,3 (tocco >= 44 px) e corpo FS.body come le parole, parole a interlinea 1,4, riquadro 8 px sopra e sotto, 4 px fra
+   le battute e 8 px sotto la figurina; nel primo incontro le quattro ambizioni (brevi) su due colonne. La cornice (testa, corpo, piede) resta quella del ModalPannello. Rosso __CPM_NO_G531 = com'era. */
+function _g531(){return !(typeof window!=='undefined'&&window.__CPM_NO_G531);}
+const risposta531=()=>_g531()?{padding:`${SP.sm}px ${SP.lg}px`,minHeight:44,lineHeight:1.3,fontSize:FS.body}:{};/* corpo delle risposte = corpo delle parole del procuratore (FS.body) */
+const parole531=()=>_g531()?1.4:1.6;
+const riquadro531=()=>_g531()?`${SP.sm}px ${SP.lg}px`:`${SP.md}px ${SP.lg}px`;/* riquadro delle parole: 8 px sopra e sotto invece di 12 */
+const testata531=m=>_g531()?SP.sm:m;/* aria fra la figurina e le parole */
+const battuta531=()=>_g531()?SP.xs:SP.sm;
 /* StatBar — refactor Ondata 1: default (ramp 80/65 · track TH.cardBorder · mb 8 · h 4) invariato.
    tone opt-in: 'attribute' = ramp NON allarmante · 'win'/'draw'/'loss'/... = colore semantico. */
 const StatBar=({label,value,tone,track,height=4,mb=8})=>{

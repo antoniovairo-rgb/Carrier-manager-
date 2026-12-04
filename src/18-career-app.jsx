@@ -9170,22 +9170,22 @@ const getThisWeekMatchday=()=>{
           footer={<div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:SP.sm}}>
             {_ci377Sel?<Btn v="primary" size="lg" fw onClick={_chiudi377}>Chiudi</Btn>
               :_ask377.opzioni.map(o=>(
-                <Btn key={o.id} v="secondary" size="lg" fw style={{textAlign:"left",justifyContent:"flex-start",color:TH.text,fontWeight:FW.semibold}}
+                <Btn key={o.id} v="secondary" size="lg" fw style={{textAlign:"left",justifyContent:"flex-start",color:TH.text,fontWeight:FW.semibold,...risposta531()}}
                   onClick={()=>setCi377Sel(o.id)}>{o.label}</Btn>))}
           </div>}>
           <div data-cpm="confronto23">
-            <div style={{display:"flex",alignItems:"center",gap:SP.md,marginBottom:SP.md}}>
+            <div style={{display:"flex",alignItems:"center",gap:SP.md,marginBottom:testata531(SP.md)}}>
               <Figurina tipo="procuratore" chiave={_nm377} larg={52} col={TH.primary}/>
               <div><div style={{fontSize:FS.subhead,fontWeight:FW.bold,color:TH.text}}>{_nm377}</div>
                 <div style={{fontSize:FS.small,color:TH.muted}}>Il tuo procuratore · rapporto {agentRapportTier(player.agent.rapport)}</div></div>
             </div>
             {_ci377Sel?(
-              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:`${SP.md}px ${SP.lg}px`,fontSize:FS.body,color:TH.text,lineHeight:1.6}}>«{AGENT_CHECKIN_REPLY[_ci377Sel]||"Ricevuto."}»</div>
+              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:riquadro531(),fontSize:FS.body,color:TH.text,lineHeight:parole531()}}>«{AGENT_CHECKIN_REPLY[_ci377Sel]||"Ricevuto."}»</div>
             ):(
-              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:`${SP.md}px ${SP.lg}px`,fontSize:FS.body,color:TH.text,lineHeight:1.6}}>
-                <div style={{marginBottom:SP.sm}}>«{_ask377.apertura}»</div>
-                {_ask377.ricordo&&<div style={{fontSize:FS.small,color:TH.txAmber,marginBottom:SP.sm,fontStyle:"italic"}}>«{_ask377.ricordo}»</div>}
-                <div style={{marginBottom:SP.sm}}>«{_ask377.lettura}»</div>
+              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:riquadro531(),fontSize:FS.body,color:TH.text,lineHeight:parole531()}}>
+                <div style={{marginBottom:battuta531()}}>«{_ask377.apertura}»</div>
+                {_ask377.ricordo&&<div style={{fontSize:FS.small,color:TH.txAmber,marginBottom:battuta531(),fontStyle:"italic"}}>«{_ask377.ricordo}»</div>}
+                <div style={{marginBottom:battuta531()}}>«{_ask377.lettura}»</div>
                 <div style={{fontWeight:FW.bold}}>«{_ask377.domanda}»</div>
               </div>
             )}
@@ -9247,10 +9247,11 @@ const getThisWeekMatchday=()=>{
         <Modal open dismissable={false} width={440} title="Il primo incontro" pannelloCpm="procuratore253"
           footer={<div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:SP.sm}}>
             {!agentIntro.amb?(<>
+              <div data-cpm="ambizioni531" style={_g531()?{display:"grid",gridTemplateColumns:"1fr 1fr",gap:SP.sm}:{display:"contents"}}>{/* [giro 531] le quattro ambizioni sono brevi: su due colonne la finestra sta in una schermata (prima scorreva di 54-68 px) */}
               {_op376.map(o=>(
-                <Btn key={o.id} v="secondary" size="lg" fw style={{textAlign:"left",justifyContent:"flex-start",color:TH.text,fontWeight:FW.semibold}}
+                <Btn key={o.id} v="secondary" size="lg" fw style={{textAlign:"left",justifyContent:"flex-start",color:TH.text,fontWeight:FW.semibold,...risposta531(),...(_g531()?{padding:`${SP.sm}px ${SP.sm+2}px`,height:"100%",lineHeight:1.2}:{})}}
                   onClick={()=>setAgentIntro(a=>({...a,amb:o.id}))}>{o.label}</Btn>
-              ))}
+              ))}</div>
               <Btn v="ghost" fw onClick={()=>setAgentIntro(null)}>Ci penso ancora</Btn>
             </>):(<>
               <Btn v="primary" size="lg" fw onClick={_firma376}>{_firmaLbl376}</Btn>
@@ -9258,19 +9259,19 @@ const getThisWeekMatchday=()=>{
             </>)}
           </div>}>
           <div data-cpm="procuratore23">
-            <div style={{display:"flex",alignItems:"center",gap:SP.md,marginBottom:_sb(SP.md)/* [giro 97 PO-299 D18] 13,4 px fra la testata del procuratore e le sue parole. Rosso __CPM_NO_SPAZIO296 */}}>
+            <div style={{display:"flex",alignItems:"center",gap:SP.md,marginBottom:testata531(_sb(SP.md))/* [giro 97 PO-299 D18] 13,4 px fra la testata del procuratore e le sue parole. Rosso __CPM_NO_SPAZIO296 */}}>
               <Figurina tipo="procuratore" chiave={_nm376} larg={52} col={TH.primary}/>
               <div><div style={{fontSize:FS.subhead,fontWeight:FW.bold,color:TH.text}}>{_nm376}</div>
                 <div style={{fontSize:FS.small,color:TH.muted}}>Procuratore</div></div>
             </div>
             {!agentIntro.amb?(
-              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:`${SP.md}px ${SP.lg}px`,fontSize:FS.body,color:TH.text,lineHeight:1.6}}>
-                <div style={{marginBottom:SP.sm}}>«{_ln376.saluto}»</div>
-                <div style={{marginBottom:SP.sm}}>«{_ln376.ruolo}»</div>
+              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:riquadro531(),fontSize:FS.body,color:TH.text,lineHeight:parole531()}}>
+                <div style={{marginBottom:battuta531()}}>«{_ln376.saluto}»</div>
+                <div style={{marginBottom:battuta531()}}>«{_ln376.ruolo}»</div>
                 <div style={{fontWeight:FW.bold}}>«{_ln376.domanda}»</div>
               </div>
             ):(
-              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:`${SP.md}px ${SP.lg}px`,fontSize:FS.body,color:TH.text,lineHeight:1.6}}>«{_ln376.risposta}»</div>
+              <div style={{background:TH.surface2,borderRadius:RAD.md,padding:riquadro531(),fontSize:FS.body,color:TH.text,lineHeight:parole531()}}>«{_ln376.risposta}»</div>
             )}
           </div>
         </Modal>);
