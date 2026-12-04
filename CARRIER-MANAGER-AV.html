@@ -35082,6 +35082,34 @@ function _vert292(){try{const w=window.innerWidth;return _largo292()&&w>=640&&w<
 function _narrowLay292(){try{return window.innerWidth<640||_vert292();}catch(_e){return false;}}
 /* dito: puntatore grossolano su schermo >= 640 px (tablet). Sul telefono < 640 px non cambia mai niente. */
 /* [giro 221 PO-480] tempo dell'esitazione in hl_choose secondo la distanza del marcatore (valori del 7.916): lo usano il timer e le barre */
+/* ⚠️ [giro 533 · PO-732] LA RIGA DI CRONACA ENTRA INTERA NEL SUO SPAZIO. Tolto il taglio a tre righe, col testo di
+   sistema al 200% su 360 px la riga piu' lunga va su 7 righe e il sottopancia (ancorato dal basso) saliva sopra il
+   pannello delle statistiche: misurato 7.610 px² (360/200%) e 4.131-14.644 px² con il tasto Salta. Qui, solo quando
+   NON entra fra il fondo del pannello (o la cima del campo) e il suo fondo, il corpo scende a passi del 6% fino a un
+   pavimento del 72% del corpo di partenza; se nemmeno al pavimento entra, resta al pavimento e il testo resta intero
+   (meglio sopra il pannello che una frase senza fine). A testo normale entra sempre: zero cambi. Un ResizeObserver lo
+   rifa' quando cambia la scala o la larghezza; il calcolo riparte sempre dal corpo scritto da React (salvato al primo giro), quindi
+   e' idempotente e non si rincorre. Rosso __CPM_NO_G533 (torna il taglio a tre righe e questa funzione non agisce). */
+function adattaCronaca533(el){
+  if(!el||typeof window==='undefined'||window.__CPM_NO_G533)return;
+  const fai=()=>{try{
+    const box=el.closest('[data-cpm="com661"]');if(!box||!box.isConnected)return;
+    if(el.__fs533==null)el.__fs533=el.style.fontSize||'';el.style.fontSize=el.__fs533;
+    const base=parseFloat(getComputedStyle(el).fontSize);if(!(base>0))return;
+    const b=box.getBoundingClientRect();
+    const v=box.closest('[data-cpm="vista2d"]')||box.parentElement;
+    const pan=v?v.querySelector('[data-cpm="linguette918"]'):null;
+    const pr=pan?pan.getBoundingClientRect():null;
+    const tetto=(pr&&pr.height>0?pr.bottom:(v?v.getBoundingClientRect().top:0))+6;
+    const spazio=b.bottom-tetto;
+    if(!(spazio>0)||b.height<=spazio){el.dataset.scala533='1';return;}
+    let k=1;
+    for(let i=0;i<6&&box.getBoundingClientRect().height>spazio&&k>0.72;i++){k=Math.max(0.72,k-0.06);el.style.fontSize=(FS.body*k)+'px';}
+    el.dataset.scala533=String(Math.round(k*100)/100);
+  }catch(_e){}};
+  fai();
+  try{if(!el.__ro533&&typeof ResizeObserver!=='undefined'){el.__ro533=new ResizeObserver(()=>{if(el.__ro533busy)return;el.__ro533busy=1;fai();requestAnimationFrame(()=>{el.__ro533busy=0;});});el.__ro533.observe(el);}}catch(_e){}
+}
 function durataEsitazione221(dd){return dd>60?16000:dd>35?12000:9000;}
 function _tocco292(){try{return _pctab292()&&window.innerWidth>=640&&!!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches);}catch(_e){return false;}}
 /* [7.662.0 — L2 DELLA LIBRERIA AZIONI SALIENTI: IL COMPOSITORE, DIETRO IL VETRO.
@@ -47273,7 +47301,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                          <div style={{textAlign:"left",lineHeight:1.2}}><div style={{fontSize:FS.small,fontWeight:FW.bold,color:"#e8edf6",textShadow:"0 1px 6px rgba(0,0,0,0.8)"}}>{_n}</div>
                          <div style={{fontSize:FS.caption,color:"rgba(232,237,246,0.7)",textShadow:"0 1px 6px rgba(0,0,0,0.8)"}}>commento tecnico</div></div>
                        </div>);})()}
-                     <div /* ⚠️ [7.697.0 collaudo PO: «la telecronaca durante le azioni pericolose e' tagliata, deve leggersi per intera»] IL DIFETTO ERA MIO E DI MEZZA GIORNATA FA: per tenere il sottopancia su una riga avevo messo `nowrap` piu' i puntini, e una riga di telecronaca sta in una riga sola quasi mai. Il sottopancia serve a NON coprire l'azione, non a nascondere il testo: ora va a capo fino a tre righe, resta in basso e il testo si legge tutto. */ style={_sot695?{fontSize:FS.body,lineHeight:1.32,fontWeight:800,color:coms[0].color||"#e8edf6",textShadow:"0 2px 10px rgba(0,0,0,0.9)",letterSpacing:0.1,display:"-webkit-box",WebkitLineClamp:3,WebkitBoxOrient:"vertical",overflow:"hidden",maxWidth:"100%"}:{fontSize:FS.title,lineHeight:1.35,fontWeight:800,color:coms[0].color||"#e8edf6",textShadow:"0 2px 10px rgba(0,0,0,0.85), 0 0 26px rgba(0,0,0,0.5)",letterSpacing:0.2}}>{(!(typeof window!=='undefined'&&window.__CPM_NO_TC23)&&/^🎧\s*[^:«]+?:\s*/.test(String(coms[0].text||"")))?String(coms[0].text).replace(/^🎧\s*[^:«]+?:\s*/,""):coms[0].text}</div>
+                     <div /* ⚠️ [7.697.0 collaudo PO: «la telecronaca durante le azioni pericolose e' tagliata, deve leggersi per intera»] IL DIFETTO ERA MIO E DI MEZZA GIORNATA FA: per tenere il sottopancia su una riga avevo messo `nowrap` piu' i puntini, e una riga di telecronaca sta in una riga sola quasi mai. Il sottopancia serve a NON coprire l'azione, non a nascondere il testo: ora va a capo fino a tre righe, resta in basso e il testo si legge tutto. */ data-cpm="com661-testo" ref={adattaCronaca533} style={_sot695?((typeof window!=='undefined'&&window.__CPM_NO_G533)?{fontSize:FS.body,lineHeight:1.32,fontWeight:800,color:coms[0].color||"#e8edf6",textShadow:"0 2px 10px rgba(0,0,0,0.9)",letterSpacing:0.1,display:"-webkit-box",WebkitLineClamp:3,WebkitBoxOrient:"vertical",overflow:"hidden",maxWidth:"100%"}:{fontSize:FS.body,lineHeight:1.32,fontWeight:800,color:coms[0].color||"#e8edf6",textShadow:"0 2px 10px rgba(0,0,0,0.9)",letterSpacing:0.1,display:"block",overflowWrap:"anywhere",maxWidth:"100%"})/* ⚠️ [giro 533 · PO-732] NIENTE TAGLIO A TRE RIGHE. Col testo di sistema al 130-200% la riga piu' lunga del repertorio va su 4-7 righe e il taglio a tre (WebkitLineClamp 3) si mangiava la fine della frase: misurato 6 misure tagliate su 9 (360/375/412 px x 130/200%). Al 100% la riga piu' lunga sta in 3 righe, quindi a testo normale non cambia un pixel. Il sottopancia e' ancorato dal basso (bottom 11%): le righe in piu' crescono VERSO L'ALTO, mai nella colonna delle voci sotto. Guardiano npm run cronaca-testo-533, rosso __CPM_NO_G533 (torna il taglio). */:{fontSize:FS.title,lineHeight:1.35,fontWeight:800,color:coms[0].color||"#e8edf6",textShadow:"0 2px 10px rgba(0,0,0,0.85), 0 0 26px rgba(0,0,0,0.5)",letterSpacing:0.2}}>{(!(typeof window!=='undefined'&&window.__CPM_NO_TC23)&&/^🎧\s*[^:«]+?:\s*/.test(String(coms[0].text||"")))?String(coms[0].text).replace(/^🎧\s*[^:«]+?:\s*/,""):coms[0].text}</div>
                      {!_sot695&&(<div data-cpm="minuto-cronaca-v2" style={{marginTop:5,fontSize:FS.caption,fontWeight:700,color:TINTE.oro,fontFamily:FONT_TV,fontSize:FS.body}}>{(coms[0].t??clock)}′</div>)}
                      {/* ⚠️ [7.788.0 — LA VOCE DEL MISTER SOTTO IL RACCONTO, E PIU' GRANDE. Richiesta PO in
                          collaudo, con fotografia al 69' di FC Mer 3-0 FC Gri: «le indicazioni del mister
