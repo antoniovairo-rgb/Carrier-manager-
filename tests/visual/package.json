@@ -608,6 +608,7 @@
     "capelli-526": "node capelli-526.mjs",
     "teste-chiare-532": "node teste-chiare-532.mjs",
     "macchie-556": "node macchie-556.mjs",
+    "naso-596": "node naso-596.mjs",
     "respiro-534": "node respiro-534.mjs",
     "stempiati-554": "node stempiati-554.mjs && CPM_NO554=1 node stempiati-554.mjs",
     "sguardo-564": "CPM_FOTO=0 CPM_GIUDICA=1 node misura-564.mjs && CPM_FOTO=0 CPM_ROSSO=1 CPM_GIUDICA=1 node misura-564.mjs",
