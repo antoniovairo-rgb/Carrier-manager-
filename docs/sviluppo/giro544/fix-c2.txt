@@ -1,0 +1,31 @@
+11:30:54
+verde provocata gi16 {"lab":"↗️ Cross teso","ovl":"Cross da gol — il portiere dice no a il compagno","sp":"saved","pas":">cross_goal>assist_shot>deflect","minGB":1.59,"rev":true}
+verde provocata gi42 {"lab":"🦶 Cross d'esterno","ovl":"Cross da gol — il portiere dice no a il compagno","sp":"saved","pas":">cross_goal>assist_shot>deflect","minGB":1.57,"rev":true}
+verde copertura insufficiente: secondo giro 1
+verde gioco s5/7 fine playing (tetto) scene 6 parate 0
+verde gioco s5/2021 fine playing (tetto) scene 4 parate 1
+    gioco s5/2021 «🔁 Uno-due con GÜNTHER» g=assist:saved key=chance minGB=2.0 tiro=-16182 tuffo=-13490 rev=true via=riserva+wpa cop=-1.1 dur=36264 fr=131 pa=>assist_recv>assist_shot>deflect «Assist servito — GÜNTHER si fa parare il tiro»
+verde prova s5/7 fine playing (tetto) scene 6 parate 0
+verde prova s5/2021 fine playing (tetto) scene 4 parate 1
+    prova s5/2021 «🔁 Uno-due con GÜNTHER» g=assist:saved key=chance minGB=2.5 tiro=-15672 tuffo=-12643 rev=true via=riserva+wpa cop=-1.1 dur=34381 fr=130 pa=>assist_recv>assist_shot>deflect «Assist servito — GÜNTHER si fa parare il tiro»
+verde gioco s5/7 (ripetuta 1) fine ended scene 6 parate 0
+verde gioco s5/2021 (ripetuta 1) fine playing (tetto) scene 4 parate 1
+    gioco s5/2021 «🔁 Uno-due con GÜNTHER» g=assist:saved key=chance minGB=1.8 tiro=-12638 tuffo=-11047 rev=true via=scena-tiro+wpa cop=-0.95 dur=30597 fr=135 pa=>assist_recv>assist_shot>deflect «Assist servito — GÜNTHER si fa parare il tiro»
+verde prova s5/7 (ripetuta 1) fine playing (tetto) scene 6 parate 0
+verde prova s5/2021 (ripetuta 1) fine playing (tetto) scene 4 parate 1
+    prova s5/2021 «🔁 Uno-due con GÜNTHER» g=assist:saved key=chance minGB=2.4 tiro=-18358 tuffo=-16671 rev=true via=scena-tiro+wpa cop=-1.25 dur=31411 fr=128 pa=>assist_recv>assist_shot>deflect «Assist servito — GÜNTHER si fa parare il tiro»
+2 scene provocate giudicate su 2; 
+VERDE parate 6 (tiro del compagno 4) · sul ramo cross_goal 2 · non giudicabili 0 · scene incomplete 0 · difetti 0
+rosso provocata gi16 {"lab":"↗️ Cross teso","ovl":"Cross da gol — il portiere dice no a il compagno","sp":"saved","pas":">cross_goal>deflect","minGB":13.65,"rev":true}
+rosso provocata gi42 {"lab":"🦶 Cross d'esterno","ovl":"Cross da gol — il portiere dice no a il compagno","sp":"saved","pas":">cross_goal>deflect","minGB":9.61,"rev":true}
+rosso prova s5/7 fine playing (tetto) scene 6 parate 0
+rosso prova s5/2021 fine playing (tetto) scene 4 parate 1
+    prova s5/2021 «🔁 Uno-due con GÜNTHER» g=assist:saved key=chance minGB=25.9 tiro=-9979 tuffo=null rev=true via=scena-tiro+wpa cop=-0.9 dur=27493 fr=126 pa=>assist_recv>cross_goal>deflect «Assist servito — GÜNTHER si fa parare il tiro»
+2 scene provocate giudicate su 2; 
+ROSSO parate 3 (tiro del compagno 1) · sul ramo cross_goal 3 · non giudicabili 0 · scene incomplete 0 · difetti 3
+  · prova s5/2021 «🔁 Uno-due con GÜNTHER» «Assist servito — GÜNTHER si fa parare il tiro» minGB 25.9
+  · provocata gi16 «Cross da gol — il portiere dice no a il compagno» minGB 13.7 (>cross_goal>deflect)
+  · provocata gi42 «Cross da gol — il portiere dice no a il compagno» minGB 9.6 (>cross_goal>deflect)
+✅ parata-100 verde · il rosso si vede
+FINE uscita 0
+12:19:04
