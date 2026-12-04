@@ -18057,6 +18057,14 @@ function ThreeMatchView(props){
       v.set(tn?tn.x:0,1.4,thr).project(camera);const bocca=[+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(4)];v.set(tn?tn.x:0,1.4,thr-3).project(camera);const dentro3=[+v.x.toFixed(3),+v.y.toFixed(3),+v.z.toFixed(4)];
       const bimbi=[];(typeof _mascots!=='undefined'?_mascots:[]).forEach(mm=>{const gq=mm&&mm.glb911&&mm.glb911.root;const o=(gq&&gq.visible)?gq:((mm&&mm.c&&mm.c.visible)?mm.c:null);if(o)bimbi.push([+o.position.x.toFixed(2),+o.position.z.toFixed(2)]);});
       return {fase:P.matchPhase||null,t:+walkT.toFixed(2),g411:_G411,bimbi,tun:tn?{x:tn.x,z1:tn.z1,L:+(+tn.L).toFixed(2),stile:tn.stile,g411:g||null}:null,prof,bocca,dentro3,corpi,ombre:!!(renderer&&renderer.shadowMap&&renderer.shadowMap.enabled),cam:[+camera.position.x.toFixed(1),+camera.position.y.toFixed(1),+camera.position.z.toFixed(1)]};}catch(e){return {errore:String(e&&e.message)};}};
+    /* [giro 529 PO-722 b] testimone INERTE (solo banco): `__CPM_T529(nx,ny)` = il primo oggetto visibile e opaco sotto un punto del quadro
+       (NDC), corpi esclusi; serve a dare un nome a cio' che il giocatore vede dietro la bocca del tunnel. Nessuna scrittura sulla scena. */
+    if(typeof window!=='undefined'&&(_CPM_TEST||window.__CPM_REC))window.__CPM_T529=(nx,ny)=>{try{const T=THREE;const rc=new T.Raycaster();rc.setFromCamera(new T.Vector2(nx,ny),camera);
+      const vis=o=>{for(let q=o;q;q=q.parent){if(q.visible===false||q.isSkinnedMesh||q.isBone)return false;}return true;};const L=[];scene.traverse(o=>{if(o.isMesh&&vis(o))L.push(o);});
+      const H=rc.intersectObjects(L,false);const out=[];for(const h of H){const o=h.object,m=Array.isArray(o.material)?o.material[0]:o.material;const bb=new T.Box3().setFromObject(o);
+        out.push({d:+h.distance.toFixed(2),p:[+h.point.x.toFixed(2),+h.point.y.toFixed(2),+h.point.z.toFixed(2)],g:(o.geometry&&o.geometry.type)||o.type,gp:o.geometry&&o.geometry.parameters?JSON.stringify(o.geometry.parameters).slice(0,120):null,
+          bb:[bb.min.x,bb.max.x,bb.min.y,bb.max.y,bb.min.z,bb.max.z].map(q=>+q.toFixed(2)),mat:m?m.type:null,col:m&&m.color?m.color.getHexString():null,map:!!(m&&m.map),tr:!!(m&&m.transparent),op:m?m.opacity:null,k:(o.userData&&(o.userData.ost245||o.userData.k529))||null,nome:o.name||null});
+        if(!(m&&m.transparent&&m.opacity<0.9)||out.length>=4)break;}return out;}catch(e){return {errore:String(e&&e.message)};}};
     /* [giro 255, seguito di PO-510] testimone INERTE di tunnel-245/schieramento (solo con window.__CPM_G255W armato dalla sonda).
        INGRESSO: il posto di schieramento delle due file (x medio dei posti, estremi in z), a ogni fotogramma quanti sono arrivati al
        posto, la x media dei 23 corpi, quanti corpi sono nel quadro della camera e la loro altezza apparente media, le coppie di corpi
@@ -19708,7 +19716,14 @@ function ThreeMatchView(props){
         const _y=(_rf&&_rf.top)?Math.max(12,_rf.top-1.2):((!(typeof window!=='undefined'&&window.__CPM_NO_LED658B)&&_eh)?2.42:23.5);
         try{window.__CPM_LED23={y:+_y.toFixed(2),tetto:_rf&&_rf.top?+_rf.top.toFixed(2):null,tribuna:_eh?+_eh.toFixed(2):null};}catch(_e){}
         return _y;}catch(_e){return 23.5;}})();
-      _mkStriscione(0,-36.2,0,'#0a0c10','#ffb020',_vn658,_yLed668,true,28,2.4);
+      /* [giro 529 PO-722 b, foto PO 7.999.223 «all'ingresso dal tunnel ... il nero come sfondo», precisazione 01/12 «era uno sfondo nero nel
+         tunnel molto invadente» — rosso __CPM_NO_G529] MISURATO (misura-529, notte, telefono, ingresso a 2 s): negli stadi senza copertura
+         (catino, sudamericano) il pannello LED del nome (28 x 2,4, fondo #0a0c10 a puntini) scende a 2,42 e sul lato Ovest sta a z -36,2,
+         cioe' DAVANTI al tubo del tunnel e alle panchine, fra x -14 e 14: l'8,1% (sudamericano) e il 6,6% (catino) del quadro 3D erano pixel
+         neri di quel pannello, sopra e ai lati della bocca, e attraversava il varco del tunnel (invariante 245). Ora, quando il pannello e'
+         basso, sul lato del tunnel non si disegna: il nome resta sul pannello del lato Est. Con la copertura (quota >= 12) non cambia nulla. */
+      if(!(_yLed668<12&&!(typeof window!=='undefined'&&window.__CPM_NO_G529)))_mkStriscione(0,-36.2,0,'#0a0c10','#ffb020',_vn658,_yLed668,true,28,2.4);
+      try{if(typeof window!=='undefined')window.__CPM_LED529={y:+_yLed668.toFixed(2),ovest:!(_yLed668<12&&!window.__CPM_NO_G529)};}catch(_e){}
       _mkStriscione(0,36.2,Math.PI,'#0a0c10','#ffb020',_vn658,_yLed668,true,28,2.4);/* [7.661.0] piu' lungo (19->28) e piu' in alto (20,5->23,5), come chiesto in collaudo */
     }catch(_e658){}}/* [7.659.0] PO in collaudo: «un po piu grande ed in alto, all altezza della copertura» — y 9,2 -> 20,5 (il bordo gradinata sta a 23-26), pannello 14x1.6 -> 19x2.2 */
     const _stadHN=stadiumHomeName||homeClub?.n||"",_stadAN=stadiumAwayName||"";const _stadHNat=stadiumHomeNat||homeClub?.nat||"",_stadANat=stadiumAwayNat||"";const _stadHId=stadiumHomeId||homeClub?.id||"",_stadAId=stadiumAwayId||"";
