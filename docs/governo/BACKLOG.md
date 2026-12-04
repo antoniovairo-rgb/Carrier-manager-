@@ -232,6 +232,7 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-760 | 04/12 16:00 | dal giro 556 (punti aperti): ali del naso ancora scure al tramonto; scene senza la luce D532 non misurate | difetto (volti) | IN CODA · n° 3 | in coda | — | — | RAPPORTO-giro556 |
 | PO-761 | 04/12 16:15 | dal giro 568 (punti aperti): la testa 3D è più larga o stretta del 4-11% rispetto alla figurina (lente delle figurine ignota); i brizzolati lisci non vengono letti come grigi | difetto (volti) | IN CODA · n° 4 | in coda | — | — | RAPPORTO-giro568 |
 | PO-762 | 04/12 16:00 | dal giro 563 (punti aperti): in k6/k22 il registro conta 1 assist e la pagella 2 | difetto (partita, pagella) | IN CODA · n° 5 | in coda | — | — | RAPPORTO-giro563 |
+| PO-763 | 04/12 18:46 | PO (foto della Classifica Liga Anatolica, solo 1ª e 2ª con la barra di qualificazione): «La terza non si qualifica in nessuna coppa??» e poi (18:47) «Almeno terza e quarta le premierei con Europa League e conferenze, è fattibile?» — misurato: nelle prime divisioni senza serie B (Lusitana, Oranje, Belga, Anatolica) il rollover dava l'Europa solo alle prime 2 (Sprint 86, ripresa dal giro 530) | regola (carriera, coppe europee) | IN CORSA · ramo claude/project-thread-pkjtxd: 1ª-2ª Coppa dei Campioni, 3ª Coppa Europa, 4ª Conference; guardiano europa-763 | in corsa | — | europa-763 (__CPM_NO_G763) | docs/sviluppo/RAPPORTO-PO763.md |
 
 ## Storico — voci chiuse (547)
 

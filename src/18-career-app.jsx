@@ -5830,7 +5830,7 @@ const getThisWeekMatchday=()=>{
     let _lastShiftPre=null; // Sprint 110
     // Sprint 85: euro position pre-computed for notification — _willEuroPre moved below pair/relegation to add tier guards
     const _eposPre=_sfPre.findIndex(t=>(t.id&&t.id===_myIdPre)||(t.n&&t.n===(player.club?.n||player.club?.id)));
-    const _euroCompPre=_eposPre<=3?"UCL":_eposPre<=5?"UEL":"UECL";// 5.50.4: allineato al display (1-4 UCL · 5-6 UEL · 7 UECL)
+    const _euroCompPre=coppaPerPosto763(_myLgPre,_eposPre);/* [PO-763] tabella unica posto→coppa */// 5.50.4: allineato al display (1-4 UCL · 5-6 UEL · 7 UECL)
     // Sprint 84: compute which clubs move between leagues this season
     const _pairPre=_myLgPre?LEAGUE_PAIRS.find(([u,l])=>u===_myLgPre||l===_myLgPre):null;
     if(_pairPre&&(player.proStatus||"u18")==="pro"&&_nTPre>=6){
@@ -6138,7 +6138,7 @@ const getThisWeekMatchday=()=>{
         const _epos=sortedForShifts.findIndex(t=>(t.id&&t.id===(p.club?.id||p.club?.n))||(t.n&&t.n===(p.club?.n||p.club?.id)));
         // Sprint 86: leghe minori (senza coppia, es. Primeira Liga) top 2; leghe maggiori top 4
         if(_epos>=0&&_epos<=(_g530()?postiEuropa530(p.club?.lg)-1:(_pairPre?6:1))){/* [giro 530] la regola unica */// 5.50.4: top 7 nelle leghe maggiori (1-4 UCL,5-6 UEL,7 UECL)
-          const _ec=_epos<=3?"UCL":_epos<=5?"UEL":"UECL";
+          const _ec=coppaPerPosto763(p.club?.lg,_epos);/* [PO-763] tabella unica posto→coppa */
           const _minP=_ec==="UCL"?78:_ec==="UEL"?62:50;
           const _maxP=_ec==="UCL"?99:_ec==="UEL"?88:74;
           const _epool=CLUBS.filter(c=>((((_newOvPre||{})[c.id])||c.lg)!==(nextClub84?.lg||p.club?.lg||"Lega A"))/* [7.162.0 CAL-F9] override-aware (pool post-rollover) */&&!c.isU18&&c.p>=_minP&&c.p<=_maxP); // Sprint 85: usa nextClub84.lg
@@ -10408,7 +10408,7 @@ const getThisWeekMatchday=()=>{
           :_isSecondDiv96
           ?(i)=>{if(i===0)return"champ";if(i<3)return"promo";if(i>=N-3&&N>6&&!_noRel98)return"rel";return null;}
           :(i)=>{const _pe=_g530()?postiEuropa530(selLg):7;/* [giro 530 · PO-726] i posti europei sono quelli che il rollover premia davvero */
-            if(i===0)return"champ";if(i<Math.min(4,_pe))return"cl";if(i<Math.min(6,_pe))return"el";if(i===6&&_pe>6)return"conf";if(i>=N-3&&N>6&&!_noRel98)return"rel";return null;};
+            if(i===0)return"champ";if(i<_pe){const _c763=coppaPerPosto763(selLg,i);return _c763==="UCL"?"cl":_c763==="UEL"?"el":"conf";}/* [PO-763] il colore e' la coppa che il rollover assegna davvero */if(i>=N-3&&N>6&&!_noRel98)return"rel";return null;};
         const _pe530=_g530()?postiEuropa530(selLg):7;
         return(
         <div style={{display:"flex",flexDirection:"column",gap:8}}>
@@ -10466,7 +10466,7 @@ const getThisWeekMatchday=()=>{
                 ?[[ZONE_COLORS.champ,"🏆 Campione Primavera"]]
                 :_isSecondDiv96
                 ?[[ZONE_COLORS.champ,"🏆 Campione (promossa)"],[ZONE_COLORS.promo,"⬆ Promosse (2-3)"],...(_noRel98?[]:[[ZONE_COLORS.rel,"⬇ Retrocesse (ultime 3)"]])]
-                :[[ZONE_COLORS.champ,"🏆 Campione"],[ZONE_COLORS.cl,"⬆ CL (1-"+Math.min(4,_pe530)+")"],...(_pe530>4?[[ZONE_COLORS.el,"🟠 EL (5-6)"]]:[]),...(_pe530>6?[[ZONE_COLORS.conf,"🟢 Conf. (7)"]]:[]),...(_noRel98?[]:[[ZONE_COLORS.rel,"⬇ Retrocesse"]])]).map(([c,l])=>(
+                :[[ZONE_COLORS.champ,"🏆 Campione"],..._leg763(selLg,_pe530).map(([z,t])=>[ZONE_COLORS[z],t]),...(_noRel98?[]:[[ZONE_COLORS.rel,"⬇ Retrocesse"]])]).map(([c,l])=>(
                 <span key={l} style={{display:"inline-flex",alignItems:"center",gap:4,fontSize:FS.caption,color:TH.muted,fontWeight:FW.semibold}}><span style={{width:8,height:8,borderRadius:RAD.pill,background:c,display:"inline-block"}}/>{l}</span>
               ))}
             </div>
