@@ -157,9 +157,12 @@ const GESTI_PROMESSI=[
 /* [giro 584 PO-759] l'elastico (clip elastico584, fatta da noi sulla conduzione): gi93 torna «Elastico in area!». Rosso __CPM_NO_G584. */
 /* [giro 587 PO-759] la rabona (clip rabona587, fatta da noi sul passaggio): «Fascia chiusa» torna a offrire «Cross di rabona». Rosso __CPM_NO_G587. */
 const GESTI_COLLEGATI={velo:'velo578',tacco:'tacco576',elastico:'elastico584',rabona:'rabona587'};
+/* [giro 586 PO-759] il sombrero (clip sombrero586, fatta da noi sulla conduzione, e pallone sopra il difensore): in «Roulette sul difensore!»
+   la seconda azione torna «Sombrero sul difensore e tiro». Rosso __CPM_NO_G586 (di nuovo scollegato: l'azione non e' disegnabile e sparisce dalle opzioni). */
+GESTI_COLLEGATI.sombrero='sombrero586';
 const _G578={velo:1,tacco:1};
 function richiedeDi(t){const out=[];for(const [k,re] of GESTI_PROMESSI)if(re.test(t||""))out.push(k);return out;}
-function gestoCollegato(k){if(GESTI_COLLEGATI[k]&&!(_G578[k]&&typeof window!=='undefined'&&window.__CPM_NO_G578)&&!(k==='elastico'&&typeof window!=='undefined'&&window.__CPM_NO_G584)&&!(k==='rabona'&&typeof window!=='undefined'&&window.__CPM_NO_G587))return true;try{const w=typeof window!=='undefined'&&window.__CPM_GESTI_COLLEGATI;return !!(w&&w[k]);}catch(_e){return false;}}
+function gestoCollegato(k){if(GESTI_COLLEGATI[k]&&!(_G578[k]&&typeof window!=='undefined'&&window.__CPM_NO_G578)&&!(k==='elastico'&&typeof window!=='undefined'&&window.__CPM_NO_G584)&&!(k==='rabona'&&typeof window!=='undefined'&&window.__CPM_NO_G587)&&!(k==='sombrero'&&typeof window!=='undefined'&&window.__CPM_NO_G586))return true;try{const w=typeof window!=='undefined'&&window.__CPM_GESTI_COLLEGATI;return !!(w&&w[k]);}catch(_e){return false;}}
 function _noRichiede(){return typeof window!=='undefined'&&!!window.__CPM_NO_RICHIEDE;}
 function azioneDisegnabile(a){if(!a||_noRichiede())return true;return (a.richiede||[]).every(gestoCollegato);}
 function sitSospesa(sit){if(!sit||_noRichiede())return false;if((sit.richiede||[]).some(k=>!gestoCollegato(k)))return true;
@@ -412,7 +415,7 @@ S("⚡ Cross dal fondo — angolo stretto!",["area"],{x:[84,98],y:[12,28]},{x:[8
 
 /* DRIBBLING — AVANZATO */
 S("🔄 Roulette sul difensore!",["bordo","trequarti"],{x:[62,90],y:[20,80]},{x:[64,78],y:[28,72]},[
-  A("🔄 Roulette e tiro","tecnica",7,"goal","intercept",20),A("⚡ Finta, scatto e tiro","velocità",5,"goal","intercept",16),A("↩️ Appoggio sicuro al compagno","passaggio",2,"assist","intercept",8)],false,-1,"","off",null,{pressure:"medium",support:1,nearby_def:1,lanes:[]}),
+  A("🔄 Roulette e tiro","tecnica",7,"goal","intercept",20),A("🎩 Sombrero sul difensore e tiro","velocità",5,"goal","intercept",16)/* [giro 586 PO-759] era «⚡ Finta, scatto e tiro»: stesse stat ed esiti, il sombrero ha la sua clip (sombrero586) */,A("↩️ Appoggio sicuro al compagno","passaggio",2,"assist","intercept",8)],false,-1,"","off",null,{pressure:"medium",support:1,nearby_def:1,lanes:[]}),
 S("🌀 Elastico in area!",["area","bordo"],{x:[75,96],y:[20,80]},{x:[78,88],y:[28,72]},[
   A("🌀 Elastico e tiro netto","dribbling",4,"goal","intercept",20),A("💥 Tiro diretto senza finte","tiro",3,"goal","miss",13),A("↗️ Cross dopo dribbling","passaggio",4,"assist","intercept",10)],false,-1,"","off",null,{pressure:"medium",support:1,nearby_def:2,lanes:["overlap_right"],bs:"feet",it:"cross"/* [7.999.95 PO-087] titolo nuovo approvato dal PO; la parola «finta» spostava l'intento a dribbling: resta cross come prima */}/* [giro 584 PO-759] l'elastico ha la sua clip (elastico584): tornano il titolo e l'azione di prima del 7.999.95 */),
 S("🦵 Step-over e via!",["bordo","trequarti"],{x:[60,88],y:[20,80]},{x:[62,76],y:[28,72]},[
