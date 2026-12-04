@@ -31,7 +31,7 @@ const L = 400, AZ = (process.env.CPM_AZ || '0,35,-35').split(',').map(Number);
 
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
 const ctx = await b.newContext({ viewport: { width: 500, height: 500 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
-await p.addInitScript(([no, k]) => { if (no) window.__CPM_NO_G554 = 1; if (k) window.__CPM_K554 = JSON.parse(k); }, [NO, K554]);
+await p.addInitScript(([no, k, k8, x8, n8]) => { if (no) window.__CPM_NO_G554 = 1; if (k) window.__CPM_K554 = JSON.parse(k); /* [giro 568] */ if (k8) window.__CPM_K568 = JSON.parse(k8); if (x8) window.__CPM_X568 = x8; if (n8) window.__CPM_NO_G568 = 1; }, [NO, K554, process.env.CPM_K568 || '', process.env.CPM_X568 || '', process.env.CPM_NO568 === '1']);
 await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 });
 { const e = await p.evaluate(() => window.LAB_ERR); if (e) { console.log(e); process.exit(1); } }
 await p.evaluate(() => new Promise(r => _prep470(r)));
