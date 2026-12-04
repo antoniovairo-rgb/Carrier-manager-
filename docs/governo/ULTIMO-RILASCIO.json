@@ -1,6 +1,6 @@
 {
- "versione": "7.999.234",
- "precedente": "7.999.233",
+ "versione": "7.999.235",
+ "precedente": "7.999.234",
  "quando": "2026-12-01T08:02:57.358Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
@@ -8,17 +8,15 @@
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro528-acquisti-senza-soldi in main (7.999.234)",
-  "Unione sviluppo/giro531-confronto-procuratore in main (7.999.234)",
-  "Unione sviluppo/giro533-cronaca-testo-grande in main (7.999.234)"
+  "Unione sviluppo/giro530-zona-europa in main (7.999.235)"
  ],
- "nota": "Giri 528 (acquisti senza soldi spenti, PO-721), 531 (confronto col procuratore in una schermata, PO-728), 533 (cronaca col testo grande, PO-732). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Giro 530 (zona Europa con una regola sola, confronto col progetto dall'8a giornata, PO-726 + PO-741). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 11,
-  "verdi": 11,
-  "dettaglio": "acquisti-528, confronto-531, cronaca-testo-533 (verde + rosso), testo-grande-400 90/90, design-system, griglia-mobile, career-critical, test:logic, save-compat, deploy-326, mappa-unica"
+  "guardiani": 8,
+  "verdi": 8,
+  "dettaglio": "europa-530 + rosso, club-337, home-298, career-critical, test:logic, save-compat, deploy-326, mappa-unica"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T08:55:00Z"
+ "data": "2026-12-04T09:20:00Z"
 }
