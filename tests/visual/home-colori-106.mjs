@@ -13,6 +13,7 @@
       la fascia + barra non superano il 14% dell'altezza a 360x800.
    D  la frase «zona retrocessione» (avversario 18°, giocatore 7°) dice di CHI parla e sta su una riga sua, centrata sul
       riquadro (non sotto la colonna di una delle due squadre).
+   ROSSO B (giro 562): arma __CPM_NO_G106B + __CPM_NO_G456, perche' dal giro 456 il fondo del riquadro non e' piu' il colore del club.
    ROSSO: CPM_ROSSO=A|B|D (anche insieme, es. ABD) arma __CPM_NO_G106<lettera> e pretende che quella misura cada (su almeno un club per A/C/D, su tutti
    i colori vivi per B). Uso: CPM_CHROME=/opt/pw-browsers/chromium node home-colori-106.mjs  ·  CPM_FOTO=<dir> salva le foto. */
 import fs from 'node:fs'; import path from 'node:path';
@@ -101,9 +102,9 @@ async function FONDO(page) {
 
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
 const errs = [], esiti = [];
-const LETTERE = [...ROSSO].filter(k => 'ABD'.includes(k)); const rossi = LETTERE.map(k => '__CPM_NO_G106' + k);/* C: misura senza correzione, nessun braccio */
+const LETTERE = [...ROSSO].filter(k => 'ABD'.includes(k)); const rossi = LETTERE.flatMap(k => k === 'B' ? ['__CPM_NO_G106B', '__CPM_NO_G456'] : ['__CPM_NO_G106' + k]);/* [giro 562 PO-751] dal giro 456 il fondo del riquadro e' TINTE.sup per ogni club (coloriProssima456, src/01) e fondoClub106 si raggiunge solo sotto __CPM_NO_G456: il rosso B col solo __CPM_NO_G106B misurava rgb(26,30,39) su tutti e otto i club e non cadeva mai. Il difetto della foto 179 (colore sociale vivo pieno come fondo) torna solo spegnendo ENTRAMBE le correzioni. *//* C: misura senza correzione, nessun braccio */
 for (const id of CLUB) {
-  const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: FOTO ? 2 : 1, isMobile: true, hasTouch: true }); const page = await ctx.newPage(); await installCdnRoutes(page);
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: FOTO ? 2 : 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });/* [giro 562] il controllo RICARICA la pagina: col service worker del gioco le richieste ai CDN sfuggono alle rotte locali e la pagina resta bianca (stessa causa di PO-750, giro 555) */ const page = await ctx.newPage(); await installCdnRoutes(page);
   page.on('pageerror', e => errs.push(`${id} · ${String(e.message).slice(0, 120)}`));
   await page.addInitScript(INIT, { seme: 4242, tema: 'chiaro', rossi, save: SAVE });
   await page.addInitScript(() => { try { const v = sessionStorage.getItem('h106'); if (v) localStorage.setItem('cpm-v3', v); } catch (e) {} });
