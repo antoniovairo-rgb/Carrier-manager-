@@ -739,6 +739,27 @@ function ThreeMatchView(props){
       return()=>{};
     }
     renderer.setSize(W,H);renderer.setPixelRatio(isDesktop?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,1.5));
+    /* [giro 547 · PO-580 «risoluzione adattiva in partita sui telefoni lenti», riportato dal giro 404 mai arrivato su main] Sul telefono,
+       se il tempo del fotogramma resta lento per un tratto, il pixelRatio scende a passi di 0,25 fino a un PAVIMENTO dichiarato (1,0 = un
+       pixel di disegno per pixel CSS), e risale quando torna fluido. Isteresi su due soglie (lento > 1/24 s, fluido < 1/45 s, media mobile
+       del tempo reale del fotogramma) e su due durate (1,5 s di lento per scendere, 4 s di fluido per risalire, 2 s fra due passi); se dopo
+       una risalita torna lento entro 10 s, la risalita successiva aspetta il doppio (fino a 60 s: niente altalena). Solo telefono
+       (!isDesktop); sotto ?cpmtest=1 e' spenta come ogni regola di presentazione, la arma __CPM_ADATTA547. Testimone __CPM_ADA547 (sempre
+       scritto), rosso __CPM_NO_G547 (pixelRatio fisso come prima). Una chiamata a fotogramma, nessuna allocazione: il passo e'
+       setPixelRatio, che ridimensiona la tela (stessa dimensione CSS) e nient'altro. Guardiano npm run fluidita-547. */
+    const _a547={base:renderer.getPixelRatio(),pr:renderer.getPixelRatio(),pav:Math.min(renderer.getPixelRatio(),1.0),ft:1/60,lento:0,fluido:0,ult:0,giu:0,su:0,tSu:-1e9,attesa:4};
+    try{if(typeof window!=='undefined')window.__CPM_ADA547=_a547;}catch(_e547){}
+    const _adatta547=(now,raw)=>{try{_a547.n=(_a547.n|0)+1;_a547.raw=raw;
+      if(isDesktop||!(raw>0.001&&raw<1))return;
+      if(typeof window!=='undefined'&&(window.__CPM_NO_G547||(_CPM_TEST&&!window.__CPM_ADATTA547)))return;
+      const A=_a547;let fx=raw;if(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_FT547>0)fx=+window.__CPM_FT547;/* solo collaudo: tempo del fotogramma dichiarato dalla sonda (il banco headless non ha un telefono fluido); le durate restano in tempo vero */
+      A.ft=A.ft*0.9+fx*0.1;
+      if(A.ft>1/24){A.lento+=raw;A.fluido=0;}else if(A.ft<1/45){A.fluido+=raw;A.lento=0;}else{A.lento=0;A.fluido=0;}
+      if(now-A.ult<2000)return;
+      if(A.lento>=1.5&&A.pr>A.pav+1e-6){A.pr=Math.max(A.pav,+(A.pr-0.25).toFixed(2));renderer.setPixelRatio(A.pr);A.giu++;A.ult=now;A.lento=0;A.fluido=0;
+        if(now-A.tSu<10000)A.attesa=Math.min(60,A.attesa*2);}
+      else if(A.fluido>=A.attesa&&A.pr<A.base-1e-6){A.pr=Math.min(A.base,+(A.pr+0.25).toFixed(2));renderer.setPixelRatio(A.pr);A.su++;A.ult=now;A.tSu=now;A.lento=0;A.fluido=0;}
+    }catch(_e547){}};
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=isDesktop?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;
     /* [23/09 — BUDGET RENDERER della review ottimizzata, ricostruito dalla copia di recupero.
        Solo un TESTIMONE: dice a che densita' di pixel e con quali ombre sta girando la scena, cosi' il
@@ -4755,7 +4776,7 @@ function ThreeMatchView(props){
          «10u in 30 ms») il morsetto non morde. Con questo gancio la scena avanza del tempo davvero
          trascorso (tetto 0,3 s): pochi fotogrammi, ma nel tempo giusto. E' la regola del banco del
          06/09 vista dall'altro lato: chi rallenta il fotogramma non deve rallentare la partita. */
-      try{if(typeof window!=='undefined'&&window.__CPM_DTREAL)_rdt=Math.min(_raw708,0.3);}catch(_e819){}try{if((_CPM_TEST||_SIT_TEST)&&typeof window!=='undefined'&&window.__CPM_DTALT503){sr.current._alt503=!sr.current._alt503;_rdt=sr.current._alt503?1/60:0.1;}}catch(_e503){}/* [giro 503] solo collaudo (ingresso-285, bracci 503): dt di scena alterno 1/60 · 0,1 a ogni fotogramma, cioe' un fotogramma breve dopo uno lungo come sul runner conteso, deterministico su qualunque macchina */sr.current._dtReal708=Math.min(_raw708,0.3);if(_raw708>0.001&&_raw708<1)window.__CPM_FPS708=(window.__CPM_FPS708||60)*0.95+(1/_raw708)*0.05;/* [7.708.0 — IL TELEFONO DICHIARA I SUOI FPS] EMA del frame-rate reale, sempre attiva (una moltiplicazione a fotogramma): entra nel contesto delle bozze-nota, cosi' ogni nota KE del PO porta il numero che decide se il difetto «camera in tempo-di-scena» (riscalo revocato, verbale ai lerp) esiste sul suo dispositivo — vive solo sotto i 20fps. */last=now;const dt=(typeof window!=='undefined'&&window.__CPM_FROZEN)?0:_rdt;
+      try{if(typeof window!=='undefined'&&window.__CPM_DTREAL)_rdt=Math.min(_raw708,0.3);}catch(_e819){}try{if((_CPM_TEST||_SIT_TEST)&&typeof window!=='undefined'&&window.__CPM_DTALT503){sr.current._alt503=!sr.current._alt503;_rdt=sr.current._alt503?1/60:0.1;}}catch(_e503){}/* [giro 503] solo collaudo (ingresso-285, bracci 503): dt di scena alterno 1/60 · 0,1 a ogni fotogramma, cioe' un fotogramma breve dopo uno lungo come sul runner conteso, deterministico su qualunque macchina */sr.current._dtReal708=Math.min(_raw708,0.3);_adatta547(now,_raw708);/* [giro 547] risoluzione adattiva */if(_raw708>0.001&&_raw708<1)window.__CPM_FPS708=(window.__CPM_FPS708||60)*0.95+(1/_raw708)*0.05;/* [7.708.0 — IL TELEFONO DICHIARA I SUOI FPS] EMA del frame-rate reale, sempre attiva (una moltiplicazione a fotogramma): entra nel contesto delle bozze-nota, cosi' ogni nota KE del PO porta il numero che decide se il difetto «camera in tempo-di-scena» (riscalo revocato, verbale ai lerp) esiste sul suo dispositivo — vive solo sotto i 20fps. */last=now;const dt=(typeof window!=='undefined'&&window.__CPM_FROZEN)?0:_rdt;
       /* [7.536.0] IL TEMPO DI SCENA, ESPOSTO (solo collaudo). Le sonde misuravano finestre di OROLOGIO:
          headless, sotto la contesa di CPU di una passata piena, in un secondo d'orologio la scena vive
          una frazione di quello che vive a macchina scarica — e una misura di reattivita' («il difensore
@@ -12525,7 +12546,10 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
            const _el2D=_elLD+(_pinED-_elLD)*_wED;tLy=clamp(tPy+Math.tan(_el2D)*_hlD,0.4,26);}}
       }
       // Sprint 3D-11A: camera shake al gol — rumore sul target, decade in ~0.4s
-      if(shakePow>0.01){tPx+=Math.sin(now*24)*shakePow*0.7;tPz+=Math.cos(now*18)*shakePow*0.7;shakePow*=(1-dt*6);}else shakePow=0;
+      /* [giro 548 PO-582, riporta il giro 405 mai arrivato su main] col rosso __CPM_NO_G548 la scossa resta qui, sul BERSAGLIO di posizione:
+         passa dal lerp di posizione (kp ~ dt*2) e dalle passate di regia che vengono dopo, e a schermo ne arriva pochissima (misura in
+         docs/sviluppo/RAPPORTO-giro548.md). Senza il rosso la scossa si scrive solo sul fotogramma DISEGNATO (blocco «SCOSSA DEL FOTOGRAMMA»). */
+      if(typeof window!=='undefined'&&window.__CPM_NO_G548){if(shakePow>0.01){const _ox548=Math.sin(now*24)*shakePow*0.7,_oz548=Math.cos(now*18)*shakePow*0.7;tPx+=_ox548;tPz+=_oz548;sr.current._sc548r={x:_ox548,z:_oz548,p:shakePow};shakePow*=(1-dt*6);}else shakePow=0;}
       // [7.63.0 BL-10] STACCO d'esito: al primo frame drammatico TAGLIO NETTO (niente lerp) → regia TV, poi il punch-in stringe
       /* [7.306.0 collaudo PO «azione con rimorchio, un vero casino... la palla vola!» — chiude il residuo
          dichiarato nel 7.305.0] L'INQUADRATURA CONTIENE L'AZIONE. La rete del 7.305.0 agisce sul solo
@@ -14946,8 +14970,26 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
       }catch(_e301){}
       __w266c('R');
       if(typeof difesa520==='function'&&(!sr.current._t520||now-sr.current._t520>1500)){sr.current._t520=now;try{difesa520(renderer,scene,camera);}catch(_e520){}}/* [giro 520 · PO-736] autodifesa delle teste (trama o tela persa → testa nativa e ricottura) e scena per il testimone del taccuino; rosso __CPM_NO_G520 */
+      /* [giro 548 PO-582 — SCOSSA DEL FOTOGRAMMA, rosso __CPM_NO_G548] La scossa (gol, legno, rigore segnato) e' un effetto dello SCHERMO,
+         non una decisione della regia: si somma alla posizione della camera DISEGNATA dopo ogni passata (arbitro d'inerzia 7.521, lerp,
+         quadro dell'eroe 96a) e si toglie subito dopo il disegno: nessun lerp la smorza e la regia (codice 007) non la vede mai.
+         Ampiezza e decadimento quelli di prima (0,7 x potenza, x(1-6dt) a fotogramma); frequenze 24 e 18 rad al SECONDO (prima `now` era in
+         millisecondi: 24 rad/ms e' rumore a frequenza di fotogramma, un ronzio e non una scossa). Riporta il giro 405 (2323e8e). */
+      let _ap548=null;
+      if(!(typeof window!=='undefined'&&window.__CPM_NO_G548)){
+        if(shakePow>0.01&&camera){const _s548=now/1000,_ox548=Math.sin(_s548*24)*shakePow*0.7,_oz548=Math.cos(_s548*18)*shakePow*0.7;
+          sr.current._sc548r={x:_ox548,z:_oz548,p:shakePow};camera.position.x+=_ox548;camera.position.z+=_oz548;_ap548=[_ox548,_oz548];shakePow*=(1-dt*6);}
+        else shakePow=0;}
+      /* testimone (solo collaudo, window.__CPM_SCOSSA548 = []): per fotogramma la scossa chiesta (ox/oz/p) e la posizione della camera DISEGNATA
+         (cx/cz) e di REGIA (gx/gz = disegnata meno la scossa sommata qui) */
+      if(typeof window!=='undefined'&&Array.isArray(window.__CPM_SCOSSA548)&&camera){try{const W=window.__CPM_SCOSSA548,R=sr.current._sc548r,K=sr.current._k96;
+        if(W.length<6000)W.push({t:+now.toFixed(1),dt:+dt.toFixed(3),ph:(propsRef.current&&propsRef.current.matchPhase)||null,p:R?+R.p.toFixed(3):0,ox:R?+R.x.toFixed(4):0,oz:R?+R.z.toFixed(4):0,
+          cx:+camera.position.x.toFixed(4),cz:+camera.position.z.toFixed(4),gx:+(camera.position.x-(_ap548?_ap548[0]:0)).toFixed(4),gz:+(camera.position.z-(_ap548?_ap548[1]:0)).toFixed(4),k96:!!(K&&K.on)});
+      }catch(_e548){}}
+      sr.current._sc548r=null;
       if(sr.current._cut204!=null&&now-sr.current._cut204<300)renderer.clear();/* [giro 204] lo stacco della premiazione: 0,3 s di nero (il colore di sfondo e' quasi nero) */
       else if(!(typeof window!=='undefined'&&window.__CPM_ATT196===true&&!window.__CPM_NO_G196)){if(sr.current._noDis219)sr.current._noDis219=0;else if(!_pend219()){renderer.render(scene,camera);_vp469.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_vpOk469=true;/* [giro 469] la camera DISEGNATA, per il ritmo del mixer */}/* [giro 219] un tocco in coda passa prima del disegno */}/* [giro 196 PO-449] durante l'attesa dei corpi non si disegna: nessun fotogramma con corpi di riserva o in T-pose, nemmeno prima che la schermata opaca arrivi a schermo */
+      if(_ap548&&camera){camera.position.x-=_ap548[0];camera.position.z-=_ap548[1];camera.updateMatrixWorld();}/* [giro 548] la scossa vale solo per il fotogramma disegnato */
       sr.current._ap261f=0;sr.current._snapF261=null;if(sr.current._sosp261&&/^hl_/.test(P.matchPhase||'')&&!sr.current._sceneCut&&!sr.current._cutSnap)sr.current._sosp261=0;/* [giro 40 PO-261] la scena e' a schermo: da qui un salto torna visibile */
       if(sr.current._w232p){const _p232=sr.current._w232p;sr.current._w232p=null;_w232(_p232);}/* [7.999.162 PO-232] */
       if(typeof window!=='undefined'&&window.__CPM_T196W&&!(window.__CPM_ATT196===true&&!window.__CPM_NO_G196))_t196();/* [giro 196] testimone per fotogramma DISEGNATO */
