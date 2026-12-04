@@ -21,6 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, sleep } from './lib/harness.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 560 · PO-749] si aspetta il salvataggio, non un tempo fisso */
 import { apriCarriera166, apriPrompt166, gioca166 } from './lib/partita-166.mjs';
 import { festa } from './misura-202.mjs';
 import { fissaAvversario472, leggiScenario472, scenarioOk472 } from './scenario-472.mjs';
@@ -123,7 +124,7 @@ async function giudica(page, w, h, braccio, foto) {
 async function prepara(pc, init) {
   const A = await apriCarriera166({ vp: pc ? { width: PC[0], height: PC[1] } : { width: 375, height: 667 }, mobile: !pc, init, nome: 'Collaudo Salienti' });
   A.fx = await fissaAvversario472(A.page);/* [giro 472] avversario con nome fisso: una rinomina non cambia piu' la partita */
-  await apriPrompt166(A.page); const g = await gioca166(A.page, 'solo', { seme: SEME }); await sleep(1200);
+  await apriPrompt166(A.page); const g = await gioca166(A.page, 'solo', { seme: SEME }); await attendiSalvataggio543(A.page, { motivo: 'partita chiusa e salvata' });
   let n = 0; if (g.finita) { n = await riempi(A.page); await sleep(600); await festa(A.page); A.sc = await leggiScenario472(A.page); }
   return { A, g, n };
 }

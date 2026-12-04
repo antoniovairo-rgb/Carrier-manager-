@@ -21,6 +21,7 @@ if (!process.argv[2]) {
   console.log('✅ testata-209 verde (intervista col club della partita) e il rosso si vede'); process.exit(0);
 }
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 560 · PO-749] si aspetta il salvataggio, non un tempo fisso */
 const SC = process.argv[2] || 'post'; const ROSSO = process.argv[3] === 'rosso';
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.json', import.meta.url)));
 const srv = await startServer(); const b = await launchBrowser();
@@ -42,7 +43,7 @@ const firma = async (id, type) => {
   await page.getByRole('button', { name: 'Accetta', exact: true }).first().click({ timeout: 8000 });
   await sleep(1500);
   for (let i = 0; i < 4; i++) { try { await page.getByText(/Continua|Inizia|Avanti/).first().click({ timeout: 2500 }); await sleep(700); } catch (e) { break; } }
-  await dismiss(); await sleep(1500);
+  await dismiss(); await attendiSalvataggio543(page, { motivo: 'firma salvata' });
   console.log('dopo firma', id, type, JSON.stringify(await pClub()));
 };
 const gioca = async () => {
@@ -92,7 +93,7 @@ if (SC === 'post') { // gioca col club A, firma per B tra fischio e intervista
     if (!ROSSO) { await leggiIntervista(); try { await page.locator('[data-cpm="intervista231"] button').filter({ hasText: /Chiudi/ }).first().click({ timeout: 5000 }); } catch (e) { console.log('chiudi intervista fallito'); } await sleep(1200); }
     await page.getByRole('button', { name: 'Accetta', exact: true }).first().click({ timeout: 8000 }); await sleep(1500);
     for (let i = 0; i < 4; i++) { try { await page.getByText(/Continua|Inizia|Avanti/).first().click({ timeout: 2500 }); await sleep(700); } catch (e) { break; } }
-    await sleep(1500); console.log('club ora', JSON.stringify(await pClub()), 'IV183', JSON.stringify(await page.evaluate(() => window.__CPM_IV183 || null)));
+    await attendiSalvataggio543(page, { motivo: 'seconda firma salvata' }); console.log('club ora', JSON.stringify(await pClub()), 'IV183', JSON.stringify(await page.evaluate(() => window.__CPM_IV183 || null)));
     if (ROSSO) await leggiIntervista();
   }
 } else if (SC === 'prestito') { // proprietario Moreira, prestito a Laguna

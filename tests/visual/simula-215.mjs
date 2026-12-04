@@ -18,6 +18,7 @@
    Uso: node simula-215.mjs · CPM_PARTE=verde|rosso · CPM_MISURA=1 (stampa e basta, esce 0) · CPM_CASI=titolare,panchina */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 560 · PO-749] si aspetta il salvataggio, non un tempo fisso */
 import { SCHERMI, mkSave, chiudiRassegna } from './misura-205.mjs';
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
 const PARTE = process.env.CPM_PARTE || 'tutto', MISURA = !!process.env.CPM_MISURA;
@@ -99,7 +100,9 @@ async function percorso(caso, flags, seed) {
     if (/\(sim\)|PASSA|ELIMINATO/.test(x.corpo)) toast = (x.corpo.match(/[^.·]{0,40}(\(sim\)|PASSA|ELIMINATO)[^·]{0,60}/) || [''])[0];
     if (x.mh > s0.mh && x.carriera) break; await sleep(400); }
   if (FOTO) await pg.screenshot({ path: `${FOTO}/${TAG}-${caso}-dopo.png` }).catch(() => {});
-  await sleep(8000); const y = await leggi(pg);
+  await sleep(8000);/* [giro 560] durata voluta: «dopo 8 s» stesso salvataggio (intestazione) */
+  await attendiSalvataggio543(pg, { motivo: 'salvataggio fermo dopo gli 8 s' });
+  const y = await leggi(pg);
   const L = y.last || {}; const cl = y.cupLast || {};
   info.dopo = { s215: x && x.s215, last: { goals: L.goals, assists: L.assists, rating: L.rating, minutesPlayed: L.minutesPlayed, matchStatus: L.matchStatus, score: L.homeScore + '-' + L.awayScore, simulated: L.simulated, yc: L.yellowCards }, cup: cl, md: y.mdRes, toast, passi, mh: s0.mh + '→' + y.mh, cupN: s0.cupN + '→' + y.cupN, goals: s0.goals + '→' + y.goals, tg: s0.tg + '→' + y.tg, matches: s0.matches + '→' + y.matches, tm: s0.tm + '→' + y.tm, week: s0.week + '→' + y.week };
   /* punteggio registrato nella voce (homeScore/awayScore = squadra dell'eroe / avversario nella voce di matchHistory? si legge anche la Coppa) */
@@ -118,7 +121,8 @@ async function percorso(caso, flags, seed) {
     g.push([P.benchStart === true && L.matchStatus === 'bench' && L.minutesPlayed === Math.max(0, 90 - (P.benchMin || 60)), `panchina: partita dalla panchina (benchStart ${P.benchStart}, in panchina all'avviso ${P.onBench}), voce «${L.matchStatus}» con ${L.minutesPlayed}' (atteso 90-${P.benchMin} = ${90 - (P.benchMin || 60)})`]);
   }
   g.push([!y.resume, `${caso}: nessuna ripresa della partita lasciata a meta' («${(y.resume || '').slice(0, 30)}»)`]);
-  await pg.reload({ waitUntil: 'load' }); await sleep(4000); try { await pg.getByText('Continua', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {} await sleep(3000);
+  await pg.reload({ waitUntil: 'load' }); await pg.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 60000 }).catch(() => {});
+  try { await pg.getByText('Continua', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {} await attendiSalvataggio543(pg, { motivo: 'salvataggio ricaricato' });
   const z = await leggi(pg);
   g.push([z.mh === y.mh && z.cupN === y.cupN && z.tg === y.tg && z.tm === y.tm && !z.avv && !(z.ph && /^(playing|walkout|hl_)/.test(z.ph)), `${caso}: dopo il ricaricamento stesso salvataggio (matchHistory ${z.mh}, Coppa ${z.cupN}, gol ${z.tg}, presenze ${z.tm}) e nessuna partita riaperta (fase ${z.ph})`]);
   g.push([errs.length === 0, `${caso}: errori ${errs.length} ${errs.length ? JSON.stringify(errs.slice(0, 2)) : ''}`]);

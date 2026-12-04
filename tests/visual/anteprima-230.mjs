@@ -14,6 +14,7 @@
    «Non giudicato» (partita non finita, scheda 4 o anteprima non trovate, avversario non in classifica) = rosso.
    Verde e rosso stampati per ultimi. Uso: cd tests/visual && CPM_CHROME=/opt/pw-browsers/chromium node anteprima-230.mjs */
 import { sleep } from './lib/harness.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 560 · PO-749] si aspetta il salvataggio, non un tempo fisso */
 import { apriCarriera166, apriPrompt166, gioca166, chiudi166 } from './lib/partita-166.mjs';
 import { festa } from './misura-202.mjs';
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
@@ -30,7 +31,7 @@ async function riempi(page) {
 }
 async function misura(page) {
   await page.setViewportSize({ width: 375, height: 667 }); await sleep(600);
-  await page.evaluate(() => { const d = document.querySelectorAll('[data-cpm="puntino200"]'); if (d[3]) d[3].click(); }); await sleep(600);
+  await page.evaluate(() => { const d = document.querySelectorAll('[data-cpm="puntino200"]'); if (d[3]) d[3].click(); }); await attendiSalvataggio543(page, { motivo: 'scheda 4 aperta, salvataggio fermo' });
   return page.evaluate(() => {
     const s = JSON.parse(localStorage.getItem('cpm-v3') || '{}'); const p = s.player || {};
     const wk = p.week || 1; const nx = [...(p.calendar || [])].filter(m => m && !m.played && (m.week | 0) > wk).sort((a, b) => (a.week | 0) - (b.week | 0))[0] || null;
@@ -54,7 +55,7 @@ async function attesaDopo(page, m) {
 }
 async function braccio(init) {
   const A = await apriCarriera166({ vp: { width: 375, height: 667 }, mobile: true, init, nome: 'Collaudo Salienti' });
-  await apriPrompt166(A.page); const g = await gioca166(A.page, 'solo', { seme: SEME }); await sleep(1200);
+  await apriPrompt166(A.page); const g = await gioca166(A.page, 'solo', { seme: SEME }); await attendiSalvataggio543(A.page, { motivo: 'partita chiusa e salvata' });
   let n = 0, m = null; if (g.finita) { n = await riempi(A.page); await sleep(600); await festa(A.page); m = await attesaDopo(A.page, await misura(A.page)); }
   return { A, g, n, m };
 }

@@ -6,6 +6,7 @@
    ROSSO (__CPM_NO_PRES214): nessuna presentazione, si va in campo con presentedClub ancora vuoto. Uso: node presentazione-214.mjs */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 560 · PO-749] si aspetta il salvataggio, non un tempo fisso */
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.json', import.meta.url)));
 const srv = await startServer(); const b = await launchBrowser(); const esito = {};
 const leggi = (page) => page.evaluate(() => { let p = null; try { const s = JSON.parse(localStorage.getItem('cpm-v3')); p = s.player || s; } catch (e) {} return { pres: p ? (p.presentedClub || '') : null, club: p && p.club ? p.club.id : null, fase: window.__CPM_PHASE ? window.__CPM_PHASE() : null }; });
@@ -30,7 +31,7 @@ for (const rosso of [false, true]) {
     await sleep(1500);
     try { await page.evaluate(() => window.__CPM_CAREER.dismiss()); } catch (e) {}
   }
-  await sleep(2500);
+  await attendiSalvataggio543(page, { motivo: 'presentazione e partita salvate' });
   const dopo = await leggi(page);
   const _e = { playMatch: pm, sala, passi, dopo };
   console.log((rosso ? 'rosso ' : 'verde ') + JSON.stringify(_e));

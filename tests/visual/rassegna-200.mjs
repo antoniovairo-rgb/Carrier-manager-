@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, sleep } from './lib/harness.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 560 · PO-749] si aspetta il salvataggio, non un tempo fisso */
 import { apriCarriera166, apriPrompt166, gioca166 } from './lib/partita-166.mjs';
 import { misuraFine } from './misura-200.mjs';
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
@@ -91,6 +92,7 @@ console.log('B) verde — partita intera (velocita\' 2)');
     /* dalla 4 si torna alla 2 coi puntini, poi Salta */
     await p.evaluate(() => { const d = document.querySelectorAll('[data-cpm="puntino200"]'); if (d[1]) d[1].click(); }); await sleep(400);
     const t2 = (await misuraFine(p) || {}).scheda;
+    await attendiSalvataggio543(p, { motivo: 'partita salvata prima di Salta' });
     const n0 = await storia(p); const salta = await clic(p, '[data-cpm="salta200"]');
     let n1 = n0, f1 = null; for (let i = 0; i < 30; i++) { await sleep(500); n1 = await storia(p); if (n1 > n0) break; }
     await sleep(800); f1 = await p.evaluate(() => document.querySelector('[data-cpm="rassegna200"]') ? 'rassegna ancora a schermo' : 'carriera');/* __CPM_PHASE resta all\'ultimo valore dopo lo smontaggio: si guarda il DOM */

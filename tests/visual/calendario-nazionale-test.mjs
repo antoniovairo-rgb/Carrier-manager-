@@ -8,6 +8,7 @@
       (non il club) e nessuna posizione in classifica.
    Rosso: CPM_RED=1 accende __CPM_NO_CAL35 e il guardiano deve fallire. */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 560 · PO-749] si aspetta il salvataggio, non un tempo fisso */
 const RED = process.env.CPM_RED === '1';
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
 const base = (w, extra) => ({ phase: 'career', player: Object.assign({ name: 'Probe Calendario', nation: 'Spagna', avatarId: 0, proStatus: 'pro', season: 12, week: w, age: 27, ovr: 90,
@@ -27,11 +28,11 @@ async function apriCon(sv, rosso) {
 /* il calendario vero lo genera il gioco al primo caricamento; poi, in una pagina NUOVA (una seconda navigazione nella stessa pagina
    resta vuota nel browser di prova), si carica il salvataggio con l'amichevole inserita */
 async function carica(save, rosso, w) {
-  const p1 = await apriCon(save, rosso); await sleep(1500);
+  const p1 = await apriCon(save, rosso); await attendiSalvataggio543(p1.page, { motivo: 'calendario generato e salvato' });
   const sv = await p1.page.evaluate(() => JSON.parse(localStorage.getItem('cpm-v3') || '{}')); await p1.page.close();
   const pl = sv.player || sv; pl.week = w; pl.calendar = (pl.calendar || []).filter(m => m.week !== w);
   pl.calendar.push({ matchday: 1470 + w, week: w, opponentId: 'nt-bel', opponentName: 'Belgio', isHome: true, played: false, result: null, type: 'national', competition: 'Amichevole Internazionale' });
-  const { page, errs } = await apriCon(sv, rosso); errs.push(...p1.errs); await sleep(1500);
+  const { page, errs } = await apriCon(sv, rosso); errs.push(...p1.errs); await attendiSalvataggio543(page, { motivo: 'salvataggio con amichevole caricato (bonifica)' });
   const R = await page.evaluate(() => {
     const sv = JSON.parse(localStorage.getItem('cpm-v3') || '{}'); const p = sv.player || sv; const cal = p.calendar || [];
     const lab = Array.from(document.querySelectorAll('div')).find(e => e.childElementCount === 0 && /^prossima partita$/i.test((e.textContent || '').trim()));
