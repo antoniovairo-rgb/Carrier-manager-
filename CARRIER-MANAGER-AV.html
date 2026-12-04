@@ -51565,7 +51565,21 @@ function _chioma470(geo,M,kf){const S=TESTE470,T=THREE,n=geo.attributes.position
     for(const v of [rep[a],rep[b],rep[c]]){nor[v*3]+=nx;nor[v*3+1]+=ny;nor[v*3+2]+=nz;}}
   for(let i=0;i<n;i++){const v=rep[i];if(v===i)continue;nor[i*3]=nor[v*3];nor[i*3+1]=nor[v*3+1];nor[i*3+2]=nor[v*3+2];}
   for(let i=0;i<n;i++){const l=Math.hypot(nor[i*3],nor[i*3+1],nor[i*3+2])||1;nor[i*3]/=l;nor[i*3+1]/=l;nor[i*3+2]/=l;}
+  if(_g596())_naso596(pos,nor,n);/* [giro 596] ali del naso: normali piegate verso il raggio della testa (vedi _naso596) */
   g.setAttribute('normal',new T.BufferAttribute(nor,3));if(geo.boundingSphere)g.boundingSphere=geo.boundingSphere.clone();else g.computeBoundingSphere();g.boundingSphere.radius+=0.06;g.userData.mosso470=mosso;return g;}
+/* [giro 596 · PO-760] LE ALI DEL NASO SCURE AL TRAMONTO. Sulla testa cotta le facce delle ali del naso guardano in BASSO (32-36 vertici su 85
+   del naso con normale y < -0,3, minimo -0,99, sonda-596): non le prende ne' il sole ne' la luce del fotografo, solo il lato «terreno»
+   dell'emisfero. Di giorno l'emisfero e' forte (cielo 0,85) e le ali restano leggibili; al tramonto la luce e' quasi tutta direzionale
+   (cielo viola 0,62, sole basso, pannello del fotografo) e le ali, con la compensazione che schiarisce il viso, diventano una macchia
+   bruna a poligoni: 3-8 % della pelle oltre 25 L* sotto il ritratto (0 di giorno). Mettere il terreno uguale al cielo non basta (sonda:
+   resta oltre 25 L* l'1-5 %): non e' il colore della luce, e' la normale. Il ritratto cotto ha GIA' l'ombra dipinta delle ali: la geometria
+   la contava una seconda volta. Qui, sul solo naso (sfumato ai bordi), la normale si piega verso il raggio ORIZZONTALE dall'asse della testa (il raggio dal centro, che sta all'altezza
+   delle sopracciglia, la piegava in basso e scuriva tutto il naso: prima stesura, -4,5 L* sul viso): le ali
+   prendono la luce del viso intorno, la forma (sagoma, ombra dipinta) resta. Rosso window.__CPM_NO_G596 (normali di prima). */
+function _g596(){return !(typeof window!=='undefined'&&window.__CPM_NO_G596);}
+function _naso596(pos,nor,n){const S=TESTE470,ss=_ss470,K=0.75;for(let i=0;i<n;i++){const x=pos[i*3]-S.CX,y=pos[i*3+1],z=pos[i*3+2];if(z<0.05||y<1.562||y>1.648)continue;
+  const k=K*(1-ss(0.026,0.042,Math.abs(x)))*ss(1.562,1.578,y)*(1-ss(1.622,1.646,y))*ss(0.05,0.07,z);if(k<=0)continue;
+  const dz=z-S.CZ,l=Math.hypot(x,dz)||1;let a=nor[i*3]*(1-k)+x/l*k,b=nor[i*3+1]*(1-k),c=nor[i*3+2]*(1-k)+dz/l*k;const q=Math.hypot(a,b,c)||1;nor[i*3]=a/q;nor[i*3+1]=b/q;nor[i*3+2]=c/q;}}
 const _lin470=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
 /* il materiale: quello della testa gia' tinto dal giro 225/240 (stessa compensazione delle luci), con la trama cotta al posto di quella del pacchetto */
 /* [giro 532 · PO-730, decisione PO 02/12 «Rosso noto ora, correggi poi»] LE TESTE COTTE USCIVANO PIU' CHIARE DEL RITRATTO. La compensazione
