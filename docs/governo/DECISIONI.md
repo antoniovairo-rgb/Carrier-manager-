@@ -2353,3 +2353,6 @@ PO, scheda «Il rilascio automatico, quando riparte, deve recuperare i tag 221�
 
 ## 04/12 18:08 Roma — vestito del mister 3D
 PO, scheda «Come vesti il mister 3D in panchina e nelle scene?» → «Giacca in partita, tuta in ritiro»: in partita e nelle cerimonie il mister veste giacca (non più l'abito scuro a tinta unita), nel ritiro e negli allenamenti la tuta del club. Voce PO-648 (seguito del giro 564).
+
+## 04/12 18:43 Roma — doppio passo approvato a occhio
+PO, sulle foto del giro 572 (PO-505): «Si sembra un doppio passo». Il doppio passo fatto da noi (stessa funzione della sterzata del giro 570) esce nella 7.999.249.
