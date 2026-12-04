@@ -11,6 +11,7 @@
    Braccio rosso: CPM_ROSSO182=1 accende __CPM_NO_G182_SPOG → il guardiano DEVE uscire 1. «Non giudicato» = rosso.
    Uso: cd tests/visual && CPM_CHROME=/opt/pw-browsers/chromium node spogliatoio-182.mjs */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 543 PO-532] si aspetta il salvataggio, non un tempo fisso */
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH) process.env.PLAYWRIGHT_BROWSERS_PATH = '/opt/pw-browsers';
 const ROSSO = process.env.CPM_ROSSO182 === '1';
@@ -36,7 +37,8 @@ async function caso(nome, costruisci) {
   await sleep(1200);
   try { await page.getByText('CONTINUA', { exact: false }).first().click({ timeout: 8000 }); } catch (e) {}
   await page.waitForFunction(() => !!window.__CPM_CAREER, null, { timeout: 25000 });
-  await sleep(1500);
+  /* [giro 543] era sleep(1500): la migrazione del caricamento cambia il giocatore e l'autosave la scrive; si aspetta il salvataggio allineato e fermo (niente «dopo»: nel braccio rosso la migrazione puo' non cambiare nulla) */
+  await attendiSalvataggio543(page, { motivo: 'spogliatoio-182: caricamento migrato salvato' });
   const r = await page.evaluate((prima) => {
     const st = JSON.parse(localStorage.getItem('cpm-v3') || 'null'); const p = st && st.player; if (!p) return { err: 'salvataggio assente' };
     const ros = generateTeamRoster(p.club || {}, p.season || 1).map(x => x.name);

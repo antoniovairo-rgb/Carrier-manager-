@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { apriCarriera166, apriPrompt166, gioca166, seq166, chiudi166, sleep } from './lib/partita-166.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 543 PO-532] si aspetta il salvataggio, non un tempo fisso */
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH) process.env.PLAYWRIGHT_BROWSERS_PATH = '/opt/pw-browsers';
 const QUI = path.dirname(fileURLToPath(import.meta.url)); const ROOT = path.resolve(QUI, '../..');
@@ -91,7 +92,7 @@ async function ottavo(modo, init) {
     const r = await gioca166(A.page, modo, { seme: SEME, rigoriAllaScena: 1 });
     Object.assign(out, { finita: r.finita, score: r.score, lm: r.lm, velo: r.velo, rigori: !!r.rigori, forzati: r.rigoriForzati, finale: r.finale, classifica: r.classifica, seq: seq166(r.ev || []), scene: r.scene });
     if (r.finita) await chiudi166(A.page);
-    await sleep(1500);
+    await attendiSalvataggio543(A.page, { motivo: `salienti-229 ${modo}: partita chiusa e salvata` });/* [giro 543] era sleep(1500) */
     const p = await A.page.evaluate(() => (JSON.parse(localStorage.getItem('cpm-v3') || '{}').player) || null);
     const cal = p && (p.calendar || []).find(m => m.matchday === 996);
     out.carriera = p ? { cal: cal ? { played: !!cal.played, result: cal.result || null } : null, euro: p.euro ? { phase: p.euro.phase, eliminated: !!p.euro.eliminated, champion: !!p.euro.champion, koRound: p.euro.koRound, koResults: p.euro.koResults || [] } : null,
