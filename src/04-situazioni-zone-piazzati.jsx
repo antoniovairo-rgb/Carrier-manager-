@@ -167,6 +167,9 @@ function richiedeDi(t){const out=[];for(const [k,re] of GESTI_PROMESSI)if(re.tes
 function gestoCollegato(k){if(GESTI_COLLEGATI[k]&&!(_G578[k]&&typeof window!=='undefined'&&window.__CPM_NO_G578)&&!(k==='elastico'&&typeof window!=='undefined'&&window.__CPM_NO_G584)&&!(k==='rabona'&&typeof window!=='undefined'&&window.__CPM_NO_G587)&&!(k==='sombrero'&&typeof window!=='undefined'&&window.__CPM_NO_G586)&&!(k==='tunnel'&&typeof window!=='undefined'&&window.__CPM_NO_G585))return true;try{const w=typeof window!=='undefined'&&window.__CPM_GESTI_COLLEGATI;return !!(w&&w[k]);}catch(_e){return false;}}
 function _noRichiede(){return typeof window!=='undefined'&&!!window.__CPM_NO_RICHIEDE;}
 function azioneDisegnabile(a){if(!a||_noRichiede())return true;return (a.richiede||[]).every(gestoCollegato);}
+/* [giro 588 PO-759] l'hocus pocus (clip hocus588, fatta da noi sulla conduzione): «Hocus pocus sulla fascia!» torna nella pesca. Riga a parte (GESTI_COLLEGATI e
+   gestoCollegato li toccano i giri 585/586). Rosso __CPM_NO_G588, letto al caricamento: la voce non c'e' e la scena torna sospesa. */
+if(!(typeof window!=='undefined'&&window.__CPM_NO_G588))GESTI_COLLEGATI.hocus_pocus='hocus588';
 function sitSospesa(sit){if(!sit||_noRichiede())return false;if((sit.richiede||[]).some(k=>!gestoCollegato(k)))return true;
   const acts=sit.actions||[];if(acts.length<2)return false;return acts.filter(azioneDisegnabile).length<2;}
 function soloDisegnabili(actions){if(!actions||!actions.length||_noRichiede())return actions;const g=actions.filter(azioneDisegnabile);return (g.length>=2||g.length===actions.length)?g:actions;}
@@ -432,8 +435,8 @@ S("🌀 Tunnel in area! Passa in mezzo.",["area"],{x:[80,97],y:[25,75]},{x:[82,9
   A("🌀 Tunnel e tiro netto","dribbling",8,"goal","loose",22),A("🦵 Tiro diretto più sicuro","tiro",3,"goal","miss",13),A("↩️ Retropassaggio fuori area","passaggio",2,"assist","intercept",8)],false,-1,"","off",null,{pressure:"high",support:1,nearby_def:2,lanes:[]}),
 S("⚡ Scatto puro — nessuno ti segue!",["trequarti","bordo"],{x:[55,88],y:[20,80]},{x:[58,72],y:[28,72]},[
   A("⚡ Scatto esplosivo in profondità e tiro","velocità",9,"goal","intercept",22),A("🎯 Controllo e conclude","tecnica",5,"goal","intercept",16),A("↗️ Cross al volo in corsa","passaggio",4,"assist","intercept",10)],false,-1,"","off",null,{pressure:"low",support:1,nearby_def:0,lanes:["overlap_right"],bs:"feet"}),
-S("🔄 Finta e cross dalla fascia!",["bordo","trequarti"],{x:[60,88],y:[5,30]},{x:[62,76],y:[8,25]},[
-  A("🔄 Finta e cross","dribbling",5,"assist","intercept",22),A("⚡ Finta sulla fascia e assist","velocità",4,"assist","intercept",16),A("💥 Tiro a giro sul portiere","tiro",3,"goal","miss",13)],false,-1,"","off",null,{pressure:"medium",support:1,nearby_def:1,lanes:["overlap_left"],bs:"feet",it:"cross"/* [7.999.95 PO-087] titolo nuovo approvato dal PO; la parola «finta» spostava l'intento a dribbling: resta cross come prima */}),
+S("🔄 Hocus pocus sulla fascia!",["bordo","trequarti"],{x:[60,88],y:[5,30]},{x:[62,76],y:[8,25]},[
+  A("🔄 Hocus pocus e cross","dribbling",5,"assist","intercept",22),A("⚡ Finta sulla fascia e assist","velocità",4,"assist","intercept",16),A("💥 Tiro a giro sul portiere","tiro",3,"goal","miss",13)],false,-1,"","off",null,{pressure:"medium",support:1,nearby_def:1,lanes:["overlap_left"],bs:"feet",it:"cross"/* [7.999.95 PO-087] titolo nuovo approvato dal PO; la parola «finta» spostava l'intento a dribbling: resta cross come prima */}/* [giro 588 PO-759] l'hocus pocus ha la sua clip (hocus588): tornano il titolo e l'azione di prima del 7.999.95 */),
 S("🌀 Cambio di direzione a 180°!",["bordo","trequarti"],{x:[58,88],y:[20,80]},{x:[60,74],y:[28,72]},[
   A("🌀 Virata, scatto e tiro","velocità",6,"goal","intercept",18),A("🎯 Giro e cross","dribbling",4,"assist","intercept",14),A("💥 Tiro dopo la virata","tiro",2,"goal","miss",13)],false,-1,"","off",null,{pressure:"medium",support:1,nearby_def:1,lanes:["overlap_right"],bs:"feet"}),
 S("🦵 Uno contro uno col terzino in fascia — spazio per il cross!",["bordo","trequarti"],{x:[60,88],y:[68,97]},{x:[62,78],y:[72,95]},[

@@ -2949,6 +2949,7 @@ function hlPreDribble(label){try{if(typeof window!=='undefined'&&window.__CPM_NO
   if(/doppio passo|step-?over/.test(l))return 'double_step';
   if(/\brientra e\b|finta a rientrare|rientra sul|rientra col/.test(l))return 'dribble_inside';
   if(/sterzat/.test(l))return 'dribble_outside';
+  if(/hocus|pocus/.test(l)&&!(typeof window!=='undefined'&&window.__CPM_NO_G588))return 'hocus';/* [giro 588 PO-759] l'hocus pocus prima della giocata: clip fatta da noi (hocus588, src/12) */
   /* [7.999.146 PO-143 #18 «Non era un dribbling», collaudo ereditato da Codex] il doppio gesto vale per ogni etichetta che
      promette un dribbling o una finta prima della giocata («Dribbling netto e assist», «Finta e cross», «Dribbling portiere
      e tiro»): prima mancava, perche' la regola riconosceva solo roulette, doppio passo, rientro e sterzata. Esclusi i «senza
