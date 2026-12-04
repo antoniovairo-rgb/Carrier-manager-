@@ -13591,10 +13591,14 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
             else if(!_isNatCtx){_st=ordinaClassifica259(_dopo336||player.standings||[],(a,b)=>(b.pts|0)-(a.pts|0)||_gd(b)-_gd(a)||(b.gf|0)-(a.gf|0));
               _io=_st.findIndex(r=>r.id===_cl.id||r.clubId===_cl.id);
               const _lg=_cl.lg||"",N=_st.length,_ZC={cl:"#3b82f6",el:"#f97316",conf:"#22c55e",rel:"#ef4444",champ:"#f59e0b",promo:"#22c55e"};
+              const _g765=!(typeof window!=='undefined'&&window.__CPM_NO_G765),_pe765=_g765?postiEuropa530(_lg):7;
               const _sec=typeof LEAGUE_PAIRS!=="undefined"&&LEAGUE_PAIRS.some(([u,l])=>l===_lg),_yo=/^Primavera/i.test(_lg),_noRel=typeof LEAGUE_PAIRS!=="undefined"&&!LEAGUE_PAIRS.some(([u])=>u===_lg);
-              const _z=_yo?(i)=>(i===0?"champ":null):_sec?(i)=>(i===0?"champ":i<3?"promo":(i>=N-3&&N>6&&!_noRel)?"rel":null):(i)=>(i===0?"champ":i<4?"cl":i<6?"el":i===6?"conf":(i>=N-3&&N>6&&!_noRel)?"rel":null);
+              const _z=_yo?(i)=>(i===0?"champ":null):_sec?(i)=>(i===0?"champ":i<3?"promo":(i>=N-3&&N>6&&!_noRel)?"rel":null):(i)=>{if(i===0)return"champ";/* [PO-765] i posti europei sono quelli del rollover (postiEuropa530 · coppaPerPosto763): prima 1-4/5-6/7 in ogni lega. Rosso __CPM_NO_G765 */
+                if(_g765){if(i<_pe765){const c=coppaPerPosto763(_lg,i);return c==="UCL"?"cl":c==="UEL"?"el":"conf";}}
+                else{if(i<4)return"cl";if(i<6)return"el";if(i===6)return"conf";}
+                return (i>=N-3&&N>6&&!_noRel)?"rel":null;};
               _zone=(i)=>{const k=_z(i);return k?_ZC[k]:null;};
-              _leg=_yo?[[_ZC.champ,"Campione"]]:_sec?[[_ZC.champ,"Campione"],[_ZC.promo,"Promozione"],...(_noRel?[]:[[_ZC.rel,"Retrocessione"]])]:[[_ZC.champ,"Campione"],[_ZC.cl,"CL"],[_ZC.el,"EL"],[_ZC.conf,"Conf."],...(_noRel?[]:[[_ZC.rel,"Retrocessione"]])];}
+              _leg=_yo?[[_ZC.champ,"Campione"]]:_sec?[[_ZC.champ,"Campione"],[_ZC.promo,"Promozione"],...(_noRel?[]:[[_ZC.rel,"Retrocessione"]])]:[[_ZC.champ,"Campione"],...(_g765?_leg763(_lg,_pe765).map(([z,t])=>[_ZC[z],t.replace(/^\S+ /,"")]):[[_ZC.cl,"CL"],[_ZC.el,"EL"],[_ZC.conf,"Conf."]]),...(_noRel?[]:[[_ZC.rel,"Retrocessione"]])];}
             const N=_st.length;const _set=new Set();
             if(_io>=0){if(_isEG||N<=10){for(let i=0;i<N;i++)_set.add(i);}else{for(let i=0;i<Math.min(5,N);i++)_set.add(i);for(let i=_io-1;i<=_io+1;i++)if(i>=0&&i<N)_set.add(i);for(let i=Math.max(0,N-3);i<N;i++)_set.add(i);}}
             const _idx=[..._set].sort((a,b)=>a-b);

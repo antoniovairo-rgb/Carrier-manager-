@@ -49007,10 +49007,14 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
             else if(!_isNatCtx){_st=ordinaClassifica259(_dopo336||player.standings||[],(a,b)=>(b.pts|0)-(a.pts|0)||_gd(b)-_gd(a)||(b.gf|0)-(a.gf|0));
               _io=_st.findIndex(r=>r.id===_cl.id||r.clubId===_cl.id);
               const _lg=_cl.lg||"",N=_st.length,_ZC={cl:"#3b82f6",el:"#f97316",conf:"#22c55e",rel:"#ef4444",champ:"#f59e0b",promo:"#22c55e"};
+              const _g765=!(typeof window!=='undefined'&&window.__CPM_NO_G765),_pe765=_g765?postiEuropa530(_lg):7;
               const _sec=typeof LEAGUE_PAIRS!=="undefined"&&LEAGUE_PAIRS.some(([u,l])=>l===_lg),_yo=/^Primavera/i.test(_lg),_noRel=typeof LEAGUE_PAIRS!=="undefined"&&!LEAGUE_PAIRS.some(([u])=>u===_lg);
-              const _z=_yo?(i)=>(i===0?"champ":null):_sec?(i)=>(i===0?"champ":i<3?"promo":(i>=N-3&&N>6&&!_noRel)?"rel":null):(i)=>(i===0?"champ":i<4?"cl":i<6?"el":i===6?"conf":(i>=N-3&&N>6&&!_noRel)?"rel":null);
+              const _z=_yo?(i)=>(i===0?"champ":null):_sec?(i)=>(i===0?"champ":i<3?"promo":(i>=N-3&&N>6&&!_noRel)?"rel":null):(i)=>{if(i===0)return"champ";/* [PO-765] i posti europei sono quelli del rollover (postiEuropa530 · coppaPerPosto763): prima 1-4/5-6/7 in ogni lega. Rosso __CPM_NO_G765 */
+                if(_g765){if(i<_pe765){const c=coppaPerPosto763(_lg,i);return c==="UCL"?"cl":c==="UEL"?"el":"conf";}}
+                else{if(i<4)return"cl";if(i<6)return"el";if(i===6)return"conf";}
+                return (i>=N-3&&N>6&&!_noRel)?"rel":null;};
               _zone=(i)=>{const k=_z(i);return k?_ZC[k]:null;};
-              _leg=_yo?[[_ZC.champ,"Campione"]]:_sec?[[_ZC.champ,"Campione"],[_ZC.promo,"Promozione"],...(_noRel?[]:[[_ZC.rel,"Retrocessione"]])]:[[_ZC.champ,"Campione"],[_ZC.cl,"CL"],[_ZC.el,"EL"],[_ZC.conf,"Conf."],...(_noRel?[]:[[_ZC.rel,"Retrocessione"]])];}
+              _leg=_yo?[[_ZC.champ,"Campione"]]:_sec?[[_ZC.champ,"Campione"],[_ZC.promo,"Promozione"],...(_noRel?[]:[[_ZC.rel,"Retrocessione"]])]:[[_ZC.champ,"Campione"],...(_g765?_leg763(_lg,_pe765).map(([z,t])=>[_ZC[z],t.replace(/^\S+ /,"")]):[[_ZC.cl,"CL"],[_ZC.el,"EL"],[_ZC.conf,"Conf."]]),...(_noRel?[]:[[_ZC.rel,"Retrocessione"]])];}
             const N=_st.length;const _set=new Set();
             if(_io>=0){if(_isEG||N<=10){for(let i=0;i<N;i++)_set.add(i);}else{for(let i=0;i<Math.min(5,N);i++)_set.add(i);for(let i=_io-1;i<=_io+1;i++)if(i>=0&&i<N)_set.add(i);for(let i=Math.max(0,N-3);i<N;i++)_set.add(i);}}
             const _idx=[..._set].sort((a,b)=>a-b);
@@ -54092,15 +54096,20 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
   const isRelegated=!_isYouth99&&_hasLower98&&playerPos>=numTeams-3;/* [6.99.0] in Primavera non si retrocede */
   const isPromoted=!_isTopFlight132&&playerPos<=2&&!isChampion;
   // Sprint 132: European zone flags for top-flight leagues
-  const _isCL132=_isTopFlight132&&playerPos>=1&&playerPos<=3&&!isChampion;
-  const _isEL132=_isTopFlight132&&playerPos>=4&&playerPos<=5;
-  const _isConL132=_isTopFlight132&&playerPos===6;
+  /* [PO-765] la coppa del posto e' quella che il rollover assegna (coppaPerPosto763 / postiEuropa530): senza serie B 1-2 CL · 3 EL · 4 Conf.
+     Prima qui c'erano 1-4 / 5-6 / 7 per ogni lega. Rosso __CPM_NO_G765 = com'era. */
+  const _g765=!(typeof window!=='undefined'&&window.__CPM_NO_G765);
+  const _pe765=_g765?postiEuropa530(_curLg99):7;
+  const _cp765=(_g765&&_isTopFlight132&&playerPos>=0&&playerPos<_pe765)?coppaPerPosto763(_curLg99,playerPos):null;
+  const _isCL132=_g765?(_cp765==="UCL"&&!isChampion):(_isTopFlight132&&playerPos>=1&&playerPos<=3&&!isChampion);
+  const _isEL132=_g765?_cp765==="UEL":(_isTopFlight132&&playerPos>=4&&playerPos<=5);
+  const _isConL132=_g765?_cp765==="UECL":(_isTopFlight132&&playerPos===6);
   const _isEuroZone132=_isCL132||_isEL132||_isConL132;
   // [7.157.0 collaudo PO «qualificato in Conference ma la competizione non è partita»] AUDIT: il motore è corretto
   //   (top-7 → Europa: 1-4 Champions · 5-6 Europa · 7° Conference), ma la Salernum aveva chiuso 8° = un posto
   //   SOTTO lo spot Conference → nessuna Europa, e la schermata non lo diceva. Scelta PO: regola invariata +
   //   AVVISO trasparente quando si manca l'Europa per un soffio (8°, subito sotto il 7° Conference).
-  const _justMissedEuro132=_isTopFlight132&&!isChampion&&!isRelegated&&!_isEuroZone132&&playerPos===7;
+  const _justMissedEuro132=_isTopFlight132&&!isChampion&&!isRelegated&&!_isEuroZone132&&playerPos===_pe765&&_pe765>0;
   const bgColor=isChampion?"rgba(245,158,11,0.14)":(isPromoted||_isEuroZone132)?"rgba(34,197,94,0.12)":isRelegated?"rgba(239,68,68,0.12)":TH.surface2;/* [7.178.0 RC-15] */
   const borderColor=isChampion?"#fde68a":(isPromoted||_isEuroZone132)?"#bbf7d0":isRelegated?"#fecaca":TH.cardBorder;
   const statusEmoji=isChampion?"🏆":_isCL132?"🌍":_isEL132?"🟠":_isConL132?"🟢":isPromoted?"⬆️":isRelegated?"⬇️":"🏁";
@@ -54263,7 +54272,7 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
         {/* [7.157.0] «a un soffio dall'Europa»: 8° = subito sotto lo spot Conference (7°) → l'Europa non parte. Chiarisce PERCHÉ, così non sembra un bug. */}
         {_justMissedEuro132&&<div style={{marginTop:8}}>
           <div style={{fontSize:FS.body,fontWeight:900,color:TH.goldText,letterSpacing:0.3}}>🎯 A un soffio dall'Europa!</div>
-          <div style={{marginTop:3,fontSize:FS.caption,fontWeight:700,color:TH.muted,fontStyle:"italic"}}>8° posto — la zona Conference chiude al 7°. Bastava una posizione: l'anno prossimo l'Europa è a un passo.</div>
+          <div style={{marginTop:3,fontSize:FS.caption,fontWeight:700,color:TH.muted,fontStyle:"italic"}}>{(_pe765+1)+"° posto — la zona "+(_pe765===2?"Coppa dei Campioni":"Conference")+" chiude al "+_pe765+"°."} Bastava una posizione: l'anno prossimo l'Europa è a un passo.</div>
         </div>}
       </section>
       <section data-cpm="finestagione-numeri-v2" style={{display:"grid",gridTemplateColumns:"repeat(4,minmax(0,1fr))",background:TH.card,border:"1px solid "+TH.cardBorder,borderRadius:RAD.lg,padding:"12px 4px",marginBottom:_sb(SP.sm)}}>
