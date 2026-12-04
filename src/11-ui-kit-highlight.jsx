@@ -2941,6 +2941,7 @@ function _aerialContactY0(P,isHL,isResult,preStrike){
    direzione (il «doppio passo» non ha una clip dedicata: si vede il cambio di direzione, dichiarato). */
 function hlPreDribble(label){try{if(typeof window!=='undefined'&&window.__CPM_NO_DOPPIO148)return null;}catch(_e){}
   const l=String(label||'').toLowerCase();
+  if(/elastic|flip.?flap/.test(l)&&!(typeof window!=='undefined'&&window.__CPM_NO_G584))return 'elastico';/* [giro 584 PO-759] l'elastico prima della giocata: clip fatta da noi (elastico584, src/12) */
   if(/\bvelo\b/.test(l)&&!(typeof window!=='undefined'&&window.__CPM_NO_G578))return 'velo';/* [giro 578 PO-759] il velo prima della giocata: clip fatta da noi (velo578, src/12) */
   if(/roulette|ruleta|veronica|marsiglies|giravolta/.test(l))return 'roulette';
   if(/doppio passo|step-?over/.test(l))return 'double_step';
