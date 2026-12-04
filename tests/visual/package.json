@@ -423,6 +423,7 @@
     "strisce-corpo": "node strisce-corpo-test.mjs",
     "kit-061": "node kit061-test.mjs",
     "testa-tempismo": "node testa-tempismo-test.mjs",
+    "testa-569": "node testa-569.mjs && CPM_ROSSO=__CPM_NO_G569 node testa-569.mjs",
     "tiro-caricato": "node tiro-caricato-test.mjs",
     "witness-frameskip": "node witness-frameskip-test.mjs",
     "render-3d-023": "node render-3d-023.mjs",
