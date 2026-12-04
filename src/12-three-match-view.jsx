@@ -1575,6 +1575,17 @@ function ThreeMatchView(props){
         // dugout), la balaustra non e' mai sulla linea di vista: piedi liberi.
         window.__CPM_CAM904={x:bx+_s*12,y:1.4,z:-38.3,lx:bx,ly:0.5,lz:-38.3};};
       window.__CPM_CAM_RESET904=()=>{try{delete window.__CPM_CAM904;}catch(_e){window.__CPM_CAM904=null;}};
+      /* [giro 553 · PO-699] TESTIMONE DELLO STAFF (solo banco): per ogni mister/vice in panchina e per il mister della premiazione chi e',
+         che corpo e', quale figurina porta (m553), se la testa cotta e' indossata (testa470), statura misurata sulle ossa (testa+0,1 sopra
+         l'osso piu' basso, in u = m) e dove sta la testa nel mondo e sullo schermo. Prima del giro: nessuna figurina, «seme». */
+      if(_CPM_TEST)window.__CPM_MISTER553=()=>{try{const out=[],_v=new THREE.Vector3();
+        const an=(vis,chi,tipo)=>{if(!vis)return;vis.updateMatrixWorld(true);let head=null,lo=Infinity,hd=null;vis.traverse(o=>{if(o.isBone){o.getWorldPosition(_v);if(_v.y<lo)lo=_v.y;if(!head&&/^head$/i.test(o.name||''))head=o;}});
+          const U=vis.userData||{},T=U.testa470,r={chi:(U.m553&&U.m553.chi)||chi,tipo,m553:U.m553||null,chi240:U.chi240||null,testa:T?{n:T.n,pronta:!!T.pronta,tex:!!T.tex}:null,hair:(U.cpmNativeHair&&U.cpmNativeHair.variant)||null};
+          if(head){head.getWorldPosition(_v);r.pos=[+_v.x.toFixed(2),+_v.y.toFixed(2),+_v.z.toFixed(2)];r.alto=+(_v.y+0.1*(U.m553?U.m553.h/1.8:1)-lo).toFixed(3);const w=_v.clone().project(camera);r.ndc=[+w.x.toFixed(3),+w.y.toFixed(3),+w.z.toFixed(3)];}
+          let vis2=true;for(let x=vis;x;x=x.parent)if(!x.visible){vis2=false;break;}r.vis=vis2;let nm=0,nv=0;vis.traverse(o=>{if(o.isMesh){nm++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break;}if(v)nv++;}});r.maglie=[nv,nm];out.push(r);};
+        (benchGlbAvatars||[]).forEach((a,i)=>{if(a&&a._isCoach904)an(a.visualRoot,(a._home904?'casa':'ospiti')+'-'+i,'panchina');});
+        const cg=sr.current&&sr.current._cerCoachGrp;if(cg&&cg._glb434)an(cg._glb434,'premiazione',cg._glb434.userData&&cg._glb434.userData.m553?'pacchetto':'attore');else if(cg)out.push({chi:'premiazione',tipo:'manichino',vis:!!cg.visible,err553:sr.current._err553||null});
+        return out;}catch(e){return {err:String(e&&e.message||e)};}};
     }
     /* [7.907.0 — D7] triangoli disegnati in scena, per il contatore fps del PO (window.__CPM_FPS907 in
        src/15-live-match.jsx la legge da qui: la barra/HUD non ha un riferimento diretto al renderer three.js).
@@ -2203,6 +2214,19 @@ function ThreeMatchView(props){
          _pelle225). Arbitro, panchine, mascotte e assistenti non hanno figurina: restano dal seme. Rosso __CPM_NO_G240. */
       const _resaViva240=new THREE.Vector3(1,1,1);sr.current._resa240=()=>{try{const q=resa240('partita',tod);_resaViva240.set(q[0],q[1],q[2]);if(typeof d532Partita==='function')d532Partita(tod);/* [giro 532] fattore delle teste cotte per l'ora della partita */}catch(_e){}};sr.current._resa240();/* la compensazione delle luci di base dell'ora (giorno · tramonto · notte): un vettore condiviso da tutti i materiali di pelle */
       const _aspetto240=(proc,appr)=>{try{if(!proc||proc._nf==null||proc._nf===''||typeof _g240!=='function'||!_g240()||typeof aspettoFigurina225!=='function')return appr;const fg=aspettoFigurina225(proc._nf);if(!fg)return appr;return Object.assign({},appr||{},fg.hair?{hair:fg.hair}:null,{_fig240:fg});}catch(_e){return appr;}};
+      /* [giro 553 · PO-699 «anche il mister ha la sua figurina!» · «e di conseguenza barba, capelli ecc diversi» — rosso __CPM_NO_G553]
+         MISURATO su main (misura-553, corpi accesi): i quattro dello staff in panchina (mister e vice, casa e ospiti) e il mister della
+         premiazione NON avevano figurina: aspetto dal seme 'benchH_<i>' (pelle e capelli del pacchetto, nessuna testa cotta: barba e
+         capelli uguali per tutti), statura fissa 1,82/1,76, premiazione actor-presenter.glb. Ora ognuno prende il volto della figurina
+         «mister» (stesso gruppo di NpcFaceCoach: uomini di 52-58 anni): il mister di casa ha la chiave del suo nome (= la figurina che il
+         giocatore vede), il mister ospite la chiave del club avversario, i vice «vice/»+chiave; una persona, una faccia (salto al volto
+         successivo del gruppo se e' gia' preso). Testa cotta dal ritratto (barba, capelli, pelle: la strada dei giocatori, testa470),
+         corporatura dallo stesso seme del ritiro ('mister/'+nome) e statura dal seme del nome (1,70-1,86: la figurina del mister non la
+         stampa). Prova del banco: window.__CPM_CHIAVI553={casa,ospiti} forza le chiavi. */
+      const _g553=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G553);
+      const _staff553=()=>{try{if(sr.current._st553)return sr.current._st553;if(!_g553()||typeof staff553!=='function')return null;
+        const P=propsRef.current||{},F=(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_CHIAVI553)||null;
+        const out=staff553((F&&F.casa)||P.misterNome553||'mister',(F&&F.ospiti)||chiaveOspiti553(P.oppClub));if(out)sr.current._st553=out;return out;}catch(_e){return null;}};
       /* [giro 412 · PO-612 — rosso __CPM_NO_G412] STATURA E CORPORATURA DALLA FIGURINA. Misurato (misura-412, ingresso, 22 corpi): la
          figurina dichiara 165-195 cm e un peso, ma in partita ogni corpo non-eroe era alto 1,8 (fisso: ~189 cm suola-cima per tutti) e
          la corporatura veniva da un seme diverso da quello della figurina. Ora la statura dichiarata di un corpo e' la statura della sua
@@ -2380,12 +2404,14 @@ function ThreeMatchView(props){
           const seated=!fig._isCoach,root=new THREE.Group(),visual=_cloneHyperVisual(pkg,hashStr('bench293-'+index));
           root.add(visual);visual.updateMatrixWorld(true);
           const raw=new THREE.Box3().setFromObject(visual),mh=Math.max(0.1,raw.max.y-raw.min.y),sk=_skeletonWorldHeight(visual),rawH=sk.height>0.5?sk.height:mh;
-          const appr=appearanceFromSeed(hashStr((fig._home?'benchH':'benchA')+'_'+index));
-          const tgt=fig._isCoach?(index%8===6?1.82:1.76):_footballerHeight(appr.height,1.8);
+          const _m553=fig._isCoach?((_staff553()||{})[(fig._home?'casa':'osp')+(index%8===6?'M':'V')]||null):null;/* [giro 553] lo staff dalla sua figurina «mister» */
+          const appr=_m553?_m553.ap:appearanceFromSeed(hashStr((fig._home?'benchH':'benchA')+'_'+index));
+          const tgt=fig._isCoach?(_m553?_m553.h:(index%8===6?1.82:1.76)):_footballerHeight(appr.height,1.8);
           visual.scale.setScalar(_scalaCorpo21()*(tgt/rawH));visual.updateMatrixWorld(true);
           const gb=new THREE.Box3().setFromObject(visual);visual.position.y-=gb.min.y;visual.updateMatrixWorld(true);
           visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});
           const kit=fig._isCoach?_suit:(fig._home?_homeKit:_awayKit);
+          if(_m553){try{visual.userData.chi240={nome:_m553.chiave,ruolo:index%8===6?'mister':'vice',tipo:'mister'};visual.userData.m553={chi:(fig._home?'casa':'ospiti')+'-'+(index%8===6?'mister':'vice'),chiave:_m553.chiave,n:_m553.fg.n,h:_m553.h};}catch(_e){}}
           _applyHyperBuild(visual,appr);_applyHyperKit(visual,kit,appr);_applyCgtraderNativeHair(visual,appr);
           const mx=new THREE.AnimationMixer(visual),pose=mx.clipAction(seated?sitClip:idleClip);pose.play();pose.timeScale=seated?0:1;mx.setTime(seated?(window.__CPM_SITT293!=null?+window.__CPM_SITT293:0):(index%3)*0.2);/* seduti: UN fotogramma fermo della clip (il sit-clap vivo era un applauso/mano in testa) — nessun mixer da aggiornare */
           const fb=pat=>{let r=null;visual.traverse(o=>{if(!r&&o.isBone&&pat.test(o.name||''))r=o;});return r;};
@@ -2405,6 +2431,14 @@ function ThreeMatchView(props){
         try{window.__CPM_BENCH293={corpi:made.length,sedutiN:made.filter(a=>a._seated904).length,lod:pkg._cgLod||null};}catch(_e){}
         return made;
       };
+      /* [giro 553 · PO-699] il mister della PREMIAZIONE e' lo stesso uomo del mister di casa in panchina: corpo del pacchetto dei giocatori
+         (LOD alto: la cerimonia lo inquadra da vicino) con la sua figurina, al posto di actor-presenter.glb (che non ha la testa cotta).
+         Nessuna clip: le ossa le muovono le stesse macchine di prima (braccia 77, falcata 192, nel riferimento del mondo). */
+      const _misterCg553=(pk)=>{try{const m=(_staff553()||{}).casaM;if(!m||!pk||!pk.scene)return null;const visual=_cloneHyperVisual(pk,hashStr('mister553'));visual.updateMatrixWorld(true);
+        const sk=_skeletonWorldHeight(visual),raw=new THREE.Box3().setFromObject(visual),rawH=sk.height>0.5?sk.height:Math.max(0.1,raw.max.y-raw.min.y);visual.scale.setScalar(_scalaCorpo21()*(m.h/rawH));visual.updateMatrixWorld(true);
+        visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});
+        visual.userData.chi240={nome:m.chiave,ruolo:'mister',tipo:'mister'};visual.userData.m553={chi:'premiazione',chiave:m.chiave,n:m.fg.n,h:m.h};
+        _applyHyperBuild(visual,m.ap);_applyHyperKit(visual,{shirt:'#232a35',shorts:'#171b22',socks:'#12141a',shoes:'#0b0b0d'},m.ap);_applyCgtraderNativeHair(visual,m.ap);return visual;}catch(_e){try{console.warn('[CPM-553] mister premiazione',_e&&_e.message);}catch(_ee){}return null;}};
       const _replaceMascotsWithHyper=(pkg,mascots)=>{
         if(!(_hyperFull||(_hyperIntro&&!(typeof window!=='undefined'&&window.__CPM_NO_BIMBI23)))||!mascots||!mascots.length)return [];
         const _clip=name=>(pkg.animations||[]).find(c=>c&&c.name===name)||null;
@@ -2528,7 +2562,7 @@ function ThreeMatchView(props){
              spento quando la formazione e' CGTrader: ora anche loro sono corpi CGTrader (LOD leggero). Rosso __CPM_NO_BIMBI23. */
           if(_hyperIntro&&!_hyperFull&&!(typeof window!=='undefined'&&window.__CPM_NO_BIMBI23)){try{const _kp=(_trioLod&&packages&&packages[2])||pkg;if(!_kp.animations||!_kp.animations.length)_kp.animations=pkg.animations;window.__CPM_HYPER_MASCOT_BUILDER=list=>_replaceMascotsWithHyper(_kp,list);const pending=window.__CPM_HYPER_MASCOT_LIST;if(pending)window.__CPM_HYPER_MASCOT_BUILDER(pending);}catch(_e){}}
           if(!_hyperFull&&!(typeof window!=='undefined'&&window.__CPM_NO_G196)){try{const _ka=(_trioLod&&packages&&packages[2])||pkg;if(!_ka.animations||!_ka.animations.length)_ka.animations=pkg.animations;window.__CPM_HYPER_ASSISTANT_BUILDER=list=>_replaceAssistantsWithHyper(_ka,list);const _ap=window.__CPM_HYPER_ASSISTANT_LIST;if(_ap)window.__CPM_HYPER_ASSISTANT_BUILDER(_ap);}catch(_e196a){try{console.warn('[CPM-196] guardalinee',_e196a&&_e196a.message);}catch(_e){}}}/* [giro 196 PO-449] guardalinee CGTrader (LOD leggero) anche fuori dalla modalita' «full». Rosso __CPM_NO_G196 */
-          if(_hideBench293){try{const _kb=(_trioLod&&packages&&packages[2])||pkg;if(!_kb.animations||!_kb.animations.length)_kb.animations=pkg.animations;_replaceBenchWithCgtrader293(_kb);}catch(_e293){try{console.warn('[CPM-293] panchina fail',_e293&&_e293.message);}catch(_e){}try{benchFigs.forEach(f=>{if(f._nasc293){f.visible=true;f._nasc293=false;}});}catch(_e){}}}
+          if(_hideBench293){try{const _kb=(_trioLod&&packages&&packages[2])||pkg;if(!_kb.animations||!_kb.animations.length)_kb.animations=pkg.animations;_replaceBenchWithCgtrader293(_kb);try{if(_g553()){const _k0=(_trioLod&&packages&&packages[0])||pkg;sr.current._misterCg553=()=>_misterCg553(_k0);}}catch(_e553){}}catch(_e293){try{console.warn('[CPM-293] panchina fail',_e293&&_e293.message);}catch(_e){}try{benchFigs.forEach(f=>{if(f._nasc293){f.visible=true;f._nasc293=false;}});}catch(_e){}}}
           if(_hyperFull){_replaceBenchWithHyper(pkg);try{window.__CPM_HYPER_MASCOT_BUILDER=list=>_replaceMascotsWithHyper(pkg,list);const pending=window.__CPM_HYPER_MASCOT_LIST;if(pending)window.__CPM_HYPER_MASCOT_BUILDER(pending);window.__CPM_HYPER_ASSISTANT_BUILDER=list=>_replaceAssistantsWithHyper(pkg,list);const assistantPending=window.__CPM_HYPER_ASSISTANT_LIST;if(assistantPending)window.__CPM_HYPER_ASSISTANT_BUILDER(assistantPending);}catch(_e){}}
           try{if(!(typeof window!=='undefined'&&window.__CPM_NO_WALKHOLD74)){const _vai74=()=>{try{if(sr.current&&sr.current._prova16)sr.current._prova16();}catch(_e74){}try{window.__CPM_HYPER_COMPILED74=true;}catch(_e74b){}};/* [giro 219] il fotogramma di prova aspetta (al massimo 2,5 s) la copia nascosta del mister: MISURATO su PC che, arrivando dopo, i suoi due programmi si compilavano a ingresso gia' visibile (un compito da 983 ms) */
             if(sr.current&&sr.current._misterP219&&!(typeof window!=='undefined'&&window.__CPM_NO_G219)){let _f219=false;const _una=()=>{if(_f219)return;_f219=true;_vai74();};sr.current._misterP219.then(_una,_una);setTimeout(_una,2500);}else setTimeout(_vai74,0);}}catch(_e74c){}/* [7.999.59] i corpi CGTrader arrivano DOPO la precompilazione CH38: si compilano subito fuori schermo (fotogramma di prova) invece che al primo disegno, a ingresso gia' partito (misurato: blocco da 6,7 s) */
@@ -11090,16 +11124,17 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
                  OSSA (lezione 7.141: il bbox dei SkinnedMesh mente), piedi a terra, braccia ABBASSATE
                  dal T-pose con la rotazione world-space della sala stampa (7.142). I gesti (applauso,
                  abbraccio) scrivono delta-euler dalla base catturata — il pattern del saluto 7.430. */
-              if((typeof window==="undefined"||window.__CPM_GLB!==false)&&typeof loadGLB==="function"&&THREE.SkeletonUtils&&THREE.SkeletonUtils.clone){
-                loadGLB('./assets/actor-presenter.glb').then(_g=>{try{
-                  if(!_g||!_g.scene)return;
-                  const av=THREE.SkeletonUtils.clone(_g.scene);
+              const _cg553=(!(typeof window!=='undefined'&&window.__CPM_NO_G553)&&sr.current._misterCg553)?sr.current._misterCg553():null;/* [giro 553] il mister con la sua figurina (null: si torna all'attore) */
+              if(_cg553||((typeof window==="undefined"||window.__CPM_GLB!==false)&&typeof loadGLB==="function"&&THREE.SkeletonUtils&&THREE.SkeletonUtils.clone)){
+                (_cg553?Promise.resolve(null):loadGLB('./assets/actor-presenter.glb')).then(_g=>{try{
+                  if(!_cg553&&(!_g||!_g.scene))return;
+                  const av=_cg553||THREE.SkeletonUtils.clone(_g.scene);
                   av.updateMatrixWorld(true);
                   let _yMin=Infinity,_yMax=-Infinity;const _bv=new THREE.Vector3();
                   av.traverse(b=>{if(!b.isBone)return;b.getWorldPosition(_bv);if(_bv.y<_yMin)_yMin=_bv.y;if(_bv.y>_yMax)_yMax=_bv.y;});
                   let hh=_yMax-_yMin;
                   if(!(hh>0.01)){const bb=new THREE.Box3().setFromObject(av);hh=Math.max(0.1,bb.max.y-bb.min.y);}
-                  const sc=1.88/hh;av.scale.setScalar(sc);
+                  const sc=1.88/hh;if(!_cg553)av.scale.setScalar(sc);/* [giro 553] il corpo del pacchetto e' gia' alla statura del mister */
                   av.traverse(m=>{if(m.isMesh)m.frustumCulled=false;});
                   av.updateMatrixWorld(true);
                   {let xm=Infinity,xM=-Infinity,ym=Infinity,zm=Infinity,zM=-Infinity;
@@ -11107,23 +11142,23 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
                    if(isFinite(xm)){av.position.x+=-(xm+xM)/2;av.position.z+=-(zm+zM)/2;av.position.y+=-ym;av.updateMatrixWorld(true);}}
                   let _aLb=null,_aRb=null,_fLb=null,_fRb=null,_tLb=null,_tRb=null,_cLb=null,_cRb=null,_pLb=null,_pRb=null;/* [7.476.0] +cosce: senza gambe il mister non cammina, trasla · [giro 192] +polpacci e piedi: la falcata vera piega il ginocchio */
                   av.traverse(b=>{if(!b.isBone)return;const bn=(b.name||"").replace(/[:_. ]/g,"").toLowerCase();/* matcher 7.142: mixamo E Biped (actor-presenter e' Rocketbox: Bip01_R_UpperArm) */
-                    if(/rightforearm$|rforearm$/.test(bn))_fRb=b;else if(/leftforearm$|lforearm$/.test(bn))_fLb=b;
-                    else if(/rightarm$|rupperarm$/.test(bn))_aRb=b;else if(/leftarm$|lupperarm$/.test(bn))_aLb=b;
-                    else if(/rightupleg$|rightthigh$|rthigh$/.test(bn))_tRb=b;else if(/leftupleg$|leftthigh$|lthigh$/.test(bn))_tLb=b;
-                    else if(/rightleg$|rcalf$/.test(bn))_cRb=b;else if(/leftleg$|lcalf$/.test(bn))_cLb=b;
-                    else if(/rightfoot$|rfoot$/.test(bn))_pRb=b;else if(/leftfoot$|lfoot$/.test(bn))_pLb=b;});
+                    if(/rightforearm$|rforearm$|^lowerarmr$/.test(bn))_fRb=b;else if(/leftforearm$|lforearm$|^lowerarml$/.test(bn))_fLb=b;
+                    else if(/rightarm$|rupperarm$|^upperarmr$/.test(bn))_aRb=b;else if(/leftarm$|lupperarm$|^upperarml$/.test(bn))_aLb=b;
+                    else if(/rightupleg$|rightthigh$|rthigh$|^thighr$/.test(bn))_tRb=b;else if(/leftupleg$|leftthigh$|lthigh$|^thighl$/.test(bn))_tLb=b;
+                    else if(/rightleg$|rcalf$|^calfr$/.test(bn))_cRb=b;else if(/leftleg$|lcalf$|^calfl$/.test(bn))_cLb=b;
+                    else if(/rightfoot$|rfoot$|^footr$/.test(bn))_pRb=b;else if(/leftfoot$|lfoot$|^footl$/.test(bn))_pLb=b;});/* [giro 553] + ossa del pacchetto dei giocatori (upperarm_l, lowerarm_l, thigh_l, calf_l, foot_l) */
                   /* braccia giu' dal T-pose (world-space, una volta): stessa rotazione della sala stampa */
                   const _axF=new THREE.Vector3(0,0,1);
                   const _rotW=(bone,axis,ang)=>{if(!bone||!bone.parent)return;av.updateMatrixWorld(true);
                     const pw=new THREE.Quaternion();bone.parent.getWorldQuaternion(pw);
                     const rq=new THREE.Quaternion().setFromAxisAngle(axis,ang);
                     bone.quaternion.copy(pw.clone().invert().multiply(rq).multiply(pw).multiply(bone.quaternion.clone()));};
-                  _rotW(_aLb,_axF,-1.25);_rotW(_aRb,_axF,1.25);
+                  if(!_cg553){_rotW(_aLb,_axF,-1.25);_rotW(_aRb,_axF,1.25);}/* [giro 553] solo l'attore nasce in T-pose */
                   _cg._lp434.visible=false;_cg.add(av);_cg._glb434=av;
                   if(_aLb&&_aRb){_cg._aL=_aLb;_cg._aR=_aRb;_cg._fL434=_fLb;_cg._fR434=_fRb;_cg._glbArms434=true;}
                   if(_tLb&&_tRb){_cg._tL476=_tLb;_cg._tR476=_tRb;}
                   if(_cLb&&_cRb&&_pLb&&_pRb){_cg._cL192=_cLb;_cg._cR192=_cRb;_cg._pL192=_pLb;_cg._pR192=_pRb;}
-                }catch(_e434){}}).catch(()=>{});}
+                }catch(_e434){try{sr.current._err553=String(_e434&&_e434.message||_e434);}catch(_e){}}}).catch(()=>{});}
               }catch(_e){}}
             if(sr.current._cerCoachGrp){sr.current._cerCoachGrp.visible=true;
               /* [giro 192 · PO-402 «il mister vola sull'erba, non cammina»] MISURATO (sonda misura-mister-192): il mister partiva a 9u
