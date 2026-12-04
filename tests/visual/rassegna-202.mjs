@@ -148,10 +148,15 @@ console.log('R) rosso __CPM_NO_G202');
   } catch (e) { ok(rosso, false, 'non giudicato: ' + String(e.message).slice(0, 160)); }
   await A.b.close(); A.srv.close();
 }
-/* ---------- R2. rosso: __CPM_NO_G472 (riquadro del risultato a tre righe impilate, com'era fino al giro 468) ---------- */
-console.log('R2) rosso __CPM_NO_G472');
+/* ---------- R2. rosso: __CPM_NO_G472 + __CPM_NO_G527 (la scheda 1 com'era al giro 468: riquadro a tre righe impilate E banda del trofeo
+   col titolo doppio) ----------
+   [giro 558] il treno grande del 04/12 (corsa 47303662829) ha bocciato questo braccio: col solo __CPM_NO_G472 la scheda 1 a 360x640
+   misura 1,29, sotto il tetto. Causa misurata: il giro 527 (PO-704, «banda del trofeo senza titolo doppio») ha accorciato la banda del
+   trofeo, che sta nella stessa scheda (verde 1,28 -> 1,26, rosso 472 1,32 -> 1,29). Il tetto resta 1,3; il rosso torna a essere lo
+   schermo che il giro 472 ha corretto, cioe' entrambe le correzioni spente. Rosso del rimedio: CPM_R2_SOLO472=1 (solo __CPM_NO_G472). */
+console.log('R2) rosso __CPM_NO_G472 + __CPM_NO_G527');
 {
-  const { A, g } = await preparaPartita(false, { __CPM_NO_G472: true });
+  const { A, g } = await preparaPartita(false, process.env.CPM_R2_SOLO472 === '1' ? { __CPM_NO_G472: true } : { __CPM_NO_G472: true, __CPM_NO_G527: true });
   try {
     const r = await giudica(A.page, 360, 640, 'rosso472', 'prima472'); console.log('    ' + r.msg); console.log('    ' + scen(A));
     const giudicato = g.finita && A.n0 >= 3 && !!r.S && scenOk(A);
