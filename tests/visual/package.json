@@ -5,6 +5,7 @@
   "description": "Browser/WebGL validation harness for CPM — verifica regia (camera sopra il prato, eroe/palla on-screen) su match reali via Playwright + hook ?cpmtest=1.",
   "type": "module",
   "scripts": {
+    "controlli-lunghi-541": "node controlli-lunghi-541.mjs",
     "lineetta-181": "node lineetta-181.mjs",
     "altezza-114": "node altezza-114.mjs",
     "prossima-131": "node prossima-131.mjs",
