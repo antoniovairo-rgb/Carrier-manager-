@@ -100,6 +100,7 @@
     "portiere-525": "node portiere-525.mjs",
     "portatore-286": "node portatore-286.mjs",
     "volano-366": "node volano-366.mjs",
+    "scivolate-381": "node scivolate-381.mjs",
     "fluidita-547": "node fluidita-547.mjs",
     "pattinamento-451": "node pattinamento-451.mjs",
     "ferma-455": "node ferma-455.mjs",
