@@ -10,6 +10,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { conPrivacy542 } from './privacy-542.mjs';
 
 export const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(__dirname, '..', '..', '..');           // repo root (tests/visual/lib → repo)
@@ -117,8 +118,11 @@ export function startServer(root = ROOT) {
   });
 }
 
-export async function launchBrowser() {
-  const _opts = { headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] };
+/* [giro 542 PO-529] opzioni facoltative: `args` in coda (il NetLog di privacy-542) e `privacy542:false` per il braccio rosso.
+   Senza argomenti = lancio di sempre + lib/privacy-542.mjs (servizi del browser spenti; CPM_NO_G542=1 li riaccende). */
+export async function launchBrowser({ args = [], privacy542 = true } = {}) {
+  const _opts = { headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', ...args] };
+  if (privacy542) conPrivacy542(_opts);
   // CI may not have Playwright's bundled Chromium. Reuse an installed Chrome
   // on Windows so visual quality gates remain runnable without a new download.
   const systemChrome = process.platform === 'win32' && process.env.ProgramFiles
