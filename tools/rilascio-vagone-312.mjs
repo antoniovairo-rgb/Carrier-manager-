@@ -50,6 +50,11 @@
      per titolo e non piu' per ripiego (un commit precedente con la stessa versione non li scavalcherebbe).
    Un tag che esiste gia' non si tocca; senza nessun tag v* non si recupera niente (non c'e' un inizio). In prova i nomi sono
    prova-v<X>-<corsa>, come il tag del vagone. Rosso: CPM_NO_G505=1 = comportamento di prima (nessun tag aggiunto).
+   [giro 559, decisione PO 04/12 12:32 UTC «No: un giro toglie il recupero»] IL RECUPERO E' TOLTO. Ogni tag v* fa partire android-build,
+   che pubblica su Play (giro 546, decisione PO 04/12 11:06): il rilascio automatico tagga SOLO la propria versione e le versioni
+   pubblicate a mano (7.999.221-24x e le prossime) restano senza tag, per scelta. `tag_mancanti` e' sempre vuoto; la regola pura
+   tagMancanti resta (la usa il guardiano), ma la decisione passa da tagManualiDaCreare, che la chiama solo col rosso.
+   Rosso: CPM_NO_G559=1 = recupero del giro 505 (i tag mancanti tornano nel push). CPM_NO_G505 non serve piu'.
 
    Rosso del guardiano: CPM_NO_G312=1 fa ignorare a «decidi» i rossi nuovi e i non giudicati (il difetto che il guardiano
    deve vedere). Variabili: CPM_REMOTO (default origin), CPM_RAMO_MAIN (default main), CPM_RAMO_POC (solo ripiego/rosso 338), CPM_RILASCIO_AUTO (variabile di repository; «spento» ferma sempre), CPM_CORSA, CPM_CORSA_URL.
@@ -116,6 +121,10 @@ export function tagMancanti({ storia, tagEsistenti, versioneNuova }) {
     const c = titolati.length ? titolati.at(-1) : con[0];
     return { versione: v, commit: c.sha, oggetto: c.oggetto, regola: titolati.length ? `ultimo commit di main «${v}: …» o «${v} — …»` : `primo commit di main con GAME_VERSION ${v}` };
   });
+}
+/** [giro 559] tag dei rilasci manuali da creare: nessuno (decisione PO 04/12). Col rosso CPM_NO_G559=1 torna il recupero del giro 505. */
+export function tagManualiDaCreare(a, env = process.env) {
+  return env.CPM_NO_G559 === '1' ? tagMancanti(a) : [];
 }
 /** [giro 505] storia di main per tagMancanti: first-parent dopo il commit dell'ultimo tag v*, GAME_VERSION letto per commit (cache per blob). */
 export function storiaDopoUltimoTag(cwd, refMain, tagEsistenti) {
@@ -261,12 +270,14 @@ async function cmdDecidi(o, cwd) {
   let versione = null, nota = null; try { versione = prossimaVersione([vLav, vBase, ...tags]); nota = componiNota({ versione, precedente: vBase || vLav, unioni, corsa }); } catch (err) { d.rilascia = false; d.motivi.push('versione: ' + err.message); }
   const tag = modo === 'prova' ? `prova-v${versione}-${corsa || 'locale'}` : `v${versione}`;
   if (versione && gitProva(cwd, ['rev-parse', '-q', '--verify', `refs/tags/${tag}`]).status === 0) { d.rilascia = false; d.motivi.push(`il tag ${tag} esiste gia'`); }
-  /* [giro 505] tag mancanti dei rilasci manuali (la decisione si ferma solo per le ragioni di prima: un errore qui si dichiara) */
+  /* [giro 505 → 559] tag dei rilasci manuali: dal giro 559 NON si recuperano (decisione PO 04/12: ogni tag v* pubblica su Play).
+     Il calcolo gira solo col rosso CPM_NO_G559=1 (recupero di prima). */
   let tag_mancanti = [];
-  if (process.env.CPM_NO_G505 === '1') d.note.push('[rosso 505] CPM_NO_G505=1: tag mancanti NON recuperati');
+  if (process.env.CPM_NO_G559 !== '1') d.note.push('[giro 559] tag dei rilasci manuali non recuperati: si tagga solo questa versione (decisione PO 04/12)');
   else if (versione) { try {
+    d.note.push('[rosso 559] CPM_NO_G559=1: recupero dei tag mancanti del giro 505');
     const tv = tags.filter(v => /^\d+(\.\d+)+$/.test(v));
-    tag_mancanti = tagMancanti({ storia: storiaDopoUltimoTag(cwd, `refs/remotes/${c.remoto}/${c.main}`, tv), tagEsistenti: tv, versioneNuova: versione })
+    tag_mancanti = tagManualiDaCreare({ storia: storiaDopoUltimoTag(cwd, `refs/remotes/${c.remoto}/${c.main}`, tv), tagEsistenti: tv, versioneNuova: versione })
       .map(t => ({ ...t, tag: modo === 'prova' ? `prova-v${t.versione}-${corsa || 'locale'}` : `v${t.versione}` }))
       .filter(t => gitProva(cwd, ['rev-parse', '-q', '--verify', `refs/tags/${t.tag}`]).status !== 0);
     if (tag_mancanti.length) d.note.push(`tag mancanti dei rilasci manuali: ${tag_mancanti.map(t => `${t.tag} → ${t.commit.slice(0, 8)}`).join(', ')}`);
