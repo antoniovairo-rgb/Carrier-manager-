@@ -7,6 +7,9 @@
       dopo il rilascio → trenino, non treno completo; col tag v1.0.2 (rilascio automatico) vince il tag.
    C. repository vero: la base scelta su origin/main e' il commit di main che porta la versione di ULTIMO-RILASCIO.json.
    Rosso: CPM_NO_G546=1 (comportamento di prima: solo tag) → B e C cadono, uscita 1.
+   D. [giro 559, decisione PO 04/12 «No: un giro toglie il recupero»] il rilascio automatico non crea tag per le versioni manuali
+      (tools/rilascio-vagone-312.mjs tagManualiDaCreare = [] sulla storia di B e sulla storia vera di origin/main dopo l'ultimo tag).
+      Rosso: CPM_NO_G559=1 = recupero del giro 505 → D cade, uscita 1.
      npm run rilasci-546            (≈ 2-5 s, statico, niente browser) */
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 import { execFileSync } from 'node:child_process';
@@ -71,5 +74,19 @@ try {
   ok(anc && (ogg.startsWith(uv.versione + ' — ') || ogg.startsWith(uv.versione + ':')), `ULTIMO-RILASCIO ${uv.versione} → base ${u.sha.slice(0, 8)} «${ogg.slice(0, 70)}» (in main: ${anc}) — ${u.come}`);
 } catch (err) { ok(false, 'C interrotto: ' + (err.stderr || err.message).toString().slice(-400)); }
 
-console.log(`\n${fall ? `❌ ROSSO: ${fall} controlli falliti` : '✅ VERDE'}${NO ? ' (CPM_NO_G546=1: atteso ROSSO)' : ''}`);
+console.log('\n== D. [giro 559] nessun tag per le versioni manuali ==');
+try {
+  const RV = await import(path.join(ROOT, 'tools/rilascio-vagone-312.mjs'));
+  const stF = [{ sha: 'a1', oggetto: '1.0.1 — primo rilascio a mano', versione: '1.0.1' }, { sha: 'a2', oggetto: '1.0.2 — secondo rilascio a mano', versione: '1.0.2' }];
+  const regola = RV.tagMancanti({ storia: stF, tagEsistenti: ['1.0.0'], versioneNuova: '1.0.3' });
+  ok(regola.length === 2, `la storia di prova ha due versioni manuali senza tag (regola del 505: ${regola.map(t => t.versione).join(', ')})`);
+  const fin = RV.tagManualiDaCreare({ storia: stF, tagEsistenti: ['1.0.0'], versioneNuova: '1.0.3' });
+  ok(fin.length === 0, `rilascio 1.0.3: tag manuali da creare ${JSON.stringify(fin.map(t => t.versione))} (atteso nessuno)`);
+  const tv = g(ROOT, 'tag', '--list', 'v*').split('\n').filter(Boolean).map(t => t.slice(1)).filter(v => /^\d+(\.\d+)+$/.test(v));
+  const vMain = RV.leggiVersione(g(ROOT, 'show', 'refs/remotes/origin/main:' + RV.FILE_VERSIONE));
+  const vera = RV.tagManualiDaCreare({ storia: RV.storiaDopoUltimoTag(ROOT, 'refs/remotes/origin/main', tv), tagEsistenti: tv, versioneNuova: RV.prossimaVersione([vMain, ...tv]) });
+  ok(vera.length === 0, `repository vero (main ${vMain}, ${tv.length} tag v* locali): tag manuali da creare ${JSON.stringify(vera.map(t => t.versione))} (atteso nessuno)`);
+} catch (err) { ok(false, 'D interrotto: ' + (err.stderr || err.message).toString().slice(-400)); }
+
+console.log(`\n${fall ? `❌ ROSSO: ${fall} controlli falliti` : '✅ VERDE'}${NO ? ' (CPM_NO_G546=1: atteso ROSSO)' : ''}${process.env.CPM_NO_G559 === '1' ? ' (CPM_NO_G559=1: atteso ROSSO)' : ''}`);
 process.exit(fall ? 1 : 0);
