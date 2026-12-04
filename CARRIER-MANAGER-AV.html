@@ -36653,6 +36653,11 @@ function FestaFine942({dati,onChiudi}){
        leggere lo da' la scena, non un bottone spento.
    Resta SOLO la protezione dal rimbalzo del tocco, che e' un fatto fisico e non un'opinione: 250 ms.
    Rosso `__CPM_NO956` = il comportamento di ieri (1.200 ms). */
+/* [giro 578 · PO-764, Antonio 04/12 19:45 «Migliora la grafica delle interazioni con il mister in partita»] la scheda della scelta
+   (mister, compagno, avversario, arbitro, tu) diventa una scheda in basso: risultato e minuto restano visibili sopra, la frase sta in
+   un fumetto accanto alla faccia, il tempo e' un filo sul bordo alto, premio e rischio in colonna. E la frase NON si ripete piu' nella
+   cronaca dietro il velo (la foto del PO la mostrava due volte). Rosso __CPM_NO_G578 = la finestra al centro e la frase doppia. */
+function _g578(){return !(typeof window!=='undefined'&&window.__CPM_NO_G578);}
 const _ARMO956=(typeof window!=='undefined'&&window.__CPM_NO956)?1200:250;
 
 function PopScelta919({com,onScegli,player,coachName,avvNome,secondi}){
@@ -36675,6 +36680,60 @@ function PopScelta919({com,onScegli,player,coachName,avvNome,secondi}){
     }catch(_e){}
     return <Figurina tipo="giocatore" chiave={(player&&player.name)||"eroe"} larg={41}/>;
   })();
+  if(_g578())return(
+    /* [giro 578] scheda IN BASSO: velo leggero in alto (risultato e minuto restano leggibili), pieno sotto; il dito la trova senza
+       risalire lo schermo. La difesa dal tocco involontario resta: il velo copre comunque tutto. */
+    <div data-cpm="pop919" data-g578="1" style={{position:"fixed",inset:0,zIndex:9998,display:"flex",flexDirection:"column",justifyContent:"flex-end",alignItems:"center",
+      padding:SP.md+"px "+SP.md+"px calc("+SP.md+"px + env(safe-area-inset-bottom))",
+      background:"linear-gradient(180deg,rgba(3,7,16,0.30) 0%,rgba(3,7,16,0.55) 30%,rgba(3,7,16,0.90) 62%)",animation:"cpmPop919Velo .18s ease-out"}}>
+      <div data-cpm="finestra230" style={{width:"100%",maxWidth:420,borderRadius:RAD.xl,overflow:"hidden",position:"relative",
+        background:"linear-gradient(180deg,#1b2740 0%,#131d31 62%,#101827 100%)",
+        border:"1px solid rgba(148,163,184,0.30)",boxShadow:"0 -8px 40px rgba(0,0,0,0.55)",
+        ...(finestraOn230()?finestraStd(TH):{}),
+        animation:"cpmPop919 .26s cubic-bezier(.2,0,0,1)"}}>
+        {/* il tempo che resta: un filo sul bordo alto della scheda, come un orologio di regia */}
+        <div data-cpm="tempo578" style={{height:3,background:"rgba(148,163,184,0.18)",overflow:"hidden"}}>
+          <div style={{height:"100%",width:"100%",background:F.col,transformOrigin:"left center",animation:"cpmPop919Tempo "+(secondi||35)+"s linear forwards"}}/>
+        </div>
+        {/* chi parla e cosa dice: la faccia accanto al fumetto */}
+        <div style={{display:"flex",alignItems:"flex-start",gap:SP.md,padding:SP.md+"px "+SP.lg+"px "+SP.sm+"px"}}>
+          <div style={{flexShrink:0,lineHeight:0}}>{faccia}</div>
+          <div style={{minWidth:0,flex:1}}>
+            <div style={{display:"flex",alignItems:"baseline",gap:SP.sm}}>
+              <div style={{fontSize:FS.caption,fontWeight:FW.black,letterSpacing:1.2,color:F.col,textTransform:"uppercase",whiteSpace:"nowrap"}}>{F.et}</div>
+              <div style={{flex:1}}/>
+              <div data-cpm="minuto578" style={{fontSize:FS.caption,fontWeight:FW.bold,color:"#0b1220",background:F.col,borderRadius:RAD.pill,padding:"1px "+SP.sm+"px",fontVariantNumeric:"tabular-nums"}}>{(com.t|0)+"'"}</div>
+            </div>
+            {nome&&<div style={{fontSize:FS.subhead,fontWeight:FW.bold,color:"#f1f5f9",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",marginTop:2}}>{nome}</div>}
+          </div>
+        </div>
+        <div data-cpm="frase578" style={{margin:"0 "+SP.lg+"px",padding:SP.sm+"px "+SP.md+"px",borderRadius:RAD.md,
+          background:"rgba(255,255,255,0.06)",borderLeft:"3px solid "+F.col,fontSize:FS.bodyLg,lineHeight:1.4,color:"#e8eef7",fontWeight:FW.medium}}>
+          <EmoText>{_testo919(com.text)}</EmoText>
+        </div>
+        {/* cosa puoi fare */}
+        <div style={{display:"flex",flexDirection:"column",gap:SP.sm,padding:SP.md+"px "+SP.lg+"px "+SP.lg+"px"}}>
+          {com.sc.map((o,oi)=>(
+            <button key={oi} disabled={!armato} onClick={()=>{if(armato)onScegli(oi,false);}}
+              style={{width:"100%",minHeight:46,padding:SP.sm+2+"px "+SP.md+"px",borderRadius:RAD.md,textAlign:"left",cursor:"pointer",
+                border:"1px solid "+(armato?"rgba(148,163,184,0.34)":"rgba(148,163,184,0.16)"),
+                background:armato?"linear-gradient(180deg,rgba(255,255,255,0.10),rgba(255,255,255,0.04))":"rgba(255,255,255,0.03)",
+                color:armato?"#f8fafc":"rgba(226,232,240,0.45)",fontFamily:"inherit",fontSize:FS.body,fontWeight:FW.bold,
+                lineHeight:1.25,transition:"background .18s ease,border-color .18s ease,color .18s ease",
+                display:"grid",gridTemplateColumns:"22px 1fr",columnGap:SP.sm,alignItems:"start"}}>
+              <span data-cpm="num578" style={{width:22,height:22,borderRadius:RAD.pill,background:armato?F.col:"rgba(148,163,184,0.25)",color:"#0b1220",
+                fontSize:FS.caption,fontWeight:FW.black,display:"flex",alignItems:"center",justifyContent:"center",lineHeight:1}}>{oi+1}</span>
+              <span style={{fontSize:FS.bodyLg,paddingTop:1}}>{o.et}</span>
+              {(o.premio||o.rischio)&&<div data-cpm="rp259" style={{gridColumn:2,marginTop:SP.xs,fontSize:FS.caption,fontWeight:FW.medium,lineHeight:1.35,
+                color:armato?"#cbd5e1":"rgba(203,213,225,0.45)",display:"grid",gridTemplateColumns:"auto 1fr",columnGap:SP.sm,rowGap:2}}>{/* [PO-259] premio e rischio, in parole di calcio; [giro 578] etichette in colonna, testi allineati */}
+                {o.premio&&<React.Fragment><span style={{color:armato?"#86efac":"inherit",fontWeight:FW.bold}}>{"▲ Premio"}</span><span>{o.premio}</span></React.Fragment>}
+                {o.rischio&&<React.Fragment><span style={{color:armato?"#fca5a5":"inherit",fontWeight:FW.bold}}>{"▼ Rischio"}</span><span>{o.rischio}</span></React.Fragment>}
+              </div>}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>);
   return(
     <div data-cpm="pop919" style={{position:"fixed",inset:0,zIndex:9998,display:"flex",alignItems:"center",justifyContent:"center",
       padding:SP.lg,background:"rgba(3,7,16,0.74)",animation:"cpmPop919Velo .18s ease-out"}}>
@@ -47490,7 +47549,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                      <span style={_pill}><span style={_ch}>&#8249;</span><span style={_sg}>{_sgA}</span><i style={_acc(_cA)}/></span>
                    </div>
                  </div>);})()}
-               {phase==="playing"&&coms[0]&&!(typeof window!=="undefined"&&window.__CPM_NO661)&&(
+               {phase==="playing"&&coms[0]&&!(typeof window!=="undefined"&&window.__CPM_NO661)&&!(_g578()&&!(typeof window!=='undefined'&&window.__CPM_NO919)&&coms[0].sc&&coms[0].sci==null)/* [giro 578] mentre la scheda della scelta e' aperta la sua frase non si ripete nella cronaca */&&(
                  <div data-cpm="com661"/* [7.681.0] etichetta stabile: senza, per misurare il banner servivano selettori sullo STILE, che si rompono al primo ritocco grafico */ key={"com661-"+coms[0].t+"-"+String(coms[0].text||"").slice(0,18)} style={_sot695?{position:"absolute",left:"4%",right:"4%",bottom:(((subbedOff||(benchStart&&onBench))&&!(typeof window!=='undefined'&&(window.__CPM_NO565||window.__CPM_NO899B)))?"calc(11% + 46px)":"11%")/* [7.899] col tasto «Salta al fischio finale» la colonna delle voci sale di 46 px (7.543) e il riquadro della panchina entrava nel sottopancia: foto del PO all'80', da sostituito. Il sottopancia sale con lei. */,zIndex:5,pointerEvents:"none",textAlign:"center",animation:"cpmComIn661 .55s ease-out"}:{position:"absolute",left:"7%",right:"7%",top:"38%",zIndex:5,pointerEvents:"none",textAlign:"center",animation:"cpmComIn661 .55s ease-out"}}>
                    <style>{"@keyframes cpmComIn661{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}@keyframes cpmPop919{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}@keyframes cpmPop919Velo{from{opacity:0}to{opacity:1}}@keyframes cpmFesta942{0%{transform:translateY(-10vh) rotate(0deg)}100%{transform:translateY(112vh) rotate(420deg)}}@keyframes cpmPop919Tempo{from{transform:scaleX(1)}to{transform:scaleX(0)}}"}</style>
                    <div /* [7.695.0] sottopancia: il contenitore prende tutta la larghezza e la riga si taglia con i puntini, invece di uscire dallo schermo come faceva la prima stesura (fotografata) */ style={_sot695?{display:"block",width:"100%",boxSizing:"border-box",padding:"7px 12px",borderRadius:RAD.sm,background:"linear-gradient(90deg, rgba(5,8,16,0) 0%, rgba(5,8,16,0.78) 12%, rgba(5,8,16,0.78) 88%, rgba(5,8,16,0) 100%)"}:{display:"inline-block",padding:"10px 16px",borderRadius:RAD.md,background:"radial-gradient(ellipse at center, rgba(5,8,16,0.62) 0%, rgba(5,8,16,0.28) 70%, transparent 100%)"}}>
