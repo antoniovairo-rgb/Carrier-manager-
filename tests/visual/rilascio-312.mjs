@@ -130,8 +130,13 @@ try {
   const main1 = g(W, 'rev-parse', 'HEAD');
   /* main ha un commit di governo che il lavoro non ha: l'unione --no-ff lo deve conservare */
   /* lavoro: unione del ramo di sviluppo, come la fa la sessione madre */
+  /* [giro 546] il ramo di sviluppo finto ha SEMPRE un commit suo sopra HEAD: girato su main (HEAD = origin/main) l'unione di HEAD
+     non faceva nessun commit («Already up to date»), quindi «nessuna unione … in lavoro/…» e a cascata «tag v<X> sconosciuto».
+     Rosso CPM_NO_G546=1: si unisce HEAD come prima. */
+  let svil546 = HEAD;
+  if (process.env.CPM_NO_G546 !== '1') { g(W, 'checkout', '-q', '-B', 'svil546', HEAD); g(W, ...chi, 'commit', '-q', '--allow-empty', '-m', 'giro 546: commit del ramo di sviluppo finto'); svil546 = g(W, 'rev-parse', 'HEAD'); }
   g(W, 'checkout', '-q', '-B', 'lav', 'origin/lavoro/prova-312');
-  g(W, ...chi, 'merge', '-q', '--no-ff', HEAD, '-m', 'Unione sviluppo/giro312-rilascio-automatico in lavoro/prova-312');
+  g(W, ...chi, 'merge', '-q', '--no-ff', svil546, '-m', 'Unione sviluppo/giro312-rilascio-automatico in lavoro/prova-312');
   g(W, 'push', '-q', 'origin', 'HEAD:refs/heads/lavoro/prova-312');
   const sha = g(W, 'rev-parse', 'HEAD');
   const esito = f => { const e = { ...base(), commit: sha }; if (f) f(e); const p = path.join(TMP, 'esito.json'); fs.writeFileSync(p, JSON.stringify(e)); return p; };
