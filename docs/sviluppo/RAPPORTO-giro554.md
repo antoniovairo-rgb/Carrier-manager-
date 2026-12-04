@@ -82,7 +82,13 @@ rosso 49,0 ✗ / 27,5 / 0,072 / −0,045 → «ROSSO come atteso». ~35 s a brac
 
 ## 6. Catena
 
-ESITI_CATENA
+`node ci-runner.mjs giro stempiati-554 capelli-526 volti-507 teste-chiare-532 teste-502 teste-496 teste-470` (+ 17 sentinelle), dentro il
+turno con attese in primo piano, sul codice finale (build ricomposto, `check-src` ok): **24/24 verdi al primo giro, nessun passo ripetuto**.
+stempiati-554 33 s · capelli-526 351 s · volti-507 697 s · teste-chiare-532 375 s · teste-502 184 s · teste-496 214 s · teste-470 417 s ·
+mappa-unica · test:logic · save-compat · replay · migrazione-194 · design-system · tema-unico · griglia-mobile · render-3d-023 · tunnel-285 ·
+home-298 · web-237 · career-critical 316 s · battito-264 419 s · partita-vera 795 s · gk-dive-sync · schermate-97.
+I file che la catena riscrive da se' (`docs/collaudo-grafico/`, `docs/governo/STABILITA.json`) riportati com'erano. Non girati qui: gli altri
+guardiani della riga di src/16 (serata, ritiro, volti-neri-515, ...): li gira il trenino.
 
 ## 7. Cosa resta aperto (al PO)
 
