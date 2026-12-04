@@ -36114,10 +36114,26 @@ function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEr
         const GX=21,GY=14;if(!M.heat)M.heat=new Float32Array(GX*GY);
         const hx=Math.max(0,Math.min(GX-1,Math.floor(st.palla.x/100*GX))),hy=Math.max(0,Math.min(GY-1,Math.floor(st.palla.y/100*GY)));
         M.heat[hy*GX+hx]+=dt;let mx=0;for(let i=0;i<M.heat.length;i++)if(M.heat[i]>mx)mx=M.heat[i];
-        if(mx>0.5){const _f0=g.filter;try{g.filter="blur("+Math.round(s*2.2)+"px)";}catch(_e){}for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const v=M.heat[j*GX+i]/mx;if(v<0.08)continue;
+        if(mx>0.5){const _celle551=(gg)=>{for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const v=M.heat[j*GX+i]/mx;if(v<0.08)continue;
           const x1=PX(i/GX*LUN,j/GY*LAR),y1=PY(i/GX*LUN,j/GY*LAR),x2=PX((i+1)/GX*LUN,(j+1)/GY*LAR),y2=PY((i+1)/GX*LUN,(j+1)/GY*LAR);
-          g.fillStyle="rgba(255,196,70,"+(0.13*Math.sqrt(v)).toFixed(3)+")";g.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));}
-          try{g.filter=_f0||"none";}catch(_e){}
+          gg.fillStyle="rgba(255,196,70,"+(0.13*Math.sqrt(v)).toFixed(3)+")";gg.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));}};
+          /* [giro 551 PO-746] LA HEAT MAP NON SFOCA OGNI CELLA A OGNI FOTOGRAMMA. Il filtro blur era acceso sul campo per TUTTE le
+             celle: una sfocatura per cella per fotogramma, e le celle crescono col minuto (misurato sul banco: 13 al 12', 29 al 25',
+             53 al 35'; fotogrammi da 34 a 2,4 al secondo; con la tela 2D nascosta 27,8). La partita del provino non arrivava al
+             fischio nei 7 minuti di festa-3d. Ora le celle si disegnano NITIDE in una tela a parte e si sfocano con UNA sola
+             copia, due volte al secondo (o quando cambia la geometria del campo); a ogni fotogramma il campo copia il velo gia'
+             pronto. Stesso colore, stessa alfa, stesso raggio. Rosso __CPM_NO_G551 = il disegno di prima. Testimone __CPM_HEAT551. */
+          if(typeof window!=='undefined'&&window.__CPM_NO_G551){const _f0=g.filter;try{g.filter="blur("+Math.round(s*2.2)+"px)";}catch(_e){}_celle551(g);try{g.filter=_f0||"none";}catch(_e){}}
+          else{try{const _k551=cv.width+"x"+cv.height+"|"+Math.round(s*100)+"|"+[PX(0,0),PY(0,0),PX(LUN,LAR),PY(LUN,LAR)].map(q=>Math.round(q)).join(",");
+            if(!M.hn551){M.hn551=document.createElement('canvas');M.hb551=document.createElement('canvas');M.hr551=0;}
+            if(M.hk551!==_k551||!M.ht551||ora-M.ht551>500){M.hk551=_k551;M.ht551=ora;M.hr551++;
+              for(const c of [M.hn551,M.hb551]){if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height;}}
+              const n=M.hn551.getContext('2d'),b=M.hb551.getContext('2d');
+              n.setTransform(1,0,0,1,0,0);n.clearRect(0,0,cv.width,cv.height);n.setTransform(dpr,0,0,dpr,0,0);_celle551(n);
+              b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,cv.width,cv.height);b.setTransform(dpr,0,0,dpr,0,0);
+              try{b.filter="blur("+Math.round(s*2.2)+"px)";}catch(_e){}b.drawImage(M.hn551,0,0,W,H);try{b.filter="none";}catch(_e){}}
+            g.setTransform(1,0,0,1,0,0);g.drawImage(M.hb551,0,0);g.setTransform(dpr,0,0,dpr,0,0);
+            try{window.__CPM_HEAT551={rifatti:M.hr551};}catch(_e){}}catch(_e551){}}
           try{window.__CPM_HEAT23={celle:M.heat.filter(v=>v/mx>=0.08).length,max:+mx.toFixed(1)};}catch(_e){}}
       }
       /* dalle coordinate del motore (0..100 × 0..100) ai metri del campo */
