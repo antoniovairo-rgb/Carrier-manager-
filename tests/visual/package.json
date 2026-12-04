@@ -874,7 +874,8 @@
     "torri-497": "node torri-497.mjs",
     "torri-504": "node torri-504.mjs",
     "tunnel-529": "node tunnel-529.mjs && CPM_PROVA_ROSSO=1 node tunnel-529.mjs",
-    "confronto-531": "node confronto-531.mjs"
+    "confronto-531": "node confronto-531.mjs",
+    "serata-535": "node serata-535.mjs"
   },
   "dependencies": {
     "playwright": "^1.48.0",

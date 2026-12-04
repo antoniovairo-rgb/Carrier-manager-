@@ -2904,7 +2904,11 @@ function PresentationStage3D({club,beat=0,total=6,seed=7,youth=false,avatarId=0,
          · l'eroe indossa la DIVISA DELLA SQUADRA con il suo numero sul dorso — l'ambra della prima stesura era
            il colore che il match usa per FARLO RISALTARE, ma qui, in fila con gli altri, leggeva come un portiere.
        Chi viene presentato lo decide `presBeats`: il numero di beat comanda la lunghezza della fila. */
-    const N=Math.max(2,Math.min(9,(st.current.total|0)-1)),SP=4.6,HERO=N-1,LZ=6,STEP=10.4;
+    /* [giro 535 · PO-740 «sembrerebbe che un giocatore viene saltato»] la fila aveva UN corpo piu' dei chiamati (total-1: i beat 2..total-2 piu'
+       l'eroe sono total-2 persone): il posto N-2 non lo chiamava nessun beat e l'annuncio saltava da lui all'eroe (misurato 4 salvataggi su 4, «4→6»).
+       Ora un corpo per annuncio. Rosso __CPM_NO_G535 (la fila di prima). */
+    const _g535=!(typeof window!=='undefined'&&window.__CPM_NO_G535);
+    const N=Math.max(2,Math.min(9,(st.current.total|0)-(_g535?2:1))),SP=4.6,HERO=N-1,LZ=6,STEP=10.4;
     const men=[];const mixers=[];
     const _pat=(typeof kitPatternFor==="function")?kitPatternFor(club||{}):"solid";
     const _num=heroNum|0;
