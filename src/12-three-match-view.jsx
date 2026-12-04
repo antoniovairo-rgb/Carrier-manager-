@@ -9048,6 +9048,10 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
                regala unita' di deriva a ogni fotogramma — errore gia' fatto e gia' pagato. */
             if(!(typeof window!=='undefined'&&window.__CPM_NO685)){
               if(!pp.mesh._frz685)pp.mesh._frz685={x:pp.mesh.position.x,z:pp.mesh.position.z,ph:(ak*1.7)%6.283};
+              /* [giro 534] solo banco (?cpmtest=1): il guardiano barriera-73 PROVOCA il difetto del giro 418 invece di aspettarlo. La base
+                 dell'attesa di UN corpo (indice i) va sul punto logico chiesto; tutto il resto (attesa attiva, regola 418) resta il gioco.
+                 Misurato: col banco lento la scena forzata nasce da un altro punto e nessun difensore libero arriva vicino ai 9 m. */
+              try{const _q534=_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_SPOSTA534;if(_q534&&_q534.i===i){pp.mesh._frz685.x=G2X(_q534.x);pp.mesh._frz685.z=G2Z(_q534.y);_q534.fatto=(_q534.fatto|0)+1;}}catch(_e534){}
               const _F685=pp.mesh._frz685,_t685=(now*0.0011)+_F685.ph;
               let _k286=1;
               if(_g286){const _dP286=Math.hypot(bx-_F685.x,bz-_F685.z),_tit286=(_tk286||pp.mesh===_tackleCarrier);
