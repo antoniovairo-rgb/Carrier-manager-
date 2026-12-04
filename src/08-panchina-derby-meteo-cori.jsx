@@ -22,7 +22,7 @@
  */
 /* CMAV-SRC-HEADER-END */
 // Sprint 11 — S11.1 Coach data
-const COACH_NAMES=["Rossi","Ferrari","Bianchi","Conti","Greco","Mancuso","Bellandi","Coralli","Petrucci","Montaldo","Ferrantini","Colussi","Tarantola","Ghiselli","Lupinacci","Verdiani"];// [5.96.0 CR-1] bonifica: erano presenti 11 allenatori REALI (Gattuso, Conte, Allegri, Capello…)
+const COACH_NAMES=["Rossi","Ferrari","Bianchi","Conti","Greco","Mancuso","Bellandi","Coralli","Petrucci","Montaldo","Ferrantini","Colussi","Tarantola","Ghiselli","Lupinacci","Verdiani"];// [5.96.0 CR-1] bonifica: erano presenti 11 cognomi di allenatori REALI (elenco di controllo: _CR_COACHES583 in src/09, giro 583)
 const COACH_STYLES=[
   {style:"Offensivo",trustMod:+5,desc:"Ama i gol, premia chi attacca"},
   {style:"Difensivo",trustMod:-5,desc:"Rigore tattico, esige sacrificio"},

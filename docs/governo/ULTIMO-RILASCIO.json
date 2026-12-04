@@ -1,27 +1,25 @@
 {
- "versione": "7.999.247",
- "precedente": "7.999.246",
- "quando": "2026-12-04T17:55:00Z",
+ "versione": "7.999.248",
+ "precedente": "7.999.247",
+ "quando": "2026-12-04T18:45:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro554-barba-capelli-figurina in main (7.999.247)",
-  "Unione sviluppo/giro553-mister-figurina in main (7.999.247)",
-  "Unione sviluppo/giro556-macchie-volti in main (7.999.247)",
-  "Unione sviluppo/giro564-mister-sguardo in main (7.999.247)",
-  "Unione sviluppo/giro568-teste-figurina in main (7.999.247)",
-  "Unione sviluppo/giro571-panchina-spalle in main (7.999.247)"
+  "Unione sviluppo/giro563-gol-eroe-zero in main (7.999.248)",
+  "Unione sviluppo/giro565-cerimonie-192 in main (7.999.248)",
+  "Unione sviluppo/giro566-testa-tempismo-rosso in main (7.999.248)",
+  "Unione claude/project-thread-pttmjd in main (7.999.248)"
  ],
- "nota": "Giri 553, 554, 556, 564, 568: volti e mister dalla figurina. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Giri 563, 565, 566 e censimento dei gesti: solo controlli, gioco invariato. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 37,
-  "verdi": 36,
-  "dettaglio": "giro 1: teste-502 respiro-534 stempiati-554 mister-553 macchie-556 capelli-526 volti-507 teste-chiare-532 cerimonie-192 pelle-240 panchina-293 (rossa, dichiarata) + 17 sentinelle; giro 2: teste-568 sguardo-564 spalle-146 e ripetizioni; rilascio-312 e trenino-317 su clone completo; dopo il giro 571: spalle-146 e panchina-293 verdi"
+  "guardiani": 21,
+  "verdi": 21,
+  "dettaglio": "ci-runner giro gol-eroe-154 gol-zero-563 cerimonie-192 testa-tempismo + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T17:55:00Z"
+ "data": "2026-12-04T18:45:00Z"
 }

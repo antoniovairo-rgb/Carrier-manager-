@@ -2275,7 +2275,7 @@ function pulisciNomiReali190(pl){
   /* il nome dell'EROE l'ha scelto il giocatore: le sue parole non si toccano mai, ne' nel nome ne' nei testi che lo citano */
   const _mio=String((pl&&pl.name)||"");const lista=(typeof _CR_PLAYERS!=="undefined"?_CR_PLAYERS:[]).filter(w=>_mio.indexOf(w)<0).sort((a,b)=>b.length-a.length);if(!lista.length)return{p:pl,n:0};
   const L="A-Za-zÀ-ÖØ-öø-ÿ";const rx=new RegExp("(^|[^"+L+"])("+lista.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![" + L + "])","g");
-  const map={};const nuovo=(w)=>{if(map[w])return map[w];const h=Math.abs(hashStr("g190|"+w));const ar=_NOMI_PROPRI190.has(w)?RIVAL_FIRST:RIVAL_LAST;let c=ar[h%ar.length];
+  const map={};const nuovo=(w)=>{if(map[w])return map[w];const h=Math.abs(hashStr("g190|"+w));const ar=_NOMI_PROPRI190.has(w)?RIVAL_FIRST:(typeof _CR_COACHES583!=="undefined"&&_CR_COACHES583.indexOf(w)>=0&&typeof COACH_NAMES!=="undefined")?COACH_NAMES:RIVAL_LAST;/* [giro 583 PO-767] un allenatore reale diventa un cognome dei mister inventati */let c=ar[h%ar.length];
     if(lista.indexOf(c)>=0)c=ar[(h+1)%ar.length];return(map[w]=c);};
   let n=0;const giro=(v,d)=>{if(d>8)return v;
     if(typeof v==="string"){if(!rx.test(v)){rx.lastIndex=0;return v;}rx.lastIndex=0;return v.replace(rx,(m,a,w)=>{n++;return a+nuovo(w);});}
