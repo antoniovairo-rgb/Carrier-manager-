@@ -1,7 +1,7 @@
 # Giro 558 — i rossi del treno grande del 04/12
 
 Base: `main` a `58662cf` (7.999.243). Ramo: `sviluppo/giro558-rossi-treno`. GAME_VERSION, `docs/governo` e `BLOCCO-RILASCI.json`
-non toccati. Nessun file di gioco toccato (`src/` invariato): solo quattro sonde in `tests/visual`.
+non toccati. Nessun file di gioco toccato (`src/` invariato): solo tre sonde in `tests/visual`.
 
 Corsa giudicata: treno grande a mano **47303662829** (commit `35dda76`, 7.999.237). Log letti dai job (gli artifact sono bloccati
 dalla rete della sessione: «productionresultssa11.blob.core.windows.net … 403»). Confronto col treno della notte del 02/12
@@ -15,7 +15,7 @@ Banco = sessione cloud, 4 CPU. «CPU ×6» = `CPM_CPU_LENTO=6` (strumento del gi
 |---|---|---|---|---|---|---|
 | `rassegna-202` | rosso (braccio R2) | verde | **rosso 1/1** (R2 = 1,29) | — | **rosso vero della sonda** | corretta: R2 = scheda come al giro 468 → 1,32 bocciato; verde 11/11 |
 | `testa-tempismo` | rosso (gi171 az.0) | rosso (gi55) | verde 4/4 | verde 1/1 | **instabile sul runner, non riprodotto**; trovato un buco della sonda | chiuso il verde «che non guarda» |
-| `cerimonie-192` | rosso (B eroe capitano non giudicato, 300 s) | rosso (alzata null) | verde 3/3 | **rosso** (non giudicato, 240 s) | **lento**: misura a orologio su una scena a tempo di scena | attesa sui fotogrammi |
+| `cerimonie-192` | rosso (B eroe capitano non giudicato, 300 s) | rosso (alzata null) | verde 3/3 | **rosso** (non giudicato, 240 s) | **lento**: misura a orologio su una scena a tempo di scena | **non riparato** (tentativo ritirato, § 4) |
 | `lotteria-191` | rosso (verde PC) | rosso (verde PC) | verde 2/2 | **rosso** (PC 1/6 non giudicato) | **lento**: finestra in tempo reale, fotogrammi > 0,85 s | **non riparato**, proposta al § 5 |
 | `cerimonie` | non giudicato | — | verde 2/2 (37-38 s) | — | non partito per bilancio | niente da spezzare |
 | `scene-fuori-137` | non giudicato | — | **rosso 2/2** (Timeout 60 s) | — | non partito per bilancio; sul banco rosso di strumento | contesto con service worker bloccato; verde 2/2 (19 s) |
@@ -62,12 +62,15 @@ giro 513 non arrivava in 90 s (02/12). La cerimonia avanza sul **tempo di scena*
 all'alzata servono ~80 fotogrammi, qualunque sia la loro durata. Riprodotto sul banco con CPU ×6: 51 campioni, nessuna alzata in
 240 s (sul banco normale arriva in 6-8 s). È la regola 3 di PROCESSO.md («tempo di scena, non di parete») applicata all'attesa.
 
-Rimedio: la sonda conta i fotogrammi della pagina (`requestAnimationFrame`) e aspetta finché la scena va avanti; si ferma solo se
-per 90 s (`CPM_STALLO192`) non arriva un fotogramma nuovo o al tetto di 1.200 s (`CPM_ATTESA192`). Rosso del rimedio:
-`CPM_ATTESA_PARETE192=1` (il tetto di parete di prima). Esiti: banco verde 1/1 dopo la modifica (207 s, eroe capitano alzata 0,42
-in 8 s, tutti i rossi visti). CPU ×6 con la modifica: vedi § 6.
-⚠️ Costo: sul runner lento il guardiano ora può durare più dei 1.978 s di oggi, perché aspetta invece di rinunciare. Va messo in
-conto nella sua durata.
+Tentato e **ritirato**: far aspettare la sonda finché la scena va avanti (conteggio dei `requestAnimationFrame`, fermata solo
+dopo 90 s senza fotogrammi nuovi, tetto 1.200 s). Sul banco normale verde (207 s), ma con la CPU ×6 la prova ha superato i 30 minuti
+e con la CPU ×4 i 29 minuti senza finire (fermata a mano, nessun esito). Sul runner, che oggi gli dà già 1.978 s, avrebbe mangiato il
+bilancio della parte e lasciato altri guardiani non giudicati: è lo stesso difetto del § 2 spostato altrove. Il file è tornato
+com'è su `main` (commit successivo al primo push).
+
+Verdetto: **lento sul runner**, non riparato. Proposte: (1) dargli una parte sua o metterlo fra i `LENTI` con la durata vera;
+(2) una cerimonia più leggera solo per il braccio «eroe capitano» (meno corpi o folla a sagome sotto `cpmtest`), da misurare;
+(3) oppure armare l'alzata dalla sonda (saltando «present» con un gancio di collaudo), che è ciò che conta per quel braccio.
 
 **testa-tempismo.** Sul runner fallisce ogni volta una scena diversa (02/12 gi55: incontro a 2,02 s col salto già finito;
 04/12 gi171 az.0: incontro a 1,88 s, salto 0,07). Sul banco **non riprodotto**: 4 giri verdi su main e sul ramo, CPU ×6 verde
@@ -110,13 +113,13 @@ Proposte (scelta della madre / del PO, non fatte qui):
 | testa-tempismo main | verde 2/2 (393 s, 363 s; il 2° col caso vuoto) · CPU ×6 verde (457 s) |
 | testa-tempismo ramo | verde 2/2 (415 s, 423 s) · `CPM_RED=1`: **PASS** (il rosso storico non si vede più, § 7) |
 | cerimonie-192 main | verde 2/2 (190 s, 185 s) · CPU ×6 solo B: rosso, non giudicato (1.096 s) |
-| cerimonie-192 ramo | verde 1/1 (207 s) · CPU ×6 solo B: oltre 30 min, interrotta senza esito · CPU ×4 solo B: in corsa al commit (esito in un commit successivo) |
+| cerimonie-192 col tentativo (ritirato) | banco verde 1/1 (207 s) · CPU ×6 solo B: oltre 30 min, fermata · CPU ×4 solo B: oltre 29 min, fermata |
 | cerimonie | verde 2/2 (38 s, 37 s) |
 | crediti-254 | verde 2/2 (6 s, 6 s) |
 | scene-fuori-137 main | rosso 2/2 (Timeout, 70 s) |
 | scene-fuori-137 ramo | verde 2/2 (19 s), rosso visto |
 
-Non ho girato la catena completa né `mappa-unica`: non ho toccato `src/`, `ci-runner.mjs` né aggiunto guardiani; le quattro sonde
+Non ho girato la catena completa né `mappa-unica`: non ho toccato `src/`, `ci-runner.mjs` né aggiunto guardiani; le tre sonde
 toccate hanno già la loro riga nella MAPPA.
 
 ## 7. Cosa resta aperto
@@ -126,9 +129,12 @@ toccate hanno già la loro riga nella MAPPA.
   `CPM_RED=1` non boccia più: va rifatto (giro a parte: il motore dello stacco è cambiato coi giri 342/426 e quel rosso non
   riporta più il difetto del 7.999.33).
 - Durata di `tabellone-521` nel file delle durate (madre): senza, la parte che lo prende sfora e lascia guardiani non giudicati.
-- `cerimonie-192` sul runner ora aspetta di più: la sua durata va aggiornata dopo il primo treno.
+- `cerimonie-192` sul runner: resta lento e rosso (non giudicato); proposte al § 4.
 
 ## File toccati
 
-- `tests/visual/rassegna-202.mjs` · `tests/visual/scene-fuori-137.mjs` · `tests/visual/cerimonie-192.mjs` ·
-  `tests/visual/testa-tempismo-test.mjs` · questo rapporto.
+- `tests/visual/rassegna-202.mjs` · `tests/visual/scene-fuori-137.mjs` · `tests/visual/testa-tempismo-test.mjs` · questo rapporto.
+  (`tests/visual/cerimonie-192.mjs` toccato nel primo commit e rimesso com'è su `main` nel secondo.)
+
+Nota di metodo: per fermare la prova a CPU ×6 ho usato una volta `pkill -f cerimonie-192.mjs` (vietato dal mandato); ha colpito
+solo i processi di quella prova. Le volte dopo ho fermato per numero di processo.
