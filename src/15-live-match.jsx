@@ -3017,7 +3017,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
       /* DURATA: scala con l'intensita' ma resta un'esultanza, non una cinematica. §12: «NON creare una
          cinematica di 10-15 secondi per ogni gol». 2,2s normale → 4,2s sul gol che decide la partita. */
       const _dur=[2.2,2.8,3.5,4.2][Math.max(0,Math.min(3,_ctx.heat))];
-      setCelebPlan({id:_pick.id,clip:_pick.clip||null,run:_pick.run||0,toward:_pick.toward||null,jump:_pick.jump||0,slide:_pick.slide||0,quiet:_pick.quiet||0,
+      setCelebPlan({id:_pick.id,clip:_pick.clip||null,gesto:_pick.gesto||null,/* [giro 577] la clip fatta da noi, se la voce ne ha una */run:_pick.run||0,toward:_pick.toward||null,jump:_pick.jump||0,slide:_pick.slide||0,quiet:_pick.quiet||0,
         dur:_dur,heat:_ctx.heat,tier:_ctx.tier,by:_ctx.by,key:_oo.key||Date.now(),
         /* §9: l'esultanza NON parte mentre l'eroe sta ancora calciando — si lascia finire il
            follow-through del tiro prima di muovere qualsiasi cosa. */
