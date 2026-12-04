@@ -50577,6 +50577,15 @@ function _forma491(V,W){const S=TESTE470,ok=(v,a,b)=>typeof v==='number'&&v>a&&v
 /* [giro 507 · PO-713] nota del PO 01/12 sulle teste online: «per i volti occhio ai nasi pronunciati ed alla fronte troppo alta».
    Rosso: window.__CPM_NO_G507 (la testa torna quella del giro 502). Solo banco: window.__CPM_K507 (parametri), window.__CPM_X507 ('N' naso · 'A' attaccatura · 'F' fili). */
 function _v507(){const M=_VM496;if(M&&M.v507!==undefined)return M.v507;let r=false;try{r=_v502()&&_v496()&&_v493()&&!(typeof window!=='undefined'&&window.__CPM_NO_G507);}catch(_e){}if(M)M.v507=r;return r;}
+/* [giro 554 · PO-693/PO-696] STEMPIATI: «le figurine mostrano tempie scoperte e fronte alta». Misurato (linea-554.mjs, modello del gioco): la
+   stempiatura letta sul ritratto alla tempia (M.dTemp, 48-60°) si spegneva fra 54° e 74°, dove la linea del pacchetto e' gia' all'altezza della
+   basetta: la linea dei capelli cadeva di 38-73 mm in 8° (capelli pieni 25-38) e di tre quarti si vedeva uno SCALINO, la chioma di lato che torna
+   avanti come un blocco. Il ritratto oltre i 60° non si legge (vede il lato di taglio: misurato, letture fuori scala). Qui, SOLO per chi e'
+   stempiato (spostamento positivo), lo spostamento si spegne piu' indietro e piu' piano: la tempia scoperta scende in diagonale verso
+   l'orecchio, come nelle figurine. Capelli pieni (spostamento <= 0): identici. Rosso window.__CPM_NO_G554; banco window.__CPM_K554 {a0,a1}. */
+function _v554(){const M=_VM496;if(M&&M.v554!==undefined)return M.v554;let r=false;try{r=_v507()&&!(typeof window!=='undefined'&&window.__CPM_NO_G554);}catch(_e){}if(M)M.v554=r;return r;}
+function _k554(){let K={a0:50,a1:100};try{const w=typeof window!=='undefined'&&window.__CPM_K554;if(w&&((typeof _CPM_TEST!=='undefined'&&_CPM_TEST)||window.LAB))K=Object.assign({},K,w);}catch(_e){}return K;}
+function _dT554(d,az){if(!(d>0)||!_v554())return d*(1-_ss470(54,74,az));const K=_k554();return d*(1-_ss470(K.a0,K.a1,az));}
 function _x507(k){try{return typeof window!=='undefined'&&typeof window.__CPM_X507==='string'&&window.__CPM_X507.indexOf(k)>=0;}catch(_e){return false;}}
 function _k507(){let K={a:0.10,D:0.022,fa:0.25,fb:0.8,fn:9};try{const w=typeof window!=='undefined'&&window.__CPM_K507;if(w&&((typeof _CPM_TEST!=='undefined'&&_CPM_TEST)||window.LAB))K=Object.assign({},K,w);}catch(_e){}return K;}
 /* NASO: dopo l'accorciamento del 488 (18 %) e del 493 (14 %) la sporgenza dalla radice resta ~20 mm e la punta e' uno SPIGOLO di profilo (dorso dritto
@@ -50864,7 +50873,7 @@ function _modello470(R,clsF,Vx){const S=TESTE470,riga=R.riga,ang=(S.dati&&S.dati
       const qx=M.mx(px,py,pz,q2),xa=0,xb=qx<0?0:1,az=Math.atan2(Math.abs(dx),dz)*180/Math.PI;
       wf=_ss470(0.15,0.45,uz)*(1-_ss470(50,64,az)*(1-alto))*_ss470(1.596,1.612,py)*(xb>xa?1:0);davanti=_ss470(0.30,0.60,R.camp(R.cap,qx,q2[1]))*(cls==='R'?dens:1)*_ss470(S.YSOPR-0.004,S.YSOPR+0.008,py);/* sotto le sopracciglia il ritratto non decide: la basetta, vista di taglio sul bordo, non si legge di fronte */
       if(M.dTemp){/* lo spostamento della tempia vale alla tempia e si spegne prima della basetta (74°); il bordo e' piu' morbido sulla basetta e sui rasati */
-        const mz=cls==='R'?0.011:(0.004+0.005*_ss470(64,80,az)*(1-_ss470(96,110,az))),zl=_zona474(px,py-M.dTemp[dx>0?1:0]*(1-_ss470(54,74,az)),pz,mz);return ((zl*(1-alto+alto*_ss470(0.25,0.6,Math.max(cimaV,M.cimaC||0)))*dens)*(1-wf)+davanti*wf)*(1-or);}}
+        const mz=cls==='R'?0.011:(0.004+0.005*_ss470(64,80,az)*(1-_ss470(96,110,az))),zl=_zona474(px,py-_dT554(M.dTemp[dx>0?1:0],az),pz,mz);return ((zl*(1-alto+alto*_ss470(0.25,0.6,Math.max(cimaV,M.cimaC||0)))*dens)*(1-wf)+davanti*wf)*(1-or);}}
     else{wf=_ss470(0.15,0.45,uz)*_ss470(0.6,0.95,R.camp(R.val,q2[0],q2[1]))*(py>S.EY+0.02?1:0);davanti=_ss470(0.22,0.50,R.camp(R.cap,q2[0],q2[1]))*(cls==='R'?dens:1);}
     /* [giro 474 · difetto 2] la maschera del cuoio capelluto e' per VERTICE (gradini di 15 mm sull'attaccatura): nel 474 la copertura la
        decidono il ritratto e la linea anatomica, che sono funzioni continue; la maschera per vertice resta solo allo spostamento */
