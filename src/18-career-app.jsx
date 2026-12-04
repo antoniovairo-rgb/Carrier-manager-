@@ -3056,7 +3056,7 @@ const getThisWeekMatchday=()=>{
   //   3 NPC persistenti per ciclo di 4 stagioni (nomi/score SEEDATI da nazione+ciclo, stabili tra reload);
   //   il tuo rank deriva da OVR + caps + gol di lega REALI + squadRole. L'esclusione ha sempre un PERCHÉ.
   const NAT_CALL_LEVEL={"Brasile":92,"Francia":91,"Argentina":90,"Spagna":89,"Inghilterra":89,"Germania":87,"Portogallo":87,"Italia":86,"Olanda":85,"Belgio":84};/* [7.999.49 parte A] livello della nazionale: soglia OVR di convocazione = livello - 8 (nazioni minori 72) */
-  /* [giro 590 · PO-766 «Che senso ha questa classifica??»] LA LISTA DEL CT SEGUE LA SUA REGOLA.
+  /* [giro 595 · PO-766 «Che senso ha questa classifica??»] LA LISTA DEL CT SEGUE LA SUA REGOLA.
      Misurato (foto del PO, Italia): eroe OVR 74 con soglia 78 e 0 presenze al 3° posto davanti a uno da 29 presenze, con la frase
      «Sei tra i convocabili». Due cause: (1) gli avversari in lista avevano un punteggio = un «livello» seedato (nd.p-3-5i+0..5,
      cioe' 69-84 per l'Italia) mentre l'eroe sommava OVR + presenze + gol + ruolo: due scale diverse messe in un solo ordine;
@@ -3064,14 +3064,14 @@ const getThisWeekMatchday=()=>{
      stagione, presenze e ruolo, e lo STESSO punteggio; gli avversari stanno sopra la soglia (sono convocati); l'eroe sotto la
      soglia NON entra in classifica: compare sotto, fuori lista, con quanto gli manca. La frase dice il motivo vero rispetto a chi
      gli sta subito davanti (gol, presenze o livello), non sempre «chi segna di piu'». Nessun campo nuovo nel salvataggio. */
-  const ctPunti590=(ovr,caps,g,role)=>Math.round(ovr+Math.min(14,caps*0.5)+Math.min(12,g*0.8)+((role==="titolare"||role==="leader")?3:role==="riserva"?-4:0));
-  const ctLista590=(p,natName,npcs,sr,g,role)=>{
+  const ctPunti595=(ovr,caps,g,role)=>Math.round(ovr+Math.min(14,caps*0.5)+Math.min(12,g*0.8)+((role==="titolare"||role==="leader")?3:role==="riserva"?-4:0));
+  const ctLista595=(p,natName,npcs,sr,g,role)=>{
     const gate=(NAT_CALL_LEVEL[natName]||72)-8,ovr=p.ovr||70,caps=p.nationalCaps||0;
     const giocate=(p.calendar||[]).filter(m=>m&&m.played&&(!m.type||m.type==="league")).length;
     const lst=npcs.map((x,i)=>{const o=Math.min(96,gate+[6,3,1][i]+Math.floor(sr(i*3+3)*3));
       const gl=Math.floor(giocate*([0.55,0.45,0.38][i]+sr(i*3+4)*0.1));
-      return{name:x.name,ovr:o,gol:gl,caps:x.caps,me:false,score:ctPunti590(o,x.caps,gl,"titolare")};});
-    const io={name:p.name,ovr,gol:g,caps,me:true,score:ctPunti590(ovr,caps,g,role)};
+      return{name:x.name,ovr:o,gol:gl,caps:x.caps,me:false,score:ctPunti595(o,x.caps,gl,"titolare")};});
+    const io={name:p.name,ovr,gol:g,caps,me:true,score:ctPunti595(ovr,caps,g,role)};
     const fuori=ovr<gate;
     const list=(fuori?lst:[...lst,io]).sort((a,b)=>b.score-a.score);
     const rank=fuori?null:list.findIndex(x=>x.me)+1;
@@ -3082,7 +3082,7 @@ const getThisWeekMatchday=()=>{
     else if(role==="riserva")why="«Il mio 9 gioca ogni settimana — tu no.» Per rientrare nel giro serve il campo.";
     else{const a=list[rank-2];const m=a.gol>g?"segna più di te":a.caps>caps?"ha più presenze in Nazionale":a.ovr>ovr?"ha un livello più alto":"gioca titolare nel suo club";
       why=rank===2?`Sei il primo nome dietro al titolare, che ${m}: una grande striscia può ribaltare le gerarchie.`:`Sei tra i convocabili, ma chi ti sta davanti ${m}: servono numeri, non parole.`;}
-    return{list,rank,why,gate,fuori,io:fuori?io:null,v590:true};};
+    return{list,rank,why,gate,fuori,io:fuori?io:null,v595:true};};
   const ctListView=(p)=>{try{
     if((p.proStatus||"u18")!=="pro")return null;
     const natName=p.nation||"Italia";
@@ -3105,7 +3105,7 @@ const getThisWeekMatchday=()=>{
     });
     const g=(typeof leagueGoalsOf==="function")?leagueGoalsOf(p):(p.goals||0);
     const role=p.squadRole||"rotazione";
-    if(!(typeof window!=='undefined'&&window.__CPM_NO_G590)){return ctLista590(p,natName,npcs,sr,g,role);}/* [giro 590 · PO-766] rosso __CPM_NO_G590 = lista di prima */
+    if(!(typeof window!=='undefined'&&window.__CPM_NO_G595)){return ctLista595(p,natName,npcs,sr,g,role);}/* [giro 595 · PO-766] rosso __CPM_NO_G595 = lista di prima */
     const myScore=Math.round((p.ovr||70)+Math.min(14,(p.nationalCaps||0)*0.5)+Math.min(12,g*0.8)+((role==="titolare"||role==="leader")?3:role==="riserva"?-4:0));
     const list=[...npcs,{name:p.name,score:myScore,caps:p.nationalCaps||0,me:true}].sort((a,b)=>b.score-a.score);
     const rank=list.findIndex(x=>x.me)+1;
@@ -12872,16 +12872,16 @@ const getThisWeekMatchday=()=>{
               const ct=ctListView(player);if(!ct)return null;
               return(
               <Fisarmonica id="s24-la-maglia-numero-9-la-lista-" titolo={_g200x()?"Il centravanti — La lista del CT":"La maglia numero 9 — La lista del CT"} aperta={true}><Card style={{borderRadius:"0 0 "+RAD.xs+"px "+RAD.xs+"px",borderTop:"none",padding:"9px 12px"}}>
-                <div style={{fontSize:FS.caption,color:TH.faint,marginBottom:6}}>{ct.v590?`Ordine del CT: livello (OVR), gol in campionato, presenze in Nazionale e ruolo nel club. In lista solo chi ha almeno OVR ${ct.gate}.`:"Ordine del CT: livello, gol e ruolo nel club. Accanto, le presenze in Nazionale."}</div>{/* [7.999.49 parte A] il numero accanto non e' il criterio dell'ordine: lo si dice */}
+                <div style={{fontSize:FS.caption,color:TH.faint,marginBottom:6}}>{ct.v595?`Ordine del CT: livello (OVR), gol in campionato, presenze in Nazionale e ruolo nel club. In lista solo chi ha almeno OVR ${ct.gate}.`:"Ordine del CT: livello, gol e ruolo nel club. Accanto, le presenze in Nazionale."}</div>{/* [7.999.49 parte A] il numero accanto non e' il criterio dell'ordine: lo si dice */}
                 <div style={{display:"flex",flexDirection:"column",gap:5,marginBottom:8}}>
-                  {(ct.v590?[...ct.list,...(ct.io?[ct.io]:[])]:ct.list).map((x,i)=>{const _fu=ct.v590&&ct.fuori&&x.me;return(
-                    <div key={i} data-cpm={ct.v590?"ct590":undefined} data-me={x.me?1:0} data-pos={_fu?0:i+1} data-ovr={x.ovr} data-gol={x.gol} data-pres={x.caps} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 9px",borderRadius:RAD.sm,background:x.me?natCol+"18":TH.bg,border:x.me?`1px ${_fu?"dashed":"solid"} ${natCol}66`:`1px solid ${TH.cardBorder}`,marginTop:_fu?4:0}}>
+                  {(ct.v595?[...ct.list,...(ct.io?[ct.io]:[])]:ct.list).map((x,i)=>{const _fu=ct.v595&&ct.fuori&&x.me;return(
+                    <div key={i} data-cpm={ct.v595?"ct595":undefined} data-me={x.me?1:0} data-pos={_fu?0:i+1} data-ovr={x.ovr} data-gol={x.gol} data-pres={x.caps} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 9px",borderRadius:RAD.sm,background:x.me?natCol+"18":TH.bg,border:x.me?`1px ${_fu?"dashed":"solid"} ${natCol}66`:`1px solid ${TH.cardBorder}`,marginTop:_fu?4:0}}>
                       <span className="cpm-num" style={{fontSize:FS.caption,fontWeight:900,color:i===0&&!_fu?TH.txAmber:TH.faint,minWidth:16}}>{_fu?"—":(i+1)+"º"}</span>
-                      {ct.v590?(<div style={{flex:1,minWidth:0}}>
+                      {ct.v595?(<div style={{flex:1,minWidth:0}}>
                         <div style={{fontSize:FS.small,fontWeight:x.me?900:700,color:x.me?legCol944(natCol,TH.surface2):TH.text,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{x.name}{x.me?" (tu)":""}</div>
                         <div className="cpm-num" style={{fontSize:FS.caption,color:TH.faint,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>OVR {x.ovr} · {x.gol} gol · {x.caps} {x.caps===1?"presenza":"presenze"}</div>
                       </div>):(<span style={{flex:1,fontSize:FS.small,fontWeight:x.me?900:700,color:x.me?legCol944(natCol,TH.surface2):TH.text,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{x.name}{x.me?" (tu)":""}</span>)}
-                      {ct.v590?(_fu&&<span style={{fontSize:FS.caption,color:TH.faint,whiteSpace:"nowrap"}}>fuori lista</span>):(<span className="cpm-num" style={{fontSize:FS.caption,color:TH.faint}}>{x.caps} {x.caps===1?"presenza":"presenze"}</span>)}
+                      {ct.v595?(_fu&&<span style={{fontSize:FS.caption,color:TH.faint,whiteSpace:"nowrap"}}>fuori lista</span>):(<span className="cpm-num" style={{fontSize:FS.caption,color:TH.faint}}>{x.caps} {x.caps===1?"presenza":"presenze"}</span>)}
                     </div>);})}
                 </div>
                 <div style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.5,fontStyle:"italic"}}>{ct.why}</div>

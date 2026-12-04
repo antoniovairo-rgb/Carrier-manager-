@@ -1,4 +1,4 @@
-# Giro 590 · PO-766 — la lista del CT segue la sua regola
+# Giro 595 · PO-766 — la lista del CT segue la sua regola
 
 **Richiesta** (Antonio, 04/12 23:03, foto della Carriera › «Il centravanti — La lista del CT»): «Che senso ha questa classifica??»
 Nella foto l'eroe ha OVR 74 (soglia 78), 0 presenze, ed è 3° davanti a Franco Scotti (29 presenze); la frase dice «Sei tra i convocabili».
@@ -27,13 +27,13 @@ Regola di convocazione (soglia, idoneità, finestre), nomi e presenze degli avve
 ## Scelta fatta da me (23:03, fascia senza domande) — da confermare
 Ho tenuto i pesi di prima (presenze fino a +14). Effetto: un esordiente sopra soglia parte dietro ai veterani
 (caso B del guardiano: OVR 84, 6 presenze, 9 gol → 4°, perché il 3° ha 30 presenze), e la frase lo dice («ha più presenze in Nazionale»).
-Se Antonio vuole che il livello pesi di più delle presenze, è una riga (`ctPunti590`).
+Se Antonio vuole che il livello pesi di più delle presenze, è una riga (`ctPunti595`).
 
 ## Controlli
 | Controllo | Esito |
 |---|---|
-| `npm run ct-590` (nuovo) | VERDE A ok (eroe fuori lista, avversari OVR 86/82/79) · VERDE B ok (ordine = punteggio 115/109/104/94) · ROSSO `__CPM_NO_G590` bocciato (eroe 2° a OVR 74) |
-| `mappa-unica` | verde (ct-590 nella riga src/18) |
+| `npm run ct-595` (nuovo) | VERDE A ok (eroe fuori lista, avversari OVR 86/82/79) · VERDE B ok (ordine = punteggio 115/109/104/94) · ROSSO `__CPM_NO_G595` bocciato (eroe 2° a OVR 74) |
+| `mappa-unica` | verde (ct-595 nella riga src/18) |
 | `test:logic` | 51 pass · 0 fail |
 | `design-system` | OK |
 | `griglia-mobile` | uscita 0, 14 schermate × 5 larghezze |
@@ -44,8 +44,8 @@ Se Antonio vuole che il livello pesi di più delle presenze, è una riga (`ctPun
 Catena scelta: carriera leggera (tocca solo una vista e la sua frase, nessuno stato). Non girati: gate 14/14 e partita-vera (motore non toccato).
 
 ## Foto
-`docs/sviluppo/giro590/prima-dopo-lista-ct.png` (sinistra prima, destra dopo; giocatore sintetico «Guardiano Home»).
+`docs/sviluppo/giro595/prima-dopo-lista-ct.png` (sinistra prima, destra dopo; giocatore sintetico «Guardiano Home»).
 
 ## Aperto
 - La foto del PO era alla settimana 9 circa: a inizio stagione i gol degli avversari sono pochi (proporzionali alle giornate giocate), coerente col gol dell'eroe ma da guardare dal vivo.
-- Numero PO-766 scelto perché PO-765 è già sul ramo `claude/po765-postpartita`: se nel frattempo un altro giro lo ha preso, la madre rinumera.
+- Numero del giro: avevo preso 590, ma un altro giro (volti GPU) lo usava già dalle 22:12 (cartella giro590 nei file di progetto): rinumerato 595 per non collidere con i prossimi numeri in sequenza. PO-766 scelto perché PO-765 è sul ramo `claude/po765-postpartita`: se un altro giro lo ha preso, la madre rinumera.

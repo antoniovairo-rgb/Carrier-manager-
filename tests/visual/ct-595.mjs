@@ -1,19 +1,19 @@
 #!/usr/bin/env node
-/* [giro 590 · PO-766 «Che senso ha questa classifica??»] GUARDIANO ct-590 — la lista del CT segue la sua regola.
+/* [giro 595 · PO-766 «Che senso ha questa classifica??»] GUARDIANO ct-595 — la lista del CT segue la sua regola.
    Gioco vero (?cpmtest=1), salvataggio sintetico (misura-199), tab Nazionale, fisarmoniche aperte.
      A  Italia, eroe OVR 74 (soglia 78), 0 presenze: l'eroe NON ha un posto in classifica (riga «fuori lista», pos 0),
         gli avversari hanno tutti OVR >= 78, ogni riga mostra OVR, gol e presenze, la frase NON dice «Sei tra i convocabili».
      B  Italia, eroe OVR 84, 6 presenze, 9 gol in campionato: l'eroe e' in classifica; l'ordine e' quello del punteggio
         dichiarato (OVR + presenze + gol + ruolo, ricalcolato dalla sonda sui numeri mostrati); la frase nomina il motivo vero.
-   Bracci: VERDE deve passare A e B; ROSSO window.__CPM_NO_G590 (lista di prima) deve essere bocciato su A.
+   Bracci: VERDE deve passare A e B; ROSSO window.__CPM_NO_G595 (lista di prima) deve essere bocciato su A.
    «Non giudicato» (lista non trovata) = rosso. Uscita 0 solo con verde ok E rosso bocciato.
-   Uso: cd tests/visual && CPM_CHROME=/opt/pw-browsers/chromium node ct-590.mjs   (CPM_FOTO590=1 salva le foto) */
+   Uso: cd tests/visual && CPM_CHROME=/opt/pw-browsers/chromium node ct-595.mjs   (CPM_FOTO595=1 salva le foto) */
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, startServer, launchBrowser, sleep } from './lib/harness.mjs';
 import { salva, apri } from './misura-199.mjs';
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
-const FOTO = path.join(ROOT, 'docs', 'sviluppo', 'giro590');
+const FOTO = path.join(ROOT, 'docs', 'sviluppo', 'giro595');
 const punti = (o, c, g, r) => Math.round(o + Math.min(14, c * 0.5) + Math.min(12, g * 0.8) + ((r === 'titolare' || r === 'leader') ? 3 : r === 'riserva' ? -4 : 0));
 const storico = (n, g) => Array.from({ length: n }, (_, i) => ({ goals: i < g ? 1 : 0, assists: 0, rating: 6.5, opp: 'X', result: 'W' }));
 const CASI = [
@@ -25,7 +25,7 @@ const leggi = (page) => page.evaluate(() => {
   if (!tit) return null;
   let card = tit; for (let k = 0; k < 8 && card; k++) { if ((card.innerText || '').match(/presenz/)) break; card = card.parentElement; }
   const testo = (card && card.innerText || '').replace(/\s+/g, ' ');
-  const righe = [...document.querySelectorAll('[data-cpm="ct590"]')].map(r => ({ me: r.dataset.me === '1', pos: +r.dataset.pos, ovr: +r.dataset.ovr, gol: +r.dataset.gol, pres: +r.dataset.pres, t: r.innerText.replace(/\s+/g, ' ') }));
+  const righe = [...document.querySelectorAll('[data-cpm="ct595"]')].map(r => ({ me: r.dataset.me === '1', pos: +r.dataset.pos, ovr: +r.dataset.ovr, gol: +r.dataset.gol, pres: +r.dataset.pres, t: r.innerText.replace(/\s+/g, ' ') }));
   const vecchie = [...card.querySelectorAll('div')].filter(d => /^\d+º/.test((d.innerText || '').trim()) && /presenz/.test(d.innerText || '') && d.children.length >= 3).map(d => d.innerText.replace(/\s+/g, ' '));
   return { testo, righe, vecchie };
 });
@@ -57,14 +57,14 @@ try {
     esito[braccio] = [];
     for (const C of CASI) {
       if (braccio === 'rosso' && C.id !== 'A') continue;
-      const fl = ['__CPM_FIS_APERTE', ...(braccio === 'rosso' ? ['__CPM_NO_G590'] : [])];
+      const fl = ['__CPM_FIS_APERTE', ...(braccio === 'rosso' ? ['__CPM_NO_G595'] : [])];
       const { page, errors } = await apri(browser, port, salva(C.pl), fl, 412, 915);
       let r;
       try {
         await page.evaluate(() => window.__CPM_CAREER.goTab('nazionale')); await sleep(1200);
         await page.evaluate(() => { try { window.__CPM_CAREER.dismiss(); } catch (e) {} }); await sleep(400);
         const f = await leggi(page); r = giudica(C.id, f);
-        if (process.env.CPM_FOTO590) { const el = await page.$('text=/La lista del CT/i'); if (el) { await el.scrollIntoViewIfNeeded(); await sleep(300);
+        if (process.env.CPM_FOTO595) { const el = await page.$('text=/La lista del CT/i'); if (el) { await el.scrollIntoViewIfNeeded(); await sleep(300);
           const bb = await el.boundingBox(); await page.screenshot({ path: path.join(FOTO, `${braccio === 'rosso' ? 'prima' : 'dopo'}-${C.id}.png`), clip: { x: 0, y: Math.max(0, bb.y - 20), width: 412, height: 470 } }); } }
       } catch (e) { r = [false, 'errore: ' + String(e.message).slice(0, 160)]; }
       if (errors.length) r = [false, 'pageerror: ' + errors[0]];
