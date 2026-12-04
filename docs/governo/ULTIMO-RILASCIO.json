@@ -1,6 +1,6 @@
 {
- "versione": "7.999.232",
- "precedente": "7.999.231",
+ "versione": "7.999.233",
+ "precedente": "7.999.232",
  "quando": "2026-12-01T08:02:57.358Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
@@ -8,15 +8,15 @@
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro527-titolo-doppio in main (7.999.232)"
+  "Unione sviluppo/giro529-tunnel-nero in main (7.999.233)"
  ],
- "nota": "Giro 527 (banda del trofeo senza titolo doppio, PO-704). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Giro 529 (niente parete nera dietro la bocca del tunnel, PO-722 b). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
   "guardiani": 6,
-  "verdi": 5,
-  "dettaglio": "titoli-527 verde + rosso, test:logic, save-compat, deploy-326, mappa-unica; rigori-296 rosso già dichiarato (bracci rossi B5/B7)"
+  "verdi": 6,
+  "dettaglio": "tunnel-529 + rosso, tunnel-245 + rossi, test:logic, save-compat, deploy-326, mappa-unica"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T08:05:00Z"
+ "data": "2026-12-04T08:20:00Z"
 }
