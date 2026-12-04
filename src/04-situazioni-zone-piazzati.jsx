@@ -152,9 +152,12 @@ const GESTI_PROMESSI=[
   ['velo',/\bvelo\b|lascia scorrere|finta di (ricevere|calciare) e lascia/i],
   ['comando',/organizza la difesa|guida i compagni|chiama il compagno|chiamo il compagno|urla|comunic|comand|dirig|sistema la difesa|copri la linea|linea alta|tieni la linea|allineati/i],
 ];
-const GESTI_COLLEGATI={};
+/* [giro 578 PO-759] velo (clip velo578, fatta da noi sulla conduzione) e tacco (clip tacco576 del giro 576) hanno il loro gesto: la scena
+   «Fai il velo per il compagno!» torna nella pesca e il tacco torna fra le opzioni. Rosso __CPM_NO_G578 (di nuovo scollegati). */
+const GESTI_COLLEGATI={velo:'velo578',tacco:'tacco576'};
+const _G578={velo:1,tacco:1};
 function richiedeDi(t){const out=[];for(const [k,re] of GESTI_PROMESSI)if(re.test(t||""))out.push(k);return out;}
-function gestoCollegato(k){if(GESTI_COLLEGATI[k])return true;try{const w=typeof window!=='undefined'&&window.__CPM_GESTI_COLLEGATI;return !!(w&&w[k]);}catch(_e){return false;}}
+function gestoCollegato(k){if(GESTI_COLLEGATI[k]&&!(_G578[k]&&typeof window!=='undefined'&&window.__CPM_NO_G578))return true;try{const w=typeof window!=='undefined'&&window.__CPM_GESTI_COLLEGATI;return !!(w&&w[k]);}catch(_e){return false;}}
 function _noRichiede(){return typeof window!=='undefined'&&!!window.__CPM_NO_RICHIEDE;}
 function azioneDisegnabile(a){if(!a||_noRichiede())return true;return (a.richiede||[]).every(gestoCollegato);}
 function sitSospesa(sit){if(!sit||_noRichiede())return false;if((sit.richiede||[]).some(k=>!gestoCollegato(k)))return true;
@@ -465,7 +468,7 @@ S("↩️ Rimorchio al limite dell'area!",["trequarti","bordo"],{x:[60,84],y:[22
    parola «scarico» faceva leggere la scena come un uno-due invece che come un tiro, cambiandone la
    meccanica. Il PO ha chiesto di cambiare il nome dell'AZIONE: si cambia quello e basta. */
 S("🦶 Appoggio di prima al limite! Colpo di classe.",["bordo","trequarti"],{x:[62,84],y:[25,75]},{x:[64,76],y:[30,70]},[
-  A("🌀 Tiro a giro sul secondo palo","tecnica",-3,"goal","miss",20),A("🦵 Tiro interno piede classico","tiro",3,"goal","miss",13),A("↩️ Appoggio di prima per il compagno libero","passaggio",4,"assist","intercept",10)],false,-1,"","off",null,{pressure:"medium",support:2,nearby_def:1,lanes:[]}),
+  A("🌀 Tiro a giro sul secondo palo","tecnica",-3,"goal","miss",20),A("🦵 Tiro interno piede classico","tiro",3,"goal","miss",13),A("🦶 Colpo di tacco per il compagno libero","passaggio",4,"assist","intercept",10)/* [giro 578 PO-759] torna il tacco (7.680: «il tacco resta dov'e' vero — lo SCARICO per il compagno libero»; 7.999.95 l'aveva chiamato «Appoggio di prima» in attesa della clip) */],false,-1,"","off",null,{pressure:"medium",support:2,nearby_def:1,lanes:[]}),
 S("💡 Smarcamento improvviso!",["trequarti","bordo"],{x:[55,84],y:[22,78]},{x:[58,72],y:[28,72]},[
   A("💡 Finta e scarta il difensore e tiro","dribbling",6,"goal","intercept",16),A("⚡ Taglio improvviso diagonale","velocità",5,"goal","intercept",14),A("🎯 Schema concordato coi compagni","passaggio",6,"assist","intercept",10)],false,-1,"","off",null,{pressure:"medium",support:2,nearby_def:1,lanes:[]}),
 S("🎯 Taglio diagonale e tiro!",["trequarti","bordo"],{x:[58,86],y:[22,78]},{x:[66,76],y:[28,72]},[/* [7.751.0 collaudo PO «tiri da distanza siderale»: la partenza sta a portata del testo (30 m ≈ x 71) */
