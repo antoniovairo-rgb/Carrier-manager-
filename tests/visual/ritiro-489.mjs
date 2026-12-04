@@ -16,6 +16,7 @@
    su A (capelli o pelle fuori), B (motivo assente) e C (nessuna cartolina). «Non giudicato» = rosso.
    Uso: node ritiro-489.mjs · CPM_SOLO=verde|rosso · CPM_TOD=day|dusk */
 import { startServer, launchBrowser, sleep } from './lib/harness.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 560 · PO-749] si aspetta il salvataggio, non un tempo fisso */
 import { apriRitiro, attendiPronta, vaiAllaFoto, clicca } from './misura-489.mjs';
 import fs from 'node:fs';
 fs.mkdirSync('out/g489', { recursive: true });
@@ -62,15 +63,17 @@ async function braccio(nome, init) { const R = { nome, err: [] };
     /* C. cartolina: scatto, poi scelta finale */
     await clicca(page, 'Scatta'); await sleep(2500); R.cartolinaVista = await page.evaluate(() => !!document.querySelector('[data-cpm=cartolina489]'));
     for (let k = 0; k < 4; k++) { if (!(await clicca(page, '^Avanti →$'))) break; await sleep(700); }
-    R.scelta = await clicca(page, 'Testa bassa'); await sleep(1800); R.dopoScelta = await leggi(page);
+    R.scelta = await clicca(page, 'Testa bassa'); await attendiSalvataggio543(page, { motivo: 'scelta finale salvata' }); R.dopoScelta = await leggi(page);
   } catch (e) { R.err.push('racconto: ' + String(e && e.message || e).slice(0, 160)); } R.err.push(...err.map(x => 'racconto: ' + x)); await ctx.close(); }
   /* D. salti: «Vai al finale» dalla prima scheda */
   { const { ctx, page, err } = await apriRitiro(b, port, { __CPM_GLB: true, __CPM_TOD: TOD, ...init }); try { await sleep(1500);
-    R.vaiFinale = await clicca(page, '^Vai al finale$'); await sleep(900); R.sceltaFinale = await clicca(page, 'Testa bassa'); await sleep(1800); R.dopoFinale = await leggi(page);
+    R.vaiFinale = await clicca(page, '^Vai al finale$');
+    await page.waitForFunction(() => [...document.querySelectorAll('button,[role=button],div,a')].some(x => /Testa bassa/i.test((x.textContent || '').trim()) && x.offsetParent !== null), null, { timeout: 15000 }).catch(() => {});
+    R.sceltaFinale = await clicca(page, 'Testa bassa'); await attendiSalvataggio543(page, { motivo: 'scelta finale salvata (salto)' }); R.dopoFinale = await leggi(page);
   } catch (e) { R.err.push('vai al finale: ' + String(e && e.message || e).slice(0, 160)); } R.err.push(...err.map(x => 'vai al finale: ' + x)); await ctx.close(); }
   /* D/E. «Salta il racconto» dal wizard */
   { const ctx0 = await apriRitiroSenzaPartire(init); const { ctx, page, err } = ctx0; try {
-    R.salta = await page.locator('button', { hasText: /Salta il racconto/i }).last().click({ timeout: 8000 }).then(() => true).catch(() => false); await sleep(1800); R.dopoSalta = await leggi(page);
+    R.salta = await page.locator('button', { hasText: /Salta il racconto/i }).last().click({ timeout: 8000 }).then(() => true).catch(() => false); await attendiSalvataggio543(page, { motivo: 'racconto saltato e salvato' }); R.dopoSalta = await leggi(page);
   } catch (e) { R.err.push('salta: ' + String(e && e.message || e).slice(0, 160)); } R.err.push(...err.map(x => 'salta: ' + x)); await ctx.close(); }
   return R; }
 async function apriRitiroSenzaPartire(init) {/* come apriRitiro, ma si ferma sul wizard (il tasto «Parti» non va premuto): si apre e si torna indietro non si puo', quindi si rifa' la strada */

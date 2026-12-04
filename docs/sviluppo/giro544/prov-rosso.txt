@@ -1,0 +1,27 @@
+11:21:13
+verde provocata gi16 {"lab":"↗️ Cross teso","ovl":"Cross da gol — il portiere dice no a il compagno","sp":"saved","pas":">cross_goal>assist_shot>deflect","minGB":1.58,"rev":true}
+verde provocata gi42 {"lab":"🦶 Cross d'esterno","ovl":"Cross da gol — il portiere dice no a il compagno","sp":"saved","pas":">cross_goal>assist_shot>deflect","minGB":1.54,"rev":true}
+verde copertura insufficiente: secondo giro 1
+verde copertura insufficiente: secondo giro 2
+verde prova s5/2021 fine hl_result (tetto) scene 1 parate 1
+verde prova s5/2021 fine hl_result (tetto) scene 1 parate 1
+verde prova s5/2021 fine hl_result (tetto) scene 1 parate 1
+verde prova s5/2021 (ripetuta 1) fine hl_result (tetto) scene 1 parate 1
+verde prova s5/2021 (ripetuta 1) fine hl_result (tetto) scene 1 parate 1
+verde prova s5/2021 (ripetuta 1) fine hl_result (tetto) scene 1 parate 1
+verde prova s5/2021 (ripetuta 2) fine hl_result (tetto) scene 1 parate 1
+verde prova s5/2021 (ripetuta 2) fine hl_result (tetto) scene 1 parate 1
+verde prova s5/2021 (ripetuta 2) fine hl_result (tetto) scene 1 parate 1
+2 scene provocate giudicate su 2; 
+VERDE parate 11 (tiro del compagno 9) · sul ramo cross_goal 2 · non giudicabili 0 · scene incomplete 9 · difetti 0
+  ~ incompleta prova s5/2021 «🔁 Uno-due con GÜNTHER» minGB 39.0 rev=false
+  ~ incompleta prova s5/2021 «🔁 Uno-due con GÜNTHER» minGB 37.1 rev=false
+  ~ incompleta prova s5/2021 «🔁 Uno-due con GÜNTHER» minGB 37.0 rev=false
+  ~ incompleta prova s5/2021 «🔁 Uno-due con GÜNTHER» minGB 35.3 rev=false
+  ~ incompleta prova s5/2021 «🔁 Uno-due con GÜNTHER» minGB 35.4 rev=false
+  ~ incompleta prova s5/2021 «🔁 Uno-due con GÜNTHER» minGB 37.0 rev=false
+  ~ incompleta prova s5/2021 «🔁 Uno-due con GÜNTHER» minGB 36.9 rev=false
+  ~ incompleta prova s5/2021 «🔁 Uno-due con GÜNTHER» minGB 39.0 rev=false
+  ~ incompleta prova s5/2021 «🔁 Uno-due con GÜNTHER» minGB 37.0 rev=false
+FINE uscita 0
+11:30:45

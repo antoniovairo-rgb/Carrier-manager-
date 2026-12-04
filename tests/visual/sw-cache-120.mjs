@@ -29,7 +29,7 @@ const srv = http.createServer((q, r) => {
 const port = srv.address().port; const URLG = `http://localhost:${port}${BASE}?app=twa`;
 const b = await launchBrowser();
 const ROSSO = process.env.CPM_ROSSO === '1';
-const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, serviceWorkers: 'allow' /* [giro 555] giudica il service worker: fuori dal blocco del banco */ });
 if (ROSSO) await ctx.addInitScript(() => { window.__CPM_NO_G120S = true; });
 let reg = []; const errs = [];
 /* byte di RETE: si conta la richiesta che va davvero in rete — quella del service worker, o quella della pagina NON servita da lui */

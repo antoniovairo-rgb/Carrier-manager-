@@ -6443,9 +6443,16 @@ function capDiary(a){try{if(!Array.isArray(a)||a.length<=DIARY_CAP)return a;
   const cur=a.reduce((m,e)=>Math.max(m,(e&&e.season)|0),0);
   let r=a.filter(e=>!e||((e.season|0)>=cur-1)||!_DIARY_MINORI.has(e.type));
   return r.length>DIARY_CAP?r.slice(-DIARY_CAP):r;}catch(_e){return Array.isArray(a)?a.slice(-DIARY_CAP):a;}}
-const GAME_VERSION="7.999.242";/* [7.999.242] rilascio manuale (PO 04/12 «rilasci senza sosta»), solo controlli e treno, gioco invariato: dopo-partita col salto all'85' nei giri e a partita intera nel treno (giro 539, PO-523) · treno e rilascio-312 leggono i rilasci a mano senza tag (giro 546, PO-747) · controlli che aspettano un evento invece di un tempo fisso sul salvataggio (giro 543, PO-532) · controlli lunghi a 2x (giro 541, PO-528) *//* [7.999.236] rilascio manuale (PO 04/12 «rilasci senza sosta»): nella rassegna di fine partita «Assist serviti a» e «Gol su assist di» stanno affiancate quando ci sono entrambe, la scheda 2 torna nel tetto (1,35 → 1,27 schermi a 375x667); finale-202 non e' piu' cieco (giro 536 = porto del giro 386, PO-516; rosso __CPM_NO_G386). *//* [7.999.235] rilascio manuale (PO 04/12 «rilasci senza sosta»): la zona Europa ha una regola sola (colori della classifica, ambizione e qualificazione vera: primi 2 nelle leghe senza serie B), dove la zona non esiste conta la distanza dall'obiettivo del club (decisione PO 04/12) e il confronto progetto/posizione parte dall'8a giornata (giro 530, PO-726 + PO-741; guardiano europa-530, rosso __CPM_NO_G530). *//* [7.999.234] rilascio manuale (PO 04/12 «rilasci senza sosta»): negli acquisti e investimenti i tasti COMPRA/FONDA sono spenti quando sul conto mancano i soldi (giro 528, PO-721; guardiano acquisti-528); la finestra del confronto col procuratore sta in una schermata del telefono e le figurine hanno un contorno che stacca (giro 531, PO-728; guardiano confronto-531); la cronaca in partita col testo grande non perde la fine della frase (giro 533, PO-732; guardiano cronaca-testo-533). *//* [7.999.233] rilascio manuale (PO 04/12 «rilasci senza sosta»): all'ingresso dal tunnel niente piu' parete nera dietro la bocca negli stadi senza copertura, il pannello LED col nome dello stadio non si disegna piu' sul lato del tunnel (giro 529, PO-722 b; guardiano tunnel-529, rosso __CPM_NO_G529). *//* [7.999.232] rilascio manuale (PO 04/12 «rilasci senza sosta»): la banda del trofeo non ripete piu' il titolo («CAMPIONI! · CAMPIONI!»), la promozione dice «PROMOSSI!» e una finale vinta ai rigori prende nome e tipo del trofeo in palio (giro 527, PO-704; guardiano titoli-527, rosso __CPM_NO_G527). *//* [7.999.231] rilascio manuale (PO 03/12 23:13): nelle scene il portiere avversario non si tuffa piu' prima del tiro, la parata la suona solo il canale di reazione (giro 525, PO-676; guardiano portiere-525, rosso __CPM_NO_G525); fascia bianca fra capelli e fronte misurata sulle teste nuove, non riprodotta (giro 526, PO-678, solo banco; guardiano capelli-526). *//* [7.999.230] rilascio manuale (PO 03/12 «unisci e rilascia i giri finiti»): il compagno che incorna il cross sale con la clip di testa, non con quella di corsa (giro 523 = porto della parte PO-664 del 380; guardiano testa-380); maxischermo delle curve misurato su tutte le 14 tipologie di stadio, difetto PO-593 non riprodotto (giro 521, solo banco; guardiano tabellone-521). *//* [7.999.229] rilascio manuale (PO 03/12 «non fermiamoci mai»): con «Simula» la presentazione al club nuovo apre la sala stampa prima di simulare (giro 522, PO-659; guardiano presentazione-522); il fallo cercato dall'eroe dà rigore in area e punizione fuori, per noi (giro 524 = porto del 389, PO-671; guardiano fallo-389). *//* [7.999.228] rilascio manuale su decisione del PO (03/12): difesa sui volti neri (giro 520: chiome con attributi propri, autodifesa su trame e tele perse, testimone TESTE520 nella nota del taccuino, interruttori da indirizzo ?no508= ?teste=0 ?no520=1; guardiano volti-difesa-520) + custode della notte che fissa la notte all'avvio (giro 519; guardiano notte-519). *//* [7.999.227] rilascio manuale su decisione del PO (03/12 «Rilascio a mano + giro sul custode», «514+516+517+518»): treno più veloce (giro 514: 18 macchine, parti da 35 min, completo 206→158 min); presentatori del galà di nuovo interi (giro 516: sviluppoColore178 sui GLB interfogliati del giro 403); testi delle card chiare leggibili (giro 517, contrasto ≥4,5:1); ritiro con una scena 3D diversa per pagina, cartelloni, spettatori, gazebo e niente scorrimento (giro 518); guardiano volti-neri-515. *//* [7.999.226] rilascio manuale su decisione del PO (02/12 «Rilascia subito»): vagone lavoro/209 — serata di presentazione (PO-715), torri e folla 3D (PO-716), tasti in partita (PO-717), giri 495-501/503/505; riparazioni del giro 508 (memoria delle teste, clone lento, registro GLB) unite alle teste 224/225 (giro 511); giro 513: l'eroe nel tiro caricato avanza dove guarda il corpo (niente piede che pattina). Trenino 46928740000: 399/448 verdi, rossi residui dichiarati dal PO. *//* [7.999.225] rilascio manuale su decisione del PO (01/12 «più deciso, poi rilascio»): prepartita (PO-724) — tasto «Gioca solo i momenti salienti» quasi pieno nel colore del club con bordo a riflesso, fulmine grande e lampo ogni 4,8 s (spento con riduci animazioni), testo chiaro/scuro scelto per contrasto ≥4,5:1 (giro 510); schermata compattata, «Torna alla home» nello schermo su 412x838/375x762/360x780 (giro 509). Guardiano prepartita-509, rossi __CPM_NO_G509/__CPM_NO_G510. *//* [7.999.224] rilascio manuale su decisione del PO (01/12 «rilascia così i volti»): teste pronte prima del fischio (giro 502: pre-cottura nel prepartita, memoria su disco, capelli lisci) + nasi meno sporgenti, attaccatura dei capelli come la figurina, ciuffo senza punte (giro 507). Guardiani volti-507, teste-502. *//* [7.999.223] rilascio manuale su decisione del PO (30/11 «Rilascio a mano senza treno»): teste nuove dei giocatori ACCESE di default (giri 488→491→493→496: volti dalla figurina, forma del volto, capelli corti, chiazze, cottura a fette senza blocchi; ritirata __CPM_NO_TESTE496 o localStorage cpm-teste496=0). */
+const GAME_VERSION="7.999.246";/* [7.999.246] rilascio manuale (PO 04/12 «rilasci senza sosta»), solo controlli, gioco invariato: tre rossi del treno grande erano sonde (rassegna-202, scene-fuori-137, testa-tempismo; giro 558) · 23 attese fisse in 12 controlli diventano attese di un evento (giro 560, PO-749) · il rosso di home-colori-106 riprovoca il difetto (giro 562, PO-751) · durate dei guardiani rigenerate *//* [7.999.236] rilascio manuale (PO 04/12 «rilasci senza sosta»): nella rassegna di fine partita «Assist serviti a» e «Gol su assist di» stanno affiancate quando ci sono entrambe, la scheda 2 torna nel tetto (1,35 → 1,27 schermi a 375x667); finale-202 non e' piu' cieco (giro 536 = porto del giro 386, PO-516; rosso __CPM_NO_G386). *//* [7.999.235] rilascio manuale (PO 04/12 «rilasci senza sosta»): la zona Europa ha una regola sola (colori della classifica, ambizione e qualificazione vera: primi 2 nelle leghe senza serie B), dove la zona non esiste conta la distanza dall'obiettivo del club (decisione PO 04/12) e il confronto progetto/posizione parte dall'8a giornata (giro 530, PO-726 + PO-741; guardiano europa-530, rosso __CPM_NO_G530). *//* [7.999.234] rilascio manuale (PO 04/12 «rilasci senza sosta»): negli acquisti e investimenti i tasti COMPRA/FONDA sono spenti quando sul conto mancano i soldi (giro 528, PO-721; guardiano acquisti-528); la finestra del confronto col procuratore sta in una schermata del telefono e le figurine hanno un contorno che stacca (giro 531, PO-728; guardiano confronto-531); la cronaca in partita col testo grande non perde la fine della frase (giro 533, PO-732; guardiano cronaca-testo-533). *//* [7.999.233] rilascio manuale (PO 04/12 «rilasci senza sosta»): all'ingresso dal tunnel niente piu' parete nera dietro la bocca negli stadi senza copertura, il pannello LED col nome dello stadio non si disegna piu' sul lato del tunnel (giro 529, PO-722 b; guardiano tunnel-529, rosso __CPM_NO_G529). *//* [7.999.232] rilascio manuale (PO 04/12 «rilasci senza sosta»): la banda del trofeo non ripete piu' il titolo («CAMPIONI! · CAMPIONI!»), la promozione dice «PROMOSSI!» e una finale vinta ai rigori prende nome e tipo del trofeo in palio (giro 527, PO-704; guardiano titoli-527, rosso __CPM_NO_G527). *//* [7.999.231] rilascio manuale (PO 03/12 23:13): nelle scene il portiere avversario non si tuffa piu' prima del tiro, la parata la suona solo il canale di reazione (giro 525, PO-676; guardiano portiere-525, rosso __CPM_NO_G525); fascia bianca fra capelli e fronte misurata sulle teste nuove, non riprodotta (giro 526, PO-678, solo banco; guardiano capelli-526). *//* [7.999.230] rilascio manuale (PO 03/12 «unisci e rilascia i giri finiti»): il compagno che incorna il cross sale con la clip di testa, non con quella di corsa (giro 523 = porto della parte PO-664 del 380; guardiano testa-380); maxischermo delle curve misurato su tutte le 14 tipologie di stadio, difetto PO-593 non riprodotto (giro 521, solo banco; guardiano tabellone-521). *//* [7.999.229] rilascio manuale (PO 03/12 «non fermiamoci mai»): con «Simula» la presentazione al club nuovo apre la sala stampa prima di simulare (giro 522, PO-659; guardiano presentazione-522); il fallo cercato dall'eroe dà rigore in area e punizione fuori, per noi (giro 524 = porto del 389, PO-671; guardiano fallo-389). *//* [7.999.228] rilascio manuale su decisione del PO (03/12): difesa sui volti neri (giro 520: chiome con attributi propri, autodifesa su trame e tele perse, testimone TESTE520 nella nota del taccuino, interruttori da indirizzo ?no508= ?teste=0 ?no520=1; guardiano volti-difesa-520) + custode della notte che fissa la notte all'avvio (giro 519; guardiano notte-519). *//* [7.999.227] rilascio manuale su decisione del PO (03/12 «Rilascio a mano + giro sul custode», «514+516+517+518»): treno più veloce (giro 514: 18 macchine, parti da 35 min, completo 206→158 min); presentatori del galà di nuovo interi (giro 516: sviluppoColore178 sui GLB interfogliati del giro 403); testi delle card chiare leggibili (giro 517, contrasto ≥4,5:1); ritiro con una scena 3D diversa per pagina, cartelloni, spettatori, gazebo e niente scorrimento (giro 518); guardiano volti-neri-515. *//* [7.999.226] rilascio manuale su decisione del PO (02/12 «Rilascia subito»): vagone lavoro/209 — serata di presentazione (PO-715), torri e folla 3D (PO-716), tasti in partita (PO-717), giri 495-501/503/505; riparazioni del giro 508 (memoria delle teste, clone lento, registro GLB) unite alle teste 224/225 (giro 511); giro 513: l'eroe nel tiro caricato avanza dove guarda il corpo (niente piede che pattina). Trenino 46928740000: 399/448 verdi, rossi residui dichiarati dal PO. *//* [7.999.225] rilascio manuale su decisione del PO (01/12 «più deciso, poi rilascio»): prepartita (PO-724) — tasto «Gioca solo i momenti salienti» quasi pieno nel colore del club con bordo a riflesso, fulmine grande e lampo ogni 4,8 s (spento con riduci animazioni), testo chiaro/scuro scelto per contrasto ≥4,5:1 (giro 510); schermata compattata, «Torna alla home» nello schermo su 412x838/375x762/360x780 (giro 509). Guardiano prepartita-509, rossi __CPM_NO_G509/__CPM_NO_G510. *//* [7.999.224] rilascio manuale su decisione del PO (01/12 «rilascia così i volti»): teste pronte prima del fischio (giro 502: pre-cottura nel prepartita, memoria su disco, capelli lisci) + nasi meno sporgenti, attaccatura dei capelli come la figurina, ciuffo senza punte (giro 507). Guardiani volti-507, teste-502. *//* [7.999.223] rilascio manuale su decisione del PO (30/11 «Rilascio a mano senza treno»): teste nuove dei giocatori ACCESE di default (giri 488→491→493→496: volti dalla figurina, forma del volto, capelli corti, chiazze, cottura a fette senza blocchi; ritirata __CPM_NO_TESTE496 o localStorage cpm-teste496=0). */
 /* [giro 63 PO-072 DT-01] Le note di versione 7.4xx-7.999.x che stavano qui (433 righe di soli commenti, 799 KB) sono in docs/archivio/note-versione-src07.md. */
 const SAVE_VERSION=9;// v9 [7.6.0 FASE 2]: clubEvo (evoluzione pluriennale del club: fanbase/stadiumTier/budget/seasonsTop-Low) — migration retro-compatibile. v8 [5.81.0 BIL-3b]: bankBalance (stipendio accumulato, €) + perkTrainer/perkNutrition (staff personale) — migration retro-compatibile. v7: player.foot
+/* [giro 545 PO-573, porto del giro 399] SALVATAGGIO DI UNA VERSIONE PIU' NUOVA. Prima veniva aperto e ritimbrato
+   alla versione di questo gioco (migrazione, src/17) e l'autosalvataggio lo riscriveva: i campi che questa versione
+   non conosce si perdevano. Ora si RIFIUTA (src/19: Continua, auto-ripresa, importazione, backup) e su disco non si
+   tocca niente: chi torna alla versione nuova lo ritrova. La versione e' la piu' alta fra busta e giocatore.
+   Rosso __CPM_NO_G399 = comportamento di prima. Guardiano npm run save-compat (caso 6, verde + rosso). */
+const versioneSalvataggio399=d=>Math.max(+(d&&d.saveVersion)||0,+(d&&d.player&&d.player.saveVersion)||0);
+const troppoNuovo399=d=>!(typeof window!=='undefined'&&window.__CPM_NO_G399)&&versioneSalvataggio399(d)>SAVE_VERSION;
 // 5.67.0 — TABELLONE realistico del torneo per NAZIONALI (Europeo/Mondiale): dopo il girone la fase a
 //   eliminazione segue Ottavi → Quarti → Semifinale → Finale (prima saltava dritta alla semifinale).
 //   Ordine + etichette condivisi tra il gestore d'esito e la UI così round/label restano coerenti.
@@ -17097,6 +17104,27 @@ function ThreeMatchView(props){
       return()=>{};
     }
     renderer.setSize(W,H);renderer.setPixelRatio(isDesktop?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,1.5));
+    /* [giro 547 · PO-580 «risoluzione adattiva in partita sui telefoni lenti», riportato dal giro 404 mai arrivato su main] Sul telefono,
+       se il tempo del fotogramma resta lento per un tratto, il pixelRatio scende a passi di 0,25 fino a un PAVIMENTO dichiarato (1,0 = un
+       pixel di disegno per pixel CSS), e risale quando torna fluido. Isteresi su due soglie (lento > 1/24 s, fluido < 1/45 s, media mobile
+       del tempo reale del fotogramma) e su due durate (1,5 s di lento per scendere, 4 s di fluido per risalire, 2 s fra due passi); se dopo
+       una risalita torna lento entro 10 s, la risalita successiva aspetta il doppio (fino a 60 s: niente altalena). Solo telefono
+       (!isDesktop); sotto ?cpmtest=1 e' spenta come ogni regola di presentazione, la arma __CPM_ADATTA547. Testimone __CPM_ADA547 (sempre
+       scritto), rosso __CPM_NO_G547 (pixelRatio fisso come prima). Una chiamata a fotogramma, nessuna allocazione: il passo e'
+       setPixelRatio, che ridimensiona la tela (stessa dimensione CSS) e nient'altro. Guardiano npm run fluidita-547. */
+    const _a547={base:renderer.getPixelRatio(),pr:renderer.getPixelRatio(),pav:Math.min(renderer.getPixelRatio(),1.0),ft:1/60,lento:0,fluido:0,ult:0,giu:0,su:0,tSu:-1e9,attesa:4};
+    try{if(typeof window!=='undefined')window.__CPM_ADA547=_a547;}catch(_e547){}
+    const _adatta547=(now,raw)=>{try{_a547.n=(_a547.n|0)+1;_a547.raw=raw;
+      if(isDesktop||!(raw>0.001&&raw<1))return;
+      if(typeof window!=='undefined'&&(window.__CPM_NO_G547||(_CPM_TEST&&!window.__CPM_ADATTA547)))return;
+      const A=_a547;let fx=raw;if(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_FT547>0)fx=+window.__CPM_FT547;/* solo collaudo: tempo del fotogramma dichiarato dalla sonda (il banco headless non ha un telefono fluido); le durate restano in tempo vero */
+      A.ft=A.ft*0.9+fx*0.1;
+      if(A.ft>1/24){A.lento+=raw;A.fluido=0;}else if(A.ft<1/45){A.fluido+=raw;A.lento=0;}else{A.lento=0;A.fluido=0;}
+      if(now-A.ult<2000)return;
+      if(A.lento>=1.5&&A.pr>A.pav+1e-6){A.pr=Math.max(A.pav,+(A.pr-0.25).toFixed(2));renderer.setPixelRatio(A.pr);A.giu++;A.ult=now;A.lento=0;A.fluido=0;
+        if(now-A.tSu<10000)A.attesa=Math.min(60,A.attesa*2);}
+      else if(A.fluido>=A.attesa&&A.pr<A.base-1e-6){A.pr=Math.min(A.base,+(A.pr+0.25).toFixed(2));renderer.setPixelRatio(A.pr);A.su++;A.ult=now;A.tSu=now;A.lento=0;A.fluido=0;}
+    }catch(_e547){}};
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=isDesktop?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;
     /* [23/09 — BUDGET RENDERER della review ottimizzata, ricostruito dalla copia di recupero.
        Solo un TESTIMONE: dice a che densita' di pixel e con quali ombre sta girando la scena, cosi' il
@@ -21158,7 +21186,7 @@ function ThreeMatchView(props){
          «10u in 30 ms») il morsetto non morde. Con questo gancio la scena avanza del tempo davvero
          trascorso (tetto 0,3 s): pochi fotogrammi, ma nel tempo giusto. E' la regola del banco del
          06/09 vista dall'altro lato: chi rallenta il fotogramma non deve rallentare la partita. */
-      try{if(typeof window!=='undefined'&&window.__CPM_DTREAL)_rdt=Math.min(_raw708,0.3);}catch(_e819){}try{if((_CPM_TEST||_SIT_TEST)&&typeof window!=='undefined'&&window.__CPM_DTALT503){sr.current._alt503=!sr.current._alt503;_rdt=sr.current._alt503?1/60:0.1;}}catch(_e503){}/* [giro 503] solo collaudo (ingresso-285, bracci 503): dt di scena alterno 1/60 · 0,1 a ogni fotogramma, cioe' un fotogramma breve dopo uno lungo come sul runner conteso, deterministico su qualunque macchina */sr.current._dtReal708=Math.min(_raw708,0.3);if(_raw708>0.001&&_raw708<1)window.__CPM_FPS708=(window.__CPM_FPS708||60)*0.95+(1/_raw708)*0.05;/* [7.708.0 — IL TELEFONO DICHIARA I SUOI FPS] EMA del frame-rate reale, sempre attiva (una moltiplicazione a fotogramma): entra nel contesto delle bozze-nota, cosi' ogni nota KE del PO porta il numero che decide se il difetto «camera in tempo-di-scena» (riscalo revocato, verbale ai lerp) esiste sul suo dispositivo — vive solo sotto i 20fps. */last=now;const dt=(typeof window!=='undefined'&&window.__CPM_FROZEN)?0:_rdt;
+      try{if(typeof window!=='undefined'&&window.__CPM_DTREAL)_rdt=Math.min(_raw708,0.3);}catch(_e819){}try{if((_CPM_TEST||_SIT_TEST)&&typeof window!=='undefined'&&window.__CPM_DTALT503){sr.current._alt503=!sr.current._alt503;_rdt=sr.current._alt503?1/60:0.1;}}catch(_e503){}/* [giro 503] solo collaudo (ingresso-285, bracci 503): dt di scena alterno 1/60 · 0,1 a ogni fotogramma, cioe' un fotogramma breve dopo uno lungo come sul runner conteso, deterministico su qualunque macchina */sr.current._dtReal708=Math.min(_raw708,0.3);_adatta547(now,_raw708);/* [giro 547] risoluzione adattiva */if(_raw708>0.001&&_raw708<1)window.__CPM_FPS708=(window.__CPM_FPS708||60)*0.95+(1/_raw708)*0.05;/* [7.708.0 — IL TELEFONO DICHIARA I SUOI FPS] EMA del frame-rate reale, sempre attiva (una moltiplicazione a fotogramma): entra nel contesto delle bozze-nota, cosi' ogni nota KE del PO porta il numero che decide se il difetto «camera in tempo-di-scena» (riscalo revocato, verbale ai lerp) esiste sul suo dispositivo — vive solo sotto i 20fps. */last=now;const dt=(typeof window!=='undefined'&&window.__CPM_FROZEN)?0:_rdt;
       /* [7.536.0] IL TEMPO DI SCENA, ESPOSTO (solo collaudo). Le sonde misuravano finestre di OROLOGIO:
          headless, sotto la contesa di CPU di una passata piena, in un secondo d'orologio la scena vive
          una frazione di quello che vive a macchina scarica — e una misura di reattivita' («il difensore
@@ -28929,7 +28957,10 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
            const _el2D=_elLD+(_pinED-_elLD)*_wED;tLy=clamp(tPy+Math.tan(_el2D)*_hlD,0.4,26);}}
       }
       // Sprint 3D-11A: camera shake al gol — rumore sul target, decade in ~0.4s
-      if(shakePow>0.01){tPx+=Math.sin(now*24)*shakePow*0.7;tPz+=Math.cos(now*18)*shakePow*0.7;shakePow*=(1-dt*6);}else shakePow=0;
+      /* [giro 548 PO-582, riporta il giro 405 mai arrivato su main] col rosso __CPM_NO_G548 la scossa resta qui, sul BERSAGLIO di posizione:
+         passa dal lerp di posizione (kp ~ dt*2) e dalle passate di regia che vengono dopo, e a schermo ne arriva pochissima (misura in
+         docs/sviluppo/RAPPORTO-giro548.md). Senza il rosso la scossa si scrive solo sul fotogramma DISEGNATO (blocco «SCOSSA DEL FOTOGRAMMA»). */
+      if(typeof window!=='undefined'&&window.__CPM_NO_G548){if(shakePow>0.01){const _ox548=Math.sin(now*24)*shakePow*0.7,_oz548=Math.cos(now*18)*shakePow*0.7;tPx+=_ox548;tPz+=_oz548;sr.current._sc548r={x:_ox548,z:_oz548,p:shakePow};shakePow*=(1-dt*6);}else shakePow=0;}
       // [7.63.0 BL-10] STACCO d'esito: al primo frame drammatico TAGLIO NETTO (niente lerp) → regia TV, poi il punch-in stringe
       /* [7.306.0 collaudo PO «azione con rimorchio, un vero casino... la palla vola!» — chiude il residuo
          dichiarato nel 7.305.0] L'INQUADRATURA CONTIENE L'AZIONE. La rete del 7.305.0 agisce sul solo
@@ -31350,8 +31381,26 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
       }catch(_e301){}
       __w266c('R');
       if(typeof difesa520==='function'&&(!sr.current._t520||now-sr.current._t520>1500)){sr.current._t520=now;try{difesa520(renderer,scene,camera);}catch(_e520){}}/* [giro 520 · PO-736] autodifesa delle teste (trama o tela persa → testa nativa e ricottura) e scena per il testimone del taccuino; rosso __CPM_NO_G520 */
+      /* [giro 548 PO-582 — SCOSSA DEL FOTOGRAMMA, rosso __CPM_NO_G548] La scossa (gol, legno, rigore segnato) e' un effetto dello SCHERMO,
+         non una decisione della regia: si somma alla posizione della camera DISEGNATA dopo ogni passata (arbitro d'inerzia 7.521, lerp,
+         quadro dell'eroe 96a) e si toglie subito dopo il disegno: nessun lerp la smorza e la regia (codice 007) non la vede mai.
+         Ampiezza e decadimento quelli di prima (0,7 x potenza, x(1-6dt) a fotogramma); frequenze 24 e 18 rad al SECONDO (prima `now` era in
+         millisecondi: 24 rad/ms e' rumore a frequenza di fotogramma, un ronzio e non una scossa). Riporta il giro 405 (2323e8e). */
+      let _ap548=null;
+      if(!(typeof window!=='undefined'&&window.__CPM_NO_G548)){
+        if(shakePow>0.01&&camera){const _s548=now/1000,_ox548=Math.sin(_s548*24)*shakePow*0.7,_oz548=Math.cos(_s548*18)*shakePow*0.7;
+          sr.current._sc548r={x:_ox548,z:_oz548,p:shakePow};camera.position.x+=_ox548;camera.position.z+=_oz548;_ap548=[_ox548,_oz548];shakePow*=(1-dt*6);}
+        else shakePow=0;}
+      /* testimone (solo collaudo, window.__CPM_SCOSSA548 = []): per fotogramma la scossa chiesta (ox/oz/p) e la posizione della camera DISEGNATA
+         (cx/cz) e di REGIA (gx/gz = disegnata meno la scossa sommata qui) */
+      if(typeof window!=='undefined'&&Array.isArray(window.__CPM_SCOSSA548)&&camera){try{const W=window.__CPM_SCOSSA548,R=sr.current._sc548r,K=sr.current._k96;
+        if(W.length<6000)W.push({t:+now.toFixed(1),dt:+dt.toFixed(3),ph:(propsRef.current&&propsRef.current.matchPhase)||null,p:R?+R.p.toFixed(3):0,ox:R?+R.x.toFixed(4):0,oz:R?+R.z.toFixed(4):0,
+          cx:+camera.position.x.toFixed(4),cz:+camera.position.z.toFixed(4),gx:+(camera.position.x-(_ap548?_ap548[0]:0)).toFixed(4),gz:+(camera.position.z-(_ap548?_ap548[1]:0)).toFixed(4),k96:!!(K&&K.on)});
+      }catch(_e548){}}
+      sr.current._sc548r=null;
       if(sr.current._cut204!=null&&now-sr.current._cut204<300)renderer.clear();/* [giro 204] lo stacco della premiazione: 0,3 s di nero (il colore di sfondo e' quasi nero) */
       else if(!(typeof window!=='undefined'&&window.__CPM_ATT196===true&&!window.__CPM_NO_G196)){if(sr.current._noDis219)sr.current._noDis219=0;else if(!_pend219()){renderer.render(scene,camera);_vp469.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_vpOk469=true;/* [giro 469] la camera DISEGNATA, per il ritmo del mixer */}/* [giro 219] un tocco in coda passa prima del disegno */}/* [giro 196 PO-449] durante l'attesa dei corpi non si disegna: nessun fotogramma con corpi di riserva o in T-pose, nemmeno prima che la schermata opaca arrivi a schermo */
+      if(_ap548&&camera){camera.position.x-=_ap548[0];camera.position.z-=_ap548[1];camera.updateMatrixWorld();}/* [giro 548] la scossa vale solo per il fotogramma disegnato */
       sr.current._ap261f=0;sr.current._snapF261=null;if(sr.current._sosp261&&/^hl_/.test(P.matchPhase||'')&&!sr.current._sceneCut&&!sr.current._cutSnap)sr.current._sosp261=0;/* [giro 40 PO-261] la scena e' a schermo: da qui un salto torna visibile */
       if(sr.current._w232p){const _p232=sr.current._w232p;sr.current._w232p=null;_w232(_p232);}/* [7.999.162 PO-232] */
       if(typeof window!=='undefined'&&window.__CPM_T196W&&!(window.__CPM_ATT196===true&&!window.__CPM_NO_G196))_t196();/* [giro 196] testimone per fotogramma DISEGNATO */
@@ -36180,9 +36229,21 @@ function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEr
         const GX=21,GY=14;if(!M.heat)M.heat=new Float32Array(GX*GY);
         const hx=Math.max(0,Math.min(GX-1,Math.floor(st.palla.x/100*GX))),hy=Math.max(0,Math.min(GY-1,Math.floor(st.palla.y/100*GY)));
         M.heat[hy*GX+hx]+=dt;let mx=0;for(let i=0;i<M.heat.length;i++)if(M.heat[i]>mx)mx=M.heat[i];
-        if(mx>0.5){const _f0=g.filter;try{g.filter="blur("+Math.round(s*2.2)+"px)";}catch(_e){}for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const v=M.heat[j*GX+i]/mx;if(v<0.08)continue;
+        /* [giro 540 PO-524, porto del giro 384 — LA PARTITA SUL BANCO RALLENTAVA DENTRO LA STESSA PARTITA] MISURATO su main 7.999.236
+           (sonda misura-384, save-194, PC): fotogramma da 17 a 433 ms in 30' di gioco (30' in 225 s di parete) con DOM, ascoltatori,
+           heap, geometrie, texture, timer e rAF piatti; con __CPM_NO_HEAT23 fotogramma fermo a 17 ms (30' in 60 s). Il costo era una
+           sfocatura canvas per OGNI cella accesa a ogni fotogramma (celle 5 -> 58 in 30'). Ora le celle si disegnano senza filtro su
+           una tela fuori schermo e la sfocatura si applica UNA volta, con lo stesso trasformato e raggio (le celle non si sovrappongono:
+           stesso risultato). Rosso __CPM_NO_G540 (una sfocatura per cella, come prima); testimone inerte __CPM_SFOC384. */
+        if(mx>0.5){const _f0=g.filter,_hb="blur("+Math.round(s*2.2)+"px)";let _g540=!(typeof window!=='undefined'&&window.__CPM_NO_G540);
+          let hg=g;if(_g540){let hc=M.heatCv;if(!hc||hc.width!==cv.width||hc.height!==cv.height){hc=M.heatCv=document.createElement('canvas');hc.width=cv.width;hc.height=cv.height;M.heatCx=hc.getContext('2d');}
+            hg=M.heatCx;if(!hg)_g540=false;else{hg.setTransform(1,0,0,1,0,0);hg.clearRect(0,0,hc.width,hc.height);hg.setTransform(dpr,0,0,dpr,0,0);}}
+          if(!_g540){hg=g;try{g.filter=_hb;}catch(_e){}}
+          let _nc540=0;for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const v=M.heat[j*GX+i]/mx;if(v<0.08)continue;_nc540++;
           const x1=PX(i/GX*LUN,j/GY*LAR),y1=PY(i/GX*LUN,j/GY*LAR),x2=PX((i+1)/GX*LUN,(j+1)/GY*LAR),y2=PY((i+1)/GX*LUN,(j+1)/GY*LAR);
-          g.fillStyle="rgba(255,196,70,"+(0.13*Math.sqrt(v)).toFixed(3)+")";g.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));}
+          hg.fillStyle="rgba(255,196,70,"+(0.13*Math.sqrt(v)).toFixed(3)+")";hg.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));}
+          if(_g540){try{g.filter=_hb;}catch(_e){}g.drawImage(M.heatCv,0,0,cv.width/dpr,cv.height/dpr);}
+          try{const _w=typeof window!=='undefined'&&window.__CPM_SFOC384;if(_w){_w.sfoc=_g540?1:_nc540;_w.celle=_nc540;_w.max=Math.max(_w.max|0,_w.sfoc);_w.n=(_w.n|0)+1;}}catch(_e){}/* [giro 540] testimone di collaudo, inerte se la sonda non lo arma */
           try{g.filter=_f0||"none";}catch(_e){}
           try{window.__CPM_HEAT23={celle:M.heat.filter(v=>v/mx>=0.08).length,max:+mx.toFixed(1)};}catch(_e){}}
       }
@@ -51160,7 +51221,7 @@ function _cotto496(M,pelleHex,poi){if(!_v496()||_x496('F')){let c=null;try{c=_cu
   /* budget della fetta ADATTIVO: il 30 % del tempo passato dalla fetta precedente (disegno e il resto del gioco), fra 8 e 40 ms. Telefono a
      60 fps: ~8 ms per fotogramma. Fotogrammi lenti (banco, disegno software ~150 ms): fino a 40 ms, altrimenti le 22 teste arrivavano dopo
      minuti (misurato: 12 su 66 corpi dopo 120 s con 8 ms fissi; visi-491 B ne vuole 16 entro 90 s) */
-  const passo=()=>{const t0=(typeof performance!=='undefined'?performance.now():Date.now());if(C.fine)C.gap=(C.gap||0)+(t0-C.fine);const m=_VM496;_VM496={};let fz='';try{fz=String(window.__CPM_FASE496||'');}catch(_e){}const bud=(C.fine&&fz.indexOf('hl_')!==0&&!_lento508())?Math.min(40,Math.max(8,0.3*(t0-C.fine))):8;/* negli highlight (gesti, esiti a tempo) solo la fetta minima: misurato con corpi-073, fotogrammi d'esito 161-178 senza teste, 128-135 (e una scena a 0) col budget adattivo */
+  const passo=()=>{const t0=(typeof performance!=='undefined'?performance.now():Date.now());if(C.fine)C.gap=(C.gap||0)+(t0-C.fine);const m=_VM496;_VM496={};let fz='';try{fz=String(window.__CPM_FASE496||'');}catch(_e){}const bud=Math.max(_fetta534(),(C.fine&&fz.indexOf('hl_')!==0&&!_lento508())?Math.min(40,Math.max(8,0.3*(t0-C.fine))):8);/* negli highlight (gesti, esiti a tempo) solo la fetta minima: misurato con corpi-073, fotogrammi d'esito 161-178 senza teste, 128-135 (e una scena a 0) col budget adattivo */
     try{while(C.q.length){const J=C.q[0];if(!J.g)J.g=_cuoci470g(J.M,J.pelleHex);let r;const tq=_ora502();try{r=J.g.next();}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}r={done:true,value:null};}
         {const d=_ora502()-tq,et=(r&&typeof r.value==='string')?r.value:('dopo '+(J.et||'inizio'));if(r&&typeof r.value==='string')J.et=r.value;const T=_CODA496.tratti||(_CODA496.tratti={});if(!(T[et]>=d))T[et]=+d.toFixed(1);}/* [giro 502] durata massima per tratto (fra due cessioni) */
         if(r.done){C.q.shift();if(_v502()){const v=r.value,f=J.poi;_dopo496(()=>{try{f(v);}catch(_e){}});}else{_VM496=m;try{J.poi(r.value);}catch(_e){}_VM496={};}}/* [giro 502] la consegna (texture, _veste470, salvataggio) in un compito suo: dentro la fetta arrivava a 200 ms col telefono simulato */
@@ -51171,7 +51232,35 @@ function _cotto496(M,pelleHex,poi){if(!_v496()||_x496('F')){let c=null;try{c=_cu
   _dopo496(passo);}
 /* prossimo compito senza la pinza di 4 ms di setTimeout annidati (MessageChannel); il disegno resta fra un compito e l'altro */
 let _MC496=null;const _MCQ496=[];
-function _dopo496(f){try{if(!_MC496&&typeof MessageChannel!=='undefined'){_MC496=new MessageChannel();_MC496.port1.onmessage=()=>{const g=_MCQ496.shift();if(g)g();};}if(_MC496){_MCQ496.push(f);_MC496.port2.postMessage(0);return;}}catch(_e){}setTimeout(f,0);}
+function _dopo496(f){try{if(!_MC496&&typeof MessageChannel!=='undefined'){_MC496=new MessageChannel();_MC496.port1.onmessage=_msg534;}if(_MC496){_MCQ496.push(f);_MC496.port2.postMessage(0);return;}}catch(_e){}setTimeout(f,0);}
+/* [giro 534 · PO-734] NELLE SCHERMATE D'ATTESA LE TESTE RESPIRANO. Misurato (misura-534.mjs, partita vera, banco): sul runner il battito
+   delle schermate d'attesa (scheda del prepartita e formazioni) arrivava a 574-740 ms con la pre-cottura del 502 e a 0 ms senza (braccio
+   rosso di teste-502, treno del 04/12); sul banco a CPU x4 le fette delle teste (lettura, cottura, salvataggio: tutte passano da _dopo496)
+   correvano A RAFFICA, un compito dietro l'altro senza un attimo libero, per 118-152 ms di fila, e si sommavano al disegno del cambio di
+   schermata (scheda → formazioni: 226 ms di buco, 58 delle teste). Qui, SOLO nelle schermate d'attesa (fase 'matchday' e 'formations'):
+     1) RESPIRO: una raffica di compiti delle teste dura al massimo 100 ms; poi il compito dopo passa dalla FILA DEI TIMER (setTimeout 0):
+        i timer del gioco e il disegno gia' in attesa passano prima, senza tempo vuoto. L'ordine della fila non cambia (si rimandano i
+        messaggi, i compiti restano in _MCQ496). Ritaratura dopo lo stop del rilascio (banco della madre: teste-502 P 51-54/66 con la prima
+        taratura 50 ms + 12 ms VUOTI): col tempo vuoto la cottura finiva ~10% dopo main; senza, stesse teste pronte di main nella stessa corsa.
+     2) CAMBIO DI SCHERMATA: per 150 ms dopo un cambio di fase le teste aspettano (il disegno della schermata nuova passa da solo).
+     3) TOCCO: per 150 ms dopo un tocco o un tasto le teste aspettano (la risposta al tocco passa da sola).
+   Fuori dalle schermate d'attesa (ingresso in campo, partita, cerimonie) niente cambia: li' comandano i giri 496/502/508.
+   Nelle schermate d'attesa la fetta di lettura e cottura e' 16 ms (_fetta534). Testimone window.__CPM_RES534 {respiri, attese, raffica};
+   sul banco window.__CPM_RESP534 (array) riceve l'istante di ogni ripresa dopo un respiro, window.__CPM_K534 cambia la taratura. Rosso __CPM_NO_G534. */
+const _K534={b:100,r:0,h:150};/* raffica massima e respiro (ms); sul banco window.__CPM_K534 */
+const _RES534={b0:0,ult:0,fase:'',tf:0,tin:0,debito:0,timer:0,resp:false,respiri:0,attese:0,raffica:0,tocco:false};
+function _v534(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G534);}catch(_e){return true;}}
+function _attende534(a){const R=_RES534;try{if(!_v534())return 0;const f=String(window.__CPM_FASE496||'');if(f!==R.fase){R.fase=f;R.tf=a;}if(f!=='matchday'&&f!=='formations')return 0;let K=_K534;try{const w=window.__CPM_K534;if(w&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST)K=Object.assign({},K,w);}catch(_e){}
+  if(!R.tocco){R.tocco=true;try{const su=()=>{R.tin=_ora502();};window.addEventListener('pointerdown',su,{capture:true,passive:true});window.addEventListener('keydown',su,{capture:true,passive:true});}catch(_e){}}
+  if(a-R.tf<K.h){R.attese++;return K.h-(a-R.tf);}if(R.tin&&a-R.tin<K.h){R.attese++;return K.h-(a-R.tin);}
+  
+  if(R.ult&&!R.resp&&a-R.ult<=2&&a-R.b0>K.b){R.respiri++;R.resp=true;return Math.max(0.01,K.r);}return 0;}catch(_e){return 0;}}
+/* fetta delle teste nelle schermate d'attesa: 16 ms invece di 8 (meno compiti, meno spese di passaggio: recupera il tempo dei respiri) */
+function _fetta534(){try{if(!_v534())return 0;const f=String(window.__CPM_FASE496||'');if(f!=='matchday'&&f!=='formations')return 0;let F=16;try{const w=window.__CPM_K534;if(w&&w.f!=null&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST)F=w.f;}catch(_e){}return F;}catch(_e){return 0;}}
+function _msg534(){const R=_RES534,a=_ora502(),w=_attende534(a);
+  if(w>0){R.debito++;if(!R.timer)R.timer=setTimeout(()=>{R.timer=0;const n=R.debito;R.debito=0;for(let i=0;i<n;i++){try{_MC496.port2.postMessage(0);}catch(_e){}}},w);return;}
+  const g=_MCQ496.shift();if(!g)return;if(a-R.ult>2||R.resp){R.b0=a;if(R.resp){R.resp=false;try{const T=window.__CPM_RESP534;if(T&&T.length<5000)T.push(Math.round(a*10)/10);}catch(_e){}}}try{g();}finally{R.ult=_ora502();const f=R.fase;if(f==='matchday'||f==='formations'){const d=R.ult-R.b0;if(d>R.raffica)R.raffica=Math.round(d);}
+    try{if(typeof window!=='undefined')window.__CPM_RES534={respiri:R.respiri,attese:R.attese,raffica:R.raffica};}catch(_e){}}}
 /* [giro 474 · difetto 5] IL RILIEVO DEL VISO. La testa ripulita conserva l'ESPRESSIONE del modello del pacchetto: arcata sopraccigliare
    a spigolo e inclinata verso il naso, bocca piegata in giu', e sulla fronte i resti delle ciocche scolpite. Sotto una luce radente
    (la notte) quel rilievo fa ombra e ogni volto, anche il piu' sereno, sembra accigliato. Qui il rilievo si NEUTRALIZZA nella geometria:
@@ -51429,7 +51518,7 @@ function _ora502(){return typeof performance!=='undefined'?performance.now():Dat
 const _LET502={fette:0,msMax:0,ms:0};
 function _x502(k){try{return typeof window!=='undefined'&&typeof window.__CPM_X502==='string'&&window.__CPM_X502.indexOf(k)>=0;}catch(_e){return false;}}/* solo banco: F = lettura in un colpo, D = niente disco */
 function _fette502(gf){return new Promise((ok,ko)=>{if(!_v502()||_x502('F')){try{const g=gf();let r=g.next();while(!r.done)r=g.next();ok(r.value);}catch(e){ko(e);}return;}
-  const g=gf();let ip=0;const passo=()=>{const t0=_ora502();let r=null,fine=false;try{for(;;){const a=_ora502();r=g.next();const d=_ora502()-a;if(d>_LET502.msMax)_LET502.msMax=d;{const SG=_LET502.seg||(_LET502.seg=[]);if(!(SG[ip]>=d))SG[ip]=+d.toFixed(1);ip++;}if(r.done){fine=true;break;}if(_ora502()-t0>8)break;}}catch(e){ko(e);return;}
+  const g=gf();let ip=0;const passo=()=>{const t0=_ora502();let r=null,fine=false;try{for(;;){const a=_ora502();r=g.next();const d=_ora502()-a;if(d>_LET502.msMax)_LET502.msMax=d;{const SG=_LET502.seg||(_LET502.seg=[]);if(!(SG[ip]>=d))SG[ip]=+d.toFixed(1);ip++;}if(r.done){fine=true;break;}if(_ora502()-t0>Math.max(8,_fetta534()))break;}}catch(e){ko(e);return;}
     const d=_ora502()-t0;_LET502.fette++;_LET502.ms+=d;try{if(typeof window!=='undefined')window.__CPM_LETTURA502={fette:_LET502.fette,ms:Math.round(_LET502.ms),msMax:+_LET502.msMax.toFixed(1),passi:_LET502.seg||null};}catch(_e){}
     if(fine)ok(r.value);else _dopo496(passo);};_dopo496(passo);});}
 /* ---- disco ---- */
@@ -52438,7 +52527,7 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
   React.useEffect(()=>{
     const el=ref.current;if(!el||typeof THREE==="undefined")return;
     const W=()=>el.clientWidth||360,H=()=>el.clientHeight||640;
-    const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(W(),H());renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));el.appendChild(renderer.domElement);
+    let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(_e581){return;}renderer.setPixelRatio((typeof window!=='undefined'&&window.__CPM_NO_G547)?Math.min(2,window.devicePixelRatio||1):Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(W(),H());el.appendChild(renderer.domElement);/* [giro 547 · PO-581, dal giro 404] la parata si allinea alle altre scene: costruttore WebGL in try/catch (ritorno pulito senza WebGL) e tetto di nitidezza 1,6 (era 2); rosso __CPM_NO_G547 = tetto 2 come prima */
     const scene=new THREE.Scene();scene.background=new THREE.Color(0x141b30);scene.fog=new THREE.Fog(0x141b30,70,170);
     if(typeof sviluppoColore178==='function')sviluppoColore178(renderer,scene,{luce:LUCE178.parata,nome:'parata'});/* [giro 178 · D6] lo sviluppo del colore della partita *//* [7.453.0] il fondo era quasi nero (0x070a16) e la nebbia mangiava il viale gia' a 55u: la citta' in festa spariva nel buio */
     const cam=new THREE.PerspectiveCamera(52,W()/H(),0.1,400);
@@ -57845,7 +57934,7 @@ function migratePlayer(player){
      è stato migrato, scritta una sola volta): (a) un save v7 riparato non resta marcato v7 per sempre —
      lo stamp rende possibile la migrazione VERSIONED (if saveVersion<N) oltre che per-presenza-campo;
      (b) migratedFrom è diagnostica permanente per i bug report («questo save nasce v7»). Lazy, no bump. */
-  if((newP.saveVersion||0)!==SAVE_VERSION){
+  if((newP.saveVersion||0)!==SAVE_VERSION&&!(troppoNuovo399(newP)&&(newP.saveVersion||0)>SAVE_VERSION)){/* [giro 545 PO-573, porto del 399] mai all'indietro */
     newP={...newP,...(newP.migratedFrom==null?{migratedFrom:(newP.saveVersion||0)}:{}),saveVersion:SAVE_VERSION};
     changed=true;
   }
@@ -72416,6 +72505,7 @@ function App(){
   const[legacyBonus,setLegacyBonus]=useState(null);
   const toggleLang=()=>{const nl=lang==="IT"?"EN":"IT";setLang(nl);safeLS.set("cpm-lang",nl);const msg=nl==="EN"?"Language: English 🇬🇧":"Lingua: Italiano 🇮🇹";setAppMsg({msg,color:"#1e40af"});setTimeout(()=>setAppMsg(null),2200);};
 
+  const[nuovo399,setNuovo399]=useState(null);/* [giro 399 PO-573] {slot|null, v}: salvataggio di una versione piu' nuova, rifiutato */
   const appNotify=(msg,color=TH.danger)=>{setAppMsg({msg,color});setTimeout(()=>setAppMsg(null),3500);};
 
   const[riserve,setRiserve]=useState([]);const[riservaNo,setRiservaNo]=useState([]);/* [PO-167] slot ripristinabili dalla copia di riserva · slot rimandati in questa sessione */
@@ -72438,7 +72528,7 @@ function App(){
       if(!_test){
         let slot=null;try{const a=safeLS.get("cpm-active");if(a!=null&&a!=="")slot=parseInt(a,10);}catch(_e){}
         if(slot!=null&&slot>=0&&slot<=2){
-          try{const d=await storage.load(slot);if(d&&d.player){setPlayer(d.player);setCurrentSlot(slot);setPhase("career");return;}}catch(_e){}
+          try{const d=await storage.load(slot);if(d&&d.player&&troppoNuovo399(d)){setNuovo399({slot,v:versioneSalvataggio399(d)});}else if(d&&d.player){setPlayer(d.player);setCurrentSlot(slot);setPhase("career");return;}}catch(_e){}
         }
       }
       if(!_test){/* [7.330.0 collaudo PO «se non termino i provini non viene salvata la carriera»] AUTO-RIPRESA dei
@@ -72470,6 +72560,7 @@ function App(){
 
   const loadSave=async(slot=0)=>{
     const d=await storage.load(slot);
+    if(d?.player&&troppoNuovo399(d)){setNuovo399({slot,v:versioneSalvataggio399(d)});return;}/* [giro 399 PO-573] rifiutato: niente carriera, niente migrazione, niente scrittura */
     if(d?.player){
       if((d.saveVersion||0)>SAVE_VERSION)appNotify(`⚠️ Salvataggio creato con una versione più NUOVA del gioco (v${d.saveVersion} > v${SAVE_VERSION}): alcuni dati potrebbero non essere letti correttamente. Aggiorna l'app.`,TH.warning);/* [6.74.0 QA-19] prima un save "futuro" veniva caricato in silenzio */
       setPlayer(d.player);setCurrentSlot(slot);setPhase("career");
@@ -72504,6 +72595,7 @@ function App(){
             const raw=d.slots[KEYS[i]];if(!raw)continue;
             let sd;try{sd=JSON.parse(raw);}catch{continue;}
             if(!sd?.player?.name)continue;
+            if(troppoNuovo399(sd)){setNuovo399({slot:null,v:versioneSalvataggio399(sd)});continue;}/* [giro 399 PO-573] uno slot di una versione piu' nuova non si ripristina qui */
             if(slots[i]&&!window.confirm(`Lo Slot ${i+1} (${slots[i].name}) verrà sovrascritto dal backup. Continuare?`))continue;
             await storage.save({phase:"career",player:sd.player},i);rest++;
           }
@@ -72512,6 +72604,7 @@ function App(){
           return;
         }
         if(!d?.player?.name)throw new Error();
+        if(troppoNuovo399(d)){setNuovo399({slot:null,v:versioneSalvataggio399(d)});return;}/* [giro 399 PO-573] file di una versione piu' nuova: non si importa */
         const emptySlot=slots.findIndex(s=>!s);
         const slot=emptySlot>=0?emptySlot:0;
         if(emptySlot<0&&slots[0]&&!window.confirm(`Tutti gli slot sono pieni: lo Slot 1 (${slots[0].name}) verrà sovrascritto. Continuare?`)){appNotify("Import annullato.");return;}/* [6.74.0 QA-6b] prima sovrascriveva lo Slot 1 in silenzio */
@@ -72723,6 +72816,12 @@ function App(){
     return wrap(<ReviewWizard onExit={()=>{try{window.__CPM_REVIEW=false;window.__CPM_FORCED_MODE=false;if(typeof AudioMgr!=="undefined")AudioMgr.setSuspended(false);}catch(_e){}setPhase("home");}}/>);}
   if(phase==="loading")return wrap(<div style={{textAlign:"center",paddingTop:80,color:TH.faint}}>Caricamento…</div>);
   if(phase==="home")return wrap(<><HomeScreen slots={slots} onNew={startNew} onLoad={loadSave} onDelete={deleteSlot} onImport={importSave}/>
+    {nuovo399&&<Modal open cpm="nuovo-399" pannelloCpm="nuovo-399-pannello" onClose={()=>setNuovo399(null)} title="Salvataggio di una versione più nuova"
+      footer={<Btn v="primary" onClick={()=>setNuovo399(null)}>Ho capito</Btn>}>{/* [giro 399 PO-573] messaggio del rifiuto, grafica unica (Modal + TH) */}
+      <div style={{fontSize:FS.body,color:TH.text,lineHeight:1.45}}>{nuovo399.slot!=null?`Il salvataggio ${nuovo399.slot+1}`:"Questo salvataggio"} è stato creato con una versione più nuova del gioco. Questa versione non lo può aprire.</div>
+      <div style={{fontSize:FS.body,fontWeight:FW.bold,color:TH.text,marginTop:SP.sm}}>La tua carriera è al sicuro: non abbiamo cambiato niente.</div>
+      <div style={{fontSize:FS.small,color:TH.muted,marginTop:SP.sm}}>Aggiorna il gioco per riprenderla.</div>
+    </Modal>}
     {_ris167&&<Modal open cpm="riserva-167" pannelloCpm="riserva-167-pannello" dismissable={false} title="Copia di riserva trovata"
       footer={<><Btn v="secondary" onClick={()=>setRiservaNo(a=>[...a,_ris167.slot])}>Non ora</Btn><Btn v="primary" onClick={()=>ripristinaSlot(_ris167.slot)}>Ripristina</Btn></>}>
       <div style={{fontSize:FS.body,color:TH.text,lineHeight:1.45}}>{_ris167.motivo==="corrotto"?`Il salvataggio ${_ris167.slot+1} non si riesce a leggere.`:`Il salvataggio ${_ris167.slot+1} risulta vuoto.`} C'è una copia di riserva della tua carriera:</div>

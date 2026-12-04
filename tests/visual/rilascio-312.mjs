@@ -17,6 +17,10 @@
  [giro 505, PO-720] A: regola pura dei tag mancanti (tagMancanti). B4: «due versioni manuali senza tag» su un secondo remoto finto —
    il rilascio crea i due tag annotati sui commit giusti (l'ultimo «X: …» di main, non il commit di governo dopo) nello STESSO push.
    Rosso: CPM_NO_G505=1 = comportamento di prima (nessun tag) → B4 cade, uscita 1.
+ [giro 559, decisione PO 04/12 «No: un giro toglie il recupero»] B4 ROVESCIATO: con le stesse due versioni manuali senza tag il
+   rilascio tagga SOLO la propria versione (T+3); T+1 e T+2 restano senza tag sul remoto, il tag esistente non si tocca, nel push
+   c'e' un tag solo. La regola pura del 505 (A) resta provata perche' e' il braccio rosso.
+   Rosso: CPM_NO_G559=1 = recupero del giro 505 → B4 cade, uscita 1 (`npm run rilascio-312` gioca i due bracci).
 
      npm run rilascio-312            (≈ 20-40 s: un clone --shared, due build-src) */
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
@@ -219,17 +223,21 @@ try {
   x = node(W2, 'decidi', '--esito', es5, '--modo', 'auto', '--ramo', 'lavoro/prova-505', '--sha', sha5, '--uscita', dec5);
   d = JSON.parse(fs.readFileSync(dec5, 'utf8'));
   ok(d.rilascia === true && d.versione === T3, `B4 [505] rilascia ${d.versione} (atteso ${T3}) — ${d.motivi.join(' | ')}`);
-  ok(JSON.stringify((d.tag_mancanti || []).map(t => [t.tag, t.commit])) === JSON.stringify([['v' + T1, fix1], ['v' + T2, m2]]),
-    `B4 [505] tag mancanti decisi: ${JSON.stringify((d.tag_mancanti || []).map(t => [t.tag, t.commit.slice(0, 8)]))} (attesi v${T1}→${fix1.slice(0, 8)}, v${T2}→${m2.slice(0, 8)})`);
+  /* [giro 559] nessun tag dei rilasci manuali: la decisione lo dichiara e non ne elenca nessuno (col rosso 559 tornerebbero v<T1>, v<T2>) */
+  ok((d.tag_mancanti || []).length === 0 && d.note.some(n => /\[giro 559\] tag dei rilasci manuali non recuperati/.test(n)),
+    `B4 [559] nessun tag manuale deciso: ${JSON.stringify((d.tag_mancanti || []).map(t => [t.tag, t.commit.slice(0, 8)]))} (il recupero del 505 darebbe v${T1}→${fix1.slice(0, 8)}, v${T2}→${m2.slice(0, 8)})`);
   x = node(W2, 'prepara', '--decisione', dec5); ok(x.status === 0, 'B4 prepara' + (x.status ? ': ' + (x.stderr || x.stdout).slice(-400) : ''));
   x = node(W2, 'pubblica', '--decisione', dec5); ok(x.status === 0, 'B4 pubblica' + (x.status ? ': ' + (x.stderr || '').slice(-400) : ''));
   const r2 = r => { const y = spawnSync('git', ['rev-parse', '-q', '--verify', r], { cwd: REM2, encoding: 'utf8' }); return y.status === 0 ? y.stdout.trim() : null; };
-  ok(r2(`refs/tags/v${T1}^{commit}`) === fix1 && r2(`refs/tags/v${T2}^{commit}`) === m2, `B4 [505] sul remoto v${T1} → ${String(r2(`refs/tags/v${T1}^{commit}`)).slice(0, 8)} · v${T2} → ${String(r2(`refs/tags/v${T2}^{commit}`)).slice(0, 8)}`);
-  ok(r2(`refs/tags/v${T1}`) && g(REM2, 'cat-file', '-t', `refs/tags/v${T1}`) === 'tag' && /rilascio manuale, tag creato dal rilascio automatico del /.test(g(REM2, 'cat-file', '-p', `refs/tags/v${T1}`)), 'B4 [505] tag annotato con messaggio leggibile');
-  ok(r2(`refs/tags/v${T0}^{commit}`) === main1, `B4 [505] tag esistente v${T0} non toccato`);
-  ok(/refs\/tags\/v[0-9.]+:refs\/tags\/v/.test(x.stdout) && (x.stdout.match(/refs\/tags\//g) || []).length >= 6 && r2(`refs/tags/v${T3}^{commit}`) === r2('refs/heads/main'), `B4 [505] i tre tag nello STESSO push atomico del rilascio ${T3}`);
+  ok(r2(`refs/tags/v${T1}`) === null && r2(`refs/tags/v${T2}`) === null, `B4 [559] sul remoto le versioni manuali restano senza tag: v${T1} ${r2(`refs/tags/v${T1}`) ? 'PRESENTE' : 'assente'} · v${T2} ${r2(`refs/tags/v${T2}`) ? 'PRESENTE' : 'assente'}`);
+  ok(r2(`refs/tags/v${T0}^{commit}`) === main1, `B4 [505/559] tag esistente v${T0} non toccato`);
+  const tagRem = g(REM2, 'tag', '--list', 'v*').split('\n').filter(Boolean).sort();
+  ok(r2(`refs/tags/v${T3}^{commit}`) === r2('refs/heads/main') && JSON.stringify(tagRem) === JSON.stringify(['v' + T0, 'v' + T3].sort())
+    && JSON.stringify([...new Set([...x.stdout.matchAll(/refs\/tags\/([^:\s]+)/g)].map(m => m[1]))]) === JSON.stringify(['v' + T3]),
+    `B4 [559] un tag solo nel push del rilascio ${T3} (tag nel push: ${[...new Set([...x.stdout.matchAll(/refs\/tags\/([^:\s]+)/g)].map(m => m[1]))].join(', ')} · sul remoto: ${tagRem.join(', ')})`);
 } catch (err) { ok(false, 'percorso B interrotto: ' + (err.stderr || err.message).toString().slice(-600)); }
 finally { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch {} }
 
 console.log(`\n${fall ? `❌ ROSSO: ${fall} controlli falliti` : '✅ VERDE'}${NO ? ' (CPM_NO_G312=1: atteso ROSSO)' : ''}`);
+if (process.env.CPM_NO_G559 === '1') console.log('(CPM_NO_G559=1: recupero dei tag del giro 505, atteso ROSSO)');
 process.exit(fall ? 1 : 0);
