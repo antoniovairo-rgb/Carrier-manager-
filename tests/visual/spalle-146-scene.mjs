@@ -41,15 +41,47 @@ export async function scenaPartita(browser, port, vp, rosso, tag) {
     for (const gi of [18, 3]) {
       await page.evaluate(() => { delete window.__CPM_FORCE_KIND; window.__CPM_FORCE_OUTCOME = 'success'; });
       await page.evaluate(g => window.__CPM_FORCE_SIT(g, true), gi); await sleep(1600);
-      S.push(...await campPartita(page, 'scelta-gi' + gi)); if (gi === 18) { await foto(page, `${tag}-highlight-scelta`); await provino(page, EROE_P, `${tag}-highlight-scelta`); }
+      S.push(...await campPartita(page, 'scelta-gi' + gi));
+      /* [giro 571] i corpi FERMI della scelta respirano con la clip d'attesa: la quota delle spalle di m0 (fermo, 0,00 u di strada) va da
+         -0,515 a -0,416 in un ciclo (misura-571c.mjs), e un campione solo cadeva a caso sopra o sotto -0,43. Altri 7 campioni ogni 450 ms
+         (piu' di un ciclo anche a 4 fps): servono SOLO alla quota «da fermi», giudicata sulla mediana del corpo (spalle-146.mjs). */
+      if (!process.env.CPM_NO_G571) for (let k = 0; k < 7; k++) { await sleep(450); S.push(...(await campPartita(page, 'scelta-gi' + gi)).map(x => ({ ...x, q571: true }))); }
+      if (gi === 18) { await foto(page, `${tag}-highlight-scelta`); await provino(page, EROE_P, `${tag}-highlight-scelta`); }
       await page.evaluate(() => window.__CPM_RESOLVE(0)).catch(() => {});
       for (let k = 0; k < 6; k++) { await sleep(450); S.push(...(await campPartita(page, 'gesto-gi' + gi)).filter(x => x.chi === 'eroe')); if (gi === 18 && k === 2) { await foto(page, `${tag}-highlight-gesto`); await provino(page, EROE_P, `${tag}-highlight-gesto`); } }
     }
+    /* [giro 571] prima della cerimonia l'esultanza del gol di gi3 deve essere FINITA. Misurato (misura-571d.mjs, __CPM_GST): forzata 2-3 s
+       dopo il gol, la cerimonia trovava ancora montata la clip «lift» dell'esultanza (mx-fist-pump o mx-victory-jump) e la congelava
+       all'apice a meta' gesto (statura 1,42, mani 2,86/2,70) invece di montare mx-victory (statura 1,68, mani 2,97/2,98): 3 passate su 4.
+       Si attende l'EVENTO: nessuna clip «lift» montata sull'eroe per 3 letture di fila (300 ms), tetto 30 s, altrimenti non giudicato. */
+    if (!process.env.CPM_NO_G571) { let lib = 0, g = null; const fine = Date.now() + 30000;
+      /* lo stato del gesto dell'eroe (__CPM_GST) si scrive solo con __CPM_REC: lo si arma per la sola attesa e lo si toglie prima della cerimonia.
+         (Le mani sotto il collo NON bastano: misurato, mx-fist-pump montato ha le mani basse a tratti e la cerimonia lo congelava lo stesso.) */
+      await page.evaluate(() => { window.__CPM_REC = 1; });
+      while (Date.now() < fine && lib < 3) { await sleep(300); g = await page.evaluate(() => window.__CPM_GST ? { cur: window.__CPM_GST.cur, cn: window.__CPM_GST.cn } : null); lib = g && g.cur !== 'lift' ? lib + 1 : 0; }
+      await page.evaluate(() => { try { delete window.__CPM_REC; } catch (e) { window.__CPM_REC = 0; } });
+      if (lib < 3) S.push({ errore: 'premiazione: l\'esultanza dell\'eroe non finisce in 30 s (' + JSON.stringify(g) + ')' }); }
     /* premiazione: alzata del trofeo (stesso corpo di partita) */
     await page.evaluate(() => window.__CPM_FORCE_CEREMONY({ name: 'CAMPIONI PREMIER DIVISION', kind: 'league' }));
     await page.waitForFunction(() => !!window.__CPM_CER425, null, { timeout: 60000 });
     const info = await page.evaluate(() => window.__CPM_CER425); const i = info.beats.indexOf('lift'); const t0 = info.beatsD.slice(0, i).reduce((a, x) => a + x, 0);
-    await page.evaluate(t => { window.__CPM_CERT_SET = t; }, t0 + info.beatsD[i] * 0.4); await sleep(4000);
+    /* [giro 571] il TEMPO DI SCENA resta a 0,4 del beat «lift» per tutta l'attesa: prima il clock della cerimonia correva per 4 s di parete
+       e la foto cadeva nella festa (misurato: beat «fest», statura 1,42-1,68 con l'eroe che salta/si piega → spalle/statura 0,239-0,293 sullo
+       stesso build). Tenuto fermo: 0,239 a ogni frazione del beat (misura-571b.mjs). */
+    const tL = t0 + info.beatsD[i] * 0.4;
+    await page.evaluate(t => { window.__CPM_CERT_SET = t; }, tL);
+    if (process.env.CPM_NO_G571) await sleep(4000);
+    else {
+      /* ...e non basta: la clip dell'alzata ha un suo tempo, che avanza di aDt*1,4 per fotogramma fino all'apice dove si ferma (src/12,
+         «congelamento all'apice»). A pochi fotogrammi al secondo 4 s di parete non bastano ad arrivarci: misurato col tempo tenuto,
+         beat «lift» e statura 1,42 (eroe ancora nella spinta del salto) in 1 passata su 4. Si attende l'EVENTO: le mani dell'eroe
+         (__CPM_MANI137) ferme entro 0,01 per 5 letture di fila (almeno 8 letture), tetto 45 s; se non si fermano, la scena e' non giudicata. */
+      const M = []; let fermo = false; const fine = Date.now() + 45000;
+      while (Date.now() < fine) { await sleep(300); const m = await page.evaluate(t => { window.__CPM_CERT_SET = t; return window.__CPM_MANI137 ? { ...window.__CPM_MANI137 } : null; }, tL);
+        if (m && m.beat === 'lift') M.push(m); else M.length = 0;
+        const U = M.slice(-5); if (M.length >= 8 && U.length === 5 && Math.max(...U.map(x => x.l)) - Math.min(...U.map(x => x.l)) <= 0.01 && Math.max(...U.map(x => x.r)) - Math.min(...U.map(x => x.r)) <= 0.01) { fermo = true; break; } }
+      if (!fermo) S.push({ errore: 'premiazione: la posa dell\'alzata non si ferma in 45 s (' + JSON.stringify(M.slice(-3)) + ')' });
+    }
     if (process.env.DBG146) console.log('DBG', JSON.stringify(await page.evaluate(() => { window.__CPM_N146 = [0, 0]; let raf = 0; const f = () => { raf++; if (raf < 400) requestAnimationFrame(f); }; requestAnimationFrame(f); const st0 = window.__CPM_ANIM_LOD_STATS ? JSON.stringify(window.__CPM_ANIM_LOD_STATS) : null; return new Promise(r => setTimeout(() => r({ n: window.__CPM_N146, e: window.__CPM_E146 || null, raf, ph: window.__CPM_PHASE && window.__CPM_PHASE(), corpi: (window.__CPM_CORPI146() || []).length }), 1500)); })));
     S.push(...(await campPartita(page, 'premiazione')).map(x => ({ ...x, scena: 'premiazione' }))); S.push({ scena: 'premiazione', chi: 'trofeo', mani137: await page.evaluate(() => window.__CPM_MANI137 || null), prem24: await page.evaluate(() => window.__CPM_PREM24 ? { ...window.__CPM_PREM24 } : null) }); await foto(page, `${tag}-premiazione`); await provino(page, EROE_P, `${tag}-premiazione`);
   } catch (e) { S.push({ errore: 'partita: ' + String(e.message || e).slice(0, 140) }); }
