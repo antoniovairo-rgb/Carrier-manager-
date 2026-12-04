@@ -1,4 +1,6 @@
-# Giro 534 — i quattro rossi nuovi del treno grande del 04/12
+# Giro 538 — i quattro rossi nuovi del treno grande del 04/12
+
+> Rinumerato dalla madre all'unione (7.999.237): il giro si era numerato 534, numero gia' preso dal giro PO-734 (pre-cottura teste). Il gancio di banco resta `__CPM_SPOSTA534` (nome nel codice, non rinominato per non toccare src/12).
 
 Treno grande di notte, corsa 47240862075, commit giudicato 009671c31 (7.999.230). Rossi nuovi: `ritiro-518`, `barriera-73`,
 `ferma-455`, `fila-206`. Ramo: `claude/project-thread-zn141q` (da main 7.999.231). Numero di giro: 527-531 e 533 erano già presi.
