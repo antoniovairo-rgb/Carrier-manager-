@@ -37,8 +37,8 @@
   "VERIFICA198-V4.md"
  ],
  "totale": {
-  "guardiani": 349,
-  "somma_s": 115511,
+  "guardiani": 350,
+  "somma_s": 115871,
   "per_fonte": {
    "rapporti": 154,
    "runner": 181,
@@ -1289,6 +1289,17 @@
    "runner": [
     59
    ]
+  },
+  "festa-3d": {
+   "s": 360,
+   "fonte": "banco",
+   "banco": {
+    "mediana": 360,
+    "n": 1,
+    "da": [
+     "RAPPORTO-giro551.md"
+    ]
+   }
   },
   "festa-oro-251": {
    "s": 22,
