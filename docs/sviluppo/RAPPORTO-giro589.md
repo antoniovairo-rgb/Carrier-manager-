@@ -59,8 +59,8 @@ venire da li'.
 Solo per chi ha la barba sulla mandibola (catalogo) e solo nella fascia davanti all'orecchio:
 - fra 42° e 70° il colore si prende dal bordo del ritratto **alla quota della bocca** (`S.MY`), non dalla guancia sopra la barba: se li' il
   ritratto non e' scuro, `kb` resta basso e la basetta non nasce (si regola da sola sulla figurina);
-- la porta in quota sale **in diagonale** da `S.EY − 0,024` (54°) fino alla linea dei capelli + 8 mm (86°), poi si spegne prima
-  dell'orecchio (86-94°).
+- la porta in quota sale **in diagonale** da `S.EY − 0,024` (54°) fino alla linea dei capelli (`_att568`, 86°), poi si spegne prima
+  dell'orecchio (86-94°). Prima stesura: fino a linea + 8 mm; ritirata dopo la catena (vedi §6, capelli-526).
 - `_v589()` entra nella firma delle teste salvate (`_firma502`): le teste in cache si ricuociono una volta.
 
 Provati e scartati (foto guardate): rampa 56-72° (colonna con lo spigolo verticale davanti), porta solo sopra la vecchia quota (macchia
@@ -73,28 +73,44 @@ capelli, nuca, stempiati (554/568), prestazioni (stesso conto per texel durante 
 
 | | main (`__CPM_NO_G589`) | giro 589 |
 |---|---|---|
-| B1 basetta di profilo, barbuti (16), mediana | **0** | **0,56** (corta 0,77 sul campione di 8 · piena 1,0) |
+| B1 basetta di profilo, barbuti (16), mediana | **0** | **0,47** (corta 0,30 · piena 0,70) |
 | B2 basetta, rasati/baffi/pizzetto (24) | 0 | 0 |
 | B3 mandibola di profilo, barbuti / altri | 1,00 / 0,02 | 1,00 / 0,02 |
 | B4 baffi davanti, chi li ha / rasati | 0,82 / 0,01 | 0,82 / 0,01 |
 | davanti guance/mento/baffi, tutti i tipi | — | identici a main (stessa tabella del §1) |
 
 Foto: `/mnt/project-files/giro589/589-basetta-prima-dopo.jpg` e `docs/collaudo-po/589-basetta-prima-dopo.jpg` — i 16 barbuti, per riga:
-figurina · profilo destro prima · dopo · profilo sinistro prima · dopo. ⚠️ L'effetto si vede ma e' contenuto: la basetta nuova ha la grana
-della barba ma una tinta abbastanza uniforme; su alcune barbe scure (75) e' piu' scura della barba sotto.
+figurina · profilo destro prima · dopo · profilo sinistro prima · dopo. Dettaglio di 4 teste piu' grandi: `/mnt/project-files/giro589/589-basetta-dettaglio.jpg`.
+⚠️ Guardando le foto: sulle barbe chiare e bionde la basetta si lega bene; sulle barbe scure e piene (75, 6) la fascia davanti
+all'orecchio esce PIU' SCURA della barba della mandibola e col bordo davanti quasi verticale: si legge come una «toppa». Va giudicato dal PO.
 
 ## 5. Guardiano `npm run barba-589`
 
 `barba-589.mjs` (soglie in `barba-589-soglie.json`, fissate dopo aver visto i due bracci): B1 ≥ 0,35 · B2 ≤ 0,10 · B3 barbuti ≥ 0,6 e
 altri ≤ 0,15 · B4 baffi ≥ 0,5 e rasati ≤ 0,2; teste ≥ 36 (16 barbute, 24 altre), «non giudicato» = rosso. Verde col giro; rosso con
-`CPM_NO589=1` (deve cadere B1 e restare verdi B2-B4). Misurato: verde 0,564 / 0 / 1 · 0,02 / 0,818 · 0,009 → VERDE; rosso 0 ✗ / 0 / 1 ·
+`CPM_NO589=1` (deve cadere B1 e restare verdi B2-B4). Misurato sul codice finale: verde 0,466 / 0 / 1 · 0,02 / 0,818 · 0,009 → VERDE; rosso 0 ✗ / 0 / 1 ·
 0,02 / 0,818 · 0,009 → «ROSSO come atteso». ~45 s a braccio. Riga della MAPPA di `src/16` in `ci-runner.mjs` (`npm run mappa-unica` verde).
 
 ## 6. Catena
 
 `node ci-runner.mjs giro barba-589 teste-568 stempiati-554 macchie-556 volti-507 capelli-526 teste-chiare-532 teste-502` (+ 17 sentinelle),
 sul codice finale (build ricomposto, `check-src` ok), dentro il turno con attese in primo piano:
-(catena in corsa al primo commit: esito nel commit successivo)
+**25/25 verdi** sulla prima stesura (barba-589 92 s · teste-568 43 s · stempiati-554 25 s · macchie-556 315 s · volti-507 570 s ·
+capelli-526 581 s **instabile** · teste-chiare-532 · teste-502 173 s · mappa-unica · test:logic · save-compat · replay · migrazione-194 ·
+design-system · tema-unico · griglia-mobile 173 s · render-3d-023 · tunnel-285 164 s · home-298 118 s · web-237 · career-critical 373 s ·
+battito-264 305 s · partita-vera 384 s · gk-dive-sync 192 s · schermate-97 110 s).
+
+**capelli-526 instabile:** alla prima prova ROSSO (serata, Max Stanley di tre quarti, eccesso 5,3 punti contro soglia 5, notte e giorno),
+verde alla seconda (3,6/3,2). Misurato a parte (serata, `misura-526`): main 3,0 e 3,3 · prima stesura 3,5 e 5,5. Causa: la misura conta
+i pixel chiari del confine capelli/pelle sopra la MEDIANA della pelle interna + 15 L*; la barba nuova sta nella pelle interna e la
+scurisce (Max Stanley, L* pelle 64,4-65,0 su main → 61,1-63,3), mentre i pixel chiari del bordo restano gli stessi (95° percentile 77-79
+in entrambi). Non e' una fascia chiara nuova, ma il guardiano la conta: ho ritirato la cima della basetta da linea + 8 mm alla linea dei
+capelli (provata anche linea − 6 mm: stesso eccesso, meno basetta). Sul codice finale: Max Stanley 4,4 e 3,9 (serata a parte), poi
+`npm run capelli-526` intero **VERDE alla prima prova** (serata 3,8 notte · 3,5 giorno; il rosso vede la fascia). Restano piu' alti di main
+di ~0,5-1 punto: il margine dalla soglia e' piu' stretto, lo dichiaro. Soglia di capelli-526 non toccata.
+Dopo il ritocco rigirati: barba-589 (verde + rosso atteso), teste-568 (verde + rosso atteso), stempiati-554 (verde + rosso atteso),
+capelli-526 (verde). Le altre 21 del giro non rigirate sul ritocco (cambia una sola costante nella stessa riga).
+I file che la catena riscrive da se' (`docs/collaudo-grafico/`, `docs/governo/STABILITA.json`) riportati com'erano.
 
 ## 7. Cosa resta aperto (al PO)
 
