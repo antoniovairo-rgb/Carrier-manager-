@@ -2199,25 +2199,36 @@ const _lin470=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)
    piu' slavata: ritiro di giorno 12 teste su 12, +8,1 L* di mediana; partita +3,0 di notte e +2,4 di giorno (misura-532.mjs). Un fattore
    per canale, per scena e ora, sulla sola PELLE delle teste cotte (fuori dalla chioma cotta, cov8): corpo, collo, capelli e riccioli non
    cambiano. Scene non misurate: 1. Tarato con le iterazioni di misura-532 (rapporto 532). Rosso window.__CPM_NO_G532 (fattore 1 ovunque). */
-const D532={'ritiro-day':[0.77,0.731,0.739],'ritiro-dusk':[0.683,0.786,0.848],partita:{night:[0.947,0.97,0.964],day:[0.985,0.924,0.958],dusk:[0.95,0.912,0.925]}};
+const D532={'ritiro-day':_g556d()?[0.732,0.767,0.656]:[0.77,0.731,0.739],/* [giro 556] ritarato col terreno grigio sulla pelle (misura-532, rapporto 556) */'ritiro-dusk':[0.683,0.786,0.848],partita:_g556d()?{night:[0.926,0.97,0.935],day:[0.964,0.917,0.923],dusk:[0.95,0.912,0.925]}:{night:[0.947,0.97,0.964],day:[0.985,0.924,0.958],dusk:[0.95,0.912,0.925]}};/* [giro 556] notte e giorno ritarati come il ritiro di giorno; tramonto non ritarato (misura con un volto solo, rapporto 556) */
+function _g556d(){return !(typeof window!=='undefined'&&window.__CPM_NO_G556);}/* [giro 556] il rosso torna anche al D532 di prima */
 const _g532=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G532);
 let _D532P=null;/* partita: un vettore condiviso (come la compensazione viva del giro 240), aggiornato con l'ora della partita (src/12) */
 function _d532(chiave,tod){try{const t=(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_D532)||null;if(!_g532())return [1,1,1];const r=(t&&t[chiave])||D532[chiave];if(Array.isArray(r))return r;if(r&&typeof r==='object')return r[tod]||r.night||[1,1,1];return [1,1,1];}catch(_e){return [1,1,1];}}
 function d532Partita(tod){try{if(typeof THREE==='undefined')return;if(!_D532P)_D532P=new THREE.Vector3(1,1,1);const q=_d532('partita',tod);_D532P.set(q[0],q[1],q[2]);}catch(_e){}}
+const _U556={value:1};/* [giro 556] interruttore condiviso (1 = correzione accesa; il rosso lo mette a 0 alla creazione del materiale; la sonda lo commuta sulla stessa pagina) */
 function _materiale470(base,U,av){const S=TESTE470,T=THREE,gia=S.fatti.get(base);if(gia&&gia.n===U.n)return base;const sotto=(gia&&gia.sotto)||base,c=sotto.clone();c.userData=Object.assign({},sotto.userData||{});S.fatti.set(c,{n:U.n,sotto});
   const pg=U.rit.pe,tg=[_lin470(pg[0]),_lin470(pg[1]),_lin470(pg[2])],u225=sotto.userData&&sotto.userData.u225,bs=[203,133,109],fb=(sotto.userData&&sotto.userData.lin240===false)?(v=>v/255):_lin470;
   const pm=u225?[fb(bs[0])*u225.x,fb(bs[1])*u225.y,fb(bs[2])*u225.z]:tg,K=new T.Vector3(pm[0]/Math.max(tg[0],1e-3),pm[1]/Math.max(tg[1],1e-3),pm[2]/Math.max(tg[2],1e-3));S.fatti.get(c).K=K;
   let mk496=null;if(_v496x('C')&&U.rit&&U.rit.cotta&&U.rit.cotta.cov8){const R=U.rit;if(!R.mk496){const t=new T.DataTexture(R.cotta.cov8,S.S,S.S,T.LuminanceFormat,T.UnsignedByteType);t.flipY=false;t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;R.mk496=t;}mk496=R.mk496;}
   const d532v=(sotto.userData&&sotto.userData.auto240)?(_D532P||(d532Partita('night'),_D532P)):(()=>{const q=_d532((av&&av.userData&&av.userData.scena240)||'');return new T.Vector3(q[0],q[1],q[2]);})();S.fatti.get(c).d532=d532v;/* [giro 532] */
-  const prima=sotto.onBeforeCompile,chiave=sotto.customProgramCacheKey?sotto.customProgramCacheKey():'';c.map=U.tex;if(c.color)c.color.set(0xffffff);
+  const prima=sotto.onBeforeCompile,chiave=sotto.customProgramCacheKey?sotto.customProgramCacheKey():'';c.map=U.tex;const g556=true;_U556.value=(typeof window!=='undefined'&&window.__CPM_NO_G556)?0:1;if(c.color)c.color.set(0xffffff);
   c.onBeforeCompile=(sh,r)=>{try{if(prima)prima.call(sotto,sh,r);}catch(_e){}sh.uniforms.uK470={value:K};sh.uniforms.uResa470=sh.uniforms.uResa240||{value:new T.Vector3(1,1,1)};sh.uniforms.uD532={value:d532v};if(mk496)sh.uniforms.uMk532={value:mk496};
     sh.fragmentShader='uniform vec3 uK470;\nuniform vec3 uResa470;\nuniform vec3 uD532;\n'+(mk496?'uniform sampler2D uMk532;\n':'')+sh.fragmentShader.replace('#include <color_fragment>','{vec3 t470=texture2D(map,vUv).rgb;diffuseColor.rgb=pow(t470,vec3(2.2))*uK470*uResa470*'+(mk496?'mix(uD532,vec3(1.0),texture2D(uMk532,vUv).r)':'uD532')+';diffuseColor.a=1.0;}\n#include <color_fragment>');
     /* [giro 496 · PO-713] IL VELO SUI CAPELLI SCURI. Misurato (misura-496-capelli.mjs): l'albedo della chioma a luce piatta e' gia' piu' scuro
        della figurina (×0,76), ma sotto le luci del giorno la chioma esce ×1,83: un velo ADDITIVO di +16-20 di luminanza, la speculare del
        materiale della pelle, che su un capello scuro domina e lo fa «marrone». Dove la cottura dice chioma (cov8, la stessa copertura)
        la speculare cala dell'85 %. */
-    if(mk496&&sh.fragmentShader.indexOf('#include <aomap_fragment>')>=0){sh.uniforms.uMk496={value:mk496};sh.fragmentShader='uniform sampler2D uMk496;\n'+sh.fragmentShader.replace('#include <aomap_fragment>','{float s496=1.0-0.85*texture2D(uMk496,vUv).r;reflectedLight.directSpecular*=s496;reflectedLight.indirectSpecular*=s496;}\n#include <aomap_fragment>');}};
-  c.customProgramCacheKey=()=>chiave+'|t470'+(mk496?'|s496':'');c.needsUpdate=true;return c;}
+    if(mk496&&sh.fragmentShader.indexOf('#include <aomap_fragment>')>=0){sh.uniforms.uMk496={value:mk496};sh.fragmentShader='uniform sampler2D uMk496;\n'+sh.fragmentShader.replace('#include <aomap_fragment>','{float s496=1.0-0.85*texture2D(uMk496,vUv).r;reflectedLight.directSpecular*=s496;reflectedLight.indirectSpecular*=s496;}\n#include <aomap_fragment>');}
+    /* [giro 556 · PO-743] LE MACCHIE VERDE OLIVA SU NASO E PALPEBRE. Misurato (sonda-556.mjs): il materiale della testa cotta ha la sola trama;
+       le macchie stanno sui triangoli con la normale verso il basso (ali del naso, piega delle palpebre), che prendono la luce di emisfero dal
+       lato «terreno», il cui colore e' il PRATO (ritiro 0x4f8038, partita pal.grassA). Col colore del terreno uguale al cielo le macchie
+       spariscono. Il ritratto ha gia' le sue ombre e il suo colore: sulla sola PELLE delle teste cotte (fuori dalla chioma cotta, cov8) il
+       le normali rivolte in BASSO (peso del cielo sotto 0,5) tengono la LUMINANZA della luce di emisfero ma la TINTA della normale orizzontale
+       (meta' cielo e meta' terreno), quindi non diventano verdi; le normali orizzontali e verso l'alto restano identiche. Le prime due stesure
+       (terreno grigio; tinta orizzontale su tutte le normali) spostavano la tinta di TUTTO il viso verso il rosso di 4-5 gradi. Corpo, capelli, teste non cotte: invariati. Rosso window.__CPM_NO_G556. */
+    if(g556){const L=T.ShaderChunk.lights_pars_begin,a='vec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );';
+      if(L&&L.indexOf(a)>=0&&sh.fragmentShader.indexOf('#include <lights_pars_begin>')>=0){sh.uniforms.uG556=_U556;sh.fragmentShader='uniform float uG556;\n'+sh.fragmentShader.replace('#include <lights_pars_begin>',L.replace(a,'vec3 g556=hemiLight.groundColor;g556=mix(g556,vec3(dot(g556,vec3(0.2126,0.7152,0.0722))),uG556'+(mk496?'*(1.0-texture2D(uMk532,vUv).r)':'')+');vec3 irradiance = mix( g556, hemiLight.skyColor, hemiDiffuseWeight );'));const F=S.fatti.get(c);if(F)F.g556=1;}}};
+  c.customProgramCacheKey=()=>chiave+'|t470'+(mk496?'|s496':'')+(g556?'|g556':'');c.needsUpdate=true;return c;}
 function _veste470(av){try{const U=av&&av.userData&&av.userData.testa470;if(!U||!U.tex||!U.mod||typeof THREE==='undefined')return 0;const S=TESTE470;let fatti=0;
     av.traverse(m=>{if(!m.isMesh||!m.material)return;const src=Array.isArray(m.material)?m.material:[m.material];let testa=false;
       const nx=src.map(b=>{if(!b)return b;const nome=(b.userData&&b.userData.base225)||(/^KorwardNativeHair_/.test(b.name)?'Material.002':b.name);if(nome!=='Material.002')return b;testa=true;return _materiale470(b,U,av);});
