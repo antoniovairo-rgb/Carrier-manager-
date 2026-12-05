@@ -53,9 +53,13 @@ Esiti sul codice finale: verde ✓ (12 giudicate, mediana 0,24 u, 10/12 entro 1,
 rosso ✓ · rosso626 ✓ (mediana 0,81 u) · verde607 ✓ (0,12 / 0,07 u) · rosso607 ✓ (2,01 u).
 
 ## Controlli girati
-Catena `node ci-runner.mjs giro validate-situations scivolate-381 difesa-582 difesa-343 gesto-vocabolario` (+ 17 sentinelle) sul codice
-finale, in corsa al primo commit: validate-situations ✓ **14/14, impronta 00001505** (809 s) · scivolate-381 ✓ (563 s) · il resto nel
-commit successivo. `piede-598` girato a parte, braccio per braccio (sopra). `check-src` verde. Non girati: catena `notte`, mappa intera.
+Catena `node ci-runner.mjs giro validate-situations scivolate-381 difesa-582 difesa-343 gesto-vocabolario` sul codice finale:
+**22/22 verdi**, nessuna ripetizione: validate-situations **14/14, impronta 00001505** (809 s) · scivolate-381 (563 s) · difesa-582
+(311 s) · difesa-343 (260 s) · gesto-vocabolario · le 17 sentinelle (mappa-unica, test:logic, save-compat, replay, migrazione-194,
+design-system, tema-unico, griglia-mobile, render-3d-023, tunnel-285, home-298, web-237, career-critical, battito-264, partita-vera,
+gk-dive-sync, schermate-97). `piede-598` girato a parte, braccio per braccio (sopra). `check-src` verde. Rossi incontrati: verde607
+«non giudicato» per la sonda del 619 (spiegato sopra, corretto in misura-607). Nessuna soglia di altri guardiani toccata.
+`docs/governo/STABILITA.json` scritto dal runner e lasciato fuori dal commit. Non girati: catena `notte`, mappa intera (le fa il treno).
 
 ## Resta aperto (dichiarato)
 - **Seconda scivolata (passfail) dopo l'intercetto**: resta a volte a 1,4-2,7 u (verde: gi111 1,64 e 2,70, gi47#4 1,38). Il pallone
