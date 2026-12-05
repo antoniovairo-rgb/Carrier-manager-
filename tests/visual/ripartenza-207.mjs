@@ -8,10 +8,17 @@ import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.json', import.meta.url)));
 const srv = await startServer(); const b = await launchBrowser(); const esito = {};
-for (const braccio of ['verde', 'rosso', 'rosso18']) { const rosso = braccio !== 'verde'; for (let tent = 0; tent < 3; tent++) {
+/* [giro 625 PO-800] VIVAIO per il braccio rosso18: dalla 7.999.250 le tre partite (nomi A, B, C) segnano ma il recupero non consuma
+   piu' il calcio d'inizio: il difetto del giro 18 non si vede (treno grande del 5/12 e banco, giro 612). Come il giro 603: verde e rosso
+   si fermano alla prima partita con un gol (come prima, fino a 3 nomi); rosso18 continua sul vivaio (fino a TENT18 nomi) finche' la
+   ripartenza consumata dal recupero si vede. Soglie invariate. */
+const TENT18 = +(process.env.CPM_TENT18 || 12);
+const nome207 = (t) => t < 26 ? String.fromCharCode(65 + t) : 'Z' + t;
+const visto18 = (e) => e.ripartenze >= 1 && e.alCentro < e.ripartenze;
+for (const braccio of ['verde', 'rosso', 'rosso18']) { const rosso = braccio !== 'verde'; for (let tent = 0; tent < (braccio === 'rosso18' ? TENT18 : 3); tent++) {
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 } }); const page = await ctx.newPage(); await installCdnRoutes(page);/* un contesto per braccio: il salvataggio non si condivide */
   /* il seme della partita nasce da avversario+stagione+settimana+NOME: a ogni tentativo un nome diverso, cioe' una partita diversa */
-  const sv = JSON.parse(JSON.stringify(save)); const pl = sv.player || sv; pl.name = pl.name + ' ' + String.fromCharCode(65 + tent);
+  const sv = JSON.parse(JSON.stringify(save)); const pl = sv.player || sv; pl.name = pl.name + ' ' + nome207(tent);
   await page.addInitScript(s => { window.__CPM_GLB = false; window.__CPM_REC = true; window.__CPM_NO_STILI = 1; /* [giro 67 PO-098] lo scenario e' la partita S12 della 172: con lo stile (centravanti → Finalizzatore) la partita cambia e il caso non si riproduce */ if (s.r === 'rosso') window.__CPM_NO_KO207 = 1; if (s.r === 'rosso18') { window.__CPM_NO_KO18 = 1; window.__CPM_NO_SCHIERA27 = 1; /* [giro 27] la palla tenuta 11 passi (schiera27) e' una seconda difesa: il recupero (max 8 passi) non la consuma piu', e il braccio deve provare il guardiano del giro 18 da solo */ } localStorage.setItem('cpm-match-speed', '4'); const c = { ...s }; delete c.r; localStorage.setItem('cpm-v3', JSON.stringify(c)); }, { ...sv, r: rosso ? braccio : '' });
   await page.goto(`http://localhost:${srv.address().port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => !!document.getElementById('root').children.length, null, { timeout: 60000 }); await sleep(1200);
@@ -38,7 +45,7 @@ for (const braccio of ['verde', 'rosso', 'rosso18']) { const rosso = braccio !==
   console.log(braccio + ' tentativo ' + (tent + 1) + ' ' + JSON.stringify(_e));
   esito[braccio] = _e;
   await ctx.close();
-  if (_e.gol >= 1) break; } /* le partite non sono identiche fra un giro e l'altro: un braccio senza gol si ritenta, fino a 3 partite */
+  if (_e.gol >= 1 && (braccio !== 'rosso18' || visto18(_e))) break; } /* le partite non sono identiche fra un giro e l'altro: un braccio senza gol si ritenta, fino a 3 partite */
 }
 await b.close(); srv.close();
 console.log(JSON.stringify(esito));

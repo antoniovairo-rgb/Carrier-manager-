@@ -8,10 +8,13 @@
    (3) SCENARIO472: lo scenario atteso (il caso peggiore misurato dal giro 472: 3-1, «Sostituito al 92'», «Fuochi d'artificio»).
        Se la partita non lo produce piu', il guardiano dice «scenario cambiato» e boccia (non giudicato = rosso): mai misurare in
        silenzio un altro caso. */
-export const AVV472 = { n: 'FC Rheinbogen', a: 'RHB' };
+/* [giro 625 PO-800] dalla 7.999.250 «FC Rheinbogen» col seme 7304 finisce 1-1 (scenario cambiato: rassegna-202/224 non giudicati sul
+   treno grande del 5/12). Lo scenario resta quello del giro 472; cambia solo l'avversario che lo produce oggi, trovato con
+   cerca-scenario-625.mjs (16 nomi inventati provati, seme 7304: «FC Moselfurt» → 3-1, «Sostituito al 92'», «Fuochi»). */
+export const AVV472 = { n: 'FC Moselfurt', a: 'MOS' };
 export const SCENARIO472 = { mio: 3, loro: 1, min: /Sostituito al 92'/, festa: /Fuochi d'artificio/ };
 
-export async function fissaAvversario472(page) {
+export async function fissaAvversario472(page, avv = AVV472) {/* [giro 625] avv: solo per la sonda cerca-scenario-625 */
   return page.evaluate((A) => {
     try {
       const md = window.__CPM_CAREER.thisWeekMd(); if (!md || typeof CLUBS === 'undefined') return { ok: false, perche: 'nessuna gara o CLUBS assente' };
@@ -19,7 +22,7 @@ export async function fissaAvversario472(page) {
       const prima = c.n; c.n = A.n; c.a = A.a;
       return { ok: true, id: c.id, prima, dopo: c.n };
     } catch (e) { return { ok: false, perche: String(e && e.message) }; }
-  }, AVV472);
+  }, avv);
 }
 
 export async function leggiScenario472(page) {

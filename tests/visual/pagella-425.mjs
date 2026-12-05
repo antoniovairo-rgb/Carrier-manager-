@@ -112,11 +112,18 @@ const url = `http://localhost:${srv.address().port}/CARRIER-MANAGER-AV.html?cpmt
 const ks = SEMI.length ? SEMI.map(Number) : Array.from({ length: N }, (_, i) => i + 1);
 const lavori = ks.map(k => ({ k, r: false }));
 if (!MISURA) for (const k of ks.slice(0, NR)) lavori.push({ k, r: true });
+/* [giro 625 PO-800] VIVAIO: dalla 7.999.250 i sei semi del censimento danno 2 goleade (ne servono MIN_GOL): L7 non giudicato (treno
+   grande del 5/12, giro 612). Come il giro 603: dopo i semi del guardiano si giocano altri semi del vivaio, solo verdi, finche' le goleade
+   bastano. Le regole L1-L7 e le soglie non cambiano; ogni partita giocata in piu' e' giudicata come le altre. VIVAIO=0 lo spegne. */
+const VIV625 = (!process.env.SEMI && !process.env.N && process.env.VIVAIO !== '0') ? [4, 7, 8, ...Array.from({ length: 30 }, (_, i) => i + 1).filter(k => ![4, 7, 8].includes(k))].filter(k => !ks.includes(k))/* prima i semi che sulla 7.999.254 hanno dato goleade (k4 5-0, k7 3-0, k8 4-0) */ : [];
+for (const k of VIV625) lavori.push({ k, r: false, extra: true });
+const goleadeOra = () => ris.filter(x => !x.rosso && x.reg && Math.abs(x.reg.hs - x.reg.as) >= 3).length;
 const ris = []; const browsers = []; for (let i = 0; i < Math.min(PAR, lavori.length); i++) browsers.push(await launchBrowser());
 let next = 0;
 await Promise.all(browsers.map(async (b) => {
   while (next < lavori.length) {
-    const { k, r } = lavori[next++];
+    const { k, r, extra } = lavori[next++];
+    if (extra && goleadeOra() >= MIN_GOL) continue;
     let x = await gioca(b, url, k, r);
     if (x.err || !x.reg || !x.pag || (x.fine !== 'ended' && x.fine !== 'ceremony')) { console.log(`  k${k} ${r ? 'rosso' : 'verde'}: ${x.err || 'misura incompleta'} — riprovo una volta`); x = await gioca(b, url, k, r); }
     x.viol = giudica(x); ris.push(x);
