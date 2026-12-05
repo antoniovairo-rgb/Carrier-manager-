@@ -20,10 +20,14 @@
    resta del giro 225: la giudica presentazione-225). «Non giudicato» = rosso. Soglie fissate dopo la misura, mai da abbassare.
    [giro 630 · PO-782] Le teste COTTE si confrontano col loro ritratto sugli stessi pixel (riquadro della figurina solo per le teste del
    pacchetto): vedi rif630 piu' sotto. Rosso del metro: CPM_NO_G630=1 (o __CPM_NO_G630=1) = metro di prima, il guardiano deve uscire rosso.
-   Uso: node pelle-240.mjs   · CPM_SOLO=verde|rosso · CPM_SCENE=partita,serata,parata · CPM_TOD=night|day|dusk · CPM_FOTO=prefisso
+   [giro 643 · PO-822] Dentro c'e' anche il controllo 606 (ex guardiano pelle-606): ogni viso cotto entro 10 dal suo ritratto, verde e rosso
+   provocato nella partita del braccio verde (vedi controllo606). Solo quel controllo: npm run pelle-606 (= CPM_SCENE=partita
+   CPM_SOLO=verde,rosso606). CPM_NO606=1 lo salta (solo misura).
+   Uso: node pelle-240.mjs   · CPM_SOLO=verde|rosso|rosso606 · CPM_SCENE=partita,serata,parata · CPM_TOD=night|day|dusk · CPM_FOTO=prefisso
         CPM_MISURA=1 stampa le tabelle senza giudicare (taratura). */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 import fs from 'node:fs';
+import { misuraScena as misura606 } from './misura-532.mjs';
 fs.mkdirSync('out/g240', { recursive: true });
 const QUOTA_MOV = 0.75, MOVIMENTO = ['gioco', 'premiazione', 'festa'];
 const DE_PELLE = 12, MIN = { ingresso: 22, gioco: 3, premiazione: 8, festa: 3, serata: 6, parata: 8 };/* corpi con figurina attesi: all'ingresso i ventidue sono tutti in scena; in gioco, premiazione e festa il gioco tiene visibili solo quelli della scena (misurati: 5, 15, 5) */
@@ -91,6 +95,28 @@ async function scena(p, etichetta, filtro, giri, fotoNome, no) { let base = null
     if (base && !base.errore && MOVIMENTO.includes(etichetta)) { const L = base.corpi.filter(c => c.nome && c.viso); if (L.length && L.every(c => c.dE != null)) { const v = L.map(c => c.dE).sort((a, c) => a - c); if (v[v.length >> 1] <= DE_PELLE && v.filter(x => x <= DE_PELLE).length / v.length >= QUOTA_MOV) break; } }/* scena in movimento gia' verde: altre passate potrebbero solo migliorare i singoli corpi */
     if (base && !base.errore && base.corpi.some(c => c.nome && c.fig && VAR[c.fig.h] !== c.capelli)) break;/* una testa coi capelli sbagliati non cambia fra una passata e l'altra: la scena e' gia' rossa */ await sleep(cer ? 1200 : 700); }
   if (base) delete base.foto; return base; }
+/* [giro 643 · PO-822] IL CONTROLLO DEL SINGOLO VISO (era il guardiano pelle-606, giro 606 · PO-780). Dal giro 630 pelle-240 e pelle-606
+   usano lo stesso riferimento (il ritratto, testimone rif532): pelle-606 diventa un controllo di pelle-240, nella STESSA partita del braccio
+   verde (una partita in meno per braccio, ~5 min di treno). Misura e soglie invariate: tre volte sei passate in gioco, per corpo la mediana
+   delle passate (misuraScena di misura-532); VERDE almeno MIN606 visi cotti, OGNI viso entro DE606 dal suo ritratto. ROSSO provocato dalla
+   sonda (window.__CPM_NO_G606: il gioco non ha un ramo di prima): la compensazione della testa cotta dell'eroe (K del giro 470) x K606,
+   UN viso scuro fra visi giusti; dopo la misura K torna com'era, cosi' festa e premiazione del braccio verde non ne risentono.
+   La quota della scena (mediana e 75% entro 12) resta il giudizio di pelle-240: questo controllo chiede in piu' il singolo viso. */
+const DE606 = 10, MIN606 = 4, K606 = 0.6, GIRI606 = 3, PASSATE606 = 6;
+async function controllo606(p, ph) {
+  const R = {};
+  await p.waitForFunction(() => { let n = 0, ok = 0; const s = window.__CPM3D && window.__CPM3D.scene; if (!s) return false; s.traverse(o => { const u = o.userData; if (u && u.chi240 && u.chi240.nome && u.chi240.ruolo !== 'arbitro') { n++; if (u.testa470 && u.testa470.pronta) ok++; } }); return n >= 20 && ok >= n - 1; }, null, { timeout: 120000 }).catch(() => {});
+  const giro = async () => { const tutti = {}; for (let g = 0; g < GIRI606; g++) { const r = await misura606(p, 'partita:', PASSATE606, 0); for (const c of r.corpi) { if (/mister/i.test(c.nome)) continue; (tutti[c.nome] = tutti[c.nome] || []).push(c); } const f = String(await ph()); if (f !== 'playing' && !/^hl_/.test(f)) break; }
+    const md = a => { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
+    return Object.entries(tutti).map(([nome, L]) => { const rif = [0, 1, 2].map(i => md(L.map(c => c.rif[i]))), reso = [0, 1, 2].map(i => md(L.map(c => c.reso[i]))); return { nome, n: L.reduce((s, c) => s + c.n, 0), rif, reso, dE: +dE(reso, rif).toFixed(1) }; }); };
+  try { R.verde = { visi: await giro() }; } catch (e) { R.verde = { errore: String(e && e.message || e).slice(0, 200) }; }
+  if (SOLO.includes('rosso') || SOLO.includes('rosso606')) { try {
+      const provocato = await p.evaluate((k) => { window.__CPM_NO_G606 = 1; let nome = null, n = 0; const s = window.__CPM3D.scene; s.traverse(o => { const c = o.userData && o.userData.chi240; if (!c || c.ruolo !== 'eroe') return; nome = c.nome; o.traverse(m => { if (!m.isMesh) return; for (const mt of [].concat(m.material)) { const f = mt && TESTE470.fatti.get(mt); if (f && f.K && !f._g606) { f.K.multiplyScalar(k); f._g606 = 1; n++; } } }); }); return { nome, materiali: n }; }, K606);
+      R.rosso = { provocato, visi: await giro() };
+    } catch (e) { R.rosso = { errore: String(e && e.message || e).slice(0, 200) }; }
+    /* si rimette K com'era prima di festa e premiazione */
+    R.ripristinati = await p.evaluate((k) => { window.__CPM_NO_G606 = 0; let n = 0; const s = window.__CPM3D && window.__CPM3D.scene; if (s) s.traverse(m => { if (!m.isMesh) return; for (const mt of [].concat(m.material)) { const f = mt && TESTE470.fatti.get(mt); if (f && f.K && f._g606) { f.K.multiplyScalar(1 / k); delete f._g606; n++; } } }); return n; }, K606).catch(() => -1); }
+  return R; }
 async function braccio(flags, nome) { const R = { nome, scene: {} }; NO_ARM630 = flags.includes('__CPM_NO_G630'); R.no630 = NO630 || NO_ARM630; const SCENE = flags.includes('__CPM_NO_G602') ? ['parata'] : SCENE_TUTTE;/* [giro 602] il braccio rosso della ritaratura guarda solo la parata */
   if (SCENE.includes('partita')) { const { ctx, p, err } = await pagina(flags, { width: 800, height: 450 }); try { await carriera(p); await p.evaluate(() => window.__CPM_CAREER.playMatch());
       const ph = () => p.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()).catch(() => null); const pronto = () => p.evaluate(() => !!(window.__CPM3D && window.__CPM3D.renderer && window.__CPM_GLB_READY)).catch(() => false);
@@ -100,7 +126,8 @@ async function braccio(flags, nome) { const R = { nome, scene: {} }; NO_ARM630 =
       R.scene.ingresso = ing || { errore: 'fase di ingresso mai raggiunta coi corpi pronti' };
       if (FOTO) await p.screenshot({ path: `${FOTO}-${nome}-ingresso.png` });
       for (let k = 0; k < 80; k++) { if (await ph() === 'playing' && await pronto()) break; await clic('Vedi le formazioni|Ingresso in campo|Diplomatico|Siamo pronti|Continua|Salta'); await sleep(700); }
-      await sleep(2500); if (FOTO) await p.screenshot({ path: `${FOTO}-${nome}-gioco.png` }); R.scene.gioco = await scena(p, 'gioco', 'partita:', 4, nome + '-gioco');/* a gioco vivo: fra una passata e l'altra i corpi si muovono (gioco e highlight) */
+      await sleep(2500); if (FOTO) await p.screenshot({ path: `${FOTO}-${nome}-gioco.png` }); R.scene.gioco = await scena(p, 'gioco', 'partita:', 4, nome + '-gioco');
+      if (!flags.length && !process.env.CPM_NO606) R.c606 = await controllo606(p, ph);/* [giro 643] controllo del singolo viso (ex pelle-606), solo nel braccio verde *//* a gioco vivo: fra una passata e l'altra i corpi si muovono (gioco e highlight) */
       await p.evaluate(() => window.__CPM_FORCE_CEREMONY({ name: 'FESTA', kind: 'league', light: true })); await sleep(4000); if (FOTO) await p.screenshot({ path: `${FOTO}-${nome}-festa.png` }); R.scene.festa = await scena(p, 'festa', 'partita:', 3, nome + '-festa');
       /* PREMIAZIONE: forzata dopo la festa parte solo se la festa non ha gia' chiuso la partita; se il testimone non risponde si apre una
          partita nuova e la si forza dal gioco (stessa scena, stesso giudizio) */
@@ -166,6 +193,14 @@ if (out.verde && SCENE.includes('partita')) { const sc630 = ['gioco', 'festa'], 
   if (!(cotte.length >= MIN630)) g.push(`verde · metro 630: visi cotti giudicati col ritratto in gioco/festa ${cotte.length} < ${MIN630}${NO630 ? ' (CPM_NO_G630: metro di prima)' : ''}`);
   else { const falsi = cotte.filter(c => c.dE <= DE_PELLE && c.dEfig != null && c.dEfig > DE_PELLE); console.log(`  (metro 630: ${cotte.length} visi cotti col ritratto, mediana ${cotte.map(c => c.dE).sort((a, b) => a - b)[cotte.length >> 1]} · col riquadro della figurina mediana ${cotte.map(c => c.dEfig).sort((a, b) => a - b)[cotte.length >> 1]})`);
     if (SOLO.includes('rosso')) { if (!falsi.length) g.push(`rosso630 · metro: non giudicato — nessun viso cotto che il riquadro segni oltre ${DE_PELLE} (${cotte.map(c => `${c.nome} ${c.dE}/${c.dEfig}`).join(' · ')})`); else console.log(`  (rosso630 · col riquadro della figurina: ${falsi.map(c => `${c.nome} ${c.dEfig} > ${DE_PELLE}, col ritratto ${c.dE}`).join(' · ')}: il rosso si vede)`); } } }
+/* [giro 643 · PO-822] CONTROLLO 606 (ex guardiano pelle-606): verde e rosso stampati per esteso, come li stampava pelle-606 */
+if (out.verde && SCENE.includes('partita') && !process.env.CPM_NO606) { const C = out.verde.c606, add = x => g.push(x);
+  if (!C) add('verde · controllo 606: non giudicato — misura mai partita (partita interrotta prima del gioco)'); else {
+    for (const [k, B] of [['verde', C.verde], ['rosso', C.rosso]]) { if (!B) continue; console.log(`CONTROLLO 606 · ${k.toUpperCase()}${B.provocato ? ` (provocato: K×${K606} su ${B.provocato.nome}, ${B.provocato.materiali} materiali)` : ''}`); if (B.errore) { console.log('  errore: ' + B.errore); continue; }
+      for (const v of B.visi.slice().sort((a, c) => c.dE - a.dE)) console.log(`  ${v.nome.padEnd(20)} passate ${String(v.n).padStart(2)} · reso ${v.reso} · ritratto ${v.rif} → ${v.dE}${v.dE > DE606 ? ' ✗' : ''}`); }
+    const V = C.verde; if (V.errore) add('verde · controllo 606: non giudicato — ' + V.errore); else { if (V.visi.length < MIN606) add(`verde · controllo 606: non giudicato — visi cotti misurati ${V.visi.length} < ${MIN606}`); V.visi.filter(v => !(v.dE <= DE606)).forEach(v => add(`verde · controllo 606: ${v.nome} reso ${v.reso} contro il suo ritratto ${v.rif} → ${v.dE} > ${DE606}`)); }
+    if (SOLO.includes('rosso') || SOLO.includes('rosso606')) { const Q = C.rosso; if (!Q || Q.errore) add('rosso606: non giudicato — ' + ((Q && Q.errore) || 'nessuna misura')); else if (!Q.provocato || !Q.provocato.materiali) add('rosso606: non giudicato — provocazione non applicata'); else { const v = Q.visi.find(x => x.nome === Q.provocato.nome); if (!v) add(`rosso606: non giudicato — ${Q.provocato.nome} mai misurato`); else if (!(v.dE > DE606)) add(`rosso606: il difetto non si vede (${v.nome} → ${v.dE} <= ${DE606})`); else console.log(`  (rosso606: ${v.nome} → ${v.dE} > ${DE606}: il rosso si vede; K ripristinato su ${C.ripristinati} materiali)`); }
+      if (Q && Q.provocato && C.ripristinati !== Q.provocato.materiali) add(`rosso606: K ripristinato su ${C.ripristinati} materiali su ${Q.provocato.materiali}: festa e premiazione del verde non sono affidabili`); } } }
 for (const nome of ['verde', 'rosso', 'rosso602']) { const R = out[nome]; if (!R) continue; for (const k of ['errPartita', 'errSerata', 'errParata']) if ((R[k] || []).length) g.push(`${nome} · errori di pagina (${k}): ${JSON.stringify(R[k])}`); if (R.scene.partitaErrore) g.push(`${nome} · partita: non giudicato — ${R.scene.partitaErrore}`); }
 if (g.length) { console.log('❌ pelle-240'); g.forEach(x => console.log('  · ' + x)); process.exit(1); }
 console.log('✅ pelle-240 verde (e il rosso si vede)');
