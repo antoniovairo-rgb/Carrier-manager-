@@ -1,29 +1,29 @@
 {
- "versione": "7.999.261",
- "precedente": "7.999.260",
- "quando": "2026-12-05T21:30:00Z",
+ "versione": "7.999.262",
+ "precedente": "7.999.261",
+ "quando": "2026-12-05T23:15:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro642-deviazione-angolo in main (7.999.261)",
-  "Unione sviluppo/giro647-calendario-coppe in main (7.999.261)",
-  "Unione sviluppo/giro645-recupero-93 in main (7.999.261)",
-  "Unione sviluppo/giro648-allargati-media in main (7.999.261)",
-  "Unione sviluppo/giro631-fallo-gi150 in main (7.999.261)",
-  "Unione sviluppo/giro649-predestinato in main (7.999.261)",
-  "Unione sviluppo/giro652-fallo-90 in main (7.999.261)",
-  "Unione sviluppo/giro651-inquadratura-esultanza in main (7.999.261)"
+  "Unione sviluppo/giro642-deviazione-angolo nel giro 653 (642 non ancora su main)",
+  "Unione sviluppo/giro655-scatto-638-dopo-640 in main (7.999.262)",
+  "Unione sviluppo/giro650-interventi-fronte in main (7.999.262)",
+  "Unione sviluppo/giro653-angolo-dopo-continua in main (7.999.262)",
+  "Unione sviluppo/giro654-caduta-ferma in main (7.999.262)",
+  "Unione sviluppo/giro656-fine-esultanza in main (7.999.262)",
+  "Unione sviluppo/giro658-pulsantini-centro in main (7.999.262)",
+  "Unione sviluppo/giro661-posti-europei in main (7.999.262)"
  ],
- "nota": "Calcio d'angolo sul tiro deviato; calendario che distingue le coppe; recupero giusto al fischio; punizione per il fallo finale; fallo misurato sulle gambe; inquadratura più stretta nelle esultanze; Predestinato solo quando merita; controllo allargati sulla media. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Interventi dell'eroe mai da tergo; angolo anche dopo Continua; l'eroe che cade sul fallo si ferma; fine esultanza in dissolvenza senza compagni davanti; pulsantini della barra centrati; posti europei di fine stagione giusti per lega; pulizia del backlog. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
   "guardiani": 28,
   "verdi": 27,
-  "dettaglio": "rosso: piede-598 braccio rosso626 (mediana 0,29 u contro >=0,4), rosso anche su main pulito (PO-827/850); rilascio-312 e trenino-317 su clone completo"
+  "dettaglio": "rosso: piede-598 braccio rosso626 (mediana 0,06 u contro >=0,4), rosso anche su main pulito (PO-827/850, giro 663); validate-situations verde; rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-05T21:30:00Z"
+ "data": "2026-12-05T23:15:00Z"
 }
