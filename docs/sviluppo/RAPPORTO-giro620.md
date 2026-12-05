@@ -86,4 +86,6 @@ teste-502` + 17 sentinelle: esito nel §6. Una prima corsa (con 0,5 senza filtro
 
 ## 6. Esito della catena
 
-(in corso)
+Sul codice finale (`l` 0,4, filtro 0,3-0,6; build ricomposto, `check-src` ok), dentro il turno con attese in primo piano: **27/27 verdi,
+nessuno instabile**: basetta-620 (90s) · barba-589 (172s) · teste-470 (466s) · teste-568 (62s) · stempiati-554 (35s) · macchie-556 (413s) · volti-507 (777s) · capelli-526 (459s) · teste-chiare-532 (402s) · teste-502 (229s) · mappa-unica (0s) · test:logic (3s) · save-compat (113s) · replay (58s) · migrazione-194 (27s) · design-system (1s) · tema-unico (15s) · griglia-mobile (199s) · render-3d-023 (45s) · tunnel-285 (205s) · home-298 (121s) · web-237 (62s) · career-critical (562s) · battito-264 (361s) · partita-vera (400s) · gk-dive-sync (212s) · schermate-97 (119s).
+File riscritti dalla catena (`docs/governo/STABILITA.json`, `docs/collaudo-grafico/`) riportati com'erano.
