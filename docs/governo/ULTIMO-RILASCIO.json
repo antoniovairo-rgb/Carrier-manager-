@@ -1,26 +1,29 @@
 {
- "versione": "7.999.260",
- "precedente": "7.999.259",
- "quando": "2026-12-05T20:00:00Z",
+ "versione": "7.999.261",
+ "precedente": "7.999.260",
+ "quando": "2026-12-05T21:30:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro643-pelle-606-in-240 in main (7.999.260)",
-  "Unione sviluppo/giro640-intercetto-al-difensore in main (7.999.260)",
-  "Unione sviluppo/giro646-obiettivo-dopo-trasferimento in main (7.999.260)",
-  "Unione sviluppo/giro644-gi33-tiro-eroe in main (7.999.260)",
-  "Unione sviluppo/giro638-seconda-scivolata in main (7.999.260)"
+  "Unione sviluppo/giro642-deviazione-angolo in main (7.999.261)",
+  "Unione sviluppo/giro647-calendario-coppe in main (7.999.261)",
+  "Unione sviluppo/giro645-recupero-93 in main (7.999.261)",
+  "Unione sviluppo/giro648-allargati-media in main (7.999.261)",
+  "Unione sviluppo/giro631-fallo-gi150 in main (7.999.261)",
+  "Unione sviluppo/giro649-predestinato in main (7.999.261)",
+  "Unione sviluppo/giro652-fallo-90 in main (7.999.261)",
+  "Unione sviluppo/giro651-inquadratura-esultanza in main (7.999.261)"
  ],
- "nota": "Pallone al difensore dopo l'intercetto; niente scatto nella seconda scivolata; tiro che non attraversa l'eroe; obiettivo personale dopo il trasferimento; pulizia del backlog. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Calcio d'angolo sul tiro deviato; calendario che distingue le coppe; recupero giusto al fischio; punizione per il fallo finale; fallo misurato sulle gambe; inquadratura più stretta nelle esultanze; Predestinato solo quando merita; controllo allargati sulla media. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 24,
-  "verdi": 22,
-  "dettaglio": "rossi: scatto-638 (non giudica la seconda scivolata tolta dal 640, PO-844) e piede-598 (instabile su due bracci diversi, PO-827); rilascio-312 e trenino-317 su clone completo"
+  "guardiani": 28,
+  "verdi": 27,
+  "dettaglio": "rosso: piede-598 braccio rosso626 (mediana 0,29 u contro >=0,4), rosso anche su main pulito (PO-827/850); rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-05T20:00:00Z"
+ "data": "2026-12-05T21:30:00Z"
 }
