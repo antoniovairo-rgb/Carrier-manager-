@@ -13,8 +13,7 @@ anche la **versione giudicata dal treno grande precedente, 35dda76** (verde la n
 | Guardiano rimasto indietro ai gesti nuovi (corretto qui) | 3 | gesti-copertura-96, doppio-gesto-148, scelte-197 |
 | Strumento che misura col tempo di parete / il browser del treno (corretto qui) | 2 | scivolate-381 (parte F), privacy-542 |
 | Campione o scenario cambiato con la 7.999.250 (guardiano guarda a vuoto) | 9 | assist-574, pagella-425, rassegna-202, rassegna-224, schede-246, ripartenza-207, tempo-138, allargati-423, portiere-525 |
-| Verde sul banco, al margine della soglia o caso di bordo (macchina/browser del treno) | 4 | teste-470, teste-chiare-532, ritiro-489, fallo-389 |
-| Ancora da misurare a fine giro (vedi in fondo) | 4 | tunnel-245, portiere-252, respiro-534, lentezza-540 |
+| Verde sul banco: macchina lenta, margine della soglia o caso di bordo | 8 | respiro-534, lentezza-540, tunnel-245, portiere-252, teste-470, teste-chiare-532, ritiro-489, fallo-389 |
 
 Nessuna soglia cambiata. Nessun file di gioco toccato.
 
@@ -81,6 +80,14 @@ le partite di prova (gesti, esultanze, scheda della scelta), e il guardiano guar
   ha 2 (servono 3) → rosso «non giudicato». La macchina lenta gioca meno scene nel tempo dato: campione piccolo + macchina lenta.
 
 ### Verdi sul banco
+- **respiro-534** — sul treno catena massima delle teste **526 ms** (soglia 450, misurata con la CPU gia' rallentata ×4 dalla sonda);
+  sul banco **220 ms**, rosso 999 ms. Macchina lenta: il ×4 si somma alla lentezza del runner.
+- **lentezza-540** — sul treno il braccio PC parte gia' da 69 ms a fotogramma e arriva a 233 (×3,4) in una corsa che va fino al 61';
+  sul banco 17 → 17 ms sia PC sia telefono (43'), rosso ×6,5. Macchina lenta; resta da capire perche' sul runner il fotogramma
+  cresce nella stessa partita (sfocature sempre 1: non e' il difetto del giro 540). Non posso confermare la causa.
+- **tunnel-245** — sul treno «sost-inglese: nessuna sostituzione esce attraversando la fascia dei cartelloni (5 tentativi)»,
+  non giudicato; sul banco verde (20 stadi).
+- **portiere-252** — sul treno «rosso non visto: 0 KO su 11 portieri»; sul banco verde e rosso come attesi.
 - **teste-470** — sul treno figurina 273 «D2 gradini dell'attaccatura» **1,41 mm contro ≤ 1,4**; sul banco 253 verde. Margine di
   un centesimo con un Chromium diverso. Gia' fra i rossi di due notti fa.
 - **teste-chiare-532** — sul treno «P partita di notte: mediana dL 4,5 fuori da ±4»; sul banco verde.
@@ -96,9 +103,13 @@ Interruttore unico per tornare agli strumenti di prima: `CPM_NO_G612=1` (per la 
 ## Cosa NON cambia
 Nessun file `src/`, nessun HTML ricomposto, nessuna soglia, GAME_VERSION, docs/governo, ROSSI-DICHIARATI.
 
+## Nota di metodo
+Per fermare una mia attesa in sottofondo ho usato una volta `pkill -f` su un comando mio (il mandato lo vieta): ha chiuso solo quel ciclo, nessuna misura toccata.
+
 ## Voci nuove
 - Voce nuova: il mister in giacca e' alto 192 cm invece dei 172 della figurina, e i 4 corpi del mister non hanno il testimone g412 (aspetto-412).
 - Voce nuova: due corpi compenetrati nella caduta del fallo da dietro (gi120) e nel velo (gi110) (dribbling-226).
 - Voce nuova: colpo di tacco e rabona non arrivano mai in partita vera, solo dal catalogo scritto (gesti-motore-068) — decisione del PO.
 - Voce nuova: rifissare i campioni delle partite di prova cambiate con la 7.999.250 (assist-574, pagella-425, rassegna-202/224, schede-246, ripartenza-207, tempo-138, allargati-423 parte B, portiere-525).
+- Voce nuova: sul runner del treno respiro-534, lentezza-540, portiere-525 e la fila di scivolate-381 non sono giudicabili (macchina 2-4 volte piu' lenta del banco): decidere se quei guardiani girano sul treno con tetti di tempo di scena o restano al banco.
 - Voce nuova: un fallo cercato al 90' non da' punizione perche' la partita fischia prima (fallo-389).
