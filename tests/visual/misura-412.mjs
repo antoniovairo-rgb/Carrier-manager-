@@ -49,14 +49,19 @@ export async function leggiCorpi(p) {
       let alto = -Infinity; o.traverseVisible(m => { if (!m.isSkinnedMesh || !m.geometry || !m.geometry.attributes.position) return; const pa = m.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 3000)); for (let i = 0; i < pa.count; i += st) { v.fromBufferAttribute(pa, i); m.boneTransform ? m.boneTransform(i, v) : 0; v.applyMatrix4(m.matrixWorld); if (v.y > alto) alto = v.y; } });
       const ws = new T.Vector3(); o.getWorldScale(ws);
       let fig = null, dati = null; try { fig = aspettoFigurina225(c.nome); } catch (e) {} try { dati = datiFigurina23('giocatore', c.ruolo === 'eroe' ? 'eroe' : c.nome, c.ruolo === 'eroe' ? null : c.nome); } catch (e) {}
+      /* [giro 622 · PO-796] lo STAFF (chi240.tipo 'mister', giro 553) non ha cm sulla figurina: la sua statura dichiarata e' statura553
+         (1,70 + hashStr('statura553/'+slug) % 17 cm, ricalcolata qui senza leggerla dal corpo). Prima la sonda gli dava il seme «giocatore»
+         del suo nome (Mister Tarantola 172 contro 181 dichiarati): era il «mister alto 192 invece di 172» del giro 612. CPM_RIF612=1 = il
+         riferimento di prima (solo per mostrare che la misura distingue). */
+      if (c.tipo === 'mister' && !window.__CPM_RIF612) { try { dati = { cm: Math.round(100 * (1.70 + (hashStr('statura553/' + _slugVolto(c.nome)) % 17) / 100)), kg: null }; } catch (e) { dati = null; } }
       out.push({ nome: c.nome, ruolo: c.ruolo, testa: (o.userData.cpmNativeHair || {}).variant || null, alt3d: +(alto - sole).toFixed(3), ossa: +(hi - lo).toFixed(3), testaY: head != null ? +(head - sole).toFixed(3) : null, suola: +sole.toFixed(3), corp: +(ws.x / ws.y).toFixed(3), riq: +(box.max.y - box.min.y).toFixed(3),
-        fig: fig ? { n: fig.n, k: fig.k, h: fig.h, p: fig.p } : null, cm: dati ? dati.cm : null, kg: dati ? dati.kg : null, g412: o.userData.g412 || null }); });
+        fig: fig ? { n: fig.n, k: fig.k, h: fig.h, p: fig.p } : null, cm: dati ? dati.cm : null, kg: dati ? dati.kg : null, g412: o.userData.g412 || null, staff: c.tipo === 'mister', abito: o.userData.abito573 ? { abito: o.userData.abito573.abito, camicia: o.userData.abito573.camicia, cravatta: o.userData.abito573.cravatta, maniche: o.userData.abito573.maniche, gambe: o.userData.abito573.gambe } : null }); });
     return out; });
 }
 /* foto affiancate: figurina | corpo 3D (figura intera, gli altri corpi nascosti, luci della scena) */
 export async function foto(p, nome, file) {
   const url = await p.evaluate(async (nome) => { const T = THREE, D = window.__CPM3D, S = D.scene, R = D.renderer; let o = null; S.traverseVisible(x => { if (!o && x.userData && x.userData.chi240 && x.userData.chi240.nome === nome) o = x; }); if (!o) return null;
-    const fg = aspettoFigurina225(nome); const dati = datiFigurina23('giocatore', o.userData.chi240.ruolo === 'eroe' ? 'eroe' : nome, o.userData.chi240.ruolo === 'eroe' ? null : nome);
+    const st = o.userData.chi240.tipo === 'mister'; const fg = st ? (o.userData.m553 ? aspettoFigurina225(nome, 'mister', o.userData.chi240.salto | 0) : null) : aspettoFigurina225(nome); const dati = st ? { cm: Math.round(100 * (1.70 + (hashStr('statura553/' + _slugVolto(nome)) % 17) / 100)), kg: '—' } : datiFigurina23('giocatore', o.userData.chi240.ruolo === 'eroe' ? 'eroe' : nome, o.userData.chi240.ruolo === 'eroe' ? null : nome);/* [giro 622] staff: figurina «mister» e statura553 */
     const v = new T.Vector3(); let head = null, hips = null; o.traverse(b => { if (!b.isBone) return; if (/^head$/i.test(b.name)) head = b.getWorldPosition(new T.Vector3()); if (/^pelvis$|hips/i.test(b.name) && !hips) hips = b.getWorldPosition(new T.Vector3()); });
     const root = o.parent || o; const ry = root.rotation.y; const fw = new T.Vector3(Math.sin(ry), 0, Math.cos(ry)); const base = (hips || head).clone(); const sole = 0;
     const mie = new Set(); o.traverse(x => mie.add(x)); const altri = []; S.traverseVisible(x => { if (x.isSkinnedMesh && !mie.has(x)) altri.push(x); }); altri.forEach(x => x.visible = false);
