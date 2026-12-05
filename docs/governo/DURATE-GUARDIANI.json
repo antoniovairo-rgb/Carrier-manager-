@@ -5205,6 +5205,17 @@
    "runner": [
     15
    ]
+  },
+  "piede-598": {
+   "s": 1080,
+   "fonte": "rapporti",
+   "rapporti": {
+    "mediana": 1080,
+    "n": 1,
+    "da": [
+     "RAPPORTO-giro663.md"
+    ]
+   }
   }
  }
 }
