@@ -50,7 +50,11 @@ for (const [W, H] of TAGLIE) {
   await page.evaluate(() => window.__CPM_CAREER.playMatch());
   const t0 = Date.now(); let fatte = 0, mosse = 0, ultima = '', fotoM = false;
   const taglia = { taglia: `${W}x${H}`, mossa: [], scelte: [] };
-  while (Date.now() - t0 < 240000 && fatte < N) {
+  /* [giro 612 PO-787] la partita del banco non garantisce una scena con la mossa fra i primi N highlight (7.999.250: i primi due sono
+     scene senza movimento → «non giudicato» col gioco sano). Si continua fino a 6 highlight in piu' (e 6 minuti) finche' non si e'
+     misurata almeno una mossa. Rosso dello strumento: CPM_NO_G612=1 (campione di prima, si ferma a N). */
+  const ALTRI612 = process.env.CPM_NO_G612 ? 0 : 6;
+  while (Date.now() - t0 < (ALTRI612 ? 360000 : 240000) && (fatte < N || (mosse === 0 && fatte < N + ALTRI612))) {
     const ph = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()).catch(() => null);
     if (ph === 'ended' || ph === 'ceremony') break;
     if (!ph) { await sleep(300); continue; }

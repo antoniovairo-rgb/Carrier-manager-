@@ -5,6 +5,9 @@
    VERDE: cross e assist hanno il tratto di finta e il cambio di direzione; il tiro ha il tratto di finta.
    ROSSO (__CPM_NO_DOPPIO148): cross e assist senza tratto di finta. Uso: node doppio-gesto-148.mjs */
 import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep } from './lib/harness.mjs';
+/* [giro 612 PO-787] dal 7.999.249-250 il cambio di direzione dopo la finta e' una clip fatta da noi (sterzata570, doppio572, rientro575,
+   finta575: giri 570-575) e non piu' sempre feint/change-direction: il guardiano la contava assente col gioco sano. CPM_NO_G612=1: regola di prima. */
+const CAMBIO612 = process.env.CPM_NO_G612 ? /^change\/|change-direction/ : /^change\/|change-direction|sterzata570|doppio572|rientro575|finta575/;
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const esito = {};
 const CASI = [['cross', /step-?over e cross/i], ['assist', /sterzat.*assist/i], ['tiro', /doppio passo e tiro/i], ['generico', /dribbling netto e assist/i]]; /* [7.999.146 PO-143 #18] */
 for (const rosso of [false, true, 174]) { /* [giro 174 PO-371] terzo braccio: __CPM_NO_G174_DOPPIO */
@@ -22,7 +25,7 @@ for (const rosso of [false, true, 174]) { /* [giro 174 PO-371] terzo braccio: __
     await page.evaluate(k => { window.__CPM_FORCE_OUTCOME = 'success'; window.__CPM_RESOLVE(k); }, c.k);
     for (let w = 0; w < 30; w++) { await sleep(700); const ph = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()); if (!/^hl_/.test(ph || '')) break; }
     const r = await page.evaluate(() => { const C = {}; for (const x of (window.__CPM_P1B2 || [])) C[x[0] + '/' + x[1]] = (C[x[0] + '/' + x[1]] | 0) + 1; const T = window.__CPM_TLSEG; return { clip: C, seg: T && T.seg ? T.seg.map(g => g.tag) : null }; });
-    out[nome] = { gi: c.gi, k: c.k, label: c.label, seg: r.seg, finta: !!(r.seg && r.seg.indexOf('feint') >= 0), cambio: Object.keys(r.clip).some(k => /^change\/|change-direction/.test(k)), clip: r.clip };
+    out[nome] = { gi: c.gi, k: c.k, label: c.label, seg: r.seg, finta: !!(r.seg && r.seg.indexOf('feint') >= 0), cambio: Object.keys(r.clip).some(k => CAMBIO612.test(k)), clip: r.clip };
   }
   const _nb = rosso === 174 ? 'rosso174' : rosso ? 'rosso' : 'verde'; esito[_nb] = out; console.log(_nb + ' ' + JSON.stringify(out)); await page.close();
 }
