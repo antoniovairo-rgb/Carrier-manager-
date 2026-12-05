@@ -1,23 +1,24 @@
 {
- "versione": "7.999.252",
- "precedente": "7.999.251",
- "quando": "2026-12-05T02:43:00Z",
+ "versione": "7.999.253",
+ "precedente": "7.999.252",
+ "quando": "2026-12-05T04:00:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro596-naso-tramonto in main (7.999.252)",
-  "Unione sviluppo/giro600-event-ledger in main (7.999.252)"
+  "Unione rilascio 7.999.252 in rilascio 7.999.253",
+  "Unione sviluppo/giro598-piede-pallone in main (7.999.253)",
+  "Unione sviluppo/giro602-resa-parata in main (7.999.253)"
  ],
- "nota": "Naso al tramonto; event-ledger e marcatore-325 al fischio sul banco. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Piede dell'avversario sul pallone in scivolata e allungo; resa della pelle in parata ritarata. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 24,
-  "verdi": 24,
-  "dettaglio": "ci-runner giro naso-596 event-ledger marcatore-325 teste-470 teste-568 macchie-556 validate-situations + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
+  "guardiani": 23,
+  "verdi": 23,
+  "dettaglio": "ci-runner giro piede-598 pelle-240 difesa-582 difesa-343 scivolate-381 validate-situations + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-05T02:43:00Z"
+ "data": "2026-12-05T04:00:00Z"
 }
