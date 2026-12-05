@@ -7223,6 +7223,21 @@ const getThisWeekMatchday=()=>{
             {(typeof window!=='undefined'&&window.__CPM_NO_PRES214)?PRES_TONI.map((t,i)=>(<Btn key={t.k} v={i===0?"outline":"ghost"} fw onClick={()=>doPresentazione(t)}>{t.e} {t.l}</Btn>)):(<Btn v="primary" fw onClick={()=>setInterviewModal(presIntervista214(player,null))}>🎙️ Vai in sala stampa</Btn>)}
           </div>
         </Card>);};
+  /* [giro 621 · PO-795, PO «Deve essere in primo piano quando compare»] il riquadro della finestra invernale (W19 apertura, W23
+     ultima settimana: «Mercato invernale aperto — Vai dal procuratore») e' UNA funzione: col verde sta in CIMA alla Home, sotto
+     presentazione e «Da decidere» e sopra il tasto principale, la scheda giocatore e Fiducia/Popolarita'; testo e tasto invariati.
+     Rosso __CPM_NO_G621 = dov'era (dopo forma/fiducia). */
+  const _g621=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G621);
+  const _mercVis621=!!(tab==="dashboard"&&(player.proStatus||"u18")==="pro"&&((player.week||1)===19||(player.week||1)===23)&&!player.contractExpired);
+  const _merc621=()=>{if(!_mercVis621)return null;
+        const _listed=!!player.transferListed;const _ult=(player.week||1)===23;/* [7.999.49 parte A] la W19 e' l'APERTURA della finestra (19-23), non l'ultimo giorno: «ultima settimana» solo alla W23 */
+        return(
+        <Card data-cpm="mercato621" style={{marginBottom:8,padding:"9px 12px",background:_n30(TH.bgAmber,TH.card),border:_n30(`1px solid ${TH.bdAmber}`,"1px solid "+TH.cardBorder)}}>
+          {/* [7.106.1 collaudo PO «questo box è fuori standard»] allineato al pattern degli altri box-evento del dashboard (eyebrow colorato · corpo leggibile normale · CTA piena granata come i sorteggi), niente più corpo tutto-grassetto-ambra + bottone ghost slavato sul giallo */}
+          <div style={{fontSize:FS.caption,color:TH.txAmber,textTransform:"uppercase",letterSpacing:1.5,marginBottom:5,fontWeight:800}}>{_ult?"Ultima settimana di mercato":"Mercato invernale aperto — fino alla settimana 23"}</div>
+          <div style={{fontSize:FS.caption,color:TH.text,marginBottom:8,lineHeight:1.55}}>{_listed?(_ult?"Sei sulla lista di mercato e la finestra chiude questa settimana: le prossime ore possono cambiare la tua carriera.":"Sei sulla lista di mercato: da qui alla settimana 23 possono arrivare offerte. Tieni d'occhio il procuratore."):(_ult?"La finestra chiude questa settimana. Se vuoi muoverti, è adesso: parla col tuo procuratore.":"I telefoni dei procuratori squillano in tutta Europa. Se vuoi muoverti, hai tempo fino alla settimana 23: parla col tuo procuratore.")}</div>
+          <Btn v="outline" fw onClick={()=>goTab("agente")}>💼 Vai dal procuratore</Btn>
+        </Card>);};
   const _sc199ok={saga:(()=>{const sg=player.transferSaga;if(!sg||sg.delivered||sg.season!==(player.season||1))return false;const d=(player.week||1)-(sg.week||1);return (d===1&&!sg.tone)||d>=2;})(),
     shooting:true,riconquista:true,allenamento:true,rinnovo:true,sponsor:true};
   const _sc199N=Object.keys(_sc199ok).filter(k=>_sc199ok[k]&&_sc199[k]);
@@ -8533,6 +8548,7 @@ const getThisWeekMatchday=()=>{
       )}
 
       {tab==="dashboard"&&_g484()&&_pres484()}{/* [giro 484 · PO-711] la presentazione al club nuovo per prima: sopra «Da decidere» e il tasto principale */}
+      {tab==="dashboard"&&_g621()&&_merc621()}{/* [giro 621 · PO-795] il mercato aperto in primo piano: sotto le decisioni, sopra il tasto principale */}
       {_g335()&&_cima335}{/* [giro 335 · PO-615, decisione PO: le decisioni in sospeso in un'unica sezione in cima alla Home, sotto la testata e sopra i tasti] */}
       {/* [6.5.4 collaudo PO] CTA PRIMARIA STICKY in cima al dashboard — «vivi settimana / gioca / avanza» sempre
           visibile senza scorrere (prima era in fondo alla prima card, sotto stats/forma → serviva scorrere). */}
@@ -8541,7 +8557,7 @@ const getThisWeekMatchday=()=>{
         {let _md302=null;try{_md302=getThisWeekMatchday();}catch(_e){_md302=null;}if(_md302)return null;}/* [PO-302 V2] con la partita della settimana il comando vive nel riquadro della prossima partita (stesso handler, stesso data-cpm) */
         return(
           <div style={(typeof window!=='undefined'&&window.__CPM_NO_CTA23)?{position:"sticky",top:0,zIndex:8,margin:"-14px -12px 12px",padding:"14px 12px 10px",background:TH.bg,
-            boxShadow:"0 6px 12px -8px rgba(15,23,42,0.35)"}:((typeof window!=="undefined"&&window.__CPM_NO_CTA24)?{position:"sticky",top:0,zIndex:8,margin:"-14px 0 12px",padding:"14px 0 10px",background:TH.bg}:{position:"sticky",top:4,zIndex:8,margin:((_cimaN335||(_g484()&&tab==="dashboard"&&!!presentazioneView(player)))?"0":"-"+_sb(10)+"px")/* [giro 484] con la presentazione sopra, il tasto non le sale addosso */+" 0 "+_sb(12)+"px",padding:"0",background:"transparent"})}>{/* [giro 335] con «Da decidere» sopra il tasto non risale sul blocco */}{/* [7.998.0 PO «il pulsante Gioca vs / Vivi la settimana ha un bordo di sfondo non trasparente»] la striscia appiccicata ora e' trasparente: resta solo il bottone. Rosso __CPM_NO_CTA24. */}{/* [23/09 POC — collaudo PO «il box Gioca vs e' piu' lungo degli altri box»] la striscia appiccicata
+            boxShadow:"0 6px 12px -8px rgba(15,23,42,0.35)"}:((typeof window!=="undefined"&&window.__CPM_NO_CTA24)?{position:"sticky",top:0,zIndex:8,margin:"-14px 0 12px",padding:"14px 0 10px",background:TH.bg}:{position:"sticky",top:4,zIndex:8,margin:((_cimaN335||(_g621()&&tab==="dashboard"&&_mercVis621)||(_g484()&&tab==="dashboard"&&!!presentazioneView(player)))?"0":"-"+_sb(10)+"px")/* [giro 484] con la presentazione sopra, il tasto non le sale addosso */+" 0 "+_sb(12)+"px",padding:"0",background:"transparent"})}>{/* [giro 335] con «Da decidere» sopra il tasto non risale sul blocco */}{/* [7.998.0 PO «il pulsante Gioca vs / Vivi la settimana ha un bordo di sfondo non trasparente»] la striscia appiccicata ora e' trasparente: resta solo il bottone. Rosso __CPM_NO_CTA24. */}{/* [23/09 POC — collaudo PO «il box Gioca vs e' piu' lungo degli altri box»] la striscia appiccicata
             sporgeva di 12 px per lato oltre le card, con un'ombra che ne disegnava il bordo: ora ha la stessa larghezza
             delle card e nessun bordo visibile. Rosso __CPM_NO_CTA23 */}
             {/* [7.971 — collaudo PO dal suo Android, «la home e' ancora incasinata»] LA BARRA APPICCICATA
@@ -8990,16 +9006,7 @@ const getThisWeekMatchday=()=>{
           {!_done&&<Btn v="outline" fw onClick={()=>setDrawRevealN(n=>n+1)} style={{marginTop:6}}>🎱 Estrai dall'urna</Btn>}
           {_done&&<Btn v="ghost" fw onClick={()=>{setPlayer(p=>({...p,drawSeen:p.season||1,log:[`🎱 Sorteggio ${_ecN}: ${_opps.map(o=>o.n).join(" · ")}`,...(p.log||[])].slice(0,60)}));setDrawRevealN(0);}} style={{marginTop:6}}>Al lavoro — si parte ✅</Btn>}
         </Card>);})()}
-      {/* [7.12.0] DEADLINE DAY — la finestra invernale (W19) diventa un evento: stato del tuo mercato + CTA */}
-      {tab==="dashboard"&&(player.proStatus||"u18")==="pro"&&((player.week||1)===19||(player.week||1)===23)&&!player.contractExpired&&(()=>{
-        const _listed=!!player.transferListed;const _ult=(player.week||1)===23;/* [7.999.49 parte A] la W19 e' l'APERTURA della finestra (19-23), non l'ultimo giorno: «ultima settimana» solo alla W23 */
-        return(
-        <Card style={{marginBottom:8,padding:"9px 12px",background:_n30(TH.bgAmber,TH.card),border:_n30(`1px solid ${TH.bdAmber}`,"1px solid "+TH.cardBorder)}}>
-          {/* [7.106.1 collaudo PO «questo box è fuori standard»] allineato al pattern degli altri box-evento del dashboard (eyebrow colorato · corpo leggibile normale · CTA piena granata come i sorteggi), niente più corpo tutto-grassetto-ambra + bottone ghost slavato sul giallo */}
-          <div style={{fontSize:FS.caption,color:TH.txAmber,textTransform:"uppercase",letterSpacing:1.5,marginBottom:5,fontWeight:800}}>{_ult?"Ultima settimana di mercato":"Mercato invernale aperto — fino alla settimana 23"}</div>
-          <div style={{fontSize:FS.caption,color:TH.text,marginBottom:8,lineHeight:1.55}}>{_listed?(_ult?"Sei sulla lista di mercato e la finestra chiude questa settimana: le prossime ore possono cambiare la tua carriera.":"Sei sulla lista di mercato: da qui alla settimana 23 possono arrivare offerte. Tieni d'occhio il procuratore."):(_ult?"La finestra chiude questa settimana. Se vuoi muoverti, è adesso: parla col tuo procuratore.":"I telefoni dei procuratori squillano in tutta Europa. Se vuoi muoverti, hai tempo fino alla settimana 23: parla col tuo procuratore.")}</div>
-          <Btn v="outline" fw onClick={()=>goTab("agente")}>💼 Vai dal procuratore</Btn>
-        </Card>);})()}
+      {!_g621()&&_merc621()}{/* [giro 621 · PO-795] col verde il riquadro del mercato sta in cima alla Home (rosso __CPM_NO_G621: resta qui) */}
       {/* [7.17.0 SAGA DEL MERCATO — backlog favola] la trattativa a puntate: episodio derivato da
           p.transferSaga e dalla distanza in settimane (d0 indiscrezione · d1 pressing con SCELTA di tono ·
           d≥2 offerta ufficiale che apre il modal VERO). Card-driven → funziona su ogni path settimanale. */}
