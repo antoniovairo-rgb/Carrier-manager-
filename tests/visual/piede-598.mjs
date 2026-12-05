@@ -18,10 +18,16 @@
    arco del taglio, quanto manca dal pallone al bersaglio dove aspetta il piede. Nel braccio verde: almeno 3 scarti, il massimo <= 0,3 u
    (misurato 0,00-0,02). Braccio rosso626 (sequenza 18,47,111,158,47,47,47 col solo esito fallito): mediana degli scarti >= 0,4 u
    (misurato 0,38-1,09, mediana 0,96; intercetto 3D fino a 1,42-1,58 u su gi47 e gi18 col pallone a pallonetto).
-   Uso: node piede-598.mjs · CPM_SOLO=verde|rosso|verde607|rosso607|rosso626 · CPM_SCENE=18,47,... */
+   [giro 640 — PO-807] DOPO L'INTERCETTO IL PALLONE RESTA AL DIFENSORE (rosso __CPM_NO_G640, src/12 ramo del passaggio perso): testimone
+   __CPM_INT640 (per ogni passaggio perso: intercettore, seconda scivolata, spinta data al pallone) + le ossa (interventi «passfail»).
+   Sequenza 18,47,111,158,47,47,47 col solo esito fallito. VERDE640: almeno 5 intercetti, nessuna seconda scivolata (ne' nel testimone ne'
+   nelle ossa), spinta al pallone 0 u/s su tutti. ROSSO640: seconda scivolata su almeno 5 e spinta di lato mediana >= 8 u/s (misurato prima:
+   7 su 7, 8-14 u/s, piede-pallone della seconda scivolata fino a 1,41-3,91 u).
+   Uso: node piede-598.mjs · CPM_SOLO=verde|rosso|verde607|rosso607|rosso626|verde640|rosso640 · CPM_SCENE=18,47,... */
 import { startServer, launchBrowser } from './lib/harness.mjs';
 import { scene598, interventi598 } from './misura-598.mjs';
 import { intercetti607 } from './misura-607.mjs';
+import { sequenza640 } from './misura-640.mjs';
 const SOLO = process.env.CPM_SOLO || '';
 const SCENE = (process.env.CPM_SCENE || '18,47,111,158,30,150,53').split(',').map(Number);
 const COPERTE = /^(intercetto|passfail|persa|muro|fallo)$/;
@@ -65,6 +71,16 @@ for (const nome of ['verde607', 'rosso607']) { if (SOLO && SOLO !== nome) contin
   else if (!rosso && peg > 0.5) motivi.push(`intercetto gi158 a ${f(peg)} u > 0,5`);
   else if (rosso && peg < 0.7) motivi.push(`il rosso non riproduce: peggiore ${f(peg)} u (atteso >= 0,7)`);
   righe.push(motivi.length ? `✗ braccio ${nome}: ${motivi.join(' · ')}` : `✓ braccio ${nome}: ${rosso ? 'col passo tappato a 9 u/s il piede arriva in ritardo sul pallone di gi158' : "l'intercetto di gi158 arriva al pallone anche con mx-soccer-tackle-3"}`);
+  if (motivi.length) esito = 1; }
+for (const nome of ['verde640', 'rosso640']) { if (SOLO && SOLO !== nome) continue; const rosso = nome === 'rosso640'; const motivi = [];
+  const { R, pf, int } = await sequenza640(b, port, { flags: rosso ? '__CPM_NO_G640' : '' });
+  const sec = int.filter(x => x.sec).length, vz = int.map(x => Math.abs(+x.vz || 0)), vy = int.map(x => Math.abs(+x.vy || 0));
+  console.log(`\n[${nome}] intercetti ${int.length} · seconde scivolate ${sec} (ossa: ${pf.map(x => x.g + ' ' + f(x.min)).join(' · ') || 'nessuna'}) · spinta di lato ${vz.map(x => f(x, 1)).join(' ')} u/s · in alto ${vy.map(x => f(x, 1)).join(' ')} · di lato max ${int.map(x => f(x.dz || 0)).join(' ')} u · errori ${R.errori.length}`);
+  if (!R.glb) motivi.push('corpi GLB non accesi: non giudicato'); if (R.errori.length) motivi.push('errori di pagina: ' + R.errori[0]);
+  if (int.length < 5) motivi.push(`non giudicato: ${int.length} intercetti (servono 5)`);
+  else if (!rosso) { if (sec || pf.length) motivi.push(`seconda scivolata dopo l'intercetto: ${sec} nel testimone, ${pf.length} nelle ossa`); if (Math.max(...vz, ...vy) > 0) motivi.push(`il pallone riceve ancora una spinta (${f(Math.max(...vz, ...vy), 1)} u/s)`); }
+  else { if (sec < 5) motivi.push(`il rosso non riproduce: seconde scivolate ${sec} (attese >= 5)`); if (med(vz) < 8) motivi.push(`il rosso non riproduce: spinta di lato mediana ${f(med(vz), 1)} u/s (attesa >= 8)`); }
+  righe.push(motivi.length ? `✗ braccio ${nome}: ${motivi.join(' · ')}` : `✓ braccio ${nome}: ${rosso ? 'senza la riparazione dopo l\'intercetto parte la seconda scivolata e il pallone devia a caso' : 'dopo l\'intercetto il pallone resta al difensore, nessuna seconda scivolata'}`);
   if (motivi.length) esito = 1; }
 console.log('\n' + righe.join('\n')); console.log(esito ? '\n❌ piede-598 ROSSO' : '\n✅ piede-598 VERDE (verde + rosso)');
 await Promise.race([b.close(), new Promise(r => setTimeout(r, 5000))]); srv.close(); setTimeout(() => process.exit(esito), 200);
