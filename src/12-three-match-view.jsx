@@ -7356,6 +7356,16 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           if((P.hlPattern==="BALL_CARRY"||t==="dribble"||(t==="build"&&P.hlReward==="goal"&&/intercept|dispos|beaten|tackl|foul|freekick/i.test(P.hlOutcomeKind||"")))&&P.hlSuccess===false&&!_tiro242(P,t)){/* [giro 19 PO-242] una conduzione che FINISCE IN TIRO e fallisce con un esito da tiro (parata/fuori/palo/murato) e' un tiro: va all'arco, e il portiere para *//* [7.235.0 #51 batch PO «il dribbling non si vede» sui FALLITI] il fail del dribbling era un rimbalzino di 4u in 0.34s sotto l'overlay (misurato: arco a ~220-410ms, tutto finito a ~1.1s) — ora OGNI dribbling fallito usa il trattamento COLLAUDATO del BALL_CARRY: il difensore entra in scivolata e PORTA VIA il pallone, il duello si legge · [7.244.0 gi46 «Taglio verso l'area» FALLITO «non si vede il gesto tecnico»] un BUILD con reward GOAL è per costruzione una CORSA a finalizzare (taglio/inserimento): il suo fallimento è la palla persa nel duello, non un tiro sbagliato — stesso trattamento, strutturale (niente testo a runtime) */
             actType=(t==="dribble")?"dribble":"build";actT=0;// nessuno swing di tiro: l'eroe viene contrastato/* [7.358.0 collaudo PO #18/#104/#154 «dribbling confusionario», «doppio passo sul posto senza palla»] IL DRIBBLING FALLITO NON ERA UN DRIBBLING. Questo ramo (5.43.5) rimappava OGNI conduzione persa su `build` per evitare lo swing di tiro — ma `build` significa due cose che qui mentono: la tabella d'avanzamento gli da' 2,5u invece di 10 (l'eroe fa due passi e torna indietro) e la mappa GLB manda `build` sulla clip `dribble` (il corpo dribbla comunque). Misurato: eroe avanti 2,0u e RIENTRO 2,0u mentre la palla finiva a 14-26u. Su un `dribble` lo swing di tiro non c'era mai stato: il nome resta quello vero, la scivolata dell'avversario (poche righe sotto) e' invariata. */
             let _nd=99,_nm=null;sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(src&&src.team==='away'&&!src.gk){const d=Math.hypot(pp.mesh.position.x-hero.position.x,pp.mesh.position.z-hero.position.z);if(d<_nd){_nd=d;_nm=pp.mesh;}}});
+            /* [giro 665 PO-857 — SUL DRIBBLING PERSO UN DIFENSORE ESCE A CHIUDERE. Rosso __CPM_NO_G665; guardiano chiusura-665]
+               MISURATO (misura-dribbling-226 col testimone grezzo, gi30 «Dribbling centrale e conduci» fallito, GLB acceso): chi contrasta
+               era «il piu' vicino ovunque sia» — 12,3 u ALLE SPALLE dell'eroe (un altro, 12,9 u, gli stava davanti) — e la scivolata partiva
+               subito, da lontano: l'eroe correva in avanti di 3,7 u e la finta si giocava nel vuoto (avversario piu' vicino 4,7-5,1 u per tutto
+               il gesto, dribbling-226 rosso 33/34 dal giro 612). Ora, solo sul dribbling puro perso: l'uomo del contrasto e' il piu' vicino fra
+               quelli DAVANTI all'eroe (entro 16 u; altrimenti il piu' vicino); se e' oltre 2,7 u esce a chiudere di corsa (fino a 12 u/s)
+               mentre l'eroe conduce il pallone al piede e tiene vivo il gesto (tetto 1,3 s), e scivola solo quando gli e' addosso: il pallone
+               se ne va al contatto (0,20 s dopo l'arrivo, come il giro 226 da 1,5-2,5 u). La regia di corsa e' piu' sotto (_c665). */
+            const _on665=t==="dribble"&&!P.hlDef&&!(typeof window!=='undefined'&&(window.__CPM_NO_G665||window.__CPM_NO_G226));
+            if(_on665){let _ad=99,_am=null;sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(src&&src.team==='away'&&!src.gk&&pp.mesh.visible!==false){const _dx=pp.mesh.position.x-hero.position.x,d=Math.hypot(_dx,pp.mesh.position.z-hero.position.z);if(_dx>-0.5&&d<16&&d<_ad){_ad=d;_am=pp.mesh;}}});if(_am){_nm=_am;_nd=_ad;}}
             _nm=_castDif23(_nm,hero.position.x,hero.position.z,14);if(_nm){oppActType="opp_tackle";oppActT=0;oppMesh=_nm;oppMesh._divePz=_nm.position.z;oppDiveDir=_nm.position.z>=0?1:-1;oppMesh._slideToX=hero.position.x+0.5;oppMesh._slideToZ=hero.position.z;
               /* [7.249.0 gi38 misurato: il «tocco» del duello volava 28u fino a un raccoglitore lontano = ancora
                  un lancio percepito] la palla persa nel contrasto viene POKATA VIA di poco (≤9u nella direzione
@@ -7369,7 +7379,12 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
                  se l'uomo parte da oltre 2,5u, 0,20 s da oltre 1,5u. */
               if(t==="dribble"&&!(typeof window!=='undefined'&&window.__CPM_NO_G226)){const _w6=_dl49>2.5?0.40:(_dl49>1.5?0.20:0);if(_w6>0)ballArcT=-_w6;}
               sr.current._mateFx={mesh:_nm,name:"tackle",t:1.1};_nm._src598=["persa",P.hlSitKey];/* [7.250.0 gi38] il difensore che entra sul pallone SUONA la clip scivolata (GLB) — la slide procedurale era invisibile sotto il CH38 */
-              sr.current._pkCol415={m:_nm,k:P.hlSitKey};/* [7.415.0 gi71] e a scivolata finita va a RACCOGLIERE il pallone pokato (driver nel blocco anim). CHIAVATO alla scena: il primo giro senza chiave e' stato beccato dal check motion del gate (gi2, difensori a 27,1u dal portatore) — nel flusso del gate un raccoglitore stantio trascinava un difensore della scena VECCHIA dietro alla palla nuova */}
+              sr.current._pkCol415={m:_nm,k:P.hlSitKey};/* [7.415.0 gi71] e a scivolata finita va a RACCOGLIERE il pallone pokato (driver nel blocco anim). CHIAVATO alla scena: il primo giro senza chiave e' stato beccato dal check motion del gate (gi2, difensori a 27,1u dal portatore) — nel flusso del gate un raccoglitore stantio trascinava un difensore della scena VECCHIA dietro alla palla nuova */
+              {const _d665=Math.hypot(_nm.position.x-hero.position.x,_nm.position.z-hero.position.z);sr.current._c665=null;
+               if(_on665&&_d665>2.7){/* [giro 665] lontano: niente scivolata ancora — prima la corsa a chiudere, il contrasto lo arma la regia _c665 */
+                 oppActType=null;oppActT=0;oppMesh._slideToX=null;if(sr.current._mateFx&&sr.current._mateFx.mesh===_nm)sr.current._mateFx=null;sr.current._pkCol415=null;ballArcT=-9;
+                 sr.current._c665={k:P.hlSitKey,m:_nm,t:0,v:4,d0:_d665};
+                 if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)&&window.__CPM_C665){try{window.__CPM_C665.push({k:P.hlSitKey,ev:'corsa',d0:+_d665.toFixed(2)});}catch(_e){}}}}}
             else{ballArcActive=false;}
             return;// salta l'arco di tiro
           }
@@ -11373,7 +11388,8 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
              colpo di testa si ferma 0,15 s prima della fine: il gesto (e la mira) arrivano vivi al contatto e si chiudono subito dopo.
              Nessun sorteggio aggiunto o tolto. */
           const _hold121=actType==="header"&&P.matchPhase==="hl_result"&&sr.current._w146k===P.hlSitKey&&sr.current._l146===false&&actT>=gwOf("header","vita")-0.15&&!(typeof window!=='undefined'&&window.__CPM_NO_G121H);
-          if(!_hold415&&!_hold121){actT+=aDt;sr.current._tkW415=0;}
+          const _hold665=actType==="dribble"&&actT>=0.40&&!!(sr.current._c665&&sr.current._c665.k===P.hlSitKey);/* [giro 665] il dribbling perso resta vivo finche' arriva chi lo chiude */
+          if(!_hold415&&!_hold121&&!_hold665){actT+=aDt;sr.current._tkW415=0;}
           /* [giro 342 PO-629] ATTERRATO, SI RIPARTE. MISURATO (testa-342, difensivi gi44/gi134): dopo un colpo di testa l'eroe riprende a correre
              (fino a 7,8 u/s) mentre la clip da fermo resta montata fino alla fine della sua vita: piedi a terra che pattinano 2,1 u. Col pre-stacco
              (discesa balistica di durata L) il gesto si chiude all'atterraggio se l'eroe si sta gia' muovendo (oltre 1,5 u/s): riparte la corsa.
@@ -15440,6 +15456,21 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
       if(hero&&isHL&&dt>0){const S6=sr.current;const _hp=S6._g226hp;
         if(_hp&&_hp[2]===P.hlSitKey&&aDt>0){const _k=Math.min(aDt*10,1);const _v=S6._g226v||(S6._g226v=[0,0]);_v[0]+=((hero.position.x-_hp[0])/aDt-_v[0])*_k;_v[1]+=((hero.position.z-_hp[1])/aDt-_v[1])*_k;}else S6._g226v=[0,0];
         S6._g226hp=[hero.position.x,hero.position.z,P.hlSitKey];
+        /* [giro 665 PO-857, rosso __CPM_NO_G665] LA CORSA A CHIUDERE. L'uomo scelto alla conclusione del dribbling perso corre verso
+           l'eroe (accelera da 4 a 12 u/s) e si ferma davanti a lui; intanto il pallone resta al piede dell'eroe, 0,75 u avanti nel verso
+           d'attacco (scrittore firmato 33 «chiusura665»), e il tiro del pallone resta in attesa. Quando l'uomo e' a 2,7 u (o dopo 1,3 s)
+           parte il contrasto: scivolata, clip, raccolta e tocco del pallone 0,20 s dopo, verso di lui. Fuori dal dribbling perso non fa nulla. */
+        {const C5=S6._c665;if(C5&&(C5.k!==P.hlSitKey||!isResult||(typeof window!=='undefined'&&window.__CPM_NO_G665)))S6._c665=null;
+         else if(C5&&C5.m){try{C5.t+=aDt;const m=C5.m;const _ex=hero.position.x-m.position.x,_ez=hero.position.z-m.position.z,_ed=Math.hypot(_ex,_ez)||1;
+           if(_ed>2.7&&C5.t<1.3){C5.v=Math.min(12,C5.v+22*aDt);const _st=Math.min(_ed-2.6,C5.v*aDt);if(_st>0){m.position.x+=_ex/_ed*_st;m.position.z+=_ez/_ed*_st;}
+             m._px=m.position.x;m._pz=m.position.z;m._ctx=m.position.x;m._ctz=m.position.z;m._hvx=_ex/_ed*C5.v;m._hvz=_ez/_ed*C5.v;m.rotation.y=Math.atan2(_ex,_ez);
+             ball.position.x=hero.position.x+0.75;ball.position.z=hero.position.z;if((S6._ws524=33)&&S6._bj0){S6._bj0.src='chiusura665';S6._bj0.srcs.push('chiusura665');}
+             if(ballArcActive&&ballArcT<0)ballArcT=Math.min(ballArcT,-0.25);}
+           else{S6._c665=null;const _dx=m.position.x-hero.position.x,_dz=m.position.z-hero.position.z,_dl=Math.hypot(_dx,_dz)||1,_cl=Math.min(_dl,9);
+             oppActType="opp_tackle";oppActT=0;oppMesh=m;m._divePz=m.position.z;oppDiveDir=m.position.z>=0?1:-1;m._slideToX=hero.position.x+_dx/_dl*0.9;m._slideToZ=hero.position.z+_dz/_dl*0.9;/* scivola sul pallone davanti all'eroe, non dentro di lui */
+             S6._mateFx={mesh:m,name:"tackle",t:1.1};m._src598=["persa",P.hlSitKey];S6._pkCol415={m,k:P.hlSitKey};
+             ballArcTgtX=ball.position.x+_dx/_dl*_cl;ballArcTgtZ=ball.position.z+_dz/_dl*_cl;ballArcT=-0.20;
+             if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)&&window.__CPM_C665){try{window.__CPM_C665.push({k:P.hlSitKey,ev:'contrasto',t:+C5.t.toFixed(2),d:+_dl.toFixed(2)});}catch(_e){}}}}catch(_e665){}}}
         const D6=S6._du226;S6._fr226=(S6._fr226|0)+1;
         if(isResult&&D6&&D6.k===P.hlSitKey&&!P.hlDef&&!(typeof window!=='undefined'&&window.__CPM_NO_G226)){try{
           /* difensore del duello FUORI copione: lo porta qui la regia, a passo di scatto (13 u/s), verso il posto calcolato nel tratto di dribbling di questo fotogramma */

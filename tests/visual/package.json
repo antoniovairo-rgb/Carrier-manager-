@@ -805,6 +805,7 @@
     "momento-194": "node momento-194.mjs",
     "diagonali-210": "node diagonali-210.mjs",
     "dribbling-226": "node dribbling-226.mjs",
+    "chiusura-665": "node chiusura-665.mjs",
     "sterzata-570": "node sterzata-570.mjs",
     "provini-570": "node provini-570.mjs",
     "doppio-572": "node doppio-572.mjs",
