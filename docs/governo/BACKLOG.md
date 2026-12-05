@@ -850,6 +850,8 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-820 | 05/12 13:50 | Antonio: «le esultanze ai gol, soprattutto in partite importanti e gol decisivi devono essere più lunghe e belle» | miglioramento (partita, esultanze) | IN CORSA · giro 637 |
 | PO-821 | 05/12 14:35 | dal giro 636 (voce nuova): senza debito di scene la fine dell'ultimo highlight fischia al 90' invece che al 93' (porta `_fine500`, src/15): meno recupero | difetto (partita, tempo) | IN CODA |
 | PO-822 | 05/12 14:55 | dal giro 630 (voce nuova): pelle-606 e pelle-240 usano ora lo stesso riferimento (ritratto); pelle-606 (soglia per singolo viso 10) diventa un controllo dentro pelle-240 (~5 min di treno risparmiati) | controlli (riparazione guardiano) | IN CODA · deciso dal rilascio: unire in pelle-240, soglie invariate |
+| PO-823 | 05/12 15:08 | Antonio: «i numeri dei giocatori delle squadre devono essere personalizzati, non devono andare sempre dall'1 all'11» | miglioramento (squadre, maglie) | IN CORSA · giro 639 |
+| PO-824 | 05/12 15:10 | dal giro 637 (voce nuova): inquadratura più stretta sull'esultanza | miglioramento (partita, esultanze, camera) | IN CODA |
 
 ## Ricostruzione (fonti e regole di stato)
 
