@@ -852,6 +852,8 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-822 | 05/12 14:55 | dal giro 630 (voce nuova): pelle-606 e pelle-240 usano ora lo stesso riferimento (ritratto); pelle-606 (soglia per singolo viso 10) diventa un controllo dentro pelle-240 (~5 min di treno risparmiati) | controlli (riparazione guardiano) | IN CODA · deciso dal rilascio: unire in pelle-240, soglie invariate |
 | PO-823 | 05/12 15:08 | Antonio: «i numeri dei giocatori delle squadre devono essere personalizzati, non devono andare sempre dall'1 all'11» | miglioramento (squadre, maglie) | IN CORSA · giro 639 |
 | PO-824 | 05/12 15:10 | dal giro 637 (voce nuova): inquadratura più stretta sull'esultanza | miglioramento (partita, esultanze, camera) | IN CODA |
+| PO-825 | 05/12 16:10 | dal giro 628 (voce nuova): un tiro deviato dalla scivolata che finisce fuori deve dare calcio d'angolo, non rimessa dal fondo | difetto (partita, regole) | IN CODA |
+| PO-826 | 05/12 16:10 | dal giro 628 (voce nuova): cronaca e riquadro dell'esito non dicono «deviato» quando la scivolata tocca il tiro | difetto (partita, cronaca) | IN CODA |
 
 ## Ricostruzione (fonti e regole di stato)
 
