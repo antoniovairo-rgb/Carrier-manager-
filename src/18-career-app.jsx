@@ -328,6 +328,16 @@ function ambizione337(player,N){
 }
 if(typeof window!=="undefined")window.__CPM_AMB337=ambizione337;
 const _g337=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G337);
+/* [giro 659 · PO-814/815/816/817] QUATTRO INCONGRUENZE DELLA CARRIERA (caccia ai bug del giro 634). 814: con l'obiettivo «primi N»
+   piu' stretto della zona Europa la riga dice la distanza dal N-esimo posto, non dal 7°. 815: «un quarto del patrimonio» si arrotonda
+   a mille euro, non a diecimila (con €52 mila si investiva il 19%). 816: l'episodio «asse a memoria» vuole un legame da Alleato (50+),
+   sotto e' «l'intesa che nasce»; la curva non chiama «Uno di passaggio» un giocatore Idolo (popolarita' 80+): almeno Beniamino.
+   817: il Calendario dice il turno europeo vero («Quarti di Finale»), non «Fase Eliminatoria»; la Home dice anche i Quarti; nel
+   scheda Coppe dice «⏳ Ottavi di Finale» invece di «✅ Ottavi» e i Quarti hanno il loro nome. Rosso __CPM_NO_G659 = tutto com'era. Guardiano `npm run incongruenze-659`. */
+const _g659=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G659);
+const quarto659=(b)=>_g659()?Math.floor((b||0)*0.25/1000)*1000:Math.floor((b||0)*0.25/10000)*10000;
+const KO_NOME659={r16:"Ottavi di Finale",quarti:"Quarti di Finale",sf:"Semifinale",final:"Finale"};
+if(typeof window!=="undefined"){window.__CPM_RIGA298=(p,st)=>rigaObiettivo298(p,st);window.__CPM_QUARTO659=quarto659;}
 function rigaObiettivo298(player,st){
   const cid=player&&player.club&&player.club.id;const mi=(st||[]).findIndex(x=>x&&x.id===cid);if(mi<0)return null;
   const N=st.length,P=i=>(st[i]&&st[i].pts)||0,me=P(mi);
@@ -335,6 +345,7 @@ function rigaObiettivo298(player,st){
   const M="\u2212";let testo;
   if(usato==="titolo")testo=mi===0?(st[1]?("In testa, +"+(me-P(1))):"In testa"):(M+(P(0)-me)+" dalla vetta");
   else if(usato==="posto")testo=mi<t?("+"+(me-P(t))+" sull'obiettivo"):(M+(P(t-1)-me)+" dall'obiettivo");/* [giro 530] distanza dal posto dell'obiettivo */
+  else if(usato==="europa"&&_g659()&&t<nAlta)testo=mi<t?("+"+(me-P(t))+" sull'obiettivo"):(M+(P(t-1)-me)+" dall'obiettivo");/* [giro 659 · PO-814] obiettivo «primi 6» piu' stretto della zona Europa (7): la distanza si misura sul posto dell'obiettivo, come «in linea / sotto» accanto */
   else if(usato==="europa")testo=mi<nAlta?("+"+(me-P(nAlta))+" sulla "+nomeAlta):(M+(P(nAlta-1)-me)+" dalla "+nomeAlta);
   else testo=mi>=N-nRetro?("In zona retrocessione, "+M+(P(N-nRetro-1)-me)):("+"+(me-P(N-nRetro))+(usato==="meta"?" sulla salvezza":" sulla zona retrocessione"));
   return{testo,ob,usato,primo:mi===0,target:t};
@@ -1995,6 +2006,8 @@ const getThisWeekMatchday=()=>{
   //   handler veri del gioco. Registrato a ogni render → closure sempre fresche.
   useEffect(()=>{if(_CPM_TEST&&typeof window!=='undefined'){
     window.__CPM_CAREER={
+      bond659:(q)=>{try{return bondEvent(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 659] episodio dello spogliatoio VERO su un eroe qualsiasi */
+      curva659:(q)=>{try{return curvaView(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 659] legame con la curva VERO */
       persGoals646:(q)=>{try{return persGoals(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 646] gli obiettivi personali VERI su un eroe qualsiasi (guardiano obiettivo-646) */
       goScreen:(sc)=>{try{setScreen(sc);return true;}catch(e){return "error:"+(e&&e.message);}},
       giudizi372:(o)=>{try{/* [giro 372] solo collaudo: i giudizi del mister calcolati dalle funzioni VERE del gioco sullo stato dato (o = sovrascritture) */
@@ -2761,6 +2774,7 @@ const getThisWeekMatchday=()=>{
     const ixA=tms.indexOf(_tmAtt||tm),tmA=_tmAtt||tm;
     if(a3>=2&&_ks.indexOf("cena")<0)return{k:"cena",ix:ixA,tm:tmA,e:"🎁",t:`${tmA.name} ti deve una cena`,d:`${a3} assist tuoi nelle ultime gare: in area lo cerchi sempre, e lui lo sa. «Con te alle spalle è un altro calcio», ti dice a fine allenamento.`,db:4,chem:2,mor:2};
     if(l3.length>=3&&g3===0&&(p.matches||0)>=5&&_ks.indexOf("sostegno")<0)return{k:"sostegno",ix,tm,e:"🤝",t:`${tm.name} ti prende da parte`,d:`Il momento è secco e negli occhi dei compagni lo leggi. «Ci sono passato anch'io — resta nel gioco, il gol arriva», ti dice ${tm.name} negli spogliatoi.`,db:3,chem:1,mor:3};
+    if(w3>=2&&g3>=2&&_ks.indexOf("asse")<0&&_g659()&&(tmA.bond||40)<50)return{k:"asse",ix:ixA,tm:tmA,e:"🔥",t:`L'intesa con ${tmA.name}`,d:`La squadra vola e con ${tmA.name} cominciate a cercarvi: in campo l'intesa sta nascendo, partita dopo partita.`,db:3,chem:2,mor:1};/* [giro 659 · PO-816] «a memoria» solo da Alleato (legame 50+), come lo dice il Club */
     if(w3>=2&&g3>=2&&_ks.indexOf("asse")<0)return{k:"asse",ix:ixA,tm:tmA,e:"🔥",t:`L'asse con ${tmA.name}`,d:`La squadra vola e in campo vi trovate a memoria: con ${tmA.name} è nato un asse che gli avversari hanno iniziato a temere.`,db:3,chem:2,mor:1};
     return null;
   }catch(_e){return null;}};
@@ -3714,7 +3728,8 @@ const getThisWeekMatchday=()=>{
     const fl=(p.fanLegend||[]).find(f=>f&&f.clubId===cid);
     const seasons=(fl&&fl.seasons)||0;
     const clubGoals=(p.history||[]).filter(h=>h&&h.clubId===cid).reduce((s,h)=>s+(h.goals||0),0)+(p.goals||0);
-    const score=Math.round(seasons*10+clubGoals*0.5+(p.isCaptain?8:0)+(p.popularity||0)*0.15);
+    const score0=Math.round(seasons*10+clubGoals*0.5+(p.isCaptain?8:0)+(p.popularity||0)*0.15);
+    const score=(_g659()&&(p.popularity||0)>=80)?Math.max(score0,32):score0;/* [giro 659 · PO-816] un Idolo (popolarita' 80+, scala GRADINI) non e' «Uno di passaggio» */
     const lg7=(p.matchHistory||[]).filter(m=>m&&!m.cup&&!m.euro&&!m.injured).slice(-7);
     const contest=lg7.length>=7&&lg7.reduce((s,m)=>s+(m.goals||0),0)===0;
     const st=score>=60?{e:"👑",l:"L'idolo della Sud"}:score>=32?{e:"🔥",l:"Beniamino della curva"}:{e:"🧣",l:"Uno di passaggio (per ora)"};
@@ -10154,7 +10169,7 @@ const getThisWeekMatchday=()=>{
         const _grp=eu.phase==="group"||_gr.length<_tot;
         const _euNext=(player.calendar||[]).filter(m=>(m.type==="euro_group"||m.type==="euro")&&!m.played).sort((a,b)=>a.week-b.week)[0];
         if(!_grp&&!_euNext)return null;
-        const _pn={"r16":"Ottavi","sf":"Semifinale","final":"Finale"};
+        const _pn=_g659()?KO_NOME659:{"r16":"Ottavi","sf":"Semifinale","final":"Finale"};/* [giro 659 · PO-817] stessi nomi di Calendario e Coppe, Quarti compresi */
         const _pl=_grp?"Fase a Gironi":(_pn[eu.phase]||eu.phase||"Fase KO");
         const _now=_euNext&&_euNext.week===(player.week||1);
         /* [7.998.0 PO «questo link alle coppe europee e' decontestualizzato e fuori standard grafico»] via la riga blu con
@@ -10259,7 +10274,7 @@ const getThisWeekMatchday=()=>{
                   const isCur=md.week===week;
                   const _euroComp=euroSig(md.competition||(player.euro?.competition||"UCL"));/* [6.74.0 QA-P0] sigla display fantasia */
                   const _compColor=isCur?TH.brandText:TH.text;/* [PO-302 tappa 2b] la competizione la dicono le etichette: il nome resta leggibile (granata/ambra/viola sul fondo notte erano sotto 4,5:1) */
-                  const _compLabel=md.type==="cup"?`Coppa Nazionale · ${md.cupRoundName||"Round"}`:_isEuro?(md.type==="euro_group"?`${_euroComp} · Fase Gruppi`:`${_euroComp} · Fase Eliminatoria`):(md.type==="national"&&!(typeof window!=="undefined"&&window.__CPM_NO_GIORN233))?(md.competition||"Nazionale"):`${md.matchday}ª giornata`;/* [7.999.165 PO-233 «Che significa 1489 giornata?»] per la Nazionale il calendario usa il codice interno 1470+settimana (vedi _etichettaTurno957 sopra): qui si stampava come giornata. Ora la riga dice la competizione («Amichevole Internazionale»). Rosso __CPM_NO_GIORN233 */
+                  const _compLabel=md.type==="cup"?`Coppa Nazionale · ${md.cupRoundName||"Round"}`:_isEuro?(md.type==="euro_group"?`${_euroComp} · Fase Gruppi`:`${_euroComp} · ${(_g659()&&(md.cupRoundName||KO_NOME659[md.euroPhase]))||"Fase Eliminatoria"}`):(md.type==="national"&&!(typeof window!=="undefined"&&window.__CPM_NO_GIORN233))?(md.competition||"Nazionale"):`${md.matchday}ª giornata`;/* [7.999.165 PO-233 «Che significa 1489 giornata?»] per la Nazionale il calendario usa il codice interno 1470+settimana (vedi _etichettaTurno957 sopra): qui si stampava come giornata. Ora la riga dice la competizione («Amichevole Internazionale»). Rosso __CPM_NO_GIORN233 */
                   return(
                     <div key={i} data-cpm="riga-cal-v2" style={{display:"flex",alignItems:"center",gap:10,minHeight:50,padding:"6px 0",borderBottom:i<upcoming.length-1?"1px solid "+TH.cardBorder:"none",background:isCur?TH.bgBlue:"transparent",borderRadius:isCur?RAD.sm:0,paddingLeft:isCur?8:0,paddingRight:isCur?8:0}}>{/* [PO-302 tappa 2b] riga compatta a blocchi: avversario, poi etichette CASA/FUORI e competizione */}
                       <div style={{width:28,height:28,flexShrink:0}}><TeamBadge team={opp} size={28}/></div>
@@ -12515,7 +12530,7 @@ const getThisWeekMatchday=()=>{
                       </div>
                       <button className="cpm-t40" data-cpm="invest24-ritira" onClick={function(){setPlayer(function(p){var v=p.invest24;if(!v)return p;return{...p,bankBalance:Math.round((p.bankBalance||0)+v.amt*0.99),invest24:null};});notify("↩️ Investimento ritirato: tornano "+k(iv.amt*0.99),TH.muted);}} style={bs(false)}>RITIRA</button>
                     </div>);}
-                  var amt=Math.floor(b*0.25/10000)*10000;
+                  var amt=quarto659(b);/* [giro 659 · PO-815] */
                   return(
                     <div data-cpm="invest24" data-stato="libero" style={{padding:"8px 0 2px",borderTop:"1px solid "+TH.cardBorder}}>
                       <div style={{display:"flex",alignItems:"center",gap:8}}>
@@ -12526,7 +12541,7 @@ const getThisWeekMatchday=()=>{
                           {amt>=10000&&!(typeof window!=='undefined'&&window.__CPM_NO_INV281)&&<div data-cpm="rischio281-ufficio" style={{display:"flex",flexDirection:"column",gap:1,marginTop:3}}>{Object.keys(INVEST24).map(function(pr){var d=INVEST24[pr];return <div key={pr} style={{fontSize:FS.caption,color:TH.muted}}>{d.e} <b style={{color:TH.text}}>{d.l}</b> · {rischioTesto281(rischioF3_281(pr))}</div>;})}</div>}{/* [PO-281] rischio leggibile prima della scelta */}
                         </div>
                       </div>
-                      {amt>=10000&&<div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:6,paddingLeft:30}}>{Object.keys(INVEST24).map(function(pr){var d=INVEST24[pr];return <button key={pr} className="cpm-t40" data-cpm={"invest24-"+pr} onClick={function(){setPlayer(function(p){var a=Math.floor((p.bankBalance||0)*0.25/10000)*10000;if(p.invest24||a<10000)return p;return{...p,bankBalance:Math.round((p.bankBalance||0)-a),invest24:{prof:pr,amt:a,s:p.season||1}};});notify(d.e+" Investiti "+k(amt)+" · profilo "+d.l.toLowerCase()+": esito a fine stagione",TH.success);}} style={bs(false)}>{d.e} {d.l}</button>;})}</div>}
+                      {amt>=10000&&<div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:6,paddingLeft:30}}>{Object.keys(INVEST24).map(function(pr){var d=INVEST24[pr];return <button key={pr} className="cpm-t40" data-cpm={"invest24-"+pr} onClick={function(){setPlayer(function(p){var a=quarto659(p.bankBalance||0);if(p.invest24||a<10000)return p;return{...p,bankBalance:Math.round((p.bankBalance||0)-a),invest24:{prof:pr,amt:a,s:p.season||1}};});notify(d.e+" Investiti "+k(amt)+" · profilo "+d.l.toLowerCase()+": esito a fine stagione",TH.success);}} style={bs(false)}>{d.e} {d.l}</button>;})}</div>}
                     </div>);
                 })()}
               </Card></Fisarmonica></>
@@ -13382,7 +13397,7 @@ const getThisWeekMatchday=()=>{
               const _ecBg={UCL:"linear-gradient(135deg,#1e3a8a,#2563eb)",UEL:_g218?"linear-gradient(135deg,#9a3412,#c2410c)":"linear-gradient(135deg,#9a3412,#f97316)",UECL:"linear-gradient(135deg,#4c1d95,#7c3aed)"}[_ec]||"linear-gradient(135deg,#1e3a8a,#2563eb)";
               const _ecBorder={UCL:"#bfdbfe",UEL:"#fde68a",UECL:"#ddd6fe"}[_ec]||"#bfdbfe";
               const gr=eu.groupResults||[];const koR=eu.koResults||[];const groupOpps=eu.groupOpponents||[];
-              const koPhases={r16:"Ottavi",quarters:"Quarti",semi:"Semifinale",final:"Finale"};
+              const koPhases=_g659()?KO_NOME659:{r16:"Ottavi",quarters:"Quarti",semi:"Semifinale",final:"Finale"};/* [giro 659 · PO-817] le chiavi vere del turno (quarti/sf: «quarters/semi» non esistevano e uscivano «QUARTI»/«SF») */
               // [6.8.2] STESSA tabella della decisione di qualificazione (euroGroupTable) → il display «Top 2 passano»
               //   e il verdetto «qualificato agli Ottavi» ora non possono più divergere.
               const allRows=euroGroupTable(eu,player.club);
@@ -13414,7 +13429,7 @@ const getThisWeekMatchday=()=>{
                       {eu.champion&&<span style={{fontSize:FS.caption,fontWeight:800,color:"#fff",background:"rgba(255,255,255,0.25)",padding:"3px 10px",borderRadius:RAD.xl}}>🏆 CAMPIONE!</span>}
                       {eu.phase==="eliminated"&&<span style={{fontSize:FS.caption,color:"#fca5a5",background:"rgba(0,0,0,0.3)",padding:"3px 10px",borderRadius:RAD.xl,fontWeight:700}}>❌ Eliminato</span>}
                       {!eu.champion&&eu.phase==="group"&&<span style={{fontSize:FS.caption,color:_g218?"#fff":"rgba(255,255,255,0.9)",background:_g218?"rgba(0,0,0,0.3)":"rgba(255,255,255,0.2)",padding:"3px 10px",borderRadius:RAD.xl,fontWeight:700}}>Girone · {gr.length}/{groupOpps.length*2}</span>}
-                      {!eu.champion&&eu.phase!=="group"&&eu.phase!=="eliminated"&&<span style={{fontSize:FS.caption,color:_g218?"#fff":"#d9f99d",background:_g218?"rgba(0,0,0,0.3)":"rgba(255,255,255,0.15)",padding:"3px 10px",borderRadius:RAD.xl,fontWeight:700}}>✅ {koPhases[eu.phase]||eu.phase?.toUpperCase()||"KO"}</span>}
+                      {!eu.champion&&eu.phase!=="group"&&eu.phase!=="eliminated"&&<span style={{fontSize:FS.caption,color:_g218?"#fff":"#d9f99d",background:_g218?"rgba(0,0,0,0.3)":"rgba(255,255,255,0.15)",padding:"3px 10px",borderRadius:RAD.xl,fontWeight:700,...(_g659()?{whiteSpace:"nowrap",display:"inline-block"}:{})}} data-cpm="turno659">{_g659()?"⏳ ":"✅ "}{koPhases[eu.phase]||eu.phase?.toUpperCase()||"KO"}</span>}{/* [giro 659 · PO-817] il turno in corso non ha la spunta: sembrava gia' superato */}
                     </div>
                   </div>
                   <div style={{padding:"9px 12px",display:"flex",flexDirection:"column",gap:9}}>
