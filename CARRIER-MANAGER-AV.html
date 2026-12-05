@@ -59790,6 +59790,7 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const[notif,setNotif]=useState(null);
   const[weekEvent,setWeekEvent]=useState(null);
   const[transferOffer,setTransferOffer]=useState(null);
+  const _off635Ref=useRef(null);_off635Ref.current=transferOffer;/* [giro 635] la sonda legge l'offerta del render corrente, non quella dell'ultimo effetto */
   const[milestoneModal,setMilestoneModal]=useState(null); // Sprint 217: big milestone celebration
   const[negoModal,setNegoModal]=useState(null); // Sprint 54: contract negotiation
   const[weekLiveModal,setWeekLiveModal]=useState(null);   // {event, changes}
@@ -59992,6 +59993,32 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
     setPlayer(p=>p.offerta201?{...p,offerta201:null,log:[`⌛ L'offerta di ${cl} è scaduta: la finestra di mercato si è chiusa senza una tua risposta.`,...(p.log||[])].slice(0,60)}:p);
     setTimeout(()=>notify(`⌛ L'offerta di ${cl} è scaduta.`,TH.muted),400);
   }catch(_e){}},[player.season,player.week,player.offerta201]);// eslint-disable-line
+  /* [giro 635 · PO-810, decisione PO 5/12 12:24 «L'offerta scade»] A MERCATO CHIUSO NON C'E' UN'OFFERTA DA ACCETTARE. Misura (giro 634 +
+     guardiano mercato-635): in sett. 30 si accettava un prestito al Gent con la scheda Agente su «Mercato chiuso»; le offerte nascevano
+     anche fuori finestra (il rivolo 7%/4% del 5.98.0 EC-8: 12 su 12 settimane chiuse col dado basso) e quelle aperte alla chiusura
+     (modale, saga all'episodio 3 mai ascoltata, «Ci penso» fuori finestra) restavano li' per sempre. Ora: fuori finestra il rivolo non
+     c'e' piu' (offerProb 0, i due percorsi) e al cambio di settimana con il mercato chiuso ogni offerta di TRASFERIMENTO aperta scade
+     con una riga nel registro. NON scadono: proposte di rinnovo, offerte allo svincolato (contratto scaduto: si firma sempre), la
+     Primavera (salto di gennaio del giro 323, che ha la sua scadenza). Il primo giro dopo il montaggio non decide (un ricaricamento non
+     e' una chiusura). Rosso __CPM_NO_G635 = come prima. Guardiano npm run mercato-635. */
+  const _g635=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G635);
+  const _mktAperto635=(w)=>(w>=1&&w<=5)||(w>=19&&w<=23);
+  const _sc635Ref=useRef(null);
+  useEffect(()=>{try{
+    const k=(player.season||1)+"|"+(player.week||1);
+    if(_sc635Ref.current===null){_sc635Ref.current=k;return;}
+    if(_sc635Ref.current===k)return;_sc635Ref.current=k;
+    if(!_g635()||_mktAperto635(player.week||1))return;
+    if((player.proStatus||"u18")!=="pro"||player.contractExpired)return;
+    const via=[];
+    const o=transferOffer;if(o&&!o.isRenewal){via.push((o.club&&o.club.n)||"un club");setTransferOffer(null);}
+    const sg=player.transferSaga;const sgAperta=!!(sg&&!sg.delivered&&sg.season===(player.season||1));if(sgAperta)via.push(sg.club||"un club");
+    const x=player.offerta201;const x201=!!(x&&x.o&&_offAtt201(player));if(x201)via.push((x.o.club&&x.o.club.n)||"un club");/* gia' scaduta: la riga la scrive il giro 201 */
+    if(!via.length)return;
+    const nomi=[...new Set(via)].join(", ");
+    setPlayer(p=>({...p,...(sgAperta?{transferSaga:null}:{}),...(x201?{offerta201:null}:{}),log:[`⌛ Mercato chiuso: l'offerta di ${nomi} è scaduta.`,...(p.log||[])].slice(0,60)}));
+    setTimeout(()=>notify(`⌛ Mercato chiuso: l'offerta di ${nomi} è scaduta.`,TH.muted),450);
+  }catch(_e){}},[player.season,player.week]);// eslint-disable-line
 
   /* [7.147.0 collaudo PO «i toast di inizio stagione sono frenetici, durano troppo poco, illeggibili»] notify
      SOVRASCRIVEVA il toast corrente (una raffica = ogni messaggio visibile una frazione di secondo, e il clear
@@ -60925,7 +60952,7 @@ const getThisWeekMatchday=()=>{
         const agentSearchBoost=(p.agentTask==="cerca_offerte"&&p.hasAgent)?0.15:0;
         const _outgrowth=Math.max(0,(p.ovr||60)-(p.club?.p||60));
         const _outB=Math.min(0.22,Math.max(0,(_outgrowth-6)*0.013));
-        const offerProb=inWindow?(p.transferListed?0.28:Math.min(0.52,0.12+agentSearchBoost+_outB)):(p.transferListed?0.07:(agentSearchBoost>0?0.04:0));
+        const offerProb=inWindow?(p.transferListed?0.28:Math.min(0.52,0.12+agentSearchBoost+_outB)):(_g635()?0:(p.transferListed?0.07:(agentSearchBoost>0?0.04:0)));/* [giro 635] a mercato chiuso nessuna offerta */
         if(!p.loan&&!(p.transferSaga&&p.transferSaga.season===(p.season||1))&&!transferOffer&&!_offAtt201(p)&&Math.random()<offerProb){
           const offer=generateTransferOffer(p,p.transferRequest?.pref);
           if(offer){
@@ -61288,6 +61315,7 @@ const getThisWeekMatchday=()=>{
       dismiss:()=>{try{setWeekLiveModal(null);setShowMatchPrompt(null);setTransferOffer(null);setNegoModal(null);setNationalCallupData(null);}catch(_e){}},
       clearTournaments:()=>setPlayer(p=>({...p,nationsCupQueue:p.nationsCupQueue?{...p.nationsCupQueue,done:true,active:false}:p.nationsCupQueue,euroMondiale:p.euroMondiale?{...p.euroMondiale,done:true,active:false,phase:"done"}:p.euroMondiale})),
       startNewSeason:()=>{try{doStartNewSeason();return true;}catch(e){return "error:"+(e&&e.message);}},
+      offerta635:()=>{try{const o=_off635Ref.current;return o?JSON.parse(JSON.stringify(o)):null;}catch(e){return null;}},/* [giro 635 · PO-810] solo sonde: l'offerta aperta (il modale puo' aspettare dietro un'altra finestra) */
       setOffer:(o)=>{try{setTransferOffer(o);return true;}catch(e){return "error:"+(e&&e.message);}},/* [7.338.0] la probe apre il modale OFFERTA vero per collaudare il rifiuto *//* [7.287.0] la probe euro-transfer deve poter eseguire il VERO acceptTransfer: si posa l'offerta… [giro 77: era una seconda chiave `setOffer` identica, tolta] */
       apriFine302:(tipo)=>{try{/* [PO-302 tappa 2b] solo sonde: apre fine stagione (dati dalla classifica corrente) o fine carriera (stesso doRetire del gioco) */
         if(tipo==="carriera"){doRetire();return true;}
@@ -64749,7 +64777,7 @@ const getThisWeekMatchday=()=>{
          a prenderti, non mandano solo «indiscrezioni»). Resta 1 offerta/stagione via la guardia transferSaga esistente. */
       const _outgrowth=Math.max(0,(p.ovr||60)-(p.club?.p||60));
       const _outB=Math.min(0.22,Math.max(0,(_outgrowth-6)*0.013));
-      const offerProb=inWindow?(p.transferListed?0.28:Math.min(0.52,0.12+agentSearchBoost+_outB)):(p.transferListed?0.07:(agentSearchBoost>0?0.04:0));/* [5.98.0 EC-8] fuori finestra: solo un rivolo (7% listed / 4% task) — le stelle firmano nelle finestre */
+      const offerProb=inWindow?(p.transferListed?0.28:Math.min(0.52,0.12+agentSearchBoost+_outB)):(_g635()?0:(p.transferListed?0.07:(agentSearchBoost>0?0.04:0)));/* [giro 635] a mercato chiuso nessuna offerta *//* [5.98.0 EC-8] fuori finestra: solo un rivolo (7% listed / 4% task) — le stelle firmano nelle finestre */
       if(!p.loan&&!(p.transferSaga&&p.transferSaga.season===(p.season||1))&&!transferOffer&&!_offAtt201(p)&&!(_g323()&&(p.proStatus||"u18")==="u18")/* [giro 323] in Primavera il mercato lo decide il merito (saltoGennaio323), non il dado */&&Math.random()<offerProb&&p.matches>=0){const offer=generateTransferOffer(p,p.transferRequest?.pref);if(offer){/* [5.98.0 B3] niente offerte mentre sei in prestito */
         /* [7.17.0 SAGA DEL MERCATO — backlog favola] l'offerta non piomba più dal nulla: diventa una STORIA a
            3 episodi (indiscrezione → pressing dei media → offerta ufficiale), card sul dashboard derivate da
