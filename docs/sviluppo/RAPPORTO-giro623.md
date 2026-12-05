@@ -46,7 +46,18 @@ pretende tacco e rabona col secondo e MAI col primo. Base 24 → **26** (piu' se
 - `CPM_ROSSO068=1`: 20 < 26 ✅ (rosso visibile)
 
 ## Catena
-CATENA_PLACEHOLDER
+Riga src/04 della MAPPA (quella che il trenino giochera'), lanciata a mano su 4 core:
+- ✅ gesti-motore-068 (verde + due rossi), classifica-102, save-compat (15/0), catalogo-022, difesa-343 (verde + rosso), partita-rigiocata-194 (verde + rosso).
+- ❌ assist-nome-98: rosso su D7 «Chiudi la stagione non raggiunto» (fine stagione, carriera), e' in ROSSI-DICHIARATI dalla 7.999.200;
+  le parti sulle scene (D1 nome coerente 100%, D3, D4) sono verdi.
+- ❌ scena-motore-147: «zona di partenza senza il punto del motore» su scene senza tacco ne' rabona (fra le linee min 15/63, angolo,
+  conclusione); in ROSSI-DICHIARATI («rosso identico alla base»).
+- ❌ esiti-96: barra comandi 1 su 3, tocchi su opzioni disabilitate, esiti difensivi gi31/gi128, titoli troncati: scene del catalogo
+  forzate, nessuna con tacco o rabona; in ROSSI-DICHIARATI dal giro 349.
+- Non girati: highlight-95 (60-80 min) e le 17 sentinelle: il giro con ci-runner e' stato fermato da me dopo 50 minuti perche'
+  ripeteva assist-nome-98 (rosso dichiarato, ~37 min a giro). Li giudica il trenino.
+I tre rossi non li ho rigiocati su main: non posso confermare che siano identici, ma nessuna delle voci rosse tocca le opzioni nuove
+(e il seme della scena non consuma numeri: sotto la quota le scene sono identiche a prima).
 
 ## Aperto
 - La variante giocata e' stata letta su 3 scene vere (tutte giuste); non ho fotografato i gesti in partita (corpi spenti per la velocita'):
