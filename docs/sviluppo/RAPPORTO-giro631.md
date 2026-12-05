@@ -53,7 +53,23 @@ scorre via fino a ~1 u fra due campioni. Ora la distanza la scrive il gioco nel 
 nella stessa corsa la sonda leggeva 1,26 u e il gioco 0,10. La catena è stata rifatta da capo sul codice finale.
 
 ## Controlli girati
-CATENA_ESITO
+Catena `node ci-runner.mjs giro fallo-631 validate-situations piede-598 scivolate-381 difesa-582 difesa-343 allungo-605 fallo-389
+gesto-vocabolario` (9 + 17 sentinelle) sul codice del commit 6af04d6: **25/26 verdi** — fallo-631 · validate-situations **14/14** ·
+piede-598 · scivolate-381 · difesa-582 · difesa-343 · allungo-605 · gesto-vocabolario · le 17 sentinelle (mappa-unica, test:logic,
+save-compat, replay, migrazione-194, design-system, tema-unico, griglia-mobile, render-3d-023, tunnel-285, home-298, web-237,
+career-critical, battito-264, partita-vera, gk-dive-sync, schermate-97).
+
+**Rosso: `fallo-389`**, solo il braccio E (partita vera), 2 su 2 identici: «90' fallo FUORI area → niente» (falli cercati al 68', 81', 90':
+i primi due giusti, punizione e rigore calciato; al 90' nessuna punizione). **Su main (fac5c7e, stesso guardiano, worktree pulito) è rosso
+anche lui**, ma per un motivo diverso: un solo fallo cercato in tutta la partita (68'), «nessun fallo cercato IN area giudicato». Le due
+partite non sono le stesse (cambia la durata delle scene). Che il caso del 90' non dipenda dal mio giro non posso confermarlo: la mia
+ipotesi, non misurata, è che al 90' la partita finisca prima della punizione. → voce nuova sotto.
+
+Dopo la catena un solo ritocco, che restringe: il rinvio della caduta e la vita lunga della scivolata valgono solo se il difensore ha il
+corpo acceso (`_glbDriven`); a corpi spenti (il banco del gate) il tocco non può mai arrivare e la caduta torna all'esito come su main.
+Rigirati sul codice finale: `fallo-631` verde (alla caduta 0,06 · 0,09 · 0,29 · 0,25 u, tocco 4/4) + rosso (4/4) e `validate-situations`
+**14/14, impronta 00001505**. `check-src` verde, `mappa-unica` verde.
+Non rigirate dopo il ritocco le altre 24 voci della catena (il ritocco tocca solo il ramo del fallo a corpi spenti).
 
 ## Foto
 `docs/sviluppo/giro631/631-prima-dopo-fallo-gi150.jpg` (anche in /mnt/project-files/giro631/), sonda `tests/visual/foto-631.mjs`, clip
@@ -65,4 +81,6 @@ slide-tackle: fotogramma in cui l'eroe comincia a cadere. A sinistra (rosso) l'e
   perché la sua corsa del dribbling non si ferma al contatto. Da decidere se la caduta debba fermare l'avanzata.
 - Voce nuova: con la clip mx-soccer-tackle-3 il tocco arriva tardi (fino a 1,4 s): nella prima metà della clip il piede di contrasto sta
   alto (fino a 1,4 u da terra), la scivolata vera parte dopo. Il tetto di 1,2 s fa cadere l'eroe comunque.
+- Voce nuova: `fallo-389` braccio E (partita vera) è rosso anche su main: su main la partita produce un solo fallo cercato, sul ramo il
+  fallo al 90' fuori area non dà la punizione. Da guardare il fallo cercato negli ultimi minuti (la partita chiude prima del fermo?).
 - Non girati: catena completa `notte` e mappa intera (le fa il treno). Resa sul telefono: non posso confermarla, misurata solo sul banco.
