@@ -3,7 +3,7 @@
    figurina: pelle = mediana sulla guancia alta, «pelo» = 16 L* piu' scuro della pelle o 16 di tinta lontano, chioma = mediana del pelo
    da 0,2 a 2,4 u sopra gli occhi (|X| < 1,2 u); resa: testa vista da DIETRO, mediana della fascia centrale (30-70 % in larghezza,
    15-75 % fra la cima e la quota degli occhi). Diagnosi: CPM_SENZA_RICCI=1 nasconde i riccioli di geometria (solo la trama sotto).
-   Uso: node nuca-568.mjs · CPM_CAMP=16,230,5 · CPM_NO568=1 (window.__CPM_NO_G568) · CPM_JSON=<file> */
+   Uso: node nuca-568.mjs · CPM_CAMP=16,230,5 · CPM_NO568=1 (window.__CPM_NO_G568) · CPM_NO597=1 (window.__CPM_NO_G597, giro 597) · CPM_JSON=<file> */
 import { startServer, launchBrowser, installCdnRoutes } from './lib/harness.mjs';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -24,7 +24,7 @@ const bgF = c => c[0] > 232 && c[1] > 230 && c[2] > 226 && Math.max(...c) - Math
 export async function nuche(camp, opz = {}) {
   const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
   const ctx = await b.newContext({ viewport: { width: 500, height: 500 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
-  await p.addInitScript(([no, k, x]) => { if (no) window.__CPM_NO_G568 = 1; if (k) window.__CPM_K568 = JSON.parse(k); if (x) window.__CPM_X568 = x; }, [!!opz.no, process.env.CPM_K568 || '', process.env.CPM_X568 || '']);
+  await p.addInitScript(([no, k, x, no597, k597]) => { if (k597) window.__CPM_K597 = JSON.parse(k597); if (no597) window.__CPM_NO_G597 = 1; if (no) window.__CPM_NO_G568 = 1; if (k) window.__CPM_K568 = JSON.parse(k); if (x) window.__CPM_X568 = x; }, [!!opz.no, process.env.CPM_K568 || '', process.env.CPM_X568 || '', !!opz.no597, process.env.CPM_K597 || '']);
   await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 });
   { const e = await p.evaluate(() => window.LAB_ERR); if (e) throw new Error(e); }
   await p.evaluate(() => new Promise(r => _prep470(r)));
@@ -40,7 +40,7 @@ export async function nuche(camp, opz = {}) {
       LAB.scatta('lod0', 0, 0, 0.72, L); const pj = (x, y, z) => { const v = new T.Vector3(x, y, z).applyMatrix4(m.bindMatrix).applyMatrix4(sk.boneInverses[bi]).applyMatrix4(sk.bones[bi].matrixWorld); v.project(LAB.cam); return [(v.x + 1) / 2 * L, (1 - v.y) / 2 * L]; };
       const eY = pj(S0.CX, S0.EY, 0.095)[1], dietro = LAB.scatta('lod0', 180, 0, 0.72, L); ricci.forEach(o => o.visible = true);
       const fig = await new Promise(res => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = cv.height = L; const gg = cv.getContext('2d'); gg.drawImage(im, 0, 0, L, L); res(cv.toDataURL('image/png')); }; im.src = file; });
-      return { fig, fE, fM, dietro, eY, cls: (U.rit && U.rit.mod && U.rit.mod.cls) || riga[8], ricci: ricci.length, t568: U.t568 || null }; }, [n, '../../' + mm.file, PELLE[n] || null, L, !!opz.senzaRicci]);
+      return { note: (U.rit && U.rit.note474) || null, fig, fE, fM, dietro, eY, cls: (U.rit && U.rit.mod && U.rit.mod.cls) || riga[8], ricci: ricci.length, t568: U.t568 || null }; }, [n, '../../' + mm.file, PELLE[n] || null, L, !!opz.senzaRicci]);
     if (!r) { out[n] = null; continue; }
     const F = dec(r.fig), u = r.fM - r.fE[1], at = (img, x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= img.width || y >= img.height) return null; const i = (y * img.width + x) * 4; return [img.data[i], img.data[i + 1], img.data[i + 2]]; };
     const box = (x0, x1, y0, y1, f) => { for (let Y = y0; Y <= y1; Y += 1 / u) for (let X = x0; X <= x1; X += 1 / u) { const c = at(F, r.fE[0] + X * u, r.fE[1] - Y * u); if (c && !bgF(c)) f(c); } };
@@ -51,7 +51,7 @@ export async function nuche(camp, opz = {}) {
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), hh = r.eY - y0, cs = []; for (let y = Math.round(y0 + 0.15 * hh); y < y0 + 0.75 * hh; y++) for (let x = Math.round(x0 + 0.3 * (x1 - x0)); x < x0 + 0.7 * (x1 - x0); x++) { const c = at(B, x, y); if (!bgR(c)) cs.push(c); }
     const a = medv(cs), f = medv(fp); if (!a || !f || fp.length <= 40) { out[n] = null; continue; }
     const la = lab(...a), lf = lab(...f);
-    out[n] = { cls: r.cls, gr: mm.capelli, ricci: r.ricci, t568: r.t568, dE: +Math.hypot(la[0] - lf[0], la[1] - lf[1], la[2] - lf[2]).toFixed(1), dL: +(la[0] - lf[0]).toFixed(1), fig: lf.map(v => +v.toFixed(1)), resa: la.map(v => +v.toFixed(1)), png: opz.png ? { dietro: r.dietro, fig: r.fig } : null }; }
+    out[n] = { g597: r.note && r.note.g597, grigio: r.note && r.note.grigio, ca: r.note && r.note.ca, cls: r.cls, gr: mm.capelli, ricci: r.ricci, t568: r.t568, dE: +Math.hypot(la[0] - lf[0], la[1] - lf[1], la[2] - lf[2]).toFixed(1), dL: +(la[0] - lf[0]).toFixed(1), fig: lf.map(v => +v.toFixed(1)), resa: la.map(v => +v.toFixed(1)), png: opz.png ? { dietro: r.dietro, fig: r.fig } : null }; }
   await ctx.close(); await b.close(); srv.close(); if (err.length) console.log('errori di pagina:', err.slice(0, 3)); return out; }
 
 const med = a => { const s = a.filter(v => v !== null && Number.isFinite(v)).sort((x, y) => x - y); return s.length ? s[s.length >> 1] : null; };
@@ -61,7 +61,7 @@ export function gruppi(O) { const g = { brizzolati: [], 'ricci medi': [], contro
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const camp = process.env.CPM_CAMP ? process.env.CPM_CAMP.split(',').map(Number) : [...BRIZZ, ...RICCI_M, ...CONTROLLI];
-  const O = await nuche(camp, { no: process.env.CPM_NO568 === '1', senzaRicci: process.env.CPM_SENZA_RICCI === '1' });
-  for (const n of camp) { const o = O[n]; console.log(o ? `${n} ${o.cls} «${o.gr}» ricci ${o.ricci} · nuca ΔE ${o.dE} dL ${o.dL} · fig ${o.fig} resa ${o.resa}` : `${n}: non misurata`); }
+  const O = await nuche(camp, { no: process.env.CPM_NO568 === '1', no597: process.env.CPM_NO597 === '1', senzaRicci: process.env.CPM_SENZA_RICCI === '1' });
+  for (const n of camp) { const o = O[n]; console.log(o ? `${n} ${o.cls} «${o.gr}» grigio ${o.grigio} g597 ${JSON.stringify(o.g597)} ca ${o.ca} ricci ${o.ricci} · nuca ΔE ${o.dE} dL ${o.dL} · fig ${o.fig} resa ${o.resa}` : `${n}: non misurata`); }
   console.log('GRUPPI', JSON.stringify(gruppi(O)));
   if (process.env.CPM_JSON) fs.writeFileSync(process.env.CPM_JSON, JSON.stringify(O, null, 1)); }

@@ -4,17 +4,20 @@
    suona una clip di contrasto (tackle · slide-tackle · mx-soccer-tackle* · allungo582 · contrasto582), tiene: distanza fra le ossa del piede
    e il centro del pallone, posizione della radice, pallone, chi ha chiesto il gesto (`src`: 519 · muro · persa · fallo · intercetto ·
    passfail · cronaca; `brain`: gesto del motore; `opp`: scivolata procedurale opp_tackle; `mfx`: canale _mateFx).
-   Uso: node misura-598.mjs · CPM_SCENE=18,19 · CPM_PER=4 (4 scene per tipo: passaggio, dribbling, tiro, difesa) · CPM_ESITO=ok,fail · CPM_FLAG=__CPM_NO_G598 */
+   Uso: node misura-598.mjs · CPM_SCENE=18,19 · CPM_PER=4 (4 scene per tipo: passaggio, dribbling, tiro, difesa) · CPM_ESITO=success,fail · CPM_FLAG=__CPM_NO_G598 */
 import { startServer, launchBrowser, installCdnRoutes, openMatch, forceSituation, sleep } from './lib/harness.mjs';
 export const SCIV598 = /tackle|slide|allungo582|contrasto582/;
-export async function scene598(b, port, { flags = '', scene, esiti = ['ok', 'fail'], nome = 'Piede598', forza = null } = {}) {
+export async function scene598(b, port, { flags = '', scene, esiti = ['success', 'fail'], nome = 'Piede598', forza = null } = {}) {
+  /* [giro 619 PO-790] il gioco riconosce solo 'success' (src/15: ok=(__CPM_FORCE_OUTCOME==='success')): 'ok' era letto come FALLITO,
+     quindi tutte le scene «ok» del giro 598 erano esiti falliti. 'ok' resta accettato e tradotto. */
+  esiti = esiti.map(e => e === 'ok' ? 'success' : e);
   const ctx = await b.newContext({ viewport: { width: 1062, height: 549 } }); const page = await ctx.newPage(); await installCdnRoutes(page);
   const errori = []; page.on('pageerror', e => errori.push(String(e.message).slice(0, 160)));
   await page.addInitScript(([fl, fz]) => { if (fz) window.__CPM_VAR23_FORZA = fz; window.__CPM_GLB = true; window.__CPM_TOD = 'day'; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; (fl || '').split(',').filter(Boolean).forEach(f => { window[f] = 1; }); }, [flags, forza]); /* [giro 607] forza: impone la clip (es. { tackle: 'mx-soccer-tackle-3' }) */
   await openMatch(page, port, { name: nome });
   await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
   const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
-  await page.evaluate(() => { window.__CPM_P598 = []; window.__CPM_G631 = []; /* [giro 631] tocchi sul fallo */ });
+  await page.evaluate(() => { window.__CPM_P598 = []; window.__CPM_FIN626 = []; /* [giro 626] scarto pallone-bersaglio a fine arco del taglio */ window.__CPM_G631 = []; /* [giro 631] tocchi sul fallo */ });
   await page.evaluate((re) => { const RX = new RegExp(re); const R = window.__CPM_R598 = { fr: 0, righe: [], tag: '' }; const L = () => { try { const s = window.__CPM_SCIV381 && window.__CPM_SCIV381();
       if (s && s.errore) R.err = s.errore;
       if (s && s.corpi && !window.__CPM_FROZEN && String(s.fase || '').indexOf('hl_') === 0) { R.fr++; const tm = performance.now();
@@ -22,16 +25,18 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['ok', 'fai
     } catch (e) { R.err = String(e); } if (window.__CPM_R598 === R) requestAnimationFrame(L); }; requestAnimationFrame(L); }, SCIV598.source);
   if (scene === 'auto' || typeof scene === 'number') { const per = typeof scene === 'number' ? scene : 4; scene = await page.evaluate((per) => { const by = {}; SITUATIONS.forEach((s, i) => { try { const h = deriveHL(s, (s.actions || [])[0]); const t = h && (h.type || h.hlType); if (s.type === 'def') (by.def = by.def || []).push(i); else if (t) (by[t] = by[t] || []).push(i); } catch (e) {} });
       const out = []; for (const t of ['pass', 'dribble', 'shot', 'def']) { const L = by[t] || []; const passo = Math.max(1, Math.floor(L.length / per)); for (let k = 0; k < per && k * passo < L.length; k++) out.push(L[k * passo]); } return out; }, per); }
-  const giri = [];
+  const giri = []; const visti626 = new Map();
   for (const gi of scene) for (const es of esiti) {
     const n0 = await page.evaluate(() => window.__CPM_R598.righe.length);
-    await page.evaluate((t) => { window.__CPM_FROZEN = false; window.__CPM_R598.tag = t; }, `gi${gi}/${es}`);
+    /* [giro 626] la stessa scena ripetuta prende un'etichetta sua (gi47/fail#2): prima i giri ripetuti si fondevano in un intervento solo, col minimo */
+    const t626 = `gi${gi}/${es}`, r626 = (visti626.get(t626) || 0) + 1; visti626.set(t626, r626);
+    await page.evaluate((t) => { window.__CPM_FROZEN = false; window.__CPM_R598.tag = t; }, r626 > 1 ? `${t626}#${r626}` : t626);
     await forceSituation(page, gi, { settle: 900, choose: true }); await sleep(1500);
     await page.evaluate((e) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(0); }, es);
     const t0 = Date.now(); while (Date.now() - t0 < 9000) { await sleep(300); const ph = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()); if (ph !== 'hl_result' && Date.now() - t0 > 1500) break; }
     const n1 = await page.evaluate(() => window.__CPM_R598.righe.length); giri.push(`gi${gi}/${es}:${n1 - n0}`);
   }
-  const R = await page.evaluate(() => ({ g631: window.__CPM_G631, p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
+  const R = await page.evaluate(() => ({ g631: window.__CPM_G631, fin626: window.__CPM_FIN626, p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
   await ctx.close(); return { glb, errori, giri, scene, ...R };
 }
 /* un «intervento» = stesso giro, stesso corpo, stessa clip; peso >= 0,5 */
@@ -51,7 +56,7 @@ export function riassumi598(I) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
   const sc = process.env.CPM_PER ? +process.env.CPM_PER : (process.env.CPM_SCENE || '18,19,31,168').split(',').map(Number);
-  const R = await scene598(b, port, { flags: process.env.CPM_FLAG || '', scene: sc, esiti: (process.env.CPM_ESITO || 'ok,fail').split(',') });
+  const R = await scene598(b, port, { flags: process.env.CPM_FLAG || '', scene: sc, esiti: (process.env.CPM_ESITO || 'success,fail').split(',') });
   console.log('scene', JSON.stringify(R.scene));
   console.log('giri', R.giri.join(' '), '| errori', R.errori.length, R.errori[0] || '', R.err || '', '| glb', R.glb, '| fotogrammi', R.fr);
   const I = interventi598(R.righe);

@@ -62,7 +62,7 @@ async function partita(i, br) {
   const page = await b.newPage({ viewport: solo ? { width: 412, height: 915 } : { width: VW, height: VH } });
   await installCdnRoutes(page);
   const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 110)));
-  await page.addInitScript(([r, s, g, v, dmp, rb]) => { window.__CPM_GLB = g; window.__CPM_REC = 1; window.__CPM_M325 = []; window.__CPM_G437 = []; window.__CPM_MOM437 = []; if (s) window.__CPM_SOLO166 = 1; else { try { localStorage.setItem('cpm-match-speed', v); } catch (e) {} } if (r) { window.__CPM_NO_G325 = 1; window.__CPM_NO_G437 = 1; } if (rb) window.__CPM_NO_G601B = 1; if (dmp) window.__CPM_DUMP325 = 1; }, [rosso, solo, GLB, VEL, !!process.env.CPM_DUMP325, r601b]);
+  await page.addInitScript(([r, s, g, v, dmp, rb]) => { window.__CPM_GLB = g; window.__CPM_REC = 1; window.__CPM_M325 = []; window.__CPM_G437 = []; window.__CPM_MOM437 = []; if (s) window.__CPM_SOLO166 = 1; else { try { localStorage.setItem('cpm-match-speed', v); } catch (e) {} } if (r) { window.__CPM_NO_G325 = 1; window.__CPM_NO_G437 = 1; } if (rb) { window.__CPM_NO_G601B = 1; window.__CPM_NO_G618 = 1; }/* [giro 618] la terza coda accoderebbe la riga anche senza il segnale del 601: il rosso e' il comportamento di prima di entrambi */ if (dmp) window.__CPM_DUMP325 = 1; }, [rosso, solo, GLB, VEL, !!process.env.CPM_DUMP325, r601b]);
   let finita = false, d = null;/* nome dell'eroe: una parola sola, cosi' il cognome della riga e' il nome intero */
   try {
     await openMatch(page, port, { skipLoadAll: true, name: 'Marcatore' + (i * 13 + 5) });

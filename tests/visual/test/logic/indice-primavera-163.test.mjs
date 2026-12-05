@@ -47,7 +47,9 @@ test('partita chiave: derby, vertice, capolista; nessuna a classifica vuota', ()
   const st = [{ id: 'a', pts: 30 }, { id: 'milan', pts: 28 }, { id: 'b', pts: 25 }, { id: 'c', pts: 10 }, { id: 'd', pts: 5 }];
   assert.match(partitaChiave163({ club: { id: 'milan' }, standings: st }, { opponentId: 'inter' }), /Derby/);
   assert.match(partitaChiave163({ club: { id: 'milan' }, standings: st }, { opponentId: 'a' }), /vertice/);
-  assert.match(partitaChiave163({ club: { id: 'x' }, standings: [...st, { id: 'x', pts: 1 }] }, { opponentId: 'b' }), /capolista/);
+  /* [giro bug-ovunque 05/12] la 3a in classifica non e' la capolista: «Sfida a una delle prime tre»; «capolista» solo contro la 1a */
+  assert.match(partitaChiave163({ club: { id: 'x' }, standings: [...st, { id: 'x', pts: 1 }] }, { opponentId: 'b' }), /prime tre/);
+  assert.match(partitaChiave163({ club: { id: 'x' }, standings: [...st, { id: 'x', pts: 1 }] }, { opponentId: 'a' }), /capolista/);
   assert.equal(partitaChiave163({ club: { id: 'milan' }, standings: st }, { opponentId: 'd' }), null);
   assert.equal(partitaChiave163({ club: { id: 'milan' }, standings: st.map(t => ({ ...t, pts: 0 })) }, { opponentId: 'a' }), null);
   assert.ok(partitaChiave163({ club: { id: 'milan' }, standings: st }, { type: 'cup', opponentId: 'd' }));

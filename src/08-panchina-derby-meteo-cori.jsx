@@ -1170,7 +1170,7 @@ function partitaChiave163(p,md){try{
   const pos=(id,n)=>st.findIndex(t=>t.id===id||(n&&(t.n||t.name)===n));
   const mp=pos(p.club&&p.club.id,p.club&&(p.club.n||p.club.name)),op=pos(md.opponentId,md.opponentName);
   if(mp>=0&&op>=0&&mp<=2&&op<=2)return "⚔️ Scontro al vertice";
-  if(op>=0&&op<=2)return "🏆 Sfida alla capolista";
+  if(op>=0&&op<=2)return (op===0||(typeof window!=="undefined"&&window.__CPM_NO_GBUG2))?"🏆 Sfida alla capolista":"🏆 Sfida a una delle prime tre";/* [giro bug-ovunque] */
   return null;
 }catch(_e){return null;}}
 /* [giro 371 · PO-420] IL CAMPIONATO PARTE DA ZERO. Finche' la squadra non ha giocato una gara di campionato (o sono tutte

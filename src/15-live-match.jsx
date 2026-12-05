@@ -3067,7 +3067,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
       const _mates=(_rd&&_rd.home)||[];
       let _dMate=1e9,_near=0;
       for(let _i=0;_i<_mates.length;_i++){const _d=Math.hypot(_mates[_i].x-_hx,_mates[_i].y-_hy);if(_d<_dMate)_dMate=_d;if(_d<28)_near++;}
-      const _ctx=goalContext({by:_oo.by||"hero",minute:_min,usBefore:_sc.home||0,themBefore:_sc.away||0,setPiece:_oo.setPiece||null,bigMatch:!!_oo.bigMatch});
+      const _ctx=goalContext({by:_oo.by||"hero",minute:_min,usBefore:_sc.home||0,themBefore:_sc.away||0,setPiece:_oo.setPiece||null,bigMatch:!!_oo.bigMatch,peso:(()=>{try{return tipoIngresso206({context,isFinal:_isNeutralFinal,isDerby:!!isDerby(player.club?.id,opponent?.id),isNat:isNatCtx,mw:(context==="trial"?1:calcMatchWeight(player,opponent?.id||opponent?.n,player.standings||[],player.week||1))});}catch(_e637){return "normale";}})()/* [giro 637] il peso della PARTITA (scala dell'ingresso in campo, questionario PO 05/12) */});
       /* SPAZIO REALE: quanto campo c'e' davvero prima della linea di fondo e della bandierina. Serve a
          non scegliere una corsa che finirebbe dentro un palo o fuori dal campo (direttiva §11). */
       const _space={toCrowd:Math.max(0,92-_hx),toCorner:Math.max(0,92-_hx),toMates:(_dMate<1e9?_dMate:99),matesNear:_near};
@@ -3075,14 +3075,22 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
       const _rec=celebRecentRef.current;_rec.push(_pick.id);if(_rec.length>3)_rec.shift();
       /* DURATA: scala con l'intensita' ma resta un'esultanza, non una cinematica. §12: «NON creare una
          cinematica di 10-15 secondi per ogni gol». 2,2s normale → 4,2s sul gol che decide la partita. */
-      const _dur=[2.2,2.8,3.5,4.2][Math.max(0,Math.min(3,_ctx.heat))];
-      setCelebPlan({id:_pick.id,clip:_pick.clip||null,gesto:_pick.gesto||null,/* [giro 577] la clip fatta da noi, se la voce ne ha una */run:_pick.run||0,toward:_pick.toward||null,jump:_pick.jump||0,slide:_pick.slide||0,quiet:_pick.quiet||0,
+      /* [giro 637 PO-820, questionario PO 05/12 «circa 7 secondi»] il gol che decide (intensita' 3) dura ~7 s, il gol che pesa (2) 5 s;
+         i gol normali restano 2,2-2,8 s. Dal 2 l'esultanza e' CORALE (coro637): l'eroe corre, fa il suo gesto all'arrivo e chiude
+         nell'abbraccio dei 3-4 compagni piu' vicini, gli altri applaudono da dove sono (questionario: «solo i 3-4 piu' vicini»).
+         Rosso __CPM_NO_G637: durate e piano di prima. */
+      const _no637=(typeof window!=="undefined"&&window.__CPM_NO_G637);
+      const _hh=Math.max(0,Math.min(3,_ctx.heat));
+      const _dur=(_no637?[2.2,2.8,3.5,4.2]:[2.2,2.8,5.0,7.0])[_hh];
+      const _coro637=!_no637&&_hh>=2;
+      const _gst637=_pick.gesto||((_coro637&&_pick.run>0&&_pick.toward!=="mates"&&!_pick.slide)?["petto577","pugni577","orecchie577"][Math.abs(_min*7+(_sc.home||0)*3)%3]:null);/* la corsa finisce col gesto */
+      setCelebPlan({id:_pick.id,clip:_pick.clip||null,gesto:_gst637||null,coro:_coro637?1:0,/* [giro 577] la clip fatta da noi, se la voce ne ha una · [giro 637] anche in fondo alla corsa, e l'esultanza corale */run:_pick.run||0,toward:_pick.toward||null,jump:_pick.jump||0,slide:_pick.slide||0,quiet:_pick.quiet||0,
         dur:_dur,heat:_ctx.heat,tier:_ctx.tier,by:_ctx.by,key:_oo.key||Date.now(),
         /* §9: l'esultanza NON parte mentre l'eroe sta ancora calciando — si lascia finire il
            follow-through del tiro prima di muovere qualsiasi cosa. */
         delay:0.38});
       try{_celEndRef.current=performance.now()+(0.38+_dur)*1000+300;}catch(_e84){}/* [7.384.0] vedi l'auto-avanzamento */
-      if(typeof window!=="undefined"&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_CELEB={ctx:_ctx,pick:_pick.id,dur:_dur};}catch(_e){}}
+      if(typeof window!=="undefined"&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_CELEB={ctx:_ctx,pick:_pick.id,dur:_dur,coro:_coro637,gesto:_gst637};}catch(_e){}}
     }catch(_e){}
   },[]);// eslint-disable-line
   const fireGoalCeleb=useCallback((_via857)=>{
@@ -4239,8 +4247,14 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     const P=intxPendRef681.current; if(!P||!P.sc||!P.sc[idx]){if(typeof window!=='undefined'){try{window.__CPM_SC681_NOPEND=(window.__CPM_SC681_NOPEND||0)+1;}catch(_e){}}return;}/* [7.721 strumentazione] scelte arrivate SENZA scheda in sospeso */
     intxPendRef681.current=null;setScFreeze681(false);
     /* [7.816.0] la scheda si chiude: escono le battute di piano accodate, in ordine (al massimo tre: un'occasione intera) */
+    if(typeof window!=='undefined'&&window.__CPM_NO_G618){
     try{const _q=codaPiano816Ref.current;if(_q&&_q.length){const _out=_q.splice(0,3);_q.length=0;_out.forEach(r=>{try{addComRef681.current&&addComRef681.current(r.text,r.color,r.t);}catch(_e){}});}}catch(_e816){}
     try{const _g=codaGol601Ref.current;if(_g&&_g.length){const _o=_g.splice(0);_o.forEach(r=>{try{addComRef681.current&&addComRef681.current(r.text,r.color,r.t);}catch(_e){}});}}catch(_e601){}/* [giro 601] la riga del gol non si perde mai: nessun tetto */
+    }else{/* [giro 618] le tre code escono insieme, nell'ordine in cui le righe erano arrivate: battute di piano (al massimo tre, 7.816),
+       righe del gol (tutte, 601/608) e le altre righe rifiutate (tutte). Prima uscivano piano poi gol, e le altre si perdevano. */
+    try{const _q=codaPiano816Ref.current,_g=codaGol601Ref.current,_a=codaAltre618Ref.current;const _out=[...(_q?_q.splice(0,3):[]),...(_g?_g.splice(0):[]),...(_a?_a.splice(0):[])];if(_q)_q.length=0;
+      _out.sort((x,y)=>(x.s|0)-(y.s|0));if(typeof window!=='undefined'&&window.__CPM_REC){try{window.__CPM_USC618=(window.__CPM_USC618|0)+_out.length;}catch(_e){}}
+      _out.forEach(r=>{try{addComRef681.current&&addComRef681.current(r.text,r.color,r.t);}catch(_e){}});}catch(_e618){}}
     const opt=P.sc[idx],N=narrRef669.current||{};
     try{const c=opt.cons||{};
       if(c.marcatura)N.marcatura=Math.max(0,(N.marcatura|0)+c.marcatura);
@@ -4339,6 +4353,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   },[_affermaPallone811]);
 
   const codaPiano816Ref=useRef([]);/* [7.816.0] le battute di piano rifiutate dalla scheda aperta, in attesa della chiusura */
+  const codaAltre618Ref=useRef([]),seq618Ref=useRef(0),scVista618Ref=useRef(null);/* [giro 618] le altre righe rifiutate dalla scheda a schermo · ordine d'arrivo · la scelta davvero entrata nel banner */
   const codaGol601Ref=useRef([]);/* [giro 601] le righe «X segna» del gol dell'eroe rifiutate dalla scheda aperta: escono TUTTE alla chiusura */
   /* [7.926 collaudo PO: prima che escano le scelte ci deve essere un secondo o due, altrimenti si clicca una
      scelta non voluta] Il dito che ha appena premuto una freccia del D-pad ricade dove compare la prima
@@ -4362,7 +4377,16 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
        via la scelta. Adesso e' la riga a farsi da parte: finche' c'e' una domanda aperta, la cronaca
        non scrive. La scelta si chiude quando il giocatore decide o quando scade il suo tempo — che
        sono gli unici due modi in cui deve chiudersi. */
-    if(!sc&&intxPendRef681.current){if(typeof window!=='undefined'){try{window.__CPM_SC681_REF=(window.__CPM_SC681_REF||0)+1;if(window.__CPM_REC&&(window.__CPM_RIF601=window.__CPM_RIF601||[]).length<80)window.__CPM_RIF601.push({t:(t??clockRef.current)|0,txt:String(text||'').slice(0,90),ph:phaseRef.current||null});}catch(_e){}}/* [giro 601, solo collaudo] testimone delle righe rifiutate dalla scelta aperta */
+    /* [giro 618 PO-784 — LE ALTRE RIGHE RIFIUTATE DALLA SCHEDA ASPETTANO, COME QUELLE DEL GOL. Rosso __CPM_NO_G618]
+       Misurato (righe-cronaca-618.mjs, partite vere con la partita ferma sulla scheda come nel gioco vero, 6 partite): 12 righe rifiutate
+       dalla scheda a schermo, 12 mai entrate nel banner (tiri, parate, falli, rimesse, seconda voce). Solo piano (7.816) e gol
+       (601/608) avevano una coda. Ora ogni riga rifiutata si accoda ed esce alla chiusura (scelta, scadenza, fischio finale col
+       giro 44), insieme alle altre due code e nell'ordine d'arrivo. La regola 7.686 resta: sopra la domanda non scrive nessuno. */
+    const _no618=(typeof window!=='undefined'&&!!window.__CPM_NO_G618);const _P618=intxPendRef681.current;
+    const _vis618=!!(_P618&&_P618.sc&&_P618.sc===scVista618Ref.current);/* [solo testimone] la riga con la scelta e' gia' entrata nel banner? */
+    if(!sc&&_P618){if(typeof window!=='undefined'){try{window.__CPM_SC681_REF=(window.__CPM_SC681_REF||0)+1;if(window.__CPM_REC&&(window.__CPM_RIF601=window.__CPM_RIF601||[]).length<80)window.__CPM_RIF601.push({t:(t??clockRef.current)|0,txt:String(text||'').slice(0,90),ph:phaseRef.current||null,vis:_vis618?1:0});}catch(_e){}}
+      /* [giro 601, solo collaudo] testimone delle righe rifiutate dalla scelta aperta (giro 618: + vis) */
+      const _s618=++seq618Ref.current;/* [giro 618] ordine d'arrivo, per l'uscita alla chiusura */
       /* ⚠️ [7.816.0 — S4 v2: LA RIGA DI PIANO NON SI PERDE, SI ACCODA. Rosso __CPM_NO816]
          Con la battuta che esce subito (7.812 v3) la scheda aperta la rifiuta in modo sincrono: misurato 6/24 e 5/20
          battute rifiutate (25%), occasioni complete 5/8 e 4/7. La scheda va protetta (7.686), ma l'azione non deve
@@ -4371,11 +4395,12 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
          dell'eroe su 8 (61', 89') senza la riga «X segna su assist di …» in cronaca, perche' una scheda della cronaca era aperta e la
          riga veniva rifiutata (testimone __CPM_RIF601); momento chiave e pagella invece c'erano. Ora quella riga si accoda e esce
          quando la scheda si chiude, come le battute di piano, ma senza tetto. */
-      if(opts&&opts.gol601&&!(typeof window!=='undefined'&&window.__CPM_NO_G601B)){try{codaGol601Ref.current.push({text,color,t});}catch(_e601){}}
-      if(opts&&opts.piano&&!(opts.gol601&&!(typeof window!=='undefined'&&window.__CPM_NO_G601B))&&!(typeof window!=='undefined'&&window.__CPM_NO816)){/* [giro 608] una riga del gol gia' in coda non entra anche fra le battute di piano (che hanno il tetto di tre) */try{codaPiano816Ref.current.push({text,color,t});if(typeof window!=='undefined'&&window.__CPM_REC){try{window.__CPM_CODA816=(window.__CPM_CODA816||0)+1;}catch(_e){}}}catch(_e816){}}
+      if(opts&&opts.gol601&&!(typeof window!=='undefined'&&window.__CPM_NO_G601B)){try{codaGol601Ref.current.push({text,color,t,s:_s618});}catch(_e601){}}
+      if(opts&&opts.piano&&!(opts.gol601&&!(typeof window!=='undefined'&&window.__CPM_NO_G601B))&&!(typeof window!=='undefined'&&window.__CPM_NO816)){/* [giro 608] una riga del gol gia' in coda non entra anche fra le battute di piano (che hanno il tetto di tre) */try{codaPiano816Ref.current.push({text,color,t,s:_s618});if(typeof window!=='undefined'&&window.__CPM_REC){try{window.__CPM_CODA816=(window.__CPM_CODA816||0)+1;}catch(_e){}}}catch(_e816){}}
+      if(!_no618&&!(opts&&opts.gol601&&!(typeof window!=='undefined'&&window.__CPM_NO_G601B))&&!(opts&&opts.piano&&!(typeof window!=='undefined'&&window.__CPM_NO816))&&String(text||"").trim()){try{codaAltre618Ref.current.push({text,color,t,s:_s618});}catch(_e618){}}/* [giro 618] ogni altra riga rifiutata (esito di scena, riga di gioco, seconda voce) aspetta la chiusura */
       return;}/* [7.721 strumentazione] righe RIFIUTATE perche' c'e' una scelta aperta */
     if(sc&&typeof window!=='undefined'){try{window.__CPM_SC681_IN=(window.__CPM_SC681_IN||0)+1;}catch(_e){}}/* [7.721 strumentazione] righe con scelta ENTRATE nel banner */
-    if(typeof window!=='undefined'&&window.__CPM_REC){try{(window.__CPM_CRO802=window.__CPM_CRO802||[]).push({t:(t??clockRef.current)|0,txt:String(text||""),sc:sc?1:0});}catch(_e802){}}/* [strumento PLAYTEST] ogni riga che ENTRA nel banner, con il suo minuto: e' l'unica cosa che il player legge davvero. Il registro `chronicle` non porta il testo (solo le righe-fatto lo fanno), quindi ritmo, ripetitivita' ed enfasi della telecronaca non erano misurabili — e cio' che non si misura, nel red team, diventa opinione. Sola lettura sotto __CPM_REC: non tocca stato ne' render. */if(sc)setScFreeze681(true);/* [7.682.0] la partita si ferma qui, e riparte quando la scelta e' presa */setComs(p=>[{text,color,t:t??clockRef.current,sc:sc||null,sci:null,fam:(opts&&opts.fam)||null,chi:(opts&&opts.chi)||null/* [7.919] la riga sa CHI PARLA: senza, il pop-up della scelta non puo' mettere una faccia sulla frase */},...p].slice(0,16));},[]);
+    if(typeof window!=='undefined'&&window.__CPM_REC){try{(window.__CPM_CRO802=window.__CPM_CRO802||[]).push({t:(t??clockRef.current)|0,txt:String(text||""),sc:sc?1:0});}catch(_e802){}}/* [strumento PLAYTEST] ogni riga che ENTRA nel banner, con il suo minuto: e' l'unica cosa che il player legge davvero. Il registro `chronicle` non porta il testo (solo le righe-fatto lo fanno), quindi ritmo, ripetitivita' ed enfasi della telecronaca non erano misurabili — e cio' che non si misura, nel red team, diventa opinione. Sola lettura sotto __CPM_REC: non tocca stato ne' render. */if(sc)scVista618Ref.current=sc;/* [giro 618] la riga con la scelta e' entrata: da qui la scheda e' a schermo */if(sc)setScFreeze681(true);/* [7.682.0] la partita si ferma qui, e riparte quando la scelta e' presa */setComs(p=>[{text,color,t:t??clockRef.current,sc:sc||null,sci:null,fam:(opts&&opts.fam)||null,chi:(opts&&opts.chi)||null/* [7.919] la riga sa CHI PARLA: senza, il pop-up della scelta non puo' mettere una faccia sulla frase */},...p].slice(0,16));},[]);
   addComRef681.current=addCom;scegli681Ref.current=scegli681;
   /* [giro 44 PO-260 — rosso __CPM_NO_POP260] COLLAUDO 3D 169: al fischio era ancora aperta la scheda «Due gol di vantaggio al 84'», sopra
      «Salta premiazione». Una scheda ancora in sospeso quando la partita esce dal gioco per finire (cerimonia o fischio) si chiude con la
@@ -11121,7 +11146,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
        Restano intatti i due motivi per cui l'azzeramento esiste — niente esultanza trascinata nella scena
        dopo, e nessun piano stantio: semplicemente arriva quando l'esultanza e' finita davvero. */
     try{const _rem392=(typeof window!=='undefined'&&window.__CPM_NO392)?0:((_celEndRef.current||0)-performance.now());
-      if(_rem392>80){const _kill392=setTimeout(()=>{try{setCelebPlan(null);}catch(_e){}},Math.min(_rem392,4600));
+      if(_rem392>80){const _kill392=setTimeout(()=>{try{setCelebPlan(null);}catch(_e){}},Math.min(_rem392,(typeof window!=='undefined'&&window.__CPM_NO_G637)?4600:9000));/* [giro 637] l'esultanza lunga (7 s + attesa) non si taglia */
         if(_celKillRef392.current)clearTimeout(_celKillRef392.current);_celKillRef392.current=_kill392;}
       else setCelebPlan(null);}catch(_e392){setCelebPlan(null);}
     goalCelebRef.current=null;// [6.76.0 LMV-L4] niente celeb stantio trascinato all'HL successivo
@@ -11165,6 +11190,12 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
        ramo montaggio — e a chiudere resta solo il 90'. */
     var _esaur500=(nx>=numHLRef.current);
     var _fine500=_esaur500&&(((clockRef.current|0)>=90)||(typeof window!=='undefined'&&window.__CPM_NO500));/* prova del rosso: torna a finire con gli highlight */
+    /* [giro 636 PO-804] il fischio dopo l'ultimo highlight aspetta il debito delle scene come quello del cronometro (7.999.138:
+       «il fischio aspetta che il debito sia saldato, al piu' fino al 97'»). MISURATO (tempo-138, partita «T625-1», S12 seme 2021):
+       scena chiusa al 90' (debito 22, pagati 8), highlight al 91' e fischio da QUI con 14 passi aperti (pagati 206 su 220), due
+       corse su due; il ramo del cronometro non arrivava mai. Ora, col debito aperto, si torna al gioco fluido e il fischio lo da'
+       il cronometro, che paga 8 passi a battito e salda tutto al 96'. Rosso __CPM_NO_G636. */
+    if(_fine500&&brain137()&&!(typeof window!=='undefined'&&(window.__CPM_NO_TEMPO138||window.__CPM_NO_G636))&&(debito202Ref.current|0)>0&&(clockRef.current|0)<97)_fine500=false;
     if(_fine500){cpmEv("fine",{min:clockRef.current|0,causa:((clockRef.current|0)>=90)?"clock":"highlight"});/* [7.500.0 F4] LA CAUSA DEL FISCHIO, non solo il minuto. Tre prove del rosso di fila sono fallite misurando il minuto finale, il calendario degli highlight e la loro coda: nessuno dei tre separa, perche' la coda REATTIVA fa crescere `numHL` in corsa e il vecchio jitter era largo fino a 38 minuti. Cio' che il rimedio cambia per DEFINIZIONE e' chi decide la fine — il cronometro o l'esaurimento dei momenti — e quello si registra. */
       if(!_SIT_TEST&&!(typeof window!=='undefined'&&window.__CPM_FORCED_MODE))_goEndOrCeremony();}// [6.77.0 FLAKE-FIX] mai "ended" (unmount 3D) sotto force-sit; [7.2.0] titolo → premiazione 3D
     else{
@@ -11483,7 +11514,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
          `__CPM_FORCE_SIT` la modalita' forzata fa uscire `handleContinue` alla prima riga.
          Ora si aspetta la fine dichiarata dal piano, con un tetto perche' nulla resti appeso. */
       try{const _rem84=(_celEndRef.current||0)-performance.now();
-        if(_gk76&&_rem84>80){t2=setTimeout(()=>{try{_avanza461();}catch(_e){}},Math.min(_rem84,4600));return;}}catch(_e84){}
+        if(_gk76&&_rem84>80){t2=setTimeout(()=>{try{_avanza461();}catch(_e){}},Math.min(_rem84,(typeof window!=='undefined'&&window.__CPM_NO_G637)?4600:9000));return;}/* [giro 637] tetto alzato per l'esultanza da 7 s */}catch(_e84){}
       _avanza461();
     },dur);
     return()=>{clearTimeout(t);if(t2)clearTimeout(t2);};

@@ -12,13 +12,29 @@
    Il seme 13 porta la scena che lo riproduce (scena 4, tre corse su tre prima della correzione).
      CPM_CHROME=… node portiere-525.mjs   (CPM_SEMI per cambiare le partite) */
 import { spawnSync } from 'node:child_process';
-const SEMI = process.env.CPM_SEMI || '13,2021,101,404';
-function braccio(flag) {
+/* [giro 625 PO-800] VIVAIO di semi: dalla 7.999.250 i quattro semi danno sul treno 0 parate giudicate nel verde e sul banco 2 nel
+   rosso (ne servono 3): non giudicato (treno grande del 5/12, giro 612). Come il giro 603: ogni braccio gioca il vivaio a gruppi di
+   CPM_PAR semi finche' le parate giudicate bastano (rosso: e il tuffo prima del tiro e' visto); il rosso gioca PRIMA i semi che nel
+   verde hanno dato parate. Soglie invariate. CPM_SEMI=... gioca solo quei semi (comportamento di prima). */
+const VIVAIO = (process.env.CPM_SEMI || '13,2021,101,404,7,31,55,77,909,1234,3131,4242,5150,6060,7070,8080').split(',').map(Number);
+const FERMA = !process.env.CPM_SEMI, GRUPPO = +(process.env.CPM_PAR || 4);
+function gruppo(flag, semi) {
   const r = spawnSync(process.execPath, ['misura-410-vere.mjs'], { cwd: new URL('.', import.meta.url).pathname, encoding: 'utf8', maxBuffer: 64 << 20,
-    env: { ...process.env, CPM_SEMI: SEMI, CPM_PAR: process.env.CPM_PAR || '4', CPM_FLAG: flag } });
+    env: { ...process.env, CPM_SEMI: semi.join(','), CPM_PAR: String(GRUPPO), CPM_FLAG: flag } });
   const riga = (r.stdout || '').split('\n').find(l => l.startsWith('JSON525 '));
   if (!riga) { console.log((r.stdout || '').slice(-2000), (r.stderr || '').slice(-2000)); return null; }
-  const { parate, g525 } = JSON.parse(riga.slice(8)); console.log(`    (parate del brain trattenute dal giro 525 nelle scene: ${g525})`);
+  return JSON.parse(riga.slice(8));
+}
+const SEMI_GIOCATI = {};
+function braccio(flag, ordine, basta) {
+  const parate = []; let g525 = 0, giocati = [];
+  for (let i = 0; i < ordine.length; i += FERMA ? GRUPPO : ordine.length) {
+    const semi = ordine.slice(i, FERMA ? i + GRUPPO : ordine.length); const J = gruppo(flag, semi); giocati.push(...semi);
+    if (!J) return null; parate.push(...J.parate); g525 += J.g525 | 0;
+    if (FERMA && basta(parate)) break;
+  }
+  SEMI_GIOCATI[flag || 'verde'] = giocati;
+  console.log(`    (semi giocati ${giocati.join(',')} · parate del brain trattenute dal giro 525 nelle scene: ${g525})`);
   const difetti = parate.map(o => { const d = [];
     if (o.pre > 0) d.push(`il portiere si butta PRIMA del tiro (${o.pre} fotogrammi di clip di parata nella scena prima della reazione)`);
     if (o.terra) d.push(`tuffo gia' a terra al contatto (clip ${o.ct})`);
@@ -26,13 +42,14 @@ function braccio(flag) {
     if (o.vy != null && o.vy < 0.4 && o.by > 0.6) d.push(`corpo steso (bacino ${o.vy}) sotto un pallone a ${o.by}`);
     return { o, d }; });
   for (const { o, d } of difetti) console.log(`    ${d.length ? '✗' : '✓'} seme ${o.sd} scena ${o.hk} ${o.ht} · ${o.act} clip ${o.cur} ${o.ct} · lato ${o.lato} · pallone a ${o.vis} u dal bacino (quota ${o.vy}, pallone ${o.by})${d.length ? ' → ' + d.join('; ') : ''}`);
-  return { n: parate.length, k: difetti.filter(x => x.d.length).length, pre: difetti.filter(x => x.o.pre > 0).length };
+  return { n: parate.length, k: difetti.filter(x => x.d.length).length, pre: difetti.filter(x => x.o.pre > 0).length, semi: parate.map(o => o.sd) };
 }
 const rossoFlag = process.env.__CPM_NO_G525 || process.env.CPM_NO_G525 ? '__CPM_NO_G525' : '';
-console.log(`portiere-525 · partite vere (semi ${SEMI}) · braccio VERDE${rossoFlag ? ' (interruttore acceso: atteso rosso)' : ''}`);
-const V = braccio(rossoFlag);
+console.log(`portiere-525 · partite vere (vivaio ${VIVAIO.join(',')}) · braccio VERDE${rossoFlag ? ' (interruttore acceso: atteso rosso)' : ''}`);
+const V = braccio(rossoFlag, VIVAIO, (P) => P.length >= 3);
 console.log(`portiere-525 · braccio ROSSO (__CPM_NO_G525)`);
-const R = braccio('__CPM_NO_G525');
+const conParate = V ? [...new Set(V.semi)] : [];
+const R = braccio('__CPM_NO_G525', [...conParate, ...VIVAIO.filter(x => !conParate.includes(x))], (P) => P.length >= 3 && P.some(o => o.pre > 0));
 const okV = V && V.n >= 3 && V.k === 0, okR = R && R.n >= 3 && R.pre >= 1;
 console.log(`VERDE: ${V ? `${V.k} difetti su ${V.n} parate giudicate` : 'sonda senza esito'}${V && V.n < 3 ? ' — NON GIUDICATO (meno di 3 parate)' : ''}`);
 console.log(`ROSSO: ${R ? `tuffo prima del tiro in ${R.pre} parate, difetto in ${R.k} su ${R.n} (atteso il tuffo prima del tiro in almeno 1, almeno 3 parate)` : 'sonda senza esito'}`);

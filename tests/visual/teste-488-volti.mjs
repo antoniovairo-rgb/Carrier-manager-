@@ -26,10 +26,11 @@ const SOGGETTI = [84, 858, 129, 12, 15, 5, 9, 773];
 const S = JSON.parse(fs.readFileSync(new URL('./teste-488-soglie.json', import.meta.url)));
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const ctx = await b.newContext({ viewport: { width: 700, height: 700 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
 if (NO488) await p.addInitScript(() => { window.__CPM_NO_G488 = 1; });
+if (process.env.CPM_K589) await p.addInitScript(x => { window.__CPM_K589 = JSON.parse(x); }, process.env.CPM_K589);/* [giro 599] taratura della basetta dal banco */
 await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 });
 const righe = []; let rossi = 0, nonGiud = 0; const gruppi = {};
 for (const n of SOGGETTI) { if (SOLO && !SOLO.includes(n)) continue; const v = MAN.find(x => +x.id.replace(/\D/g, '') === n);
-  const r = await p.evaluate(async ([n, file, pelle, vero]) => { const T = THREE, S0 = TESTE470, L = 360, out = { n };
+  const r = await p.evaluate(async ([n, file, pelle, vero, bb]) => { const T = THREE, S0 = TESTE470, L = 360, out = { n };
     const lab = c => { const f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; const r = f(c[0]), g = f(c[1]), b = f(c[2]); let x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505, y = 0.2126 * r + 0.7152 * g + 0.0722 * b, z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089; const q = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; x = q(x); y = q(y); z = q(z); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; };
     const dE = (a, c) => { const A = lab(a), B = lab(c); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); }, lum = c => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11, med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[s.length >> 1] : NaN; };
     const mediaC = L2 => L2.length ? [0, 1, 2].map(k => L2.reduce((s, c) => s + c[k], 0) / L2.length) : null;
@@ -63,7 +64,7 @@ for (const n of SOGGETTI) { if (SOLO && !SOLO.includes(n)) continue; const v = M
         /* E2 · cucitura guancia → orecchio */
         { let peggio = null; for (const s of [1, -1]) { const I = scatta('piatta', 62 * s, 0), fasce = [[], [], [], [], [], [], []];
             for (let a = 0; a < A.lista.length; a += 2) { const i = A.lista[a], x = A.pos[i * 3], y = A.pos[i * 3 + 1], z = A.pos[i * 3 + 2]; if (y < 1.590 || y > 1.622 || A.or[i] > 0.05 || A.sc[i] > 0.1 || (x - S0.CX) * s <= 0) continue; const az = Math.atan2(Math.abs(x - S0.CX), z - S0.CZ) * 180 / Math.PI, f = Math.floor((az - 34) / 8); if (f < 0 || f > 6) continue; const e9 = d491(x, y, z), cq = I.at(x + orb(x, y, z) + e9[0] + s * 0.0004, y + e9[1], z + e9[2]); if (cq && !(cq[1] > 200 && cq[0] < 60 && cq[2] < 60)) fasce[f].push(cq); }
-            const mc = fasce.map(F2 => F2.length > 25 ? mediaC(F2) : null); if (mc.some(q => !q)) { peggio = null; break; } let mx = 0; for (let f = 0; f < 6; f++) mx = Math.max(mx, dE(mc[f], mc[f + 1])); peggio = Math.max(peggio || 0, mx); }
+            const NF = bb ? 4 : 7, mc = fasce.slice(0, NF).map(F2 => F2.length > 25 ? mediaC(F2) : null); if (mc.some(q => !q)) { peggio = null; break; } let mx = 0; for (let f = 0; f < NF - 1; f++) mx = Math.max(mx, dE(mc[f], mc[f + 1]));/* [giro 599 · PO-686] barbuti (testa con la basetta): le fasce fra 34° e 66°, la guancia DAVANTI alla basetta. Da 62° la barba sale ai capelli come nella figurina e il suo bordo non e' una cucitura (main 3,2/6,6/7,1 su 858/12/773; con la basetta 13,4/21,2/8,4 tutte sul bordo barba). Il braccio rosso NO488 resta sulle sette fasce: li' la basetta non c'e'. CPM_G470_VECCHIO=1 rimette le sette fasce. */ peggio = Math.max(peggio || 0, mx); }
           G.cucitura = peggio === null ? null : +peggio.toFixed(1); }
         /* E4 · mm per texel sul volto, dalla geometria montata */
         { let geo = null; c.av.traverse(m => { if (m.isMesh && m.userData.chioma470 === n) geo = m.geometry; }); if (geo) { const P = geo.attributes.position.array, UV = geo.attributes.uv.array, I2 = geo.index.array, v2 = [];
@@ -75,7 +76,7 @@ for (const n of SOGGETTI) { if (SOLO && !SOLO.includes(n)) continue; const v = M
           for (let y = c0[1] - R0; y <= c0[1] + R0; y++) for (let x = c0[0] - R0; x <= c0[0] + R0; x++) { if ((x - c0[0]) ** 2 + (y - c0[1]) ** 2 > R0 * R0 || x < 0 || y < 0 || x >= I.w || y >= I.h) continue; const i = (y * I.w + x) * 4; if (I.px[i + 1] > 200 && I.px[i] < 60 && I.px[i + 2] < 60) continue; ls.push(I.px[i] * 0.3 + I.px[i + 1] * 0.59 + I.px[i + 2] * 0.11); }
           const m0 = med(ls); G.pepe = ls.length > 2000 ? +(ls.filter(q => q < m0 * 0.85).length / ls.length * 100).toFixed(1) : null; } }
       G.note = RR.note488 || null; return G; };
-    out.lod0 = await giudica('lod0'); out.lod2 = await giudica('lod2'); return out; }, [n, '../../' + v.file, PELLE[n] || null, VOLTI[n + '']]);
+    out.lod0 = await giudica('lod0'); out.lod2 = await giudica('lod2'); return out; }, [n, '../../' + v.file, PELLE[n] || null, VOLTI[n + ''], !NO488 && process.env.CPM_G470_VECCHIO !== '1' && /barba|piena|corta/.test(v.barba) && !/rasato|nessuna|senza/.test(v.barba)]);
   const prove = [], prova = (g, nome, val, ok) => { const giud = !(val === null || val === undefined || Number.isNaN(val)); if (!giud) nonGiud++; prove.push([g, nome, giud ? val : 'non giudicato', giud && ok]); (gruppi[g] = gruppi[g] || []).push(giud && ok); };
   const G0 = r.lod0 || {}, G2 = r.lod2 || {};
   if (G0.errore || G2.errore) { prova('E0', 'testa pronta', null, false); } else {

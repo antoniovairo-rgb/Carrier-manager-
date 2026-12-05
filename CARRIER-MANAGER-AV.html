@@ -1027,6 +1027,33 @@ function FigurinaKorward23({url,tipo,nome,ruolo,col,col2,w,h,titolo,style,rest,c
   /* [giro 108 G180-08] il marchio KORWARD era bianco fisso: sulla cornice d'argento 1,54:1. L'inchiostro lo sceglie il contrasto col fondo della cornice (bianco o notte TINTE.bg). Rosso __CPM_NO_G108_08 */
   const inkMarchio=_no108("08")?"#ffffff":(_rap944("#ffffff",c1)>=_rap944(TINTE.bg,c1)?"#ffffff":TINTE.bg);/* [PO-302 V2] col tema notte TH.text e' chiaro: sulla pillola grigia #e2e8f0 faceva 1,09:1. L'inchiostro lo sceglie il contrasto */
   const ordine=["nome","cognome","ruolo","fisico"];usate.sort((a,b)=>ordine.indexOf(a.k)-ordine.indexOf(b.k));
+  /* [giro 408 · PO-674, foto PO 26/11 «La cornice dell'agente e' sballata»] IL RITRATTO HA UNA CORNICE SOLA. Misura prima
+     (cornice-408, 412 e 1280): senza righe di testo (procuratore nel confronto e nel primo incontro, 58x82; scheda Agente, 38x54)
+     la figurina da album disegnava DUE cornici — il fondo sfumato grigio (3 px ai lati e 10 px in alto, riservati al marchio
+     KORWARD che a quella larghezza non entra: la «fascia vuota in alto») e dentro l'anello bianco del riquadro della foto —
+     e la foto copriva il 72,7% (85,5% a 38 px) del riquadro. Ora, quando la figurina non ha testo, e' un ritratto: la foto
+     riempie tutto il riquadro (cover, volto al 28% dall'alto come prima), un solo filo nella tinta della cornice standard
+     (PO-208: grigio chiaro, c1), disegnato SOPRA la foto con lo stesso raggio, e un raggio unico per cornice e foto.
+     Le figurine con testo (eroe nella home, schede grandi) restano la carta da album. Rosso __CPM_NO_G408 = com'era.
+     Guardiano npm run cornice-408. */
+  if(!usate.length&&!(typeof window!=='undefined'&&window.__CPM_NO_G408)){
+    /* [giro 616, sopra main con giro 531 · PO-728 «Contorno della figurina non si vede bene»] il filo unico segue la regola del 531:
+       cornice chiara (grigio PO-208, contrasto col bianco sotto 1,6:1) → filo scuro TH.cardBorder 1,5 px, che stacca dal fondo bianco
+       del ritratto; cornice scura → filo nella sua tinta. Col rosso __CPM_NO_G531 torna il filo bianco del 531 (il suo braccio rosso). */
+    const filo408=(typeof window!=='undefined'&&window.__CPM_NO_G531)?"1px rgba(255,255,255,0.85)":(_rap944("#ffffff",c1)<1.6?"1.5px "+TH.cardBorder:(w>=64?2:1.5)+"px "+c1);
+    return(
+    <div data-cpm-figurina={tipo} data-cpm-volto="1" data-cpm-cornice408="1" title={titolo||[D.nome,D.cognome].filter(Boolean).join(" ")||undefined}
+      style={{position:"relative",width:w,height:h,flexShrink:0,borderRadius:rag,overflow:"hidden",fontFamily:_FONT23,background:TH.card,
+      boxShadow:w>=140?TH.el3:TH.el1,...style}} {...(rest||{})}>
+      {_g236()&&<div aria-hidden="true" className="fig236" data-iniziali={[D.nome,D.cognome].filter(Boolean).map(x=>String(x).trim().charAt(0).toUpperCase()).join("").slice(0,2)||"·"}
+        style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:FW.black,fontSize:Math.max(10,Math.round(w*0.36)),color:TH.muted,background:"linear-gradient(160deg,"+TH.card+","+TH.track+")"}}/>}
+      <img src={url} alt={[D.nome,D.cognome].filter(Boolean).join(" ")} width={w} height={h} loading="lazy" decoding="async"
+        onError={_g236()?(e=>{try{e.currentTarget.style.visibility="hidden";}catch(_e){}}):undefined}
+        style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",objectPosition:"50% 28%",display:"block",borderRadius:rag}}/>
+      <div aria-hidden="true" data-cpm-filo408="1" style={{position:"absolute",inset:0,borderRadius:rag,pointerEvents:"none",zIndex:3,
+        boxShadow:"inset 0 0 0 "+filo408}}/>
+    </div>);
+  }
   return(
     <div data-cpm-figurina={tipo} data-cpm-volto="1" data-cpm-fig-piena={usate.length>=3?"1":undefined} title={titolo||[D.nome,D.cognome].filter(Boolean).join(" ")||undefined}
       style={{position:"relative",width:w,height:h,flexShrink:0,borderRadius:rag,overflow:"hidden",fontFamily:_FONT23,
@@ -4498,6 +4525,15 @@ function pickTelecronisti(seed){const i=Math.abs(hashStr(String(seed||"x")))%TEL
    stacco in corsa (header_diving), sterzata (dribble_outside), doppio passo (double_step) e roulette (roulette) come preparazione del
    doppio gesto, lancio smarcante (pass_lofted). Restano fuori, dichiarate: tackle/press e tackle/call (clip nulla in GESTI). */
 const _r068=()=>!(typeof window!=='undefined'&&window.__CPM_NO_REG068);
+/* [giro 623 PO-798, decisione PO 05/12 «Farli uscire anche in partita normale, ogni tanto e solo per chi ha dribbling alto»] MISURATO
+   (misura-623-vere, 6 partite vere su salvataggi con dribbling 55/68/86: 37 scene del motore, 0 con tacco o rabona; gesti-motore-068:
+   heel e cross_rabona raggiunti solo dal catalogo scritto). Tacco (fra le linee, spalle alla porta) e rabona (fascia) entrano nei
+   registri solo da dribbling 78 in su e solo in una quota delle scene, decisa dal SEME della scena (c.g623, nessun sorteggio in piu'):
+   12% a 78, 20% a 86, tetto 30%; in quella quota pesa 0,8 come un'opzione normale. Prima taratura (peso basso sempre, 0,15-0,30)
+   misurata male: 7 scene su 32-44 a dribbling 86 con ENTRAMBI i pesi, perche' in partita i registri hanno spesso 3-4 opzioni vive e
+   anche un peso piccolo entra fra le tre scelte. La quota col seme tiene la frequenza qualunque sia la forma del registro. Se la clip del gesto e' scollegata (gestoCollegato) l'opzione non esce. Nessun sorteggio in piu': cambia solo il
+   peso dentro la scelta seminata. Rosso __CPM_NO_G623. */
+const _w623=(c,g)=>{if(typeof window!=='undefined'&&window.__CPM_NO_G623)return 0;if(typeof gestoCollegato==='function'&&!gestoCollegato(g))return 0;const d=+(c&&c.drb)||0;if(d<78)return 0;const q=Math.min(0.3,0.12+(d-78)*0.01);return (+(c&&c.g623)||0)<q?0.8:0;};
 const P6_CONCLUSIONE=[
   {k:'potenza',l:'💥 Tiro di potenza',st:'tiro',b:-3,rew:'goal',fail:'miss',n:14,w:(c)=>1.2},
   {k:'piazzato',l:'🎯 Piazzato nell\'angolo basso',st:'tecnica',b:4,rew:'goal',fail:'miss',n:12,w:(c)=>c.press<1.5?1.4:0.9},
@@ -4524,6 +4560,7 @@ function _rew95(t){return (t&&t.drb&&!(typeof window!=='undefined'&&window.__CPM
 function _p6Costruisci(occ,player,seed,REG,c,titoli,intro,zones,ctx,tipo,ancora){
   let h=(seed>>>0)||1;const rnd=()=>{h=(Math.imul(h^(h>>>15),2246822507)+0x9e3779b9)>>>0;return (h>>>8)/16777216;};
   const stat=(k)=>{try{return +((player&&player.stats&&player.stats[k])||60);}catch(_e){return 60;}};
+  if(c&&typeof c==='object'){c.drb=stat('dribbling');c.g623=(Math.imul((seed>>>0)^0x5bd1e995,2654435761)>>>0)%1000/1000;}/* [giro 623 PO-798] il dribbling dell'eroe arriva ai pesi del registro */
   const pool=REG.map(t=>({t,w:t.w(c)*(0.6+stat(t.st)/100)*_pesoStile67(player,t)})).filter(o=>o.w>0);
   const scelte=[];
   while(scelte.length<3&&pool.length){const tot=pool.reduce((a,o)=>a+o.w,0);let r=rnd()*tot,i=0;for(;i<pool.length-1;i++){r-=pool[i].w;if(r<=0)break;}
@@ -4589,6 +4626,7 @@ const P6_SPALLE=[
   {k:'sponda',l:(c)=>'🤝 Sponda di prima per '+c.ric,st:'passaggio',b:3,rew:'assist',fail:'intercept',n:8,w:(c)=>c.ric?1.2:0},
   {k:'fallo',l:'😤 Resisti alla carica e cerca il fallo',st:'fisico',b:2,rew:'assist',fail:'intercept',n:9,w:(c)=>0.9},/* come «Dribbling provocatorio — il fallo c'è!» del catalogo: rew assist, falloCercato dal factory */
   {k:'potenza',l:'💥 Tiro di potenza di prima',st:'tiro',b:-6,rew:'goal',fail:'miss',n:14,w:(c)=>0.6},
+  {k:'tacco',l:(c)=>'🦶 Colpo di tacco per '+(c.ricVicino||'il compagno'),st:'tecnica',b:1,rew:'assist',fail:'intercept',n:10,w:(c)=>_w623(c,'tacco')},/* [giro 623 PO-798] */
 ];
 function scenaDalMotoreSpalle(occ,player,seed){
   try{if(typeof window!=='undefined'&&(window.__CPM_NO_P6S||window.__CPM_NO_P6))return null;}catch(_e){}
@@ -4625,6 +4663,7 @@ const P6_FASCIA=[
   {k:'sterzata',l:'🌀 Sterzata esterna e cross',st:'dribbling',b:-2,rew:'assist',fail:'intercept',n:15,w:(c)=>_r068()&&c.press>=1?0.7:0},
   {k:'doppiopasso',l:'🌀 Doppio passo e cross',st:'dribbling',b:-2,rew:'assist',fail:'intercept',n:15,w:(c)=>_r068()&&c.press>=1?0.7:0},
   {k:'appoggio',l:(c)=>'🤝 Appoggio corto per '+(c.ricVicino||'il compagno'),st:'passaggio',b:5,rew:'assist',fail:'intercept',n:7,w:(c)=>0.7},
+  {k:'rabona',l:'🦶 Cross di rabona',st:'tecnica',b:-3,rew:'assist',fail:'intercept',n:14,w:(c)=>_w623(c,'rabona')},/* [giro 623 PO-798] */
 ];
 const P6_LINEE=[
   {k:'filtrante',l:(c)=>'🎯 Filtrante per '+c.ric,st:'passaggio',b:2,rew:'assist',fail:'intercept',n:10,w:(c)=>c.ric?1.5:0},
@@ -4633,6 +4672,7 @@ const P6_LINEE=[
   {k:'fuori',l:'💥 Tiro da fuori',st:'tiro',b:-6,rew:'goal',fail:'miss',n:14,w:(c)=>c.press<2?1:0.6},
   {k:'conduci',l:'🏃 Conduci palla al piede e tira',st:'velocità',b:-2,rew:'goal',fail:'intercept',n:16,w:(c)=>c.press<1.5?1:0.5},
   {k:'finta',l:'🌀 Finta e cambio di passo',st:'dribbling',b:0,rew:'assist',fail:'intercept',n:14,w:(c)=>c.press>=1?1:0.6,drb:1},/* [giro 95 D2] drb: si gioca da dribbling (_rew95) */
+  {k:'tacco',l:(c)=>'🦶 Colpo di tacco per '+(c.ricVicino||'il compagno'),st:'tecnica',b:1,rew:'assist',fail:'intercept',n:10,w:(c)=>c.ricVicino?_w623(c,'tacco'):0},/* [giro 623 PO-798] */
 ];
 function scenaDalMotoreFascia(occ,player,seed){
   try{if(typeof window!=='undefined'&&(window.__CPM_NO_P6F||window.__CPM_NO_P6))return null;}catch(_e){}
@@ -6261,7 +6301,18 @@ function generateTransferOffer(player,pref){
     moralBonus=clamp(Math.round(2+_gp*0.5+Math.max(0,_rNew-_rNow351)*4+Math.max(0,_wr-1)*15-Math.max(0,_rNow351-_rNew)*3-_lp*0.15),1,20);
     growthBonus=clamp(Math.round(3+_gp*0.3+(_rNew-_rNow351)*2+(club.p>=80?2:0)),1,15);
   }
-  return{club,type,minutaggio,moralBonus,growthBonus,prestigeRatio:club.p/Math.max(1,currentP),wage,duration,...((isLoanOpt||isLoanObl)?{buyClause:_buyClause,minMatches:_minMatches}:{})};
+  const _o448={club,type,minutaggio,moralBonus,growthBonus,prestigeRatio:club.p/Math.max(1,currentP),wage,duration,...((isLoanOpt||isLoanObl)?{buyClause:_buyClause,minMatches:_minMatches}:{})};
+  /* [giro 448, PO-652 — dubbio 4 del giro 351] REGISTRO DELLE OFFERTE, INERTE come il libro mastro del 7.496: solo un push dentro
+     try/catch, il gioco non lo legge mai. Ogni offerta generata (finestra estiva, inverno, lista trasferimenti, saga, agente) lascia
+     una riga `cpmEv("offerta")` con il giocatore di oggi e i termini proposti: la sonda offerte-448 la raccoglie su carriere simulate
+     per contare quanto spesso capita ogni tipo e se le regole del giro 351 reggono su carriere vere. `n448` numera le offerte della
+     pagina (il registro e' un anello da 400 voci e si svuota a ogni partita dal vivo: la sonda lo legge a ogni settimana). */
+  try{if(typeof cpmEv==="function"&&!(typeof window!=="undefined"&&window.__CPM_NO_G448)){/* rosso __CPM_NO_G448: registro spento, il guardiano offerte-448 deve dichiararsi CIECO */generateTransferOffer._n448=(generateTransferOffer._n448||0)+1;
+    cpmEv("offerta",{n448:generateTransferOffer._n448,s:player.season||1,w:player.week||1,ovr:pOvr,eta:player.age||null,ruolo:player.squadRole||null,
+      pro:(player.proStatus||"u18"),svinc:!!player.contractExpired,da:(player.club&&player.club.id)||null,daP:currentP,daLg:(player.club&&player.club.lg)||null,
+      a:club.id||null,aN:club.n||null,aP:club.p,aLg:club.lg||null,tipo:type,min:minutaggio,mor:moralBonus,cre:growthBonus,stip:wage,
+      stipOggi:(player.contract&&player.contract.wage)||null,durOggi:(player.contract&&player.contract.duration)||null,dur:duration,g351:_g351,pref:(pref&&pref.mode)||null});}}catch(_e448){}
+  return _o448;
 }
 // Generate pro contract offers at end of U18 career
 function generateProContracts(player){
@@ -6456,7 +6507,7 @@ function capDiary(a){try{if(!Array.isArray(a)||a.length<=DIARY_CAP)return a;
   const cur=a.reduce((m,e)=>Math.max(m,(e&&e.season)|0),0);
   let r=a.filter(e=>!e||((e.season|0)>=cur-1)||!_DIARY_MINORI.has(e.type));
   return r.length>DIARY_CAP?r.slice(-DIARY_CAP):r;}catch(_e){return Array.isArray(a)?a.slice(-DIARY_CAP):a;}}
-const GAME_VERSION="7.999.255";/* [7.999.255] Rilascio a mano (PO 04/12 «rilasci senza sosta»): al tramonto le orbite e la piega sotto le sopracciglia non sono piu' scure (giro 604, PO-775, guardiano orbite-604; macchie-556 aggiustato solo nella prova spenta, soglie invariate). Solo controlli: il viso di Keith Carr e' gia' scuro nel ritratto, nuovo guardiano pelle-606 (giro 606, PO-780). In cronaca la riga di un gol ambientale (nostro o loro) non si perde piu' quando c'e' una scheda di scelta aperta (giro 608, PO-781, guardiano gol-cronaca-608). Solo controlli: ball-jump-census riparato, 22/26 scene nel tetto di 15 minuti (giro 609, PO-643, riporta il giro 446). Nell'intercetto di gi158 il piede del difensore arriva sul pallone: la causa era la clip mx-soccer-tackle-3 (giro 607, PO-779, guardiano piede-598 esteso). Nell'allungo l'eroe arriva al pallone alto (giro 605, PO-778, guardiano allungo-605). *//* [7.999.236] rilascio manuale (PO 04/12 «rilasci senza sosta»): nella rassegna di fine partita «Assist serviti a» e «Gol su assist di» stanno affiancate quando ci sono entrambe, la scheda 2 torna nel tetto (1,35 → 1,27 schermi a 375x667); finale-202 non e' piu' cieco (giro 536 = porto del giro 386, PO-516; rosso __CPM_NO_G386). *//* [7.999.235] rilascio manuale (PO 04/12 «rilasci senza sosta»): la zona Europa ha una regola sola (colori della classifica, ambizione e qualificazione vera: primi 2 nelle leghe senza serie B), dove la zona non esiste conta la distanza dall'obiettivo del club (decisione PO 04/12) e il confronto progetto/posizione parte dall'8a giornata (giro 530, PO-726 + PO-741; guardiano europa-530, rosso __CPM_NO_G530). *//* [7.999.234] rilascio manuale (PO 04/12 «rilasci senza sosta»): negli acquisti e investimenti i tasti COMPRA/FONDA sono spenti quando sul conto mancano i soldi (giro 528, PO-721; guardiano acquisti-528); la finestra del confronto col procuratore sta in una schermata del telefono e le figurine hanno un contorno che stacca (giro 531, PO-728; guardiano confronto-531); la cronaca in partita col testo grande non perde la fine della frase (giro 533, PO-732; guardiano cronaca-testo-533). *//* [7.999.233] rilascio manuale (PO 04/12 «rilasci senza sosta»): all'ingresso dal tunnel niente piu' parete nera dietro la bocca negli stadi senza copertura, il pannello LED col nome dello stadio non si disegna piu' sul lato del tunnel (giro 529, PO-722 b; guardiano tunnel-529, rosso __CPM_NO_G529). *//* [7.999.232] rilascio manuale (PO 04/12 «rilasci senza sosta»): la banda del trofeo non ripete piu' il titolo («CAMPIONI! · CAMPIONI!»), la promozione dice «PROMOSSI!» e una finale vinta ai rigori prende nome e tipo del trofeo in palio (giro 527, PO-704; guardiano titoli-527, rosso __CPM_NO_G527). *//* [7.999.231] rilascio manuale (PO 03/12 23:13): nelle scene il portiere avversario non si tuffa piu' prima del tiro, la parata la suona solo il canale di reazione (giro 525, PO-676; guardiano portiere-525, rosso __CPM_NO_G525); fascia bianca fra capelli e fronte misurata sulle teste nuove, non riprodotta (giro 526, PO-678, solo banco; guardiano capelli-526). *//* [7.999.230] rilascio manuale (PO 03/12 «unisci e rilascia i giri finiti»): il compagno che incorna il cross sale con la clip di testa, non con quella di corsa (giro 523 = porto della parte PO-664 del 380; guardiano testa-380); maxischermo delle curve misurato su tutte le 14 tipologie di stadio, difetto PO-593 non riprodotto (giro 521, solo banco; guardiano tabellone-521). *//* [7.999.229] rilascio manuale (PO 03/12 «non fermiamoci mai»): con «Simula» la presentazione al club nuovo apre la sala stampa prima di simulare (giro 522, PO-659; guardiano presentazione-522); il fallo cercato dall'eroe dà rigore in area e punizione fuori, per noi (giro 524 = porto del 389, PO-671; guardiano fallo-389). *//* [7.999.228] rilascio manuale su decisione del PO (03/12): difesa sui volti neri (giro 520: chiome con attributi propri, autodifesa su trame e tele perse, testimone TESTE520 nella nota del taccuino, interruttori da indirizzo ?no508= ?teste=0 ?no520=1; guardiano volti-difesa-520) + custode della notte che fissa la notte all'avvio (giro 519; guardiano notte-519). *//* [7.999.227] rilascio manuale su decisione del PO (03/12 «Rilascio a mano + giro sul custode», «514+516+517+518»): treno più veloce (giro 514: 18 macchine, parti da 35 min, completo 206→158 min); presentatori del galà di nuovo interi (giro 516: sviluppoColore178 sui GLB interfogliati del giro 403); testi delle card chiare leggibili (giro 517, contrasto ≥4,5:1); ritiro con una scena 3D diversa per pagina, cartelloni, spettatori, gazebo e niente scorrimento (giro 518); guardiano volti-neri-515. *//* [7.999.226] rilascio manuale su decisione del PO (02/12 «Rilascia subito»): vagone lavoro/209 — serata di presentazione (PO-715), torri e folla 3D (PO-716), tasti in partita (PO-717), giri 495-501/503/505; riparazioni del giro 508 (memoria delle teste, clone lento, registro GLB) unite alle teste 224/225 (giro 511); giro 513: l'eroe nel tiro caricato avanza dove guarda il corpo (niente piede che pattina). Trenino 46928740000: 399/448 verdi, rossi residui dichiarati dal PO. *//* [7.999.225] rilascio manuale su decisione del PO (01/12 «più deciso, poi rilascio»): prepartita (PO-724) — tasto «Gioca solo i momenti salienti» quasi pieno nel colore del club con bordo a riflesso, fulmine grande e lampo ogni 4,8 s (spento con riduci animazioni), testo chiaro/scuro scelto per contrasto ≥4,5:1 (giro 510); schermata compattata, «Torna alla home» nello schermo su 412x838/375x762/360x780 (giro 509). Guardiano prepartita-509, rossi __CPM_NO_G509/__CPM_NO_G510. *//* [7.999.224] rilascio manuale su decisione del PO (01/12 «rilascia così i volti»): teste pronte prima del fischio (giro 502: pre-cottura nel prepartita, memoria su disco, capelli lisci) + nasi meno sporgenti, attaccatura dei capelli come la figurina, ciuffo senza punte (giro 507). Guardiani volti-507, teste-502. *//* [7.999.223] rilascio manuale su decisione del PO (30/11 «Rilascio a mano senza treno»): teste nuove dei giocatori ACCESE di default (giri 488→491→493→496: volti dalla figurina, forma del volto, capelli corti, chiazze, cottura a fette senza blocchi; ritirata __CPM_NO_TESTE496 o localStorage cpm-teste496=0). */
+const GAME_VERSION="7.999.258";/* [7.999.258] giro 635 (PO-810): a mercato chiuso l'offerta scade (mercato-635) · giro 636 (PO-804): il fischio dopo l'ultimo highlight aspetta il debito delle scene (tempo-138 verde) · giro 630 (PO-782): pelle-240 confronta le teste cotte col ritratto · giro 637 (PO-820): esultanze lunghe e corali nei gol decisivi (esultanze-637) · giro 633 (PO-806): il riquadro dell'offerta e la firma dicono la classifica vera della lega (offerta-633) */ /* 7.999.257 *//* [7.999.257] Rilascio a mano (PO 04/12 «rilasci senza sosta»): con una scheda di scelta a schermo le righe di cronaca rifiutate aspettano la chiusura invece di perdersi (giro 618, PO-784, guardiano righe-cronaca-618); lo staff ha la sua statura, il mister non prende piu' quella da giocatore (giro 622, PO-796, guardiano mister-622). Solo controlli: cinque strumenti del treno riparati e i 25 rossi di stanotte spiegati (giro 612, PO-787). Sulle barbe piene la basetta e' meno scura, scarto da 24,6 a 17,6 punti (giro 620, PO-773, guardiano basetta-620); caschetti e capelli lunghi coprono l'orecchio e i volti femminili non sembrano maschili (giro 624, PO-776, guardiano teste-624).  · giro 625 (PO-800): 7 guardiani su 9 riallineati alle partite nuove col vivaio di nomi · giro 627 (PO-783): guance senza chiazze scure al tramonto (guance-627) · giro 623 (PO-798): tacco e rabona anche in partita normale per chi ha dribbling 78+ (gesti-motore-068) · giro 626 (PO-789): sul pallonetto l'intercetto si chiude sul piede del difensore (piede-598, rosso626) · giro 634 (bug ovunque): miglior livello, capolista, gradino delle ultime 5 e importi corretti (bug-ovunque) *//* [7.999.236] rilascio manuale (PO 04/12 «rilasci senza sosta»): nella rassegna di fine partita «Assist serviti a» e «Gol su assist di» stanno affiancate quando ci sono entrambe, la scheda 2 torna nel tetto (1,35 → 1,27 schermi a 375x667); finale-202 non e' piu' cieco (giro 536 = porto del giro 386, PO-516; rosso __CPM_NO_G386). *//* [7.999.235] rilascio manuale (PO 04/12 «rilasci senza sosta»): la zona Europa ha una regola sola (colori della classifica, ambizione e qualificazione vera: primi 2 nelle leghe senza serie B), dove la zona non esiste conta la distanza dall'obiettivo del club (decisione PO 04/12) e il confronto progetto/posizione parte dall'8a giornata (giro 530, PO-726 + PO-741; guardiano europa-530, rosso __CPM_NO_G530). *//* [7.999.234] rilascio manuale (PO 04/12 «rilasci senza sosta»): negli acquisti e investimenti i tasti COMPRA/FONDA sono spenti quando sul conto mancano i soldi (giro 528, PO-721; guardiano acquisti-528); la finestra del confronto col procuratore sta in una schermata del telefono e le figurine hanno un contorno che stacca (giro 531, PO-728; guardiano confronto-531); la cronaca in partita col testo grande non perde la fine della frase (giro 533, PO-732; guardiano cronaca-testo-533). *//* [7.999.233] rilascio manuale (PO 04/12 «rilasci senza sosta»): all'ingresso dal tunnel niente piu' parete nera dietro la bocca negli stadi senza copertura, il pannello LED col nome dello stadio non si disegna piu' sul lato del tunnel (giro 529, PO-722 b; guardiano tunnel-529, rosso __CPM_NO_G529). *//* [7.999.232] rilascio manuale (PO 04/12 «rilasci senza sosta»): la banda del trofeo non ripete piu' il titolo («CAMPIONI! · CAMPIONI!»), la promozione dice «PROMOSSI!» e una finale vinta ai rigori prende nome e tipo del trofeo in palio (giro 527, PO-704; guardiano titoli-527, rosso __CPM_NO_G527). *//* [7.999.231] rilascio manuale (PO 03/12 23:13): nelle scene il portiere avversario non si tuffa piu' prima del tiro, la parata la suona solo il canale di reazione (giro 525, PO-676; guardiano portiere-525, rosso __CPM_NO_G525); fascia bianca fra capelli e fronte misurata sulle teste nuove, non riprodotta (giro 526, PO-678, solo banco; guardiano capelli-526). *//* [7.999.230] rilascio manuale (PO 03/12 «unisci e rilascia i giri finiti»): il compagno che incorna il cross sale con la clip di testa, non con quella di corsa (giro 523 = porto della parte PO-664 del 380; guardiano testa-380); maxischermo delle curve misurato su tutte le 14 tipologie di stadio, difetto PO-593 non riprodotto (giro 521, solo banco; guardiano tabellone-521). *//* [7.999.229] rilascio manuale (PO 03/12 «non fermiamoci mai»): con «Simula» la presentazione al club nuovo apre la sala stampa prima di simulare (giro 522, PO-659; guardiano presentazione-522); il fallo cercato dall'eroe dà rigore in area e punizione fuori, per noi (giro 524 = porto del 389, PO-671; guardiano fallo-389). *//* [7.999.228] rilascio manuale su decisione del PO (03/12): difesa sui volti neri (giro 520: chiome con attributi propri, autodifesa su trame e tele perse, testimone TESTE520 nella nota del taccuino, interruttori da indirizzo ?no508= ?teste=0 ?no520=1; guardiano volti-difesa-520) + custode della notte che fissa la notte all'avvio (giro 519; guardiano notte-519). *//* [7.999.227] rilascio manuale su decisione del PO (03/12 «Rilascio a mano + giro sul custode», «514+516+517+518»): treno più veloce (giro 514: 18 macchine, parti da 35 min, completo 206→158 min); presentatori del galà di nuovo interi (giro 516: sviluppoColore178 sui GLB interfogliati del giro 403); testi delle card chiare leggibili (giro 517, contrasto ≥4,5:1); ritiro con una scena 3D diversa per pagina, cartelloni, spettatori, gazebo e niente scorrimento (giro 518); guardiano volti-neri-515. *//* [7.999.226] rilascio manuale su decisione del PO (02/12 «Rilascia subito»): vagone lavoro/209 — serata di presentazione (PO-715), torri e folla 3D (PO-716), tasti in partita (PO-717), giri 495-501/503/505; riparazioni del giro 508 (memoria delle teste, clone lento, registro GLB) unite alle teste 224/225 (giro 511); giro 513: l'eroe nel tiro caricato avanza dove guarda il corpo (niente piede che pattina). Trenino 46928740000: 399/448 verdi, rossi residui dichiarati dal PO. *//* [7.999.225] rilascio manuale su decisione del PO (01/12 «più deciso, poi rilascio»): prepartita (PO-724) — tasto «Gioca solo i momenti salienti» quasi pieno nel colore del club con bordo a riflesso, fulmine grande e lampo ogni 4,8 s (spento con riduci animazioni), testo chiaro/scuro scelto per contrasto ≥4,5:1 (giro 510); schermata compattata, «Torna alla home» nello schermo su 412x838/375x762/360x780 (giro 509). Guardiano prepartita-509, rossi __CPM_NO_G509/__CPM_NO_G510. *//* [7.999.224] rilascio manuale su decisione del PO (01/12 «rilascia così i volti»): teste pronte prima del fischio (giro 502: pre-cottura nel prepartita, memoria su disco, capelli lisci) + nasi meno sporgenti, attaccatura dei capelli come la figurina, ciuffo senza punte (giro 507). Guardiani volti-507, teste-502. *//* [7.999.223] rilascio manuale su decisione del PO (30/11 «Rilascio a mano senza treno»): teste nuove dei giocatori ACCESE di default (giri 488→491→493→496: volti dalla figurina, forma del volto, capelli corti, chiazze, cottura a fette senza blocchi; ritirata __CPM_NO_TESTE496 o localStorage cpm-teste496=0). */
 /* [giro 63 PO-072 DT-01] Le note di versione 7.4xx-7.999.x che stavano qui (433 righe di soli commenti, 799 KB) sono in docs/archivio/note-versione-src07.md. */
 const SAVE_VERSION=9;// v9 [7.6.0 FASE 2]: clubEvo (evoluzione pluriennale del club: fanbase/stadiumTier/budget/seasonsTop-Low) — migration retro-compatibile. v8 [5.81.0 BIL-3b]: bankBalance (stipendio accumulato, €) + perkTrainer/perkNutrition (staff personale) — migration retro-compatibile. v7: player.foot
 /* [giro 545 PO-573, porto del giro 399] SALVATAGGIO DI UNA VERSIONE PIU' NUOVA. Prima veniva aperto e ritimbrato
@@ -8129,7 +8180,21 @@ function fatti183(p,r,posta){
 }
 const _POSTA183=["f_derby","f_ex","f_rivale","f_vertice","f_titolo","f_salvezza","f_scontro","f_finale","f_presenze","f_traguardo_gol","f_rientro","f_contratto","f_coppa","f_europa","f_nazionale"];
 /* memoria della stagione nel salvataggio: hash delle domande gia' fatte */
-const hIv183=q=>hashStr(String((q&&q.q)||q||""));
+/* [giro 378 · PO-656, stessa regola della «Tua storia» (giro 362, decisione PO «Sempre il numero»)] «il tuo rivale di sempre»
+   usciva anche alla prima stagione. Le stagioni vere della rivalita' sono le stesse di storyChapter (src/18, _anni355): il minore fra
+   stagioni da professionista (season-proSeason+1) e stagioni del rivale (rival.seasons). Dalla terza «da N stagioni», in seconda
+   «dalla scorsa stagione», in prima nessuna frase sugli anni. Il testo cambia solo all'uscita (testoRivale378): la memoria della
+   stagione (hIv183) resta sul testo del catalogo (_q378), cosi' la domanda non si ripete. Rosso: window.__CPM_NO_G378 = testo di prima. */
+const _no378=()=>{try{return typeof window!=="undefined"&&!!window.__CPM_NO_G378;}catch(_e){return false;}};
+function anniRivale378(p){try{const r=p&&p.rival,sn=(p&&p.season)||1;const aR=Math.max(1,(r&&r.seasons)||1);
+  const aP=(p&&typeof p.proSeason==="number")?Math.max(1,sn-p.proSeason+1):aR;return Math.min(aR,aP);}catch(_e){return 1;}}
+function testoRivale378(p,q){try{
+  if(!q||_no378()||String(q.q||"").indexOf("il tuo rivale di sempre")<0)return q;
+  const n=anniRivale378(p);
+  const chi=n>=3?`il tuo rivale da ${n} stagioni`:n===2?"il tuo rivale dalla scorsa stagione":"il tuo rivale";
+  return{...q,q:String(q.q).replace("il tuo rivale di sempre",chi),_q378:q._q378||q.q};
+}catch(_e){return q;}}
+const hIv183=q=>hashStr(String((q&&(q._q378||q.q))||q||""));
 function memSetIv183(p){const m=p&&p.ivMem183;return new Set((m&&m.s===(p.season||1)&&Array.isArray(m.h))?m.h:[]);}
 function memIv183(p,q){const sn=(p&&p.season)||1;const m=p&&p.ivMem183;const h=(m&&m.s===sn&&Array.isArray(m.h))?m.h:[];const k=hIv183(q);
   return{...p,ivMem183:{s:sn,h:h.indexOf(k)>=0?h:[...h,k].slice(-400)}};}
@@ -8229,7 +8294,7 @@ function intervista183(p,md,r){try{
   const _avv259=(!_no259()&&md&&md.opponentId)?md.opponentId:(r.opponent||"");
   const sorpresa=!posta&&(hashStr((p.name||"")+"|"+(p.season||1)+"|"+(p.week||1)+"|"+_avv259+"|sorpresa183")%8===0);
   if(!posta&&!sorpresa)return{si:false,motivo:"nessuna posta"};
-  const q=scegliPost183(p,r,posta);
+  const q=testoRivale378(p,scegliPost183(p,r,posta));/* [giro 378] */
   if(!q)return{si:false,motivo:"catalogo della stagione esaurito"};
   return{si:true,q,paper:NEWSPAPERS[hashStr((p.name||"")+"|"+(p.week||1)+"|carta183")%NEWSPAPERS.length],motivo:posta||"🎲 Sorpresa"};
 }catch(e){return{si:false,motivo:"errore "+(e&&e.message)};}}
@@ -9388,7 +9453,7 @@ function partitaChiave163(p,md){try{
   const pos=(id,n)=>st.findIndex(t=>t.id===id||(n&&(t.n||t.name)===n));
   const mp=pos(p.club&&p.club.id,p.club&&(p.club.n||p.club.name)),op=pos(md.opponentId,md.opponentName);
   if(mp>=0&&op>=0&&mp<=2&&op<=2)return "⚔️ Scontro al vertice";
-  if(op>=0&&op<=2)return "🏆 Sfida alla capolista";
+  if(op>=0&&op<=2)return (op===0||(typeof window!=="undefined"&&window.__CPM_NO_GBUG2))?"🏆 Sfida alla capolista":"🏆 Sfida a una delle prime tre";/* [giro bug-ovunque] */
   return null;
 }catch(_e){return null;}}
 /* [giro 371 · PO-420] IL CAMPIONATO PARTE DA ZERO. Finche' la squadra non ha giocato una gara di campionato (o sono tutte
@@ -11646,6 +11711,24 @@ function legaDopoTrasferimento212(p,club,ov){
     return{...e,played:true,result:{..._disp,simulated:true}};
   });
   let newStandings=initStandings(lcs);
+  /* [giro 633 · PO-806, PO 05/12 «Qualcuno mente!»] IN UN'ALTRA LEGA SI ENTRA NELLA CLASSIFICA CHE C'E'. Prima la lega del club nuovo veniva
+     RIGIOCATA da capo con un altro motore: l'offerta di LGI (Liga Belga) diceva «1ª su 18, 38 punti, 19 giocate» mentre la Classifica
+     della stessa lega, nella stessa schermata del gioco, diceva LGI 10ª con 29 punti, e dopo la firma restava la classifica inventata.
+     Ora, se la lega e' un'altra e il club ci sta davvero, la classifica e' quella del mondo (calcWorldStandings, la stessa della
+     Classifica) e le giornate passate del calendario del club portano i SUOI gol giornata per giornata (stessa somma della sua riga;
+     gli avversari del calendario restano quelli del calendario). Anteprima e firma passano entrambe da qui (PO-212). Rosso __CPM_NO_G633. */
+  const _lgMio633=p.club?(((ov||{})[p.club.id])||p.club.lg):null;
+  const _tr633={id:newClub.id};
+  const _mondo633=(!_no633()&&lc.length>=4&&lcs===lc&&_lgEffAT!==_lgMio633&&typeof calcWorldStandings==='function')?calcWorldStandings(_lgEffAT,p.season||1,currentWeek,ov||{},_tr633):null;
+  const _pass633=newCalendarFull.filter(e=>!e.type&&e.week<currentWeek).sort((x,y)=>(x.matchday||0)-(y.matchday||0));
+  if(_mondo633&&_mondo633.length===lcs.length&&_tr633.ris&&_tr633.ris.length===_pass633.length){
+    const _R633={};_pass633.forEach((e,k)=>{const r=_tr633.ris[k];_R633[e.matchday]={won:r.f>r.s,drew:r.f===r.s,homeScore:r.f,awayScore:r.s};});
+    const _cal633=newCalendarFull.map(e=>(e.week>=currentWeek||e.type||!_R633[e.matchday])?e:{...e,played:true,result:{..._R633[e.matchday],simulated:true}});
+    const _byId=new Map(_mondo633.map(r=>[r.id,r]));
+    const _st633=lcs.map(c=>{const r=_byId.get(c.id);return{...c,played:r.played,wins:r.wins,draws:r.draws,losses:r.losses,gf:r.gf,ga:r.ga,gd:r.gd,pts:r.pts};});
+    try{if(typeof window!=='undefined')window.__CPM_G633={lega:_lgEffAT,giornate:_pass633.length,fonte:'mondo'};}catch(_e){}
+    return{lgEff:_lgEffAT,newClub,lcs,seed,newCalendarFull,newCalendar:_cal633,newStandings:ordinaClassifica259(_st633,(a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf),pastR:_R633,mondo633:true};
+  }
   if(currentWeek>1){
     const _pastMds=newCalendarFull.filter(e=>!e.type&&e.week<currentWeek);
     for(const _pmd of _pastMds){
@@ -11715,7 +11798,15 @@ function seededRng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<
 function seededPoissonGoals(lambda,rng){const L=Math.exp(-Math.min(lambda,6));let k=0,p=1;do{k++;p*=rng();}while(p>L&&k<9);return Math.max(0,k-1);}
 // Compute world league standings deterministically for (lg, season, currentWeek)
 // Calling twice with same args always returns identical result — safe to compute on-demand
-function calcWorldStandings(lg,season,currentWeek,overrides){
+/* [giro 633 · PO-806, PO 05/12 «Qualcuno mente!»] IL MONDO GIOCA COL RITMO DEL CALENDARIO. La classifica delle altre leghe giocava una
+   giornata OGNI settimana, compresa quella in corso: alla settimana 22 la Liga Belga diceva 22 giocate mentre il calendario vero
+   (generateSeasonCalendar: soste dopo le giornate di indice _CAL_BREAKS) ne ha passate 19, e la tua lega ne mostrava 19. Qui:
+   giornate di lega con settimana < currentWeek, lo stesso conto del calendario; oltre la 38 (fine stagione) tutte. Rosso
+   __CPM_NO_G633 = una giornata per settimana come prima. */
+function giornatePassate633(nClubs,currentWeek){const md=nClubs>1?2*(nClubs-1):38;if((currentWeek||1)>38)return md;
+  let k=0,week=1;for(let i=0;i<md&&week<=38;i++){if(week<(currentWeek||1))k++;week+=1+(_CAL_BREAKS.has(i)?1:0);}return k;}
+function _no633(){return typeof window!=='undefined'&&!!window.__CPM_NO_G633;}
+function calcWorldStandings(lg,season,currentWeek,overrides,traccia){
   // [6.98.0 collaudo PO «Serie B sbagliata! siamo saliti insieme a Doria e Cremona»] la lega EFFETTIVA di un club
   //   rispetta gli spostamenti promozione/retrocessione (player.leagueOverrides) — prima leggeva il campo lg
   //   STATICO: i club promossi comparivano in DUE classifiche (nella vecchia lega e nella nuova).
@@ -11725,7 +11816,8 @@ function calcWorldStandings(lg,season,currentWeek,overrides){
   const st=clubs.map(c=>({...c,played:0,wins:0,draws:0,losses:0,gf:0,ga:0,gd:0,pts:0}));
   const lgH=hashStr(lg)>>>0;
   const _mxW=clubs.length>1?2*(clubs.length-1):38;/* [7.162.0 super-test CAL-F4] cap double-round-robin: il tab Classifica mostrava le ALTRE leghe a G=38 mentre la tua chiude a 34 */
-  const wMax=Math.min(currentWeek||1,38,_mxW);
+  const wMax=_no633()?Math.min(currentWeek||1,38,_mxW):Math.min(giornatePassate633(clubs.length,currentWeek),_mxW);
+  const _tr633=(traccia&&traccia.id)?(traccia.ris=[]):null;/* [giro 633] i risultati di un club, giornata per giornata (legaDopoTrasferimento212) */
   for(let w=1;w<=wMax;w++){
     const rng=seededRng((lgH+season*100003+w*9973)>>>0);
     // Fisher-Yates shuffle with seeded rng to get this week's pairings
@@ -11738,6 +11830,7 @@ function calcWorldStandings(lg,season,currentWeek,overrides){
       const hG=seededPoissonGoals(lH,rng),aG=seededPoissonGoals(lA,rng);
       h.played++;a.played++;h.gf+=hG;h.ga+=aG;h.gd=h.gf-h.ga;
       a.gf+=aG;a.ga+=hG;a.gd=a.gf-a.ga;
+      if(_tr633){if(h.id===traccia.id)_tr633.push({g:w,f:hG,s:aG,casa:true,avv:a.id});else if(a.id===traccia.id)_tr633.push({g:w,f:aG,s:hG,casa:false,avv:h.id});}
       if(hG>aG){h.wins++;h.pts+=3;a.losses++;}
       else if(hG<aG){a.wins++;a.pts+=3;h.losses++;}
       else{h.draws++;h.pts++;a.draws++;a.pts++;}
@@ -15545,7 +15638,15 @@ function goalContext(o){
     :(tier==="DECISIVE")?2
     :(tier==="EQUALIZER"||tier==="LEAD")?((min>=85)?2:1)
     :((min>=85)?1:0);
-  return {by,tier,tags,heat,usAfter:us1,themAfter:th1,minute:min};
+  /* [giro 637 PO-820 «le esultanze, soprattutto in partite importanti e gol decisivi, devono essere piu' lunghe e belle»; questionario PO
+     05/12: partite importanti = la stessa scala dell'ingresso in campo (tipoIngresso206: finale, Nazionale, derby, coppa europea, peso >= 7)]
+     In una partita importante ogni gol che conta pesa un gradino in piu': il vantaggio o il pareggio diventano 2, il gol decisivo nel finale 3.
+     Goleada e autorete restano a 0 (nessuna enfasi caricaturale). Rosso __CPM_NO_G637: il peso della partita non conta. */
+  const peso=String(g.peso||"normale");
+  const imp637=peso!=="normale"&&!(typeof window!=='undefined'&&window.__CPM_NO_G637);
+  let heat637=heat;
+  if(imp637&&tier!=="OWN_GOAL"&&tier!=="NORMAL")/* NORMAL = gol che non cambia l'esito (2-0, goleada): resta breve */{heat637=Math.min(3,heat+1);if(tags.indexOf("big_match")<0)tags.push("big_match");}
+  return {by,tier,tags,heat:heat637,peso:imp637?peso:"normale",usAfter:us1,themAfter:th1,minute:min};
 }
 
 /* IL VOCABOLARIO. `clip` = animazione GLB richiesta (null = sola locomozione/corpo).
@@ -17449,20 +17550,59 @@ function kitCG489(_hyperKitMaterialCache){
          che e' stato vestito (_MASC573) e non la applica li'. Va chiamata DOPO _applyHyperKit e PRIMA della pelle. Rosso __CPM_NO_G573
          (la tinta unita di prima). */
       const _abitoTex573=new Map();
+      /* [giro 581 PO-766] la mappa del corpo (angolo e altezza per texel) e' lineare a pezzi, un pezzo per triangolo: le linee del disegno (V,
+         revers, cravatta) piegano a ogni lato di triangolo e da vicino fanno gli scalini. Qui la si liscia (media mobile pesata sul busto,
+         due passate per asse, angolo come seno e coseno), solo per la giacca e la tuta; la mappa delle strisce dei calciatori resta com'e'. */
+      const _lisce581=new WeakMap();
+      const _liscia581=(g)=>{if(_lisce581.has(g))return _lisce581.get(g);const S=g.S,N=S*S,R=Math.max(2,Math.round(S/88));
+        const cs=new Float32Array(N),sn=new Float32Array(N),hh=new Float32Array(N),xx=new Float32Array(N),w=new Float32Array(N);
+        for(let o=0;o<N;o++){if(g.cov[o]!==1)continue;w[o]=1;cs[o]=Math.cos(g.th[o]);sn[o]=Math.sin(g.th[o]);hh[o]=g.hy[o];xx[o]=g.ax[o];}
+        const tmp=new Float32Array(S);const scorri=(A,orizz)=>{for(let l=0;l<S;l++){let acc=0;const at=i=>orizz?l*S+i:i*S+l;for(let i=0;i<Math.min(S,R+1);i++)acc+=A[at(i)];
+          for(let i=0;i<S;i++){tmp[i]=acc;const a=i+R+1,b=i-R;if(a<S)acc+=A[at(a)];if(b>=0)acc-=A[at(b)];}for(let i=0;i<S;i++)A[at(i)]=tmp[i];}};
+        for(let pass=0;pass<2;pass++)for(const orizz of [true,false])for(const A of [cs,sn,hh,xx,w])scorri(A,orizz);
+        const th=new Float32Array(g.th),hy=new Float32Array(g.hy),ax=new Float32Array(g.ax);for(let o=0;o<N;o++){if(g.cov[o]!==1||!(w[o]>0))continue;th[o]=Math.atan2(sn[o],cs[o]);hy[o]=hh[o]/w[o];ax[o]=xx[o]/w[o];}
+        const out=Object.assign({},g,{th,hy,ax,liscia581:R});_lisce581.set(g,out);return out;};
       const _giaccaTex573=(C,abito,geom)=>{const key=[abito,C.giacca,C.cravatta,C.profilo,geom?geom.uuid:''].join('|');if(_abitoTex573.has(key))return _abitoTex573.get(key);
-        const S=512,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle=C.giacca;x.fillRect(0,0,S,S);let disegnati=0;
-        const g=geom?_shirtGeoMap(geom,S):null;
+        /* [giro 581 PO-766 «migliora il mister e relativo vestito»] il disegno si fa a 1024 e si riduce a 512 (4 campioni per texel): i bordi
+           del V, dei revers e della cravatta non sono piu' a scalini. Rosso __CPM_NO_G581 (disegno diretto a 512, quello del 573). */
+        const SS581=(abito!=='giacca'||(typeof window!=='undefined'&&window.__CPM_NO_G581))?1:2;/* solo la giacca: la tuta del 573 ha righe dritte e resta com'era */
+        const S=512*SS581,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle=C.giacca;x.fillRect(0,0,S,S);let disegnati=0;
+        const D581={cravatta:0,righe:0,colletto:0,revers:0,pochette:0};const g0=geom?_shirtGeoMap(geom,S):null,g=(g0&&SS581>1)?_liscia581(g0):g0;
         if(g){const N=S*S,cov=g.cov,th=g.th,hy=g.hy;let hT=-1e9,hT0=1e9;for(let o=0;o<N;o++)if(cov[o]===1){if(hy[o]>hT)hT=hy[o];if(hy[o]<hT0)hT0=hy[o];}
           const img=x.getImageData(0,0,S,S),D=img.data,G=_hexRGB(C.giacca),P=_hexRGB(C.profilo),W=_hexRGB(C.camicia),K=_hexRGB(C.cravatta),
-            scuro=G.map(v=>v*0.62),chiaro=G.map(v=>Math.min(255,v*1.22+10)),zip=[196,200,206];
+            scuro=G.map(v=>v*0.62),chiaro=G.map(v=>Math.min(255,v*1.22+10)),zip=[196,200,206],
+            KS=K.map(v=>Math.min(255,v*0.45+130)),WG=W.map(v=>v*0.58),PS=_hexRGB(C.pochette||C.camicia);/* [giro 581] riga della cravatta, bordo del colletto, pochette */
           const put=(o,R)=>{D[4*o]=R[0];D[4*o+1]=R[1];D[4*o+2]=R[2];D[4*o+3]=255;};
           for(let o=0;o<N;o++){if(!cov[o])continue;
             if(cov[o]===2){/* manica corta della maglia: tutta giacca; nella tuta un profilo sopra la spalla */const t=Math.abs(th[o]);if(abito==='tuta'&&t<0.16){put(o,P);disegnati++;}else put(o,G);continue;}
             const t=th[o],a=Math.min(Math.abs(t),Math.PI-Math.abs(t)),dav=Math.abs(t)<Math.PI/2,f=(hy[o]-hT0)/Math.max(1e-4,hT-hT0);
-            if(abito==='giacca'){
+            if(abito==='giacca'&&SS581>1){/* [giro 581 PO-766 «migliora ancora l'abito, camicia, cravatta»] il disegno nuovo: camicia col colletto
+                 a punte e l'ombra dei revers, cravatta con nodo, bordo e righe diagonali, revers con la tacca e l'asola, pochette nel taschino,
+                 tasche con la pattina, bottoni tondi, trama leggera della stoffa. Rosso __CPM_NO_G581 (disegno del 573). */
+              const nz=1+0.045*(((Math.imul(o^(o>>>7),2654435761)>>>0)%1000)/1000-0.5)*2,Gn=G.map(v=>Math.min(255,v*nz));
+              if(!dav){put(o,f>0.955?scuro:Gn);continue;}
+              const vb=0.47,w=f>vb?0.82*Math.pow((f-vb)/(1-vb),0.85):-1,r=f>vb?(f-vb)/(1-vb):0;
+              const kw=0.115+0.40*Math.max(0,f-0.80),bw=(0.080+0.090*(1-r))*Math.min(1,r/0.10),nodo=f>0.80&&f<0.88;/* il nodo sta sotto il mento: piu' in alto lo copre il collo (foto) */
+              if(f>vb&&a<w){disegnati++;
+                if(nodo&&a<kw){const ed=kw-a<0.012||f-0.80<0.008;put(o,ed?K.map(v=>v*0.55):K.map(v=>v*(0.78+0.14*(f-0.80)/0.08)));D581.cravatta++;continue;}/* nodo */
+                if(!nodo&&f<=0.80&&a<bw){const ed=bw-a<0.009,st=((f*13+(t<0?-a:a)*8)%1+1)%1<0.26;put(o,ed?K.map(v=>v*0.62):(st?KS:K));if(st)D581.righe++;D581.cravatta++;continue;}/* lama con righe */
+                const ci=a-kw;if(f>0.77&&ci>=0&&ci<0.20&&(f-0.77)>ci*0.50){put(o,((f-0.77)-ci*0.50<0.020)?WG:W);D581.colletto++;continue;}/* colletto a punte */
+                put(o,a>w-0.05?W.map(v=>v*0.86):(a<bw+0.02&&!nodo?W.map(v=>v*0.93):W));continue;}/* camicia con l'ombra dei revers e della cravatta */
+              const lw=Math.max(0,w)+0.21;
+              if(f>vb-0.035&&a<lw){disegnati++;
+                if(f>0.855&&f<0.885&&a>Math.max(0,w)+0.11){put(o,Math.abs(f-0.87)<0.006?scuro:Gn);D581.revers++;continue;}/* tacca del revers */
+                if(t<0&&Math.abs(a-(Math.max(0,w)+0.12))<0.035&&Math.abs(f-0.79)<0.005){put(o,scuro);D581.revers++;continue;}/* asola */
+                put(o,a<Math.max(0,w)+0.016||lw-a<0.010?scuro:chiaro.map(v=>Math.min(255,v*(0.96+0.08*(a-Math.max(0,w))/0.21))));continue;}
+              if(f<=vb&&a<0.010){put(o,scuro);disegnati++;continue;}/* apertura davanti */
+              {let bt=false;for(const fb of [vb-0.10,vb-0.30]){const d=Math.hypot(a-0.022,(f-fb)*1.7);if(d<0.026){put(o,d<0.010?chiaro.map(v=>v*0.8):d<0.020?[24,24,28]:scuro);bt=true;}}if(bt){disegnati++;continue;}}/* bottoni tondi */
+              if(Math.abs(a-0.95)<0.20&&f<0.215&&f>0.16){put(o,Math.abs(f-0.165)<0.006||Math.abs(f-0.212)<0.004||Math.abs(Math.abs(a-0.95)-0.20)<0.006?scuro:Gn.map(v=>v*0.94));disegnati++;continue;}/* tasche con la pattina */
+              if(t<0&&Math.abs(a-0.80)<0.12){const h=0.042*(1-Math.abs(a-0.80)/0.12)*(1+0.5*Math.sin((a-0.68)*40));if(f>0.70&&f<0.70+Math.max(0.012,h)){put(o,Math.sin((a-0.68)*40)>0.6?PS.map(v=>v*0.9):PS);D581.pochette++;disegnati++;continue;}
+                if(Math.abs(f-0.70)<0.006){put(o,scuro);disegnati++;continue;}}/* taschino con la pochette */
+              put(o,Gn);continue;
+            }else if(abito==='giacca'){
               if(!dav){if(f>0.955){put(o,scuro);}continue;}/* dietro: il colletto della giacca */
               const vb=0.47,w=f>vb?0.82*Math.pow((f-vb)/(1-vb),0.85):-1;
-              if(f>vb&&a<w){/* scollo a V: camicia e cravatta */const r=(f-vb)/(1-vb),tw=f>0.925?0.090:0.052+0.062*(1-r);
+              if(f>vb&&a<w){/* scollo a V: camicia e cravatta */const r=(f-vb)/(1-vb),tw=(f>0.925?0.090:0.052+0.062*(1-r))*(SS581>1?1.45:1);/* [giro 581 PO-766] con la mappa lisciata la cravatta usciva sottile come un filo: +45% */
                 if(a<tw&&f<0.985){put(o,(f>0.925?K.map(v=>v*0.85):K));}else put(o,W);disegnati++;continue;}
               if(f>vb-0.035&&a<Math.max(0,w)+0.21){/* revers: bordo scuro sul taglio, risvolto piu' chiaro (raso) */put(o,a<Math.max(0,w)+0.016?scuro:chiaro);disegnati++;continue;}
               if(f<=vb&&a<0.010){put(o,scuro);disegnati++;continue;}/* apertura davanti */
@@ -17475,7 +17615,8 @@ function kitCG489(_hyperKitMaterialCache){
               if(Math.abs(Math.abs(t)-Math.PI/2)<0.05){put(o,P);disegnati++;continue;}/* profili sui fianchi */
             }}
           x.putImageData(img,0,0);}
-        const t=new THREE.CanvasTexture(c);t.flipY=false;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.userData={disegnati573:disegnati,mappa573:!!g};_abitoTex573.set(key,t);return t;};
+        let cf=c;if(SS581>1){cf=document.createElement('canvas');cf.width=cf.height=512;const xf=cf.getContext('2d');xf.imageSmoothingEnabled=true;try{xf.imageSmoothingQuality='high';}catch(_e){}xf.drawImage(c,0,0,512,512);disegnati=Math.round(disegnati/(SS581*SS581));}
+        const t=new THREE.CanvasTexture(cf);t.flipY=false;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.userData={disegnati573:disegnati,mappa573:!!g,campioni581:SS581*SS581,dettagli581:D581};_abitoTex573.set(key,t);return t;};
       /* copia ricolorata delle trame del corpo (tramaTuta457 del giro 457/465) + la MASCHERA di cio' che e' stato vestito, per la pelle */
       const _trama573=(base,colore,tipo,scarpa)=>{try{const im=base&&base.image;if(!im||!(im.width>0))return null;const key=[base.uuid,colore,tipo,scarpa||''].join('|');if(_abitoTex573.has(key))return _abitoTex573.get(key);
         const S=Math.min(512,im.width),c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.drawImage(im,0,0,S,S);
@@ -17484,7 +17625,7 @@ function kitCG489(_hyperKitMaterialCache){
         for(let py=0;py<S;py++)for(let px=0;px<S;px++){const o=4*(py*S+px);M[o+3]=255;if(D[o+3]<8){/* texel trasparente (cuciture della trama, RGB bianco): non e' pelle, prende il colore dell'abito (era la macchia bianca all'inguine) */if(tipo==='braccia'&&((px>S*0.68&&py>S*0.71)||py>S*0.94))continue;const Q=(tipo==='gambe'&&py>=S*0.87&&SC)?SC:A;D[o]=Q[0]*0.9;D[o+1]=Q[1]*0.9;D[o+2]=Q[2]*0.9;D[o+3]=255;M[o]=M[o+1]=M[o+2]=255;continue;}
           if(tipo==='gambe'&&py>=S*0.80){const hi=Math.max(D[o],D[o+1],D[o+2]),lo=Math.min(D[o],D[o+1],D[o+2]);if(py>=S*0.87||(lo>120&&hi-lo<48)){if(SC){const l=0.2126*D[o]+0.7152*D[o+1]+0.0722*D[o+2],sh=Math.min(1.10,0.70+0.40*l/255);D[o]=SC[0]*sh;D[o+1]=SC[1]*sh;D[o+2]=SC[2]*sh;M[o]=M[o+1]=M[o+2]=255;}continue;}}
           if(tipo==='braccia'&&((px>S*0.68&&py>S*0.71)||py>S*0.94))continue;/* le mani restano pelle */
-          const l=0.2126*D[o]+0.7152*D[o+1]+0.0722*D[o+2],sh=Math.min(1.06,0.80+0.30*l/255);D[o]=A[0]*sh;D[o+1]=A[1]*sh;D[o+2]=A[2]*sh;M[o]=M[o+1]=M[o+2]=255;n++;}
+          const l=0.2126*D[o]+0.7152*D[o+1]+0.0722*D[o+2],sh=(tipo==='gambe'&&!(typeof window!=='undefined'&&window.__CPM_NO_G581))?Math.min(1.04,0.92+0.12*l/255)/* [giro 581 PO-766] stoffa uniforme: col chiaroscuro della pelle restavano il ginocchio scuro e l'anello del calzettone */:Math.min(1.06,0.80+0.30*l/255);D[o]=A[0]*sh;D[o+1]=A[1]*sh;D[o+2]=A[2]*sh;M[o]=M[o+1]=M[o+2]=255;n++;}
         x.putImageData(img,0,0);mx.putImageData(mimg,0,0);
         const t=new THREE.CanvasTexture(c);t.flipY=base.flipY;t.encoding=base.encoding;t.wrapS=base.wrapS;t.wrapT=base.wrapT;t.anisotropy=4;
         const m=new THREE.CanvasTexture(mc);m.flipY=base.flipY;m.wrapS=base.wrapS;m.wrapT=base.wrapT;try{_MASC573.set(t,m);}catch(_e){}
@@ -17498,7 +17639,7 @@ function kitCG489(_hyperKitMaterialCache){
             else if(n==='HyperBoots'){r=m.clone();r.map=null;r.color=new THREE.Color(C.scarpe);conta.scarpe++;}
             else if(n==='HyperShorts'){r=m.clone();r.map=null;r.color=new THREE.Color(C.cintura);if('emissive' in r)r.emissive=new THREE.Color(0,0,0);if('roughness' in r)r.roughness=0.9;const q=RIENTRO573;/* la fascia della vita: cintura (giacca) o elastico (tuta), piu' scura dei pantaloni: chiara sembrava una maglia sotto la giacca */
               r.onBeforeCompile=sh=>{sh.vertexShader='varying float vY573;\nvarying float vX573;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvY573=position.y;vX573=position.x;');sh.fragmentShader='varying float vY573;\nvarying float vX573;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','if(vY573<'+q.toFixed(4)+'&&!(vY573>0.72&&abs(vX573)<0.055))discard;\n#include <clipping_planes_fragment>');};/* fra le gambe resta il cavallo dei calzoncini: senza, dall'inguine si vedeva lo sfondo */r.customProgramCacheKey=()=>'vita573_'+q.toFixed(4)+'c';conta.vita++;}
-            else if(/^HyperLeg(Left|Right)$/.test(n)&&m.map){const t=_trama573(m.map,C.pantaloni,'gambe',C.scarpe);if(t){r=m.clone();r.map=t;r.color=new THREE.Color('#ffffff');conta.gambe++;}}
+            else if(/^HyperLeg(Left|Right)$/.test(n)&&m.map){const t=_trama573(m.map,C.pantaloni,'gambe',C.scarpe);if(t){r=m.clone();r.map=t;r.color=new THREE.Color('#ffffff');conta.gambe++;const lg=_pantaloni581(mesh.geometry);if(lg&&mesh.geometry!==lg){mesh.userData.geo581=mesh.userData.geo581||mesh.geometry;mesh.geometry=lg;conta.larghi=(conta.larghi||0)+1;}}}
             else if(n==='Material.001'&&m.map){const t=_trama573(m.map,C.giacca,'braccia');if(t){r=m.clone();r.map=t;r.color=new THREE.Color('#ffffff');conta.maniche++;}}
             if(r){r.name=n;r.userData=Object.assign({},m.userData||{});if(!r.map&&r.color&&r.color.convertSRGBToLinear)r.color.convertSRGBToLinear();/* tinta unita nello stesso spazio delle trame (sRGB decodificate): senza, la fascia della vita usciva grigio chiaro sopra i pantaloni scuri (misurato nel ritiro) */r.needsUpdate=true;return r;}return m;});
           mesh.material=one?next[0]:next;});
@@ -17507,11 +17648,27 @@ function kitCG489(_hyperKitMaterialCache){
 /* [giro 573] colori dell'abito del mister: 'giacca' = antracite, camicia bianca, cravatta nel colore del club (scurito se troppo chiaro);
    'tuta' = coloriTuta457 (giacca nel colore del club scurito, pantaloni quasi neri tinti del club, profili col secondo colore). Puri. */
 const _MASC573=(typeof WeakMap!=='undefined')?new WeakMap():null;/* trama vestita -> maschera (bianco = vestito: la pelle non si tinge li') */
+/* [giro 581 PO-766 «migliora il mister e relativo vestito»] PANTALONI DA ABITO, NON CALZAMAGLIA. Il pantalone del 573 era la gamba nuda
+   tinta: alla caviglia raggio medio 0,039 (misurato, sonda-581-gambe.mjs), al polpaccio 0,060, alla coscia 0,090 (unita' del file).
+   Una copia della geometria della gamba (pesi delle ossa intatti: si piega come prima) porta ogni vertice almeno al raggio di un
+   pantalone dritto attorno al centro della sua sezione: orlo 0,062 sopra la scarpa, ginocchio 0,068, coscia 0,092; dove la gamba e'
+   gia' piu' larga resta com'e' (+4%). Sotto 0,085 (scarpa) niente cambia, fra 0,085 e 0,11 entra in rampa. Solo sui corpi vestiti
+   (_vesti573); i calciatori non cambiano. Rosso __CPM_NO_G581. */
+const _PANT581=[[0.10,0.062],[0.25,0.064],[0.40,0.068],[0.55,0.076],[0.70,0.092],[0.86,0.100]],_GEO581=new WeakMap();
+function _pantaloni581(geom){try{if(!geom||!geom.attributes||!geom.attributes.position||typeof window!=='undefined'&&window.__CPM_NO_G581)return null;if(_GEO581.has(geom))return _GEO581.get(geom);
+  const P=geom.attributes.position,n=P.count,B=0.04,bx={};for(let i=0;i<n;i++){const k=Math.floor(P.getY(i)/B),q=bx[k]||(bx[k]=[1e9,-1e9,1e9,-1e9]);const X=P.getX(i),Z=P.getZ(i);if(X<q[0])q[0]=X;if(X>q[1])q[1]=X;if(Z<q[2])q[2]=Z;if(Z>q[3])q[3]=Z;}
+  const cen=y=>{const f=y/B-0.5,k0=Math.floor(f),u=f-k0;const a=bx[k0]||bx[k0+1],b=bx[k0+1]||bx[k0];if(!a)return [0,0];return [((a[0]+a[1])*(1-u)+(b[0]+b[1])*u)/2,((a[2]+a[3])*(1-u)+(b[2]+b[3])*u)/2];};
+  const prof=y=>{const T=_PANT581;if(y<=T[0][0])return T[0][1];for(let j=1;j<T.length;j++)if(y<=T[j][0]){const u=(y-T[j-1][0])/(T[j][0]-T[j-1][0]);return T[j-1][1]+(T[j][1]-T[j-1][1])*u;}return T[T.length-1][1];};
+  const g=geom.clone(),Q=g.attributes.position;let mossi=0;
+  for(let i=0;i<n;i++){const y=Q.getY(i);if(y<0.085)continue;const w=Math.min(1,(y-0.085)/0.025),c=cen(y),dx=Q.getX(i)-c[0],dz=Q.getZ(i)-c[1],r=Math.hypot(dx,dz);if(r<0.004)continue;
+    const nr=Math.max(r*1.04,prof(y)),k=1+(nr/r-1)*w*w*(3-2*w);Q.setXYZ(i,c[0]+dx*k,y,c[1]+dz*k);mossi++;}
+  Q.needsUpdate=true;g.computeBoundingSphere();/* normali del file intatte: ricalcolarle aprirebbe le cuciture della trama */g.userData=Object.assign({},geom.userData||{},{pantaloni581:mossi});_GEO581.set(geom,g);return g;}catch(_e){return null;}}
 const RIENTRO573=0.85;/* dei calzoncini resta la fascia della vita sopra questa quota del file (misurata dal giro 465: gambe fino a 0,88, calzoncini 0,57-0,98) */
 function _rgb573(h){const s=String(h||'#ffffff').replace('#','');const f=s.length===3?s.split('').map(c=>c+c).join(''):s;return[parseInt(f.slice(0,2),16)||0,parseInt(f.slice(2,4),16)||0,parseInt(f.slice(4,6),16)||0];}
 function _hex573(a){return'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');}
 function _mix573(a,b,t){const A=_rgb573(a),B=_rgb573(b);return _hex573(A.map((v,i)=>v+(B[i]-v)*t));}
-function coloriAbito573(abito,club){const k=club||{};const c=k.shirt||'#1f3a5f';const L=(x=>0.2126*x[0]+0.7152*x[1]+0.0722*x[2])(_rgb573(c));
+function coloriAbito573(abito,club){const r=coloriAbito573_(abito,club);/* [giro 581 PO-766] la fascia dei fianchi sotto l'orlo della maglia prende il colore della giacca: nera sembrava biancheria (foto del 573), ora la giacca scende sui fianchi */if(r&&abito==='giacca'&&!(typeof window!=='undefined'&&window.__CPM_NO_G581))r.cintura=_mix573(r.giacca,'#000000',0.10);if(r&&abito==='giacca')r.pochette=_mix573(r.cravatta,'#ffffff',0.55);/* [giro 581] la pochette riprende la cravatta, schiarita */return r;}
+function coloriAbito573_(abito,club){const k=club||{};const c=k.shirt||'#1f3a5f';const L=(x=>0.2126*x[0]+0.7152*x[1]+0.0722*x[2])(_rgb573(c));
   if(abito==='tuta'){const giacca=L>185?_mix573(c,'#1b2230',0.45):(L<28?_mix573(c,'#2a3342',0.35):_mix573(c,'#141821',0.40));
     const c2=k.c2&&k.c2!==c?k.c2:(L>150?'#1b2230':'#f2f2f2');const pantaloni=_mix573(c,'#0b0e14',0.82);return{abito,giacca,pantaloni,cintura:_mix573(pantaloni,'#000000',0.45),profilo:c2,camicia:'#f2f2f2',cravatta:c,scarpe:'#24262b'};}
   const lum=h=>(x=>0.2126*x[0]+0.7152*x[1]+0.0722*x[2])(_rgb573(h)),G='#2a2f3a';
@@ -18580,7 +18737,7 @@ function ThreeMatchView(props){
       if(_CPM_TEST)window.__CPM_MISTER553=()=>{try{const out=[],_v=new THREE.Vector3();
         const an=(vis,chi,tipo)=>{if(!vis)return;vis.updateMatrixWorld(true);let head=null,lo=Infinity,hd=null;vis.traverse(o=>{if(o.isBone){o.getWorldPosition(_v);if(_v.y<lo)lo=_v.y;if(!head&&/^head$/i.test(o.name||''))head=o;}});
           const U=vis.userData||{},T=U.testa470,r={chi:(U.m553&&U.m553.chi)||chi,tipo,m553:U.m553||null,chi240:U.chi240||null,testa:T?{n:T.n,pronta:!!T.pronta,tex:!!T.tex}:null,hair:(U.cpmNativeHair&&U.cpmNativeHair.variant)||null};
-          try{/* [giro 573] l'abito LETTO dai materiali vivi (non dalla dichiarazione): maglia dipinta, maniche e gambe vestite con la maschera della pelle, fascia della vita */const A={abito:U.abito573?U.abito573.abito:null,cravatta:U.abito573?U.abito573.cravatta:null,giacca:U.abito573?U.abito573.giacca:null,maglia:0,maniche:0,gambe:0,vita:0,pelleMani:0,maschera:0};vis.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m)return;const n=m.name||'',ud=(m.map&&m.map.userData)||{};if(n==='HyperShirt'&&ud.disegnati573>0)A.maglia++;else if(n==='Material.001'&&ud.vestiti573>0){A.maniche++;if(m.userData&&m.userData.pelle225)A.pelleMani++;}else if(/^HyperLeg/.test(n)&&ud.vestiti573>0)A.gambe++;else if(n==='HyperShorts'&&m.customProgramCacheKey&&/^vita573/.test(m.customProgramCacheKey()))A.vita++;if(m.map&&_MASC573&&_MASC573.get(m.map))A.maschera++;});});r.abito=A;}catch(_e){}
+          try{/* [giro 573] l'abito LETTO dai materiali vivi (non dalla dichiarazione): maglia dipinta, maniche e gambe vestite con la maschera della pelle, fascia della vita */const A={abito:U.abito573?U.abito573.abito:null,cravatta:U.abito573?U.abito573.cravatta:null,giacca:U.abito573?U.abito573.giacca:null,maglia:0,maniche:0,gambe:0,vita:0,pelleMani:0,maschera:0};vis.traverse(o=>{if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m)return;const n=m.name||'',ud=(m.map&&m.map.userData)||{};if(n==='HyperShirt'&&ud.disegnati573>0){A.maglia++;A.campioni=ud.campioni581||1;A.dettagli=ud.dettagli581||null;}else if(n==='Material.001'&&ud.vestiti573>0){A.maniche++;if(m.userData&&m.userData.pelle225)A.pelleMani++;}else if(/^HyperLeg/.test(n)&&ud.vestiti573>0){A.gambe++;/* [giro 581 PO-766] pantaloni larghi: raggio medio alla caviglia (0,12-0,20) letto dalla geometria viva */const G=o.geometry,P=G&&G.attributes.position;if(G&&G.userData&&G.userData.pantaloni581>0)A.larghi=(A.larghi||0)+1;if(P){let sx=0,sz=0,k=0;const ii=[];for(let i=0;i<P.count;i++){const y=P.getY(i);if(y>0.12&&y<0.20){sx+=P.getX(i);sz+=P.getZ(i);k++;ii.push(i);}}if(k){sx/=k;sz/=k;let rr=0;ii.forEach(i=>{rr+=Math.hypot(P.getX(i)-sx,P.getZ(i)-sz);});A.caviglia=Math.max(A.caviglia||0,+(rr/k).toFixed(3));}}}else if(n==='HyperShorts'&&m.customProgramCacheKey&&/^vita573/.test(m.customProgramCacheKey()))A.vita++;if(m.map&&_MASC573&&_MASC573.get(m.map))A.maschera++;});});r.abito=A;}catch(_e){}
           if(head){head.getWorldPosition(_v);r.pos=[+_v.x.toFixed(2),+_v.y.toFixed(2),+_v.z.toFixed(2)];r.alto=+(_v.y+0.1*(U.m553?U.m553.h/1.8:1)-lo).toFixed(3);const _sg=sguardo564(vis,vis.parent||vis);r.sguardo564=_sg==null?null:+_sg.toFixed(1);const w=_v.clone().project(camera);r.ndc=[+w.x.toFixed(3),+w.y.toFixed(3),+w.z.toFixed(3)];}
           let vis2=true;for(let x=vis;x;x=x.parent)if(!x.visible){vis2=false;break;}r.vis=vis2;let nm=0,nv=0;vis.traverse(o=>{if(o.isMesh){nm++;let v=true;for(let x=o;x;x=x.parent)if(!x.visible){v=false;break;}if(v)nv++;}});r.maglie=[nv,nm];out.push(r);};
         (benchGlbAvatars||[]).forEach((a,i)=>{if(a&&a._isCoach904)an(a.visualRoot,(a._home904?'casa':'ospiti')+'-'+i,'panchina');});
@@ -19441,7 +19598,7 @@ function ThreeMatchView(props){
           const gb=new THREE.Box3().setFromObject(visual);visual.position.y-=gb.min.y;visual.updateMatrixWorld(true);
           visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});
           const kit=fig._isCoach?_suit:(fig._home?_homeKit:_awayKit);
-          if(_m553){try{visual.userData.chi240={nome:_m553.chiave,ruolo:index%8===6?'mister':'vice',tipo:'mister',salto:_m553.z|0};visual.userData.m553={chi:(fig._home?'casa':'ospiti')+'-'+(index%8===6?'mister':'vice'),chiave:_m553.chiave,n:_m553.fg.n,h:_m553.h};}catch(_e){}}
+          if(_m553){try{visual.userData.chi240={nome:_m553.chiave,ruolo:index%8===6?'mister':'vice',tipo:'mister',salto:_m553.z|0};visual.userData.m553={chi:(fig._home?'casa':'ospiti')+'-'+(index%8===6?'mister':'vice'),chiave:_m553.chiave,n:_m553.fg.n,h:_m553.h};if(!window.__CPM_NO_G622)visual.userData.g412={cm:Math.round(_m553.h*100),kg:null,h:_m553.h,fonte:'statura553'};/* [giro 622 · PO-796 — rosso __CPM_NO_G622] anche lo staff porta il testimone della statura (giro 412): la sua fonte e' statura553 (1,70-1,86 dal seme del nome; la figurina del mister non stampa cm), non il seme «giocatore» del suo nome che misura-412 leggeva (Mister Tarantola: 172 contro 181 dichiarati) */}catch(_e){}}
           _applyHyperBuild(visual,appr);_applyHyperKit(visual,kit,appr);if(fig._isCoach)_vesti573(visual,'giacca',fig._home?_homeKit:_awayKit);/* [giro 573] in panchina il mister e il vice in giacca, cravatta del loro club */_applyCgtraderNativeHair(visual,appr);
           const mx=new THREE.AnimationMixer(visual),pose=mx.clipAction(seated?sitClip:idleClip);pose.play();pose.timeScale=seated?0:1;mx.setTime(seated?(window.__CPM_SITT293!=null?+window.__CPM_SITT293:0):(index%3)*0.2);/* seduti: UN fotogramma fermo della clip (il sit-clap vivo era un applauso/mano in testa) — nessun mixer da aggiornare */
           const fb=pat=>{let r=null;visual.traverse(o=>{if(!r&&o.isBone&&pat.test(o.name||''))r=o;});return r;};
@@ -22663,7 +22820,21 @@ function ThreeMatchView(props){
         if(u>=1&&!_early74&&isResult&&!P.hlDef&&P.hlSuccess===false&&(P.hlOutcomeKind==="saved"||P.hlOutcomeKind==="save")&&(P.hlType==="shot"||P.hlType==="penalty"||P.hlType==="freekick"||P.hlType==="header")&&_arcSrcX!=null&&!(typeof window!=='undefined'&&window.__CPM_NO_G123T)){
           const _id123=String(P.hlSitKey)+':'+_arcSrcX.toFixed(3)+':'+ballArcDur.toFixed(3);
           if(sr.current._w123!==_id123&&Math.hypot(ball.position.x-ballArcTgtX,ball.position.z-ballArcTgtZ)>0.3){sr.current._w123=_id123;_w123=true;}}
+        /* [giro 626 PO-789 — L'INTERCETTO SI CHIUDE SUL PIEDE. Rosso __CPM_NO_G626; sonda misura-626, guardiano piede-598 (bracci 626)]
+           MISURATO (misura-626, corpi accesi, sequenza 18/47/111/158/47/47/47, esito fallito): sul passaggio intercettato il piede del
+           difensore aspetta FERMO sul bersaglio dell'arco (blocco «giro 598», fd 0) ma l'arco finisce con il pallone ancora a 0,5-1,8 u
+           da li': e' il meccanismo del giro 123 (il moto dell'arco si scrive prima che ballArcT avanzi, nel fotogramma u>=1 resta l'u
+           precedente). Poi la deviazione casuale del passaggio fallito (8-14 u/s di lato) parte da quel punto, lontano dal piede, e la
+           seconda scivolata (passfail) lo insegue senza arrivarci: gi47 1,54 / 1,87 u, gi18 1,11-1,58 / 1,63-1,74 u, con il pallone a
+           pallonetto (fino a 1,3 u di quota) e la clip col piede lungo (mx-soccer-tackle-2, radice a ~5 u dal pallone). Ora, finche' la
+           scivolata del taglio non ha toccato, l'arco dura UN fotogramma in piu' (stessa regola e stessa chiave del 123, una volta per
+           arco): la scrittura normale (u=1) porta il pallone sul bersaglio con un passo dello stesso ordine dei precedenti, poi la
+           deviazione parte dal piede. Nessun sorteggio; senza corpi accesi _s598 non esiste e non cambia niente. */
+        if(!_w123&&u>=1&&!_early74&&isResult&&!P.hlDef&&P.hlSuccess===false&&oppActType==='opp_tackle'&&oppMesh&&oppMesh._s598&&oppMesh._s598.k===P.hlSitKey&&oppMesh._s598.taglio&&!oppMesh._s598.tocco&&!(typeof window!=='undefined'&&(window.__CPM_NO_G626||window.__CPM_NO_G598))){
+          const _id626=String(P.hlSitKey)+':i:'+ballArcTgtX.toFixed(3)+':'+ballArcDur.toFixed(3);
+          if(sr.current._w123!==_id626&&Math.hypot(ball.position.x-ballArcTgtX,ball.position.z-ballArcTgtZ)>0.3){sr.current._w123=_id626;_w123=true;}}
         if((u>=1&&!_w123)||_early74){
+          if(typeof window!=='undefined'&&window.__CPM_FIN626!==undefined&&oppActType==='opp_tackle'&&oppMesh&&oppMesh._s598&&oppMesh._s598.k===P.hlSitKey&&oppMesh._s598.taglio){try{if(window.__CPM_FIN626.length<200)window.__CPM_FIN626.push({k:P.hlSitKey,scarto:+Math.hypot(ball.position.x-ballArcTgtX,ball.position.z-ballArcTgtZ).toFixed(3),tocco:oppMesh._s598.tocco?1:0});}catch(_e626){}}/* [giro 626] testimone, solo sonde: a fine arco del taglio, quanto manca dal pallone al bersaglio (dove aspetta il piede) */
           if(ballArcIsBG&&sr.current._rcv526&&!(typeof window!=='undefined'&&window.__CPM_NO526)){sr.current._por526={mesh:sr.current._rcv526,lato:sr.current._lato526||'home'};sr.current._rcv526=null;sr.current._att556=null;/* [7.556.0 P2] la palla e' arrivata: il passatore dichiarato non e' piu' il padrone */}/* [7.523.0] la ricezione: chi ha ricevuto e' il nuovo portatore */
           if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{const _ae=(window.__CPM_ARCEND457=window.__CPM_ARCEND457||[]);if(_ae.length<40)_ae.push({u:+(+u).toFixed(2),early:!!_early74,bg:!!ballArcIsBG,ht:P.hlType||null,hs:P.hlSuccess,def:!!P.hlDef,rew:P.hlReward||null,kind:P.hlOutcomeKind||null,ph:P.matchPhase||null,bx:+ball.position.x.toFixed(1),sk:(P.hlSitKey!=null?P.hlSitKey:null),own:!!(P.hlDefTraj&&P.hlDefTraj.toOwnGoal),res:!!isResult,cc:!!(sr.current._ccx460),srcx:(sr.current._arcSrc382?+(sr.current._arcSrc382.x+50).toFixed(1):null),adv:(sr.current._advLog773||null)});}catch(_e){}}/* [7.459.0] IL BLOCCO DI COMPLETAMENTO HA UN TESTIMONE: e' qui che nasce il post-arco, e su 4 gol su 6 il post-arco non nasce. Se questo marcatore non compare, l'arco e' stato ucciso prima; se compare e il post-arco resta nullo, e' la catena di rami a non prenderlo (i campi dicono quale). */if(typeof window!=='undefined'&&window.__CPM_INT10&&window.__CPM_INT10.length&&P.hlType==='pass'&&P.hlSuccess!==true&&oppMesh){try{const _L=window.__CPM_INT10[window.__CPM_INT10.length-1];if(_L.arrivo==null)_L.arrivo=+Math.hypot(oppMesh.position.x-ball.position.x,oppMesh.position.z-ball.position.z).toFixed(2);}catch(_eA){}}/* [7.999.10] all'arrivo del pallone: l'intercettore e' li'? */ballArcActive=false;_arcSrcX=null;_arcSrcZ=null;// 3DV-9: trigger animazione fine azione in base all'esito
           if(isResult){const _cc460=_no460?null:sr.current._ccx460;const P=(_cc460&&(propsRef.current.hlType==null||propsRef.current.hlSuccess==null))?_cc460:propsRef.current;/* [7.460.0] SI LEGGE IL CONTESTO DICHIARATO AL LANCIO, non quello del fotogramma d'atterraggio — ma SOLO quando i props vivi hanno gia' perso la conclusione: sul percorso sano questa riga vale `propsRef.current` ed e' bit-identica a prima. */const _hs=P.hlSuccess,_ht=P.hlType,_hv=P.hlVariant;
@@ -23633,6 +23804,12 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
                 scelto non veniva letto (solo il cucchiaio). Ora, se il pallone va nello specchio (gol o parata), lo stile
                 decide il punto: incrocio = angolo alto, angolato/rasoterra = angolo basso, centro-alto = centrale alto.
                 I pali sono a ±3,35 e la traversa a 2,44: sempre dentro. Rosso: __CPM_NO_STILE79. */
+             /* [giro 393] IL RIGORE FUORI ESCE FUORI DAI PALI. Misurato (misura-367, gi5, 6+6 corse su punta e su 8543a9cc): il bersaglio
+                era _rz*7 scalato per q, cioe' |z|<=3,5 DENTRO i pali (3,66); arrivato sulla linea il pallone scivolava di lato (wide_slide 7.533)
+                e si fermava appena oltre il palo, a 0,02-0,29 m: nel fotogramma d'arrivo stava ancora nello specchio (rosso di tiri-367 sul treno
+                della 216). Ora il fuori mira oltre il palo dal suo lato, 0,6-1,2 m (q alta = piu' vicino), e l'arco arriva sulla linea.
+                Rosso __CPM_NO_G393. */
+             if((P.hlOutcomeKind==="wide"||P.hlOutcomeKind==="out")&&!(typeof window!=='undefined'&&window.__CPM_NO_G393)){ballArcTgtZ=(_rz<0?-1:1)*(3.66+0.6+0.6*(1-clamp(_q,0,1)));ballArcTgtX=Math.max(ballArcTgtX,48.0);}
              if(!(typeof window!=='undefined'&&window.__CPM_NO_STILE79)&&P.hlVariant!=="penalty_panenka"&&!/post|wide|miss|over|fuori|palo|out/i.test(String(P.hlOutcomeKind||""))){
                const _lb79=String(P.hlActLbl||""),_sg79=_rz<0?-1:1;let _st79=null;
                if(/incrocio/i.test(_lb79)){ballArcTgtZ=_sg79*(2.55+0.35*_q);ballArcTgtY=clamp(1.92+0.18*_q,1.9,2.12);_st79='incrocio';}
@@ -27320,7 +27497,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
                     if(_cc631){/* [giro 631] tocco sul fallo: il piede del difensore entro 0,3 u da una gamba dell'eroe (3D, segmenti anca-ginocchio-caviglia-punta di entrambe, come il testimone) */const _hh=sr.current._he631,_sg=[];if(_hh)for(const [_fo,_bo] of [[_hh._footL,_hh._ballL],[_hh._footR,_hh._ballR]]){const _ca=_fo&&_fo.parent,_th=_ca&&_ca.parent;if(!_fo||!_ca||!_th)continue;const _pp=[_th,_ca,_fo,_bo].filter(Boolean).map(o=>new THREE.Vector3().setFromMatrixPosition(o.matrixWorld));for(let _k=0;_k+1<_pp.length;_k++)_sg.push([_pp[_k],_pp[_k+1]]);}
                     for(const _b of [_a598._ballL,_a598._ballR,_a598._footL,_a598._footR])for(const _pts of _sg){if(!_b||_S598.tocco)continue;const _q=new THREE.Vector3().setFromMatrixPosition(_b.matrixWorld),_ab=new THREE.Vector3().subVectors(_pts[1],_pts[0]),_l2=_ab.lengthSq(),_tt=_l2>1e-9?Math.max(0,Math.min(1,new THREE.Vector3().subVectors(_q,_pts[0]).dot(_ab)/_l2)):0;if(_pts[0].clone().addScaledVector(_ab,_tt).distanceTo(_q)<0.3){_S598.tocco=true;if(typeof window!=='undefined'&&window.__CPM_G631!==undefined){try{const _W=window.__CPM_G631;if(_W.length<200)_W.push({k:P.hlSitKey,t:+oppActT.toFixed(3)});}catch(_e){}}break;}}}
                     else if(Math.hypot(_fx598-ball.position.x,_fz598-ball.position.z)<0.3&&ball.position.y<0.6)_S598.tocco=true;}
-                  if(typeof window!=='undefined'&&window.__CPM_P598!==undefined){try{const _W=window.__CPM_P598;if(_W.length<4000)_W.push({k:P.hlSitKey,taglio:_S598.taglio?1:0,fd:+(+_fd598).toFixed(2),t:+oppActT.toFixed(2),tocco:_S598.tocco?1:0});}catch(_eW){}}}}}catch(_e598){}}
+                  if(typeof window!=='undefined'&&window.__CPM_P598!==undefined){try{const _W=window.__CPM_P598;if(_W.length<4000)_W.push({k:P.hlSitKey,taglio:_S598.taglio?1:0,fd:+(+_fd598).toFixed(2),t:+oppActT.toFixed(2),tocco:_S598.tocco?1:0,aT:+ballArcT.toFixed(3),aD:+ballArcDur.toFixed(3),act:ballArcActive?1:0,tx:+ballArcTgtX.toFixed(2),tz:+ballArcTgtZ.toFixed(2),bx:+ball.position.x.toFixed(2),bz:+ball.position.z.toFixed(2),by:+ball.position.y.toFixed(2),dt:+aDt.toFixed(3)});}catch(_eW){}}}}}catch(_e598){}}
             if(oppMesh._slideToX!=null&&!_on598){const _s10=oppMesh._slideSpd10;if(_s10&&_s10.sk===P.hlSitKey&&oppActType==='opp_tackle'){/* [7.999.10] passo costante: arriva sul taglio insieme al pallone, non a scatto */const _tz10=(oppMesh._slideToZ!=null?oppMesh._slideToZ:oppMesh.position.z),_dx10=oppMesh._slideToX-oppMesh.position.x,_dz10=_tz10-oppMesh.position.z,_dl10=Math.hypot(_dx10,_dz10),_st10=Math.min(_dl10,_s10.v*aDt);if(_dl10>1e-4){oppMesh.position.x+=_dx10/_dl10*_st10;oppMesh.position.z+=_dz10/_dl10*_st10;}}
             else{oppMesh.position.x+=(oppMesh._slideToX-oppMesh.position.x)*Math.min(aDt*3.2,1);oppMesh.position.z+=((oppMesh._slideToZ!=null?oppMesh._slideToZ:oppMesh.position.z)-oppMesh.position.z)*Math.min(aDt*3.2,1);}}}/* 5.43.9: scivolata più morbida (lerp 5→3.2, durata 0.64→0.85) */
           if(u>=1){
@@ -28085,7 +28262,10 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           const _scorer373=(_pl&&_pl.by==="mate")?(passTargetMesh&&passTargetMesh.parent?passTargetMesh:null):null;
           if(_act&&_scorer373&&_cu<0.9){try{sr.current._mateFx={mesh:_scorer373,name:"lift",t:0.6};}catch(_e373){}}
           /* (a) CLIP GLB — riusa il canale gia' esistente dell'alzata del trofeo */
-          _PUGNO32=!!(_pl&&_pl.quiet);sr.current._g577=(_act&&_pl&&_esu577(_pl.gesto)&&!_scorer373&&!(typeof window!=='undefined'&&window.__CPM_NO_G577))?_pl.gesto:null;/* [giro 577] la clip fatta da noi chiesta dal piano */sr.current._celLift371=(_act&&_pl&&_pl.clip==="lift"&&!_scorer373&&_cu<((_pl&&_pl.quiet)?0.70:0.94))?1:0;/* [7.373.0] col gol del compagno le braccia al cielo sono SUE: l'eroe corre a raggiungerlo *//* [7.372.0] la versione SOBRIA tiene le braccia al cielo per meno tempo: con una sola clip di gioia la differenza fra esultare e contenersi la fanno durata e immobilita', non l'assenza del gesto */
+          _PUGNO32=!!(_pl&&_pl.quiet);sr.current._g577=(_act&&_pl&&_esu577(_pl.gesto)&&!_scorer373&&!(typeof window!=='undefined'&&window.__CPM_NO_G577))?_pl.gesto:null;/* [giro 577] la clip fatta da noi chiesta dal piano */
+          /* [giro 637 PO-820] L'ABBRACCIO CHIUDE L'ESULTANZA CORALE: passata meta' esultanza, con almeno due compagni arrivati accanto
+             (entro 3,4 u, gli stessi che suonano l'abbraccio), anche l'eroe passa all'abbraccio. Rosso __CPM_NO_G637. */
+          if(sr.current._g577&&_pl&&_pl.coro&&_cu>=0.55&&((sr.current._arr637&&sr.current._arr637.k===_pl.key)?sr.current._arr637.n:0)>=2&&!(typeof window!=='undefined'&&window.__CPM_NO_G637))sr.current._g577='abbraccio577';sr.current._celLift371=(_act&&_pl&&_pl.clip==="lift"&&!_scorer373&&_cu<((_pl&&_pl.quiet)?0.70:0.94))?1:0;/* [7.373.0] col gol del compagno le braccia al cielo sono SUE: l'eroe corre a raggiungerlo *//* [7.372.0] la versione SOBRIA tiene le braccia al cielo per meno tempo: con una sola clip di gioia la differenza fra esultare e contenersi la fanno durata e immobilita', non l'assenza del gesto */
           /* (b) CORSA verso la curva / i compagni / la bandierina. Il bersaglio resta DENTRO il campo e
                  lontano dai pali: una corsa non deve mai finire dentro la porta (§11). */
           let _tgt152=null;
@@ -28154,27 +28334,44 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           /* (e) REAZIONE DEI COMPAGNI — progressiva, MAI tutti insieme (§10). Chi parte e quando dipende
                  dalla DISTANZA: il vicino si muove quasi subito, il lontano parte tardi e semplicemente
                  non fa in tempo ad arrivare, invece di comparire dal nulla accanto al marcatore. */
+          /* [giro 637 PO-820, questionario PO 05/12 «solo i 3-4 piu' vicini»] ESULTANZA CORALE (piano `coro`, intensita' >= 2): i 4
+             compagni di movimento piu' vicini al marcatore (entro 40 u) corrono da lui e lo abbracciano; gli altri entro 40 u si fermano
+             dove sono, girati verso di lui, e applaudono o alzano il braccio. La scelta dei quattro si fa UNA volta per esultanza
+             (al primo fotogramma attivo, chiave del piano). MISURATO prima (giro 577): nessun compagno arrivava entro 3,4 u. */
+          const _coro637=!!(_act&&_pl&&_pl.coro&&!(typeof window!=='undefined'&&window.__CPM_NO_G637));
+          if(_coro637&&(!sr.current._coro637||sr.current._coro637.k!==_pl.key)){const _L=[];
+            sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(!src||src.team!=="home"||src.gk||!pp.mesh||pp.mesh===hero)return;
+              const _d=Math.hypot(hero.position.x-pp.mesh.position.x,hero.position.z-pp.mesh.position.z);if(_d<=40)_L.push([_d,pp.mesh]);});
+            _L.sort((a,b)=>a[0]-b[0]);sr.current._coro637={k:_pl.key,run:_L.slice(0,4).map(x=>x[1])};sr.current._arr637={k:_pl.key,n:0};}
+          if(_coro637&&sr.current._arr637)sr.current._arr637.n=0;
           if(_act&&_pl&&_pl.heat>=1){
             sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];
               if(!src||src.team!=="home"||src.gk||!pp.mesh||pp.mesh===hero)return;
               const _dx=hero.position.x-pp.mesh.position.x,_dz=hero.position.z-pp.mesh.position.z,_d=Math.hypot(_dx,_dz);
-              if(_d>26)return;/* troppo lontano: non arriverebbe mai — resta dov'e' */
+              const _cr637=_coro637?(sr.current._coro637.run.indexOf(pp.mesh)>=0?1:2):0;/* 1 = corre ad abbracciarlo · 2 = applaude da dov'e' */
+              if(_d>(_cr637?40:26))return;/* troppo lontano: non arriverebbe mai — resta dov'e' */
+              if(_cr637===1&&_d<3.4&&sr.current._arr637)sr.current._arr637.n++;
               /* [giro 577 PO-757] I COMPAGNI PARTECIPANO. MISURATO (sonda del giro, tre gol forzati): nessun compagno arrivava accanto al
                  marcatore prima della fine dell'esultanza (piu' vicino 12,6 u). Quindi: chi arriva entro 3,4 u fa abbraccio o batti cinque;
                  chi e' entro 18 u, passato il 40% dell'esultanza, rallenta e lo festeggia da dove sta (braccio al cielo o applauso). Il gesto parte
                  solo a corpo quasi fermo (sotto 1,5 u/s, come la regola delle braccia del giro 152): mai braccia ferme su gambe che corrono. */
               let _fermati577=false;
               if(!(typeof window!=='undefined'&&window.__CPM_NO_G577)){const _m=pp.mesh,_pp=_m._p577;const _vi=(_pp&&aDt>0)?Math.hypot(_m.position.x-_pp[0],_m.position.z-_pp[1])/aDt:0;_m._p577=[_m.position.x,_m.position.z];_m._v577=(_m._v577==null?_vi:_m._v577+(Math.min(_vi,40)-_m._v577)*Math.min(1,aDt*8));
-                const _vic=_d<3.4,_kk=(ii+((_pl&&_pl.key)|0));_fermati577=!_vic&&_d<18&&_cu>=0.4;
-                _m._cel577=(_cu<0.95&&celebT>=_cdel+0.3&&_m._v577<1.5&&(_vic||_fermati577))?(_vic?COMPAGNI577[_kk%2]:['cinque577','applauso577'][_kk%2]):null;
+                const _vic=_d<3.4,_kk=(ii+((_pl&&_pl.key)|0));_fermati577=_cr637===2?(_d>=3.4&&_cu>=0.12):_cr637===1?false:(!_vic&&_d<18&&_cu>=0.4);/* [giro 637] coro: i quattro non si fermano mai a meta', gli altri si fermano subito */
+                _m._cel577=(_cu<0.95&&celebT>=_cdel+0.3&&_m._v577<1.5&&(_vic||_fermati577))?(_vic?(_cr637===1?'abbraccio577':COMPAGNI577[_kk%2]):['cinque577','applauso577'][_kk%2]):null;/* [giro 637] chi arriva nel coro abbraccia */
                 if(typeof window!=='undefined'&&window.__CPM_G577D){const D=window.__CPM_G577D;D.n=(D.n|0)+1;D.min=Math.min(D.min==null?1e9:D.min,_d);if(_fermati577){D.f=(D.f|0)+1;D.vmin=Math.min(D.vmin==null?1e9:D.vmin,_m._v577);}if(_m._cel577)D.g=(D.g|0)+1;}}
               if(_fermati577){const _m=pp.mesh;if(!_m._stop577)_m._stop577=[_m.position.x+(hero.position.x-_m.position.x)*0.12,_m.position.z+(hero.position.z-_m.position.z)*0.12];_m._celT371=1;animOne(_m,_m._stop577[0],_m._stop577[1],aDt,ak,hero.position.x,hero.position.z);return;}/* rallenta sul posto, guardando il marcatore */
               if(_d<3)return;
-              const _start=_cdel+0.12+_d*0.035;/* scaglionamento per distanza */
+              const _start=_cr637===1?(_cdel+0.12+_d*0.012):(_cdel+0.12+_d*0.035);/* scaglionamento per distanza · [giro 637] i quattro del coro partono quasi subito */
               if(celebT<_start||_cu>=0.95)return;
               const _k=Math.max(0,(_d-2.6))/Math.max(0.1,_d);/* si fermano ATTORNO, non dentro il marcatore */
               const _tx=pp.mesh.position.x+_dx*_k,_tz=pp.mesh.position.z+_dz*_k;
               pp.mesh._celT371=1;animOne(pp.mesh,_tx,_tz,aDt,ak,_tx,_tz);});}
+          if(_act&&_pl&&typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)&&window.__CPM_G637W){try{const W=window.__CPM_G637W;/* [giro 637] testimone (solo collaudo): per esultanza durata del piano, coro, compagni arrivati (max), tempo di scena attivo */
+            if(!W.e||W.e.k!==_pl.key)W.e={k:_pl.key,id:_pl.id,dur:_cdur,coro:!!_pl.coro,arr:0,t:0,dmin:1e9};const e=W.e;e.t+=aDt;
+            const _n=(sr.current._arr637&&sr.current._arr637.k===_pl.key)?sr.current._arr637.n:0;
+            let _c=0,_dm=1e9;sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(!src||src.team!=="home"||src.gk||!pp.mesh||pp.mesh===hero)return;const _d=Math.hypot(hero.position.x-pp.mesh.position.x,hero.position.z-pp.mesh.position.z);if(_d<3.4)_c++;if(_d<_dm)_dm=_d;});
+            e.arr=Math.max(e.arr,_c,_n);if(_c>=2&&e.tA==null)e.tA=+(_cu).toFixed(2);if(_n>=2&&e.tN==null)e.tN=+(_cu).toFixed(2);if(sr.current._g577==='abbraccio577')e.abb=(e.abb|0)+1;if(_cu>=0.55){e.l55=(e.l55|0)+(sr.current._celLift371===1?1:0);e.v55=Math.max(e.v55||0,+(sr.current._cv152||0).toFixed(2));}e.dmin=Math.min(e.dmin,_dm);}catch(_e637){}}
           if(_cu>=1&&typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_CELDONE84=1;}catch(_e84){}}/* [7.384.0] il gioco DICHIARA la fine dell'esultanza: una sonda che aspetta a orologio non sa quanto tempo-scena abbia comprato */
           if(_cu>=1){celebT=-1;hero.position.y=0;sr.current._celPlan393=null;sr.current._pv152=null;sr.current._cv152=0;hero._aL.rotation.x=0;hero._aR.rotation.x=0;hero._aL.rotation.z=0;hero._aR.rotation.z=0;sr.current._celLift371=0;
             sr.current.players.forEach(pp=>{if(pp.mesh){pp.mesh._celT371=0;pp.mesh._cel577=null;pp.mesh._stop577=null;}});sr.current._g577=null;}// [6.76.0 LMV-A4] assegnamenti assoluti → cleanup esplicito
@@ -31265,7 +31462,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
                _e.n++;if(_e.gesti.length<8)_e.gesti.push(String(_want));
                const _t582=String(actType||'-');if(_e.tipi[_e.tipi.length-1]!==_t582)_e.tipi.push(_t582);
              }catch(_e582){}}
-             if(_ai===0&&_want&&_want!=='lift'&&_a._gKey396===_gk396&&_a._gName!==_want)_want=null;
+             if(_ai===0&&_want&&_want!=='lift'&&!(_want==='abbraccio577'&&sr.current._g577==='abbraccio577'&&!(typeof window!=='undefined'&&window.__CPM_NO_G637))/* [giro 637] l'abbraccio corale segue il gesto d'esultanza nella stessa scena */&&_a._gKey396===_gk396&&_a._gName!==_want)_want=null;
              if(_ai===0&&_want&&_a._gName!==_want)_a._gKey396=_gk396;}/* [7.247.0 gi33 «sembra uno zombie che vola»] una clip BREVE finita (kick 0.54s) restava CLAMPATA sull'ultimo frame per il resto della finestra actType (fino a 1.2s) mentre il corpo continuava a muoversi = statua che plana. A clip conclusa il gesto si rilascia (fade 0.22s) e la locomozione riprende; la scivolata (tackle, riscalata 1.75x per riempire la finestra) tiene la sua posa */
             /* [7.372.0] CONTATORE STICKY del gesto d'esultanza (test-only). Campionare __CPM_GST da
                node non basta: GLB-ON headless gira a ~0,3 fps e una celebrazione da 2,2s di tempo-scena
@@ -39142,7 +39339,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
       const _mates=(_rd&&_rd.home)||[];
       let _dMate=1e9,_near=0;
       for(let _i=0;_i<_mates.length;_i++){const _d=Math.hypot(_mates[_i].x-_hx,_mates[_i].y-_hy);if(_d<_dMate)_dMate=_d;if(_d<28)_near++;}
-      const _ctx=goalContext({by:_oo.by||"hero",minute:_min,usBefore:_sc.home||0,themBefore:_sc.away||0,setPiece:_oo.setPiece||null,bigMatch:!!_oo.bigMatch});
+      const _ctx=goalContext({by:_oo.by||"hero",minute:_min,usBefore:_sc.home||0,themBefore:_sc.away||0,setPiece:_oo.setPiece||null,bigMatch:!!_oo.bigMatch,peso:(()=>{try{return tipoIngresso206({context,isFinal:_isNeutralFinal,isDerby:!!isDerby(player.club?.id,opponent?.id),isNat:isNatCtx,mw:(context==="trial"?1:calcMatchWeight(player,opponent?.id||opponent?.n,player.standings||[],player.week||1))});}catch(_e637){return "normale";}})()/* [giro 637] il peso della PARTITA (scala dell'ingresso in campo, questionario PO 05/12) */});
       /* SPAZIO REALE: quanto campo c'e' davvero prima della linea di fondo e della bandierina. Serve a
          non scegliere una corsa che finirebbe dentro un palo o fuori dal campo (direttiva §11). */
       const _space={toCrowd:Math.max(0,92-_hx),toCorner:Math.max(0,92-_hx),toMates:(_dMate<1e9?_dMate:99),matesNear:_near};
@@ -39150,14 +39347,22 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
       const _rec=celebRecentRef.current;_rec.push(_pick.id);if(_rec.length>3)_rec.shift();
       /* DURATA: scala con l'intensita' ma resta un'esultanza, non una cinematica. §12: «NON creare una
          cinematica di 10-15 secondi per ogni gol». 2,2s normale → 4,2s sul gol che decide la partita. */
-      const _dur=[2.2,2.8,3.5,4.2][Math.max(0,Math.min(3,_ctx.heat))];
-      setCelebPlan({id:_pick.id,clip:_pick.clip||null,gesto:_pick.gesto||null,/* [giro 577] la clip fatta da noi, se la voce ne ha una */run:_pick.run||0,toward:_pick.toward||null,jump:_pick.jump||0,slide:_pick.slide||0,quiet:_pick.quiet||0,
+      /* [giro 637 PO-820, questionario PO 05/12 «circa 7 secondi»] il gol che decide (intensita' 3) dura ~7 s, il gol che pesa (2) 5 s;
+         i gol normali restano 2,2-2,8 s. Dal 2 l'esultanza e' CORALE (coro637): l'eroe corre, fa il suo gesto all'arrivo e chiude
+         nell'abbraccio dei 3-4 compagni piu' vicini, gli altri applaudono da dove sono (questionario: «solo i 3-4 piu' vicini»).
+         Rosso __CPM_NO_G637: durate e piano di prima. */
+      const _no637=(typeof window!=="undefined"&&window.__CPM_NO_G637);
+      const _hh=Math.max(0,Math.min(3,_ctx.heat));
+      const _dur=(_no637?[2.2,2.8,3.5,4.2]:[2.2,2.8,5.0,7.0])[_hh];
+      const _coro637=!_no637&&_hh>=2;
+      const _gst637=_pick.gesto||((_coro637&&_pick.run>0&&_pick.toward!=="mates"&&!_pick.slide)?["petto577","pugni577","orecchie577"][Math.abs(_min*7+(_sc.home||0)*3)%3]:null);/* la corsa finisce col gesto */
+      setCelebPlan({id:_pick.id,clip:_pick.clip||null,gesto:_gst637||null,coro:_coro637?1:0,/* [giro 577] la clip fatta da noi, se la voce ne ha una · [giro 637] anche in fondo alla corsa, e l'esultanza corale */run:_pick.run||0,toward:_pick.toward||null,jump:_pick.jump||0,slide:_pick.slide||0,quiet:_pick.quiet||0,
         dur:_dur,heat:_ctx.heat,tier:_ctx.tier,by:_ctx.by,key:_oo.key||Date.now(),
         /* §9: l'esultanza NON parte mentre l'eroe sta ancora calciando — si lascia finire il
            follow-through del tiro prima di muovere qualsiasi cosa. */
         delay:0.38});
       try{_celEndRef.current=performance.now()+(0.38+_dur)*1000+300;}catch(_e84){}/* [7.384.0] vedi l'auto-avanzamento */
-      if(typeof window!=="undefined"&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_CELEB={ctx:_ctx,pick:_pick.id,dur:_dur};}catch(_e){}}
+      if(typeof window!=="undefined"&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_CELEB={ctx:_ctx,pick:_pick.id,dur:_dur,coro:_coro637,gesto:_gst637};}catch(_e){}}
     }catch(_e){}
   },[]);// eslint-disable-line
   const fireGoalCeleb=useCallback((_via857)=>{
@@ -40314,8 +40519,14 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     const P=intxPendRef681.current; if(!P||!P.sc||!P.sc[idx]){if(typeof window!=='undefined'){try{window.__CPM_SC681_NOPEND=(window.__CPM_SC681_NOPEND||0)+1;}catch(_e){}}return;}/* [7.721 strumentazione] scelte arrivate SENZA scheda in sospeso */
     intxPendRef681.current=null;setScFreeze681(false);
     /* [7.816.0] la scheda si chiude: escono le battute di piano accodate, in ordine (al massimo tre: un'occasione intera) */
+    if(typeof window!=='undefined'&&window.__CPM_NO_G618){
     try{const _q=codaPiano816Ref.current;if(_q&&_q.length){const _out=_q.splice(0,3);_q.length=0;_out.forEach(r=>{try{addComRef681.current&&addComRef681.current(r.text,r.color,r.t);}catch(_e){}});}}catch(_e816){}
     try{const _g=codaGol601Ref.current;if(_g&&_g.length){const _o=_g.splice(0);_o.forEach(r=>{try{addComRef681.current&&addComRef681.current(r.text,r.color,r.t);}catch(_e){}});}}catch(_e601){}/* [giro 601] la riga del gol non si perde mai: nessun tetto */
+    }else{/* [giro 618] le tre code escono insieme, nell'ordine in cui le righe erano arrivate: battute di piano (al massimo tre, 7.816),
+       righe del gol (tutte, 601/608) e le altre righe rifiutate (tutte). Prima uscivano piano poi gol, e le altre si perdevano. */
+    try{const _q=codaPiano816Ref.current,_g=codaGol601Ref.current,_a=codaAltre618Ref.current;const _out=[...(_q?_q.splice(0,3):[]),...(_g?_g.splice(0):[]),...(_a?_a.splice(0):[])];if(_q)_q.length=0;
+      _out.sort((x,y)=>(x.s|0)-(y.s|0));if(typeof window!=='undefined'&&window.__CPM_REC){try{window.__CPM_USC618=(window.__CPM_USC618|0)+_out.length;}catch(_e){}}
+      _out.forEach(r=>{try{addComRef681.current&&addComRef681.current(r.text,r.color,r.t);}catch(_e){}});}catch(_e618){}}
     const opt=P.sc[idx],N=narrRef669.current||{};
     try{const c=opt.cons||{};
       if(c.marcatura)N.marcatura=Math.max(0,(N.marcatura|0)+c.marcatura);
@@ -40414,6 +40625,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   },[_affermaPallone811]);
 
   const codaPiano816Ref=useRef([]);/* [7.816.0] le battute di piano rifiutate dalla scheda aperta, in attesa della chiusura */
+  const codaAltre618Ref=useRef([]),seq618Ref=useRef(0),scVista618Ref=useRef(null);/* [giro 618] le altre righe rifiutate dalla scheda a schermo · ordine d'arrivo · la scelta davvero entrata nel banner */
   const codaGol601Ref=useRef([]);/* [giro 601] le righe «X segna» del gol dell'eroe rifiutate dalla scheda aperta: escono TUTTE alla chiusura */
   /* [7.926 collaudo PO: prima che escano le scelte ci deve essere un secondo o due, altrimenti si clicca una
      scelta non voluta] Il dito che ha appena premuto una freccia del D-pad ricade dove compare la prima
@@ -40437,7 +40649,16 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
        via la scelta. Adesso e' la riga a farsi da parte: finche' c'e' una domanda aperta, la cronaca
        non scrive. La scelta si chiude quando il giocatore decide o quando scade il suo tempo — che
        sono gli unici due modi in cui deve chiudersi. */
-    if(!sc&&intxPendRef681.current){if(typeof window!=='undefined'){try{window.__CPM_SC681_REF=(window.__CPM_SC681_REF||0)+1;if(window.__CPM_REC&&(window.__CPM_RIF601=window.__CPM_RIF601||[]).length<80)window.__CPM_RIF601.push({t:(t??clockRef.current)|0,txt:String(text||'').slice(0,90),ph:phaseRef.current||null});}catch(_e){}}/* [giro 601, solo collaudo] testimone delle righe rifiutate dalla scelta aperta */
+    /* [giro 618 PO-784 — LE ALTRE RIGHE RIFIUTATE DALLA SCHEDA ASPETTANO, COME QUELLE DEL GOL. Rosso __CPM_NO_G618]
+       Misurato (righe-cronaca-618.mjs, partite vere con la partita ferma sulla scheda come nel gioco vero, 6 partite): 12 righe rifiutate
+       dalla scheda a schermo, 12 mai entrate nel banner (tiri, parate, falli, rimesse, seconda voce). Solo piano (7.816) e gol
+       (601/608) avevano una coda. Ora ogni riga rifiutata si accoda ed esce alla chiusura (scelta, scadenza, fischio finale col
+       giro 44), insieme alle altre due code e nell'ordine d'arrivo. La regola 7.686 resta: sopra la domanda non scrive nessuno. */
+    const _no618=(typeof window!=='undefined'&&!!window.__CPM_NO_G618);const _P618=intxPendRef681.current;
+    const _vis618=!!(_P618&&_P618.sc&&_P618.sc===scVista618Ref.current);/* [solo testimone] la riga con la scelta e' gia' entrata nel banner? */
+    if(!sc&&_P618){if(typeof window!=='undefined'){try{window.__CPM_SC681_REF=(window.__CPM_SC681_REF||0)+1;if(window.__CPM_REC&&(window.__CPM_RIF601=window.__CPM_RIF601||[]).length<80)window.__CPM_RIF601.push({t:(t??clockRef.current)|0,txt:String(text||'').slice(0,90),ph:phaseRef.current||null,vis:_vis618?1:0});}catch(_e){}}
+      /* [giro 601, solo collaudo] testimone delle righe rifiutate dalla scelta aperta (giro 618: + vis) */
+      const _s618=++seq618Ref.current;/* [giro 618] ordine d'arrivo, per l'uscita alla chiusura */
       /* ⚠️ [7.816.0 — S4 v2: LA RIGA DI PIANO NON SI PERDE, SI ACCODA. Rosso __CPM_NO816]
          Con la battuta che esce subito (7.812 v3) la scheda aperta la rifiuta in modo sincrono: misurato 6/24 e 5/20
          battute rifiutate (25%), occasioni complete 5/8 e 4/7. La scheda va protetta (7.686), ma l'azione non deve
@@ -40446,11 +40667,12 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
          dell'eroe su 8 (61', 89') senza la riga «X segna su assist di …» in cronaca, perche' una scheda della cronaca era aperta e la
          riga veniva rifiutata (testimone __CPM_RIF601); momento chiave e pagella invece c'erano. Ora quella riga si accoda e esce
          quando la scheda si chiude, come le battute di piano, ma senza tetto. */
-      if(opts&&opts.gol601&&!(typeof window!=='undefined'&&window.__CPM_NO_G601B)){try{codaGol601Ref.current.push({text,color,t});}catch(_e601){}}
-      if(opts&&opts.piano&&!(opts.gol601&&!(typeof window!=='undefined'&&window.__CPM_NO_G601B))&&!(typeof window!=='undefined'&&window.__CPM_NO816)){/* [giro 608] una riga del gol gia' in coda non entra anche fra le battute di piano (che hanno il tetto di tre) */try{codaPiano816Ref.current.push({text,color,t});if(typeof window!=='undefined'&&window.__CPM_REC){try{window.__CPM_CODA816=(window.__CPM_CODA816||0)+1;}catch(_e){}}}catch(_e816){}}
+      if(opts&&opts.gol601&&!(typeof window!=='undefined'&&window.__CPM_NO_G601B)){try{codaGol601Ref.current.push({text,color,t,s:_s618});}catch(_e601){}}
+      if(opts&&opts.piano&&!(opts.gol601&&!(typeof window!=='undefined'&&window.__CPM_NO_G601B))&&!(typeof window!=='undefined'&&window.__CPM_NO816)){/* [giro 608] una riga del gol gia' in coda non entra anche fra le battute di piano (che hanno il tetto di tre) */try{codaPiano816Ref.current.push({text,color,t,s:_s618});if(typeof window!=='undefined'&&window.__CPM_REC){try{window.__CPM_CODA816=(window.__CPM_CODA816||0)+1;}catch(_e){}}}catch(_e816){}}
+      if(!_no618&&!(opts&&opts.gol601&&!(typeof window!=='undefined'&&window.__CPM_NO_G601B))&&!(opts&&opts.piano&&!(typeof window!=='undefined'&&window.__CPM_NO816))&&String(text||"").trim()){try{codaAltre618Ref.current.push({text,color,t,s:_s618});}catch(_e618){}}/* [giro 618] ogni altra riga rifiutata (esito di scena, riga di gioco, seconda voce) aspetta la chiusura */
       return;}/* [7.721 strumentazione] righe RIFIUTATE perche' c'e' una scelta aperta */
     if(sc&&typeof window!=='undefined'){try{window.__CPM_SC681_IN=(window.__CPM_SC681_IN||0)+1;}catch(_e){}}/* [7.721 strumentazione] righe con scelta ENTRATE nel banner */
-    if(typeof window!=='undefined'&&window.__CPM_REC){try{(window.__CPM_CRO802=window.__CPM_CRO802||[]).push({t:(t??clockRef.current)|0,txt:String(text||""),sc:sc?1:0});}catch(_e802){}}/* [strumento PLAYTEST] ogni riga che ENTRA nel banner, con il suo minuto: e' l'unica cosa che il player legge davvero. Il registro `chronicle` non porta il testo (solo le righe-fatto lo fanno), quindi ritmo, ripetitivita' ed enfasi della telecronaca non erano misurabili — e cio' che non si misura, nel red team, diventa opinione. Sola lettura sotto __CPM_REC: non tocca stato ne' render. */if(sc)setScFreeze681(true);/* [7.682.0] la partita si ferma qui, e riparte quando la scelta e' presa */setComs(p=>[{text,color,t:t??clockRef.current,sc:sc||null,sci:null,fam:(opts&&opts.fam)||null,chi:(opts&&opts.chi)||null/* [7.919] la riga sa CHI PARLA: senza, il pop-up della scelta non puo' mettere una faccia sulla frase */},...p].slice(0,16));},[]);
+    if(typeof window!=='undefined'&&window.__CPM_REC){try{(window.__CPM_CRO802=window.__CPM_CRO802||[]).push({t:(t??clockRef.current)|0,txt:String(text||""),sc:sc?1:0});}catch(_e802){}}/* [strumento PLAYTEST] ogni riga che ENTRA nel banner, con il suo minuto: e' l'unica cosa che il player legge davvero. Il registro `chronicle` non porta il testo (solo le righe-fatto lo fanno), quindi ritmo, ripetitivita' ed enfasi della telecronaca non erano misurabili — e cio' che non si misura, nel red team, diventa opinione. Sola lettura sotto __CPM_REC: non tocca stato ne' render. */if(sc)scVista618Ref.current=sc;/* [giro 618] la riga con la scelta e' entrata: da qui la scheda e' a schermo */if(sc)setScFreeze681(true);/* [7.682.0] la partita si ferma qui, e riparte quando la scelta e' presa */setComs(p=>[{text,color,t:t??clockRef.current,sc:sc||null,sci:null,fam:(opts&&opts.fam)||null,chi:(opts&&opts.chi)||null/* [7.919] la riga sa CHI PARLA: senza, il pop-up della scelta non puo' mettere una faccia sulla frase */},...p].slice(0,16));},[]);
   addComRef681.current=addCom;scegli681Ref.current=scegli681;
   /* [giro 44 PO-260 — rosso __CPM_NO_POP260] COLLAUDO 3D 169: al fischio era ancora aperta la scheda «Due gol di vantaggio al 84'», sopra
      «Salta premiazione». Una scheda ancora in sospeso quando la partita esce dal gioco per finire (cerimonia o fischio) si chiude con la
@@ -47196,7 +47418,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
        Restano intatti i due motivi per cui l'azzeramento esiste — niente esultanza trascinata nella scena
        dopo, e nessun piano stantio: semplicemente arriva quando l'esultanza e' finita davvero. */
     try{const _rem392=(typeof window!=='undefined'&&window.__CPM_NO392)?0:((_celEndRef.current||0)-performance.now());
-      if(_rem392>80){const _kill392=setTimeout(()=>{try{setCelebPlan(null);}catch(_e){}},Math.min(_rem392,4600));
+      if(_rem392>80){const _kill392=setTimeout(()=>{try{setCelebPlan(null);}catch(_e){}},Math.min(_rem392,(typeof window!=='undefined'&&window.__CPM_NO_G637)?4600:9000));/* [giro 637] l'esultanza lunga (7 s + attesa) non si taglia */
         if(_celKillRef392.current)clearTimeout(_celKillRef392.current);_celKillRef392.current=_kill392;}
       else setCelebPlan(null);}catch(_e392){setCelebPlan(null);}
     goalCelebRef.current=null;// [6.76.0 LMV-L4] niente celeb stantio trascinato all'HL successivo
@@ -47240,6 +47462,12 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
        ramo montaggio — e a chiudere resta solo il 90'. */
     var _esaur500=(nx>=numHLRef.current);
     var _fine500=_esaur500&&(((clockRef.current|0)>=90)||(typeof window!=='undefined'&&window.__CPM_NO500));/* prova del rosso: torna a finire con gli highlight */
+    /* [giro 636 PO-804] il fischio dopo l'ultimo highlight aspetta il debito delle scene come quello del cronometro (7.999.138:
+       «il fischio aspetta che il debito sia saldato, al piu' fino al 97'»). MISURATO (tempo-138, partita «T625-1», S12 seme 2021):
+       scena chiusa al 90' (debito 22, pagati 8), highlight al 91' e fischio da QUI con 14 passi aperti (pagati 206 su 220), due
+       corse su due; il ramo del cronometro non arrivava mai. Ora, col debito aperto, si torna al gioco fluido e il fischio lo da'
+       il cronometro, che paga 8 passi a battito e salda tutto al 96'. Rosso __CPM_NO_G636. */
+    if(_fine500&&brain137()&&!(typeof window!=='undefined'&&(window.__CPM_NO_TEMPO138||window.__CPM_NO_G636))&&(debito202Ref.current|0)>0&&(clockRef.current|0)<97)_fine500=false;
     if(_fine500){cpmEv("fine",{min:clockRef.current|0,causa:((clockRef.current|0)>=90)?"clock":"highlight"});/* [7.500.0 F4] LA CAUSA DEL FISCHIO, non solo il minuto. Tre prove del rosso di fila sono fallite misurando il minuto finale, il calendario degli highlight e la loro coda: nessuno dei tre separa, perche' la coda REATTIVA fa crescere `numHL` in corsa e il vecchio jitter era largo fino a 38 minuti. Cio' che il rimedio cambia per DEFINIZIONE e' chi decide la fine — il cronometro o l'esaurimento dei momenti — e quello si registra. */
       if(!_SIT_TEST&&!(typeof window!=='undefined'&&window.__CPM_FORCED_MODE))_goEndOrCeremony();}// [6.77.0 FLAKE-FIX] mai "ended" (unmount 3D) sotto force-sit; [7.2.0] titolo → premiazione 3D
     else{
@@ -47558,7 +47786,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
          `__CPM_FORCE_SIT` la modalita' forzata fa uscire `handleContinue` alla prima riga.
          Ora si aspetta la fine dichiarata dal piano, con un tetto perche' nulla resti appeso. */
       try{const _rem84=(_celEndRef.current||0)-performance.now();
-        if(_gk76&&_rem84>80){t2=setTimeout(()=>{try{_avanza461();}catch(_e){}},Math.min(_rem84,4600));return;}}catch(_e84){}
+        if(_gk76&&_rem84>80){t2=setTimeout(()=>{try{_avanza461();}catch(_e){}},Math.min(_rem84,(typeof window!=='undefined'&&window.__CPM_NO_G637)?4600:9000));return;}/* [giro 637] tetto alzato per l'esultanza da 7 s */}catch(_e84){}
       _avanza461();
     },dur);
     return()=>{clearTimeout(t);if(t2)clearTimeout(t2);};
@@ -51608,6 +51836,22 @@ function _dT554(d,az){if(!(d>0)||!_v554())return d*(1-_ss470(54,74,az));const K=
       lineare) e i riccioli coprono solo in parte (senza riccioli la nuca e' 1-5 L* piu' scura ancora). Qui il fondo tiene luce media
       K.nuca = 0,95 con lo STESSO contrasto (0,42: i ciottoli del 478 erano il contrasto, non la luce). Provati 0,86 e 0,95. Le chiome
       lisce brizzolate (F, L) restano piu' scure per un'altra causa, misurata e non corretta qui (vedi rapporto 568). */
+/* [giro 589 · PO-686] LA BARBA SALE ALLA BASETTA. Misurato (misura-589, 40 figurine, profilo a ±90°): su chi ha barba corta o piena la barba di
+   lato si fermava a ~1,60 (porta della barba a S.EY−0,024) e la chioma cominciava a 1,62-1,64 davanti all'orecchio: una striscia di pelle
+   di 2-4 cm fra capelli e barba (basetta 0 su 16 teste barbute), mentre la figurina mostra la barba che sale fino ai capelli alle tempie.
+   Ora, solo per chi ha la barba sulla mandibola (catalogo), fra 56° e 90° la porta sale fino alla linea dei capelli (non oltre: +8 mm alzava
+   capelli-526 su Max Stanley a 5,3-5,5 punti) e il colore si prende
+   dal bordo del ritratto alla quota della bocca, non dalla guancia sopra (se li' il ritratto non mostra barba, la basetta non nasce). Rosso window.__CPM_NO_G589. */
+/* [giro 597 · PO-761] rosso dei brizzolati scuri: con window.__CPM_NO_G597 una chioma grigia scura torna letta come castana (giro 589) */
+function _v597(){const M=_VM496;if(M&&M.v597!==undefined)return M.v597;let r=false;try{r=_v589()&&_v568()&&!(typeof window!=='undefined'&&window.__CPM_NO_G597);}catch(_e){}if(M)M.v597=r;return r;}
+function _k597(){let K={mix:0.75,kL:1.06,kw:1.06};try{if(typeof window!=='undefined'&&window.__CPM_K597)K=Object.assign({},K,window.__CPM_K597);}catch(_e){}return K;}/* [giro 597] tinta: meta' quella dei fili neutri, meta' quella media della chioma (sola quella dei fili usciva fredda: b* 7-8 contro 12-15 della figurina); __CPM_K597 solo banco */
+function _v589(){const M=_VM496;if(M&&M.v589!==undefined)return M.v589;let r=false;try{r=_v488()&&!(typeof window!=='undefined'&&window.__CPM_NO_G589);}catch(_e){}if(M)M.v589=r;return r;}
+/* [giro 599 · PO-686] LA BASETTA E' STRETTA, ACCANTO ALL'ORECCHIO. La prima stesura (589) apriva la barba da 42-54 gradi: una toppa larga dallo
+   zigomo all'orecchio (misurata: arriva fino a zz 60 mm, dove sulle figurine c'e' pelle) e il colore preso alla quota della bocca gia' da 42 gradi
+   scuriva anche la guancia. Ora colore della bocca fra 58 e 68 gradi e porta che sale alla linea dei capelli fra 62 e 76: la striscia di pelle fra
+   barba e capelli davanti all'orecchio (misura-589, 16 barbuti, mediana) 54,5 mm su main · 15 mm col 589 · 8 mm cosi', e davanti alla basetta il
+   bordo della barba resta quello di main. Taratura dal banco: window.__CPM_K589 (solo sotto ?cpmtest=1 o sul banco delle teste). */
+function _k589(){const M=_VM496;if(M&&M.k589)return M.k589;let K={a0:58,a1:68,h0:62,h1:76,f0:86,f1:94,l:0.4,lq:0.010,t0:0.3,t1:0.6};if(typeof window!=='undefined'&&window.__CPM_NO_G620)K.l=0;try{const w=typeof window!=='undefined'&&window.__CPM_K589;if(w&&((typeof _CPM_TEST!=='undefined'&&_CPM_TEST)||window.LAB))K=Object.assign({},K,w);}catch(_e){}if(M)M.k589=K;return K;}
 function _v568(k){const M=_VM496,c='v568'+(k||'');if(M&&M[c]!==undefined)return M[c];let r=false;try{r=_v554()&&!(typeof window!=='undefined'&&window.__CPM_NO_G568)&&!(k&&typeof window.__CPM_X568==='string'&&window.__CPM_X568.indexOf(k)>=0);}catch(_e){}if(M)M[c]=r;return r;}
 function _k568(){let K={s:2.5,nuca:0.95};try{const w=typeof window!=='undefined'&&window.__CPM_K568;if(w&&((typeof _CPM_TEST!=='undefined'&&_CPM_TEST)||window.LAB))K=Object.assign({},K,w);}catch(_e){}return K;}
 function _att568(az){const S=TESTE470,a=S.dati.att[0],y=S.dati.att[1];let k=0;while(k<a.length-2&&az>a[k+1])k++;const t=Math.min(1,Math.max(0,(az-a[k])/(a[k+1]-a[k])));return y[k]*(1-t)+y[k+1]*t;}
@@ -51783,14 +52027,26 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
          riflessi caldi: su una chioma GRIGIA (chiara e poco satura) il colore diventa quello dei pixel meno saturi della chioma (il 40 %
          piu' neutro: i fili grigi), con la loro luce. Vale solo per i grigi: le altre chiome non cambiano di un bit. */
       if(_v478()&&nn>90){const mx=Math.max(ca[0],ca[1],ca[2]),mn=Math.min(ca[0],ca[1],ca[2]),lu=(ca[0]*299+ca[1]*587+ca[2]*114)/1000,sat=(mx-mn)/Math.max(1,mx);K4.grigio=0;
-        if(lu>95&&sat<0.34){const sv=[];for(let i=0;i<NN;i++){if((i&65535)===0)yield 0;if(dentro[i]<0.97)continue;const r=d[i*4],g=d[i*4+1],b=d[i*4+2],M2=Math.max(r,g,b);sv.push((M2-Math.min(r,g,b))/Math.max(1,M2));}yield 0;sv.sort((p,q)=>p-q);const tg=sv[Math.floor(sv.length*0.4)];let t0=0,t1=0,t2=0,tn=0;
+        /* [giro 597 · PO-761] I BRIZZOLATI SCURI. La regola del 478 vuole una chioma chiara (luce media > 95): un caschetto grigio antracite
+           (figurina 230: media 60,50,37) non ci arriva, e il gioco lo leggeva castano. Misurato su 20 brizzolati e 120 chiome di altri colori
+           (rapporto del giro 597): cio' che li separa e' la TINTA DEI RIFLESSI. Il 10 % piu' chiaro della chioma ha saturazione mediana
+           0,11-0,24 sui brizzolati e 0,27-0,74 su castani e neri (le tre chiome nere sotto 0,25 sono scure: luce media < 40). Una chioma con
+           riflessi neutri e luce media >= 45 e' grigia; la sua LUCE e' quella della parte sopra gli occhi (quella che la figurina mostra:
+           la media di tutta la chioma prende le bande in ombra che scendono sulle guance). */
+        let g597=false,lu597=lu;
+        if(_v597()&&!(lu>95&&sat<0.34)&&lu>=45&&riga[8]!=='R'){/* i rasati a zero no: la loro «chioma» e' cute e ricrescita, e sono gia' piu' chiari della figurina */const hL=new Uint32Array(256),hS=new Uint32Array(101);let tot=0;for(let i=0;i<NN;i++){if((i&65535)===0)yield 0;if(dentro[i]<0.97)continue;const r=d[i*4],g=d[i*4+1],b=d[i*4+2];hL[Math.min(255,Math.round((r*299+g*587+b*114)/1000))]++;tot++;}
+          let l90=255,ac=0;for(let k=255;k>=0;k--){ac+=hL[k];if(ac>=tot*0.1){l90=k;break;}}const yE=Math.round(riga[0][2]*L/1000);let nb=0,la=0,na=0;
+          for(let i=0;i<NN;i++){if((i&65535)===0)yield 0;if(dentro[i]<0.97)continue;const r=d[i*4],g=d[i*4+1],b=d[i*4+2],l=(r*299+g*587+b*114)/1000;if(i<yE*L){la+=l;na++;}if(Math.round(l)<l90)continue;const M2=Math.max(r,g,b);hS[Math.round(100*(M2-Math.min(r,g,b))/Math.max(1,M2))]++;nb++;}
+          let sB=1;ac=0;for(let k=0;k<=100;k++){ac+=hS[k];if(ac>=nb*0.5){sB=k/100;break;}}
+          g597=nb>20&&sB<=0.25;if(g597&&na>40)lu597=Math.max(lu,la/na);K4.g597={sB,l90,lA:na?Math.round(la/na):0,si:g597?1:0};}
+        if((lu>95&&sat<0.34)||g597){const sv=[];for(let i=0;i<NN;i++){if((i&65535)===0)yield 0;if(dentro[i]<0.97)continue;const r=d[i*4],g=d[i*4+1],b=d[i*4+2],M2=Math.max(r,g,b);sv.push((M2-Math.min(r,g,b))/Math.max(1,M2));}yield 0;sv.sort((p,q)=>p-q);const tg=sv[Math.floor(sv.length*0.4)];let t0=0,t1=0,t2=0,tn=0;
           for(let i=0;i<NN;i++){if((i&65535)===0)yield 0;if(dentro[i]<0.97)continue;const r=d[i*4],g=d[i*4+1],b=d[i*4+2],M2=Math.max(r,g,b);if((M2-Math.min(r,g,b))/Math.max(1,M2)>tg)continue;t0+=r;t1+=g;t2+=b;tn++;}
           if(tn>40&&_v488()){/* [giro 488] SALE E PEPE. Il grigio del 478 era una tinta sola: la figurina ha fili SCURI nel grigio. Si misurano nel
             ritratto: quanti pixel della chioma sono piu' scuri di 0,80 volte la sua luce media (la quota di «pepe») e di che colore sono. La
             cottura li rimette come fili sottili lungo il verso dei capelli, nella stessa quota. */
             let p0=0,p1=0,p2=0,pn=0,tt=0;for(let i=0;i<NN;i++){if((i&65535)===0)yield 0;if(dentro[i]<0.97)continue;tt++;const r=d[i*4],g=d[i*4+1],b=d[i*4+2];if((r*299+g*587+b*114)/1000<lu*0.80){p0+=r;p1+=g;p2+=b;pn++;}}
             if(pn>20){/* la LUCE dei fili scuri e' quella misurata; la TINTA per due terzi e' quella del grigio (fra i capelli radi i pixel scuri prendono anche la pelle: da soli uscivano marroni, provato e guardato) */const lp=(p0*299+p1*587+p2*114)/1000/pn,kg=lp/Math.max(1,(t0*299+t1*587+t2*114)/1000/tn);K4.pepe={f:pn/Math.max(1,tt),c:[p0/pn*0.34+t0/tn*kg*0.66,p1/pn*0.34+t1/tn*kg*0.66,p2/pn*0.34+t2/tn*kg*0.66]};}}
-          if(tn>40){K4.grigio=1;K4.ca474=[ca[0],ca[1],ca[2]];const ln=(t0*299+t1*587+t2*114)/1000/tn,kl=Math.min(1,lu*1.06/Math.max(1,ln));/* la TINTA dei fili grigi, la LUCE della chioma intera (i fili neutri da soli sono i piu' chiari: usciva argento) */ca[0]=t0/tn*kl;ca[1]=t1/tn*kl;ca[2]=t2/tn*kl;}}}
+          if(tn>40){K4.grigio=1;K4.ca474=[ca[0],ca[1],ca[2]];const ln=(t0*299+t1*587+t2*114)/1000/tn,kl=g597?lu597*1.06/Math.max(1,ln):Math.min(1,lu*1.06/Math.max(1,ln));/* [giro 597] il brizzolato scuro prende la luce della chioma sopra gli occhi anche se i fili neutri sono piu' scuri *//* la TINTA dei fili grigi, la LUCE della chioma intera (i fili neutri da soli sono i piu' chiari: usciva argento) */ca[0]=t0/tn*kl;ca[1]=t1/tn*kl;ca[2]=t2/tn*kl;if(g597){const K7=_k597(),c0=K4.ca474,l0=(c0[0]*299+c0[1]*587+c0[2]*114)/1000,k0=lu597*K7.kL/Math.max(1,l0),kn=lu597*K7.kL/Math.max(1,(ca[0]*299+ca[1]*587+ca[2]*114)/1000);for(let j=0;j<3;j++)ca[j]=ca[j]*kn*(1-K7.mix)+c0[j]*k0*K7.mix;}}}}
       /* [giro 496 · PO-713] provata e TOLTA: la luce della chioma dalla mediana invece che dalla media (84: media 35, mediana 17). Dava poco
          (resa/figurina di giorno 1,27 → 1,23: il «marrone» era il velo speculare, corretto in _materiale470) e scuriva le chiome rade dei
          rasati fino a far comparire i gradini dell'attaccatura (teste-470, figurina 29: 1,52 mm, attribuito con window.__CPM_X496='M'). */
@@ -51805,7 +52061,7 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
     if(!K4){const lpe=pe[0]*0.3+pe[1]*0.59+pe[2]*0.11,lu=new Float32Array(NN),mk=new Float32Array(NN);for(let i=0;i<NN;i++){if(bg[i]||cap0[i]>0.3)continue;const R0=d[i*4],G0=d[i*4+1],B0=d[i*4+2],l=R0*0.3+G0*0.59+B0*0.11;if(l<lpe*0.45||R0<G0)continue;const kk=l/lpe,e0=R0-pe[0]*kk,e1=G0-pe[1]*kk,e2=B0-pe[2]*kk;if(e0*e0+e1*e1+e2*e2>38*38)continue;lu[i]=l;mk[i]=1;}
       let a=scat(lu,24),m=scat(mk,24);a=scat(a,24);m=scat(m,24);for(let i=0;i<NN;i++){if(bg[i]||m[i]<0.04)continue;const g=Math.pow(Math.min(1.6,Math.max(0.62,lpe/(a[i]/m[i]))),0.55*(1-nonPelle(i)));/* solo la pelle: capelli e barba non si schiariscono */d[i*4]=Math.min(255,d[i*4]*g);d[i*4+1]=Math.min(255,d[i*4+1]*g);d[i*4+2]=Math.min(255,d[i*4+2]*g);}}
     yield 0;/*502*/
-    const R={ok:true,n,L,d,bg,val,cap,pe,ca,riga};if(K4){R.ps=K4.ps;R.volto=K4.volto;R.val2=yield* scatG(fgf,16);R.lim=new Float32Array(L*2);for(let y=0;y<L;y++){let a=0;while(a<L&&val[y*L+a]<0.9)a++;let b2=L-1;while(b2>a&&val[y*L+b2]<0.9)b2--;R.lim[y*2]=a+1;R.lim[y*2+1]=b2-1;}R.gr502=K4.gr502==null?null:K4.gr502;R.k4={var:K4.var,ml:K4.ml,nCap:K4.nCap,nPieni:K4.nPieni,pepe:K4.pepe||null};R.dbg474=K4.dbg||null;R.note474={grigio:K4.grigio||0,ca474:K4.ca474?K4.ca474.map(Math.round):null,ca:ca.map(Math.round),varc:+K4.var.toFixed(3),pepe:K4.pepe?{f:+K4.pepe.f.toFixed(3),c:K4.pepe.c.map(Math.round)}:null,nCap:K4.nCap,pelle:[K4.mr,K4.mg,K4.ml].map(v=>+v.toFixed(3))};}
+    const R={ok:true,n,L,d,bg,val,cap,pe,ca,riga};if(K4){R.ps=K4.ps;R.volto=K4.volto;R.val2=yield* scatG(fgf,16);R.lim=new Float32Array(L*2);for(let y=0;y<L;y++){let a=0;while(a<L&&val[y*L+a]<0.9)a++;let b2=L-1;while(b2>a&&val[y*L+b2]<0.9)b2--;R.lim[y*2]=a+1;R.lim[y*2+1]=b2-1;}R.gr502=K4.gr502==null?null:K4.gr502;R.k4={var:K4.var,ml:K4.ml,nCap:K4.nCap,nPieni:K4.nPieni,pepe:K4.pepe||null};R.dbg474=K4.dbg||null;R.note474={grigio:K4.grigio||0,g597:K4.g597||null,ca474:K4.ca474?K4.ca474.map(Math.round):null,ca:ca.map(Math.round),varc:+K4.var.toFixed(3),pepe:K4.pepe?{f:+K4.pepe.f.toFixed(3),c:K4.pepe.c.map(Math.round)}:null,nCap:K4.nCap,pelle:[K4.mr,K4.mg,K4.ml].map(v=>+v.toFixed(3))};}
     /* allineamento ritratto ↔ testa: una scala, dalla distanza occhi-bocca */
     const o=riga[0],iod=o[1]-o[0];R.cxo=(o[0]+o[1])/2;R.oy=o[2];R.sy=(riga[1]-o[2])/(S.EY-S.MY);R.iod=iod;
     /* SOPRA le sopracciglia la scala verticale e' un'altra (R.syS, fissata dal modello): nei ritratti la calotta e' piu' bassa, rispetto a
@@ -51840,10 +52096,18 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
            staccati sopra un mento piu' avanti di loro (84).
        Una sola deformazione, funzione continua della posizione (uguale sui tre livelli), usata sia dalla geometria (_chioma470) sia dalla
        proiezione del ritratto (R.px): geometria e volto dipinto coincidono, come per le orbite del giro 488. Restituisce [dx, dy, dz] (m). */
-    R.d491=null;
+    R.d491=null;const pxB597=R.px;/* [giro 597] la proiezione di base, per comporre la larghezza del cranio */
     if(_v491()&&iri&&S.visi&&S.visi[k]){const F=_forma491(S.visi[k],S.visi493?(S.visi493[k]===undefined?null:S.visi493[k]):undefined);R.d491=F.d;R.note491=F.note;
       const px0=R.px;R.px=(x,y,z)=>{const d=R.d491(x,y,z);return px0(x+d[0],y+d[1],z);};}
+    /* [giro 597 · PO-761] LA TESTA 3D ERA PIU' STRETTA DELLA FIGURINA. Misurata di fronte con una camera quasi ortografica (misura-568,
+       18 figurine, larghezza della sagoma in unita' occhi-bocca): resa/figurina 0,94 · 0,92 · 0,89 a 0 · 0,5 · 0,9 u sopra gli occhi (rasati
+       0,96 · 0,92 · 0,96). Il cranio si allarga di kw (1,06) ai lati: sopra gli occhi per intero, fra bocca e occhi solo nella meta' dietro
+       (davanti la larghezza del viso la danno gia' zigomi e mascella del 491). La proiezione segue la stessa deformazione: il ritratto resta
+       dov'e', cambia la forma. 1,06 e' il limite basso: se la figurina ha prospettiva, lo scarto vero e' piu' grande (non si puo' sapere). */
+    /*W597*/if(_v597()&&K4){const kw=_k597().kw;if(kw!==1){const d0=R.d491,cx=S.CX,y1=S.EY-0.02,y0=S.MY;R.d491=(x,y,z)=>{const a=d0?d0(x,y,z):[0,0,0],zz=z===undefined?0.09:z,w=Math.max(_ss470(y1,S.EY,y),_ss470(y0,y1,y)*(1-_ss470(-0.045,-0.015,zz)));if(w>0)a[0]+=(x-cx)*(kw-1)*w;return a;};
+      R.px=(x,y,z)=>{const d=R.d491(x,y,z);return pxB597(x+d[0],y+d[1],z);};}}
     R.inv=(X,Y)=>[S.CX+(X-R.cxo)/R.sx,Y<R.rigaS?(R.h507!==null&&R.h507!==undefined&&Y<R.h507?R.yH507+(R.h507-Y)/R.syC507:S.YSOPR+(R.rigaS-Y)/R.syS):S.EY+(R.oy-Y)/R.sy];/* dai millesimi del ritratto allo spazio della testa */
+    R.t624=_v624()?_lung624(R):null;/* [giro 624 · PO-776] la lunghezza ai lati si legge qui: dopo la cottura il ritratto (cap) non c'e' piu' */
     R.camp=(arr,fx,fy)=>{fx=Math.min(L-1.001,Math.max(0,fx-0.5));fy=Math.min(L-1.001,Math.max(0,fy-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,i=y*L+x;return (arr[i]*(1-a)+arr[i+1]*a)*(1-b)+(arr[i+L]*(1-a)+arr[i+L+1]*a)*b;};
     R.col=(fx,fy,out)=>{fx=Math.min(L-1.001,Math.max(0,fx-0.5));fy=Math.min(L-1.001,Math.max(0,fy-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,i=(y*L+x)*4;for(let k=0;k<3;k++)out[k]=(d[i+k]*(1-a)+d[i+4+k]*a)*(1-b)+(d[i+L*4+k]*(1-a)+d[i+L*4+4+k]*a)*b;return out;};
     /* la LINEA DI CIMA: per ogni colonna, quanto e' capelli la testa appena sotto la sagoma (64 campioni da -0,10 a +0,10 m) */
@@ -52074,9 +52338,9 @@ function* _cuoci470g(M,pelleHex){const Y502=_v502()?255:1023;/* [giro 502] cessi
       if(!quanti)return null;let pr=-1;for(let b=0;b<n;b++){if(g[b]){if(pr<0)for(let k=0;k<b;k++)g[k]=g[b].slice();else for(let k=pr+1;k<b;k++){const t=(k-pr)/(b-pr);g[k]=[0,1,2].map(q=>g[pr][q]*(1-t)+g[b][q]*t);}pr=b;}}for(let k=pr+1;k<n;k++)g[k]=g[pr].slice();
       for(let giro=0;giro<2;giro++){const t=g.map(v=>v.slice());for(let b=1;b<n-1;b++)for(let k=0;k<3;k++)g[b][k]=(t[b-1][k]+2*t[b][k]+t[b+1][k])/4;}return g;};
     yield 'L1925';const gL=[rap(sL[0],NB),rap(sL[1],NB)],gC=rap(sC,NX),lin=(g,f,n)=>{f=Math.min(n-1.001,Math.max(0,f));const b=f|0,t=f-b;return [g[b][0]*(1-t)+g[b+1][0]*t,g[b][1]*(1-t)+g[b+1][1]*t,g[b][2]*(1-t)+g[b+1][2]*t];};
-    yield 'L1926';const conBarba=!!R.riga[10],v493c=_v493();
-    cuc={quanto:(dx,py,az,or,out,px,pz)=>{const g=gL[dx>0?1:0];let aL=null,kb=0;if(g){/* chi ha la barba: il bordo alto SALE verso la basetta (28 mm all'orecchio) ed e' mosso di ±2,5 mm: alla stessa quota sarebbe una riga tirata col righello */
-        const pyL=(conBarba&&px!==undefined)?py-0.028*Math.pow(_ss470(50,96,az),1.6)+(_n470(px*140,py*140,pz*140)-0.5)*0.005:py;aL=lin(g,(pyL-Y0)/DY-0.5,NB);if(conBarba)kb=Math.max(_ss470(0.06,0.20,-(aL[0]*0.3+aL[1]*0.59+aL[2]*0.11)),_ss470(0.05,0.16,Math.max(aL[0],aL[1],aL[2])-Math.min(aL[0],aL[1],aL[2])))*_ss470(S.MENTO-0.004,S.MENTO+0.010,py)*(1-_ss470(S.EY-0.040,S.EY-0.024,py));}
+    yield 'L1926';const conBarba=!!R.riga[10],v493c=_v493(),v589c=_v589();try{const W=typeof window!=='undefined'&&window.__CPM_T589;if(W)W.push({n:R.n,yT:[lato[0].yTop,lato[1].yTop],f:[lato[0].forza,lato[1].forza],b:conBarba?1:0,v:v589c?1:0});}catch(_e){}/* [giro 589] testimone: bordo alto della barba sul ritratto, per lato (solo se la sonda crea il registro) */
+    cuc={quanto:(dx,py,az,or,out,px,pz)=>{const g=gL[dx>0?1:0];let aL=null,kb=0,wL=0,K620=null;if(g){/* chi ha la barba: il bordo alto SALE verso la basetta (28 mm all'orecchio) ed e' mosso di ±2,5 mm: alla stessa quota sarebbe una riga tirata col righello */
+        let pyL=(conBarba&&px!==undefined)?py-0.028*Math.pow(_ss470(50,96,az),1.6)+(_n470(px*140,py*140,pz*140)-0.5)*0.005:py;let kB=0,gHi=S.EY-0.024;if(conBarba&&v589c&&px!==undefined){/* [giro 589] basetta */const K9=_k589(),kF=1-_ss470(K9.f0,K9.f1,az);/* [giro 620] peso della schiaritura: basetta sopra la bocca */if(K9.l>0)K620=K9,wL=K9.l*_ss470(K9.h0,K9.h1,az)*kF*_ss470(S.MY,S.MY+K9.lq,py);kB=_ss470(K9.a0,K9.a1,az)*kF;if(kB>0){const yC=Math.min(pyL,S.MY+0.002);/* la barba del bordo alla quota della bocca: se li' il ritratto non e' scuro, kb resta basso e la basetta non nasce */pyL=pyL+(yC-pyL)*kB;/* il bordo alto sale in DIAGONALE dalla guancia alla basetta, non con uno spigolo verticale */gHi=gHi+(_att568(az)-gHi)*Math.pow(_ss470(K9.h0,K9.h1,az),1.3)*kF;}}aL=lin(g,(pyL-Y0)/DY-0.5,NB);if(conBarba)kb=Math.max(_ss470(0.06,0.20,-(aL[0]*0.3+aL[1]*0.59+aL[2]*0.11)),_ss470(0.05,0.16,Math.max(aL[0],aL[1],aL[2])-Math.min(aL[0],aL[1],aL[2])))*_ss470(S.MENTO-0.004,S.MENTO+0.010,py)*(1-_ss470(gHi-0.016,gHi,py));}
         let tS=g?(1-_ss470(50+26*kb,(conBarba?84:76)+18*kb,az))*_ss470(S.MENTO-0.030,S.MENTO+0.004,py)*(1-0.5*or):0,tC=gC?(1-_ss470(S.MENTO-0.045,S.MENTO+0.006,py)<1?(_ss470(S.MENTO-0.045,S.MENTO+0.006,py)*(1-_ss470(S.MENTO+0.006,S.MENTO+0.016,py))):0)*(1-_ss470(52,80,az)):0;
         if(X493.indexOf('S')>=0)tS=0;if(X493.indexOf('C')>=0)tC=0;
         if(tS<=0.002&&tC<=0.002){out[0]=out[1]=out[2]=1;return out;}/* solo lo SCURO prosegue per intero (ombra di barba, barba): un bordo piu' chiaro o piu' grigio della pelle e' il riflesso di studio sul contorno del viso, e portato sui lati era una chiazza grigia sulla guancia (figurine 6 e 84, guardate). Li' prosegue la sola luce, entro −18 % … +10 %. */
@@ -52085,7 +52349,11 @@ function* _cuoci470g(M,pelleHex){const Y502=_v502()?255:1023;/* [giro 502] cessi
            guancia alta): 664 mediana 102,8 → 2,8 e 84 20,4 → 2,3 spegnendo le due cuciture; il ritratto da solo ne spiega meno. Su chi NON ha
            barba sulla mandibola (catalogo) le cuciture portano solo la LUCE (entro −20 % … +9,5 %), come gia' il bordo chiaro; con la barba resta tutto. */
         const solo493=v493c&&!conBarba;
-        let a=[0,0,0];if(tS>0.002){const ml=aL[0]*0.3+aL[1]*0.59+aL[2]*0.11,ks=solo493?kb:Math.max(kb,_ss470(0.15,0.45,-ml)),lc=Math.min(0.095,Math.max(-0.20,ml));a=[aL[0]*ks+lc*(1-ks),aL[1]*ks+lc*(1-ks),aL[2]*ks+lc*(1-ks)];}
+        let a=[0,0,0];if(tS>0.002){const ml=aL[0]*0.3+aL[1]*0.59+aL[2]*0.11,ks=solo493?kb:Math.max(kb,_ss470(0.15,0.45,-ml)),lc=Math.min(0.095,Math.max(-0.20,ml));a=[aL[0]*ks+lc*(1-ks),aL[1]*ks+lc*(1-ks),aL[2]*ks+lc*(1-ks)];/* [giro 620 · PO-773] LA BASETTA NON E' PIU' SCURA DEL RESTO DELLA BARBA. Il colore della basetta e' quello del bordo del ritratto alla quota
+          della bocca (giro 589), cioe' la barba piu' fitta della guancia, portato fino ai capelli a forza piena: misurato (misura-589, 27 barbe piene,
+          profilo, luce piatta) la fascia davanti all'orecchio stava 24,6 L* sotto la guancia barbuta accanto (main 2,9, quando li' c'era pelle).
+          Sopra la bocca lo scuro della basetta (logaritmo del colore) si riduce di l; sotto la bocca resta la barba di prima. Rosso window.__CPM_NO_G620. */
+          if(wL>0){const k=1-wL*_ss470(K620.t0,K620.t1,-(a[0]*0.3+a[1]*0.59+a[2]*0.11));a=[a[0]*k,a[1]*k,a[2]*k];}}
         let c=tC>0.002?lin(gC,(dx-X0)/DX-0.5,NX):[0,0,0];if(solo493&&tC>0.002){const lc=Math.min(0.095,Math.max(-0.20,c[0]*0.3+c[1]*0.59+c[2]*0.11));c=[lc,lc,lc];}const den=Math.max(1,tS+tC);
         const gr=(kb>0.02&&px!==undefined)?1+(( _n470(px*210,py*210,pz*210)*0.6+_n470(px*420,py*420,pz*420)*0.4)-0.5)*0.36*kb*tS:1;for(let k=0;k<3;k++)out[k]=Math.exp((a[k]*tS+c[k]*tC)/den)*gr;return out;},gL,gC};}
   for(let a=0;a<L.length;a++){if((a&Y502)===0)yield 0;const i=L[a],px=A.pos[i*3],py=A.pos[i*3+1],pz=A.pos[i*3+2];
@@ -52302,6 +52570,7 @@ function _chioma470(geo,M,kf){const S=TESTE470,T=THREE,n=geo.attributes.position
   for(let i=0;i<n;i++){const l=Math.hypot(nor[i*3],nor[i*3+1],nor[i*3+2])||1;nor[i*3]/=l;nor[i*3+1]/=l;nor[i*3+2]/=l;}
   if(_g596())_naso596(pos,nor,n);/* [giro 596] ali del naso: normali piegate verso il raggio della testa (vedi _naso596) */
   if(_g604())_orbite604(pos,nor,n);/* [giro 604] orbite e piega sotto le sopracciglia: stessa piega, facce rivolte in basso (vedi _orbite604) */
+  if(_g627())_guance627(pos,nor,n);/* [giro 627] guance lontane dal sole: normali piegate verso il raggio della testa (vedi _guance627) */
   g.setAttribute('normal',new T.BufferAttribute(nor,3));if(geo.boundingSphere)g.boundingSphere=geo.boundingSphere.clone();else g.computeBoundingSphere();g.boundingSphere.radius+=0.06;g.userData.mosso470=mosso;return g;}
 /* [giro 596 · PO-760] LE ALI DEL NASO SCURE AL TRAMONTO. Sulla testa cotta le facce delle ali del naso guardano in BASSO (32-36 vertici su 85
    del naso con normale y < -0,3, minimo -0,99, sonda-596): non le prende ne' il sole ne' la luce del fotografo, solo il lato «terreno»
@@ -52328,6 +52597,18 @@ function _orbite604(pos,nor,n){const S=TESTE470,ss=_ss470,K=0.75;for(let i=0;i<n
   const ny=nor[i*3+1];if(ny>=0)continue;
   const k=K*ss(0,0.15,-ny)*(1-ss(0.05,0.065,Math.abs(x)))*ss(1.615,1.625,y)*(1-ss(1.662,1.672,y))*ss(0.03,0.045,z);if(k<=0)continue;
   const dz=z-S.CZ,l=Math.hypot(x,dz)||1;let a=nor[i*3]*(1-k)+x/l*k,b=ny*(1-k),c=nor[i*3+2]*(1-k)+dz/l*k;const q=Math.hypot(a,b,c)||1;nor[i*3]=a/q;nor[i*3+1]=b/q;nor[i*3+2]=c/q;}}
+/* [giro 627 · PO-783] CHIAZZE SCURE A POLIGONI SULLE GUANCE AL TRAMONTO. Terza zona della stessa famiglia (596 naso, 604 orbite): sulla
+   testa cotta (1911 vertici, spigoli della zona guance a 16 gradi di media) le facce della guancia girano di lato a scatti; al tramonto il
+   sole arriva basso da un lato solo (-26, 11, 24) e la guancia dall'altra parte la prende solo il pannello del fotografo per la parte di
+   normale che guarda avanti: ne esce una macchia bruna con il bordo dei triangoli (sonda-627: 25-55 % dei pixel di quella guancia oltre
+   12 L* sotto il ritratto). Prove sulla stessa pagina: sole spento → la guancia torna pulita (e scurisce l'altra, e' la luce di lato);
+   pannello spento → la macchia cresce (63-84 %); normali piegate verso il raggio ORIZZONTALE dall'asse della testa all'80 % → 0-6 %.
+   Il ritratto cotto ha GIA' l'ombreggiatura dipinta della guancia. Qui, nella zona guance (|x| 0,03-0,095 dall'asse, y 1,52-1,65,
+   davanti, bordi sfumati) la normale si piega verso quel raggio come per naso e orbite; la forma resta. Rosso window.__CPM_NO_G627. */
+function _g627(){return !(typeof window!=='undefined'&&window.__CPM_NO_G627);}
+function _guance627(pos,nor,n){const S=TESTE470,ss=_ss470,K=0.8;for(let i=0;i<n;i++){const x=pos[i*3]-S.CX,y=pos[i*3+1],z=pos[i*3+2],ax=Math.abs(x);if(z<0||y<1.52||y>1.65||ax<0.03||ax>0.095)continue;
+  const k=K*ss(0.03,0.042,ax)*(1-ss(0.085,0.095,ax))*ss(1.52,1.535,y)*(1-ss(1.635,1.65,y))*ss(0,0.015,z);if(k<=0)continue;
+  const dz=z-S.CZ,l=Math.hypot(x,dz)||1;let a=nor[i*3]*(1-k)+x/l*k,b=nor[i*3+1]*(1-k),c=nor[i*3+2]*(1-k)+dz/l*k;const q=Math.hypot(a,b,c)||1;nor[i*3]=a/q;nor[i*3+1]=b/q;nor[i*3+2]=c/q;}}
 const _lin470=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
 /* il materiale: quello della testa gia' tinto dal giro 225/240 (stessa compensazione delle luci), con la trama cotta al posto di quella del pacchetto */
 /* [giro 532 · PO-730, decisione PO 02/12 «Rosso noto ora, correggi poi»] LE TESTE COTTE USCIVANO PIU' CHIARE DEL RITRATTO. La compensazione
@@ -52371,7 +52652,7 @@ function _veste470(av){try{const U=av&&av.userData&&av.userData.testa470;if(!U||
       const nx=src.map(b=>{if(!b)return b;const nome=(b.userData&&b.userData.base225)||(/^KorwardNativeHair_/.test(b.name)?'Material.002':b.name);if(nome!=='Material.002')return b;testa=true;return _materiale470(b,U,av);});
       if(!testa)return;m.material=Array.isArray(m.material)?nx:nx[0];fatti++;
       if(!m.userData.geo0_470)_nasc508(m.userData,'geo0_470',m.geometry);const lod=S.LOD[m.userData.geo0_470.attributes.position.count];if(!lod||m.userData.chioma470===U.n)return;m.userData.chioma470=U.n;
-      _geo470(lod,geo=>{const U2=av.userData.testa470;if(!U2||U2.n!==U.n)return;try{const kf491=_corp491(m);m.geometry=_chioma470(geo,U2.mod,kf491);U2.g491=kf491||U2.g491||null;U2.geo=(U2.geo||0)+1;if(lod!=='lod2')_nodo470(av,m,U2);_ricci478(av,m,U2,lod);}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}});});
+      _geo470(lod,geo=>{const U2=av.userData.testa470;if(!U2||U2.n!==U.n)return;try{const kf491=_corp491(m);m.geometry=_chioma470(geo,U2.mod,kf491);U2.g491=kf491||U2.g491||null;U2.geo=(U2.geo||0)+1;if(lod!=='lod2')_nodo470(av,m,U2);_ricci478(av,m,U2,lod);_tenda624(av,m,U2,lod);}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}});});
     return fatti;}catch(_e){try{if(typeof window!=='undefined')window.__CPM_ERR470=String(_e&&_e.stack||_e);}catch(_e2){}return 0;}}
 /* «lunghi raccolti»: il NODO dietro la testa. Geometria nostra (icosfera con rilievo di ciocche, 320 triangoli), figlia dell'osso della testa. */
 function _nodo470(av,sm,U){try{const S=TESTE470,T=THREE;if(!U.mod||U.mod.cls!=='L'||!sm.isSkinnedMesh||!sm.skeleton)return;const i=sm.skeleton.bones.findIndex(b=>/^head$/i.test(b.name));if(i<0)return;const osso=sm.skeleton.bones[i];
@@ -52449,6 +52730,52 @@ function _ricci478(av,sm,U,lod){try{const S=TESTE470,T=THREE,M=U.mod;if(!sm.isSk
         ind.push(b0,b0+1,b0+2,b0+1,b0+3,b0+2,b0,b0+2,b0+1,b0+1,b0+2,b0+3);nc++;const hp=L*0.74*sn;alt+=hp;if(hp>altMax)altMax=hp;}}
     if(!nc)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(nor),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setAttribute('color',new T.BufferAttribute(new Float32Array(col),3));g.setIndex(ind);g.computeBoundingSphere();
     const me=new T.Mesh(g,mat);me.userData.ricci478={n:nc,tri:nc*4,altMm:+(alt/nc*1000).toFixed(2),altMaxMm:+(altMax*1000).toFixed(2),lod};me.frustumCulled=false;me.matrixAutoUpdate=false;me.matrix.copy(sm.skeleton.boneInverses[io]);osso.add(me);U.ricci=me.userData.ricci478;}catch(_e){try{window.__CPM_ERR470=String(_e&&_e.stack||_e);}catch(_e2){}}}
+/* [giro 624 · PO-776] CAPELLI LUNGHI E CASCHETTI. Il cranio del 470 e' l'unica geometria della chioma («nessun guscio»): finisce dove finisce il
+   cuoio capelluto, sopra l'orecchio. Le 12 figurine della classe F (caschetti, lunghi mossi, ricci lunghi: tutte donne) hanno i capelli
+   che scendono alla mascella o alle spalle, e in 3D diventavano un caschetto da uomo. Qui, solo per la classe F, una TENDA: un foglio che
+   parte dalla chioma sopra le orecchie, gira dietro la testa da una guancia all'altra e scende fino a dove la figurina ha ancora capelli
+   ai lati (letto sul ritratto, per lato). Raggio = la chioma piu' larga sopra quel punto + 4 mm (i capelli cadono diritti, coprono le
+   orecchie). Figlia dell'osso della testa come i riccioli; stesso materiale della testa (tinta 225, luci 240, uK470), trama di fili
+   verticali con le punte sfrangiate per alfa, colore per vertice = colore della chioma. Lunghezza tagliata a 5 cm sotto il mento (il
+   corpo non ha ancora i capelli sulle spalle). Costo: lod0 40x14 quadrilateri (1.120 triangoli), lod1 meno della meta', lod2 ~170.
+   Rosso: window.__CPM_NO_G624. */
+function _v624(){const M=_VM496;if(M&&M.v624!==undefined)return M.v624;let r=false;try{r=_v597()&&!(typeof window!=='undefined'&&window.__CPM_NO_G624);}catch(_e){}if(M)M.v624=r;return r;}
+/* lunghezza ai lati, sul ritratto: per lato, la riga piu' bassa (quota della testa, m) con capelli fra 8,8 e 12 cm dall'asse, scendendo dagli
+   occhi senza buchi piu' lunghi di 8 righe; null se la classe non e' F o il lato non ha capelli sotto gli occhi */
+function _lung624(R){try{const S=TESTE470;if(!R||!R.riga||R.riga[8]!=='F'||!R.d||!R.inv||!R.bg||!R.pe)return null;const L=R.L,d=R.d,pe=R.pe,lp=(pe[0]*299+pe[1]*587+pe[2]*114)/1000,out=[null,null],y0=Math.round(R.oy*L/1000);
+    /* capelli = non sfondo e lontano dalla pelle (piu' scuro di 0,8 volte la sua luce o a piu' di 45 di distanza di colore): la copertura della cottura (cap) sotto gli occhi vale solo sul cranio */
+    const pelo=i=>{const r=d[i*4],g=d[i*4+1],b=d[i*4+2];return (r*299+g*587+b*114)/1000<lp*0.8||Math.hypot(r-pe[0],g-pe[1],b-pe[2])>45;};
+    for(let si=0;si<2;si++){const sg=si?1:-1;let ult=-1,buco=0;for(let py=y0;py<L;py++){let ha=false;const Y=py*1000/L;for(let px=0;px<L;px++){const i=py*L+px;if(R.bg[i]||!pelo(i))continue;const q=R.inv(px*1000/L,Y),ax=sg*(q[0]-S.CX);if(ax>=0.088&&ax<=0.12){ha=true;break;}}
+        if(ha){ult=py;buco=0;}else if(ult>=0&&++buco>8)break;else if(ult<0&&py-y0>L*0.06)break;}
+      if(ult>=0)out[si]=+R.inv(0,ult*1000/L)[1].toFixed(4);}
+    return out[0]===null&&out[1]===null?null:out;}catch(_e){return null;}}
+function _atl624(){const S=TESTE470;if(S.atl624)return S.atl624;const T=THREE,W=128,H=256,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  g.fillStyle='rgb(176,176,176)';g.fillRect(0,0,W,H);
+  for(let k=0;k<420;k++){const x=_h470(k*1.31,2.2,0.7)*W,l=Math.round(150+80*_h470(k*0.77,5.1,3.3)),w=0.6+1.2*_h470(k*2.9,1.7,8.1),dx=(_h470(k*4.1,0.3,1.9)-0.5)*6;g.strokeStyle='rgb('+l+','+l+','+l+')';g.lineWidth=w;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+dx,H*0.33,x-dx,H*0.66,x+dx*0.5,H);g.stroke();
+    if(x<4){g.beginPath();g.moveTo(x+W,0);g.bezierCurveTo(x+W+dx,H*0.33,x+W-dx,H*0.66,x+W+dx*0.5,H);g.stroke();}if(x>W-4){g.beginPath();g.moveTo(x-W,0);g.bezierCurveTo(x-W+dx,H*0.33,x-W-dx,H*0.66,x-W+dx*0.5,H);g.stroke();}}
+  /* punte sfrangiate: sotto, ogni colonna finisce a un'altezza sua (fino al 16 % della lunghezza) */
+  const im=g.getImageData(0,0,W,H);for(let x=0;x<W;x++){const tip=Math.round(H*(0.02+0.14*(0.6*_n470(x*0.09,1.3,2.1)+0.4*_h470(x*0.61,4.4,0.2))));for(let y=H-tip;y<H;y++)im.data[(y*W+x)*4+3]=0;}g.putImageData(im,0,0);
+  const t=new T.CanvasTexture(cv);t.flipY=false;t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;S.atl624=t;S.cv624=cv;return t;}
+function _matTenda624(mt){const S=TESTE470,T=THREE,gia=S.fatti.get(mt);if(!gia||!gia.sotto)return null;if(gia.tenda)return gia.tenda;const sotto=gia.sotto,c=sotto.clone();c.userData=Object.assign({},sotto.userData||{});
+  const prima=sotto.onBeforeCompile,chiave=sotto.customProgramCacheKey?sotto.customProgramCacheKey():'';c.map=_atl624();if(c.color)c.color.set(0xffffff);c.vertexColors=true;c.alphaTest=0.5;c.transparent=false;c.side=T.DoubleSide;if('skinning' in c)c.skinning=false;if('morphTargets' in c)c.morphTargets=false;c.normalMap=null;
+  c.onBeforeCompile=(sh,r)=>{try{if(prima)prima.call(sotto,sh,r);}catch(_e){}sh.uniforms.uK470={value:gia.K||new T.Vector3(1,1,1)};sh.uniforms.uResa470=sh.uniforms.uResa240||{value:new T.Vector3(1,1,1)};
+    sh.fragmentShader='uniform vec3 uK470;\nuniform vec3 uResa470;\n'+sh.fragmentShader.replace('#include <color_fragment>','{vec4 t624=texture2D(map,vUv);diffuseColor.rgb=pow(t624.rgb,vec3(2.2))*uK470*uResa470;diffuseColor.a=t624.a;}\n#include <color_fragment>');};
+  c.customProgramCacheKey=()=>chiave+'|t624';c.needsUpdate=true;gia.tenda=c;return c;}
+function _tenda624(av,sm,U,lod){try{const S=TESTE470,T=THREE,M=U.mod;if(!sm.isSkinnedMesh||!sm.skeleton)return;const io=sm.skeleton.bones.findIndex(b=>/^head$/i.test(b.name));if(io<0)return;const osso=sm.skeleton.bones[io];
+    osso.children.filter(c=>c.userData&&c.userData.tenda624).forEach(c=>{osso.remove(c);try{c.geometry.dispose();}catch(_e){}});
+    if(!_v624()||!M||M.cls!=='F'||!U.rit)return;if(M.t624===undefined)M.t624=(M.R&&M.R.t624!==undefined)?M.R.t624:_lung624(M.R||U.rit);const t7=M.t624;if(!t7)return;
+    const mt0=Array.isArray(sm.material)?sm.material.find(b=>b&&S.fatti.get(b)&&S.fatti.get(b).sotto):sm.material,mat=_matTenda624(mt0);if(!mat)return;
+    const yMin=S.MENTO-0.05,ySx=Math.max(yMin,t7[0]===null?t7[1]:t7[0]),yDx=Math.max(yMin,t7[1]===null?t7[0]:t7[1]),yTop=S.CY+0.045/* dalla nuca alta: la tenda abbraccia il cranio e non fa scalino */;if(Math.min(ySx,yDx)>S.EY-0.01)return;
+    /* inviluppo della chioma: per settore (48) e quota (5 mm) il raggio massimo dei vertici della testa intorno all'asse */
+    const P=sm.geometry.attributes.position.array,NA0=48,Y0=1.44,DY=0.005,NB=Math.ceil((yTop+0.02-Y0)/DY),env=new Float32Array(NA0*NB);
+    for(let i=0;i<P.length;i+=3){const y=P[i+1];if(y<Y0||y>=Y0+NB*DY)continue;const dx=P[i]-S.CX,dz=P[i+2]-S.CZ,r=Math.hypot(dx,dz);let a=Math.atan2(dx,dz);if(a<0)a+=6.2832;const ia=Math.min(NA0-1,Math.floor(a/6.2832*NA0)),iy=Math.floor((y-Y0)/DY),k=iy*NA0+ia;if(r>env[k])env[k]=r;}
+    const rEnv=(a,y)=>{let ia=Math.floor(((a%6.2832)+6.2832)%6.2832/6.2832*NA0),best=0;const iy1=Math.min(NB-1,Math.floor((yTop-Y0)/DY)),iy0=Math.max(0,Math.floor((y-Y0)/DY));for(let iy=iy0;iy<=iy1;iy++)for(let d=-1;d<=1;d++){const v=env[iy*NA0+((ia+d)%NA0+NA0)%NA0];if(v>best)best=v;}return best;};
+    const q=lod==='lod0'?[40,14]:(lod==='lod1'?[24,9]:[14,6]),NA=q[0],NY=q[1],aF=1.22/* ~70°: la tenda comincia accanto alla guancia, davanti all'orecchio */,pos=[],uv=[],col=[],ind=[],ca=U.rit.ca,cl=[_lin470(ca[0]),_lin470(ca[1]),_lin470(ca[2])];
+    for(let ia=0;ia<=NA;ia++){const a=aF+(6.2832-2*aF)*ia/NA,sx=Math.sin(a),cz=Math.cos(a),w=sx>0?_ss470(-1,1,sx):_ss470(-1,1,sx),yE=ySx+(yDx-ySx)*_ss470(-0.9,0.9,sx);
+      for(let j=0;j<=NY;j++){const t=j/NY,y=yTop+(yE-yTop)*t,r=(rEnv(a,y)+0.001+0.003*_ss470(0,0.35,t))*(1-0.07*_ss470(0.72,1,t))/* in alto aderisce, in fondo le punte rientrano come un caschetto */;pos.push(S.CX+sx*r,y,S.CZ+cz*r);uv.push(ia/NA*7,t);const lu=1.70*(0.88+0.24*_n470(a*3.1,0.7,1.9))*(1-0.18*t);col.push(cl[0]*lu,cl[1]*lu,cl[2]*lu);}}
+    for(let ia=0;ia<NA;ia++)for(let j=0;j<NY;j++){const a0=ia*(NY+1)+j,b0=a0+NY+1;ind.push(a0,a0+1,b0,a0+1,b0+1,b0);}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setAttribute('color',new T.BufferAttribute(new Float32Array(col),3));g.setIndex(ind);g.computeVertexNormals();g.computeBoundingSphere();
+    const me=new T.Mesh(g,mat);me.userData.tenda624={lod,tri:NA*NY*2,y:[+ySx.toFixed(4),+yDx.toFixed(4)]};me.frustumCulled=false;me.matrixAutoUpdate=false;me.matrix.copy(sm.skeleton.boneInverses[io]);osso.add(me);U.tenda=me.userData.tenda624;}catch(_e){try{window.__CPM_ERR470=String(_e&&_e.stack||_e);}catch(_e2){}}}
 /* testa470(corpo, figurina, opzioni): figurina = {n, file, p} (aspettoFigurina225) oppure {n, file, p} dato a mano (banco). Asincrona. */
 function testa470(av,fig,opz){try{if(!av||!fig||typeof THREE==='undefined'||typeof document==='undefined')return false;const n=typeof fig==='object'?fig.n:fig;if(n==null)return false;
     const gia=av.userData.testa470;if(gia&&gia.n===n){_veste470(av);return true;}
@@ -52469,7 +52796,7 @@ function testa470(av,fig,opz){try{if(!av||!fig||typeof THREE==='undefined'||type
         }catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}fatto();}}));});});
     if(!_subito502(av,U,n,tc502,coda502))coda502();
     return true;}catch(_e){return false;}}
-function via470(av){try{if(!av)return;const L=[];av.traverse(o=>{if(o.userData&&(o.userData.nodo470||o.userData.ricci478))L.push(o);});L.forEach(o=>o.parent&&o.parent.remove(o));delete av.userData.testa470;
+function via470(av){try{if(!av)return;const L=[];av.traverse(o=>{if(o.userData&&(o.userData.nodo470||o.userData.ricci478||o.userData.tenda624))L.push(o);});L.forEach(o=>o.parent&&o.parent.remove(o));delete av.userData.testa470;
     av.traverse(m=>{if(!m.isMesh||!m.material)return;if(m.userData.geo0_470){m.geometry=m.userData.geo0_470;delete m.userData.chioma470;}const f=b=>{const g=b&&TESTE470.fatti.get(b);return (g&&g.sotto)||b;};m.material=Array.isArray(m.material)?m.material.map(f):f(m.material);});}catch(_e){}}
 /* [giro 508 · memoria-275] LE CACHE DELLE TESTE NON TENGONO IN VITA LA PARTITA FINITA. Misurato (memoria-275 + istantanea dell'heap,
    teste accese 223): all'avvio della 2ª partita 2 scene, 3 renderer, corpi animati 869→1846; con __CPM_NO_TESTE496 1 scena. Due catene:
@@ -52478,7 +52805,7 @@ function via470(av){try{if(!av)return;const L=[];av.traverse(o=>{if(o.userData&&
    liberato allo smontaggio (il 'dispose' toglie l'aggancio; geometria, immagine e dati restano, il renderer dopo li ricarica al primo uso).
    Chiamato dal passo 2 dello smontaggio rimandato (giro 219, src/12): mai dentro il clic. Rosso __CPM_NO_G508. */
 function rilascia470(){_V520=null;/* [giro 520] il testimone non tiene in vita il renderer della partita finita */try{if(typeof window!=='undefined'&&window.__CPM_NO_G508)return 0;const S=TESTE470;let n=0;const via=o=>{try{if(o&&(o.isBufferGeometry||o.isTexture)){o.dispose();n++;}}catch(_e){}};
-  Object.keys(S.geo).forEach(k=>via(S.geo[k]));Object.keys(S.rit).forEach(k=>{const R=S.rit[k];if(R){via(R.tex);via(R.mk496);}});via(S.atl478);
+  Object.keys(S.geo).forEach(k=>via(S.geo[k]));Object.keys(S.rit).forEach(k=>{const R=S.rit[k];if(R){via(R.tex);via(R.mk496);}});via(S.atl478);via(S.atl624);
   /* [giro 511] anche la pre-cottura del 502: i corpi della partita finita in attesa di una testa in pre-cottura (_PRE502.attese) sono chiusure che tengono il corpo → la scena. Allo smontaggio non c'e' piu' nessuno da vestire */
   try{if(typeof _PRE502!=='undefined'){Object.keys(_PRE502.attese).forEach(k=>delete _PRE502.attese[k]);}}catch(_e){}
   return n;}catch(_e){return 0;}}
@@ -52542,7 +52869,7 @@ function _apri502(poi){const D=_DB502;if(D.stato===2){poi(D.db);return;}if(D.sta
 function _h502(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return (h>>>0).toString(36);}
 /* la firma: il testo delle funzioni che fanno la testa (cambiato il codice, cambia la chiave) + gli interruttori del banco */
 function _firma502(){const D=_DB502;if(D.firma)return D.firma;let t='';try{[_leggi470,_capelli474g,_grana502,_k502,_modello470,_cuoci470g,_pos502x,_neutro474,_forma491,_atlante470,_zona470,_zona474,_ciocche474,_flusso474,_fili474,_n470,_salda470,_tex502,_naso507,_att507,_k507,_lati507].forEach(f=>{t+=String(f);});}catch(_e){t+='?';}
-  const fl=[_v474(),_v478(),_v488(),_v491(),_v493(),_v496(),_v496x('C'),_v496x('R'),typeof _v502c==='function'?_v502c():'-',_v507()].map(x=>x?1:0).join('');let x='';try{x=String(window.__CPM_X496||'')+'|'+String(window.__CPM_X493||'')+'|'+String(window.__CPM_X507||'')+'|'+JSON.stringify(window.__CPM_K507||null);}catch(_e){}
+  const fl=[_v474(),_v478(),_v488(),_v491(),_v493(),_v496(),_v496x('C'),_v496x('R'),typeof _v502c==='function'?_v502c():'-',_v507(),_v589(),_v597(),_v624()].map(x=>x?1:0).join('');let x='';try{x=String(window.__CPM_X496||'')+'|'+String(window.__CPM_X493||'')+'|'+String(window.__CPM_X507||'')+'|'+JSON.stringify(window.__CPM_K507||null);}catch(_e){}
   D.firma=_h502(t)+'.'+t.length.toString(36)+'.'+fl+'.'+_h502(x);return D.firma;}
 function _chiave502(n,riga,pelle){const S=TESTE470,k=n+'';let ex='';try{ex=JSON.stringify([riga,S.volti&&S.volti[k],S.visi&&S.visi[k],S.visi493&&S.visi493[k]]);}catch(_e){}return k+'|'+_firma502()+'|'+(pelle||'')+'|'+_h502(ex);}
 async function _zip502(parti){const tot=parti.reduce((s,a)=>s+a.byteLength,0),u=new Uint8Array(tot);let o=0;for(const a of parti){u.set(new Uint8Array(a.buffer,a.byteOffset,a.byteLength),o);o+=a.byteLength;}
@@ -52557,7 +52884,7 @@ function _disco502(n,riga,pelle,poi){const S=TESTE470,k=n+'';let chiamato=false;
         if(S.rit[k]){via();return;}let o=0;const cov8=u.slice(o,o+NN);o+=NN;let den8=null;if(m.den){den8=u.slice(o,o+NN);o+=NN;}const pos502={};
         for(const l of ['lod0','lod1','lod2']){const nb=m.pos[l];if(!nb)continue;const f=new Float32Array(u.buffer.slice(o,o+nb*4));o+=nb*4;pos502[l]={pos:f,mosso:m.mosso[l]};}
         const R={ok:true,n,L:S.RL,pe:m.pe,ca:m.ca,riga,lim:m.lim?true:null,disco502:true,q:[]};R.cotta={cov8,den8,cv:null,lato:m.lato,bc:m.bc,bMento:m.bMento};
-        R.mod={R,cls:m.cls,clsCat:m.clsCat,V:m.V,tm:m.tm,passo:m.passo,pos502};if(m.k496!=null)R.mod.k496=m.k496;if(m.tLati!=null)R.mod.tLati=m.tLati;
+        R.mod={R,cls:m.cls,clsCat:m.clsCat,V:m.V,tm:m.tm,passo:m.passo,pos502};if(m.k496!=null)R.mod.k496=m.k496;if(m.tLati!=null)R.mod.tLati=m.tLati;if(m.t624!==undefined)R.mod.t624=m.t624;
         const t=new THREE.CanvasTexture(cv);t.flipY=false;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;R.tex=t;
         S.rit[k]=R;_lru496(n,R);_DB502.trovati++;_DB502.msLettura.push(Math.round(_ora502()-t0));try{const w=db.transaction('teste','readwrite');w.objectStore('teste').put(Object.assign({},v,{t:Date.now()}));}catch(_e){}
         _testim502();via();})().catch(e=>{try{window.__CPM_ERR502=String(e&&e.stack||e);}catch(_e){}via();});};}catch(_e){via();}});}
@@ -52565,7 +52892,7 @@ function _disco502(n,riga,pelle,poi){const S=TESTE470,k=n+'';let chiamato=false;
 function _salva502(R,pelle){try{if(!R||!R.tex||!R.mod||R.disco502||!_disco502ok()||!R.riga)return;const S=TESTE470,M=R.mod,n=R.n;let lv=0;const L3=['lod0','lod1','lod2'];
   const tutti=()=>{if(++lv<3)return;try{if(!M.pos502||!L3.every(l=>M.pos502[l]))return;const ch=_chiave502(n,S.dati.t[n+''],pelle);const cv=R.tex.image;if(!cv||!cv.toBlob)return;
     cv.toBlob(png=>{(async()=>{if(!png)return;const NN=S.S*S.S,parti=[R.cotta.cov8];if(R.cotta.den8)parti.push(R.cotta.den8);const pos={},mosso={};for(const l of L3){parti.push(M.pos502[l].pos);pos[l]=M.pos502[l].pos.length;mosso[l]=M.pos502[l].mosso;}
-      const bin=await _zip502(parti);const meta={pe:R.pe,ca:R.ca,lim:!!R.lim,lato:R.cotta.lato,bc:R.cotta.bc,bMento:R.cotta.bMento,cls:M.cls,clsCat:M.clsCat,V:M.V,tm:M.tm,passo:M.passo,k496:M.k496==null?null:M.k496,tLati:M.tLati==null?null:M.tLati,den:!!R.cotta.den8,pos,mosso};
+      const bin=await _zip502(parti);const meta={pe:R.pe,ca:R.ca,lim:!!R.lim,lato:R.cotta.lato,bc:R.cotta.bc,bMento:R.cotta.bMento,cls:M.cls,clsCat:M.clsCat,V:M.V,tm:M.tm,passo:M.passo,k496:M.k496==null?null:M.k496,tLati:M.tLati==null?null:M.tLati,t624:M.t624!==undefined?M.t624:(M.R&&M.R.t624!==undefined?M.R.t624:null),den:!!R.cotta.den8,pos,mosso};
       _apri502(db=>{if(!db)return;try{const tx=db.transaction('teste','readwrite'),st=tx.objectStore('teste');st.put({k:ch,n,t:Date.now(),png,bin,meta});_DB502.scritti++;_DB502.byte+=png.size+bin.size;
         const cr=st.count();cr.onsuccess=()=>{let via=cr.result-_DB502.CAP;if(via<=0)return;const cu=st.index('t').openCursor();cu.onsuccess=()=>{const c=cu.result;if(!c||via<=0)return;c.delete();via--;c.continue();};};
         tx.oncomplete=()=>_testim502();}catch(_e){}});})().catch(e=>{try{window.__CPM_ERR502=String(e&&e.stack||e);}catch(_e){}});},'image/png');}catch(e){try{window.__CPM_ERR502=String(e&&e.stack||e);}catch(_e){}}};
@@ -57624,7 +57951,7 @@ const fotoLeghe340=(p,sortedHero)=>{try{
   const leghe=[...new Set(CLUBS.filter(c=>c&&!c.isU18).map(c=>(ov[c.id])||c.lg).filter(Boolean))];
   if(pro&&my&&!leghe.includes(my))leghe.push(my);
   return leghe.map(lg=>{
-    const st=(pro&&lg===my&&sortedHero&&sortedHero.length)?sortedHero:calcWorldStandings(lg,s,38,ov);
+    const st=(pro&&lg===my&&sortedHero&&sortedHero.length)?sortedHero:calcWorldStandings(lg,s,39,ov)/* [giro 633] 39 = fine stagione, tutte le giornate */;
     if(!st||st.length<2)return null;
     const sc=(pro||lg!==my)?marcatoriLega340(p,lg,{week:38,fullClub:true,all:true}):[];
     const c=sc&&sc[0];
@@ -59551,6 +59878,7 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const[notif,setNotif]=useState(null);
   const[weekEvent,setWeekEvent]=useState(null);
   const[transferOffer,setTransferOffer]=useState(null);
+  const _off635Ref=useRef(null);_off635Ref.current=transferOffer;/* [giro 635] la sonda legge l'offerta del render corrente, non quella dell'ultimo effetto */
   const[milestoneModal,setMilestoneModal]=useState(null); // Sprint 217: big milestone celebration
   const[negoModal,setNegoModal]=useState(null); // Sprint 54: contract negotiation
   const[weekLiveModal,setWeekLiveModal]=useState(null);   // {event, changes}
@@ -59753,6 +60081,32 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
     setPlayer(p=>p.offerta201?{...p,offerta201:null,log:[`⌛ L'offerta di ${cl} è scaduta: la finestra di mercato si è chiusa senza una tua risposta.`,...(p.log||[])].slice(0,60)}:p);
     setTimeout(()=>notify(`⌛ L'offerta di ${cl} è scaduta.`,TH.muted),400);
   }catch(_e){}},[player.season,player.week,player.offerta201]);// eslint-disable-line
+  /* [giro 635 · PO-810, decisione PO 5/12 12:24 «L'offerta scade»] A MERCATO CHIUSO NON C'E' UN'OFFERTA DA ACCETTARE. Misura (giro 634 +
+     guardiano mercato-635): in sett. 30 si accettava un prestito al Gent con la scheda Agente su «Mercato chiuso»; le offerte nascevano
+     anche fuori finestra (il rivolo 7%/4% del 5.98.0 EC-8: 12 su 12 settimane chiuse col dado basso) e quelle aperte alla chiusura
+     (modale, saga all'episodio 3 mai ascoltata, «Ci penso» fuori finestra) restavano li' per sempre. Ora: fuori finestra il rivolo non
+     c'e' piu' (offerProb 0, i due percorsi) e al cambio di settimana con il mercato chiuso ogni offerta di TRASFERIMENTO aperta scade
+     con una riga nel registro. NON scadono: proposte di rinnovo, offerte allo svincolato (contratto scaduto: si firma sempre), la
+     Primavera (salto di gennaio del giro 323, che ha la sua scadenza). Il primo giro dopo il montaggio non decide (un ricaricamento non
+     e' una chiusura). Rosso __CPM_NO_G635 = come prima. Guardiano npm run mercato-635. */
+  const _g635=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G635);
+  const _mktAperto635=(w)=>(w>=1&&w<=5)||(w>=19&&w<=23);
+  const _sc635Ref=useRef(null);
+  useEffect(()=>{try{
+    const k=(player.season||1)+"|"+(player.week||1);
+    if(_sc635Ref.current===null){_sc635Ref.current=k;return;}
+    if(_sc635Ref.current===k)return;_sc635Ref.current=k;
+    if(!_g635()||_mktAperto635(player.week||1))return;
+    if((player.proStatus||"u18")!=="pro"||player.contractExpired)return;
+    const via=[];
+    const o=transferOffer;if(o&&!o.isRenewal){via.push((o.club&&o.club.n)||"un club");setTransferOffer(null);}
+    const sg=player.transferSaga;const sgAperta=!!(sg&&!sg.delivered&&sg.season===(player.season||1));if(sgAperta)via.push(sg.club||"un club");
+    const x=player.offerta201;const x201=!!(x&&x.o&&_offAtt201(player));if(x201)via.push((x.o.club&&x.o.club.n)||"un club");/* gia' scaduta: la riga la scrive il giro 201 */
+    if(!via.length)return;
+    const nomi=[...new Set(via)].join(", ");
+    setPlayer(p=>({...p,...(sgAperta?{transferSaga:null}:{}),...(x201?{offerta201:null}:{}),log:[`⌛ Mercato chiuso: l'offerta di ${nomi} è scaduta.`,...(p.log||[])].slice(0,60)}));
+    setTimeout(()=>notify(`⌛ Mercato chiuso: l'offerta di ${nomi} è scaduta.`,TH.muted),450);
+  }catch(_e){}},[player.season,player.week]);// eslint-disable-line
 
   /* [7.147.0 collaudo PO «i toast di inizio stagione sono frenetici, durano troppo poco, illeggibili»] notify
      SOVRASCRIVEVA il toast corrente (una raffica = ogni messaggio visibile una frazione di secondo, e il clear
@@ -60686,7 +61040,7 @@ const getThisWeekMatchday=()=>{
         const agentSearchBoost=(p.agentTask==="cerca_offerte"&&p.hasAgent)?0.15:0;
         const _outgrowth=Math.max(0,(p.ovr||60)-(p.club?.p||60));
         const _outB=Math.min(0.22,Math.max(0,(_outgrowth-6)*0.013));
-        const offerProb=inWindow?(p.transferListed?0.28:Math.min(0.52,0.12+agentSearchBoost+_outB)):(p.transferListed?0.07:(agentSearchBoost>0?0.04:0));
+        const offerProb=inWindow?(p.transferListed?0.28:Math.min(0.52,0.12+agentSearchBoost+_outB)):(_g635()?0:(p.transferListed?0.07:(agentSearchBoost>0?0.04:0)));/* [giro 635] a mercato chiuso nessuna offerta */
         if(!p.loan&&!(p.transferSaga&&p.transferSaga.season===(p.season||1))&&!transferOffer&&!_offAtt201(p)&&Math.random()<offerProb){
           const offer=generateTransferOffer(p,p.transferRequest?.pref);
           if(offer){
@@ -61049,6 +61403,7 @@ const getThisWeekMatchday=()=>{
       dismiss:()=>{try{setWeekLiveModal(null);setShowMatchPrompt(null);setTransferOffer(null);setNegoModal(null);setNationalCallupData(null);}catch(_e){}},
       clearTournaments:()=>setPlayer(p=>({...p,nationsCupQueue:p.nationsCupQueue?{...p.nationsCupQueue,done:true,active:false}:p.nationsCupQueue,euroMondiale:p.euroMondiale?{...p.euroMondiale,done:true,active:false,phase:"done"}:p.euroMondiale})),
       startNewSeason:()=>{try{doStartNewSeason();return true;}catch(e){return "error:"+(e&&e.message);}},
+      offerta635:()=>{try{const o=_off635Ref.current;return o?JSON.parse(JSON.stringify(o)):null;}catch(e){return null;}},/* [giro 635 · PO-810] solo sonde: l'offerta aperta (il modale puo' aspettare dietro un'altra finestra) */
       setOffer:(o)=>{try{setTransferOffer(o);return true;}catch(e){return "error:"+(e&&e.message);}},/* [7.338.0] la probe apre il modale OFFERTA vero per collaudare il rifiuto *//* [7.287.0] la probe euro-transfer deve poter eseguire il VERO acceptTransfer: si posa l'offerta… [giro 77: era una seconda chiave `setOffer` identica, tolta] */
       apriFine302:(tipo)=>{try{/* [PO-302 tappa 2b] solo sonde: apre fine stagione (dati dalla classifica corrente) o fine carriera (stesso doRetire del gioco) */
         if(tipo==="carriera"){doRetire();return true;}
@@ -62915,8 +63270,18 @@ const getThisWeekMatchday=()=>{
           const _rvPO=((p.rival.awards&&p.rival.awards.palloneOros)||[]).length;
           if(_rvPO)_ang.push(`Ha già alzato il Trofeo d'Oro${_rvPO>1?` ${_rvPO} volte`:""}: quando entra in campo lo sanno tutti. Oggi tocca a te ricordare che il migliore si decide in novanta minuti.`);
           const _rel=p.rival.relationship||"rivale";
-          if(_rel==="amico")_ang.push(`Fuori dal campo ormai vi sentite: siete cresciuti nella stessa corsa. Ma dal fischio d'inizio l'amicizia resta negli spogliatoi.`);
-          else if(_rel==="rispettato")_ang.push(`Col tempo tra voi è nato il rispetto, quello vero, che non si dice mai ad alta voce. Ed è proprio per questo che nessuno dei due vuole perdere oggi.`);
+          /* [giro 378 · PO-657, decisione PO «Riscriverle col numero»] «ormai» e «col tempo» diventano le stagioni vere (_anni355,
+             stessa regola del 362: dalla terza «In N stagioni», in seconda «dalla scorsa stagione», in prima nessuna frase sugli anni).
+             Rosso: window.__CPM_NO_G378 = frasi di prima. */
+          const _vago378=_vago362||(()=>{try{return typeof window!=="undefined"&&!!window.__CPM_NO_G378;}catch(_e){return false;}})();
+          if(_rel==="amico")_ang.push(_vago378?`Fuori dal campo ormai vi sentite: siete cresciuti nella stessa corsa. Ma dal fischio d'inizio l'amicizia resta negli spogliatoi.`
+            :_anni355>=3?`In ${_st362} fuori dal campo siete diventati amici: siete cresciuti nella stessa corsa. Ma dal fischio d'inizio l'amicizia resta negli spogliatoi.`
+            :_anni355===2?`Dalla scorsa stagione fuori dal campo vi sentite: state crescendo nella stessa corsa. Ma dal fischio d'inizio l'amicizia resta negli spogliatoi.`
+            :`Fuori dal campo vi sentite: state crescendo nella stessa corsa. Ma dal fischio d'inizio l'amicizia resta negli spogliatoi.`);
+          else if(_rel==="rispettato")_ang.push(_vago378?`Col tempo tra voi è nato il rispetto, quello vero, che non si dice mai ad alta voce. Ed è proprio per questo che nessuno dei due vuole perdere oggi.`
+            :_anni355>=3?`In ${_st362} tra voi è nato il rispetto, quello vero, che non si dice mai ad alta voce. Ed è proprio per questo che nessuno dei due vuole perdere oggi.`
+            :_anni355===2?`Dalla scorsa stagione tra voi è nato il rispetto, quello vero, che non si dice mai ad alta voce. Ed è proprio per questo che nessuno dei due vuole perdere oggi.`
+            :`Tra voi c'è rispetto, quello vero, che non si dice mai ad alta voce. Ed è proprio per questo che nessuno dei due vuole perdere oggi.`);
           if(p.rival.age&&Math.abs((p.rival.age||0)-(p.age||0))<=1&&(_vago362?(p.rival.seasons||0):_anni355)>=3)
             _ang.push(`Siete della stessa annata e vi inseguite da ${_vago362?p.rival.seasons:_anni355} stagioni: ogni volta che uno alza l'asticella, l'altro la rialza.`);
           const _rt=(_myG+1)/(_rvG+1);
@@ -64500,7 +64865,7 @@ const getThisWeekMatchday=()=>{
          a prenderti, non mandano solo «indiscrezioni»). Resta 1 offerta/stagione via la guardia transferSaga esistente. */
       const _outgrowth=Math.max(0,(p.ovr||60)-(p.club?.p||60));
       const _outB=Math.min(0.22,Math.max(0,(_outgrowth-6)*0.013));
-      const offerProb=inWindow?(p.transferListed?0.28:Math.min(0.52,0.12+agentSearchBoost+_outB)):(p.transferListed?0.07:(agentSearchBoost>0?0.04:0));/* [5.98.0 EC-8] fuori finestra: solo un rivolo (7% listed / 4% task) — le stelle firmano nelle finestre */
+      const offerProb=inWindow?(p.transferListed?0.28:Math.min(0.52,0.12+agentSearchBoost+_outB)):(_g635()?0:(p.transferListed?0.07:(agentSearchBoost>0?0.04:0)));/* [giro 635] a mercato chiuso nessuna offerta *//* [5.98.0 EC-8] fuori finestra: solo un rivolo (7% listed / 4% task) — le stelle firmano nelle finestre */
       if(!p.loan&&!(p.transferSaga&&p.transferSaga.season===(p.season||1))&&!transferOffer&&!_offAtt201(p)&&!(_g323()&&(p.proStatus||"u18")==="u18")/* [giro 323] in Primavera il mercato lo decide il merito (saltoGennaio323), non il dado */&&Math.random()<offerProb&&p.matches>=0){const offer=generateTransferOffer(p,p.transferRequest?.pref);if(offer){/* [5.98.0 B3] niente offerte mentre sei in prestito */
         /* [7.17.0 SAGA DEL MERCATO — backlog favola] l'offerta non piomba più dal nulla: diventa una STORIA a
            3 episodi (indiscrezione → pressing dei media → offerta ufficiale), card sul dashboard derivate da
@@ -64894,7 +65259,7 @@ const getThisWeekMatchday=()=>{
            scollegate dalla classifica che il tab mostra per 38 settimane → il club che hai visto vincere la B
            poteva NON salire. Ora l'ordine viene da calcWorldStandings (stessa fonte del display, stessi override);
            fallback al vecchio scoring se la classifica non è calcolabile. */
-        const _lwOrd=(function(){try{const ws=calcWorldStandings(lowerLg,player.season||1,38,player.leagueOverrides||{});if(ws&&ws.length>=3){const _rk={};ws.forEach((t,i)=>{_rk[t.id||t.n]=i;});const _in=new Set(_lwNow.map(c=>c.id));const _ord=_lwNow.filter(c=>_rk[c.id]!=null).sort((a,b)=>_rk[a.id]-_rk[b.id]);const _rest=_lwNow.filter(c=>_rk[c.id]==null);if(_ord.length>=3)return[..._ord,..._rest];}}catch(_e){}return _lwNow.map(c=>({...c,_sc:(c.p||60)*2+Math.abs(hashStr(c.id+"_promo"+(player.season||1)))%40-20})).sort((a,b)=>b._sc-a._sc);})();
+        const _lwOrd=(function(){try{const ws=calcWorldStandings(lowerLg,player.season||1,39/* [giro 633] fine stagione */,player.leagueOverrides||{});if(ws&&ws.length>=3){const _rk={};ws.forEach((t,i)=>{_rk[t.id||t.n]=i;});const _in=new Set(_lwNow.map(c=>c.id));const _ord=_lwNow.filter(c=>_rk[c.id]!=null).sort((a,b)=>_rk[a.id]-_rk[b.id]);const _rest=_lwNow.filter(c=>_rk[c.id]==null);if(_ord.length>=3)return[..._ord,..._rest];}}catch(_e){}return _lwNow.map(c=>({...c,_sc:(c.p||60)*2+Math.abs(hashStr(c.id+"_promo"+(player.season||1)))%40-20})).sort((a,b)=>b._sc-a._sc);})();
         _lwOrd.slice(0,3).forEach(c=>{if(c.id)_newOvPre[c.id]=upperLg;});
         if(_relPre.length)_promoLogPre.push(`⬇️ Retrocesse in ${lowerLg}: ${_relPre.map(c=>c.a||c.n).join(", ")}`);
         if(_lwOrd.length)_promoLogPre.push(`⬆️ Promosse in ${upperLg}: ${_lwOrd.slice(0,3).map(c=>c.a||c.n).join(", ")}`);
@@ -64904,7 +65269,7 @@ const getThisWeekMatchday=()=>{
         const _promPre=_sfPre.slice(0,3);
         _promPre.forEach(c=>{const ck=c.id||c.n;if(ck){_newOvPre[ck]=upperLg;if(ck===_myIdPre||c.n===player.club?.n)_playerNextLgPre=upperLg;}});
         const _upNow=CLUBS.filter(c=>!c.isU18&&(_newOvPre[c.id]?_newOvPre[c.id]===upperLg:c.lg===upperLg)&&!_promPre.find(pr=>(pr.id&&pr.id===c.id)||(pr.n&&pr.n===c.n)));
-        const _upOrd=(function(){try{const ws=calcWorldStandings(upperLg,player.season||1,38,player.leagueOverrides||{});if(ws&&ws.length>=3){const _rk={};ws.forEach((t,i)=>{_rk[t.id||t.n]=i;});const _ord=_upNow.filter(c=>_rk[c.id]!=null).sort((a,b)=>_rk[a.id]-_rk[b.id]);const _rest=_upNow.filter(c=>_rk[c.id]==null);if(_ord.length>=3)return[..._ord,..._rest];}}catch(_e){}return _upNow.map(c=>({...c,_sc:(c.p||60)*2+Math.abs(hashStr(c.id+"_rel"+(player.season||1)))%40-20})).sort((a,b)=>b._sc-a._sc);})();/* [7.162.0 CAL-F3] ultime 3 = fondo della classifica MOSTRATA */
+        const _upOrd=(function(){try{const ws=calcWorldStandings(upperLg,player.season||1,39/* [giro 633] fine stagione */,player.leagueOverrides||{});if(ws&&ws.length>=3){const _rk={};ws.forEach((t,i)=>{_rk[t.id||t.n]=i;});const _ord=_upNow.filter(c=>_rk[c.id]!=null).sort((a,b)=>_rk[a.id]-_rk[b.id]);const _rest=_upNow.filter(c=>_rk[c.id]==null);if(_ord.length>=3)return[..._ord,..._rest];}}catch(_e){}return _upNow.map(c=>({...c,_sc:(c.p||60)*2+Math.abs(hashStr(c.id+"_rel"+(player.season||1)))%40-20})).sort((a,b)=>b._sc-a._sc);})();/* [7.162.0 CAL-F3] ultime 3 = fondo della classifica MOSTRATA */
         _upOrd.slice(Math.max(0,_upOrd.length-3)).forEach(c=>{if(c.id)_newOvPre[c.id]=lowerLg;});
         if(_promPre.length)_promoLogPre.push(`⬆️ Promosse in ${upperLg}: ${_promPre.map(c=>c.a||c.n).join(", ")}`);
         if(_upOrd.slice(Math.max(0,_upOrd.length-3)).length)_promoLogPre.push(`⬇️ Retrocesse in ${lowerLg}: ${_upOrd.slice(Math.max(0,_upOrd.length-3)).map(c=>c.a||c.n).join(", ")}`);
@@ -65595,8 +65960,28 @@ const getThisWeekMatchday=()=>{
       const _newLoan=_tcIsLoan?{parentClubId:p.club?.id,parentClub:p.club,parentContract:(p.contract?{...p.contract}:null),type:tc.type,untilSeason:(p.season||1)+1,buyClause:tc.buyClause||null,minMatches:tc.minMatches||null}:null;/* [5.98.0 EC-4] il contratto col club madre viene RICORDATO */
       const lcs=_L212.lcs;
       const currentWeek=p.week||1;
-      const newCalendar=_L212.newCalendar;
-      let newStandings=_L212.newStandings;
+      let newCalendar=_L212.newCalendar;
+      /* [giro 447 · PO-661, residuo di PO-212] NELLA STESSA LEGA LA CLASSIFICA NON SI RIFA'. Misurato (misura-447): con un club della
+         tua stessa lega l'anteprima mostra la classifica vera (player.standings, coi tuoi risultati e quelli degli altri) e la firma
+         buttava via tutto per una classifica ricostruita dal calendario del club nuovo: a fine S12 mcy 3a con 61 punti → 7a con 57, e
+         tutte le altre righe cambiate; anche alla settimana 1 cambiava l'ordine. Il campionato e' lo stesso: resta la classifica che
+         c'era. Lega diversa: invariato (gia' identico all'anteprima). Rosso __CPM_NO_G447 = classifica ricostruita come prima. */
+      const _stessa447=!(typeof window!=='undefined'&&window.__CPM_NO_G447)&&!!(p.club&&_lgEffAT===p.club.lg)&&(p.standings||[]).some(r=>r&&(r.id===newClub.id||r.n===newClub.n));
+      let newStandings=_stessa447?p.standings:_L212.newStandings;
+      /* [giro 447] e il calendario del club nuovo racconta la STESSA riga: le giornate passate (simulate, mai giocate dall'eroe) si
+         riallineano a vittorie/pareggi/sconfitte della riga in classifica, cambiando il minor numero di esiti dalla giornata piu'
+         vecchia (misurato a fine S12: calendario 17V-6N, riga 17V-10N). homeScore = gol del club (regola del giro 310). */
+      if(_stessa447){try{
+        const _rw=(p.standings||[]).find(r=>r&&(r.id===newClub.id||r.n===newClub.n))||{};
+        const _cls=r=>r.won?"v":r.drew?"n":"p";const _past=newCalendar.filter(e=>!e.type&&e.played&&e.result&&e.week<currentWeek).sort((x,y)=>(x.matchday||0)-(y.matchday||0));
+        const _need={v:(_rw.wins|0),n:(_rw.draws|0),p:(_rw.losses|0)};const _have={v:0,n:0,p:0};_past.forEach(e=>_have[_cls(e.result)]++);
+        if(_need.v+_need.n+_need.p===_past.length){const _fix={};
+          for(const e of _past){const k=_cls(e.result);if(_have[k]<=_need[k])continue;const t=["v","n","p"].find(c=>_have[c]<_need[c]);if(!t)break;
+            const r=e.result,g=Math.max(r.homeScore|0,r.awayScore|0);
+            _fix[e.matchday]=t==="v"?{...r,won:true,drew:false,homeScore:g+1,awayScore:Math.min(r.homeScore|0,r.awayScore|0)}:t==="n"?{...r,won:false,drew:true,homeScore:g,awayScore:g}:{...r,won:false,drew:false,homeScore:Math.min(r.homeScore|0,r.awayScore|0),awayScore:g+1};
+            _have[k]--;_have[t]++;}
+          if(Object.keys(_fix).length)newCalendar=newCalendar.map(e=>(!e.type&&_fix[e.matchday]&&e.week<currentWeek)?{...e,result:_fix[e.matchday]}:e);}
+      }catch(_e){}}
       // [5.93.0 BIL-7] LE COPPE SOPRAVVIVONO AL TRASFERIMENTO (regola: ogni competizione è giocabile).
       //   Prima la rigenerazione del calendario CANCELLAVA tutte le gare cup/euro non giocate mentre
       //   p.cup/p.euro restavano attivi → competizioni zombie ("R16 non ancora disputato", girone 0/6).
@@ -66215,7 +66600,7 @@ const getThisWeekMatchday=()=>{
         return(
         <Card data-cpm="sponsor335" momentoAperto={aperto} momento={`Offerta di sponsor · ${sp.brand}`}/* [7.999.49 parte A] era un secondo «Il tuo procuratore»: il titolo ora dice cosa c'e' dentro */ momentoInk={_n30("#fff",undefined)} /* [G10 · 7.964] fisarmonica: il momento si apre al tocco (Dashboard 2718 px, 51 % in riquadri narrativi) */ style={{marginBottom:8,padding:"9px 12px",background:_n30("linear-gradient(150deg,#101b2a,#14243a)",TH.card),border:_n30("1px solid #2a4a7a","1px solid "+TH.cardBorder)}}>
           <div style={{fontSize:FS.caption,color:_n30("#93c5fd",semTesto945("#93c5fd")),textTransform:"uppercase",letterSpacing:2,marginBottom:6}}>{sp.e} Sponsor — nuova offerta</div>
-          <div style={{fontSize:FS.caption,color:_n30("rgba(255,255,255,0.85)",TH.muted),lineHeight:1.5,marginBottom:8}}><strong>{sp.brand}</strong> ti propone un contratto da <strong>{sp.label}</strong>: {sp.weekly.toLocaleString("it-IT")}€ a settimana. {player.agentStyle==="global"?"Il tuo procuratore global ha aperto la porta prima del previsto.":"Il tuo nome comincia a valere fuori dal campo."}</div>
+          <div style={{fontSize:FS.caption,color:_n30("rgba(255,255,255,0.85)",TH.muted),lineHeight:1.5,marginBottom:8}}><strong>{sp.brand}</strong> ti propone un contratto da <strong>{sp.label}</strong>: {_eur49(sp.weekly)} a settimana. {player.agentStyle==="global"?"Il tuo procuratore global ha aperto la porta prima del previsto.":"Il tuo nome comincia a valere fuori dal campo."}</div>
           <div style={{display:"flex",gap:8}}>
             <Btn v="outline" fw onClick={()=>setPlayer(p=>({...p,sponsors:[...(p.sponsors||[]),{tier:sp.tier,brand:sp.brand,weekly:sp.weekly,season:p.season||1}],...ledgerPush(p,{t:"sponsor",who:sp.brand,what:`accordo ${sp.label} da ${sp.weekly}€/settimana`}),log:[`${sp.e} Accordo con ${sp.brand} (${sp.label}): +${sp.weekly.toLocaleString("it-IT")}€/settimana.`,...(p.log||[])].slice(0,60)}))}>✍️ Firmo l’accordo</Btn>
             <Btn v="ghost" fw onClick={()=>setPlayer(p=>({...p,sponsorDecl:{tier:sp.tier,season:p.season||1},log:[`💬 Offerta di ${sp.brand} declinata: ora conta solo il campo.`,...(p.log||[])].slice(0,60)}))}>Non ora</Btn>
@@ -66243,6 +66628,21 @@ const getThisWeekMatchday=()=>{
           <div style={{display:"flex",flexDirection:"column",gap:6}}>
             {(typeof window!=='undefined'&&window.__CPM_NO_PRES214)?PRES_TONI.map((t,i)=>(<Btn key={t.k} v={i===0?"outline":"ghost"} fw onClick={()=>doPresentazione(t)}>{t.e} {t.l}</Btn>)):(<Btn v="primary" fw onClick={()=>setInterviewModal(presIntervista214(player,null))}>🎙️ Vai in sala stampa</Btn>)}
           </div>
+        </Card>);};
+  /* [giro 621 · PO-795, PO «Deve essere in primo piano quando compare»] il riquadro della finestra invernale (W19 apertura, W23
+     ultima settimana: «Mercato invernale aperto — Vai dal procuratore») e' UNA funzione: col verde sta in CIMA alla Home, sotto
+     presentazione e «Da decidere» e sopra il tasto principale, la scheda giocatore e Fiducia/Popolarita'; testo e tasto invariati.
+     Rosso __CPM_NO_G621 = dov'era (dopo forma/fiducia). */
+  const _g621=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G621);
+  const _mercVis621=!!(tab==="dashboard"&&(player.proStatus||"u18")==="pro"&&((player.week||1)===19||(player.week||1)===23)&&!player.contractExpired);
+  const _merc621=()=>{if(!_mercVis621)return null;
+        const _listed=!!player.transferListed;const _ult=(player.week||1)===23;/* [7.999.49 parte A] la W19 e' l'APERTURA della finestra (19-23), non l'ultimo giorno: «ultima settimana» solo alla W23 */
+        return(
+        <Card data-cpm="mercato621" style={{marginBottom:8,padding:"9px 12px",background:_n30(TH.bgAmber,TH.card),border:_n30(`1px solid ${TH.bdAmber}`,"1px solid "+TH.cardBorder)}}>
+          {/* [7.106.1 collaudo PO «questo box è fuori standard»] allineato al pattern degli altri box-evento del dashboard (eyebrow colorato · corpo leggibile normale · CTA piena granata come i sorteggi), niente più corpo tutto-grassetto-ambra + bottone ghost slavato sul giallo */}
+          <div style={{fontSize:FS.caption,color:TH.txAmber,textTransform:"uppercase",letterSpacing:1.5,marginBottom:5,fontWeight:800}}>{_ult?"Ultima settimana di mercato":"Mercato invernale aperto — fino alla settimana 23"}</div>
+          <div style={{fontSize:FS.caption,color:TH.text,marginBottom:8,lineHeight:1.55}}>{_listed?(_ult?"Sei sulla lista di mercato e la finestra chiude questa settimana: le prossime ore possono cambiare la tua carriera.":"Sei sulla lista di mercato: da qui alla settimana 23 possono arrivare offerte. Tieni d'occhio il procuratore."):(_ult?"La finestra chiude questa settimana. Se vuoi muoverti, è adesso: parla col tuo procuratore.":"I telefoni dei procuratori squillano in tutta Europa. Se vuoi muoverti, hai tempo fino alla settimana 23: parla col tuo procuratore.")}</div>
+          <Btn v="outline" fw onClick={()=>goTab("agente")}>💼 Vai dal procuratore</Btn>
         </Card>);};
   const _sc199ok={saga:(()=>{const sg=player.transferSaga;if(!sg||sg.delivered||sg.season!==(player.season||1))return false;const d=(player.week||1)-(sg.week||1);return (d===1&&!sg.tone)||d>=2;})(),
     shooting:true,riconquista:true,allenamento:true,rinnovo:true,sponsor:true};
@@ -66991,7 +67391,7 @@ const getThisWeekMatchday=()=>{
             {(()=>{try{const c=transferOffer.club||{};const lg=((player.leagueOverrides||{})[c.id])||c.lg;
               const _ante212=!(typeof window!=='undefined'&&window.__CPM_NO_ANTE212)&&!(lg&&player.club&&lg===player.club.lg)?(()=>{try{return legaDopoTrasferimento212(player,c,player.leagueOverrides||{});}catch(_e){return null;}})():null;/* [7.999.134 PO-212] la classifica che troverai dopo la firma */
               const rows=(lg&&player.club&&lg===player.club.lg)?(player.standings||[]):_ante212?_ante212.newStandings:(typeof calcWorldStandings==="function"?calcWorldStandings(lg,player.season||1,player.week||1,player.leagueOverrides||{}):[]);
-              try{if(typeof window!=='undefined'&&window.__CPM_REC){const _i=rows.findIndex(t=>t&&(t.id===c.id||t.n===c.n));window.__CPM_ANTE212={club:c.id,pos:_i+1,pts:_i>=0?(rows[_i].pts|0):null,giocate:_i>=0?(rows[_i].played|0):null,n:rows.length,fonte:_ante212?'trasferimento':'mondo'};}}catch(_e){}
+              try{if(typeof window!=='undefined'&&window.__CPM_REC){const _i=rows.findIndex(t=>t&&(t.id===c.id||t.n===c.n));window.__CPM_ANTE212={club:c.id,pos:_i+1,pts:_i>=0?(rows[_i].pts|0):null,giocate:_i>=0?(rows[_i].played|0):null,n:rows.length,fonte:_ante212?'trasferimento':'mondo',tab:rows.map(t=>(t&&(t.id||t.n))+':'+((t&&t.pts)|0)+':'+((t&&t.played)|0)).join(',')};}}catch(_e){}
               const i=rows.findIndex(t=>t&&(t.id===c.id||t.n===c.n));if(i<0)return null;const t=rows[i];
               return(<div data-cpm="club-situazione23" style={{background:TH.surface2,borderRadius:RAD.md,padding:`${SP.md}px ${SP.lg}px`,marginBottom:_sb(SP.md)}}>
                 <div style={{fontSize:FS.caption,fontWeight:FW.bold,color:TH.muted,textTransform:"uppercase",letterSpacing:.8,marginBottom:SP.sm}}>La situazione del club</div>
@@ -67554,6 +67954,7 @@ const getThisWeekMatchday=()=>{
       )}
 
       {tab==="dashboard"&&_g484()&&_pres484()}{/* [giro 484 · PO-711] la presentazione al club nuovo per prima: sopra «Da decidere» e il tasto principale */}
+      {tab==="dashboard"&&_g621()&&_merc621()}{/* [giro 621 · PO-795] il mercato aperto in primo piano: sotto le decisioni, sopra il tasto principale */}
       {_g335()&&_cima335}{/* [giro 335 · PO-615, decisione PO: le decisioni in sospeso in un'unica sezione in cima alla Home, sotto la testata e sopra i tasti] */}
       {/* [6.5.4 collaudo PO] CTA PRIMARIA STICKY in cima al dashboard — «vivi settimana / gioca / avanza» sempre
           visibile senza scorrere (prima era in fondo alla prima card, sotto stats/forma → serviva scorrere). */}
@@ -67562,7 +67963,7 @@ const getThisWeekMatchday=()=>{
         {let _md302=null;try{_md302=getThisWeekMatchday();}catch(_e){_md302=null;}if(_md302)return null;}/* [PO-302 V2] con la partita della settimana il comando vive nel riquadro della prossima partita (stesso handler, stesso data-cpm) */
         return(
           <div style={(typeof window!=='undefined'&&window.__CPM_NO_CTA23)?{position:"sticky",top:0,zIndex:8,margin:"-14px -12px 12px",padding:"14px 12px 10px",background:TH.bg,
-            boxShadow:"0 6px 12px -8px rgba(15,23,42,0.35)"}:((typeof window!=="undefined"&&window.__CPM_NO_CTA24)?{position:"sticky",top:0,zIndex:8,margin:"-14px 0 12px",padding:"14px 0 10px",background:TH.bg}:{position:"sticky",top:4,zIndex:8,margin:((_cimaN335||(_g484()&&tab==="dashboard"&&!!presentazioneView(player)))?"0":"-"+_sb(10)+"px")/* [giro 484] con la presentazione sopra, il tasto non le sale addosso */+" 0 "+_sb(12)+"px",padding:"0",background:"transparent"})}>{/* [giro 335] con «Da decidere» sopra il tasto non risale sul blocco */}{/* [7.998.0 PO «il pulsante Gioca vs / Vivi la settimana ha un bordo di sfondo non trasparente»] la striscia appiccicata ora e' trasparente: resta solo il bottone. Rosso __CPM_NO_CTA24. */}{/* [23/09 POC — collaudo PO «il box Gioca vs e' piu' lungo degli altri box»] la striscia appiccicata
+            boxShadow:"0 6px 12px -8px rgba(15,23,42,0.35)"}:((typeof window!=="undefined"&&window.__CPM_NO_CTA24)?{position:"sticky",top:0,zIndex:8,margin:"-14px 0 12px",padding:"14px 0 10px",background:TH.bg}:{position:"sticky",top:4,zIndex:8,margin:((_cimaN335||(_g621()&&tab==="dashboard"&&_mercVis621)||(_g484()&&tab==="dashboard"&&!!presentazioneView(player)))?"0":"-"+_sb(10)+"px")/* [giro 484] con la presentazione sopra, il tasto non le sale addosso */+" 0 "+_sb(12)+"px",padding:"0",background:"transparent"})}>{/* [giro 335] con «Da decidere» sopra il tasto non risale sul blocco */}{/* [7.998.0 PO «il pulsante Gioca vs / Vivi la settimana ha un bordo di sfondo non trasparente»] la striscia appiccicata ora e' trasparente: resta solo il bottone. Rosso __CPM_NO_CTA24. */}{/* [23/09 POC — collaudo PO «il box Gioca vs e' piu' lungo degli altri box»] la striscia appiccicata
             sporgeva di 12 px per lato oltre le card, con un'ombra che ne disegnava il bordo: ora ha la stessa larghezza
             delle card e nessun bordo visibile. Rosso __CPM_NO_CTA23 */}
             {/* [7.971 — collaudo PO dal suo Android, «la home e' ancora incasinata»] LA BARRA APPICCICATA
@@ -67753,7 +68154,7 @@ const getThisWeekMatchday=()=>{
           let _imp=null;const _der=_naz35?null:isDerby(player.club?.id,opp.id||md.opponentId);
           if(_der)_imp=`${_der.e} ${_der.name}`;
           else if(myPos>=0&&oppPos>=0&&st.length>0){const pp=myPos+1,op=oppPos+1;
-            if(pp<=3&&op<=3)_imp="⚔️ Scontro al vertice";else if(op<=3)_imp="🏆 Sfida alla capolista";else if(op>=st.length-2)_imp=(typeof window!=="undefined"&&window.__CPM_NO_G106D)?"⚠️ Zona retrocessione":"⚠️ Avversario in zona retrocessione";/* [giro 106 D] la frase parla dell'AVVERSARIO (op = sua posizione): da sola finiva sotto la colonna del club del giocatore. Rosso __CPM_NO_G106D */else if(Math.abs(pp-op)<=2)_imp="🎯 Scontro diretto";}
+            if(pp<=3&&op<=3)_imp="⚔️ Scontro al vertice";else if(op<=3)_imp=(op===1||(typeof window!=="undefined"&&window.__CPM_NO_GBUG2))?"🏆 Sfida alla capolista":"🏆 Sfida a una delle prime tre";/* [giro bug-ovunque] la 3ª in classifica non e' la capolista */else if(op>=st.length-2)_imp=(typeof window!=="undefined"&&window.__CPM_NO_G106D)?"⚠️ Zona retrocessione":"⚠️ Avversario in zona retrocessione";/* [giro 106 D] la frase parla dell'AVVERSARIO (op = sua posizione): da sola finiva sotto la colonna del club del giocatore. Rosso __CPM_NO_G106D */else if(Math.abs(pp-op)<=2)_imp="🎯 Scontro diretto";}
           if(!_imp&&!_viva371&&!_naz35)_imp=pronostico371(_fm,_fo,home);/* [giro 371 · PO-420] */
           const _h2h=(player.matchHistory||[]).filter(m=>m&&m.opponent===(opp.n||md.opponentName));
           const _inf=[];if(_fo!=null)_inf.push(`Forza ${_fo}/99${_giu?" · "+_giu:""}`);if(_h2h.length)_inf.push(`Precedenti ${_h2h.filter(m=>m.won).length}V ${_h2h.filter(m=>m.drew).length}N ${_h2h.filter(m=>!m.won&&!m.drew).length}P`);
@@ -67866,7 +68267,7 @@ const getThisWeekMatchday=()=>{
               let _imp=null;const _der=_naz35?null:isDerby(player.club?.id,opp.id||md.opponentId);
               if(_der)_imp=`${_der.e} ${_der.name}`;
               else if(myPos>=0&&oppPos>=0&&st.length>0){const pp=myPos+1,op=oppPos+1;
-                if(pp<=3&&op<=3)_imp="⚔️ Scontro al vertice";else if(op<=3)_imp="🏆 Sfida alla capolista";else if(op>=st.length-2)_imp=(typeof window!=="undefined"&&window.__CPM_NO_G106D)?"⚠️ Zona retrocessione":"⚠️ Avversario in zona retrocessione";/* [giro 106 D] la frase parla dell'AVVERSARIO (op = sua posizione): da sola finiva sotto la colonna del club del giocatore. Rosso __CPM_NO_G106D */else if(Math.abs(pp-op)<=2)_imp="🎯 Scontro diretto";}
+                if(pp<=3&&op<=3)_imp="⚔️ Scontro al vertice";else if(op<=3)_imp=(op===1||(typeof window!=="undefined"&&window.__CPM_NO_GBUG2))?"🏆 Sfida alla capolista":"🏆 Sfida a una delle prime tre";/* [giro bug-ovunque] la 3ª in classifica non e' la capolista */else if(op>=st.length-2)_imp=(typeof window!=="undefined"&&window.__CPM_NO_G106D)?"⚠️ Zona retrocessione":"⚠️ Avversario in zona retrocessione";/* [giro 106 D] la frase parla dell'AVVERSARIO (op = sua posizione): da sola finiva sotto la colonna del club del giocatore. Rosso __CPM_NO_G106D */else if(Math.abs(pp-op)<=2)_imp="🎯 Scontro diretto";}
           if(!_imp&&!_viva371&&!_naz35)_imp=pronostico371(_fm,_fo,home);/* [giro 371 · PO-420] */
               const _h2h=(player.matchHistory||[]).filter(m=>m&&m.opponent===(opp.n||md.opponentName));
               const _p=[];if(_fo!=null)_p.push(`Forza ${_fo}/99${_giu?" · "+_giu:""}`);if(_h2h.length)_p.push(`Precedenti ${_h2h.filter(m=>m.won).length}V ${_h2h.filter(m=>m.drew).length}N ${_h2h.filter(m=>!m.won&&!m.drew).length}P`);
@@ -68011,16 +68412,7 @@ const getThisWeekMatchday=()=>{
           {!_done&&<Btn v="outline" fw onClick={()=>setDrawRevealN(n=>n+1)} style={{marginTop:6}}>🎱 Estrai dall'urna</Btn>}
           {_done&&<Btn v="ghost" fw onClick={()=>{setPlayer(p=>({...p,drawSeen:p.season||1,log:[`🎱 Sorteggio ${_ecN}: ${_opps.map(o=>o.n).join(" · ")}`,...(p.log||[])].slice(0,60)}));setDrawRevealN(0);}} style={{marginTop:6}}>Al lavoro — si parte ✅</Btn>}
         </Card>);})()}
-      {/* [7.12.0] DEADLINE DAY — la finestra invernale (W19) diventa un evento: stato del tuo mercato + CTA */}
-      {tab==="dashboard"&&(player.proStatus||"u18")==="pro"&&((player.week||1)===19||(player.week||1)===23)&&!player.contractExpired&&(()=>{
-        const _listed=!!player.transferListed;const _ult=(player.week||1)===23;/* [7.999.49 parte A] la W19 e' l'APERTURA della finestra (19-23), non l'ultimo giorno: «ultima settimana» solo alla W23 */
-        return(
-        <Card style={{marginBottom:8,padding:"9px 12px",background:_n30(TH.bgAmber,TH.card),border:_n30(`1px solid ${TH.bdAmber}`,"1px solid "+TH.cardBorder)}}>
-          {/* [7.106.1 collaudo PO «questo box è fuori standard»] allineato al pattern degli altri box-evento del dashboard (eyebrow colorato · corpo leggibile normale · CTA piena granata come i sorteggi), niente più corpo tutto-grassetto-ambra + bottone ghost slavato sul giallo */}
-          <div style={{fontSize:FS.caption,color:TH.txAmber,textTransform:"uppercase",letterSpacing:1.5,marginBottom:5,fontWeight:800}}>{_ult?"Ultima settimana di mercato":"Mercato invernale aperto — fino alla settimana 23"}</div>
-          <div style={{fontSize:FS.caption,color:TH.text,marginBottom:8,lineHeight:1.55}}>{_listed?(_ult?"Sei sulla lista di mercato e la finestra chiude questa settimana: le prossime ore possono cambiare la tua carriera.":"Sei sulla lista di mercato: da qui alla settimana 23 possono arrivare offerte. Tieni d'occhio il procuratore."):(_ult?"La finestra chiude questa settimana. Se vuoi muoverti, è adesso: parla col tuo procuratore.":"I telefoni dei procuratori squillano in tutta Europa. Se vuoi muoverti, hai tempo fino alla settimana 23: parla col tuo procuratore.")}</div>
-          <Btn v="outline" fw onClick={()=>goTab("agente")}>💼 Vai dal procuratore</Btn>
-        </Card>);})()}
+      {!_g621()&&_merc621()}{/* [giro 621 · PO-795] col verde il riquadro del mercato sta in cima alla Home (rosso __CPM_NO_G621: resta qui) */}
       {/* [7.17.0 SAGA DEL MERCATO — backlog favola] la trattativa a puntate: episodio derivato da
           p.transferSaga e dalla distanza in settimane (d0 indiscrezione · d1 pressing con SCELTA di tono ·
           d≥2 offerta ufficiale che apre il modal VERO). Card-driven → funziona su ogni path settimanale. */}
@@ -70299,8 +70691,8 @@ const getThisWeekMatchday=()=>{
             const _avg5=_rec5.length?Math.round(_rec5.reduce((s,m)=>s+(m.rating||6),0)/_rec5.length*10)/10:6.0;
             const _next39=role==='leader'?null
               :role==='titolare'?gradinoLeader155(player)/* [7.999.49 parte A] i valori attuali anche qui, come negli altri gradini */
-              :role==='rotazione'?`Prossimo gradino — Titolare: OVR ≥78 (ora ${player.ovr||60}) · fiducia del mister ≥72 (ora ${player.coachTrust||60}) · voto medio ≥6,8 (ora ${String(_avg5).replace(".",",")})`
-              :role==='riserva'?`Prossimo gradino — Rotazione: OVR ≥68 (ora ${player.ovr||60}) · fiducia del mister ≥55 (ora ${player.coachTrust||60}) · voto medio ≥6,2 (ora ${String(_avg5).replace(".",",")})`
+              :role==='rotazione'?`Prossimo gradino — Titolare: OVR ≥78 (ora ${player.ovr||60}) · fiducia del mister ≥72 (ora ${player.coachTrust||60}) · voto medio ≥6,8 nelle ultime 5 (ora ${String(_avg5).replace(".",",")})`
+              :role==='riserva'?`Prossimo gradino — Rotazione: OVR ≥68 (ora ${player.ovr||60}) · fiducia del mister ≥55 (ora ${player.coachTrust||60}) · voto medio ≥6,2 nelle ultime 5 (ora ${String(_avg5).replace(".",",")})`
               :"Prossimo gradino: firma il primo contratto da professionista";
             return <div style={{marginTop:6}}>
               <div style={{display:"inline-flex",alignItems:"center",gap:5,padding:"4px 10px",borderRadius:RAD.xl,background:roleColors[role]+"22",border:`1px solid ${roleColors[role]}66`}}>
@@ -70432,7 +70824,7 @@ const getThisWeekMatchday=()=>{
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
               {recs.topSeasonGoals>0&&<div style={{background:TH.bgAmber,borderRadius:RAD.sm,padding:"6px 10px"}}><div style={{fontSize:FS.caption,color:TH.txAmber,textTransform:"uppercase",letterSpacing:1}}>Record gol/stag.</div><div style={{fontSize:FS.bodyLg,fontWeight:900,color:TH.txAmber}}>{recs.topSeasonGoals}</div></div>}
               {recs.topSeasonAssists>0&&<div style={{background:TH.bgBlue,borderRadius:RAD.sm,padding:"6px 10px"}}><div style={{fontSize:FS.caption,color:TH.txBlue,textTransform:"uppercase",letterSpacing:1}}>Record assist/stag.</div><div style={{fontSize:FS.bodyLg,fontWeight:900,color:TH.txBlue}}>{recs.topSeasonAssists}</div></div>}
-              {recs.topOvr>60&&<div style={{background:TH.bgGreen,borderRadius:RAD.sm,padding:"6px 10px"}}><div style={{fontSize:FS.caption,color:TH.txGreen,textTransform:"uppercase",letterSpacing:1}}>Miglior livello</div><div style={{fontSize:FS.bodyLg,fontWeight:900,color:TH.txGreen}}>{recs.topOvr}</div></div>}
+              {(()=>{/* [giro bug-ovunque] «Miglior livello» leggeva solo records.topOvr (aggiornato a fine stagione): 72 sotto un OVR attuale di 74, mentre «OVR massimo raggiunto» diceva 74. Ora il massimo comprende il livello di oggi; rosso __CPM_NO_GBUG1 */const _top=(typeof window!=="undefined"&&window.__CPM_NO_GBUG1)?recs.topOvr:Math.max(recs.topOvr||0,player.ovr||0);return _top>60&&<div style={{background:TH.bgGreen,borderRadius:RAD.sm,padding:"6px 10px"}}><div style={{fontSize:FS.caption,color:TH.txGreen,textTransform:"uppercase",letterSpacing:1}}>Miglior livello</div><div style={{fontSize:FS.bodyLg,fontWeight:900,color:TH.txGreen}}>{_top}</div></div>;})()}
               {bestPos>0&&<div style={{background:bestPos===1?"rgba(245,158,11,0.14)":TH.surface2,borderRadius:RAD.sm,padding:"6px 10px"}}><div style={{fontSize:FS.caption,color:bestPos===1?TH.txAmber:TH.muted,textTransform:"uppercase",letterSpacing:1}}>Miglior piazz. in lega</div>{/* [7.184.0 collaudo PO «miglior piazzamento di cosa?»] */}<div style={{fontSize:FS.bodyLg,fontWeight:900,color:bestPos===1?"#92400e":TH.text}}>{bestPos}°{bestPos===1?" 👑":""}</div></div>}
             </div>
             {top3Streak>=2&&<div style={{marginTop:8,fontSize:FS.caption,color:TH.muted,borderTop:"1px solid "+TH.cardBorder,paddingTop:6}}>⚡ {top3Streak} stagioni consecutive nei top 3</div>}
@@ -71283,7 +71675,7 @@ const getThisWeekMatchday=()=>{
               <Card data-cpm="offerta201-agente" style={{padding:"10px 12px",borderLeft:"3px solid "+TH.primary}}>
                 <div style={{fontSize:FS.caption,fontWeight:FW.bold,letterSpacing:1.5,textTransform:"uppercase",color:TH.muted,marginBottom:4}}>Offerta in attesa di risposta</div>
                 <div style={{fontSize:FS.body,fontWeight:FW.bold,color:TH.text,lineHeight:1.3}}>📩 {o.club?.n||"Un club"}{o.type?" · "+o.type:""}</div>
-                <div style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.4,margin:"3px 0 8px"}}>{(o.wage||0).toLocaleString("it-IT")}€ a settimana{o.duration?" · "+o.duration+(o.duration===1?" anno":" anni"):""} · scade alla settimana {x.scad}{(x.scad-(player.week||1))>0?" (ancora "+(x.scad-(player.week||1))+(x.scad-(player.week||1)===1?" settimana)":" settimane)"):" (è l'ultima settimana)"}</div>
+                <div style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.4,margin:"3px 0 8px"}}>{_eur49(o.wage||0)} a settimana{o.duration?" · "+o.duration+(o.duration===1?" anno":" anni"):""} · scade alla settimana {x.scad}{(x.scad-(player.week||1))>0?" (ancora "+(x.scad-(player.week||1))+(x.scad-(player.week||1)===1?" settimana)":" settimane)"):" (è l'ultima settimana)"}</div>
                 <Btn data-cpm="offerta201-rivedi" v="primary" fw onClick={()=>{setPlayer(p=>({...p,offerta201:null}));setTransferOffer(o);}}>💼 Rivedi l'offerta</Btn>
               </Card>);})()}
             {tab==="agente"&&_g198()&&(player.proStatus||"u18")!=="u18"&&(()=>{

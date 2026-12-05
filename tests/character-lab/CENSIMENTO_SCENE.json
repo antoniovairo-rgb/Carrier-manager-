@@ -1,14 +1,42 @@
 {
  "totali": {
-  "f": 284,
-  "a": 280,
-  "n": 9
+  "f": 290,
+  "a": 277,
+  "n": 6
  },
  "situations": 191,
  "azioni": 573,
  "varianti_mai_raggiunte": [],
- "varianti_dichiarate": 35,
+ "varianti_dichiarate": 37,
  "situations_testo_non_disegnabile": [
+  {
+   "gi": 42,
+   "text": "🦶 Fascia chiusa — cross difficile, angolo stretto!",
+   "promesse": [
+    "rabona"
+   ]
+  },
+  {
+   "gi": 93,
+   "text": "🌀 Elastico in area!",
+   "promesse": [
+    "elastico"
+   ]
+  },
+  {
+   "gi": 98,
+   "text": "🌀 Tunnel in area! Passa in mezzo.",
+   "promesse": [
+    "tunnel"
+   ]
+  },
+  {
+   "gi": 100,
+   "text": "🔄 Hocus pocus sulla fascia!",
+   "promesse": [
+    "hocus_pocus"
+   ]
+  },
   {
    "gi": 110,
    "text": "🏃 Fai il velo per il compagno!",
@@ -1203,7 +1231,7 @@
    "fam": "dribble",
    "variante": "dribble_feint",
    "defGesto": null,
-   "clip": "change-direction",
+   "clip": "finta",
    "promesse": "dribbling:a",
    "verdetto": "a",
    "nota": "clip dribble / change-direction (gesto generico)"
@@ -1667,12 +1695,12 @@
    "gi": 42,
    "ai": 0,
    "sit": "🦶 Fascia chiusa — cross difficile, angolo stretto!",
-   "label": "🦶 Cross d'esterno",
+   "label": "🦶 Cross di rabona",
    "fam": "cross",
-   "variante": "cross_near_post",
+   "variante": "cross_rabona",
    "defGesto": null,
-   "clip": "pass",
-   "promesse": "giro:f, cross:f",
+   "clip": "rabona",
+   "promesse": "rabona:f, cross:f",
    "verdetto": "f",
    "nota": ""
   },
@@ -3630,14 +3658,14 @@
    "gi": 92,
    "ai": 1,
    "sit": "🔄 Roulette sul difensore!",
-   "label": "⚡ Finta, scatto e tiro",
+   "label": "🎩 Sombrero sul difensore e tiro",
    "fam": "shot",
    "variante": "shot_power",
    "defGesto": null,
    "clip": "kick (+ tiro in corsa mx-strike-foward-jog per l'eroe)",
-   "promesse": "tiro:f, dribbling:a",
-   "verdetto": "a",
-   "nota": "clip dribble / change-direction (gesto generico)"
+   "promesse": "sombrero:f, tiro:f",
+   "verdetto": "f",
+   "nota": ""
   },
   {
    "gi": 92,
@@ -3655,20 +3683,20 @@
   {
    "gi": 93,
    "ai": 0,
-   "sit": "🌀 Finta a rientrare in area!",
-   "label": "🌀 Finta a rientrare e tiro netto",
+   "sit": "🌀 Elastico in area!",
+   "label": "🌀 Elastico e tiro netto",
    "fam": "shot",
    "variante": "shot_power",
    "defGesto": null,
    "clip": "kick (+ tiro in corsa mx-strike-foward-jog per l'eroe)",
-   "promesse": "giro:f, tiro:f, dribbling:a",
-   "verdetto": "a",
-   "nota": "clip dribble / change-direction (gesto generico)"
+   "promesse": "elastico:f, tiro:f",
+   "verdetto": "f",
+   "nota": ""
   },
   {
    "gi": 93,
    "ai": 1,
-   "sit": "🌀 Finta a rientrare in area!",
+   "sit": "🌀 Elastico in area!",
    "label": "💥 Tiro diretto senza finte",
    "fam": "shot",
    "variante": "shot_power",
@@ -3681,7 +3709,7 @@
   {
    "gi": 93,
    "ai": 2,
-   "sit": "🌀 Finta a rientrare in area!",
+   "sit": "🌀 Elastico in area!",
    "label": "↗️ Cross dopo dribbling",
    "fam": "cross",
    "variante": "cross_after_dribble",
@@ -3850,20 +3878,20 @@
   {
    "gi": 98,
    "ai": 0,
-   "sit": "🌀 Dribbling stretto in area!",
-   "label": "🌀 Dribbling stretto e tiro netto",
+   "sit": "🌀 Tunnel in area! Passa in mezzo.",
+   "label": "🌀 Tunnel e tiro netto",
    "fam": "shot",
    "variante": "shot_power",
    "defGesto": null,
    "clip": "kick (+ tiro in corsa mx-strike-foward-jog per l'eroe)",
-   "promesse": "tiro:f, dribbling:a",
-   "verdetto": "a",
-   "nota": "clip dribble / change-direction (gesto generico)"
+   "promesse": "tunnel:f, tiro:f",
+   "verdetto": "f",
+   "nota": ""
   },
   {
    "gi": 98,
    "ai": 1,
-   "sit": "🌀 Dribbling stretto in area!",
+   "sit": "🌀 Tunnel in area! Passa in mezzo.",
    "label": "🦵 Tiro diretto più sicuro",
    "fam": "shot",
    "variante": "shot_power",
@@ -3876,7 +3904,7 @@
   {
    "gi": 98,
    "ai": 2,
-   "sit": "🌀 Dribbling stretto in area!",
+   "sit": "🌀 Tunnel in area! Passa in mezzo.",
    "label": "↩️ Retropassaggio fuori area",
    "fam": "pass",
    "variante": null,
@@ -3928,20 +3956,20 @@
   {
    "gi": 100,
    "ai": 0,
-   "sit": "🔄 Finta e cross dalla fascia!",
-   "label": "🔄 Finta e cross",
+   "sit": "🔄 Hocus pocus sulla fascia!",
+   "label": "🔄 Hocus pocus e cross",
    "fam": "cross",
    "variante": "cross_after_dribble",
    "defGesto": null,
    "clip": "pass",
-   "promesse": "cross:f, dribbling:a",
-   "verdetto": "a",
-   "nota": "clip dribble / change-direction (gesto generico)"
+   "promesse": "hocus_pocus:f, cross:f",
+   "verdetto": "f",
+   "nota": ""
   },
   {
    "gi": 100,
    "ai": 1,
-   "sit": "🔄 Finta e cross dalla fascia!",
+   "sit": "🔄 Hocus pocus sulla fascia!",
    "label": "⚡ Finta sulla fascia e assist",
    "fam": "pass",
    "variante": null,
@@ -3954,7 +3982,7 @@
   {
    "gi": 100,
    "ai": 2,
-   "sit": "🔄 Finta e cross dalla fascia!",
+   "sit": "🔄 Hocus pocus sulla fascia!",
    "label": "💥 Tiro a giro sul portiere",
    "fam": "shot",
    "variante": "shot_curled",
@@ -4324,9 +4352,9 @@
    "variante": "shot_power",
    "defGesto": null,
    "clip": "kick (+ tiro in corsa mx-strike-foward-jog per l'eroe)",
-   "promesse": "velo:n",
-   "verdetto": "n",
-   "nota": "nessun gesto: locomozione"
+   "promesse": "velo:f",
+   "verdetto": "f",
+   "nota": ""
   },
   {
    "gi": 110,
@@ -4337,9 +4365,9 @@
    "variante": null,
    "defGesto": null,
    "clip": "pass",
-   "promesse": "velo:n",
-   "verdetto": "n",
-   "nota": "nessun gesto: locomozione"
+   "promesse": "velo:f",
+   "verdetto": "f",
+   "nota": ""
   },
   {
    "gi": 110,
@@ -4350,9 +4378,9 @@
    "variante": "shot_power",
    "defGesto": null,
    "clip": "kick (+ tiro in corsa mx-strike-foward-jog per l'eroe)",
-   "promesse": "velo:n, tiro:f, dribbling:a",
-   "verdetto": "n",
-   "nota": "nessun gesto: locomozione; clip dribble / change-direction (gesto generico)"
+   "promesse": "velo:f, tiro:f, dribbling:a",
+   "verdetto": "a",
+   "nota": "clip dribble / change-direction (gesto generico)"
   },
   {
    "gi": 111,
@@ -4540,12 +4568,12 @@
    "gi": 115,
    "ai": 2,
    "sit": "🦶 Appoggio di prima al limite! Colpo di classe.",
-   "label": "↩️ Appoggio di prima per il compagno libero",
+   "label": "🦶 Colpo di tacco per il compagno libero",
    "fam": "pass",
-   "variante": null,
+   "variante": "heel",
    "defGesto": null,
    "clip": "pass",
-   "promesse": "passaggio:f",
+   "promesse": "tacco:f",
    "verdetto": "f",
    "nota": ""
   },
@@ -4739,7 +4767,7 @@
    "fam": "dribble",
    "variante": "dribble_feint",
    "defGesto": null,
-   "clip": "change-direction",
+   "clip": "finta",
    "promesse": "dribbling:a",
    "verdetto": "a",
    "nota": "clip dribble / change-direction (gesto generico)"
@@ -5883,7 +5911,7 @@
    "fam": "dribble",
    "variante": "dribble_feint",
    "defGesto": null,
-   "clip": "change-direction",
+   "clip": "finta",
    "promesse": "dribbling:a, fallo_cercato:f",
    "verdetto": "a",
    "nota": "clip dribble / change-direction (gesto generico)"
@@ -5896,7 +5924,7 @@
    "fam": "dribble",
    "variante": "dribble_feint",
    "defGesto": null,
-   "clip": "change-direction",
+   "clip": "finta",
    "promesse": "dribbling:a, fallo_cercato:f",
    "verdetto": "a",
    "nota": "clip dribble / change-direction (gesto generico)"
@@ -6845,7 +6873,7 @@
    "fam": "dribble",
    "variante": "dribble_feint",
    "defGesto": null,
-   "clip": "change-direction",
+   "clip": "finta",
    "promesse": "dribbling:a, pressing:a",
    "verdetto": "a",
    "nota": "clip dribble / change-direction (gesto generico); locomozione verso il portatore (nessun gesto di pressione)"

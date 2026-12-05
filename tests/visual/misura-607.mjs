@@ -6,7 +6,9 @@
 import { startServer, launchBrowser } from './lib/harness.mjs';
 import { scene598, interventi598 } from './misura-598.mjs';
 export const CLIP607 = ['slide-tackle', 'mx-soccer-tackle', 'mx-soccer-tackle-2', 'mx-soccer-tackle-3'];
-export async function intercetti607(b, port, { flags = '', scene, clip = CLIP607, esiti = ['ok', 'fail'] }) {
+export async function intercetti607(b, port, { flags = '', scene, clip = CLIP607, esiti = ['fail', 'fail'] }) {
+  /* [giro 626] erano ['ok', 'fail'], ma 'ok' il gioco lo legge come fallito (giro 619): le due misure del giro 607 erano due esiti FALLITI.
+     Dal giro 619 'ok' vale 'success', che non produce intercetti: si tengono due falliti, con etichette distinte (gi158/fail, gi158/fail#2). */
   const out = []; const errori = []; let glb = true;
   for (const c of clip) { const R = await scene598(b, port, { flags, scene, esiti, nome: 'Piede607', forza: { tackle: c } });
     glb = glb && R.glb; errori.push(...R.errori);

@@ -72,6 +72,12 @@ for (const s of D.sit) {
     /* il gesto difensivo dichiarato pesa come la parola: call/press senza clip */
     if (a.defGesto === 'call' && !a.gkCall) pA.push({ k: 'comando', v: 'n', come: 'defGesto call: nessuna clip' });
     if (a.defGesto === 'press') pA.push({ k: 'pressing', v: 'a', come: 'defGesto press: locomozione' });
+    /* [giro 612 PO-787] gesti FATTI DA NOI nei giri 576-588: la promessa del testo e' fedele SOLO se il motore risolve davvero quel gesto
+       (preparazione `pre`, variante o clip della tabella GESTI); altrimenti resta «non disegnabile». Rosso: CPM_NO_G612=1 (registro di prima). */
+    if (!process.env.CPM_NO_G612) pA = pA.map(p => {
+      const ok = { elastico: a.pre === 'elastico', sombrero: a.pre === 'sombrero', tunnel: a.pre === 'tunnel', hocus_pocus: a.pre === 'hocus', velo: a.pre === 'velo',
+        tacco: a.variante === 'heel' && a.clipKey === 'heel', rabona: a.variante === 'cross_rabona' && a.clipKey === 'rabona' }[p.k];
+      return ok ? { k: p.k, v: 'f', come: 'gesto fatto da noi (' + (a.pre || a.clipKey) + ')' } : p; });
     const v = pA.some(p => p.v === 'n') ? 'n' : pA.some(p => p.v === 'a') || !pA.length ? 'a' : 'f';
     tot[v]++;
     righe.push({ gi: s.gi, ai: a.ai, sit: s.text, label: a.label, fam: a.fam, variante: a.variante, defGesto: a.defGesto, clip: CLIP[a.clipKey] || a.clipKey, promesse: pA.map(p => p.k + ':' + p.v).join(', '), verdetto: v, nota: pA.filter(p => p.v !== 'f').map(p => p.come).join('; ') });

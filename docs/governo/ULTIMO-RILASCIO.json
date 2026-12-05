@@ -1,28 +1,26 @@
 {
- "versione": "7.999.255",
- "precedente": "7.999.254",
- "quando": "2026-12-05T09:15:00Z",
+ "versione": "7.999.258",
+ "precedente": "7.999.257",
+ "quando": "2026-12-05T16:15:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro604-orbite-tramonto in main (7.999.255)",
-  "Unione sviluppo/giro606-viso-carr in main (7.999.255)",
-  "Unione sviluppo/giro608-gol-cronaca in main (7.999.255)",
-  "Unione sviluppo/giro609-censimento-salti in main (7.999.255)",
-  "Unione sviluppo/giro611-rami-fuori-main in main (7.999.255)",
-  "Unione sviluppo/giro607-intercetto-gi158 in main (7.999.255)",
-  "Unione sviluppo/giro605-allungo-eroe in main (7.999.255)"
+  "Unione sviluppo/giro635-offerta-scade in main (7.999.258)",
+  "Unione sviluppo/giro636-debito-tempo-138 in main (7.999.258)",
+  "Unione sviluppo/giro630-pelle-ritratto in main (7.999.258)",
+  "Unione sviluppo/giro637-esultanze-decisive in main (7.999.258)",
+  "Unione sviluppo/giro633-situazione-club in main (7.999.258)"
  ],
- "nota": "Orbite al tramonto; gol ambientali non persi in cronaca; intercetto e allungo sul pallone; controlli riparati. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Offerta che scade a mercato chiuso; situazione del club vera nell'offerta; esultanze lunghe nei gol decisivi; recupero dopo l'ultimo highlight; pelle col ritratto. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 26,
-  "verdi": 26,
-  "dettaglio": "ci-runner giro orbite-604 macchie-556 pelle-606 pelle-240 gol-cronaca-608 piede-598 allungo-605 ball-jump-census validate-situations + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
+  "guardiani": 27,
+  "verdi": 27,
+  "dettaglio": "ci-runner giro mercato-635 tempo-138 pelle-240 esultanze-637 offerta-633 anteprima-212 classifica-259 pelle-606 mercato-621 validate-situations + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-05T09:15:00Z"
+ "data": "2026-12-05T16:15:00Z"
 }

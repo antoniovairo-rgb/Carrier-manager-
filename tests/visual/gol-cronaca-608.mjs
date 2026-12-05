@@ -34,7 +34,7 @@ async function partita(i, rosso) {
   const page = await b.newPage({ viewport: { width: 412, height: 915 } });
   await installCdnRoutes(page);
   const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 110)));
-  await page.addInitScript(([r, g, ms]) => { window.__CPM_GLB = g; window.__CPM_REC = 1; window.__CPM_SOLO166 = 1; window.__CPM_SCMS681 = ms; window.__CPM_GL608 = []; window.__CPM_RIF601 = []; if (r) window.__CPM_NO_G608 = 1; }, [rosso, GLB, SCMS]);
+  await page.addInitScript(([r, g, ms]) => { window.__CPM_GLB = g; window.__CPM_REC = 1; window.__CPM_SOLO166 = 1; window.__CPM_SCMS681 = ms; window.__CPM_GL608 = []; window.__CPM_RIF601 = []; if (r) { window.__CPM_NO_G608 = 1; window.__CPM_NO_G618 = 1; }/* [giro 618] la terza coda accoderebbe la riga del gol anche senza il segnale del 608: il rosso e' il comportamento di prima di entrambi */ }, [rosso, GLB, SCMS]);
   let finita = false, d = null;
   try {
     await openMatch(page, port, { skipLoadAll: true, name: 'Cronaca' + (i * 17 + 3) });

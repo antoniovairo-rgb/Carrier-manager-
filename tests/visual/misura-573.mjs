@@ -25,7 +25,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROSSO = !!process.env.CPM_ROSSO, TAG = process.env.CPM_TAG || (ROSSO ? 'rosso' : 'verde'), FOTO = process.env.CPM_FOTO !== '0', GIUDICA = !!process.env.CPM_GIUDICA;
 const SCENE = (process.env.CPM_SCENE || 'partita,ritiro').split(',');
 const OUT = path.join(__dirname, 'out', 'misura-573'); fs.mkdirSync(OUT, { recursive: true });
-const FLAG = ROSSO ? ['__CPM_NO_G573'] : [];
+const R581 = process.env.CPM_ROSSO === '581'; /* [giro 581 PO-766] braccio rosso del solo 581: abito del 573 (pantaloni aderenti, disegno a 512) */
+const FLAG = R581 ? ['__CPM_NO_G581'] : ROSSO ? ['__CPM_NO_G573'] : [];
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
 const rossi = [], rec = { braccio: TAG, panchina: [], premiazione: null, ritiro: null, errori: [] };
 const testim = p => p.evaluate(() => window.__CPM_MISTER553 ? window.__CPM_MISTER553() : null).catch(() => null);
@@ -68,7 +69,9 @@ if (SCENE.includes('ritiro')) {
     const leggi = () => page.evaluate(() => { const D = window.__CPM_R481_DBG; if (!D) return null; const u = D.uomini.find(x => x.o && x.o.ruolo === 'mister'); if (!u) return { trovato: false, ruoli: D.uomini.map(x => x.o && x.o.ruolo) };
       const vis = u.av, U = vis.userData || {}; const A = { abito: U.abito573 ? U.abito573.abito : null, giacca: U.abito573 ? U.abito573.giacca : null, maglia: 0, maniche: 0, gambe: 0, vita: 0, pelleMani: 0, maschera: 0 };
       vis.traverse(o => { if (!o.isMesh || !o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (!m) return; const n = m.name || '', ud = (m.map && m.map.userData) || {};
-        if (n === 'HyperShirt' && ud.disegnati573 > 0) A.maglia++; else if (n === 'Material.001' && ud.vestiti573 > 0) { A.maniche++; if (m.userData && m.userData.pelle225) A.pelleMani++; } else if (/^HyperLeg/.test(n) && ud.vestiti573 > 0) A.gambe++;
+        if (n === 'HyperShirt' && ud.disegnati573 > 0) A.maglia++; else if (n === 'Material.001' && ud.vestiti573 > 0) { A.maniche++; if (m.userData && m.userData.pelle225) A.pelleMani++; } else if (/^HyperLeg/.test(n) && ud.vestiti573 > 0) { A.gambe++; const G = o.geometry, P = G && G.attributes.position; if (G && G.userData && G.userData.pantaloni581 > 0) A.larghi = (A.larghi || 0) + 1;
+          if (P) { let sx = 0, sz = 0, k = 0; const ii = []; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y > 0.12 && y < 0.20) { sx += P.getX(i); sz += P.getZ(i); k++; ii.push(i); } } if (k) { sx /= k; sz /= k; let rr = 0; ii.forEach(i => { rr += Math.hypot(P.getX(i) - sx, P.getZ(i) - sz); }); A.caviglia = Math.max(A.caviglia || 0, +(rr / k).toFixed(3)); } } }
+        if (n === 'HyperShirt' && ud.disegnati573 > 0) A.campioni = ud.campioni581 || 1;
         else if (n === 'HyperShorts' && m.customProgramCacheKey && /^vita573/.test(m.customProgramCacheKey())) A.vita++; if (m.map && typeof _MASC573 !== 'undefined' && _MASC573 && _MASC573.get(m.map)) A.maschera++; }); });
       vis.updateMatrixWorld(true); const p = new THREE.Vector3(); vis.getWorldPosition(p); return { trovato: true, abito: A, pos: [p.x, p.y, p.z], ry: vis.rotation.y, fig: U.chi240 || null }; });
     let r = await leggi();
@@ -87,7 +90,11 @@ if (SCENE.includes('ritiro')) {
 /* giudizio */
 const vestito = (A, abito) => { const r = []; if (!A) return ['nessuna lettura dei materiali'];
   if (A.abito !== abito) r.push(`abito ${A.abito} invece di ${abito}`); if (!(A.maglia >= 1)) r.push('maglia non dipinta'); if (!(A.maniche >= 1)) r.push('maniche corte (braccia non vestite)');
-  if (!(A.gambe >= 1)) r.push('gambe non vestite (calzoncini e calzettoni)'); if (!(A.vita >= 1)) r.push('calzoncini interi sopra i pantaloni'); if (!(A.maschera >= 2)) r.push(`maschera della pelle su ${A.maschera} materiali`); return r; };
+  if (!(A.gambe >= 1)) r.push('gambe non vestite (calzoncini e calzettoni)'); if (!(A.vita >= 1)) r.push('calzoncini interi sopra i pantaloni'); if (!(A.maschera >= 2)) r.push(`maschera della pelle su ${A.maschera} materiali`);
+  /* [giro 581 PO-766] L pantaloni da abito (raggio alla caviglia >= 0,055 contro 0,039 della gamba nuda, due gambe allargate) · S disegno della giacca a 4 campioni per texel */
+  if (!(A.larghi >= 2) || !(A.caviglia >= 0.055)) r.push(`L pantaloni aderenti: gambe allargate ${A.larghi || 0}, caviglia ${A.caviglia}`); if (abito === 'giacca' && !(A.campioni >= 4)) r.push(`S disegno della giacca a ${A.campioni || 0} campioni per texel`);
+  /* [giro 581 PO-766] D camicia, cravatta e giacca coi dettagli: nodo e righe della cravatta, colletto a punte, tacca e asola dei revers, pochette */
+  if (abito === 'giacca') { const D = A.dettagli || {}; const manca = ['cravatta', 'righe', 'colletto', 'revers', 'pochette'].filter(k => !(D[k] > 0)); if (manca.length) r.push(`D dettagli assenti: ${manca.join(', ')}`); } return r; };
 if (SCENE.includes('partita')) {
   if (rec.panchina.length < 4) rossi.push(`G panchina: ${rec.panchina.length} staff su 4 (non giudicato)`);
   rec.panchina.forEach(x => vestito(x.abito, 'giacca').forEach(m => rossi.push(`G panchina ${x.chi}: ${m}`)));
@@ -104,6 +111,8 @@ await b.close(); srv.close();
 console.log(`\nmisura-573 braccio ${ROSSO ? 'ROSSO' : 'VERDE'}: ${rossi.length ? rossi.length + ' rossi' : 'nessun rosso'}`); rossi.forEach(x => console.log('  ✗ ' + x));
 if (GIUDICA) {
   if (!ROSSO && rossi.length) { console.log('ESITO: ROSSO (il verde deve passare)'); process.exit(1); }
+  if (R581) { const L = rossi.filter(x => /: L pantaloni/.test(x)).length, S = rossi.filter(x => /: S disegno/.test(x)).length, Dd = rossi.filter(x => /: D dettagli/.test(x)).length, altri = rossi.filter(x => !/: [LSD] /.test(x));
+    console.log(`braccio 581: L ${L} · S ${S} · D ${Dd} · altri ${altri.length}`); if (!(L >= 6 && S >= 5 && Dd >= 5) || altri.length) { console.log('ESITO: ROSSO (il braccio 581 doveva cadere su L e S di ogni corpo, e solo li\')'); process.exit(1); } console.log('ESITO: VERDE'); process.exit(0); }
   if (ROSSO && !(rossi.some(x => /^G /.test(x)) && (!SCENE.includes('ritiro') || rossi.some(x => /^T /.test(x))))) { console.log('ESITO: ROSSO (il braccio rosso doveva cadere su G e T: lo strumento non vede)'); process.exit(1); }
   if (ROSSO && rossi.some(x => /non giudicato/.test(x))) { console.log('ESITO: ROSSO (il braccio rosso non e\' stato giudicato)'); process.exit(1); }
   console.log('ESITO: VERDE');
