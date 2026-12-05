@@ -1671,7 +1671,7 @@ const fotoLeghe340=(p,sortedHero)=>{try{
   const leghe=[...new Set(CLUBS.filter(c=>c&&!c.isU18).map(c=>(ov[c.id])||c.lg).filter(Boolean))];
   if(pro&&my&&!leghe.includes(my))leghe.push(my);
   return leghe.map(lg=>{
-    const st=(pro&&lg===my&&sortedHero&&sortedHero.length)?sortedHero:calcWorldStandings(lg,s,38,ov);
+    const st=(pro&&lg===my&&sortedHero&&sortedHero.length)?sortedHero:calcWorldStandings(lg,s,39,ov)/* [giro 633] 39 = fine stagione, tutte le giornate */;
     if(!st||st.length<2)return null;
     const sc=(pro||lg!==my)?marcatoriLega340(p,lg,{week:38,fullClub:true,all:true}):[];
     const c=sc&&sc[0];
