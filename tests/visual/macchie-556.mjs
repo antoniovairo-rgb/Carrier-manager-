@@ -26,7 +26,7 @@ const valuta = (k, R) => { if (!R || R.errore) return { errore: R ? R.errore : '
   const v = (R.foto || []).map((f, i) => { if (FOTO) { fs.mkdirSync(FOTO, { recursive: true }); for (const t of ['resa', 'ritratto']) fs.writeFileSync(`${FOTO}/${k}-${i}-${t}.png`, Buffer.from(f[t].split(',')[1], 'base64')); } return macchie(f.resa, f.ritratto); }).filter(x => x != null);
   return { v, err: R.err || [] }; };
 if (SOLO.includes('verde')) { out.verdeR = valuta('verdeR', await giro(() => ritiro(b, port, 'day', [], 4))); out.verdeP = valuta('verdeP', await giro(() => partita(b, port, 'night', [], 4))); }
-if (SOLO.includes('rosso')) out.rossoR = valuta('rossoR', await giro(() => ritiro(b, port, 'day', ['__CPM_NO_G556'], 4)));
+if (SOLO.includes('rosso')) out.rossoR = valuta('rossoR', await giro(() => ritiro(b, port, 'day', ['__CPM_NO_G556', '__CPM_NO_G604'/* [giro 604] le macchie di prima stavano anche nella piega sotto le sopracciglia: con le normali del 604 il rosso non si vedeva (0/1,7/0/0 e 0/0,4/0/0 contro 0,9/5,8/0,1/1,7 con entrambi spenti) */], 4)));
 await b.close(); srv.close();
 fs.mkdirSync('out/g556', { recursive: true }); fs.writeFileSync('out/g556/macchie-556.json', JSON.stringify(out, null, 1));
 for (const k in out) console.log(`${k}: ${out[k].errore || 'pixel macchiati % per volto ' + JSON.stringify(out[k].v)}`);
