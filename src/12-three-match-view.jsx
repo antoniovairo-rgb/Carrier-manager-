@@ -1981,6 +1981,12 @@ function ThreeMatchView(props){
       bone.quaternion.copy(pw.clone().invert().multiply(rq).multiply(pw).multiply(bone.quaternion.clone()));};
     const _AX904=new THREE.Vector3(1,0,0),_AZ904=new THREE.Vector3(0,0,1);
     const _findBone904=(root,re)=>{let b=null;root.traverse(o=>{if(!b&&o.isBone&&re.test(o.name||""))b=o;});return b;};
+    /* [giro 650 PO-834] */
+    /* facing del CORPO disegnato (media di spalle e anche): alcune clip (slide-tackle) girano il bacino di 90° rispetto alla radice */
+    const _yaw650=(A)=>{try{const R=A.visualRoot||A.root;const B=A._b650||(A._b650={sl:_findBone904(R,/^(upperarm_l|(mixamorig:?)?LeftArm)$/i),sr:_findBone904(R,/^(upperarm_r|(mixamorig:?)?RightArm)$/i),hl:_findBone904(R,/^(thigh_l|(mixamorig:?)?LeftUpLeg)$/i),hr:_findBone904(R,/^(thigh_r|(mixamorig:?)?RightUpLeg)$/i)});
+      const V=sr.current._v650||(sr.current._v650=[new THREE.Vector3(),new THREE.Vector3()]);let sx=0,cx=0,n=0;
+      for(const [L,Rr] of [[B.sl,B.sr],[B.hl,B.hr]]){if(!L||!Rr)continue;L.getWorldPosition(V[0]);Rr.getWorldPosition(V[1]);const y=Math.atan2(V[1].z-V[0].z,-(V[1].x-V[0].x));sx+=Math.sin(y);cx+=Math.cos(y);n++;}
+      return n?Math.atan2(sx,cx):null;}catch(_e){return null;}};
     /* [giro 366, PO-649 «i giocatori volano sul campo» — TESTIMONE, sola lettura, solo banco (?cpmtest=1 o __CPM_REC)]
        Una sorgente sola per corpi e prato: le OSSA del piede dei corpi disegnati (caviglia foot_*, avampiede ball_*) nel mondo, lette
        dall'ultimo fotogramma, e il prato a y 0. `__CPM_VOLA366()` = istantanea di tutti i corpi GLB (i 22 + l'arbitro).
@@ -5061,6 +5067,17 @@ function ThreeMatchView(props){
     let crossRcvMesh=null; // [6.74.0 3D-5] mesh compagno che ATTACCA il cross (corre sul punto di caduta e incorna)
     let _arcSrcX=null,_arcSrcZ=null; // [6.74.0 3D-6] punto di partenza dell'arco colpito → interpolazione LINEARE su u (prima lerp esponenziale: partenza a razzo e "frenata a paracadute" sul target)
     let _tackleCarrier=null; // FIX coerenza tackle: avversario portatore agganciato per la durata dell'HL difensivo (stabile)
+    /* [giro 650 PO-834] TESTIMONE (sola lettura, solo banco): nella scena difensiva dell'eroe, radice e facing del corpo DISEGNATO dell'eroe,
+       pallone, portatore agganciato (_tackleCarrier) col facing del suo corpo disegnato, clip di contrasto dell'eroe e distanza piede-pallone. */
+    if(typeof window!=='undefined'&&(_CPM_TEST||window.__CPM_REC))window.__CPM_TERGO650=()=>{try{const P=propsRef.current||{};const bp=(typeof ball!=='undefined'&&ball)?ball.position:null;
+      const av=(glbAvatars||[]).find(a=>a&&a.proc&&a.proc._isHero);if(_tackleCarrier)window.__CPM_TC650={sk:P.hlSitKey,m:_tackleCarrier};const _tc=_tackleCarrier||(window.__CPM_TC650&&window.__CPM_TC650.sk===P.hlSitKey?window.__CPM_TC650.m:null)||(typeof oppMesh!=='undefined'?oppMesh:null);const ca=_tc?(glbAvatars||[]).find(a=>a&&a.proc===_tc):null;
+      let clip=null,ct=null,cw=0;if(av&&av.mx)for(const x of (av.mx._actions||[])){const n=x.getClip().name;const w=x.getEffectiveWeight();if(/tackle|trip|582|slide|block|intercept|press|lunge|head/i.test(n)&&w>=0.3&&w>cw&&(x.isRunning()||(x.paused&&x.enabled))){cw=w;clip=n;ct=+(x.time/Math.max(1e-3,x.getClip().duration)).toFixed(3);}}
+      let pd=null;if(av&&bp){const _v=new THREE.Vector3();for(const b of [av._ballL,av._ballR,av._footL,av._footR]){if(!b)continue;_v.setFromMatrixPosition(b.matrixWorld);const d=_v.distanceTo(bp);if(pd==null||d<pd)pd=d;}}
+      const r=av?av.root:hero;const c=ca?ca.root:_tc;const _yb=(A)=>{try{if(!A)return [null,null];const R=A.visualRoot||A.root;const B=A._b650||(A._b650={sl:_findBone904(R,/^(upperarm_l|(mixamorig:?)?LeftArm)$/i),sr:_findBone904(R,/^(upperarm_r|(mixamorig:?)?RightArm)$/i),hl:_findBone904(R,/^(thigh_l|(mixamorig:?)?LeftUpLeg)$/i),hr:_findBone904(R,/^(thigh_r|(mixamorig:?)?RightUpLeg)$/i)});const v0=new THREE.Vector3(),v1=new THREE.Vector3();const y=(L,Rr)=>{if(!L||!Rr)return null;L.getWorldPosition(v0);Rr.getWorldPosition(v1);return +Math.atan2(v1.z-v0.z,-(v1.x-v0.x)).toFixed(4);};return [y(B.sl,B.sr),y(B.hl,B.hr)];}catch(_e){return [null,null];}};const _hb=_yb(av),_cb=_yb(ca);
+      return {fase:P.matchPhase||null,sk:P.hlSitKey||null,def:!!P.hlDef,tipo:P.hlType||null,dg:P.hlDefGesto||null,ok:P.hlSuccess,act:(typeof actType!=='undefined')?actType:null,glb:!!av,
+        hx:r?+r.position.x.toFixed(3):null,hz:r?+r.position.z.toFixed(3):null,hy:r?+r.rotation.y.toFixed(4):null,
+        bx:bp?+bp.x.toFixed(3):null,bz:bp?+bp.z.toFixed(3):null,by:bp?+bp.y.toFixed(3):null,
+        cx:c?+c.position.x.toFixed(3):null,cz:c?+c.position.z.toFixed(3):null,cy:c?+c.rotation.y.toFixed(4):null,clip,ct,cw:+cw.toFixed(2),pd:pd==null?null:+pd.toFixed(3),hsh:_hb[0],hhp:_hb[1],csh:_cb[0],chp:_cb[1],cfont:_tackleCarrier?'agg':(_tc&&_tc===(typeof oppMesh!=='undefined'?oppMesh:null)?'opp':'mem')};}catch(e){return {errore:String(e&&e.message)};}};
     // Sprint 3D-8a: cronometro dell'esito per il rallenty cinematografico
     let resultT=0;
     // Sprint 3D-BALL: arco parabolico della palla (shot/header/cross/freekick/penalty)
@@ -5810,6 +5827,7 @@ function ThreeMatchView(props){
         {const _S31=sr.current._c31;if(_S31&&_S31.k===P.hlSitKey&&_S31.i>=0&&!(typeof window!=='undefined'&&window.__CPM_NO_POSTO31)){const _pp31=sr.current.players&&sr.current.players[_S31.i];if(_pp31&&_pp31.mesh)_tackleCarrier=_pp31.mesh;}}/* [giro 31 PO-220] il pallone sta ai piedi del portatore che il 3D mette alla distanza dichiarata (_c31) */
         if(!_tackleCarrier){let _nd=1e9;const _a2=P.allPlayers||[];const _rx89=_no89?hero.position.x:_lbx89,_rz89=_no89?hero.position.z:_lbz89;sr.current.players.forEach((pp,ii)=>{const s=_a2[ii];if(s&&s.team==='away'&&!s.gk){const d=Math.hypot(pp.mesh.position.x-_rx89,pp.mesh.position.z-_rz89);if(d<_nd){_nd=d;_tackleCarrier=pp.mesh;}}});}
       } else _tackleCarrier=null;
+      if(_tackleCarrier&&P.hlDef)sr.current._tc650={k:P.hlSitKey,m:_tackleCarrier};/* [giro 650] il portatore del duello resta noto anche nell'esito (lo legge la regola del facing dei corpi) */
       // [6.8.0 R3 slice 2] TIRO/TESTA/RIGORE/PUNIZIONE = palla COLPITA: durante l'arco d'esito la x/z punta
       //   DIRETTAMENTE al bersaglio dell'arco (ballArcTgt, lo stesso che valida il gate) con rate SINCRONIZZATO
       //   sulla durata dell'arco — come già fa l'arco BG. Prima seguiva ballPos (2D) che a sua volta insegue
@@ -14815,7 +14833,32 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
             if(_fin415){const _ty415=Math.atan2(AWAY_GOAL_X-_p.position.x,0-_p.position.z);
               if(_a._gName){_a._tgt517=_ty415;_a._aim517=_ty415;}
               else{let _da415=((_ty415-_a.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;_a.root.rotation.y+=_da415*Math.min(dt*9,1);}}}
-          if(_tst419){const _ta419=Math.atan2(GOAL_LINE_X-_p.position.x,0-_p.position.z);let _da419=((_ta419-_a.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;_a.root.rotation.y+=_da419*Math.min(dt*9,1);}
+          /* [giro 650 PO-834 «l'intervento difensivo dell'eroe non deve essere mai da tergo, l'eroe deve essere rivolto verso il pallone e
+             l'avversario», rosso window.__CPM_NO_G650] IL CORPO DELL'EROE CHE INTERVIENE GUARDA IL PALLONE. MISURATO (misura-650, 30 scene
+             difensive x riuscito/fallito, corpi GLB accesi, facing dalle spalle e dalle anche del corpo disegnato): al contatto il corpo
+             stava a 38-177° dal pallone (meta' dei contatti oltre 60°; gi31 intercetto: schiena al pallone, 172°). Il corpo girava col
+             proprio movimento (la spinta della scivolata 7.420 verso la linea di passaggio) o con la mira 7.517/7.636, che sul contrasto
+             punta il bersaglio dell'arco: sull'intercetto quel bersaglio e' l'eroe stesso, quindi una direzione qualsiasi. Ora, nella scena
+             difensiva dell'eroe col gesto di contrasto, il corpo (spalle + anche, _yaw650) si gira verso il pallone (dt*10) finche' il pallone e' oltre 0,45 u; dentro
+             (il contatto) la direzione resta quella raggiunta: niente piroetta sul pallone che passa fra i piedi. Il pallone sul contrasto
+             sta ai piedi del portatore: guardare il pallone e' guardare l'avversario. Vale anche per il colpo di testa difensivo (stesso
+             misurato: 120-177° sulle scene aeree gi36/44/134). Escluso l'allungo sul gol subito del giro 629, che punta il PIEDE sul pallone. */
+          const _P650=propsRef.current||{};
+          const _df650=(_ai===0&&!_a._isGk&&_P650.matchPhase==='hl_result'&&_P650.hlDef&&(actType==='tackle'||actType==='header')&&!(sr.current._g629&&sr.current._g629.k===_P650.hlSitKey)&&!(typeof window!=='undefined'&&window.__CPM_NO_G650))?(()=>{
+            const _b650=sr.current.ball;if(!_b650)return null;const _L=_a._l650&&_a._l650.k===_P650.hlSitKey?_a._l650:(_a._l650={k:_P650.hlSitKey,y:null});
+            const _dx=_b650.position.x-_p.position.x,_dz=_b650.position.z-_p.position.z;if(Math.hypot(_dx,_dz)>0.45||_L.y==null)_L.y=Math.atan2(_dx,_dz);return _L.y;})():null;
+          /* IL PORTATORE DEL DUELLO GUARDA L'EROE. MISURATO (stessa sonda): con l'eroe gia' rivolto al pallone, in 1 contatto su 4 il
+             portatore a meno di 2,5 u dava le SPALLE all'eroe (120-176°): il contrasto arrivava da dietro. Nella scena difensiva dell'eroe,
+             finche' il pallone e' ai piedi del portatore (entro 1,5 u) e l'eroe e' entro 7 u, il corpo del portatore si gira verso l'eroe
+             (dt*8), come il difensore del tunnel del giro 585: l'attaccante vede arrivare il difensore e lo affronta. Dopo il contatto (il
+             pallone si stacca) torna il suo movimento. */
+          const _tcS650=sr.current._tc650;
+          const _du650=(_df650==null&&_ai!==0&&!_a._isGk&&hero&&_tcS650&&_tcS650.m===_p&&_tcS650.k===_P650.hlSitKey&&_P650.matchPhase==='hl_result'&&_P650.hlDef&&actType==='tackle'&&!(typeof window!=='undefined'&&window.__CPM_NO_G650))?(()=>{
+            const _b=sr.current.ball;if(!_b||Math.hypot(_b.position.x-_p.position.x,_b.position.z-_p.position.z)>1.5)return null;
+            if(Math.hypot(hero.position.x-_p.position.x,hero.position.z-_p.position.z)>7)return null;return Math.atan2(hero.position.x-_p.position.x,hero.position.z-_p.position.z);})():null;
+          if(_du650!=null){const _cy=_yaw650(_a);let _d=((_du650-(_cy==null?_a.root.rotation.y:_cy))%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;_a.root.rotation.y+=_d*Math.min(dt*8,1);}
+          else if(_df650!=null){const _cy650=_yaw650(_a);let _da650=((_df650-(_cy650==null?_a.root.rotation.y:_cy650))%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;_a.root.rotation.y+=_da650*Math.min(dt*10,1);if(_a._gName){_a._tgt517=_df650;_a._aim517=_df650;}}
+          else if(_tst419){const _ta419=Math.atan2(GOAL_LINE_X-_p.position.x,0-_p.position.z);let _da419=((_ta419-_a.root.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;_a.root.rotation.y+=_da419*Math.min(dt*9,1);}
           else if(_a._gName&&_a._aim517!=null&&!_a._isGk){/* [7.517.0 R3/2] durante il gesto comanda la MIRA
             latchata al montaggio: prima la rotazione si spegneva sotto ~1,8 u/s (gate _gsp) e il tiro si
             giocava col facing dell'avvicinamento. Turn-rate dedicato, continuo per tutto il gesto. */
