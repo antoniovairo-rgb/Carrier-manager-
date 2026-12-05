@@ -7,10 +7,10 @@
    Uso: node misura-598.mjs · CPM_SCENE=18,19 · CPM_PER=4 (4 scene per tipo: passaggio, dribbling, tiro, difesa) · CPM_ESITO=ok,fail · CPM_FLAG=__CPM_NO_G598 */
 import { startServer, launchBrowser, installCdnRoutes, openMatch, forceSituation, sleep } from './lib/harness.mjs';
 export const SCIV598 = /tackle|slide|allungo582|contrasto582/;
-export async function scene598(b, port, { flags = '', scene, esiti = ['ok', 'fail'], nome = 'Piede598' } = {}) {
+export async function scene598(b, port, { flags = '', scene, esiti = ['ok', 'fail'], nome = 'Piede598', forza = null } = {}) {
   const ctx = await b.newContext({ viewport: { width: 1062, height: 549 } }); const page = await ctx.newPage(); await installCdnRoutes(page);
   const errori = []; page.on('pageerror', e => errori.push(String(e.message).slice(0, 160)));
-  await page.addInitScript((fl) => { window.__CPM_GLB = true; window.__CPM_TOD = 'day'; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; (fl || '').split(',').filter(Boolean).forEach(f => { window[f] = 1; }); }, flags);
+  await page.addInitScript(([fl, fz]) => { if (fz) window.__CPM_VAR23_FORZA = fz; window.__CPM_GLB = true; window.__CPM_TOD = 'day'; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; (fl || '').split(',').filter(Boolean).forEach(f => { window[f] = 1; }); }, [flags, forza]); /* [giro 607] forza: impone la clip (es. { tackle: 'mx-soccer-tackle-3' }) */
   await openMatch(page, port, { name: nome });
   await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
   const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
