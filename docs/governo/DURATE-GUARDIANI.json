@@ -37,8 +37,8 @@
   "VERIFICA198-V4.md"
  ],
  "totale": {
-  "guardiani": 482,
-  "somma_s": 154175,
+  "guardiani": 483,
+  "somma_s": 155425,
   "per_fonte": {
    "rapporti": 154,
    "runner": 181,
@@ -397,6 +397,17 @@
    "runner": [
     46
    ]
+  },
+  "ball-jump-census": {
+   "s": 1250,
+   "fonte": "rapporti",
+   "rapporti": {
+    "mediana": 1250,
+    "n": 1,
+    "da": [
+     "RAPPORTO-giro632.md"
+    ]
+   }
   },
   "bambini-236": {
    "s": 1318,

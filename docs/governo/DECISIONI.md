@@ -2384,3 +2384,10 @@ PO, 10:30: «Confermo le 6 scelte ed in futuro il questionario vale come prova s
 5. PO-793 gi150 fallo: A, la scivolata del fallo si misura sulle gambe dell'eroe (giro 631).
 6. PO-803 basetta: C, «Va bene così», voce chiusa.
 Regola nuova: d'ora in poi le risposte del PO al questionario valgono come sua prova scritta.
+
+## 05/12 12:24-15:32 Roma — quattro scelte dal questionario, registrate su richiesta del PO (17:01)
+PO, 17:01 in questo thread: «Registra le quattro scelte». Risposte al questionario (valgono come prova scritta, regola del 05/12 10:30):
+1. PO-810, 12:24: «L'offerta scade» = a mercato chiuso le offerte aperte spariscono (giro 635, nella 7.999.258).
+2. PO-807, 15:32: «Resta al difensore» = dopo l'intercetto il pallone resta al difensore e la seconda scivolata non parte (giro 640).
+3. PO-515, 15:32: «Tengo PO-360» = resta il +0,3, difficolta-156 si ritara su quei valori (giro 641, nella 7.999.259).
+4. PO-585, 15:32: «No, chiudila» = il pallone che torna indietro dopo il tiro non si è più visto; voce chiusa.

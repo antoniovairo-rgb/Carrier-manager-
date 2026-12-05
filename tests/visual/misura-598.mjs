@@ -13,7 +13,7 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
   esiti = esiti.map(e => e === 'ok' ? 'success' : e);
   const ctx = await b.newContext({ viewport: { width: 1062, height: 549 } }); const page = await ctx.newPage(); await installCdnRoutes(page);
   const errori = []; page.on('pageerror', e => errori.push(String(e.message).slice(0, 160)));
-  await page.addInitScript(([fl, fz]) => { if (fz) window.__CPM_VAR23_FORZA = fz; window.__CPM_GLB = true; window.__CPM_TOD = 'day'; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; (fl || '').split(',').filter(Boolean).forEach(f => { window[f] = 1; }); }, [flags, forza]); /* [giro 607] forza: impone la clip (es. { tackle: 'mx-soccer-tackle-3' }) */
+  await page.addInitScript(([fl, fz]) => { if (fz) window.__CPM_VAR23_FORZA = fz; window.__CPM_GLB = true; window.__CPM_TOD = 'day'; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; window.__CPM_DEV628 = []; /* [giro 628] testimone della deviazione */ (fl || '').split(',').filter(Boolean).forEach(f => { window[f] = 1; }); }, [flags, forza]); /* [giro 607] forza: impone la clip (es. { tackle: 'mx-soccer-tackle-3' }) */
   await openMatch(page, port, { name: nome });
   await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
   const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
@@ -36,7 +36,7 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
     const t0 = Date.now(); while (Date.now() - t0 < 9000) { await sleep(300); const ph = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()); if (ph !== 'hl_result' && Date.now() - t0 > 1500) break; }
     const n1 = await page.evaluate(() => window.__CPM_R598.righe.length); giri.push(`gi${gi}/${es}:${n1 - n0}`);
   }
-  const R = await page.evaluate(() => ({ g631: window.__CPM_G631, int640: (window.__CPM_INT640 || []).map(({ m, ...x }) => x), fin626: window.__CPM_FIN626, p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
+  const R = await page.evaluate(() => ({ g631: window.__CPM_G631, int640: (window.__CPM_INT640 || []).map(({ m, ...x }) => x), fin626: window.__CPM_FIN626, dev628: window.__CPM_DEV628 || [], p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
   await ctx.close(); return { glb, errori, giri, scene, ...R };
 }
 /* un «intervento» = stesso giro, stesso corpo, stessa clip; peso >= 0,5 */

@@ -1138,7 +1138,8 @@ function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEr
       for(let i=0;i<G.length;i++){
         const q=M.g[i],d=G[i];if(!q||!d)continue;
         const casa=!d.t;
-        const num=d.gk?1:(casa?++nC:++nO);
+        let num=d.gk?1:(casa?++nC:++nO);
+        if(i<21&&!(typeof window!=='undefined'&&window.__CPM_NO_G639)){try{const _u=_uomo918(i,rosaCasa,rosaOsp,null,null);if(_u&&_u.num)num=_u.num;}catch(_e){}}/* [giro 639 PO-823] il numero della rosa, lo stesso delle pagelle */
         uomo(q,d.gk?(casa?GKC:GKO):(casa?KIT.casa:KIT.osp),casa?bordoC:bordoO,d.gk?"#0f172a":(casa?testoC:testoO),num,false,null);
         if(i===padrone){g.beginPath();g.arc(CX(q),CY(q),r+3.4,0,Math.PI*2);
           if(typeof window!=="undefined"&&window.__CPM_NO_ANELLO12){g.strokeStyle="rgba(253,224,71,"+(0.45+0.45*puls).toFixed(3)+")";g.lineWidth=2;g.stroke();}else{g.save();g.setLineDash([3,2.5]);g.strokeStyle="rgba(255,255,255,"+(0.55+0.4*puls).toFixed(3)+")";g.lineWidth=2;g.stroke();g.restore();}/* [7.999.12 collaudo PO «i portatori di palla in giallo sembrano ammoniti»] anello BIANCO TRATTEGGIATO: il giallo e' il colore del cartellino */
@@ -1189,6 +1190,10 @@ function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEr
         /* il ripiego 11 e' lo STESSO di _uomo918: nei provini e nelle amichevoli l'eroe non ha ancora un
            numero di maglia, e senza ripiego il suo era l'unico dei ventidue cerchi vuoti — fotografato. */
         uomo(M.e,casaE?KIT.casa:KIT.osp,"#ffffff",casaE?testoC:testoO,numeroEroe||11,true,nomeEroe||null);
+        /* [giro 639 PO-823] testimone inerte (solo se la sonda lo arma): numeri dei compagni e dell'eroe nel campo 2D. Il numero dell'eroe
+           arriva ora sempre (jerseyNum, altrimenti 10 come nelle maglie 3D e nella rosa): col ripiego 11 nei provini un compagno con l'11
+           e l'eroe portavano lo stesso numero (fotografato). */
+        try{if(typeof window!=='undefined'&&window.__CPM_W_MAGLIE){const cs=[];for(let i=0;i<10&&i<G.length;i++){const u=_uomo918(i,rosaCasa,rosaOsp,null,null);cs.push(u&&u.num);}window.__CPM_W_MAGLIE.c2d={casa:cs,eroe:numeroEroe||11};}}catch(_eW){}
       }
       /* il pallone */
       if(M.b){
@@ -1311,8 +1316,9 @@ const _dec918=(v)=>(Math.round((+v||0)*100)/100).toFixed(2).replace(".",",");
 function _uomo918(i,rosaCasa,rosaOsp,nomeEroe,numEroe){
   const R=(a,k)=>{const q=(a||[])[k];return q&&q.name?(_surnBG(q.name)||q.name):"";};
   if(i===21)return{num:numEroe||11,nome:nomeEroe||R(rosaCasa,10)||"",eroe:true};
-  if(i<10)return{num:i===0?1:i+1,nome:R(rosaCasa,i),eroe:false};
-  return{num:i===10?1:(i-9),nome:R(rosaOsp,i-10),eroe:false};
+  const N=(a,k)=>{const q=(a||[])[k];return(q&&q.num&&!(typeof window!=='undefined'&&window.__CPM_NO_G639))?q.num:0;};/* [giro 639 PO-823] il numero della rosa */
+  if(i<10)return{num:N(rosaCasa,i)||(i===0?1:i+1),nome:R(rosaCasa,i),eroe:false};
+  return{num:N(rosaOsp,i-10)||(i===10?1:(i-9)),nome:R(rosaOsp,i-10),eroe:false};
 }
 function Riga918({et,sx,dx,colSx,colDx,fmt,fitta}){
   const a=+sx||0,b=+dx||0,tot=a+b;
@@ -2435,11 +2441,11 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     const isNatCtxR=context==="national"||context==="nationsCup"||context==="euroMondiale_group"||context==="euroMondiale_ko"||context==="euroMondiale"||context==="euroMondiale_qualif";
     if(!isMatchHome){const r=_contro368(generateTeamRoster(opponent,player.season||1)).slice(0,11);if(_rvInXI)r[10]={...r[10],name:player.rival.name};return r;}/* [7.173.0 collaudo PO «partita col rivale ma non gioca»] il RIVALE di carriera è nell XI del suo club */
     const _hRosterClub=isNatCtxR?(NAT_CLUB_DATA[player.nation||"Italia"]||player.club):player.club||opponent;
-    const r=generateTeamRoster(_hRosterClub,player.season||1).slice(0,11);if(!benchStart)r[10]={name:player.name,role:"Centravanti",...(r[10]&&r[10].ln!=null?{ln:r[10].ln}:{})};/* [giro 112b] l'eroe tiene la linea della punta */return r;
+    const r=generateTeamRoster(_hRosterClub,player.season||1).slice(0,11);if(!benchStart)r[10]={name:player.name,role:"Centravanti",...(r[10]&&r[10].ln!=null?{ln:r[10].ln}:{})};/* [giro 112b] l'eroe tiene la linea della punta */return (typeof rosaConEroe600==="function")?rosaConEroe600(r,_hRosterClub,player.season||1,player.jerseyNum||10,benchStart?null:player.name):r;/* [giro 639 PO-823] numeri della squadra dell'eroe col suo numero riservato */
   });
   const [awayRoster]=useState(()=>{
     const isNatCtxR=context==="national"||context==="nationsCup"||context==="euroMondiale_group"||context==="euroMondiale_ko"||context==="euroMondiale"||context==="euroMondiale_qualif";
-    if(!isMatchHome){const _aClub=isNatCtxR?(NAT_CLUB_DATA[player.nation||"Italia"]||player.club):player.club||opponent;const r=generateTeamRoster(_aClub,player.season||1).slice(0,11);if(!benchStart)r[10]={name:player.name,role:"Centravanti",...(r[10]&&r[10].ln!=null?{ln:r[10].ln}:{})};/* [giro 112b] l'eroe tiene la linea della punta */return r;}
+    if(!isMatchHome){const _aClub=isNatCtxR?(NAT_CLUB_DATA[player.nation||"Italia"]||player.club):player.club||opponent;const r=generateTeamRoster(_aClub,player.season||1).slice(0,11);if(!benchStart)r[10]={name:player.name,role:"Centravanti",...(r[10]&&r[10].ln!=null?{ln:r[10].ln}:{})};/* [giro 112b] l'eroe tiene la linea della punta */return (typeof rosaConEroe600==="function")?rosaConEroe600(r,_aClub,player.season||1,player.jerseyNum||10,benchStart?null:player.name):r;}/* [giro 639 PO-823] */
     const r=_contro368(generateTeamRoster(opponent,player.season||1)).slice(0,11);if(_rvInXI)r[10]={...r[10],name:player.rival.name};return r;/* [7.173.0] rivale nell XI avversario */
   });
   try{if(typeof window!=="undefined"&&window.__CPM_TEST368)window.__CPM_ROSE368={h:(homeRoster||[]).map(x=>x&&x.name),a:(awayRoster||[]).map(x=>x&&x.name),casa:isMatchHome!==false};}catch(_e368){}/* [giro 368] testimone delle due rose in campo */
@@ -2511,7 +2517,9 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
       const _surn=(r,idx)=>{const nm=((r&&r[idx]&&r[idx].name)||"").trim();const pp=nm.split(/\s+/);return (pp[pp.length-1]||"").toUpperCase();};
       let _hi=0,_ai=0;_mp.forEach(e=>{e.name=(e.team==="home")?_surn(_heroRoster,_hi++):_surn(_oppRoster,_ai++);});
       /* [giro 240 PO-500] il NOME INTERO accanto al cognome: e' la chiave della figurina (pelle e capelli dei corpi 3D). Stessi indici dei cognomi. */
-      {const _nf240=(r,idx)=>String((r&&r[idx]&&r[idx].name)||"").trim();let _h2=0,_a2=0;_mp.forEach(e=>{e.nf=(e.team==="home")?_nf240(_heroRoster,_h2++):_nf240(_oppRoster,_a2++);});}}catch(_e){}
+      {const _nf240=(r,idx)=>String((r&&r[idx]&&r[idx].name)||"").trim();let _h2=0,_a2=0;_mp.forEach(e=>{e.nf=(e.team==="home")?_nf240(_heroRoster,_h2++):_nf240(_oppRoster,_a2++);});}
+      /* [giro 639 PO-823] il NUMERO di maglia della rosa (stessi indici dei cognomi): lo leggono le maglie 3D. Rosso __CPM_NO_G639: niente num, numerazione progressiva */
+      if(!(typeof window!=='undefined'&&window.__CPM_NO_G639)){let _h3=0,_a3=0;_mp.forEach(e=>{const q=(e.team==="home")?(_heroRoster||[])[_h3++]:(_oppRoster||[])[_a3++];if(q&&q.num)e.num=q.num;});}}catch(_e){}
     /* [7.641.0 — F1a del piano B: I VENTUNO HANNO UN RUOLO] Decisione strategica (docs/SPRINT §B):
        l'analisi ha censito che i giocatori di sfondo non hanno campo ruolo — slot per indice e
        basta — e il motore del possesso non puo' scegliere un ricevente «da regista» o «da ala».
@@ -12279,7 +12287,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                     colDx={isMatchHome?(awayKitCol||"#e2e8f0"):(heroKitCol||"#8e1f33")}
                     rosaCasa={isMatchHome?homeRoster:awayRoster} rosaOsp={isMatchHome?awayRoster:homeRoster}
                     nomeEroe={(player&&player.name)?(_surnBG(player.name)||String(player.name).split(" ").pop()):null}
-                    numEroe={player&&player.jerseyNum?player.jerseyNum:null} inColonna={_panCol292}/>);
+                    numEroe={player&&player.jerseyNum?player.jerseyNum:((typeof window!=='undefined'&&window.__CPM_NO_G639)?null:10)} inColonna={_panCol292}/>);
           return(
           <div style={isNarrow?{display:"flex",flexDirection:"column",flex:1,minHeight:0}:{display:"flex",flexDirection:"row",alignItems:"stretch",flex:1,minHeight:0,overflow:"hidden"}}>
 
@@ -12300,7 +12308,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                       dello stadio: e' il verso del campo, cioe' SEMPRE la squadra dell'eroe (per questo
                       `homeKitCol` e' `heroKitCol`). La prima stesura passava i colori e le sigle dello
                       stadio: in trasferta i ventidue pallini uscivano con le divise scambiate. */}
-                  <Campo2D folla={crowdCtx} tifoCasa={_tifo171.c} tifoCasa2={_tifo171.c2} tifoOsp={_tifo171.o} tifoOsp2={_tifo171.o2}/* [giro 171] colori del club, non la maglia del giorno */ golCasa={_hVal901} golOsp={isMatchHome?score.away:score.home} tempo={_tempo143}/* [giro 92 PO-297] gli spalti: colori e gol della squadra di casa dello STADIO e di quella ospite */ clubPrato={homeTeamObj} meteo={weather} bigGame={mw>=7} motore={motoreRef.current} kitCasa={heroKitCol||"#8e1f33"} kitOspiti={awayKitCol||"#e2e8f0"} eroeLato="home" nomeEroe={(player&&player.name)?(_surnBG(player.name)||String(player.name).split(" ").pop()).slice(0,10):null} numeroEroe={player&&player.jerseyNum?player.jerseyNum:null} siglaCasa={((_heroClubObj&&(_heroClubObj.a||_heroClubObj.n))||"NOI").slice(0,3).toUpperCase()} siglaOspiti={((_oppClubObj&&(_oppClubObj.a||_oppClubObj.n))||"OSP").slice(0,3).toUpperCase()} rosaCasa={isMatchHome?homeRoster:awayRoster} rosaOsp={isMatchHome?awayRoster:homeRoster} />
+                  <Campo2D folla={crowdCtx} tifoCasa={_tifo171.c} tifoCasa2={_tifo171.c2} tifoOsp={_tifo171.o} tifoOsp2={_tifo171.o2}/* [giro 171] colori del club, non la maglia del giorno */ golCasa={_hVal901} golOsp={isMatchHome?score.away:score.home} tempo={_tempo143}/* [giro 92 PO-297] gli spalti: colori e gol della squadra di casa dello STADIO e di quella ospite */ clubPrato={homeTeamObj} meteo={weather} bigGame={mw>=7} motore={motoreRef.current} kitCasa={heroKitCol||"#8e1f33"} kitOspiti={awayKitCol||"#e2e8f0"} eroeLato="home" nomeEroe={(player&&player.name)?(_surnBG(player.name)||String(player.name).split(" ").pop()).slice(0,10):null} numeroEroe={player&&player.jerseyNum?player.jerseyNum:((typeof window!=='undefined'&&window.__CPM_NO_G639)?null:10)} siglaCasa={((_heroClubObj&&(_heroClubObj.a||_heroClubObj.n))||"NOI").slice(0,3).toUpperCase()} siglaOspiti={((_oppClubObj&&(_oppClubObj.a||_oppClubObj.n))||"OSP").slice(0,3).toUpperCase()} rosaCasa={isMatchHome?homeRoster:awayRoster} rosaOsp={isMatchHome?awayRoster:homeRoster} />
                   {!(typeof window!=='undefined'&&window.__CPM_NO918)&&!_panCol292&&_pan918el()}
                 </div>);})()}
               <ThreeMatchView key={"tmv"+glbTry} heroFoot={player.foot||"R"}/* [7.264.0] «Riprova» rimonta la scena 3D → il caricatore del CH38 riparte da zero senza perdere la partita */ playerX={pPos.x} playerY={pPos.y} zone={zone}
