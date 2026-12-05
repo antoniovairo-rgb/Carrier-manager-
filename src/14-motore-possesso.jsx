@@ -548,6 +548,7 @@ function creaMotorePossesso(cfg){
   function _fischia389(){const P=S.pend389;S.pend389=null;if(!P||no389())return;S.noPiaz94=null;
     const pen=P.kind==='pen';S.richieste.verso=null;S.conta.f389=(S.conta.f389|0)+1;
     fermoSet(pen?'pen':'foul',P.lato,pen?xDa(89,P.lato):P.x,pen?50:P.y,{chi:P.chi,su:P.su,scena:1,f389:1});
+    if(S.fermo)S.fermo.f389=1;/* [giro 652 PO-839] il fermo del fallo cercato si riconosce finche' non e' battuto: il fischio finale lo aspetta */
     if(S.fermo){S.fermo.tot=Math.max(S.fermo.tot|0,6);const _pz=pen&&_senzaEroe257(P.lato)&&!no257();if(!_pz&&mio(g[HERO],P.lato)&&eroeAttivo&&!g[HERO].gk&&(pen||advDi(S.fermo.x,P.lato)>=70))S.fermo.batt=HERO;}
     if(typeof window!=='undefined'&&window){try{const _w=(window.__CPM_F389=window.__CPM_F389||[]);if(_w.length<60)_w.push({fase:'fischiato',kind:S.fermo?S.fermo.kind:null,x:S.fermo?+S.fermo.x.toFixed(1):null,y:S.fermo?+S.fermo.y.toFixed(1):null,batt:S.fermo?S.fermo.batt:null,min:S.min|0});}catch(_eW){}}}
   const fermoSet=(kind,lato,x,y,opt)=>{opt=opt||{};
