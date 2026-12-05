@@ -858,6 +858,7 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-828 | 05/12 16:35 | dal giro 629 (voce nuova): su gi33 (gol subito senza consegna in volo) il tiro passa attraverso il corpo dell'eroe; serve lo scarto laterale del 7.248 anche senza consegna `inbound` | difetto (partita 3D, corpi) | IN CODA |
 | PO-829 | 05/12 16:35 | dal giro 629 (voce nuova): «quasi» più stretto sul gol subito (eroe avvicinato alla traiettoria) | miglioramento (partita 3D) | CHIUSA · deciso dal rilascio con la consigliata: resta così (piede a 0,6-1,4 u dal pallone), avvicinare l'eroe rischia il tocco | fatto |
 | PO-830 | 05/12 16:35 | dal giro 641 (voce nuova): i doppi conteggi del giro 383 (bonus di forza del giro 69 + occasione del giro 158; mister che legge il voto delle simulate) sono cambi del gioco, restano sul ramo sviluppo/giro383-difficolta | decisione (curva difficoltà simulate) | IN CODA · da decidere se e quando portarli; se entrano, ritarare difficolta-156 |
+| PO-831 | 05/12 17:20 | dal giro 632 (voce nuova): l'elenco «salti (>=6u in un fotogramma)» letto dall'anello in ball-jump-census conta 26 voci da 8 a 24 u in 83-403 ms: possono essere velocità × intervallo (trappola 7.360), da confrontare coi 31 del varco | controlli (sonda) | IN CODA |
 
 ## Ricostruzione (fonti e regole di stato)
 
