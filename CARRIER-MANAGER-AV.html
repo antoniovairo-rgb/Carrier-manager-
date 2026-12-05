@@ -65832,11 +65832,11 @@ const getThisWeekMatchday=()=>{
            ora il girone si rigenera col pool Europa (62-88) come fa il campione in carica (7.199);
          PO-853 il club fuori dall'Europa che vince la coppa entrava senza avviso, senza notizia e senza riga di diario: ora ha tutti e tre;
          PO-855 (Antonio 05/12 21:57) chi vince la coppa va in Europa anche se RETROCEDE: la guardia della coppa non guarda piu' la
-           retrocessione (resta la lega superiore: la coppa di una serie B non porta in Europa).
+           retrocessione; e (Antonio 05/12 23:25 «Sì, Coppa Europa») vale anche la coppa vinta da un club di serie B.
          Rosso __CPM_NO_G662 = com'era. Guardiano `npm run coppa-662`. */
       const _g662=!(typeof window!=='undefined'&&window.__CPM_NO_G662);
       let _euroVia662=newEuro?(_euHold199&&newEuro.competition===_euHold199?"campione":"classifica"):null,_euroDiary662=null;
-      const _cupTierOk662=_g662?(!_pairPre||_pairPre[0]===(p.club?.lg||"Lega A")):_euroTierOk85;
+      const _cupTierOk662=_g662?true/* [giro 662 · Antonio 05/12 23:25 «Sì, Coppa Europa»] anche la coppa di una serie B vale la Coppa Europa */:_euroTierOk85;
       if(_prevCupChamp99&&_cupTierOk662&&(p.proStatus||"u18")==="pro"&&p.club){
         if(!newEuro||(_g662&&newEuro.competition==="UECL")){
           const _daConf662=!!newEuro;

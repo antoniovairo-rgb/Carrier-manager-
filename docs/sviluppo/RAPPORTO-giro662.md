@@ -18,8 +18,8 @@ La regola sta in `src/18-career-app.jsx`, blocco «Coppa Nazionale winner → UE
   («In Europa con la Coppa Nazionale») + avviso «🏆 COPPA NAZIONALE VINTA: QUALIFICATO IN KEC!».
 - L'avviso di qualificazione ora legge la coppa VERA del rollover (`newEuro.competition`), quindi vale anche per il campione d'Europa
   in carica che entra di diritto (prima, fuori dai posti di classifica, non aveva avviso).
-- PO-855 (Antonio 05/12 21:57): per la coppa la guardia non guarda piu' la retrocessione; resta il vincolo di lega superiore
-  (la coppa di una lega cadetta non porta in Europa, come prima). Il retrocesso con la coppa gioca la Coppa Europa da Lega B
+- PO-855 (Antonio 05/12 21:57): per la coppa la guardia non guarda piu' la retrocessione. E (Antonio 05/12 23:25, scheda, opzione A
+  «Sì, Coppa Europa») nemmeno la lega: anche la coppa vinta da un club di serie B porta in Coppa Europa. Il retrocesso con la coppa gioca la Coppa Europa da Lega B
   (notizia con «La retrocessione non lo toglie.»).
 
 ## Cosa NON cambia
@@ -31,8 +31,8 @@ nessun file in comune salvo `ci-runner.mjs` e `package.json` (righe diverse).
 ## Misure
 - `npm run coppa-662` (nuovo, riga `src/18` della MAPPA): **verde** A Zebre 7°+coppa → UEL, girone 6 UEL, avversari 69/62/66, notizia e
   diario della coppa, avviso accodato · B Alanya 5°+coppa → UEL, 6 gare UEL, avversari 62/74/69, notizia, diario, avviso · C Zebre 18°+coppa
-  → Lega B **e** UEL (6 gare, 72/78/72) · D Zebre 7° senza coppa → UECL invariato. **Rosso** (`__CPM_NO_G662`): A girone UECL con 64/70/57 e
-  notizia Conference · B nessuna notizia/diario/avviso · C nessuna Europa; D resta verde.
+  → Lega B **e** UEL (6 gare, 72/78/72) · E Parmense 10° in Lega B + coppa → UEL, 6 gare, avversari 70/88/62 · D Zebre 7° senza coppa → UECL invariato. **Rosso** (`__CPM_NO_G662`): A girone UECL con 64/70/57 e
+  notizia Conference · B nessuna notizia/diario/avviso · C ed E nessuna Europa; D resta verde.
 - Verdi: `test:logic`, `save-compat` (15/0), `career-critical`, `tripath-chokepoint`, `mappa-unica`, `europa-763`, `europa-765`,
   `europa-530`, `coppa-prestito-245` (tutti verde + rosso dove previsto).
 - Non girati: gate 14/14 e `partita-vera` (non toccati motore né partita: solo il rollover di carriera), catena `ci:carriera` intera.
@@ -49,7 +49,7 @@ nessun file in comune salvo `ci-runner.mjs` e `package.json` (righe diverse).
 - Voce nuova: la sonda `europa-763` (braccio B) chiama `startNewSeason` dall'oggetto `__CPM_CAREER` preso PRIMA della patch, la cui
   chiusura ha il giocatore vecchio: nel mio guardiano lo stesso schema faceva girare il rollover sul club di prima (misurato). Su `europa-763`
   non l'ho verificato.
-- Voce nuova (decisione PO): un club di lega cadetta che vince la Coppa Nazionale resta fuori dall'Europa (regola invariata): va bene cosi'?
+- (Decisa da Antonio alle 23:25 e fatta in questo giro: la coppa della serie B vale la Coppa Europa.)
 
 ## File
 `src/18-career-app.jsx` · `CARRIER-MANAGER-AV.html` (ricomposto) · `tests/visual/coppa-662.mjs` · `tests/visual/package.json` ·

@@ -6,15 +6,16 @@
      B PO-853 FC Alanya 5° in Liga Anatolica (fuori dai 4 posti) che ha vinto la coppa → Coppa Europa + notizia «Coppa Nazionale» +
        riga di diario + avviso «QUALIFICATO IN …» accodato (__CPM_NOTIFQ223; a schermo dipende dalle finestre aperte, non giudicato).
      C PO-855 (Antonio 05/12 21:57) club di Lega A ultimo (retrocesso) che ha vinto la coppa → Coppa Europa lo stesso, in Lega B.
+     E (Antonio 05/12 23:25 «Sì, Coppa Europa») club di Lega B 10° che ha vinto la coppa → Coppa Europa, resta in Lega B.
      D di controllo: Lega A 7° SENZA coppa → resta Conference (girone UECL), nessuna riga di diario della coppa.
-   «Non giudicato» = rosso. Rosso: __CPM_NO_G662 (CPM_ROSSO=1) = com'era: deve ridare A, B e C (D resta verde in entrambi).
+   «Non giudicato» = rosso. Rosso: __CPM_NO_G662 (CPM_ROSSO=1) = com'era: deve ridare A, B, C ed E (D resta verde in entrambi).
    Uso: node coppa-662.mjs · CPM_ROSSO=1 node coppa-662.mjs */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 
 const ROSSO = process.env.CPM_ROSSO === '1';
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/save-c177-s5w20.json', import.meta.url)));
-const difetti = []; const visti = { A: 0, B: 0, C: 0, D: 0 }; const no = (k, m) => difetti.push(`[${k}] ${m}`);
+const difetti = []; const visti = { A: 0, B: 0, C: 0, D: 0, E: 0 }; const no = (k, m) => difetti.push(`[${k}] ${m}`);
 
 const srv = await startServer(); const port = srv.address().port;
 const browser = await launchBrowser();
@@ -71,6 +72,7 @@ const casi = [
   ['B', 'Liga Anatolica', 'ala', 4, true],
   ['C', 'Lega A', null, -1, true],
   ['D', 'Lega A', null, 6, false],
+  ['E', 'Lega B', null, 9, true],
 ];
 for (const [k, lg, id, pos, coppa] of casi) {
   await page.evaluate(() => window.__CPM_CAREER.goTab('dashboard')); await sleep(300);
@@ -102,14 +104,14 @@ if (err.length) no('err', err.slice(0, 3).join(' | '));
 await browser.close(); srv.close();
 const cieco = Object.entries(visti).filter(([, v]) => !v).map(([k]) => k);
 if (ROSSO) {
-  const manca = ['A', 'B', 'C'].filter(k => !difetti.some(d => d.startsWith(`[${k}]`)));
+  const manca = ['A', 'B', 'C', 'E'].filter(k => !difetti.some(d => d.startsWith(`[${k}]`)));
   const dRosso = difetti.some(d => d.startsWith('[D]') || d.startsWith('[err]'));
   const ok = !manca.length && !cieco.length && !dRosso;
   for (const d of difetti) console.log('  ' + d);
-  console.log(ok ? `✅ coppa-662 ROSSO come atteso: con __CPM_NO_G662 tornano A, B e C (${difetti.length} rilievi), D invariato` : `❌ coppa-662: il rosso non riproduce ${manca.join(', ') || '—'}${dRosso ? ' · D/err rosso' : ''}${cieco.length ? ' · cieco su ' + cieco.join(',') : ''}`);
+  console.log(ok ? `✅ coppa-662 ROSSO come atteso: con __CPM_NO_G662 tornano A, B, C ed E (${difetti.length} rilievi), D invariato` : `❌ coppa-662: il rosso non riproduce ${manca.join(', ') || '—'}${dRosso ? ' · D/err rosso' : ''}${cieco.length ? ' · cieco su ' + cieco.join(',') : ''}`);
   process.exit(ok ? 0 : 1);
 }
 for (const d of difetti) console.log('  ' + d);
 const ok = !difetti.length && !cieco.length;
-console.log(ok ? '✅ coppa-662 VERDE: chi vince la Coppa Nazionale va in Coppa Europa in tutto (girone, avversari, notizia, diario, avviso), anche da retrocesso; senza coppa invariato' : `❌ coppa-662: ${difetti.length} rilievi${cieco.length ? ' · cieco su ' + cieco.join(',') : ''}`);
+console.log(ok ? '✅ coppa-662 VERDE: chi vince la Coppa Nazionale va in Coppa Europa in tutto (girone, avversari, notizia, diario, avviso), anche da retrocesso o dalla serie B; senza coppa invariato' : `❌ coppa-662: ${difetti.length} rilievi${cieco.length ? ' · cieco su ' + cieco.join(',') : ''}`);
 process.exit(ok ? 0 : 1);
