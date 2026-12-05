@@ -42517,7 +42517,10 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
           else if(!_finestra879&&chiestaScena879Ref.current){motoreRef.current.chiedi.scenaEroe(false);chiestaScena879Ref.current=null;}
         }catch(_e879){}}
         if(_ORIG26&&_ORIG26.active&&(hlIdx|0)>(_ORIG26.hl|0))_ORIG26=null;/* [7.999.26] finita la scena, l'origine del brain non vale piu' */
-        const _fatto879=!_NO879&&!!occEroe879Ref.current;
+        /* [giro 653 PO-835] gancio SOLO COLLAUDO (?cpmtest=1): con __CPM_APRI653 la scena successiva trova un fatto al primo battito dopo una scena
+           chiusa (ripresa del motore non ancora fatta), come quando l'occasione del battito prima e' rimasta valida. Serve al guardiano angolo-653. */
+        let _apri653=false;if(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_APRI653&&phaseRef.current==='playing'){try{_apri653=!!(motoreRef.current&&motoreRef.current.stato().scena);}catch(_e653){}}
+        const _fatto879=(!_NO879&&!!occEroe879Ref.current)||_apri653;
         /* [7.999.6 L'EROE DAL GIOCO — scelta PO «meno scene, tutte vere». Rosso __CPM_NO_EROEGIOCO] Niente piu' apertura forzata dopo 14
            minuti: la richiesta resta aperta e la scena nasce solo dal fatto (l'eroe col pallone in zona utile), anche tardi. Se all'85'
            non e' ancora nata nessuna scena, la cronaca lo dice. */
@@ -42557,8 +42560,17 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
                 cpmEv("visione204",{min:nx|0,esito:_e,nome:_v.nome,eroe:_v.eroe});
                 if(typeof window!=='undefined'&&(window.__CPM_REC||_CPM_TEST))(window.__CPM_VIS204=window.__CPM_VIS204||[]).push({min:nx|0,clock:clockRef.current|0,ult:{..._u},kick:{dir:_v.dir,scored:_v.scored,wide:_v.wide,post:_v.post}});}catch(_e204){}}
               try{cpmEv("piazzato191",{min:nx|0,stato:"calciato",ult:_s191.ult});if(typeof window!=='undefined'&&window.__CPM_REC)(window.__CPM_PEN94=window.__CPM_PEN94||[]).push({min:nx|0,t:'scena_negata191',ult:_s191.ult});}catch(_e){}}}}catch(_e191){}}
-        if(!_subDue38&&hlIdx<hlTimesRef.current.length&&_apre803&&!_blk7&&!_gia191){
-          _M803.ult=nx;
+        /* [giro 653 PO-835 — L'ANGOLO DEL TIRO DEVIATO SI DA' ANCHE SE UN'ALTRA SCENA E' PRONTA. Rosso __CPM_NO_G653]
+           MISURATO (sonda misura-653, partite vere in autoplay): 1 scena su 11 chiusa in gioco fluido apre la successiva al primo battito,
+           PRIMA della ripresa del motore (questo ramo ritorna prima del blocco del motore, dove sta la ripresa del giro 642): se la scena
+           chiusa era un tiro deviato e uscito, l'angolo non veniva mai chiesto (la deviazione si azzera quando si risolve la scena nuova)
+           e restava solo la riga di cronaca. Ora, con l'angolo della deviazione in sospeso, la scena aspetta un battito: in questo il
+           motore riprende con chiedi.angolo; l'occasione del battito prima e' di prima che il pallone uscisse e non vale piu'. */
+        const _rinv653=!!(_apre803&&phaseRef.current==='playing'&&dev642Ref.current&&dev642Ref.current.ang&&!(typeof window!=='undefined'&&(window.__CPM_NO_G653||window.__CPM_NO_G642)));
+        if(_apre803&&phaseRef.current==='playing'&&dev642Ref.current&&dev642Ref.current.ang&&typeof window!=='undefined'&&(window.__CPM_REC||_CPM_TEST)){try{const W=(window.__CPM_A653=window.__CPM_A653||[]);if(W.length<60)W.push({min:nx|0,rinv:_rinv653});}catch(_e){}}/* testimone: scena pronta con l'angolo della deviazione in sospeso */
+        if(_rinv653){occEroe879Ref.current=null;}
+        if(!_subDue38&&hlIdx<hlTimesRef.current.length&&_apre803&&!_blk7&&!_gia191&&!_rinv653){
+          _M803.ult=nx;if(_apri653){try{window.__CPM_APRI653=0;}catch(_e){}}
           if(onBenchRef.current||subbedOffRef.current){setHlIdx(hi=>hi+1);occ28Ref.current.esenti=(occ28Ref.current.esenti|0)+1;/* [7.999.28] lo slot bruciato in panchina non e' un'occasione giocata */}else{
             const _sc=scoreRef.current;
             const _realCtx=_sc.home>_sc.away?"winning":_sc.home<_sc.away?"losing":"drawing";
