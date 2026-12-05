@@ -5,7 +5,7 @@
    resa si fa con due camere: quella del banco e una quasi ortografica (fov 4°, stessa inquadratura), cosi' si separa lo strumento dalla forma.
    Unita': u = occhi→bocca (come il 554) e IOD = distanza fra le iridi (figurina: iridi lette dal gioco; resa: iridi del modello proiettate).
    Quote: Y = 0 (occhi), 0,5, 0,9, 1,3 u sopra gli occhi; larghezza = estensione della sagoma non-sfondo su quella riga.
-   Uso: node misura-568.mjs · CPM_CAMP=4,21,72 · CPM_NO568=1 (window.__CPM_NO_G568) · CPM_JSON=<file> */
+   Uso: node misura-568.mjs · CPM_CAMP=4,21,72 · CPM_NO568=1 (window.__CPM_NO_G568) · CPM_K597 / CPM_NO597=1 (giro 597) · CPM_JSON=<file> */
 import { startServer, launchBrowser, installCdnRoutes } from './lib/harness.mjs';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -19,7 +19,7 @@ const L = 400, QUOTE = [0, 0.5, 0.9, 1.3];
 export async function larghezze(camp, no) {
   const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
   const ctx = await b.newContext({ viewport: { width: 500, height: 500 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
-  await p.addInitScript(([no, k, x]) => { if (no) window.__CPM_NO_G568 = 1; if (k) window.__CPM_K568 = JSON.parse(k); if (x) window.__CPM_X568 = x; }, [no, process.env.CPM_K568 || '', process.env.CPM_X568 || '']);
+  await p.addInitScript(([no, k, x, k597, no597]) => { if (k597) window.__CPM_K597 = JSON.parse(k597); if (no597) window.__CPM_NO_G597 = 1; if (no) window.__CPM_NO_G568 = 1; if (k) window.__CPM_K568 = JSON.parse(k); if (x) window.__CPM_X568 = x; }, [no, process.env.CPM_K568 || '', process.env.CPM_X568 || '', process.env.CPM_K597 || '', process.env.CPM_NO597 === '1']);
   await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 });
   { const e = await p.evaluate(() => window.LAB_ERR); if (e) throw new Error(e); }
   await p.evaluate(() => new Promise(r => _prep470(r)));
