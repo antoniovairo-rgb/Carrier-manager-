@@ -32415,12 +32415,16 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
      fotogramma dell'esito e, passati 0,3 s, il corpo veniva riscritto IN ASSOLUTO su quella base: indietro di 1,5-3,7 u in un
      fotogramma (gi47: radice z -5,37 -> -2,29; gi18 x 21,97 -> 25,33, rapporto del giro 626). Ora finche' la scivolata e' viva su di
      lui la ripartenza non scrive (una guida sola; la base resta sul punto in cui e', il tempo di controllo scorre), e se un'altra guida lo ha spostato la base lo segue:
-     il corpo riparte sempre dal punto in cui si trova. Testimone _CPM_TEST/__CPM_REC: __CPM_R638 (salto della scrittura, u). */
+     il corpo riparte sempre dal punto in cui si trova. Testimone _CPM_TEST/__CPM_REC: __CPM_R638 (salto della scrittura, u).
+     [giro 655 PO-844] Dopo il giro 640 la seconda scivolata non parte piu': il caso vivo e' la CODA della prima scivolata (intercetto),
+     viva 1-4 fotogrammi dentro l'esito prima dei 0,3 s (misurato: senza questa riga la prima scrittura lo riportava indietro 0,45-2,66 u).
+     Il testimone porta anche sv (scivolata viva sul fotogramma), svn (fotogrammi di scivolata visti in questo esito), src, t. */
   const _no638=typeof window!=='undefined'&&!!window.__CPM_NO_G638;
   const _sciv638=!_no638&&oppActType==='opp_tackle'&&oppMesh===_m87;
   if(!_no638&&(_sciv638||(Math.hypot(_m87.position.x-(_r92.x-_r92.go),_m87.position.z-_r92.z)>0.01))){_r92.x=_m87.position.x+_r92.go;_r92.z=_m87.position.z;}
+  if(oppActType==='opp_tackle'&&oppMesh===_m87)_r92.sv=(_r92.sv|0)+1;/* [giro 655] testimone: fotogrammi con la scivolata viva su di lui */
   _r92.t+=aDt;if(_r92.t>0.3&&!_sciv638){const _px638=_m87.position.x,_pz638=_m87.position.z;_r92.go=Math.min(12,_r92.go+5*aDt);_m87.position.x=_r92.x-_r92.go;_m87.position.z=_r92.z;_m87.rotation.y=-Math.PI/2;
-    if(typeof window!=='undefined'&&(_CPM_TEST||window.__CPM_REC)&&window.__CPM_R638!==undefined){try{if(window.__CPM_R638.length<4000)window.__CPM_R638.push({k:_P87.hlSitKey,s:+Math.hypot(_m87.position.x-_px638,_m87.position.z-_pz638).toFixed(3),no:_no638?1:0});}catch(_e){}}}}ball.position.x+=(_m87.position.x-0.6-ball.position.x)*_k87;ball.position.z+=(_m87.position.z-ball.position.z)*_k87;if(typeof window!=='undefined'&&(_CPM_TEST||window.__CPM_REC)){window.__CPM_RUBA87=(window.__CPM_RUBA87|0)+1;}}else if(sr.current._ruba92)sr.current._ruba92=null;}catch(_e87){}
+    if(typeof window!=='undefined'&&(_CPM_TEST||window.__CPM_REC)&&window.__CPM_R638!==undefined){try{if(window.__CPM_R638.length<4000)window.__CPM_R638.push({k:_P87.hlSitKey,s:+Math.hypot(_m87.position.x-_px638,_m87.position.z-_pz638).toFixed(3),no:_no638?1:0,sv:(oppActType==='opp_tackle'&&oppMesh===_m87)?1:0,src:(_m87._src598&&_m87._src598[0])||null,t:+_r92.t.toFixed(2),svn:_r92.sv|0});}catch(_e){}}}}ball.position.x+=(_m87.position.x-0.6-ball.position.x)*_k87;ball.position.z+=(_m87.position.z-ball.position.z)*_k87;if(typeof window!=='undefined'&&(_CPM_TEST||window.__CPM_REC)){window.__CPM_RUBA87=(window.__CPM_RUBA87|0)+1;}}else if(sr.current._ruba92)sr.current._ruba92=null;}catch(_e87){}
       /* [7.999.92 PO-147 — taccuino #38, codice 011, sulle combinazioni riuscite che creano un'occasione] MISURATO (sonda _daievai92,
          tempo reale): «Terzo uomo smarcato» (gi152) e «Dai e vai in verticale» (gi179) riusciti, esito «chance» — il compagno riceve e
          resta fermo col pallone per 1,4-2,5 s fino alla fine della scena: nessuna catena dopo l'arco per questo esito. Dopo 0,3 s di
