@@ -1826,6 +1826,7 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
     /*W597*/if(_v597()&&K4){const kw=_k597().kw;if(kw!==1){const d0=R.d491,cx=S.CX,y1=S.EY-0.02,y0=S.MY;R.d491=(x,y,z)=>{const a=d0?d0(x,y,z):[0,0,0],zz=z===undefined?0.09:z,w=Math.max(_ss470(y1,S.EY,y),_ss470(y0,y1,y)*(1-_ss470(-0.045,-0.015,zz)));if(w>0)a[0]+=(x-cx)*(kw-1)*w;return a;};
       R.px=(x,y,z)=>{const d=R.d491(x,y,z);return pxB597(x+d[0],y+d[1],z);};}}
     R.inv=(X,Y)=>[S.CX+(X-R.cxo)/R.sx,Y<R.rigaS?(R.h507!==null&&R.h507!==undefined&&Y<R.h507?R.yH507+(R.h507-Y)/R.syC507:S.YSOPR+(R.rigaS-Y)/R.syS):S.EY+(R.oy-Y)/R.sy];/* dai millesimi del ritratto allo spazio della testa */
+    R.t624=_v624()?_lung624(R):null;/* [giro 624 · PO-776] la lunghezza ai lati si legge qui: dopo la cottura il ritratto (cap) non c'e' piu' */
     R.camp=(arr,fx,fy)=>{fx=Math.min(L-1.001,Math.max(0,fx-0.5));fy=Math.min(L-1.001,Math.max(0,fy-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,i=y*L+x;return (arr[i]*(1-a)+arr[i+1]*a)*(1-b)+(arr[i+L]*(1-a)+arr[i+L+1]*a)*b;};
     R.col=(fx,fy,out)=>{fx=Math.min(L-1.001,Math.max(0,fx-0.5));fy=Math.min(L-1.001,Math.max(0,fy-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,i=(y*L+x)*4;for(let k=0;k<3;k++)out[k]=(d[i+k]*(1-a)+d[i+4+k]*a)*(1-b)+(d[i+L*4+k]*(1-a)+d[i+L*4+4+k]*a)*b;return out;};
     /* la LINEA DI CIMA: per ogni colonna, quanto e' capelli la testa appena sotto la sagoma (64 campioni da -0,10 a +0,10 m) */
@@ -2357,7 +2358,7 @@ function _veste470(av){try{const U=av&&av.userData&&av.userData.testa470;if(!U||
       const nx=src.map(b=>{if(!b)return b;const nome=(b.userData&&b.userData.base225)||(/^KorwardNativeHair_/.test(b.name)?'Material.002':b.name);if(nome!=='Material.002')return b;testa=true;return _materiale470(b,U,av);});
       if(!testa)return;m.material=Array.isArray(m.material)?nx:nx[0];fatti++;
       if(!m.userData.geo0_470)_nasc508(m.userData,'geo0_470',m.geometry);const lod=S.LOD[m.userData.geo0_470.attributes.position.count];if(!lod||m.userData.chioma470===U.n)return;m.userData.chioma470=U.n;
-      _geo470(lod,geo=>{const U2=av.userData.testa470;if(!U2||U2.n!==U.n)return;try{const kf491=_corp491(m);m.geometry=_chioma470(geo,U2.mod,kf491);U2.g491=kf491||U2.g491||null;U2.geo=(U2.geo||0)+1;if(lod!=='lod2')_nodo470(av,m,U2);_ricci478(av,m,U2,lod);}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}});});
+      _geo470(lod,geo=>{const U2=av.userData.testa470;if(!U2||U2.n!==U.n)return;try{const kf491=_corp491(m);m.geometry=_chioma470(geo,U2.mod,kf491);U2.g491=kf491||U2.g491||null;U2.geo=(U2.geo||0)+1;if(lod!=='lod2')_nodo470(av,m,U2);_ricci478(av,m,U2,lod);_tenda624(av,m,U2,lod);}catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}}});});
     return fatti;}catch(_e){try{if(typeof window!=='undefined')window.__CPM_ERR470=String(_e&&_e.stack||_e);}catch(_e2){}return 0;}}
 /* «lunghi raccolti»: il NODO dietro la testa. Geometria nostra (icosfera con rilievo di ciocche, 320 triangoli), figlia dell'osso della testa. */
 function _nodo470(av,sm,U){try{const S=TESTE470,T=THREE;if(!U.mod||U.mod.cls!=='L'||!sm.isSkinnedMesh||!sm.skeleton)return;const i=sm.skeleton.bones.findIndex(b=>/^head$/i.test(b.name));if(i<0)return;const osso=sm.skeleton.bones[i];
@@ -2435,6 +2436,52 @@ function _ricci478(av,sm,U,lod){try{const S=TESTE470,T=THREE,M=U.mod;if(!sm.isSk
         ind.push(b0,b0+1,b0+2,b0+1,b0+3,b0+2,b0,b0+2,b0+1,b0+1,b0+2,b0+3);nc++;const hp=L*0.74*sn;alt+=hp;if(hp>altMax)altMax=hp;}}
     if(!nc)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(nor),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setAttribute('color',new T.BufferAttribute(new Float32Array(col),3));g.setIndex(ind);g.computeBoundingSphere();
     const me=new T.Mesh(g,mat);me.userData.ricci478={n:nc,tri:nc*4,altMm:+(alt/nc*1000).toFixed(2),altMaxMm:+(altMax*1000).toFixed(2),lod};me.frustumCulled=false;me.matrixAutoUpdate=false;me.matrix.copy(sm.skeleton.boneInverses[io]);osso.add(me);U.ricci=me.userData.ricci478;}catch(_e){try{window.__CPM_ERR470=String(_e&&_e.stack||_e);}catch(_e2){}}}
+/* [giro 624 · PO-776] CAPELLI LUNGHI E CASCHETTI. Il cranio del 470 e' l'unica geometria della chioma («nessun guscio»): finisce dove finisce il
+   cuoio capelluto, sopra l'orecchio. Le 12 figurine della classe F (caschetti, lunghi mossi, ricci lunghi: tutte donne) hanno i capelli
+   che scendono alla mascella o alle spalle, e in 3D diventavano un caschetto da uomo. Qui, solo per la classe F, una TENDA: un foglio che
+   parte dalla chioma sopra le orecchie, gira dietro la testa da una guancia all'altra e scende fino a dove la figurina ha ancora capelli
+   ai lati (letto sul ritratto, per lato). Raggio = la chioma piu' larga sopra quel punto + 4 mm (i capelli cadono diritti, coprono le
+   orecchie). Figlia dell'osso della testa come i riccioli; stesso materiale della testa (tinta 225, luci 240, uK470), trama di fili
+   verticali con le punte sfrangiate per alfa, colore per vertice = colore della chioma. Lunghezza tagliata a 5 cm sotto il mento (il
+   corpo non ha ancora i capelli sulle spalle). Costo: lod0 40x14 quadrilateri (1.120 triangoli), lod1 meno della meta', lod2 ~170.
+   Rosso: window.__CPM_NO_G624. */
+function _v624(){const M=_VM496;if(M&&M.v624!==undefined)return M.v624;let r=false;try{r=_v597()&&!(typeof window!=='undefined'&&window.__CPM_NO_G624);}catch(_e){}if(M)M.v624=r;return r;}
+/* lunghezza ai lati, sul ritratto: per lato, la riga piu' bassa (quota della testa, m) con capelli fra 8,8 e 12 cm dall'asse, scendendo dagli
+   occhi senza buchi piu' lunghi di 8 righe; null se la classe non e' F o il lato non ha capelli sotto gli occhi */
+function _lung624(R){try{const S=TESTE470;if(!R||!R.riga||R.riga[8]!=='F'||!R.d||!R.inv||!R.bg||!R.pe)return null;const L=R.L,d=R.d,pe=R.pe,lp=(pe[0]*299+pe[1]*587+pe[2]*114)/1000,out=[null,null],y0=Math.round(R.oy*L/1000);
+    /* capelli = non sfondo e lontano dalla pelle (piu' scuro di 0,8 volte la sua luce o a piu' di 45 di distanza di colore): la copertura della cottura (cap) sotto gli occhi vale solo sul cranio */
+    const pelo=i=>{const r=d[i*4],g=d[i*4+1],b=d[i*4+2];return (r*299+g*587+b*114)/1000<lp*0.8||Math.hypot(r-pe[0],g-pe[1],b-pe[2])>45;};
+    for(let si=0;si<2;si++){const sg=si?1:-1;let ult=-1,buco=0;for(let py=y0;py<L;py++){let ha=false;const Y=py*1000/L;for(let px=0;px<L;px++){const i=py*L+px;if(R.bg[i]||!pelo(i))continue;const q=R.inv(px*1000/L,Y),ax=sg*(q[0]-S.CX);if(ax>=0.088&&ax<=0.12){ha=true;break;}}
+        if(ha){ult=py;buco=0;}else if(ult>=0&&++buco>8)break;else if(ult<0&&py-y0>L*0.06)break;}
+      if(ult>=0)out[si]=+R.inv(0,ult*1000/L)[1].toFixed(4);}
+    return out[0]===null&&out[1]===null?null:out;}catch(_e){return null;}}
+function _atl624(){const S=TESTE470;if(S.atl624)return S.atl624;const T=THREE,W=128,H=256,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  g.fillStyle='rgb(176,176,176)';g.fillRect(0,0,W,H);
+  for(let k=0;k<420;k++){const x=_h470(k*1.31,2.2,0.7)*W,l=Math.round(150+80*_h470(k*0.77,5.1,3.3)),w=0.6+1.2*_h470(k*2.9,1.7,8.1),dx=(_h470(k*4.1,0.3,1.9)-0.5)*6;g.strokeStyle='rgb('+l+','+l+','+l+')';g.lineWidth=w;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+dx,H*0.33,x-dx,H*0.66,x+dx*0.5,H);g.stroke();
+    if(x<4){g.beginPath();g.moveTo(x+W,0);g.bezierCurveTo(x+W+dx,H*0.33,x+W-dx,H*0.66,x+W+dx*0.5,H);g.stroke();}if(x>W-4){g.beginPath();g.moveTo(x-W,0);g.bezierCurveTo(x-W+dx,H*0.33,x-W-dx,H*0.66,x-W+dx*0.5,H);g.stroke();}}
+  /* punte sfrangiate: sotto, ogni colonna finisce a un'altezza sua (fino al 16 % della lunghezza) */
+  const im=g.getImageData(0,0,W,H);for(let x=0;x<W;x++){const tip=Math.round(H*(0.02+0.14*(0.6*_n470(x*0.09,1.3,2.1)+0.4*_h470(x*0.61,4.4,0.2))));for(let y=H-tip;y<H;y++)im.data[(y*W+x)*4+3]=0;}g.putImageData(im,0,0);
+  const t=new T.CanvasTexture(cv);t.flipY=false;t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;S.atl624=t;S.cv624=cv;return t;}
+function _matTenda624(mt){const S=TESTE470,T=THREE,gia=S.fatti.get(mt);if(!gia||!gia.sotto)return null;if(gia.tenda)return gia.tenda;const sotto=gia.sotto,c=sotto.clone();c.userData=Object.assign({},sotto.userData||{});
+  const prima=sotto.onBeforeCompile,chiave=sotto.customProgramCacheKey?sotto.customProgramCacheKey():'';c.map=_atl624();if(c.color)c.color.set(0xffffff);c.vertexColors=true;c.alphaTest=0.5;c.transparent=false;c.side=T.DoubleSide;if('skinning' in c)c.skinning=false;if('morphTargets' in c)c.morphTargets=false;c.normalMap=null;
+  c.onBeforeCompile=(sh,r)=>{try{if(prima)prima.call(sotto,sh,r);}catch(_e){}sh.uniforms.uK470={value:gia.K||new T.Vector3(1,1,1)};sh.uniforms.uResa470=sh.uniforms.uResa240||{value:new T.Vector3(1,1,1)};
+    sh.fragmentShader='uniform vec3 uK470;\nuniform vec3 uResa470;\n'+sh.fragmentShader.replace('#include <color_fragment>','{vec4 t624=texture2D(map,vUv);diffuseColor.rgb=pow(t624.rgb,vec3(2.2))*uK470*uResa470;diffuseColor.a=t624.a;}\n#include <color_fragment>');};
+  c.customProgramCacheKey=()=>chiave+'|t624';c.needsUpdate=true;gia.tenda=c;return c;}
+function _tenda624(av,sm,U,lod){try{const S=TESTE470,T=THREE,M=U.mod;if(!sm.isSkinnedMesh||!sm.skeleton)return;const io=sm.skeleton.bones.findIndex(b=>/^head$/i.test(b.name));if(io<0)return;const osso=sm.skeleton.bones[io];
+    osso.children.filter(c=>c.userData&&c.userData.tenda624).forEach(c=>{osso.remove(c);try{c.geometry.dispose();}catch(_e){}});
+    if(!_v624()||!M||M.cls!=='F'||!U.rit)return;if(M.t624===undefined)M.t624=(M.R&&M.R.t624!==undefined)?M.R.t624:_lung624(M.R||U.rit);const t7=M.t624;if(!t7)return;
+    const mt0=Array.isArray(sm.material)?sm.material.find(b=>b&&S.fatti.get(b)&&S.fatti.get(b).sotto):sm.material,mat=_matTenda624(mt0);if(!mat)return;
+    const yMin=S.MENTO-0.05,ySx=Math.max(yMin,t7[0]===null?t7[1]:t7[0]),yDx=Math.max(yMin,t7[1]===null?t7[0]:t7[1]),yTop=S.CY+0.045/* dalla nuca alta: la tenda abbraccia il cranio e non fa scalino */;if(Math.min(ySx,yDx)>S.EY-0.01)return;
+    /* inviluppo della chioma: per settore (48) e quota (5 mm) il raggio massimo dei vertici della testa intorno all'asse */
+    const P=sm.geometry.attributes.position.array,NA0=48,Y0=1.44,DY=0.005,NB=Math.ceil((yTop+0.02-Y0)/DY),env=new Float32Array(NA0*NB);
+    for(let i=0;i<P.length;i+=3){const y=P[i+1];if(y<Y0||y>=Y0+NB*DY)continue;const dx=P[i]-S.CX,dz=P[i+2]-S.CZ,r=Math.hypot(dx,dz);let a=Math.atan2(dx,dz);if(a<0)a+=6.2832;const ia=Math.min(NA0-1,Math.floor(a/6.2832*NA0)),iy=Math.floor((y-Y0)/DY),k=iy*NA0+ia;if(r>env[k])env[k]=r;}
+    const rEnv=(a,y)=>{let ia=Math.floor(((a%6.2832)+6.2832)%6.2832/6.2832*NA0),best=0;const iy1=Math.min(NB-1,Math.floor((yTop-Y0)/DY)),iy0=Math.max(0,Math.floor((y-Y0)/DY));for(let iy=iy0;iy<=iy1;iy++)for(let d=-1;d<=1;d++){const v=env[iy*NA0+((ia+d)%NA0+NA0)%NA0];if(v>best)best=v;}return best;};
+    const q=lod==='lod0'?[40,14]:(lod==='lod1'?[24,9]:[14,6]),NA=q[0],NY=q[1],aF=1.22/* ~70°: la tenda comincia accanto alla guancia, davanti all'orecchio */,pos=[],uv=[],col=[],ind=[],ca=U.rit.ca,cl=[_lin470(ca[0]),_lin470(ca[1]),_lin470(ca[2])];
+    for(let ia=0;ia<=NA;ia++){const a=aF+(6.2832-2*aF)*ia/NA,sx=Math.sin(a),cz=Math.cos(a),w=sx>0?_ss470(-1,1,sx):_ss470(-1,1,sx),yE=ySx+(yDx-ySx)*_ss470(-0.9,0.9,sx);
+      for(let j=0;j<=NY;j++){const t=j/NY,y=yTop+(yE-yTop)*t,r=(rEnv(a,y)+0.001+0.003*_ss470(0,0.35,t))*(1-0.07*_ss470(0.72,1,t))/* in alto aderisce, in fondo le punte rientrano come un caschetto */;pos.push(S.CX+sx*r,y,S.CZ+cz*r);uv.push(ia/NA*7,t);const lu=1.70*(0.88+0.24*_n470(a*3.1,0.7,1.9))*(1-0.18*t);col.push(cl[0]*lu,cl[1]*lu,cl[2]*lu);}}
+    for(let ia=0;ia<NA;ia++)for(let j=0;j<NY;j++){const a0=ia*(NY+1)+j,b0=a0+NY+1;ind.push(a0,a0+1,b0,a0+1,b0+1,b0);}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setAttribute('color',new T.BufferAttribute(new Float32Array(col),3));g.setIndex(ind);g.computeVertexNormals();g.computeBoundingSphere();
+    const me=new T.Mesh(g,mat);me.userData.tenda624={lod,tri:NA*NY*2,y:[+ySx.toFixed(4),+yDx.toFixed(4)]};me.frustumCulled=false;me.matrixAutoUpdate=false;me.matrix.copy(sm.skeleton.boneInverses[io]);osso.add(me);U.tenda=me.userData.tenda624;}catch(_e){try{window.__CPM_ERR470=String(_e&&_e.stack||_e);}catch(_e2){}}}
 /* testa470(corpo, figurina, opzioni): figurina = {n, file, p} (aspettoFigurina225) oppure {n, file, p} dato a mano (banco). Asincrona. */
 function testa470(av,fig,opz){try{if(!av||!fig||typeof THREE==='undefined'||typeof document==='undefined')return false;const n=typeof fig==='object'?fig.n:fig;if(n==null)return false;
     const gia=av.userData.testa470;if(gia&&gia.n===n){_veste470(av);return true;}
@@ -2455,7 +2502,7 @@ function testa470(av,fig,opz){try{if(!av||!fig||typeof THREE==='undefined'||type
         }catch(e){try{window.__CPM_ERR470=String(e&&e.stack||e);}catch(_e){}fatto();}}));});});
     if(!_subito502(av,U,n,tc502,coda502))coda502();
     return true;}catch(_e){return false;}}
-function via470(av){try{if(!av)return;const L=[];av.traverse(o=>{if(o.userData&&(o.userData.nodo470||o.userData.ricci478))L.push(o);});L.forEach(o=>o.parent&&o.parent.remove(o));delete av.userData.testa470;
+function via470(av){try{if(!av)return;const L=[];av.traverse(o=>{if(o.userData&&(o.userData.nodo470||o.userData.ricci478||o.userData.tenda624))L.push(o);});L.forEach(o=>o.parent&&o.parent.remove(o));delete av.userData.testa470;
     av.traverse(m=>{if(!m.isMesh||!m.material)return;if(m.userData.geo0_470){m.geometry=m.userData.geo0_470;delete m.userData.chioma470;}const f=b=>{const g=b&&TESTE470.fatti.get(b);return (g&&g.sotto)||b;};m.material=Array.isArray(m.material)?m.material.map(f):f(m.material);});}catch(_e){}}
 /* [giro 508 · memoria-275] LE CACHE DELLE TESTE NON TENGONO IN VITA LA PARTITA FINITA. Misurato (memoria-275 + istantanea dell'heap,
    teste accese 223): all'avvio della 2ª partita 2 scene, 3 renderer, corpi animati 869→1846; con __CPM_NO_TESTE496 1 scena. Due catene:
@@ -2464,7 +2511,7 @@ function via470(av){try{if(!av)return;const L=[];av.traverse(o=>{if(o.userData&&
    liberato allo smontaggio (il 'dispose' toglie l'aggancio; geometria, immagine e dati restano, il renderer dopo li ricarica al primo uso).
    Chiamato dal passo 2 dello smontaggio rimandato (giro 219, src/12): mai dentro il clic. Rosso __CPM_NO_G508. */
 function rilascia470(){_V520=null;/* [giro 520] il testimone non tiene in vita il renderer della partita finita */try{if(typeof window!=='undefined'&&window.__CPM_NO_G508)return 0;const S=TESTE470;let n=0;const via=o=>{try{if(o&&(o.isBufferGeometry||o.isTexture)){o.dispose();n++;}}catch(_e){}};
-  Object.keys(S.geo).forEach(k=>via(S.geo[k]));Object.keys(S.rit).forEach(k=>{const R=S.rit[k];if(R){via(R.tex);via(R.mk496);}});via(S.atl478);
+  Object.keys(S.geo).forEach(k=>via(S.geo[k]));Object.keys(S.rit).forEach(k=>{const R=S.rit[k];if(R){via(R.tex);via(R.mk496);}});via(S.atl478);via(S.atl624);
   /* [giro 511] anche la pre-cottura del 502: i corpi della partita finita in attesa di una testa in pre-cottura (_PRE502.attese) sono chiusure che tengono il corpo → la scena. Allo smontaggio non c'e' piu' nessuno da vestire */
   try{if(typeof _PRE502!=='undefined'){Object.keys(_PRE502.attese).forEach(k=>delete _PRE502.attese[k]);}}catch(_e){}
   return n;}catch(_e){return 0;}}
@@ -2528,7 +2575,7 @@ function _apri502(poi){const D=_DB502;if(D.stato===2){poi(D.db);return;}if(D.sta
 function _h502(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return (h>>>0).toString(36);}
 /* la firma: il testo delle funzioni che fanno la testa (cambiato il codice, cambia la chiave) + gli interruttori del banco */
 function _firma502(){const D=_DB502;if(D.firma)return D.firma;let t='';try{[_leggi470,_capelli474g,_grana502,_k502,_modello470,_cuoci470g,_pos502x,_neutro474,_forma491,_atlante470,_zona470,_zona474,_ciocche474,_flusso474,_fili474,_n470,_salda470,_tex502,_naso507,_att507,_k507,_lati507].forEach(f=>{t+=String(f);});}catch(_e){t+='?';}
-  const fl=[_v474(),_v478(),_v488(),_v491(),_v493(),_v496(),_v496x('C'),_v496x('R'),typeof _v502c==='function'?_v502c():'-',_v507(),_v589(),_v597()].map(x=>x?1:0).join('');let x='';try{x=String(window.__CPM_X496||'')+'|'+String(window.__CPM_X493||'')+'|'+String(window.__CPM_X507||'')+'|'+JSON.stringify(window.__CPM_K507||null);}catch(_e){}
+  const fl=[_v474(),_v478(),_v488(),_v491(),_v493(),_v496(),_v496x('C'),_v496x('R'),typeof _v502c==='function'?_v502c():'-',_v507(),_v589(),_v597(),_v624()].map(x=>x?1:0).join('');let x='';try{x=String(window.__CPM_X496||'')+'|'+String(window.__CPM_X493||'')+'|'+String(window.__CPM_X507||'')+'|'+JSON.stringify(window.__CPM_K507||null);}catch(_e){}
   D.firma=_h502(t)+'.'+t.length.toString(36)+'.'+fl+'.'+_h502(x);return D.firma;}
 function _chiave502(n,riga,pelle){const S=TESTE470,k=n+'';let ex='';try{ex=JSON.stringify([riga,S.volti&&S.volti[k],S.visi&&S.visi[k],S.visi493&&S.visi493[k]]);}catch(_e){}return k+'|'+_firma502()+'|'+(pelle||'')+'|'+_h502(ex);}
 async function _zip502(parti){const tot=parti.reduce((s,a)=>s+a.byteLength,0),u=new Uint8Array(tot);let o=0;for(const a of parti){u.set(new Uint8Array(a.buffer,a.byteOffset,a.byteLength),o);o+=a.byteLength;}
@@ -2543,7 +2590,7 @@ function _disco502(n,riga,pelle,poi){const S=TESTE470,k=n+'';let chiamato=false;
         if(S.rit[k]){via();return;}let o=0;const cov8=u.slice(o,o+NN);o+=NN;let den8=null;if(m.den){den8=u.slice(o,o+NN);o+=NN;}const pos502={};
         for(const l of ['lod0','lod1','lod2']){const nb=m.pos[l];if(!nb)continue;const f=new Float32Array(u.buffer.slice(o,o+nb*4));o+=nb*4;pos502[l]={pos:f,mosso:m.mosso[l]};}
         const R={ok:true,n,L:S.RL,pe:m.pe,ca:m.ca,riga,lim:m.lim?true:null,disco502:true,q:[]};R.cotta={cov8,den8,cv:null,lato:m.lato,bc:m.bc,bMento:m.bMento};
-        R.mod={R,cls:m.cls,clsCat:m.clsCat,V:m.V,tm:m.tm,passo:m.passo,pos502};if(m.k496!=null)R.mod.k496=m.k496;if(m.tLati!=null)R.mod.tLati=m.tLati;
+        R.mod={R,cls:m.cls,clsCat:m.clsCat,V:m.V,tm:m.tm,passo:m.passo,pos502};if(m.k496!=null)R.mod.k496=m.k496;if(m.tLati!=null)R.mod.tLati=m.tLati;if(m.t624!==undefined)R.mod.t624=m.t624;
         const t=new THREE.CanvasTexture(cv);t.flipY=false;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;R.tex=t;
         S.rit[k]=R;_lru496(n,R);_DB502.trovati++;_DB502.msLettura.push(Math.round(_ora502()-t0));try{const w=db.transaction('teste','readwrite');w.objectStore('teste').put(Object.assign({},v,{t:Date.now()}));}catch(_e){}
         _testim502();via();})().catch(e=>{try{window.__CPM_ERR502=String(e&&e.stack||e);}catch(_e){}via();});};}catch(_e){via();}});}
@@ -2551,7 +2598,7 @@ function _disco502(n,riga,pelle,poi){const S=TESTE470,k=n+'';let chiamato=false;
 function _salva502(R,pelle){try{if(!R||!R.tex||!R.mod||R.disco502||!_disco502ok()||!R.riga)return;const S=TESTE470,M=R.mod,n=R.n;let lv=0;const L3=['lod0','lod1','lod2'];
   const tutti=()=>{if(++lv<3)return;try{if(!M.pos502||!L3.every(l=>M.pos502[l]))return;const ch=_chiave502(n,S.dati.t[n+''],pelle);const cv=R.tex.image;if(!cv||!cv.toBlob)return;
     cv.toBlob(png=>{(async()=>{if(!png)return;const NN=S.S*S.S,parti=[R.cotta.cov8];if(R.cotta.den8)parti.push(R.cotta.den8);const pos={},mosso={};for(const l of L3){parti.push(M.pos502[l].pos);pos[l]=M.pos502[l].pos.length;mosso[l]=M.pos502[l].mosso;}
-      const bin=await _zip502(parti);const meta={pe:R.pe,ca:R.ca,lim:!!R.lim,lato:R.cotta.lato,bc:R.cotta.bc,bMento:R.cotta.bMento,cls:M.cls,clsCat:M.clsCat,V:M.V,tm:M.tm,passo:M.passo,k496:M.k496==null?null:M.k496,tLati:M.tLati==null?null:M.tLati,den:!!R.cotta.den8,pos,mosso};
+      const bin=await _zip502(parti);const meta={pe:R.pe,ca:R.ca,lim:!!R.lim,lato:R.cotta.lato,bc:R.cotta.bc,bMento:R.cotta.bMento,cls:M.cls,clsCat:M.clsCat,V:M.V,tm:M.tm,passo:M.passo,k496:M.k496==null?null:M.k496,tLati:M.tLati==null?null:M.tLati,t624:M.t624!==undefined?M.t624:(M.R&&M.R.t624!==undefined?M.R.t624:null),den:!!R.cotta.den8,pos,mosso};
       _apri502(db=>{if(!db)return;try{const tx=db.transaction('teste','readwrite'),st=tx.objectStore('teste');st.put({k:ch,n,t:Date.now(),png,bin,meta});_DB502.scritti++;_DB502.byte+=png.size+bin.size;
         const cr=st.count();cr.onsuccess=()=>{let via=cr.result-_DB502.CAP;if(via<=0)return;const cu=st.index('t').openCursor();cu.onsuccess=()=>{const c=cu.result;if(!c||via<=0)return;c.delete();via--;c.continue();};};
         tx.oncomplete=()=>_testim502();}catch(_e){}});})().catch(e=>{try{window.__CPM_ERR502=String(e&&e.stack||e);}catch(_e){}});},'image/png');}catch(e){try{window.__CPM_ERR502=String(e&&e.stack||e);}catch(_e){}}};

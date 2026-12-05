@@ -630,6 +630,7 @@
     "teste-597": "node teste-597.mjs && CPM_NO597=1 node teste-597.mjs",
     "basetta-620": "node basetta-620.mjs && CPM_NO620=1 node basetta-620.mjs",
     "barba-589": "node barba-589.mjs && CPM_NO589=1 node barba-589.mjs && node teste-470-barbuti-599.mjs",
+    "teste-624": "node teste-624.mjs && CPM_NO624=1 node teste-624.mjs",
     "misura-526": "node misura-526.mjs",
     "cerimonie-192": "node cerimonie-192.mjs",
     "gala-presentatori-516": "node gala-presentatori-516.mjs",
