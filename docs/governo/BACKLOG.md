@@ -256,9 +256,10 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-778 | 05/12 03:15 | dal giro 598 (punti aperti): l'allungo dell'eroe non arriva al pallone alto | difetto (partita 3D, difesa) | IN CODA · n° 6 | in coda | — | — | RAPPORTO-giro598 |
 | PO-779 | 05/12 03:15 | dal giro 598 (punti aperti): l'intercetto di gi158 resta a 1,3-1,5 u dal pallone | difetto (partita 3D, difesa) | IN CODA · n° 7 | in coda | — | — | RAPPORTO-giro598 |
 | PO-780 | 05/12 03:45 | dal giro 602 (punti aperti): il viso di Keith Carr in partita è 14 punti più scuro della figurina | difetto (volti) | FATTO · 7.999.255: misurato, lo scarto sta già nel ritratto, gioco invariato (giro 606, guardiano pelle-606); confronto col ritratto in PO-782 | fatto | — | — | RAPPORTO-giro602 |
-| PO-781 | 05/12 04:10 | dal giro 601 (voce nuova): le righe dei gol ambientali (anche avversari) si perdono quando in cronaca c'è una scheda di scelta aperta | difetto (partita, cronaca) | IN CODA · n° 8 | in coda | — | — | RAPPORTO-giro601 |
+| PO-781 | 05/12 04:10 | dal giro 601 (voce nuova): le righe dei gol ambientali (anche avversari) si perdono quando in cronaca c'è una scheda di scelta aperta | difetto (partita, cronaca) | FATTO · 7.999.255: la riga del gol ambientale (nostro o loro) non si perde con la scheda aperta (giro 608, guardiano gol-cronaca-608); righe non di gol in PO-784 | fatto | — | — | RAPPORTO-giro601 |
 | PO-782 | 05/12 04:35 | dal giro 606 (voce nuova, decisione del PO): far confrontare a pelle-240 le teste 3D col ritratto invece che col riquadro naso-occhi (il giro consiglia sì) | decisione (volti, controlli) | IN CODA · n° 24 | in coda | — | — | RAPPORTO-giro606 |
-| PO-783 | 05/12 04:40 | dal giro 604 (voce nuova): al tramonto chiazze scure a poligoni sulle guance dei volti cotti, sotto soglia | difetto (volti) | IN CODA · n° 9 | in coda | — | — | RAPPORTO-giro604 |
+| PO-783 | 05/12 04:40 | dal giro 604 (voce nuova): al tramonto chiazze scure a poligoni sulle guance dei volti cotti, sotto soglia | difetto (volti) | IN CODA · n° 8 | in coda | — | — | RAPPORTO-giro604 |
+| PO-784 | 05/12 05:30 | dal giro 608 (voce nuova): con una scheda di scelta aperta si perdono ancora le righe di cronaca non di gol (esiti di scena, righe di gioco) | difetto (partita, cronaca) | IN CODA · n° 9 | in coda | — | — | RAPPORTO-giro608 |
 
 ## Storico — voci chiuse (547)
 
