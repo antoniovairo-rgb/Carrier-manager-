@@ -61517,6 +61517,7 @@ const getThisWeekMatchday=()=>{
   //   handler veri del gioco. Registrato a ogni render → closure sempre fresche.
   useEffect(()=>{if(_CPM_TEST&&typeof window!=='undefined'){
     window.__CPM_CAREER={
+      persGoals646:(q)=>{try{return persGoals(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 646] gli obiettivi personali VERI su un eroe qualsiasi (guardiano obiettivo-646) */
       goScreen:(sc)=>{try{setScreen(sc);return true;}catch(e){return "error:"+(e&&e.message);}},
       giudizi372:(o)=>{try{/* [giro 372] solo collaudo: i giudizi del mister calcolati dalle funzioni VERE del gioco sullo stato dato (o = sovrascritture) */
         const q={...player,...(o||{})},out={trust:Math.round(q.coachTrust||60),form:Math.round(q.form||70),morale:Math.round(q.morale||70),role:q.squadRole||null,grado:gradoFiducia372(q.coachTrust||60),barra:GRADINI235.fiducia.p[gradoFiducia372(q.coachTrust||60)],testi:[]};
@@ -61848,14 +61849,27 @@ const getThisWeekMatchday=()=>{
      record»: gol > della TUA scorsa stagione (history, immutabile in-season → target stabile); alla 1ª stagione
      pro deriva dall'obiettivo gol del club persistito (−2, floor 4); (b) «Media voto ≥6.7» su almeno 5 gare
      della stagione (matchHistory è stagionale). Verdetto al rollover, pattern pledge. */
+  /* [giro 646 · PO-811] L'OBIETTIVO PERSONALE NON SI RIFA' SUL BERSAGLIO DEL CLUB NUOVO. Alla prima stagione da pro il
+     bersaglio nasce dall'obiettivo gol del club (−2): dopo un trasferimento quell'obiettivo e' gia' riscalato sulle giornate
+     che restano (7.294, «col nuovo club»), e il personale ci ricalcolava sopra — 12+ diventava 4+. E subito dopo l'arrivo
+     (zero partite col club nuovo) `seasonSplitShare` rispondeva 1, quindi il conto prendeva anche i gol della maglia
+     precedente: «4+ gol — FATTO» il giorno della firma. Ora il trasferimento scrive `persBase646` {s, t: bersaglio pieno di
+     PRIMA, r: quota di stagione che resta, lo stesso riscalamento dell'obiettivo del club}; a stagione spezzata (un
+     obiettivo `clubScoped`) il bersaglio e' t×r e il conto e' quello della sola maglia attuale, da subito. Campo additivo,
+     scade da solo al cambio di stagione (nessun bump SAVE). Rosso __CPM_NO_G646 = com'era. Guardiano `npm run obiettivo-646`. */
+  const _g646=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G646);
+  const _persBase646=(p)=>{const hist=(p.history||[]).slice(-1)[0];
+    const clubGoalT=((p.seasonObjectives||[]).find(o=>o.type==="goals")||{}).target||8;
+    return hist?Math.max(4,(hist.goals||0)+1):Math.max(4,clubGoalT-2);};
   const persGoals=(p)=>{try{
     if((p.proStatus||"u18")!=="pro")return null;
     const hist=(p.history||[]).slice(-1)[0];
-    const clubGoalT=((p.seasonObjectives||[]).find(o=>o.type==="goals")||{}).target||8;
-    const _gT0=hist?Math.max(4,(hist.goals||0)+1):Math.max(4,clubGoalT-2);
+    const _pb646=(_g646()&&p.persBase646&&p.persBase646.s===(p.season||1))?p.persBase646:null;
+    const _gT0=_pb646?_pb646.t:_persBase646(p);
     /* [7.296.0] a stagione spezzata dal mercato il record si insegue col RITMO, non col totale pieno: bersaglio
        pro-rata sulla quota giocata qui e conto della sola maglia attuale (lo scarto lo da' `seasonCarry`). */
-    const _shP=seasonSplitShare(p),_spP=_objSpent(p),_split=_shP<1;
+    const _sc646=_g646()&&(p.seasonObjectives||[]).some(o=>o&&o.clubScoped);
+    const _shP=_pb646?clamp(+_pb646.r||1,0.2,1):seasonSplitShare(p),_spP=_objSpent(p),_split=_sc646?true:_shP<1;
     const gT=_split?Math.max(3,Math.round(_gT0*_shP)):_gT0;
     const _curG=_split?Math.max(0,(p.goals||0)-(_spP.g||0)):(p.goals||0);
     const rated=(p.matchHistory||[]).filter(m=>m&&typeof m.rating==="number");
@@ -66358,6 +66372,8 @@ const getThisWeekMatchday=()=>{
            partite, che e' il registro del club corrente — [6.45.0 RC] senza quel reset la dashboard mostrava le
            gare del VECCHIO club come risultati di stagione corrente e le guardie anti-doppione ci inciampavano. */
         matchHistory:[],seasonCarry:_carry293,
+        ...(((p.proStatus||"u18")==="pro"&&_g646())?{persBase646:{s:p.season||1,/* [giro 646] bersaglio personale pieno di PRIMA (al secondo trasferimento della stagione resta quello originale) */
+          t:(p.persBase646&&p.persBase646.s===(p.season||1))?p.persBase646.t:_persBase646(p),r:clamp((38-(p.week||1))/38,0.2,1)}}:{}),
         contract:_newContract98,coach:_newCoach98,coachTrust:50,...((()=>{/* [giro 94 D9 — rosso __CPM_NO_C3D9] la promessa dell'offerta entra in squadra: ruolo e fiducia del mister coerenti col minutaggio stimato che il giocatore ha letto prima di firmare */if(typeof window!=='undefined'&&window.__CPM_NO_C3D9)return {};const _m94=+tc.minutaggio||0;if(!(_m94>0))return {};const _r94=_m94>=70?'titolare':_m94>=45?'rotazione':'riserva';return {coachTrust:_r94==='titolare'?74:_r94==='rotazione'?60:50,squadRole:_r94,ruoloPromesso94:{r:_r94,s:p.season||1,min:_m94}};})()),loan:_newLoan,fitnessCoachRel:50,assistantCoachRel:50,teamChemistry:42,/* [7.325.0 collaudo PO con screenshot «appena arrivato nel nuovo club e' impossibile» — Preparatore 100, Vice-Mister 100, Chimica 100 il giorno dell'arrivo] i rapporti dello spogliatoio VECCHIO seguivano il giocatore nel trasloco: il mister ripartiva da 50, preparatore/vice/chimica no. Nel nuovo club preparatore e vice non ti conoscono (50 = neutro) e la chimica parte SOTTO il default 60 (42: sei il nuovo arrivato, il posto nello spogliatoio si guadagna). Stessa classe corretta anche su transizione pro e rientro dal prestito. */
         morale:clamp((p.morale||70)+(tc.moralBonus||10),0,100),growthBoost:(tc.growthBonus>0?{pct:tc.growthBonus,until:p.season||1}:p.growthBoost||null),/* [7.999.50] crescita dell'offerta fino a fine stagione */offerHistory:[...(p.offerHistory||[]),{club:tc.club.n,type:tc.type,season:p.season,accepted:true}],...((tc.salto323&&(p.proStatus||"u18")==="u18")?{/* [giro 323] salto a gennaio: riga di diario, Primavera contata a parte, decisione chiusa */
           diary:capDiary([...(p.diary||[]),{season:p.season||1,week:p.week||1,type:"story",e:"🚀",headline:"Promosso a gennaio",body:tc.salto323.tipo==="promozione"?`La prima squadra ti chiama a meta' stagione: lasci la Primavera dopo ${p.matches||0} presenze e ${p.goals||0} gol.`:`${tc.club.n} ti porta tra i professionisti a meta' stagione: lasci la Primavera dopo ${p.matches||0} presenze e ${p.goals||0} gol.`,color:TH.goldText}]),
