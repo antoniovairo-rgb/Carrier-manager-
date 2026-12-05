@@ -837,6 +837,16 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-807 | 05/12 11:50 | dal giro 626 (voce nuova): dopo un passaggio intercettato il pallone devia a caso (8-14 u/s) e la seconda scivolata lo insegue senza arrivarci (1,4-2,7 u su gi111 e gi47); decidere se il pallone resta al difensore o la seconda scivolata non parte | decisione (partita, difesa) | IN CODA |
 | PO-808 | 05/12 11:50 | dal giro 626 (voce nuova): nella seconda scivolata il corpo del difensore torna indietro di scatto di 3,4-3,7 u in un fotogramma (gi47, gi18), anche su main | difetto (partita, corpi) | IN CODA |
 | PO-809 | 05/12 11:50 | dal giro 627 (voce nuova): in teste-chiare-532 il braccio rosso esce «non giudicato» (11 teste su 12), anche su main | controlli (riparazione guardiano) | IN CODA |
+| PO-810 | 05/12 12:00 | dal giro 634 «bug ovunque» (voce nuova, alta: trasferimento accettato a mercato chiuso — l'offerta ufficiale resta aperta dopo la chiusura e il cambio club è immediato (consigliata: far scadere l'offerta alla chiusura) · il coordinatore chiede ad Antonio) | decisione (carriera, mercato) | IN CODA |
+| PO-811 | 05/12 12:00 | dal giro 634 «bug ovunque» (voce nuova, media: obiettivo personale ridotto dopo il trasferimento (12+ gol diventa 4+ e conta i gol del club precedente)) | difetto (carriera, obiettivi) | IN CODA |
+| PO-812 | 05/12 12:00 | dal giro 634 «bug ovunque» (voce nuova, media: calendario a griglia mescola le coppe col campionato, senza segno né legenda; la gara europea della sett. 23 non si vede) | difetto (carriera, calendario) | IN CODA |
+| PO-813 | 05/12 12:00 | dal giro 634 «bug ovunque» (voce nuova, media: «Il Predestinato» scatta con OVR 72 e fase astro senza guardare rendimento né popolarità (scelta sulle soglie)) | decisione (carriera, momenti) | IN CODA |
+| PO-814 | 05/12 12:00 | dal giro 634 «bug ovunque» (voce nuova, bassa: «Obiettivo: primi 6» accanto a distanza dalla zona Europa calcolata sul 7° posto) | difetto (carriera, club) | IN CODA |
+| PO-815 | 05/12 12:00 | dal giro 634 «bug ovunque» (voce nuova, bassa: «Investi un quarto del patrimonio» arrotonda per difetto (19% invece di 25%)) | difetto (carriera, patrimonio) | IN CODA |
+| PO-816 | 05/12 12:00 | dal giro 634 «bug ovunque» (voce nuova, bassa: Home dice «asse a memoria» con un compagno che Club mostra Conoscente 40%; Curva «Uno di passaggio» con popolarità Idolo 99) | difetto (carriera, spogliatoio) | IN CODA |
+| PO-817 | 05/12 12:00 | dal giro 634 «bug ovunque» (voce nuova, bassa: nome della fase europea diverso fra Calendario («Fase Eliminatoria») e Coppe («Ottavi», con ✅ che sembra superata)) | difetto (carriera, coppe) | IN CODA |
+| PO-818 | 05/12 12:00 | dal giro 634 «bug ovunque» (voce nuova, bassa: scheda «Prossima», striscia di forma solo sotto la squadra del giocatore e righe «Xª in classifica» ad altezze diverse) | grafica (Home) | IN CODA |
+| PO-819 | 05/12 12:00 | dal giro 634 «bug ovunque» (voce nuova, bassa: senza agentPlan l'obiettivo del procuratore si ricalcola a ogni apertura e resta +€0 (visto solo su carriera creata dal banco)) | difetto (carriera, procuratore) | IN CODA |
 
 ## Ricostruzione (fonti e regole di stato)
 
