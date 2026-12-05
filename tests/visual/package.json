@@ -948,7 +948,8 @@
     "allungo-605": "node allungo-605.mjs",
     "piede-598": "node piede-598.mjs",
     "gol-cross-601": "node gol-cross-601.mjs",
-    "gol-cronaca-608": "node gol-cronaca-608.mjs"
+    "gol-cronaca-608": "node gol-cronaca-608.mjs",
+    "righe-cronaca-618": "node righe-cronaca-618.mjs"
   },
   "dependencies": {
     "playwright": "^1.48.0",
