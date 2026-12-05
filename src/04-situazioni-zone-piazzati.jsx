@@ -880,6 +880,15 @@ function pickTelecronisti(seed){const i=Math.abs(hashStr(String(seed||"x")))%TEL
    stacco in corsa (header_diving), sterzata (dribble_outside), doppio passo (double_step) e roulette (roulette) come preparazione del
    doppio gesto, lancio smarcante (pass_lofted). Restano fuori, dichiarate: tackle/press e tackle/call (clip nulla in GESTI). */
 const _r068=()=>!(typeof window!=='undefined'&&window.__CPM_NO_REG068);
+/* [giro 623 PO-798, decisione PO 05/12 «Farli uscire anche in partita normale, ogni tanto e solo per chi ha dribbling alto»] MISURATO
+   (misura-623-vere, 6 partite vere su salvataggi con dribbling 55/68/86: 37 scene del motore, 0 con tacco o rabona; gesti-motore-068:
+   heel e cross_rabona raggiunti solo dal catalogo scritto). Tacco (fra le linee, spalle alla porta) e rabona (fascia) entrano nei
+   registri solo da dribbling 78 in su e solo in una quota delle scene, decisa dal SEME della scena (c.g623, nessun sorteggio in piu'):
+   12% a 78, 20% a 86, tetto 30%; in quella quota pesa 0,8 come un'opzione normale. Prima taratura (peso basso sempre, 0,15-0,30)
+   misurata male: 7 scene su 32-44 a dribbling 86 con ENTRAMBI i pesi, perche' in partita i registri hanno spesso 3-4 opzioni vive e
+   anche un peso piccolo entra fra le tre scelte. La quota col seme tiene la frequenza qualunque sia la forma del registro. Se la clip del gesto e' scollegata (gestoCollegato) l'opzione non esce. Nessun sorteggio in piu': cambia solo il
+   peso dentro la scelta seminata. Rosso __CPM_NO_G623. */
+const _w623=(c,g)=>{if(typeof window!=='undefined'&&window.__CPM_NO_G623)return 0;if(typeof gestoCollegato==='function'&&!gestoCollegato(g))return 0;const d=+(c&&c.drb)||0;if(d<78)return 0;const q=Math.min(0.3,0.12+(d-78)*0.01);return (+(c&&c.g623)||0)<q?0.8:0;};
 const P6_CONCLUSIONE=[
   {k:'potenza',l:'💥 Tiro di potenza',st:'tiro',b:-3,rew:'goal',fail:'miss',n:14,w:(c)=>1.2},
   {k:'piazzato',l:'🎯 Piazzato nell\'angolo basso',st:'tecnica',b:4,rew:'goal',fail:'miss',n:12,w:(c)=>c.press<1.5?1.4:0.9},
@@ -906,6 +915,7 @@ function _rew95(t){return (t&&t.drb&&!(typeof window!=='undefined'&&window.__CPM
 function _p6Costruisci(occ,player,seed,REG,c,titoli,intro,zones,ctx,tipo,ancora){
   let h=(seed>>>0)||1;const rnd=()=>{h=(Math.imul(h^(h>>>15),2246822507)+0x9e3779b9)>>>0;return (h>>>8)/16777216;};
   const stat=(k)=>{try{return +((player&&player.stats&&player.stats[k])||60);}catch(_e){return 60;}};
+  if(c&&typeof c==='object'){c.drb=stat('dribbling');c.g623=(Math.imul((seed>>>0)^0x5bd1e995,2654435761)>>>0)%1000/1000;}/* [giro 623 PO-798] il dribbling dell'eroe arriva ai pesi del registro */
   const pool=REG.map(t=>({t,w:t.w(c)*(0.6+stat(t.st)/100)*_pesoStile67(player,t)})).filter(o=>o.w>0);
   const scelte=[];
   while(scelte.length<3&&pool.length){const tot=pool.reduce((a,o)=>a+o.w,0);let r=rnd()*tot,i=0;for(;i<pool.length-1;i++){r-=pool[i].w;if(r<=0)break;}
@@ -971,6 +981,7 @@ const P6_SPALLE=[
   {k:'sponda',l:(c)=>'🤝 Sponda di prima per '+c.ric,st:'passaggio',b:3,rew:'assist',fail:'intercept',n:8,w:(c)=>c.ric?1.2:0},
   {k:'fallo',l:'😤 Resisti alla carica e cerca il fallo',st:'fisico',b:2,rew:'assist',fail:'intercept',n:9,w:(c)=>0.9},/* come «Dribbling provocatorio — il fallo c'è!» del catalogo: rew assist, falloCercato dal factory */
   {k:'potenza',l:'💥 Tiro di potenza di prima',st:'tiro',b:-6,rew:'goal',fail:'miss',n:14,w:(c)=>0.6},
+  {k:'tacco',l:(c)=>'🦶 Colpo di tacco per '+(c.ricVicino||'il compagno'),st:'tecnica',b:1,rew:'assist',fail:'intercept',n:10,w:(c)=>_w623(c,'tacco')},/* [giro 623 PO-798] */
 ];
 function scenaDalMotoreSpalle(occ,player,seed){
   try{if(typeof window!=='undefined'&&(window.__CPM_NO_P6S||window.__CPM_NO_P6))return null;}catch(_e){}
@@ -1007,6 +1018,7 @@ const P6_FASCIA=[
   {k:'sterzata',l:'🌀 Sterzata esterna e cross',st:'dribbling',b:-2,rew:'assist',fail:'intercept',n:15,w:(c)=>_r068()&&c.press>=1?0.7:0},
   {k:'doppiopasso',l:'🌀 Doppio passo e cross',st:'dribbling',b:-2,rew:'assist',fail:'intercept',n:15,w:(c)=>_r068()&&c.press>=1?0.7:0},
   {k:'appoggio',l:(c)=>'🤝 Appoggio corto per '+(c.ricVicino||'il compagno'),st:'passaggio',b:5,rew:'assist',fail:'intercept',n:7,w:(c)=>0.7},
+  {k:'rabona',l:'🦶 Cross di rabona',st:'tecnica',b:-3,rew:'assist',fail:'intercept',n:14,w:(c)=>_w623(c,'rabona')},/* [giro 623 PO-798] */
 ];
 const P6_LINEE=[
   {k:'filtrante',l:(c)=>'🎯 Filtrante per '+c.ric,st:'passaggio',b:2,rew:'assist',fail:'intercept',n:10,w:(c)=>c.ric?1.5:0},
@@ -1015,6 +1027,7 @@ const P6_LINEE=[
   {k:'fuori',l:'💥 Tiro da fuori',st:'tiro',b:-6,rew:'goal',fail:'miss',n:14,w:(c)=>c.press<2?1:0.6},
   {k:'conduci',l:'🏃 Conduci palla al piede e tira',st:'velocità',b:-2,rew:'goal',fail:'intercept',n:16,w:(c)=>c.press<1.5?1:0.5},
   {k:'finta',l:'🌀 Finta e cambio di passo',st:'dribbling',b:0,rew:'assist',fail:'intercept',n:14,w:(c)=>c.press>=1?1:0.6,drb:1},/* [giro 95 D2] drb: si gioca da dribbling (_rew95) */
+  {k:'tacco',l:(c)=>'🦶 Colpo di tacco per '+(c.ricVicino||'il compagno'),st:'tecnica',b:1,rew:'assist',fail:'intercept',n:10,w:(c)=>c.ricVicino?_w623(c,'tacco'):0},/* [giro 623 PO-798] */
 ];
 function scenaDalMotoreFascia(occ,player,seed){
   try{if(typeof window!=='undefined'&&(window.__CPM_NO_P6F||window.__CPM_NO_P6))return null;}catch(_e){}
