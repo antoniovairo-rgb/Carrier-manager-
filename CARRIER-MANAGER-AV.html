@@ -31310,6 +31310,25 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
           }catch(_eCin){}
         }
         _animLodStats.frames++;_animLodStats.lastFrameUpdates=0;
+        /* [giro 654 PO-837 — LA CADUTA FERMA L'EROE. Decisione PO 5/12 19:43 («Si', la caduta lo ferma»). Rosso __CPM_NO_G654, guardiano caduta-654]
+           MISURATO (giro 631): sul fallo subito l'eroe cadeva continuando a correre, ~5 u in avanti mentre andava giu', perche' l'orologio della
+           caduta (7.999.8) cambia solo la clip: nessuno fermava la sua guida (driver ordinario / copione), che continuava a portarlo verso il
+           bersaglio della scena. Ora, da quando l'eroe comincia a cadere fino a fine rialzata (orologio 0 → 4,4 s), la sua posizione e' fissata
+           al punto in cui e' caduto piu' una scivolata che si spegne in fretta (velocita' del momento × 0,12 s, tetto 0,6 u): l'inerzia di chi
+           inciampa, non la corsa. Qui, dopo TUTTE le guide e prima di copiare la posizione sui corpi: chi guida l'eroe non lo puo' spostare.
+           Solo coi corpi accesi (come il giro 631): a corpi spenti (banco del gate) la scena resta quella di prima. */
+        {const _c654=sr.current._cad8T,_on654=_c654>0&&_c654<4.4&&hero&&hero._glbDriven&&isResult;const _hp654=sr.current._hp654;
+          if(_on654){let L=sr.current._h654;if(!L||L.k!==P.hlSitKey||_c654<L.c){let vx=0,vz=0;if(_hp654&&_hp654.k===P.hlSitKey&&aDt>1e-4){vx=(hero.position.x-_hp654.x)/aDt;vz=(hero.position.z-_hp654.z)/aDt;const _v=Math.hypot(vx,vz);if(_v>9){vx*=9/_v;vz*=9/_v;}}
+              L=sr.current._h654={k:P.hlSitKey,x0:hero.position.x,z0:hero.position.z,vx,vz,t0:_c654,c:_c654,d:0,dp:0,p0:null};
+              if(typeof window!=='undefined'&&Array.isArray(window.__CPM_G654)&&window.__CPM_G654.length<60){try{window.__CPM_G654.push({k:P.hlSitKey,v:+Math.hypot(vx,vz).toFixed(2),d:0,dp:0,c:+_c654.toFixed(3),no:window.__CPM_NO_G654?1:0});}catch(_e){}}}
+            L.c=_c654;
+            if(!(typeof window!=='undefined'&&window.__CPM_NO_G654)){const _e=1-Math.exp(-Math.max(0,_c654-L.t0)/0.12);let dx=L.vx*0.12*_e,dz=L.vz*0.12*_e;const _m=Math.hypot(dx,dz);if(_m>0.6){dx*=0.6/_m;dz*=0.6/_m;}
+              hero.position.x=L.x0+dx;hero.position.z=L.z0+dz;hero._hvx=0;hero._hvz=0;hero._px=hero.position.x;hero._pz=hero.position.z;}
+            if(typeof window!=='undefined'&&Array.isArray(window.__CPM_G654)&&window.__CPM_G654.length&&_c654<=2.45){try{/* [giro 654] testimone (solo banco, in entrambi i bracci): quanto si sposta in pianta l'eroe dal punto in cui comincia a cadere, fino a fine «a terra» (orologio 2,45 s): radice e bacino del corpo disegnato */
+              const W=window.__CPM_G654[window.__CPM_G654.length-1];L.d=Math.max(L.d,Math.hypot(hero.position.x-L.x0,hero.position.z-L.z0));W.d=+L.d.toFixed(3);W.c=+_c654.toFixed(3);if(window.__CPM_G654TR){const T=(W.tr=W.tr||[]);if(T.length<150)T.push([+_c654.toFixed(2),+hero.position.x.toFixed(2),+hero.position.z.toFixed(2)]);}
+              const _a=glbAvatars&&glbAvatars.find(a=>a&&a.proc===hero);if(_a){if(_a._pel654===undefined)_a._pel654=_findBone904(_a.visualRoot||_a.root,/(^|[^a-z])pelvis$|Hips$/i)||null;if(_a._pel654){const _v=new THREE.Vector3().setFromMatrixPosition(_a._pel654.matrixWorld);if(!L.p0)L.p0={x:_v.x,z:_v.z};L.dp=Math.max(L.dp,Math.hypot(_v.x-L.p0.x,_v.z-L.p0.z));W.dp=+L.dp.toFixed(3);}}}catch(_e){}}}
+          else if(!(_c654>0))sr.current._h654=null;
+          sr.current._hp654=hero?{k:P.hlSitKey,x:hero.position.x,z:hero.position.z}:null;}
         for(let _ai=0;_ai<glbAvatars.length;_ai++){const _a=glbAvatars[_ai],_p=_a.proc,_gdx=_p.position.x-_a.lx,_gdz=_p.position.z-_a.lz,_gsp=Math.hypot(_gdx,_gdz);
           /* [7.999.7] TESTIMONE DEL PATTINAMENTO DEI PIEDI (sola lettura, acceso solo da __CPM_PIEDI_REC). Definizione da OmniControl
              (ICLR 2024): quota di fotogrammi in cui un piede a terra (sotto 5 cm) scivola oltre 2,5 cm. Tradotta in velocita' perche' qui
