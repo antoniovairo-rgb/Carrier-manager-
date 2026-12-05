@@ -48,7 +48,14 @@ Casi senza deviazione, per scelta: tiri cortissimi (corda 1,3-3 u, eroe dentro l
 contatto); difensore che non arriva in tempo.
 
 ## Controlli girati
-CATENA_IN_CORSA
+Catena `node ci-runner.mjs giro deviazione-628 piede-598 difesa-343 scivolate-381 reazione-252 squad-react validate-situations` sul
+codice finale (commit 7e566a8): **24/24 verdi**, nessun passo instabile: deviazione-628 303 s · piede-598 512 s · difesa-343 287 s ·
+scivolate-381 849 s · reazione-252 462 s · squad-react · validate-situations **14/14, impronta 00001505** (909 s) · le 17 sentinelle
+(mappa-unica, test:logic, save-compat, replay, migrazione-194, design-system, tema-unico, griglia-mobile, render-3d-023, tunnel-285,
+home-298, web-237, career-critical, battito-264, partita-vera, gk-dive-sync, schermate-97). `check-src` verde, `mappa-unica` verde.
+Prima stesura scartata (dichiarata): il testimone non registrava nulla perché anche l'arco del tiro in highlight porta `ballArcIsBG`
+acceso; tolta quella condizione. File rigenerati dai controlli (collaudo-grafico, STABILITA.json) rimessi com'erano, non nel giro.
+Non girati: catena `notte` e mappa intera (le fa il treno); goal-postarc e outcome-not-goal (toccano l'arco del tiro: consigliati al treno).
 
 ## Foto
 `docs/sviluppo/giro628/628-prima-dopo-deviazione.jpg` (anche in /mnt/project-files/giro628/), sonda `tests/visual/foto-628.mjs`:
