@@ -3057,6 +3057,17 @@ const LEAGUE_NEWS_TEMPLATES=[
 //   FASE DI CARRIERA: classifica il giocatore in un arco di vita (astro emergente → titolare → stella → bandiera →
 //   veterano → lotta) così i MOMENTI esclusivi e le opportunità capitano «solo a te, ora». Puro/deterministico.
 //   Priorità: giovinezza → difficoltà (riserva) → fama globale → fedeltà pluriennale → età → default titolare.
+/* [giro 649 PO-813, scelta di Antonio 05/12 18:46 «Più requisiti»] «Il Predestinato» (prime pagine: «È LUI il predestinato») era
+   scattato con popolarita' 29/100, in rotazione e col club al 9° posto: guardava solo OVR >= 72 e fase astro. Ora vuole anche
+   la popolarita' almeno al gradino sopra «Conosciuto» (Apprezzato, >= 40: stesse soglie dei gradini in Home, GRADINI235) e il
+   rendimento da titolare: media voto >= 6,8 nelle ultime 5 partite della stagione (la soglia del «titolare» di calcSquadRole),
+   con almeno 5 partite. Rosso __CPM_NO_G649 = regola di prima. Guardiano `npm run predestinato-649`. */
+const POP_PRED649=40,VOTO_PRED649=6.8;
+function rendimentoTitolare649(p){const mh=((p&&p.matchHistory)||[]).filter(m=>m&&typeof m.rating==="number");if(mh.length<5)return false;
+  const r=mh.slice(-5);return r.reduce((s,m)=>s+m.rating,0)/r.length>=VOTO_PRED649;}
+function predestinatoVecchio649(p){return !!p&&(p.proStatus||"u18")==="pro"&&careerPhase(p)==="astro"&&(p.ovr||60)>=72&&(p.season||1)>=2;}/* [7.161.0 M2] gate pro: careerPhase ritorna «astro» anche per gli U18 */
+function predestinato649(p){const v=predestinatoVecchio649(p);if(typeof window!=="undefined"&&window.__CPM_NO_G649)return v;
+  return v&&(p.popularity||0)>=POP_PRED649&&rendimentoTitolare649(p);}
 function careerPhase(p){try{
   if(!p||(p.proStatus||"u18")!=="pro")return "astro";
   const age=p.age||18,pop=p.popularity||20,role=p.squadRole||"rotazione",trust=p.coachTrust||60;
@@ -3272,7 +3283,7 @@ const CAREER_MOMENTS=[
   //   coachTrust/popularity/value/fatigue/bank/chem/transferListed).
   // ── ASTRO (giovane predestinato) ──
   {id:"cm_astro_predestinato",name:"Il Predestinato",phase:"astro",tier:"epico",
-   trigger:(p)=>(p.proStatus||"u18")==="pro"&&careerPhase(p)==="astro"&&(p.ovr||60)>=72&&(p.season||1)>=2/* [7.161.0 M2] gate pro: careerPhase ritorna «astro» anche per gli U18 */,
+   trigger:(p)=>predestinato649(p)/* [giro 649 PO-813] i requisiti stanno in predestinato649 (sopra careerPhase) */,
    prob:0.09,
    txt:"📰 Prime pagine: «È LUI il predestinato». A {AGE} anni sei il volto del futuro. Il peso dell'etichetta è enorme quanto il talento.",
    choices:[
@@ -3371,6 +3382,7 @@ if(typeof window!=='undefined'&&!window.__CPM_STORE_BUILD&&/[?&]cpmtest=1\b/.tes
   window.__CPM_MOMENTS=CAREER_MOMENTS;
   window.__CPM_IMPULSES=WEEKLY_IMPULSES;
   window.__CPM_impulseFreshBucket=impulseFreshBucket;
+  window.__CPM_PRED649=function(p){try{return {nuovo:!!predestinato649(p),vecchio:!!predestinatoVecchio649(p),pop:p.popularity||0,tit:rendimentoTitolare649(p),fase:careerPhase(p)};}catch(e){return "err:"+(e&&e.message);}};/* [giro 649] solo collaudo */
   window.__CPM_eligibleMoments=function(p){try{const fired=(p&&p.momentsFired)||[];return CAREER_MOMENTS.filter(m=>!fired.includes(m.id)&&m.trigger(p)).map(m=>({id:m.id,phase:m.phase||null,tier:m.tier||"raro"}));}catch(e){return "err:"+(e&&e.message);}};
 }
 
