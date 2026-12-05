@@ -953,6 +953,7 @@
     "serata-535": "node serata-535.mjs",
     "difesa-582": "node difesa-582.mjs",
     "allungo-605": "node allungo-605.mjs",
+    "allungo-629": "node allungo-629.mjs",
     "piede-598": "node piede-598.mjs",
     "fallo-631": "node fallo-631.mjs",
     "gol-cross-601": "node gol-cross-601.mjs",
