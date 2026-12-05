@@ -70,8 +70,16 @@ async function partita(i, braccio, rosso) {
   out.errori = errs.slice(0, 3); await page.close(); return out;
 }
 const R = [];
-for (const rosso of [false, true]) for (const br of ['giocatore', 'pilota']) for (let i = 0; i < NP; i++) {
+/* [giro 625 PO-800] VIVAIO per il braccio rosso: dalla 7.999.250 nella partita p0 la scheda del salto nasce al 70' a ridosso di una scena
+   e la scelta automatica arriva al 71': col blocco tolto il cronometro corre 1 minuto, dentro la tolleranza del verde → «il difetto non si
+   vede» (treno grande del 5/12 e banco). Come il giro 603: il rosso gioca p0, poi altri nomi (p1, p2, …, fino a CPM_TENT625) finche' una
+   partita mostra il cronometro che corre oltre 1 minuto. Il verde resta p0..CPM_PARTITE-1. Soglie invariate. */
+const TENT625 = +(process.env.CPM_TENT625 || 8);
+/* ordine del rosso: prima p2 (sulla 7.999.254 scheda aperta 7'-11' col blocco tolto: 4 minuti), poi gli altri */
+const ORD625 = [2, ...Array.from({ length: Math.max(NP, TENT625) }, (_, j) => j).filter(j => j !== 2)];
+for (const rosso of [false, true]) for (const br of ['giocatore', 'pilota']) for (let ii = 0; ii < (rosso ? ORD625.length : NP); ii++) { const i = rosso ? ORD625[ii] : ii;
   if (br === 'pilota' && (rosso || process.env.CPM_PILOTA !== '1')) continue;
+  if (rosso && R.some(o => o.rosso && o.maxMin > 1)) break;
   const o = await partita(i, br, rosso); R.push(o);
   console.log((rosso ? 'ROSSO ' : 'VERDE ') + br + ' p' + i + ' · fine ' + o.finita + ' · schede a schermo ' + o.mostrate + ' · arrivate al motore ' + (o.scelte || []).length + ' ' + JSON.stringify(o.scelte) + ' · minuti a scheda aperta max ' + o.maxMin + ' (schermo ' + o.maxMinDom + ' · motore ' + o.maxMinMot + ')' + ' · aperte ' + JSON.stringify((o.aperte || []).map(a => a.da + '-' + a.a + (a.alFischio ? ' FISCHIO' : ''))) + ' · timer armati/scaduti ' + o.tmr + '/' + o.fire + ' · salto ' + (o.salto ? o.salto.daMin + "'→" + SALTO_A + "' " + SALTO_PT.join('-') + (o.salto.ok ? '' : ' FALLITO') : 'no') + ' · finale ' + (o.punteggio ? o.punteggio.home + '-' + o.punteggio.away : '?') + (o.errore ? ' · ERRORE ' + o.errore : '') + (o.errori.length ? ' · pageerror ' + o.errori.join(' | ') : ''));
 }
