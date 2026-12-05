@@ -7434,7 +7434,7 @@ const getThisWeekMatchday=()=>{
       {weekEvent&&<div style={{position:"fixed",top:70,left:"50%",transform:"translateX(-50%)",background:TH.card,border:"1px solid "+TH.cardBorder,color:TH.text,padding:"12px 20px",borderRadius:RAD.md,fontSize:FS.small,fontWeight:600,zIndex:9998,boxShadow:TH.shadow,maxWidth:340,textAlign:"center"}}>{weekEvent.txt}</div>}
       {/* Sprint 74: Jersey number picker modal */}
       {jerseyPickModal&&(()=>{
-        const avail=_getAvailNums(player.club,player.season||1,player.coachTrust||50,player.fanLegend||[]);
+        const avail=_getAvailNums(player.club,player.season||1,player.coachTrust||50,player.fanLegend||[],player.jerseyNum||10);
         const sac=(player.fanLegend||[]).filter(f=>f.clubId===player.club?.id).reduce((m,f)=>Math.max(m,f.seasons||0),0);
         const pri=Math.min(100,(player.coachTrust||50)*0.5+sac*10);
         const priLabel=pri>=70?"Alta (qualsiasi numero)":pri>=40?"Media (nr. ≥10)":"Bassa (nr. ≥20)";
@@ -7449,7 +7449,7 @@ const getThisWeekMatchday=()=>{
               <div style={{background:TH.bg,borderRadius:RAD.sm,padding:"7px 11px",marginBottom:9,fontSize:FS.caption,color:TH.muted}}>
                 <div>Priorità: <strong style={{color:pri>=70?"#4ade80":pri>=40?"#fbbf24":"#f87171"}}>{priLabel}</strong></div>
                 <div style={{marginTop:4}}>Stagioni al club: {sac} · Fiducia mister: {player.coachTrust||50}</div>
-                <div style={{marginTop:4,color:"#60a5fa"}}>Numeri disponibili: {avail.length}/89</div>
+                <div style={{marginTop:4,color:"#60a5fa"}}>Numeri disponibili: {avail.length}{(typeof window!=='undefined'&&window.__CPM_NO_G639)?"/89":""}</div>{/* [giro 639 PO-823] i compagni ora hanno 23 numeri veri: il totale non e' piu' 89 */}
               </div>
               {/* Sprint 81 — preview of selected number before confirming */}
               {pendingJerseyNum!==null&&(
@@ -10887,13 +10887,15 @@ const getThisWeekMatchday=()=>{
         const _jNum=player.jerseyNum||10;
         const _numPool=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].filter(n=>n!==_jNum);
         let _rni=0;
+        /* [giro 639 PO-823] i numeri veri della rosa (maglie600) col numero dell'eroe riservato; rosso __CPM_NO_G639: 1..23 in fila */
+        const _M600=(typeof maglie600==="function")?maglie600(club,player.season||1,_jNum):null;
         const roster=_rosterRaw.map((pl,i)=>{
           if(i===10)return{...pl,name:player.name,role:player.position||pl.role,jerseyNum:_jNum};
-          return{...pl,jerseyNum:_numPool[_rni++]||i+1};
+          return{...pl,jerseyNum:_M600?_M600[i]:(_numPool[_rni++]||i+1)};
         });
         /* [7.999.49 parte A] il titolare dello slot che prende l'eroe non sparisce: e' un compagno vero (lo spogliatoio
            lo pesca da qui, syncTeammateNames) e va in panchina col primo numero libero */
-        if(_rosterRaw[10])roster.push({..._rosterRaw[10],jerseyNum:_numPool[_rni++]||24});
+        if(_rosterRaw[10])roster.push({..._rosterRaw[10],jerseyNum:_M600?_M600[10]:(_numPool[_rni++]||24)});
         const wage=player.contract?.wage||0;
         const exp=player.contract?.expiresAtSeason||((player.season||1)+1);
         const dur=player.contract?.duration||0;

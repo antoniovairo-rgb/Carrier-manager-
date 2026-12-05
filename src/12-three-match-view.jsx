@@ -1760,6 +1760,8 @@ function ThreeMatchView(props){
       const mesh=mkP(col,false,i+1,_ri);
       mesh.position.set(G2X(pl.x),0,G2Z(pl.y));mesh._px=mesh.position.x;mesh._pz=mesh.position.z;if(pl.gk)mesh._isGk=true;/* [7.153.0] portiere → ready stance in animOne */
       let _num;if(pl.gk)_num=1;else if(isHome){if(_hN===_heroN)_hN++;_num=_hN++;}else _num=_aN++;// salta il numero dell'eroe tra i compagni
+      if(pl.num&&!(typeof window!=='undefined'&&window.__CPM_NO_G639))_num=pl.num;/* [giro 639 PO-823] il numero della rosa (matchPlayers.num) */
+      try{if(typeof window!=='undefined'&&window.__CPM_W_MAGLIE){const W=window.__CPM_W_MAGLIE;(W.p=W.p||[]).push({t:isHome?0:1,gk:pl.gk?1:0,n:pl.name||"",num:_num});}}catch(_eWm){}/* [giro 639 PO-823] testimone inerte (solo se la sonda lo arma) */
       mesh._num=_num;mesh._name=pl.name||"";mesh._nf=pl.nf||"";/* [giro 240 PO-500] nome intero: la chiave della figurina */{const _bnp=_mkNumPlane(_num,mesh._name);_bnp.position.set(0,1.16,-0.2);_bnp.rotation.y=Math.PI;mesh.add(_bnp);}// [7.132.0] NUMERO sulla schiena (procedurale/gate; nascosto in GLB con la mesh proc)
       scene.add(mesh);players.push({mesh,team:pl.team,gk:!!pl.gk,num:_num});
       if(pl.gk&&pl.team==='away')awayGkMesh=mesh; // CIN-2

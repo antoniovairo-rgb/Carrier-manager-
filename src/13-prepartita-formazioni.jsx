@@ -996,7 +996,7 @@ function FormationView({homeTeam,awayTeam,player,homeRoster,awayRoster,onContinu
     const h=e=>{if(_scrive386(e))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();onContinue();}};
     window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h);
   },[onContinue]);
-  const hRoster=homeRoster||generateTeamRoster(homeTeam,player?.season||1).map((r,i)=>i===10?{name:player?.name||"Tu",role:"ATT",...(r.ln!=null?{ln:r.ln}:{})}:r);
+  const hRoster=homeRoster||(r0=>(typeof rosaConEroe600==="function")?rosaConEroe600(r0,homeTeam,player?.season||1,player?.jerseyNum||10,player?.name||"Tu"):r0)(generateTeamRoster(homeTeam,player?.season||1).map((r,i)=>i===10?{name:player?.name||"Tu",role:"ATT",...(r.ln!=null?{ln:r.ln}:{})}:r));
   const aRoster=awayRoster||generateTeamRoster(awayTeam,player?.season||1);
   // Home: hero (last slot) = player jersey num, teammates = 1-15 excluding hero's num
   const _heroNum=player?.jerseyNum||10;
@@ -1005,6 +1005,10 @@ function FormationView({homeTeam,awayTeam,player,homeRoster,awayRoster,onContinu
   const withNums=(roster,isHome=false)=>{
     // Check if player is in this roster (by name at index 10)
     const playerInRoster=roster[10]&&roster[10].name===player?.name;
+    /* [giro 639 PO-823] ogni giocatore porta il SUO numero di maglia (generateTeamRoster/maglie600; la rosa dell'eroe gia' col suo numero
+       riservato, rosaConEroe600). Rosa senza numeri o rosso __CPM_NO_G639: la numerazione per posizione di sempre, qui sotto. */
+    if(!(typeof window!=='undefined'&&window.__CPM_NO_G639)&&roster.some(p=>p&&p.num)){
+      return roster.map((p,i)=>(playerInRoster&&i===10)?{...p,num:_heroNum}:p);}
     if(!isHome){
       if(playerInRoster){
         // Player in away roster: assign _heroNum to player, skip for teammates
