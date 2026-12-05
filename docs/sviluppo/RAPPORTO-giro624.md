@@ -66,7 +66,19 @@ prima · dopo.
 
 ## Catena
 
-CATENA_IN_CORSO
+`node ci-runner.mjs giro teste-624 teste-597 teste-568 barba-589 stempiati-554 capelli-526 volti-507 teste-chiare-532 teste-502 teste-470
+teste-496` (+ 17 sentinelle), dentro il turno con attese in primo piano, sul codice finale (build ricomposto, `check-src` ok): **27/28 verdi**.
+Verdi: teste-624 57 s · teste-597 69 s · teste-568 56 s · barba-589 127 s · stempiati-554 34 s · capelli-526 416 s · volti-507 752 s ·
+teste-chiare-532 403 s · teste-502 209 s · teste-496 228 s · mappa-unica · test:logic · save-compat 113 s · replay · migrazione-194 ·
+design-system · tema-unico · griglia-mobile 195 s · render-3d-023 · tunnel-285 201 s · home-298 · web-237 · career-critical 443 s ·
+battito-264 319 s · partita-vera 388 s · gk-dive-sync · schermate-97.
+
+**Rosso: teste-470 (3 su 3), NON di questo giro.** Stesse 9 prove fallite + 1 non giudicata del rapporto 597 («barba di lato presente»,
+«pelle di lato», D4 non giudicato): vengono dalla basetta del giro 589 (verde con `__CPM_NO_G589`, identico col 597 spento; misurato
+nel giro 597 e segnalato al treno). Nessuna di quelle prove guarda i capelli lunghi.
+
+I file che la catena riscrive da se' (`docs/collaudo-grafico/`, `docs/governo/STABILITA.json`) riportati com'erano. Non girati qui: gli altri
+guardiani della riga di src/16 (serata, ritiro, volti-neri-515, ...): li gira il trenino. In partita la tenda non e' stata misurata a parte.
 
 ## Cosa resta aperto (al PO)
 
