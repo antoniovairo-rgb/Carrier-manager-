@@ -1,28 +1,42 @@
 {
- "versione": "7.999.255",
- "precedente": "7.999.254",
- "quando": "2026-12-05T09:15:00Z",
+ "versione": "7.999.257",
+ "precedente": "7.999.255",
+ "quando": "2026-12-05T14:50:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro604-orbite-tramonto in main (7.999.255)",
-  "Unione sviluppo/giro606-viso-carr in main (7.999.255)",
-  "Unione sviluppo/giro608-gol-cronaca in main (7.999.255)",
-  "Unione sviluppo/giro609-censimento-salti in main (7.999.255)",
-  "Unione sviluppo/giro611-rami-fuori-main in main (7.999.255)",
-  "Unione sviluppo/giro607-intercetto-gi158 in main (7.999.255)",
-  "Unione sviluppo/giro605-allungo-eroe in main (7.999.255)"
+  "Unione sviluppo/giro616-cornice-ritratti in main (7.999.256)",
+  "Unione sviluppo/giro599-barba-basette in main (7.999.256)",
+  "Unione sviluppo/giro597-testa-brizzolati in main (7.999.256)",
+  "Unione sviluppo/giro610-registro-offerte in main (7.999.256)",
+  "Unione sviluppo/giro613-firma-classifica in main (7.999.256)",
+  "Unione sviluppo/giro615-rivale-stagioni in main (7.999.256)",
+  "Unione sviluppo/giro617-testa342 in main (7.999.256)",
+  "Unione sviluppo/giro574-mister-abito in main (7.999.256)",
+  "Unione sviluppo/giro614-rigore-fuori in main (7.999.256)",
+  "Unione sviluppo/giro619-sonda-598-esito in main (7.999.256)",
+  "Unione sviluppo/giro621-mercato-in-cima in main (7.999.256)",
+  "Unione sviluppo/giro612-rossi-treno in main (7.999.257)",
+  "Unione sviluppo/giro622-altezza-mister in main (7.999.257)",
+  "Unione sviluppo/giro618-righe-cronaca in main (7.999.257)",
+  "Unione sviluppo/giro620-basetta-chiara in main (7.999.257)",
+  "Unione sviluppo/giro624-capelli-lunghi in main (7.999.257)",
+  "Unione sviluppo/giro625-guardiani-partite-nuove in main (7.999.257)",
+  "Unione sviluppo/giro627-guance-tramonto in main (7.999.257)",
+  "Unione sviluppo/giro623-tacco-rabona in main (7.999.257)",
+  "Unione sviluppo/giro626-pallonetto-gi47 in main (7.999.257)",
+  "Unione claude/project-thread-wwkxci (giro 634, bug ovunque) in main (7.999.257)"
  ],
- "nota": "Orbite al tramonto; gol ambientali non persi in cronaca; intercetto e allungo sul pallone; controlli riparati. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Barba e teste come la figurina, capelli lunghi F, guance al tramonto, mercato in cima, mister, tacco e rabona in partita, intercetto sul pallonetto, cronaca, caccia ai bug. Contiene la 256. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 26,
-  "verdi": 26,
-  "dettaglio": "ci-runner giro orbite-604 macchie-556 pelle-606 pelle-240 gol-cronaca-608 piede-598 allungo-605 ball-jump-census validate-situations + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
+  "guardiani": 42,
+  "verdi": 41,
+  "dettaglio": "ci-runner giro su 25 guardiani della zona + 17 sentinelle (validate-situations 14/14 incluso); rosso tempo-138 = PO-804 (difetto vero, riparato dal giro 636 nella 258); 7.999.256: 12 guardiani verdi prima del riavvio della macchina; rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-05T09:15:00Z"
+ "data": "2026-12-05T14:50:00Z"
 }
