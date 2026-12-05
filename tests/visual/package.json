@@ -965,6 +965,7 @@
     "piede-598": "node piede-598.mjs",
     "fallo-631": "node fallo-631.mjs",
     "interventi-650": "node interventi-650.mjs",
+    "caduta-654": "node caduta-654.mjs",
     "deviazione-628": "node deviazione-628.mjs",
     "scatto-638": "node scatto-638.mjs",
     "angolo-642": "node angolo-642.mjs",
