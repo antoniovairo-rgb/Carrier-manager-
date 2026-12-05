@@ -968,6 +968,7 @@
     "deviazione-628": "node deviazione-628.mjs",
     "scatto-638": "node scatto-638.mjs",
     "angolo-642": "node angolo-642.mjs",
+    "angolo-653": "node angolo-653.mjs",
     "gol-cross-601": "node gol-cross-601.mjs",
     "gol-cronaca-608": "node gol-cronaca-608.mjs",
     "righe-cronaca-618": "node righe-cronaca-618.mjs"
