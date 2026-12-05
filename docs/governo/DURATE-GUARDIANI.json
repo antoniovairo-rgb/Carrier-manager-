@@ -38,7 +38,7 @@
  ],
  "totale": {
   "guardiani": 483,
-  "somma_s": 155425,
+  "somma_s": 155845,
   "per_fonte": {
    "rapporti": 154,
    "runner": 181,
@@ -197,8 +197,13 @@
    }
   },
   "allargati-423": {
-   "s": 300,
-   "fonte": "stimata"
+   "s": 720,
+   "fonte": "rapporti",
+   "rapporti": {
+    "da": [
+     "RAPPORTO-giro648.md"
+    ]
+   }
   },
   "analisi-217": {
    "s": 13,
