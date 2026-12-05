@@ -2096,7 +2096,7 @@ function ThreeMatchView(props){
         out.push({i,epx,epz,epy,eroe:!!(a.proc&&a.proc._isHero),gk:!!a._isGk,clip:act.getClip().name,t:+(act.time/Math.max(1e-3,act.getClip().duration)).toFixed(3),w:+act.getEffectiveWeight().toFixed(2),
           src:(a.proc&&a.proc._src598&&(a.proc._src598[1]==null||a.proc._src598[1]===(propsRef.current&&propsRef.current.hlSitKey)))?a.proc._src598[0]:null,fx:a.proc?+(a.proc.rotation.y).toFixed(2):null,fpx,fpz,fpy,brain:(a.proc&&a.proc._brainG&&a.proc._brainG.nomi)?String(a.proc._brainG.nomi[0]):null,mfx:!!(sr.current._mateFx&&sr.current._mateFx.mesh===a.proc),opp:!!(oppMesh&&oppMesh===a.proc&&oppActType==='opp_tackle'),rx:+a.root.position.x.toFixed(2),rz:+a.root.position.z.toFixed(2),bx:bp?+bp.x.toFixed(2):null,bz:bp?+bp.z.toFixed(2):null,corpo:u.y==null?null:+u.y.toFixed(3),suola:f.y==null?null:+f.y.toFixed(3),ry:+a.root.position.y.toFixed(3),piedePalla:pd==null?null:+pd.toFixed(3),pallaY:bp?+bp.y.toFixed(3):null});});
       const _P605=propsRef.current||{},_T605=_P605.hlDefTraj||null;/* [giro 605] contesto della scena difensiva (sola lettura): esito, descrittore, gol subito, testimone del blocco 605 */
-      return {fase:(propsRef.current&&propsRef.current.matchPhase)||null,sk:(propsRef.current&&propsRef.current.hlSitKey)||null,ok:_P605.hlSuccess,dk:_T605?(_T605.kind||null):null,og:!!(_T605&&_T605.toOwnGoal),inb:_T605?(_T605.inbound||null):null,dg:_P605.hlDefGesto||null,g629:sr.current._g629?{f:sr.current._g629.f,u0:sr.current._g629.u0,up:sr.current._g629.up,salto:+(+sr.current._g629.salto).toFixed(3),pas:sr.current._g629.pas}:null,g605:sr.current._g605||null,corpi:out};}catch(e){return {errore:String(e&&e.message)};}};
+      return {fase:(propsRef.current&&propsRef.current.matchPhase)||null,sk:(propsRef.current&&propsRef.current.hlSitKey)||null,ok:_P605.hlSuccess,dk:_T605?(_T605.kind||null):null,og:!!(_T605&&_T605.toOwnGoal),inb:_T605?(_T605.inbound||null):null,dg:_P605.hlDefGesto||null,g644:sr.current._g644?{B:sr.current._g644.B,f:sr.current._g644.f,d0:sr.current._g644.d0}:null,g629:sr.current._g629?{f:sr.current._g629.f,u0:sr.current._g629.u0,up:sr.current._g629.up,salto:+(+sr.current._g629.salto).toFixed(3),pas:sr.current._g629.pas}:null,g605:sr.current._g605||null,corpi:out};}catch(e){return {errore:String(e&&e.message)};}};
     /* [7.999.7 IL PASSO SEGUE LA VELOCITA' — scelta PO: «correggi, giudico a occhio». Rosso __CPM_NO_PASSO7]
        La cadenza della corsa era una formula fissa (0,62 + velocita'*0,185, scelta a mano): se il ciclo delle gambe non corrisponde
        allo spostamento, il piede d'appoggio scivola per forza. Qui si misura UNA volta per clip, su un clone fuori scena, quanto scorre
@@ -5879,7 +5879,28 @@ function ThreeMatchView(props){
            const _mid41=(_arcSrcZ+_btZ)*0.5;const _sgn41=(_mid41*_pz41>=0)?1:-1;/* pancia verso l'ESTERNO (via dal centro porta) */
            const _amp41=Math.min(2.6,_cl41*0.14)*_sgn41*Math.sin(_au*Math.PI);
            ball.position.x+=_px41*_amp41;ball.position.z+=_pz41*_amp41;
-         }}
+         }
+         /* [giro 644 PO-828 — IL GOL SUBITO NON PASSA DENTRO L'EROE. Rosso __CPM_NO_G644; guardiano tiro-eroe-644, sonda misura-605]
+            MISURATO (misura-605, corpi accesi, esito forzato fail, sul ramo del giro 629): su gi33 («Muro in area! Blocca il tiro») il tiro
+            nasce senza consegna in volo (inbound null) e la corda sorgente→nostra rete passa a 0,19-0,33 u dalla radice dell'eroe: il
+            pallone attraversa le sue gambe. Lo scarto laterale del 7.248 («sembra un autogol», 3 u di lato) vive solo nella consegna
+            inbound, qui assente. Qui, sul gol subito senza consegna, quando l'arco PARTE (sorgente ormai fissa) si misura la distanza della
+            corda dalla radice: sotto 1,5 u il volo prende una pancia laterale B·sin(u·pi) dal lato opposto all'eroe, quanto basta perche'
+            nel punto di passaggio il pallone stia a 1,5 u (tetto 4 u; niente se l'eroe e' a ridosso della sorgente o della porta).
+            La pancia vale 0 agli estremi: partenza, bersaglio in porta e gol non cambiano. Il blocco del giro 629 punta la gamba su questo
+            punto curvato (sr.current._g644). Testimone sr.current._g644 (letto da __CPM_SCIV381). */
+         if(isResult&&P.hlDef&&hero&&!_cineTest&&!_tackleCarrier&&P.hlSuccess!==true&&P.hlDefTraj&&P.hlDefTraj.toOwnGoal&&!P.hlDefTraj.inbound&&!(typeof window!=='undefined'&&window.__CPM_NO_G644)){try{const S=sr.current;
+           if(S._g644&&S._g644.k!==P.hlSitKey)S._g644=null;
+           if(!S._g644&&ballArcT>0){let _a644=null;for(const _x of (glbAvatars||[]))if(_x&&_x.proc===hero){_a644=_x;break;}
+             const _R=(_a644&&_a644.root)||hero,_rx=_R.position.x,_rz=_R.position.z;
+             const _cx=_btX-_arcSrcX,_cz=_btZ-_arcSrcZ,_cl=Math.hypot(_cx,_cz)||1,_nx=-_cz/_cl,_nz=_cx/_cl;
+             const _f=((_rx-_arcSrcX)*_cx+(_rz-_arcSrcZ)*_cz)/(_cl*_cl),_d=(_rx-_arcSrcX)*_nx+(_rz-_arcSrcZ)*_nz;
+             let _B=0,_sg=0;
+             if(_f>0.08&&_f<0.94&&Math.abs(_d)<1.5){_sg=Math.abs(_d)>0.05?-Math.sign(_d):(((_arcSrcZ+_btZ)*0.5*_nz>=0)?1:-1);_B=Math.min(4,(1.5-Math.abs(_d))/Math.max(0.25,Math.sin(Math.PI*_f)));}
+             S._g644={k:P.hlSitKey,B:+(_B*_sg).toFixed(3),nx:_nx,nz:_nz,f:+_f.toFixed(3),d0:+_d.toFixed(2),sx:_arcSrcX,sz:_arcSrcZ,tx:_btX,tz:_btZ};}
+           const G=S._g644;if(G&&G.B){const _o=G.B*Math.sin(_au*Math.PI);ball.position.x+=G.nx*_o;ball.position.z+=G.nz*_o;}
+         }catch(_e644){}}
+         }
        else{
         if(_useTgt||_tackleCarrier){
           const _bak=_tackleCarrier?Math.min(1,aDt*10):Math.min(1,aDt*(3.5/Math.max(ballArcDur,0.2)));
@@ -6300,7 +6321,7 @@ function ThreeMatchView(props){
               if(!_dt629.inbound&&ballArcT<=0&&_f<0.15&&Math.hypot(_sx-_rx,_sz-_rz)<3&&(G.w||0)<0.45&&(_un<0.42||_ga.getEffectiveWeight()<0.85||(G.err!=null&&G.err>0.26))){G.w=(G.w||0)+aDt;ballArcT=-aDt;}
               if(_ub<_f||ballArcT<=0){const _tr=Math.max(0,(_f-_ub)*ballArcDur),_tc=0.5*_cd-_tr*_ts;
                 if(_tc>(+_ga.time||0)){const _w=_ga.getEffectiveWeight();const _nt=(_w<0.6)?_tc:Math.min(_tc,(+_ga.time||0)+aDt*_ts*2);G.salto+=_nt-(+_ga.time||0);_ga.time=_nt;}
-                const _px=_sx+_dx*_f,_pz=_sz+_dz*_f,_aP=Math.atan2(_px-_rx,_pz-_rz);
+                let _px=_sx+_dx*_f,_pz=_sz+_dz*_f;{const _G644=S._g644;if(_G644&&_G644.k===P.hlSitKey&&_G644.B){const _o=_G644.B*Math.sin(Math.PI*_f);_px+=_G644.nx*_o;_pz+=_G644.nz*_o;}}/* [giro 644] il punto di passaggio e' sulla pancia, non sulla corda */const _aP=Math.atan2(_px-_rx,_pz-_rz);
                 /* direzione vera del piede che si allunga (il piu' lontano dalla radice), se la gamba e' gia' fuori */
                 const _bL=_a629._ballL||_a629._footL,_bR=_a629._ballR||_a629._footR;let _aim=_aP;
                 if(_bL&&_bR){const _l=_bL.matrixWorld.elements,_r=_bR.matrixWorld.elements;const _dL=Math.hypot(_l[12]-_rx,_l[14]-_rz),_dR=Math.hypot(_r[12]-_rx,_r[14]-_rz);const _e=_dL>_dR?_l:_r,_dm=Math.max(_dL,_dR);
