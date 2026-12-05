@@ -3067,7 +3067,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
       const _mates=(_rd&&_rd.home)||[];
       let _dMate=1e9,_near=0;
       for(let _i=0;_i<_mates.length;_i++){const _d=Math.hypot(_mates[_i].x-_hx,_mates[_i].y-_hy);if(_d<_dMate)_dMate=_d;if(_d<28)_near++;}
-      const _ctx=goalContext({by:_oo.by||"hero",minute:_min,usBefore:_sc.home||0,themBefore:_sc.away||0,setPiece:_oo.setPiece||null,bigMatch:!!_oo.bigMatch});
+      const _ctx=goalContext({by:_oo.by||"hero",minute:_min,usBefore:_sc.home||0,themBefore:_sc.away||0,setPiece:_oo.setPiece||null,bigMatch:!!_oo.bigMatch,peso:(()=>{try{return tipoIngresso206({context,isFinal:_isNeutralFinal,isDerby:!!isDerby(player.club?.id,opponent?.id),isNat:isNatCtx,mw:(context==="trial"?1:calcMatchWeight(player,opponent?.id||opponent?.n,player.standings||[],player.week||1))});}catch(_e637){return "normale";}})()/* [giro 637] il peso della PARTITA (scala dell'ingresso in campo, questionario PO 05/12) */});
       /* SPAZIO REALE: quanto campo c'e' davvero prima della linea di fondo e della bandierina. Serve a
          non scegliere una corsa che finirebbe dentro un palo o fuori dal campo (direttiva §11). */
       const _space={toCrowd:Math.max(0,92-_hx),toCorner:Math.max(0,92-_hx),toMates:(_dMate<1e9?_dMate:99),matesNear:_near};
@@ -3075,14 +3075,22 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
       const _rec=celebRecentRef.current;_rec.push(_pick.id);if(_rec.length>3)_rec.shift();
       /* DURATA: scala con l'intensita' ma resta un'esultanza, non una cinematica. §12: «NON creare una
          cinematica di 10-15 secondi per ogni gol». 2,2s normale → 4,2s sul gol che decide la partita. */
-      const _dur=[2.2,2.8,3.5,4.2][Math.max(0,Math.min(3,_ctx.heat))];
-      setCelebPlan({id:_pick.id,clip:_pick.clip||null,gesto:_pick.gesto||null,/* [giro 577] la clip fatta da noi, se la voce ne ha una */run:_pick.run||0,toward:_pick.toward||null,jump:_pick.jump||0,slide:_pick.slide||0,quiet:_pick.quiet||0,
+      /* [giro 637 PO-820, questionario PO 05/12 «circa 7 secondi»] il gol che decide (intensita' 3) dura ~7 s, il gol che pesa (2) 5 s;
+         i gol normali restano 2,2-2,8 s. Dal 2 l'esultanza e' CORALE (coro637): l'eroe corre, fa il suo gesto all'arrivo e chiude
+         nell'abbraccio dei 3-4 compagni piu' vicini, gli altri applaudono da dove sono (questionario: «solo i 3-4 piu' vicini»).
+         Rosso __CPM_NO_G637: durate e piano di prima. */
+      const _no637=(typeof window!=="undefined"&&window.__CPM_NO_G637);
+      const _hh=Math.max(0,Math.min(3,_ctx.heat));
+      const _dur=(_no637?[2.2,2.8,3.5,4.2]:[2.2,2.8,5.0,7.0])[_hh];
+      const _coro637=!_no637&&_hh>=2;
+      const _gst637=_pick.gesto||((_coro637&&_pick.run>0&&_pick.toward!=="mates"&&!_pick.slide)?["petto577","pugni577","orecchie577"][Math.abs(_min*7+(_sc.home||0)*3)%3]:null);/* la corsa finisce col gesto */
+      setCelebPlan({id:_pick.id,clip:_pick.clip||null,gesto:_gst637||null,coro:_coro637?1:0,/* [giro 577] la clip fatta da noi, se la voce ne ha una · [giro 637] anche in fondo alla corsa, e l'esultanza corale */run:_pick.run||0,toward:_pick.toward||null,jump:_pick.jump||0,slide:_pick.slide||0,quiet:_pick.quiet||0,
         dur:_dur,heat:_ctx.heat,tier:_ctx.tier,by:_ctx.by,key:_oo.key||Date.now(),
         /* §9: l'esultanza NON parte mentre l'eroe sta ancora calciando — si lascia finire il
            follow-through del tiro prima di muovere qualsiasi cosa. */
         delay:0.38});
       try{_celEndRef.current=performance.now()+(0.38+_dur)*1000+300;}catch(_e84){}/* [7.384.0] vedi l'auto-avanzamento */
-      if(typeof window!=="undefined"&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_CELEB={ctx:_ctx,pick:_pick.id,dur:_dur};}catch(_e){}}
+      if(typeof window!=="undefined"&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_CELEB={ctx:_ctx,pick:_pick.id,dur:_dur,coro:_coro637,gesto:_gst637};}catch(_e){}}
     }catch(_e){}
   },[]);// eslint-disable-line
   const fireGoalCeleb=useCallback((_via857)=>{
@@ -11138,7 +11146,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
        Restano intatti i due motivi per cui l'azzeramento esiste — niente esultanza trascinata nella scena
        dopo, e nessun piano stantio: semplicemente arriva quando l'esultanza e' finita davvero. */
     try{const _rem392=(typeof window!=='undefined'&&window.__CPM_NO392)?0:((_celEndRef.current||0)-performance.now());
-      if(_rem392>80){const _kill392=setTimeout(()=>{try{setCelebPlan(null);}catch(_e){}},Math.min(_rem392,4600));
+      if(_rem392>80){const _kill392=setTimeout(()=>{try{setCelebPlan(null);}catch(_e){}},Math.min(_rem392,(typeof window!=='undefined'&&window.__CPM_NO_G637)?4600:9000));/* [giro 637] l'esultanza lunga (7 s + attesa) non si taglia */
         if(_celKillRef392.current)clearTimeout(_celKillRef392.current);_celKillRef392.current=_kill392;}
       else setCelebPlan(null);}catch(_e392){setCelebPlan(null);}
     goalCelebRef.current=null;// [6.76.0 LMV-L4] niente celeb stantio trascinato all'HL successivo
@@ -11506,7 +11514,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
          `__CPM_FORCE_SIT` la modalita' forzata fa uscire `handleContinue` alla prima riga.
          Ora si aspetta la fine dichiarata dal piano, con un tetto perche' nulla resti appeso. */
       try{const _rem84=(_celEndRef.current||0)-performance.now();
-        if(_gk76&&_rem84>80){t2=setTimeout(()=>{try{_avanza461();}catch(_e){}},Math.min(_rem84,4600));return;}}catch(_e84){}
+        if(_gk76&&_rem84>80){t2=setTimeout(()=>{try{_avanza461();}catch(_e){}},Math.min(_rem84,(typeof window!=='undefined'&&window.__CPM_NO_G637)?4600:9000));return;}/* [giro 637] tetto alzato per l'esultanza da 7 s */}catch(_e84){}
       _avanza461();
     },dur);
     return()=>{clearTimeout(t);if(t2)clearTimeout(t2);};
