@@ -32,7 +32,7 @@ Obiettivi del club, classifiche, `seasonCarry`, premi; chi non cambia club; il c
 dai gol della stagione scorsa, come prima). La logica pro-rata del 7.296 resta: il bersaglio personale dopo la
 firma è il ritmo sulla parte di stagione che resta, non i 12 pieni.
 
-## Scelta di lettura (da confermare)
+## Scelta di lettura (confermata da Antonio il 05/12 alle 18:43: «A ritmo, solo col nuovo club»)
 La richiesta dice «non deve ridursi né contare i gol del club precedente». Ho seguito la regola già decisa nel
 7.296 (bersaglio a ritmo, conto della sola maglia nuova): il 12 non viene più sostituito dal bersaglio del club, ma
 alla settimana 30 diventa 3. Tenere 12 pieni contando solo i gol col nuovo club renderebbe l'obiettivo quasi
