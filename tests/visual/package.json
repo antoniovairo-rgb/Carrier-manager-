@@ -620,6 +620,7 @@
     "abito-581": "CPM_FOTO=0 CPM_GIUDICA=1 node misura-573.mjs && CPM_FOTO=0 CPM_ROSSO=581 CPM_GIUDICA=1 node misura-573.mjs",
     "sguardo-564": "CPM_FOTO=0 CPM_GIUDICA=1 node misura-564.mjs && CPM_FOTO=0 CPM_ROSSO=1 CPM_GIUDICA=1 node misura-564.mjs",
     "mister-553": "CPM_FOTO=0 CPM_GIUDICA=1 node misura-553.mjs && CPM_FOTO=0 CPM_ROSSO=1 CPM_GIUDICA=1 node misura-553.mjs",
+    "guance-627": "node guance-627.mjs",
     "respiro-534": "node respiro-534.mjs",
     "stempiati-554": "node stempiati-554.mjs && CPM_NO554=1 node stempiati-554.mjs",
     "sguardo-564": "CPM_FOTO=0 CPM_GIUDICA=1 node misura-564.mjs && CPM_FOTO=0 CPM_ROSSO=1 CPM_GIUDICA=1 node misura-564.mjs",
