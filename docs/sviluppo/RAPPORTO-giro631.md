@@ -84,3 +84,14 @@ slide-tackle: fotogramma in cui l'eroe comincia a cadere. A sinistra (rosso) l'e
 - Voce nuova: `fallo-389` braccio E (partita vera) è rosso anche su main: su main la partita produce un solo fallo cercato, sul ramo il
   fallo al 90' fuori area non dà la punizione. Da guardare il fallo cercato negli ultimi minuti (la partita chiude prima del fermo?).
 - Non girati: catena completa `notte` e mappa intera (le fa il treno). Resa sul telefono: non posso confermarla, misurata solo sul banco.
+
+## Unione con main 7.999.259 e col giro 640 (5/12 sera, richiesta del treno)
+Il treno non poteva unire il giro: conflitto in src/12 coi giri 629 (allungo sul gol subito) e 640 (pallone al difensore dopo
+l'intercetto), negli stessi blocchi del testimone 598 e del passo del difensore. Uniti nel ramo main 7.999.259 (che contiene il 629) e
+`sviluppo/giro640-intercetto-al-difensore` (il 640, previsto nella 260). Tenute tutte e tre le correzioni: nel testimone `__CPM_SCIV381`
+ci sono insieme `piedeGambe`/`cad8` (631), `epx/epz/epy` e `g629` (629); nel blocco 598 il passo del fallo (631) accanto al passo del
+taglio (607) e al testimone esteso del 626; `misura-598` raccoglie G631, INT640, FIN626 e DEV628; la riga della MAPPA di src/12 porta
+allungo-629, fallo-631, mister-622 e deviazione-628.
+Rigirati sull'unione finale, tutti verdi: `fallo-631` (verde + rosso), `allungo-629` (verde + rosso), `piede-598` (verde + rosso, bracci
+607, 626 e 640 compresi), `validate-situations` **14/14, impronta 00001505**, `mappa-unica`, `check-src`.
+Correzione mia durante l'unione: una mia risoluzione precedente aveva tolto la «[» iniziale della riga della MAPPA; ripresa dalla riga di main.
