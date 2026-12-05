@@ -848,6 +848,7 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-818 | 05/12 12:00 | dal giro 634 «bug ovunque» (voce nuova, bassa: scheda «Prossima», striscia di forma solo sotto la squadra del giocatore e righe «Xª in classifica» ad altezze diverse) | grafica (Home) | IN CODA |
 | PO-819 | 05/12 12:00 | dal giro 634 «bug ovunque» (voce nuova, bassa: senza agentPlan l'obiettivo del procuratore si ricalcola a ogni apertura e resta +€0 (visto solo su carriera creata dal banco)) | difetto (carriera, procuratore) | IN CODA |
 | PO-820 | 05/12 13:50 | Antonio: «le esultanze ai gol, soprattutto in partite importanti e gol decisivi devono essere più lunghe e belle» | miglioramento (partita, esultanze) | IN CORSA · giro 637 |
+| PO-821 | 05/12 14:35 | dal giro 636 (voce nuova): senza debito di scene la fine dell'ultimo highlight fischia al 90' invece che al 93' (porta `_fine500`, src/15): meno recupero | difetto (partita, tempo) | IN CODA |
 
 ## Ricostruzione (fonti e regole di stato)
 
