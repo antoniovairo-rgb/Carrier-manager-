@@ -14086,7 +14086,18 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
          dissolvenza (0,9 s di scena, peso morbido): mai un salto che l'arbitro d'inerzia scambi per uno stacco. Lo sguardo sul centro del
          gruppo si scrive piu' sotto, prima dell'arbitro (regola 7.521); la correzione del fotogramma non insegue piu' il pallone e tiene
          dentro i compagni del gruppo. */
-      {const S6=sr.current,_c6=S6._cel651;S6._on651=0;
+      /* [giro 656 PO-842] quota dell'eroe COPERTA da un altro corpo, vista da un punto camera: quindici punti dell'eroe (cinque altezze, caviglie
+         → testa, per tre posizioni di lato: centro e spalle a ±0,22 u), ognuno coperto se il raggio punto camera → punto dell'eroe passa dentro il
+         cilindro di un altro giocatore (raggio 0,30 u: busto e braccia, alto 1,85 u) prima di arrivare all'eroe. In 3D, non in pianta: un
+         compagno sulla linea ma piu' basso del raggio non copre. Usata dalla scelta del lato dell'esultanza corale e dal testimone. */
+      const _cop656=sr.current._cop656fn||(sr.current._cop656fn=(cx,cy,cz,h,pl)=>{const hx=h.position.x,hz=h.position.z,dx0=hx-cx,dz0=hz-cz,d0=Math.hypot(dx0,dz0)||1,ux=-dz0/d0,uz=dx0/d0;let nb=0;
+        for(let q=-1;q<=1;q++){const px=hx+ux*0.22*q,pz=hz+uz*0.22*q,dx=px-cx,dz=pz-cz,dd=dx*dx+dz*dz;if(dd<1e-6)continue;
+          for(let k=0;k<5;k++){const py=0.15+k*0.39;let bl=0;
+            for(let i=0;i<pl.length&&!bl;i++){const m=pl[i]&&pl[i].mesh;if(!m||m===h||m.visible===false)continue;
+              const s0=((m.position.x-cx)*dx+(m.position.z-cz)*dz)/dd;if(s0<=0.02||s0>=1-0.25/Math.sqrt(dd))continue;const qx=cx+dx*s0-m.position.x,qz=cz+dz*s0-m.position.z;if(qx*qx+qz*qz>0.09)continue;
+              const yy=cy+(py-cy)*s0;if(yy>0&&yy<1.85)bl=1;}
+            nb+=bl;}}return nb/15;});
+      {const S6=sr.current,_c6=S6._cel651;S6._on651=0;S6._xo656=0;S6._w656=0;
        if(_c6&&hero&&isResult&&!P.ceremony&&!P.shootout&&!replaying&&!(typeof window!=='undefined'&&window.__CPM_NO_G651)){
          const _G6=S6._G651||(S6._G651=[]);_G6.length=0;
          let _cx6=hero.position.x*2,_cz6=hero.position.z*2,_wt6=2;
@@ -14100,7 +14111,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
          const _qx6=-S6._d651.az,_qz6=S6._d651.ax;let _lat6=Math.abs((hero.position.x-_cx6)*_qx6+(hero.position.z-_cz6)*_qz6)+0.45;
          for(let i6=0;i6<_G6.length;i6++){const m=_G6[i6];if(Math.hypot(m.position.x-hero.position.x,m.position.z-hero.position.z)<3.4)_lat6=Math.max(_lat6,Math.abs((m.position.x-_cx6)*_qx6+(m.position.z-_cz6)*_qz6)+0.45);}
          const _D6=clamp(Math.max(1.75/(2*0.30*_tf6),_lat6/(_tf6*_as6)),6,7);/* tetto 7 u: eroe mai sotto ~0,25 del quadro (misurato); un compagno all'estremo dell'abbraccio puo' toccare il bordo */
-         const _py6=1.6+_D6*0.24;/* piano americano leggermente dall'alto: il raggio verso il petto dell'eroe passa sopra le spalle di chi gli sta davanti */
+         let _py6=1.6+_D6*0.24;/* piano americano leggermente dall'alto: il raggio verso il petto dell'eroe passa sopra le spalle di chi gli sta davanti */
          /* ...salvo per non avere un compagno DAVANTI all'eroe. MISURATO (prima stesura, foto del guardiano): a 7 u un compagno
             dell'abbraccio si fermava fra camera ed eroe e lo copriva per meta' dell'esultanza (si fermano attorno a lui, a 2,6 u, anche
             dal lato della camera), e chi correva da lui gli passava davanti. A ogni fotogramma si provano i lati vicini (±0,75 rad dal lato attuale) e la camera scivola
@@ -14108,6 +14119,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
             invertire il verso per poco e senza allontanarsi senza motivo dal lato di partenza. MISURATO (terza stesura): scegliere il lato
             migliore su tutto il giro faceva fare alla camera orbite di 1,5-2 rad PASSANDO per i lati coperti (compagno davanti 47-66%). Misurato (seconda stesura): pesare anche chi sta davanti
             all'eroe fuori dalla linea peggiora (compagno sulla linea 29% invece di 0): con quattro compagni in cerchio qualcuno davanti c'e' sempre. */
+         const _g656=!(typeof window!=='undefined'&&window.__CPM_NO_G656);
          {const _dd=S6._d651;if(_dd.c==null)_dd.c=_dd.a;
           /* la camera reale (non il bersaglio): il lerp e l'arbitro d'inerzia la portano in ritardo, e chi copre l'eroe lo copre dalla camera vera */
           const _cr6=Math.atan2(camera.position.z-hero.position.z,camera.position.x-hero.position.x);
@@ -14116,16 +14128,34 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
             for(let i6=0;i6<_c6.run.length;i6++){const m=_c6.run[i6];if(!m||!m.visible)continue;const _rx=m.position.x-hero.position.x,_rz=m.position.z-hero.position.z,_al=_rx*_vx+_rz*_vz,_lt=Math.abs(-_rx*_vz+_rz*_vx);
               if(_al>_D6+1)continue;/* oltre la camera: non entra nel quadro */
               if(_al>0.3&&_lt<1.0)_pen+=10*(1+(1.0-_lt));}/* sulla linea camera-eroe (corridoio di 1 u in pianta): lo copre, almeno le gambe, e da vicino e' piu' grande di lui */
+            if(_g656)_pen+=30*_cop656(hero.position.x+_vx*_D6,_py6,hero.position.z+_vz*_D6,hero,sr.current.players||[]);/* [giro 656 PO-842] chiunque (anche chi applaude o un avversario) lo copra DAVVERO dal punto camera, in 3D */
             let _dA=_aa-_dd.a;while(_dA>Math.PI)_dA-=2*Math.PI;while(_dA<-Math.PI)_dA+=2*Math.PI;
             const _sc=_pen+Math.abs(_o)*0.4+Math.abs(_dA)*0.3+((_dd.s&&_o*_dd.s<0)?1.5:0);/* vicino al lato di partenza; non si inverte il verso per poco */
             if(_o===0)_s0=_sc;if(_sc<_bs){_bs=_sc;_best=_o;}}
           if(_bs>=_s0-0.2)_best=0;if(_best)_dd.s=Math.sign(_best);
           _dd.c+=clamp(_best,-1.2*dt,1.2*dt);while(_dd.c-_cr6>Math.PI)_dd.c-=2*Math.PI;while(_dd.c-_cr6<-Math.PI)_dd.c+=2*Math.PI;
           _dd.ax=Math.cos(_dd.c);_dd.az=Math.sin(_dd.c);}
+         /* [giro 656 PO-842] se dalla camera VERA (in ritardo sul bersaglio) qualcuno copre ancora l'eroe, la camera sale fino a 1,6 u: il raggio
+            verso l'eroe passa sopra le spalle di chi gli sta davanti. Sale in 0,4 s, ridiscende in 1,5 s (niente su e giu' a scatti). */
+         if(_g656){const _cv=_cop656(camera.position.x,camera.position.y,camera.position.z,hero,sr.current.players||[]);const _lf=S6._lf656||0;S6._lf656=_lf+((_cv>0?1.6:0)-_lf)*Math.min(1,dt/(_cv>0?0.4:1.5));_py6+=S6._lf656;}else S6._lf656=0;
          const _px6=clamp(hero.position.x+S6._d651.ax*_D6,-54,54),_pz6=clamp(hero.position.z+S6._d651.az*_D6,-34,34);/* la distanza si misura dall'EROE (il centro pesato sta spesso davanti a lui): e' la sua taglia che si chiede */
          const _u6=clamp(_c6.t/0.9,0,1),_w6=_u6*_u6*(3-2*_u6);
          tPx+=(_px6-tPx)*_w6;tPy+=(_py6-tPy)*_w6;tPz+=(_pz6-tPz)*_w6;
-         S6._on651=1;S6._L651=[hero.position.x*0.5+_cx6*0.5,1.05,hero.position.z*0.5+_cz6*0.5,_w6];S6._D651=_D6;}}
+         S6._on651=1;S6._L651=[hero.position.x*0.5+_cx6*0.5,1.05,hero.position.z*0.5+_cz6*0.5,_w6];S6._D651=_D6;
+         S6._x656=_g656?{k:_c6.k,sk:P.hlSitKey,px:tPx,py:tPy,pz:tPz,L:S6._L651.slice(0,3),t:0}:null;}
+       /* [giro 656 PO-843 «a fine esultanza la camera torna alla regia con una dissolvenza, non di colpo», rosso __CPM_NO_G656, guardiano
+          esultanza-656] MISURATO (sonda misura-656, gol decisivo forzato, corpi accesi, camera disegnata): finita l'esultanza la passata qui
+          sopra si spegneva in un fotogramma e la regia dell'esito (pallone in rete, a decine di unita') riprendeva il bersaglio: lo sguardo
+          girava di 5-9 gradi nel primo fotogramma e di 8-11 gradi a fotogramma (fino a ~230 gradi al secondo) per 0,6 s, una frustata.
+          Ora, finche' la stessa scena d'esito dura, il bersaglio di camera e sguardo resta quello dell'ultimo fotogramma dell'esultanza
+          e lo si lascia in DISSOLVENZA in 1,6 s di scena (curva morbida a entrambi i capi: parte e arriva ferma); la correzione del
+          fotogramma (giro 96a) tiene l'abbraccio e riapre l'ottica col peso della dissolvenza. Cambio di scena: nessuna dissolvenza. */
+       else if(S6._x656){const _x6=S6._x656;
+         if(isResult&&_x6.sk===P.hlSitKey&&!P.ceremony&&!P.shootout&&!replaying&&!(typeof window!=='undefined'&&window.__CPM_NO_G656)){_x6.t+=dt;
+           const _u6=clamp(_x6.t/1.6,0,1),_w6=1-_u6*_u6*(3-2*_u6);
+           if(_w6<=0.001)S6._x656=null;
+           else{tPx+=(_x6.px-tPx)*_w6;tPy+=(_x6.py-tPy)*_w6;tPz+=(_x6.pz-tPz)*_w6;S6._w656=_w6;S6._L651=[_x6.L[0],_x6.L[1],_x6.L[2],_w6];S6._xo656=1;}}
+         else S6._x656=null;}}
 if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.current._tr42||[]).push('lerp:'+tPx.toFixed(1)+','+tPy.toFixed(1)+','+tPz.toFixed(1)+'|'+tLx.toFixed(1)+','+tLz.toFixed(1));}catch(_e){}}/* [giro 42 testimone] */
             camera.position.x+=(tPx-camera.position.x)*kp;camera.position.y+=(tPy-camera.position.y)*kp;camera.position.z+=(tPz-camera.position.z)*kp;
       /* [7.507.0 codice 007 — IL BERSAGLIO DELLO SGUARDO E' LEGALE PRIMA DEL LERP]
@@ -14200,7 +14230,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
          const _a1=_ah1+clamp(_db1*0.5,-0.55*_f1.th*_f1.v,0.55*_f1.th*_f1.v),_e1=_eh1+clamp((_eb1-_eh1)*0.5,-0.50*_f1.tv,0.50*_f1.tv);/* mentre la camera gira attorno all'eroe (v<1) lo sguardo gli resta piu' vicino: misurato su gi109, a meta' giro l'eroe in corsa scivolava a ndc -1,15 */
          const _lx1=_px1+Math.cos(_a1)*_gh1,_lz1=_pz1+Math.sin(_a1)*_gh1,_ly1=clamp(_py1+Math.tan(_e1)*_gh1,0.4,26),_w1=_f1.w;
          tLx+=(_lx1-tLx)*_w1;tLy+=(_ly1-tLy)*_w1;tLz+=(_lz1-tLz)*_w1;}}
-      if(sr.current._on651&&sr.current._L651){const _L6=sr.current._L651,_w6=_L6[3];tLx+=(_L6[0]-tLx)*_w6;tLy+=(_L6[1]-tLy)*_w6;tLz+=(_L6[2]-tLz)*_w6;}/* [giro 651] sguardo sul gruppo dell'abbraccio, prima dell'arbitro d'inerzia */
+      if((sr.current._on651||sr.current._xo656)&&sr.current._L651){const _L6=sr.current._L651,_w6=_L6[3];tLx+=(_L6[0]-tLx)*_w6;tLy+=(_L6[1]-tLy)*_w6;tLz+=(_L6[2]-tLz)*_w6;}/* [giro 651] sguardo sul gruppo dell'abbraccio, prima dell'arbitro d'inerzia */
 if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.current._tr42||[]).push('arb:'+tPx.toFixed(1)+','+tPy.toFixed(1)+','+tPz.toFixed(1)+'|'+tLx.toFixed(1)+','+tLz.toFixed(1));}catch(_e){}}/* [giro 42 testimone] */
             if(!(typeof window!=='undefined'&&window.__CPM_NO521A)&&!P.ceremony&&!P.shootout&&!replaying){
         const _in5=sr.current._iner521||(sr.current._iner521={px:tPx,py:tPy,pz:tPz,lx:tLx,ly:tLy,lz:tLz});
@@ -16014,7 +16044,7 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
             if(B){const tb=_need(H.concat([B]));const fb=Math.min(tb,_tMax);const w=clamp((_tMax*1.25-tb)/(_tMax*0.25),0,1);tN=Math.max(tN,tN+(fb-tN)*w);}
             let tT=Math.max(tV,tN);
             if(_res&&!_W96.__CPM_NO_G96D8){const hg=(Math.tan(H[1][1])-Math.tan(H[0][1]))/tV/2;if(hg>0.005&&hg<0.07){const tIn=Math.max(Math.tan(15*Math.PI/180),tV*hg/0.07);tT=Math.max(Math.min(tV,tIn),tN);}}
-            tT=Math.min(tT,Math.max(tV,_tMax));if(_o651)tT=Math.min(tT,Math.max(tV,Math.tan(50*Math.PI/360)));/* [giro 651] per l'abbraccio l'ottica non si apre oltre 50 gradi: un compagno al bordo puo' restare tagliato, l'eroe resta grande */
+            tT=Math.min(tT,Math.max(tV,_tMax));if(_o651)tT=Math.min(tT,Math.max(tV,Math.tan(50*Math.PI/360)));/* [giro 651] per l'abbraccio l'ottica non si apre oltre 50 gradi: un compagno al bordo puo' restare tagliato, l'eroe resta grande *//* [giro 651] per l'abbraccio l'ottica non si apre oltre 50 gradi: un compagno al bordo puo' restare tagliato, l'eroe resta grande */
             if(Math.abs(tT-tV)>1e-4){camera.fov=Math.atan(tT)*360/Math.PI;camera.updateProjectionMatrix();tV=tT;}
             const tH=tV*_asp;
             /* (1)+(2) orizzontale: giro attorno alla verticale del mondo, due passate per l'accoppiamento con l'inclinazione */
@@ -16043,6 +16073,22 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
           }
         }
       }catch(_e96){}
+      /* [giro 656 PO-843] LA CORREZIONE DEL FOTOGRAMMA IN DISSOLVENZA. MISURATO (misura-656, quattro esultanze): con la correzione del giro 96a
+         lasciata nel modo dell'esultanza durante l'uscita lo sguardo disegnato saltava di 9-14 gradi in un fotogramma a meta' dissolvenza (la
+         correzione e' una funzione a soglia: entra quando eroe o compagni toccano il bordo); spegnendola di colpo saltava di 3-7 gradi al primo
+         fotogramma. Ora durante l'esultanza si conserva la correzione che 96a ha dato (rotazione e ottica rispetto alla camera della regia),
+         in uscita 96a lavora nel suo modo normale e il fotogramma disegnato e' la miscela delle due col peso della dissolvenza: tutta
+         l'esultanza al primo fotogramma, tutta la regia all'ultimo. */
+      {const S7=sr.current,K7=S7._k96;
+       if(K7&&K7.on&&!(typeof window!=='undefined'&&window.__CPM_NO_G656)){
+         const Q7=S7._q656||(S7._q656={c:new THREE.Quaternion(),n:new THREE.Quaternion(),i:new THREE.Quaternion(),t:new THREE.Quaternion(),fc:0,ok:0});
+         if(S7._on651){Q7.c.copy(K7.q).invert().premultiply(camera.quaternion);Q7.fc=camera.fov-K7.fov;Q7.ok=1;}
+         else if(S7._xo656&&Q7.ok){const _w7=S7._w656||0;
+           Q7.i.copy(K7.q).invert().premultiply(camera.quaternion);const _fn=camera.fov-K7.fov;/* correzione normale di 96a in questo fotogramma */
+           Q7.t.identity().slerp(Q7.c,_w7);Q7.n.identity().slerp(Q7.i,1-_w7);
+           camera.quaternion.copy(K7.q).premultiply(Q7.n).premultiply(Q7.t);
+           const _f7=K7.fov+_w7*Q7.fc+(1-_w7)*_fn;if(Math.abs(_f7-camera.fov)>1e-4){camera.fov=_f7;camera.updateProjectionMatrix();}camera.updateMatrixWorld(true);}
+         else if(!S7._xo656)Q7.ok=0;}}
       /* [giro 651] TESTIMONE (solo collaudo, in entrambi i bracci): nell'esultanza corale, sulla camera DISEGNATA (dopo la correzione del
          giro 96a), altezza apparente dell'eroe, eroe intero nel quadro, compagni dell'abbraccio (coro entro 3,4 u) nel quadro, tempo di scena. */
       if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)&&window.__CPM_G651W&&sr.current._cel651&&hero&&isResult){try{
@@ -16057,6 +16103,14 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
         {const _vx=camera.position.x-hero.position.x,_vz=camera.position.z-hero.position.z,_vl=Math.hypot(_vx,_vz)||1;let _oc=0;for(const m of c.run){if(!m||!m.visible)continue;const _rx=m.position.x-hero.position.x,_rz=m.position.z-hero.position.z,_al=(_rx*_vx+_rz*_vz)/_vl,_lt=Math.abs(-_rx*_vz+_rz*_vx)/_vl;if(_al>0.3&&_al<_vl-0.5&&_lt<0.6)_oc=1;/* un compagno sulla linea camera-eroe (0,6 u di lato, in pianta): gli copre almeno le gambe */if(_al>1.2&&_al<_vl-0.5){v.set(m.position.x,1,m.position.z).project(camera);if(Math.abs(v.x)<=1&&v.z<1)_oc=_oc||2;}}if(c.t>1.2){e.n2=(e.n2|0)+1;if(_oc===1)e.occ=(e.occ|0)+1;}/* il compagno davanti si conta dopo 1,2 s: prima la camera sta ancora arrivando */if(window.__CPM_DBG651&&sr.current._d651){(e.dbg=e.dbg||[]).push([_oc,+(sr.current._d651.b||0).toFixed(2),+(((sr.current._d651.c||0)-sr.current._d651.a)).toFixed(2),+Math.atan2(_vz,_vx).toFixed(2)]);}if(_oc)e.fr=(e.fr|0)+1;}/* un compagno davanti all'eroe sulla linea di vista */
         for(const m of c.run){if(!m)continue;if(Math.hypot(m.position.x-hero.position.x,m.position.z-hero.position.z)<3.4){e.acc++;if(_in(m.position.x,0.05,m.position.z)&&_in(m.position.x,1.8,m.position.z))e.accIn++;}}
       }catch(_e651){}}
+      /* [giro 656] TESTIMONE (solo collaudo, in entrambi i bracci): dalla prima esultanza corale fino al cambio di scena, un campione per
+         fotogramma della camera DISEGNATA (posizione, direzione, apertura), con il tempo di scena e lo stato dell'esultanza: la misura del
+         ritorno alla regia a fine esultanza. */
+      if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)&&window.__CPM_G656W&&hero){try{const W=window.__CPM_G656W,c=sr.current._cel651;
+        if(c&&(!W.e||W.e.k!==c.k))W.e={k:c.k,sk:P.hlSitKey,f:[],t:0};const e=W.e;
+        if(e&&e.sk===P.hlSitKey&&e.f.length<2400){e.t+=dt;const fw=sr.current._fw656||(sr.current._fw656=new THREE.Vector3());camera.getWorldDirection(fw);
+          e.f.push([+e.t.toFixed(3),c?1:0,sr.current._on651?1:0,+(sr.current._w656||0).toFixed(3),+camera.position.x.toFixed(2),+camera.position.y.toFixed(2),+camera.position.z.toFixed(2),+fw.x.toFixed(4),+fw.y.toFixed(4),+fw.z.toFixed(4),+camera.fov.toFixed(2),P.matchPhase==='hl_result'?1:0,sr.current._cut656?1:0,(sr.current._cop656fn||(()=>-1))(camera.position.x,camera.position.y,camera.position.z,hero,sr.current.players),(()=>{let b=[9,9];for(const pp of sr.current.players){const m=pp&&pp.mesh;if(!m||m===hero||m.visible===false)continue;const dx=hero.position.x-camera.position.x,dz=hero.position.z-camera.position.z,dd=dx*dx+dz*dz;const s0=((m.position.x-camera.position.x)*dx+(m.position.z-camera.position.z)*dz)/dd;if(s0<=0||s0>=1)continue;const l=Math.hypot(camera.position.x+dx*s0-m.position.x,camera.position.z+dz*s0-m.position.z);if(l<b[0])b=[+l.toFixed(2),+s0.toFixed(2),(sr.current._cel651&&sr.current._cel651.run.indexOf(m)>=0)?'coro':(pp.team||'?'),+(sr.current._lf656||0).toFixed(2)];}return b;})(),(()=>{const _vx=camera.position.x-hero.position.x,_vz=camera.position.z-hero.position.z,_vl=Math.hypot(_vx,_vz)||1;for(const pp of sr.current.players){const m=pp&&pp.mesh;if(!m||m===hero||m.visible===false)continue;const _rx=m.position.x-hero.position.x,_rz=m.position.z-hero.position.z,_al=(_rx*_vx+_rz*_vz)/_vl,_lt=Math.abs(-_rx*_vz+_rz*_vx)/_vl;if(_al>0.3&&_al<_vl-0.5&&_lt<0.6)return 1;}return 0;})()]);}
+      }catch(_e656){}}
       /* [giro 241 PO-506 «eroe sempre in quadro» — TESTIMONE DI SOLA PROVA, acceso solo da __CPM_REC241 sotto cpmtest] Un campione per
          FOTOGRAMMA in OGNI fase (anche il gioco fluido dopo la scena: dubbio 12 del giro 226, «eroe enorme in primo piano»), tutto dalle
          mesh e col tempo di scena dentro, sulla camera DISEGNATA (dopo la correzione del fotogramma del giro 96a, con le matrici
