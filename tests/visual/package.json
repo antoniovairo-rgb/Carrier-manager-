@@ -862,6 +862,7 @@
     "rassegna-200": "node rassegna-200.mjs",
     "rifiniture-200": "node rifiniture-200.mjs",
     "ct-595": "node ct-595.mjs",
+    "bug-ovunque": "node bug-ovunque.mjs",
     "rosa-228": "node rosa-228.mjs",
     "accessibilita-234": "node accessibilita-234.mjs",
     "coerenza-235": "node coerenza-235.mjs",
