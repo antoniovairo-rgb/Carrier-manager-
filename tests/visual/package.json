@@ -917,7 +917,8 @@
     "confronto-531": "node confronto-531.mjs",
     "serata-535": "node serata-535.mjs",
     "difesa-582": "node difesa-582.mjs",
-    "gol-cross-601": "node gol-cross-601.mjs"
+    "gol-cross-601": "node gol-cross-601.mjs",
+    "gol-cronaca-608": "node gol-cronaca-608.mjs"
   },
   "dependencies": {
     "playwright": "^1.48.0",
