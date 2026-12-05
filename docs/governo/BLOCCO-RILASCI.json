@@ -3,66 +3,125 @@
  "attivo": true,
  "rossi": [
   {
+   "guardiano": "gesti-motore-068",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "doppio-gesto-148",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "pagella-425",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "teste-470",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "assist-574",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "respiro-534",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "rassegna-224",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "privacy-542",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "portiere-525",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "teste-chiare-532",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "fallo-389",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "aspetto-412",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "tunnel-245",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "allargati-423",
+   "classe": "rosso_nuovo"
+  },
+  {
    "guardiano": "rassegna-202",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "cerimonie",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "scene-fuori-137",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "crediti-254",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "testa-tempismo",
+   "guardiano": "schede-246",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "cerimonie-192",
+   "guardiano": "scivolate-381",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "lotteria-191",
+   "guardiano": "gesti-copertura-96",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "rilascio-312",
+   "guardiano": "scelte-197",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "trenino-317",
+   "guardiano": "ritiro-489",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "portiere-252",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "lentezza-540",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "ripartenza-207",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "dribbling-226",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "tempo-138",
    "classe": "rosso_nuovo"
   }
  ],
  "sbloccati": [
-  "apertura-261",
-  "intro-292",
-  "toast-intervista-247",
-  "recupero-103",
-  "festa-oro-251",
-  "ritiro-518",
-  "barriera-73",
-  "ferma-455",
-  "nomi-248",
-  "kit-061",
-  "stili-098",
-  "tetto-202",
-  "fila-206"
+  "cerimonie",
+  "scene-fuori-137",
+  "crediti-254",
+  "testa-tempismo",
+  "cerimonie-192",
+  "lotteria-191",
+  "rilascio-312",
+  "trenino-317"
  ],
- "quando": "2026-12-04T12:08:30.641Z",
- "commit": "35dda76d09d178d20b24726c5cc4f1e62b7e9709",
+ "quando": "2026-12-05T04:13:00.996Z",
+ "commit": "05caafd0cf1c5d5b980932a90cacdd2d6f3621c9",
  "ramo": "main",
- "corsa": "47303662829",
- "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/47303662829",
+ "corsa": "47459424024",
+ "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/47459424024",
  "treno": {
-  "guardiani": 466,
-  "verdi": 416,
-  "parti": "37/37"
+  "guardiani": 505,
+  "verdi": 443,
+  "parti": "39/39"
  },
  "storia": [
   {
@@ -178,6 +237,22 @@
     "stili-098",
     "tetto-202",
     "fila-206"
+   ]
+  },
+  {
+   "quando": "2026-12-04T12:08:30.641Z",
+   "commit": "35dda76d09d178d20b24726c5cc4f1e62b7e9709",
+   "corsa": "47303662829",
+   "rossi": [
+    "rassegna-202",
+    "cerimonie",
+    "scene-fuori-137",
+    "crediti-254",
+    "testa-tempismo",
+    "cerimonie-192",
+    "lotteria-191",
+    "rilascio-312",
+    "trenino-317"
    ]
   }
  ]
