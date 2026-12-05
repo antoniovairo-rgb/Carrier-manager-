@@ -70049,15 +70049,26 @@ const getThisWeekMatchday=()=>{
             <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:3}}>
               {Array.from({length:38},(_,i)=>{
                 const w=i+1,past=w<week,cur=w===week;
-                const calEntry=(player.calendar||[]).find(m=>m.week===w);
+                /* [giro 647 PO-812 — rosso __CPM_NO_G647] la casella prendeva la PRIMA voce della settimana senza dire di che gara era: le gare di
+                   coppa sembravano di campionato (stessa avversaria due volte, «· c» due volte di fila) e nelle settimane con due gare la seconda
+                   (spesso l'europea) spariva. Ora: voci della settimana in ordine campionato → coppa → europea → nazionale (fuori le voci morte non
+                   giocate), la prima fa la casella, ogni gara non di campionato porta il suo segno (C coppa · E europea · N nazionale), la seconda
+                   gara ha la sua riga. Solo lettura. */
+                const _g647=!(typeof window!=='undefined'&&window.__CPM_NO_G647);
+                const _wk647=_g647?(()=>{const O={league:0,cup:1,euro_group:2,euro:2,national:3};return(player.calendar||[]).filter(m=>{if(!m||m.week!==w)return false;if(m.played)return true;try{return !_isStaleMd(player,m);}catch(_e){return true;}}).sort((a,b)=>((O[a.type||"league"]??4)-(O[b.type||"league"]??4)));})():null;
+                const calEntry=_g647?(_wk647[0]||null):(player.calendar||[]).find(m=>m.week===w);
+                const _seg647=m=>{const t=m&&m.type;return t==="cup"?"C":(t==="euro"||t==="euro_group")?"E":(t==="national"||(m&&m.isNational))?"N":"";};
+                const _ris647=m=>(m&&m.played&&m.result&&m.result.homeScore!=null)?m.result:null;
                 /* [giro 19 PO-247, collaudo 165 N6 — rosso __CPM_NO_CAL247] la casella cercava il risultato solo in matchHistory (le gare
                    giocate DALL'EROE): dopo un prestito, o su una gara simulata, la settimana giocata restava «⚽ in programma». Se manca la
                    voce dell'eroe, il risultato si legge dalla voce di calendario giocata (prima il campionato). Solo lettura. */
-                const mh=(player.matchHistory||[]).find(m=>m.week===w)||((typeof window!=='undefined'&&window.__CPM_NO_CAL247)?null:(()=>{const _pc=(player.calendar||[]).filter(m=>m&&m.week===w&&m.played&&m.result&&m.result.homeScore!=null);const c=_pc.find(m=>!m.type||m.type==="league")||_pc[0];return c?{opponent:c.opponentName,homeScore:c.result.homeScore,awayScore:c.result.awayScore,won:!!c.result.won,drew:!!c.result.drew,isHome:c.isHome!=null?!!c.isHome:null,_cal247:true}:null;})());
+                const mh=(_g647&&_wk647.length>1?(player.matchHistory||[]).find(m=>m.week===w&&calEntry&&m.opponent===calEntry.opponentName&&!!m.euro===(calEntry.type==="euro"||calEntry.type==="euro_group")):(player.matchHistory||[]).find(m=>m.week===w))||(_g647&&_ris647(calEntry)&&!(typeof window!=='undefined'&&window.__CPM_NO_CAL247)?{opponent:calEntry.opponentName,homeScore:calEntry.result.homeScore,awayScore:calEntry.result.awayScore,won:!!calEntry.result.won,drew:!!calEntry.result.drew,isHome:calEntry.isHome!=null?!!calEntry.isHome:null,_cal247:true}:null)||(_g647&&_wk647.length>1?null:((typeof window!=='undefined'&&window.__CPM_NO_CAL247)?null:(()=>{const _pc=(player.calendar||[]).filter(m=>m&&m.week===w&&m.played&&m.result&&m.result.homeScore!=null);const c=_pc.find(m=>!m.type||m.type==="league")||_pc[0];return c?{opponent:c.opponentName,homeScore:c.result.homeScore,awayScore:c.result.awayScore,won:!!c.result.won,drew:!!c.result.drew,isHome:c.isHome!=null?!!c.isHome:null,_cal247:true}:null;})()));
                 const hasScheduled=!!calEntry;
+                const _sec647=_g647&&_wk647.length>1?_wk647[1]:null;
                 return<div key={w}
-                  title={mh?`vs ${mh.opponent}: ${mh.homeScore}-${mh.awayScore}`:(calEntry?`vs ${calEntry.opponentName}${calEntry.isHome?" · in casa":" · in trasferta"}`:"–")}
-                  style={{borderRadius:RAD.xs,padding:"5px 3px",textAlign:"center",fontSize:FS.caption,
+                  title={(mh?`vs ${mh.opponent}: ${mh.homeScore}-${mh.awayScore}`:(calEntry?`vs ${calEntry.opponentName}${calEntry.isHome?" · in casa":" · in trasferta"}`:"–"))+(_sec647?` · poi vs ${_sec647.opponentName||"?"}`:"")}
+                  data-cpm={_g647?"cella647":undefined} data-sett={w}
+                  style={{position:_g647?"relative":undefined,borderRadius:RAD.xs,padding:"5px 3px",textAlign:"center",fontSize:FS.caption,
                     background:cur?TH.bgBlue:mh?mh.won?TH.bgGreen:mh.drew?TH.drawBg:TH.bgRed:past?TH.surface2:"transparent",
                     border:`1px solid ${cur?TH.primary:mh?mh.won?TH.success:mh.drew?TH.warning:TH.danger:past?TH.cardBorder:TH.cardBorder}`,
                     color:cur?TH.brandText:mh?mh.won?TH.txGreen:mh.drew?TH.txAmber:TH.txRed:past?TH.faint:TH.faint,
@@ -70071,10 +70082,17 @@ const getThisWeekMatchday=()=>{
                     const _casa=mh&&mh.isHome!=null?mh.isHome:(calEntry?!!calEntry.isHome:null);
                     return <div data-cpm="avv195" style={{fontSize:FS.caption,fontWeight:FW.semibold,marginTop:1,letterSpacing:.3}}>{_sg}{_casa==null?"":(_casa?" · c":" · t")}</div>;})()}
                   {mh?<div style={{fontSize:FS.caption,marginTop:1}}>{mh.won?"V":mh.drew?"N":"P"}{!(typeof window!=='undefined'&&window.__CPM_NO_AVV195)&&mh.homeScore!=null?" "+mh.homeScore+"-"+mh.awayScore:""}</div>:hasScheduled?<div style={{fontSize:FS.caption,color:cur?TH.brandText:TH.faint,marginTop:1}}>⚽</div>:null}
+                  {_sec647?(()=>{/* [giro 647] la seconda gara della settimana, col suo segno e il suo esito */
+                    const m=_sec647,r=_ris647(m),_cl=m.opponentId&&(CLUBS||[]).find(c=>c.id===m.opponentId);
+                    const _sg=(_cl&&_cl.a)||String(m.opponentName||"?").replace(/^(FC|AC|AS|SS|US|CF|SC)\s+/i,"").slice(0,3).toUpperCase();
+                    return <div data-cpm="seconda647" data-tipo={_seg647(m)} style={{marginTop:3,paddingTop:2,borderTop:"1px dashed currentColor",fontSize:FS.caption,fontWeight:FW.semibold,letterSpacing:.3}}>
+                      <div>{_sg+(m.isHome==null?"":(m.isHome?" · c":" · t"))}</div>
+                      <div style={{fontWeight:FW.regular}}>{_seg647(m)?<span data-cpm="segno647" data-tipo={_seg647(m)} style={{fontWeight:FW.bold}}>{_seg647(m)+" "}</span>:null}{r?((r.won?"V":r.drew?"N":"P")+" "+r.homeScore+"-"+r.awayScore):"⚽"}</div></div>;})():null}
+                  {_g647&&_seg647(calEntry)?<span data-cpm="segno647" data-tipo={_seg647(calEntry)} style={{position:"absolute",top:2,right:3,fontSize:FS.caption,fontWeight:FW.bold,lineHeight:1}}>{_seg647(calEntry)}</span>:null}
                 </div>;
               })}
             </div>
-            <div className="cpm-leggi289" style={{fontSize:FS.caption,color:TH.muted,marginTop:8,lineHeight:1.5}}>V vinta · N pareggio · P persa (prima i gol della tua squadra) · sigla dell'avversaria, c in casa, t in trasferta · ⚽ partita in programma · vuota = settimana senza partite</div>{/* [7.999.49 parte A] legenda della griglia */}
+            <div className="cpm-leggi289" style={{fontSize:FS.caption,color:TH.muted,marginTop:8,lineHeight:1.5}}>V vinta · N pareggio · P persa (prima i gol della tua squadra) · sigla dell'avversaria, c in casa, t in trasferta · ⚽ partita in programma · vuota = settimana senza partite{!(typeof window!=='undefined'&&window.__CPM_NO_G647)?<span data-cpm="legenda647"> · C coppa nazionale, E coppa europea, N nazionale (senza lettera = campionato) · sotto il tratteggio la seconda gara della settimana</span>:null}</div>{/* [7.999.49 parte A] legenda della griglia · [giro 647] segni delle coppe */}
           </Card></Fisarmonica>
         </div>
       )}
