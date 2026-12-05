@@ -66196,8 +66196,20 @@ const getThisWeekMatchday=()=>{
       }
       // Sprint 99: Coppa Nazionale winner → UEL automatica (se non già in UCL/UEL)
       const _prevCupChamp99=p.cup?.champion===true;
-      if(_prevCupChamp99&&_euroTierOk85&&(p.proStatus||"u18")==="pro"&&p.club){
-        if(!newEuro){
+      /* [giro 662 · PO-852/853/855] la Coppa Nazionale vale la COPPA EUROPA in tutto, non solo nel nome:
+         PO-852 il club da Conference (7°) che vince la coppa aveva solo competition:"UEL", ma le 6 gare del girone restavano
+           "UECL" con avversari della fascia Conference (prestigio 50-74) e la notizia diceva «QUALIFICAZIONE IN COPPA CONFERENCE»:
+           ora il girone si rigenera col pool Europa (62-88) come fa il campione in carica (7.199);
+         PO-853 il club fuori dall'Europa che vince la coppa entrava senza avviso, senza notizia e senza riga di diario: ora ha tutti e tre;
+         PO-855 (Antonio 05/12 21:57) chi vince la coppa va in Europa anche se RETROCEDE: la guardia della coppa non guarda piu' la
+           retrocessione; e (Antonio 05/12 23:25 «Sì, Coppa Europa») vale anche la coppa vinta da un club di serie B.
+         Rosso __CPM_NO_G662 = com'era. Guardiano `npm run coppa-662`. */
+      const _g662=!(typeof window!=='undefined'&&window.__CPM_NO_G662);
+      let _euroVia662=newEuro?(_euHold199&&newEuro.competition===_euHold199?"campione":"classifica"):null,_euroDiary662=null;
+      const _cupTierOk662=_g662?true/* [giro 662 · Antonio 05/12 23:25 «Sì, Coppa Europa»] anche la coppa di una serie B vale la Coppa Europa */:_euroTierOk85;
+      if(_prevCupChamp99&&_cupTierOk662&&(p.proStatus||"u18")==="pro"&&p.club){
+        if(!newEuro||(_g662&&newEuro.competition==="UECL")){
+          const _daConf662=!!newEuro;
           // Nessuna qualificazione europea via campionato → assegna UEL
           const _ec99="UEL";const _minP99=62,_maxP99=88;
           const _epool99=CLUBS.filter(c=>((((_newOvPre||{})[c.id])||c.lg)!==(nextClub84?.lg||p.club?.lg||"Lega A"))/* [7.162.0 CAL-F9] override-aware (pool post-rollover) */&&!c.isU18&&c.p>=_minP99&&c.p<=_maxP99);
@@ -66205,6 +66217,13 @@ const getThisWeekMatchday=()=>{
           const _erd99=()=>{_er99=((_er99*1664525+1013904223)&0xffffffff)>>>0;return _er99/0xffffffff;};
           const _gopp99=[..._epool99].sort(()=>_erd99()-0.5).slice(0,3);
           if(_gopp99.length>=3){
+            if(_g662){
+              newCalendar=newCalendar.filter(m=>m.type!=="euro_group");/* il girone Conference del piazzamento lascia il posto a quello di Coppa Europa */
+              const _cn662=p.club?.n||"Il club";
+              _euroQualLog83=_daConf662?`🏆 ${_cn662} ha vinto la Coppa Nazionale: dalla Conference alla COPPA EUROPA!`:`🏆 ${_cn662} ha vinto la Coppa Nazionale: posto in COPPA EUROPA!${playerClubRelegated?" La retrocessione non lo toglie.":""}`;
+              _euroVia662="coppa";
+              _euroDiary662={season:newSeason,week:1,type:"story",e:"🏆",headline:_daConf662?"La coppa vale la Coppa Europa":"In Europa con la Coppa Nazionale",body:_daConf662?`Il piazzamento valeva la Conference: la Coppa Nazionale vinta porta ${_cn662} in Coppa Europa.`:`Fuori dai posti europei in campionato${playerClubRelegated?" e retrocesso":""}, ${_cn662} va in Coppa Europa grazie alla Coppa Nazionale vinta.`,color:"#f97316"};
+            }
             newEuro={active:true,competition:_ec99,phase:"group",groupOpponents:_gopp99,pts:0,groupResults:[],qualified:false,champion:false,eliminated:false,koResults:[],koRound:0};
             const _egSlots99=[{w:5,h:true},{w:7,h:false},{w:10,h:true},{w:12,h:false},{w:14,h:true},{w:16,h:false}]; // Sprint 138: H-A-H-A-H-A alternation
             _gopp99.forEach((opp,i)=>{
@@ -66213,7 +66232,7 @@ const getThisWeekMatchday=()=>{
               newCalendar=[...newCalendar,{matchday:903+i,week:_egSlots99[i+3].w,opponentId:opp.id,opponentName:opp.n,isHome:_egSlots99[i+3].h,played:false,result:null,type:"euro_group",competition:_ec99,opponentData:opp}];
             });
           }
-        }else if(newEuro.competition==="UECL"){
+        }else if(!_g662&&newEuro.competition==="UECL"){
           // Già in UECL via campionato → upgrade a UEL grazie alla Coppa
           newEuro={...newEuro,competition:"UEL"};
         }
@@ -66244,7 +66263,7 @@ const getThisWeekMatchday=()=>{
       const newLeagueArchive=[...(p.leagueArchive||[]),archiveEntry].slice(-30);/* [7.328.0 collaudo PO «storico dall'inizio (stagione 1)»] cap 20→30: una carriera 17→36 anni fa ~20 stagioni — il vecchio cap avrebbe tagliato proprio le prime (S.1 Primavera) a fine carriera */
       // Sprint 70: record coach tenure stats before coach possibly changes
       const _ch70={name:p.coach?.name||"Il Mister",style:p.coach?.style||"Bilanciato",season:p.season||1,club:p.club?.n||p.club?.name||null,/* [7.999.135 PO-215] il club: due mister con lo stesso cognome si distinguono */goals:p.goals||0,assists:p.assists||0,matches:p.matches||0,ovr:p.ovr||60,coachTrust:p.coachTrust||60,coachChanged};
-      _fx61={objLogs,willContractExpire,coachChanged,newCoach,isPhenomSeason,isGB,isNewGoalRecord,isNewAssistRecord,_willEuroPre,_euroCompPre,_playerNextLgPre,_pairPre,_nextClubPre};/* [6.1.0] pacchetto per le notifiche post-rollover */
+      _fx61={objLogs,willContractExpire,coachChanged,newCoach,isPhenomSeason,isGB,isNewGoalRecord,isNewAssistRecord,_willEuroPre,_euroCompPre,_playerNextLgPre,_pairPre,_nextClubPre,_g662,_euroFin662:newEuro?.competition||null,_euroVia662};/* [giro 662] l'avviso legge la coppa VERA del rollover (classifica, campione in carica o Coppa Nazionale) *//* [6.1.0] pacchetto per le notifiche post-rollover */
       const newCoachHistory=[...(p.coachHistory||[]),_ch70].slice(-20);
       const _ret24={...p,season:newSeason,age:newAge,week:1,weekLived:false,windowOfferUsed:false,agentPlan:p.hasAgent?agentPlanFor({...p,age:newAge},newSeason):null,/* [7.40.0 §9.7] piano procuratore a baseline di stagione (solo con agente) */...((p.investmentPending&&typeof window!=='undefined'&&window.__CPM_NO_INV281)?{bankBalance:Math.round((p.bankBalance||0)+(invLegacy223(p)?55000:invEsiti223(p).reduce((a,e)=>a+e.ret,0))),investmentPending:false,investimenti223:[]}:{}),/* [PO-281] senza rosso la chiude chiudiInvestimenti281, insieme a quella dell'Ufficio *//* [PO-223] resa = puntata × esito seedato (era 55.000 fissi) */goals:0,assists:0,matches:0,fatigue:0,skillPoints:0,stats:agedStats,ovr:newOvr,contract:newContract,contractExpired,club:nextClub84||p.club,loan:_loanE3,leagueOverrides:_newOvPre,morale:clamp((p.morale||70)+bonM+(playerClubRelegated?-10:playerClubPromoted?8:0)+(isGB?15:0),0,100),coachTrust:clamp((p.coachTrust||60)+bonCT+(playerClubRelegated?-8:playerClubPromoted?5:0)+(coachChanged?newCoach.trustMod:0)+_promiseTrustDelta,0,100),coachPromise:null,popularity:clamp((p.popularity||20)+bonPop+(isGB?25:0),0,100),value:Math.max(0.5,(p.value||0.8)+bonVal+(playerClubRelegated?-0.3:playerClubPromoted?0.15:0)+(isGB?0.8:0)),log:[agingLog,...objLogs,...[_euroQualLog83,_growthLog102,gbLog,coachLog,phenomLog,relegLog,stadiumEvoLog,_stadEvoLog,_spBonusLog].filter(Boolean),...(p.log||[])].slice(0,60),standings:newStandings,calendar:newCalendar,matchHistory:[],seasonObjectives:newObjectives,history:((p.history||[]).some(h=>h.season===p.season)?(p.history||[]):[...(p.history||[]),prevHist]).slice(-50),/* [6.74.0 QA-4] il blocco di fine stagione ha già pushato la entry → niente doppione in Timeline Stagioni */...(function(){const _chg325=nextClub84&&p.club&&((nextClub84.id||nextClub84.n)!==(p.club.id||p.club.n));return _chg325?{fitnessCoachRel:50,assistantCoachRel:50,teamChemistry:48}:{};})(),/* [7.325.0] rientro dal prestito / cambio club al rollover = spogliatoio nuovo: i rapporti non viaggiano col giocatore (48 e non 42: il club madre lo conosci gia') */clubPrestigeShifts:updatedShifts,promo310:_promo310,clubEvo:newClubEvo,clubSponsor:(function(){/* [7.131.0] rinnova lo sponsor a scadenza o al cambio club, sennò mantiene */const _sp=p.clubSponsor,_nc=nextClub84||p.club,_ncid=_nc&&(_nc.id||_nc.n);if(_sp&&_sp.clubId===_ncid&&_sp.until>newSeason)return _sp;return genClubSponsor(_nc,newSeason,((updatedShifts||{})[_ncid]||0)+((_nc&&_nc.p)||60));})(),cup:newCup,euro:newEuro,
         // [6.33.0 STAB-3] i tornei Nazionali durano DENTRO la stagione (W20-34) → al rollover sono finiti:
@@ -66253,7 +66272,7 @@ const getThisWeekMatchday=()=>{
         // lockout permanente di Europei/Mondiali. La voce resta per display/albo; worldMemory tiene il record.
         euroMondiale:p.euroMondiale?{...p.euroMondiale,active:false}:p.euroMondiale,
         nationsCupQueue:p.nationsCupQueue?{...p.nationsCupQueue,active:false,done:true}:p.nationsCupQueue,
-        coach:newCoach,goldenBoys:gbSeasons,records:newRecords,teammates:newTeammates,journalists:newJournalists,fanLegend:updFanLegend,leagueArchive:newLeagueArchive,...(function(){/* [giro 340 PO-569/570] almanacco di TUTTE le leghe e delle coppe della stagione che si chiude (campi facoltativi, ultime 30 stagioni) */const _s=p.season||1,_keep=x=>x&&(+x.s||0)>_s-30;const _l=fotoLeghe340(p,sortedForShifts);const _c=fotoCoppe340(p);return{albo340:[...(p.albo340||[]).filter(x=>_keep(x)&&x.s!==_s),..._l],alboCoppe340:[...(p.alboCoppe340||[]).filter(x=>_keep(x)&&x.s!==_s),...(_c?[_c]:[])]};})(),coachHistory:newCoachHistory,jerseyNumSeason:0,yellAccum:0,isSuspended:false,seasonCards:{y:0,r:0},lastLeagueShift:_lastShiftPre,campDone:false,sessionsThisWeek:0,sessionLog:[],weeklyFocusType:null,/* [7.114.0 audit carriera · fix PROG-2] reset dello stato training-settimana al rollover: se la stagione finiva con sessionsThisWeek=3 la W1 nuova restava con l'auto-training congelato (guardia <3 + allDone), stessa classe del fix live 7.8.28 */...(captainReset?{isCaptain:false}:{})}; return chiudiInvestimenti281(academySeason24(_ret24,p),p);/* [7.991.0 F3] e chiude l'investimento della stagione *//* [7.990.0 Patrimonio F2] il vivaio col tuo nome consegna il suo ragazzo */ // Sprint 84 + E-3: club+loan updated · Sprint C: reset ritiro
+        coach:newCoach,goldenBoys:gbSeasons,records:newRecords,teammates:newTeammates,journalists:newJournalists,fanLegend:updFanLegend,leagueArchive:newLeagueArchive,...(_euroDiary662?{diary:capDiary([...(p.diary||[]),_euroDiary662])}:{})/* [giro 662 PO-853] */,...(function(){/* [giro 340 PO-569/570] almanacco di TUTTE le leghe e delle coppe della stagione che si chiude (campi facoltativi, ultime 30 stagioni) */const _s=p.season||1,_keep=x=>x&&(+x.s||0)>_s-30;const _l=fotoLeghe340(p,sortedForShifts);const _c=fotoCoppe340(p);return{albo340:[...(p.albo340||[]).filter(x=>_keep(x)&&x.s!==_s),..._l],alboCoppe340:[...(p.alboCoppe340||[]).filter(x=>_keep(x)&&x.s!==_s),...(_c?[_c]:[])]};})(),coachHistory:newCoachHistory,jerseyNumSeason:0,yellAccum:0,isSuspended:false,seasonCards:{y:0,r:0},lastLeagueShift:_lastShiftPre,campDone:false,sessionsThisWeek:0,sessionLog:[],weeklyFocusType:null,/* [7.114.0 audit carriera · fix PROG-2] reset dello stato training-settimana al rollover: se la stagione finiva con sessionsThisWeek=3 la W1 nuova restava con l'auto-training congelato (guardia <3 + allDone), stessa classe del fix live 7.8.28 */...(captainReset?{isCaptain:false}:{})}; return chiudiInvestimenti281(academySeason24(_ret24,p),p);/* [7.991.0 F3] e chiude l'investimento della stagione *//* [7.990.0 Patrimonio F2] il vivaio col tuo nome consegna il suo ragazzo */ // Sprint 84 + E-3: club+loan updated · Sprint C: reset ritiro
     });
     // S41: double achievement — won league + cup same season
     {const _sd=ordinaClassifica259(player.standings||[],(a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf);const _ch=_sd[0];const _pid=player.club?.id||player.club?.n;if(player.cup?.champion&&_ch&&(_ch.id===_pid||_ch.n===player.club?.n)&&!(player.achievements||[]).includes("double")){setTimeout(()=>{setPlayer(p=>({...p,achievements:[...(p.achievements||[]),"double"]}));notify("🏆🏆🏆 DOPPIO! Campionato + Coppa nella stessa stagione! Leggendario!","#f59e0b");},1200);}}
@@ -66273,7 +66292,7 @@ const getThisWeekMatchday=()=>{
       if(_f.isGB)setTimeout(()=>notify("🏆 ASTRO NASCENTE! Sei il miglior giovane d'Europa! Pop. +25 · Valore +0.8M","#f59e0b"),5200);
       if(_f.isNewGoalRecord)setTimeout(()=>notify(`🎯 RECORD PERSONALE! ${player.goals||0} gol in una stagione!`,"#f59e0b"),3600);
       if(_f.isNewAssistRecord)setTimeout(()=>notify(`🎯 RECORD PERSONALE! ${player.assists||0} assist in una stagione!`,"#f59e0b"),3800);
-      if(_f._willEuroPre)setTimeout(()=>notify(`${_f._euroCompPre==="UCL"?"⭐":"🌍"} QUALIFICATO IN ${euroSig(_f._euroCompPre)}! Partite di gruppo alle settimane 5–15.`,"#1d4ed8"),6500);
+      if(_f._g662?!!_f._euroFin662:_f._willEuroPre){const _ce662=_f._g662?_f._euroFin662:_f._euroCompPre;setTimeout(()=>notify(`${_ce662==="UCL"?"⭐":_f._g662&&_f._euroVia662==="coppa"?"🏆":"🌍"} ${_f._g662&&_f._euroVia662==="coppa"?"COPPA NAZIONALE VINTA: ":""}QUALIFICATO IN ${euroSig(_ce662)}! Partite di gruppo alle settimane 5–15.`,"#1d4ed8"),6500);}/* [giro 662 PO-852/853] la coppa vera, e anche chi entra con la Coppa Nazionale */
       if(_f._playerNextLgPre&&_f._pairPre)setTimeout(()=>notify(_f._playerNextLgPre===_f._pairPre[1]?`⬇️ ${_f._nextClubPre?.n||"Il tuo club"} RETROCESSA in ${_f._playerNextLgPre}!`:`🆙 ${_f._nextClubPre?.n||"Il tuo club"} PROMOSSA in ${_f._playerNextLgPre}!`,_f._playerNextLgPre===_f._pairPre[1]?TH.danger:TH.success),2600);
     },200);
   };
