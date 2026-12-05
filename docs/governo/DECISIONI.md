@@ -2400,3 +2400,8 @@ PO, 18:09: «applica le risposte della pulizia». Risposte (questionario, vale c
 4. Ricerca di clip libere (PO-639, PO-666): chiusa, i gesti nuovi si chiedono come voci singole.
 5. PO-414 «Alla prossima occasione»: chiusa, lo fa il tasto dei salienti (PO-706).
 6. Selfie e prova col ritratto (PO-702, PO-703): scartate.
+
+### 06/12 00:35-00:36 (ora di Roma) — Nuovo metodo dei controlli: «Il giro pusha, GitHub giudica» (PO-865)
+
+Scelta di Antonio sulla scheda (opzione 1), 06/12 00:35: «Il giro pusha, GitHub giudica». E alle 00:36: «Partiamo subito con la nuova metodologia».
+Cosa vuol dire: al push del ramo di un giro parte su GitHub un trenino piccolo (righe della mappa toccate + sentinelle, concorrenza per ramo, ~4 macchine per corsa); l'esito si legge con gh api; al rilascio la madre legge quell'esito invece di rifare i guardiani sul banco. Nessun tag v*. Lo costruisce il giro 671. Rapporto: https://claude.ai/artifact/S1JyeeUjYYQmD6mkv9BHNS
