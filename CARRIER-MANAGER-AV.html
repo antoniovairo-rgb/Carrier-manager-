@@ -26919,6 +26919,13 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
             if(_tn6||!(_hb&&_ha)||Math.hypot(_ha[0]-_hb[0],_ha[1]-_hb[1])<0.5){const H6=(S6._h226&&S6._h226.k===P.hlSitKey)?S6._h226:(S6._h226={k:P.hlSitKey,t:0,on:false});
               if(H6.t<(_tn6?1.2:0.45)){const _dm=(S6._du226&&S6._du226.k===P.hlSitKey&&S6._du226.m)?S6._du226.m:null;const _dd=_dm?Math.hypot(_dm.position.x-hero.position.x-(_tn6?3.2:2.3),_dm.position.z-hero.position.z):(H6.t>0?0:99);
                 if(_dd>1.5){tlT=Math.max(acc,tlT-aDt);H6.t+=aDt;H6.on=true;}else H6.t=9;}}}
+          /* [giro 657 PO-772 — IL VELO NON SI GIOCA AL BUIO. Rosso __CPM_NO_G657] MISURATO (dribbling-226, gi110 velo riuscito): l'azione
+             riuscita apre l'esito con lo stacco nero (src/15, 360-560 ms) e la finta d'apertura partiva a tempo zero, cioe' DENTRO il nero:
+             dei 9 fotogrammi del velo 8 erano coperti (sul fallito, senza stacco, 0). Il copione resta sull'inizio della finta finche' il nero
+             e' vivo, al massimo 0,8 s di scena: l'eroe tiene palla, poi il velo si vede intero. */
+          if(bi<tlBuildN&&tlSeg[bi]&&tlSeg[bi].tag==='feint'&&hero&&!P.hlDef&&(tlT-acc)<0.07&&!(typeof window!=='undefined'&&window.__CPM_NO_G657)){const S7=sr.current;
+            const _c7=(performance.now()-_CUT471.at)<Math.max(300,_CUT471.dur||0);const H7=(S7._c657&&S7._c657.k===P.hlSitKey+'|'+bi)?S7._c657:(S7._c657={k:P.hlSitKey+'|'+bi,t:0});
+            if(_c7&&H7.t<0.8){tlT=Math.max(acc,tlT-aDt);H7.t+=aDt;if(S7._h226&&S7._h226.k===P.hlSitKey)S7._h226.on=true;else S7._h226={k:P.hlSitKey,t:0,on:true};}}
           try{if(typeof window!=='undefined'&&window.__CPM_BU43){const _L=window.__CPM_BU43;if(_L.length<4000)_L.push([+tlT.toFixed(2),bi,(tlSeg[bi]&&tlSeg[bi].tag)||'fine',(tlSeg[bi]&&tlSeg[bi].kind)||'',+(ball.position.x+50).toFixed(1),+ball.position.y.toFixed(2),+(hero.position.x+50).toFixed(1),sr.current._ws524|0,_aerTL==null?null:+(+_aerTL).toFixed(2)]);}}catch(_e43){}/* [giro 43 PO-143] testimone solo sonde: beat del build-up, pallone (x,quota), eroe, scrittore del fotogramma prima */
           /* [7.999.33 — LO STACCO ANTICIPA IL PALLONE. Collaudo PO «i colpi di testa non sono sincronizzati con la velocita' del cross».
              Rosso __CPM_NO_TESTA33.] MISURATO (sonda testa-tempismo, 5 scene): il cross arrivava alla testa con l'eroe ancora a terra
@@ -32047,6 +32054,28 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
             if(_need>0){const _st=Math.min(_need,10*aDt);_m.position.x+=_nx*_st;_m.position.z+=_nz*_st;_m._px=_m.position.x;_m._pz=_m.position.z;if(_m._ctx!=null){_m._ctx+=_nx*_st;_m._ctz+=_nz*_st;}
               if(D6.puro&&_m===D6.m){D6.cx=_m.position.x;D6.cz=_m.position.z;D6.px+=_nx*_st;D6.pz+=_nz*_st;}else if(D6.ai&&_m===D6.m){D6.cx=_m.position.x;D6.cz=_m.position.z;}}}
         }catch(_e226g){}}}
+      /* [giro 657 PO-797/PO-772 — DUE CORPI NON STANNO MAI UNO DENTRO L'ALTRO. Rosso __CPM_NO_G657] MISURATO (dribbling-226, banco,
+         GLB acceso): gi120 «fallo da dietro» fallito, il difensore si pianta sulla linea dell'eroe e l'eroe, cadendo in avanti, gli passa
+         DENTRO (centri a 0,05u per 0,38 s); gi110 velo, il difensore che mura il tiro arriva a 0,42u. La separazione del giro 226 vive
+         solo nella regia del duello riuscito (_du226) e salta chi sta facendo un gesto: qui c'e' il PAVIMENTO, in ogni highlight, dopo
+         ogni altra guida. Il corpo dell'eroe e' una capsula di raggio 0,6u: un punto se e' in piedi, lunga 1,0u in avanti mentre cade
+         (orologio della caduta _cad8T, logico: vale col corpo GLB e col procedurale). Un avversario di movimento dentro la capsula viene
+         messo sul bordo, di lato rispetto all'asse dell'eroe; l'eroe non si tocca (e' il bersaglio logico della firma). Esclusi il
+         portiere (una guida sola, giro 295) e il difensore del tunnel finche' il tunnel e' vivo (giro 585: e' l'eroe che gli gira attorno). */
+      if(hero&&isHL&&dt>0&&!(typeof window!=='undefined'&&window.__CPM_NO_G657)){try{const S7=sr.current;
+        const _cd7=S7._cad8T,_L7=(_cd7>=0&&_cd7<2.45)?1.0:0,_R7=0.6,_fx7=Math.sin(hero.rotation?hero.rotation.y:0),_fz7=Math.cos(hero.rotation?hero.rotation.y:0);
+        const _D7=S7._du226&&S7._du226.k===P.hlSitKey?S7._du226:null;
+        for(let _i=0;_i<players.length;_i++){const _pp=players[_i];if(!_pp||_pp.team!=="away"||!_pp.mesh||_pp.mesh===awayGkMesh)continue;const _m=_pp.mesh;
+          if(S7._sep585&&_m===S7._sep585.m&&S7._sep585.k===P.hlSitKey&&S7._fatto585!==P.hlSitKey&&!(typeof window!=='undefined'&&window.__CPM_NO_G585))continue;
+          const _rx=_m.position.x-hero.position.x,_rz=_m.position.z-hero.position.z;if(_rx*_rx+_rz*_rz>(_L7+_R7+0.2)*(_L7+_R7+0.2))continue;
+          const _al=Math.max(0,Math.min(_L7,_rx*_fx7+_rz*_fz7));const _qx=_rx-_fx7*_al,_qz=_rz-_fz7*_al,_qd=Math.hypot(_qx,_qz);if(_qd>=_R7)continue;
+          let _nx,_nz;if(_qd>0.03){_nx=_qx/_qd;_nz=_qz/_qd;}else{const _sg=(-_rx*_fz7+_rz*_fx7)>=0?1:-1;_nx=-_fz7*_sg;_nz=_fx7*_sg;}
+          if(_L7>0&&_al>0&&_al<_L7){const _la=_nx*(-_fz7)+_nz*_fx7;const _sg=_la>=0?1:-1;_nx=-_fz7*_sg;_nz=_fx7*_sg;}/* lungo il corpo a terra si esce di lato, mai lungo l'asse */
+          const _need=_R7-(_al>0&&_al<_L7?Math.abs(_qx*_nx+_qz*_nz):_qd),_st=Math.min(Math.max(0,_need),0.25+12*aDt);if(!(_st>0))continue;
+          _m.position.x+=_nx*_st;_m.position.z+=_nz*_st;_m._px=_m.position.x;_m._pz=_m.position.z;if(_m._ctx!=null){_m._ctx+=_nx*_st;_m._ctz+=_nz*_st;}
+          if(_D7&&_m===_D7.m){_D7.cx=_m.position.x;_D7.cz=_m.position.z;if(_D7.puro){_D7.px+=_nx*_st;_D7.pz+=_nz*_st;}}
+          if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){window.__CPM_SEP657=(window.__CPM_SEP657|0)+1;}}
+      }catch(_e657){}}
       /* [giro 585] testimone del tunnel (solo collaudo, __CPM_REC585): nel tratto 'tunnel' pallone, difensore del duello, i suoi due piedi
          (ossa delle punte e delle caviglie del corpo disegnato), l'eroe e il suo gesto. Il guardiano giudica il fotogramma in cui il pallone
          passa il difensore: fra i due piedi, lungo la perpendicolare alla corsa del pallone. */

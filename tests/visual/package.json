@@ -960,6 +960,7 @@
     "piede-598": "node piede-598.mjs",
     "deviazione-628": "node deviazione-628.mjs",
     "scatto-638": "node scatto-638.mjs",
+    "corpi-657": "node corpi-657.mjs",
     "gol-cross-601": "node gol-cross-601.mjs",
     "gol-cronaca-608": "node gol-cronaca-608.mjs",
     "righe-cronaca-618": "node righe-cronaca-618.mjs"
