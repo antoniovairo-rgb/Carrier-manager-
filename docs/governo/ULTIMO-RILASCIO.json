@@ -1,29 +1,28 @@
 {
- "versione": "7.999.250",
- "precedente": "7.999.249",
- "quando": "2026-12-04T22:59:00Z",
+ "versione": "7.999.251",
+ "precedente": "7.999.250",
+ "quando": "2026-12-05T01:20:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro573-abito-mister in main (7.999.250)",
-  "Unione sviluppo/giro577-esultanze in main (7.999.250)",
-  "Unione giro 579 (scivolate, diff netto) in main (7.999.250)",
-  "Unione giro 580 (scheda del mister) in main (7.999.250)",
-  "Unione sviluppo/giro578-velo-tacco in main (7.999.250)",
-  "Unione sviluppo/giro584-elastico in main (7.999.250)",
-  "Unione giro 582 (difesa, diff netto) in main (7.999.250)",
-  "Unione sviluppo/giro583-nomi-armo in main (7.999.250)"
+  "Unione sviluppo/giro587-rabona in main (7.999.251)",
+  "Unione sviluppo/giro586-sombrero in main (7.999.251)",
+  "Unione sviluppo/giro585-tunnel in main (7.999.251)",
+  "Unione sviluppo/giro588-hocus-pocus in main (7.999.251)",
+  "Unione claude/po765-postpartita in main (7.999.251)",
+  "Unione claude/project-thread-gsaxv0 in main (7.999.251)",
+  "Unione sviluppo/giro590-volti-neri in main (7.999.251)"
  ],
- "nota": "Mister in giacca, esultanze coi compagni, scivolate, scheda del mister, velo, tacco, elastico, gesti della difesa, nessun allenatore reale. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Tunnel, sombrero, rabona, hocus pocus; volti neri all'ingresso; lista del CT; qualificazioni nel post partita. Giro 589 tolto (teste-470). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
   "guardiani": 31,
-  "verdi": 31,
-  "dettaglio": "ci-runner giro (12 guardiani dei giri) + giro validate-situations 18/18 sulla correzione del 582; rilascio-312 e trenino-317 su clone completo"
+  "verdi": 30,
+  "dettaglio": "ci-runner giro su due build (prima con 589, poi senza): unico rosso dribbling-226 su gi110 (PO-772, pre-esistente); test:logic verde dopo baseline; rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-04T22:59:00Z"
+ "data": "2026-12-05T01:20:00Z"
 }
