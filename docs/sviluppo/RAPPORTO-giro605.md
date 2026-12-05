@@ -47,7 +47,14 @@ Sonda su tutte le 21 scene riuscite (verde): fra 0,18 e 0,33 u. Gol subiti nel v
 Riga nella MAPPA (`src/12-|src/13-`, accanto a piede-598); `mappa-unica` verde col verde e rosso con la mappa vecchia.
 
 ## Controlli girati
-CATENA_IN_CORSO
+Catena `node ci-runner.mjs giro allungo-605 validate-situations piede-598 difesa-582 difesa-343 scivolate-381 gesto-vocabolario` sul
+codice finale (c4b5bcb): **24/24 verdi**, nessun passo ripetuto: allungo-605 495 s · validate-situations **14/14, impronta 00001505** ·
+piede-598 · difesa-582 · difesa-343 · scivolate-381 · gesto-vocabolario · le 17 sentinelle (mappa-unica, test:logic, save-compat,
+replay, migrazione-194, design-system, tema-unico, griglia-mobile, render-3d-023, tunnel-285, home-298, web-237, career-critical,
+battito-264, partita-vera, gk-dive-sync, schermate-97). `check-src` verde. I file che la catena riscrive (STABILITA.json, foto del
+collaudo grafico) non sono committati: docs/governo resta della madre.
+Non girati: catena `notte` e mappa intera (le fa il treno). Nessuna foto: la resa si giudica in movimento, non posso confermare
+a occhio come si legge sul telefono.
 
 ## Voce nuova
 - Voce nuova: le sonde `misura-598`/`piede-598` forzano l'esito con `'ok'`, che il gioco legge come fallito: le loro scene «ok» sono
