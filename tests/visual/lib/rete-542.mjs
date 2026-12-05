@@ -15,7 +15,10 @@ export function leggiNetLog(file) {
   for (const e of ev) { const p = e.params || {};
     for (const k of ['url', 'original_url', 'host', 'host_port', 'address', 'origin']) if (typeof p[k] === 'string' && p[k]) {
       const h = hostDi(p[k]); if (!h || h === 'null') continue; const t = tipi[e.type] || e.type;
-      const r = hosts.get(h) || { n: 0, tipi: new Set() }; r.n++; r.tipi.add(t); hosts.set(h, r); } }
+      const r = hosts.get(h) || { n: 0, tipi: new Set(), src: new Set() }; r.n++; r.tipi.add(t); if (e.source) r.src.add(e.source.id); hosts.set(h, r); } }
+  /* [giro 612] byte scambiati sulle stesse sorgenti (socket) dell'indirizzo: gli eventi *_BYTES_* non portano l'indirizzo */
+  const byteSrc = new Set(); for (const e of ev) { const t = tipi[e.type] || e.type; if (/BYTES_(SENT|RECEIVED)/.test(t) && e.source) byteSrc.add(e.source.id); }
+  for (const r of hosts.values()) r.byte = [...r.src].some(id => byteSrc.has(id));
   return { eventi: ev.length, hosts };
 }
 
@@ -30,7 +33,12 @@ export async function braccioRete542(nome, { sec = 25, privacy = true } = {}) {
   await b.close(); srv.close();
   let nl = { eventi: 0, hosts: new Map() }; try { nl = leggiNetLog(log); } catch (e) { console.log(`   [${nome}] NetLog illeggibile: ${e.message}`); }
   try { fs.unlinkSync(log); } catch {}
-  const browser = [...nl.hosts].filter(([h]) => !LOOP(h) && !delGioco.has(h));
+  /* [giro 612 PO-787] la sonda di raggiungibilita' IPv6/IPv4 di Chromium (connect() di un socket UDP verso un DNS pubblico, nessun byte
+     inviato: solo per sapere se la rete ha una strada) compare col Chromium del treno (ms-playwright 1255) e non con quello del banco.
+     Un indirizzo con SOLO eventi UDP_CONNECT/SOCKET_CONNECT non e' traffico: si stampa a parte e non conta. CPM_NO_G612=1: conta come prima. */
+  const SOLO_SONDA612 = (r) => !process.env.CPM_NO_G612 && /^[0-9a-f:.]+$/i.test(r.h) && !r.byte && [...r.tipi].every(t => t === 'UDP_CONNECT' || t === 'SOCKET_CONNECT');
+  for (const [h, r] of nl.hosts) if (!LOOP(h) && !delGioco.has(h) && SOLO_SONDA612({ h, tipi: r.tipi, byte: r.byte })) console.log(`   (non conta: sonda di raggiungibilita' ${h} ×${r.n}, solo ${[...r.tipi].join(', ')}, nessun byte)`);
+  const browser = [...nl.hosts].filter(([h, r]) => !LOOP(h) && !delGioco.has(h) && !SOLO_SONDA612({ h, tipi: r.tipi, byte: r.byte }));
   console.log(`── ${nome}: ${nl.eventi} eventi di rete · host del gioco: ${[...delGioco].join(', ') || '—'}`);
   if (browser.length) for (const [h, r] of browser) console.log(`   host del BROWSER: ${h} ×${r.n} (${[...r.tipi].slice(0, 4).join(', ')})`);
   else console.log('   host del browser: nessuno');

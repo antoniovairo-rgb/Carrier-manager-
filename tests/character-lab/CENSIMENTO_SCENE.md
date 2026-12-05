@@ -4,32 +4,33 @@ Generato da `tests/visual/censimento-scene.mjs` sulla build corrente. Situations
 
 | Verdetto | Azioni |
 |---|---|
-| fedele | 284 |
-| approssimata | 280 |
-| non disegnabile | 9 |
+| fedele | 290 |
+| approssimata | 277 |
+| non disegnabile | 6 |
 
 Il verdetto viene da un registro di parole-gesto scritto da me (in testa allo script), con giudizio dichiarato per ogni gesto: da validare.
 
-## Varianti di GESTI mai raggiunte da deriveHL (0 su 35)
+## Varianti di GESTI mai raggiunte da deriveHL (0 su 37)
 
 
 
-## Situations il cui TESTO promette un gesto non disegnabile (2)
+## Situations il cui TESTO promette un gesto non disegnabile (6)
 
 | gi | testo | promette |
 |---|---|---|
+| 42 | 🦶 Fascia chiusa — cross difficile, angolo stretto! | rabona |
+| 93 | 🌀 Elastico in area! | elastico |
+| 98 | 🌀 Tunnel in area! Passa in mezzo. | tunnel |
+| 100 | 🔄 Hocus pocus sulla fascia! | hocus_pocus |
 | 110 | 🏃 Fai il velo per il compagno! | velo |
 | 138 | 📣 Allineati con la difesa — linea alta! | comando |
 
-## Azioni non disegnabili (9)
+## Azioni non disegnabili (6)
 
 | gi | ai | situation | azione | famiglia/variante | clip montata | promette | perché |
 |---|---|---|---|---|---|---|---|
 | 31 | 2 | 🛡️ Avversario porta palla — sfida in sc | 📣 Copri la linea | tackle/base · def press | slide-tackle/tackle | comando:n, pressing:a | nessun gesto di comando: l'eroe corre; defGesto press: locomozione |
 | 35 | 2 | ⚡ Contropiede avversario! Torna in difes | 📣 Organizza la difesa | tackle/base · def press | slide-tackle/tackle | comando:n, pressing:a | nessun gesto di comando: l'eroe corre; defGesto press: locomozione |
-| 110 | 0 | 🏃 Fai il velo per il compagno! | 🏃 Faccio il velo e attacco | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | velo:n | nessun gesto: locomozione |
-| 110 | 1 | 🏃 Fai il velo per il compagno! | ↩️ Ricevo dopo il velo | pass/base | pass | velo:n | nessun gesto: locomozione |
-| 110 | 2 | 🏃 Fai il velo per il compagno! | ⚡ Scatto oltre il velo e tiro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | velo:n, tiro:f, dribbling:a | nessun gesto: locomozione; clip dribble / change-direction (gesto generico) |
 | 124 | 1 | 🎯 Lanci lunghi — alzati e controlla! | 🛑 Stop di petto e conserva | build/base | dribble | petto:n, controllo:a, temporeggia:a | ricezione normale, nessun controllo di petto; clip receive (controllo generico); locomozione / dribble lento |
 | 129 | 2 | 🤼 Raddoppio difensivo! | 📣 Chiamo il compagno a raddoppiare | tackle/base · def call | slide-tackle/tackle | pressing:a, comando:n, comando:n | locomozione verso il portatore (nessun gesto di pressione); nessun gesto di comando: l'eroe corre; defGesto call: nessuna clip |
 | 135 | 2 | 🤝 Copertura del compagno fuori posizion | 📣 Comunico la situazione | tackle/base · def call | slide-tackle/tackle | comando:n, comando:n | nessun gesto di comando: l'eroe corre; defGesto call: nessuna clip |
@@ -129,7 +130,7 @@ Il verdetto viene da un registro di parole-gesto scritto da me (in testa allo sc
 | 29 | 0 | 🏃 Lancia il contropiede | pass/pass_lofted | pass | approssimata |  |
 | 29 | 1 | 🎯 Lancio lungo | pass/pass_lofted | pass | fedele | passaggio:f |
 | 29 | 2 | 🌀 Riconquista e conserva | build/base | dribble | approssimata | temporeggia:a |
-| 30 | 0 | 🌀 Dribbling centrale e conduci | dribble/dribble_feint | change-direction | approssimata | dribbling:a |
+| 30 | 0 | 🌀 Dribbling centrale e conduci | dribble/dribble_feint | finta | approssimata | dribbling:a |
 | 30 | 1 | ⚡ Scatto e servi il compagno | pass/base | pass | approssimata | dribbling:a |
 | 30 | 2 | ↩️ Triangolo | pass/one_two | pass | fedele | passaggio:f |
 | 31 | 0 | 🛡️ Scivolata netta | tackle/base · def slide | slide-tackle/tackle | fedele | contrasto:f |
@@ -165,7 +166,7 @@ Il verdetto viene da un registro di parole-gesto scritto da me (in testa allo sc
 | 41 | 0 | 🔄 Rovesciata spettacolare | shot/shot_volley | volley (+ mx-scissor-kick su «rovesciata/sforbiciata») | fedele | rovesciata:f |
 | 41 | 1 | 🦵 Colpo di testa normale | header/header_near_post | header | fedele | testa:f |
 | 41 | 2 | 🔙 Controllo e appoggio | pass/base | pass | approssimata | passaggio:f, controllo:a |
-| 42 | 0 | 🦶 Cross d'esterno | cross/cross_near_post | pass | fedele | giro:f, cross:f |
+| 42 | 0 | 🦶 Cross di rabona | cross/cross_rabona | rabona | fedele | rabona:f, cross:f |
 | 42 | 1 | ⚡ Cross normale | cross/cross_near_post | pass | fedele | cross:f |
 | 42 | 2 | 🎯 Tiro a giro | shot/shot_curled | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | giro:f, tiro:f |
 | 43 | 0 | 💥 Botta col collo pieno | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | tiro:f |
@@ -316,9 +317,9 @@ Il verdetto viene da un registro di parole-gesto scritto da me (in testa allo sc
 | 91 | 1 | 🦵 Tiro da posizione impossibile | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | tiro:f |
 | 91 | 2 | ↘️ Rasoterra rasente il palo | pass/pass_ground | pass | approssimata |  |
 | 92 | 0 | 🔄 Roulette e tiro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | roulette:f, tiro:f |
-| 92 | 1 | ⚡ Finta, scatto e tiro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | tiro:f, dribbling:a |
+| 92 | 1 | 🎩 Sombrero sul difensore e tiro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | sombrero:f, tiro:f |
 | 92 | 2 | ↩️ Appoggio sicuro al compagno | pass/base | pass | fedele | passaggio:f |
-| 93 | 0 | 🌀 Finta a rientrare e tiro netto | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | giro:f, tiro:f, dribbling:a |
+| 93 | 0 | 🌀 Elastico e tiro netto | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | elastico:f, tiro:f |
 | 93 | 1 | 💥 Tiro diretto senza finte | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | tiro:f |
 | 93 | 2 | ↗️ Cross dopo dribbling | cross/cross_after_dribble | pass | approssimata | cross:f, dribbling:a |
 | 94 | 0 | 🦵 Step-over e scatto e tiro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | step_over:a, tiro:f, dribbling:a |
@@ -333,13 +334,13 @@ Il verdetto viene da un registro di parole-gesto scritto da me (in testa allo sc
 | 97 | 0 | 🌀 Scarta col dribbling e tiro | shot/shot_one_on_one | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | tiro:f, dribbling:a |
 | 97 | 1 | 💥 Tiro diretto sul portiere | shot/shot_one_on_one | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | tiro:f |
 | 97 | 2 | ↗️ Assist al compagno libero | pass/base | pass | fedele | passaggio:f |
-| 98 | 0 | 🌀 Dribbling stretto e tiro netto | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | tiro:f, dribbling:a |
+| 98 | 0 | 🌀 Tunnel e tiro netto | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | tunnel:f, tiro:f |
 | 98 | 1 | 🦵 Tiro diretto più sicuro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | tiro:f |
 | 98 | 2 | ↩️ Retropassaggio fuori area | pass/base | pass | fedele | passaggio:f |
 | 99 | 0 | ⚡ Scatto esplosivo in profondità e tiro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | tiro:f, dribbling:a |
 | 99 | 1 | 🎯 Controllo e conclude | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | tiro:f, controllo:a |
 | 99 | 2 | ↗️ Cross al volo in corsa | cross/cross_near_post | pass | fedele | volee:f, cross:f |
-| 100 | 0 | 🔄 Finta e cross | cross/cross_after_dribble | pass | approssimata | cross:f, dribbling:a |
+| 100 | 0 | 🔄 Hocus pocus e cross | cross/cross_after_dribble | pass | fedele | hocus_pocus:f, cross:f |
 | 100 | 1 | ⚡ Finta sulla fascia e assist | pass/base | pass | approssimata | passaggio:f, dribbling:a |
 | 100 | 2 | 💥 Tiro a giro sul portiere | shot/shot_curled | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | giro:f, tiro:f |
 | 101 | 0 | 🌀 Virata, scatto e tiro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | tiro:f, dribbling:a |
@@ -369,9 +370,9 @@ Il verdetto viene da un registro di parole-gesto scritto da me (in testa allo sc
 | 109 | 0 | 🎯 Stop e tiro preciso | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | tiro:f, controllo:a |
 | 109 | 1 | 💥 Prima intenzione senza stop | shot/shot_first_time | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | controllo:a |
 | 109 | 2 | ↩️ Controlla e serve | pass/base | pass | approssimata | controllo:a |
-| 110 | 0 | 🏃 Faccio il velo e attacco | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | NON DISEGNABILE | velo:n |
-| 110 | 1 | ↩️ Ricevo dopo il velo | pass/base | pass | NON DISEGNABILE | velo:n |
-| 110 | 2 | ⚡ Scatto oltre il velo e tiro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | NON DISEGNABILE | velo:n, tiro:f, dribbling:a |
+| 110 | 0 | 🏃 Faccio il velo e attacco | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | velo:f |
+| 110 | 1 | ↩️ Ricevo dopo il velo | pass/base | pass | fedele | velo:f |
+| 110 | 2 | ⚡ Scatto oltre il velo e tiro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | velo:f, tiro:f, dribbling:a |
 | 111 | 0 | ⚡ Rasoterra preciso per il compagno | pass/pass_ground | pass | approssimata |  |
 | 111 | 1 | 🦵 Tiro di prima invece | shot/shot_first_time | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | tiro:f |
 | 111 | 2 | 🤸 Appoggio di prima per il compagno libero | pass/base | pass | fedele | passaggio:f |
@@ -386,7 +387,7 @@ Il verdetto viene da un registro di parole-gesto scritto da me (in testa allo sc
 | 114 | 2 | ⚡ Rimorchio, scatto e tiro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | tiro:f, dribbling:a |
 | 115 | 0 | 🌀 Tiro a giro sul secondo palo | shot/shot_curled | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | giro:f, tiro:f |
 | 115 | 1 | 🦵 Tiro interno piede classico | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | tiro:f |
-| 115 | 2 | ↩️ Appoggio di prima per il compagno libero | pass/base | pass | fedele | passaggio:f |
+| 115 | 2 | 🦶 Colpo di tacco per il compagno libero | pass/heel | pass | fedele | tacco:f |
 | 116 | 0 | 💡 Finta e scarta il difensore e tiro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | tiro:f, dribbling:a |
 | 116 | 1 | ⚡ Taglio improvviso diagonale | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata |  |
 | 116 | 2 | 🎯 Schema concordato coi compagni | pass/base | pass | approssimata |  |
@@ -401,7 +402,7 @@ Il verdetto viene da un registro di parole-gesto scritto da me (in testa allo sc
 | 119 | 2 | ↩️ Mantieni il possesso sicuro | pass/base | pass | approssimata |  |
 | 120 | 0 | 🎯 Verticale filtrante di prima | pass/base | pass | fedele | passaggio:f |
 | 120 | 1 | ⚡ Avanza in profondità e servi | pass/base | pass | approssimata | dribbling:a |
-| 120 | 2 | 🌀 Dribbling e conduci | dribble/dribble_feint | change-direction | approssimata | dribbling:a |
+| 120 | 2 | 🌀 Dribbling e conduci | dribble/dribble_feint | finta | approssimata | dribbling:a |
 | 121 | 0 | 🔥 Triangolo e vai | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | passaggio:f |
 | 121 | 1 | ↩️ Dai e vai subito | pass/one_two | pass | fedele | passaggio:f |
 | 121 | 2 | ⚡ Scatto in verticale e tiro | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | tiro:f, dribbling:a |
@@ -489,8 +490,8 @@ Il verdetto viene da un registro di parole-gesto scritto da me (in testa allo sc
 | 149 | 0 | ⚡ Ricevi e scatta in profondità | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata | dribbling:a |
 | 149 | 1 | ↗️ Chiama il lancio in area | pass/pass_lofted | pass | fedele | passaggio:f |
 | 149 | 2 | 🎯 Triangola dalla rimessa | pass/one_two | pass | fedele | passaggio:f, rimessa:f |
-| 150 | 0 | 🌀 Dribbling provocatorio — il fallo c'è! | dribble/dribble_feint | change-direction | approssimata | dribbling:a, fallo_cercato:f |
-| 150 | 1 | ⚡ Scatto improvviso provocatorio | dribble/dribble_feint | change-direction | approssimata | dribbling:a, fallo_cercato:f |
+| 150 | 0 | 🌀 Dribbling provocatorio — il fallo c'è! | dribble/dribble_feint | finta | approssimata | dribbling:a, fallo_cercato:f |
+| 150 | 1 | ⚡ Scatto improvviso provocatorio | dribble/dribble_feint | finta | approssimata | dribbling:a, fallo_cercato:f |
 | 150 | 2 | 💥 Tiro potente invece | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | tiro:f |
 | 151 | 0 | ⚡ Arriva di sprint sulla ribattuta | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata |  |
 | 151 | 1 | 🦵 Tiro di prima sul rimbalzo | shot/shot_first_time | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | tiro:f |
@@ -563,7 +564,7 @@ Il verdetto viene da un registro di parole-gesto scritto da me (in testa allo sc
 | 173 | 2 | ↗️ Cross sul secondo palo | cross/cross_far_post | pass | fedele | cross:f |
 | 174 | 0 | 🎯 Verticalizzazione precisa | pass/base | pass | approssimata |  |
 | 174 | 1 | ⚡ Avanza e servi in corsa | pass/base | pass | approssimata | dribbling:a |
-| 174 | 2 | 🌀 Finta e supera il pressing | dribble/dribble_feint | change-direction | approssimata | dribbling:a, pressing:a |
+| 174 | 2 | 🌀 Finta e supera il pressing | dribble/dribble_feint | finta | approssimata | dribbling:a, pressing:a |
 | 175 | 0 | ⚡ Arriva in tempo sulla ribattuta | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | approssimata |  |
 | 175 | 1 | 🦵 Tiro immediato sul rimbalzo | shot/shot_power | kick (+ tiro in corsa mx-strike-foward-jog per l'eroe) | fedele | tiro:f |
 | 175 | 2 | 🤝 Serve il compagno più vicino | pass/base | pass | approssimata |  |
