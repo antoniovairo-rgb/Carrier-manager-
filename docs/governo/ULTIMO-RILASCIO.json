@@ -1,24 +1,28 @@
 {
- "versione": "7.999.253",
- "precedente": "7.999.252",
- "quando": "2026-12-05T04:00:00Z",
+ "versione": "7.999.255",
+ "precedente": "7.999.254",
+ "quando": "2026-12-05T09:15:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione rilascio 7.999.252 in rilascio 7.999.253",
-  "Unione sviluppo/giro598-piede-pallone in main (7.999.253)",
-  "Unione sviluppo/giro602-resa-parata in main (7.999.253)"
+  "Unione sviluppo/giro604-orbite-tramonto in main (7.999.255)",
+  "Unione sviluppo/giro606-viso-carr in main (7.999.255)",
+  "Unione sviluppo/giro608-gol-cronaca in main (7.999.255)",
+  "Unione sviluppo/giro609-censimento-salti in main (7.999.255)",
+  "Unione sviluppo/giro611-rami-fuori-main in main (7.999.255)",
+  "Unione sviluppo/giro607-intercetto-gi158 in main (7.999.255)",
+  "Unione sviluppo/giro605-allungo-eroe in main (7.999.255)"
  ],
- "nota": "Piede dell'avversario sul pallone in scivolata e allungo; resa della pelle in parata ritarata. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Orbite al tramonto; gol ambientali non persi in cronaca; intercetto e allungo sul pallone; controlli riparati. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 23,
-  "verdi": 23,
-  "dettaglio": "ci-runner giro piede-598 pelle-240 difesa-582 difesa-343 scivolate-381 validate-situations + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
+  "guardiani": 26,
+  "verdi": 26,
+  "dettaglio": "ci-runner giro orbite-604 macchie-556 pelle-606 pelle-240 gol-cronaca-608 piede-598 allungo-605 ball-jump-census validate-situations + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-05T04:00:00Z"
+ "data": "2026-12-05T09:15:00Z"
 }
