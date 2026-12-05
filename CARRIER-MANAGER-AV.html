@@ -23005,7 +23005,20 @@ function ThreeMatchView(props){
                   // 5.43.2 (fail passaggio): il difensore INTERCETTA con una SCIVOLATA + il compagno destinatario fa COMUNQUE il movimento verticale (palla intercettata prima che lo raggiunga)
                   const _rx598=(typeof window!=='undefined'&&window.__CPM_NO_G598)?hero.position.x:ball.position.x,_rz598=(typeof window!=='undefined'&&window.__CPM_NO_G598)?hero.position.z:ball.position.z;/* [giro 598] chi entra sul passaggio perso e' l'avversario piu' vicino al PALLONE (misurato: col piu' vicino all'eroe uno scivolava a 21 u dal pallone) */
                   let _nd=99,_nm=null;sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(src&&src.team==='away'&&!src.gk){const d=Math.hypot(pp.mesh.position.x-_rx598,pp.mesh.position.z-_rz598);if(d<_nd){_nd=d;_nm=pp.mesh;}}});
-                  _nm=_castDif23(_nm,_rx598,_rz598,14);if(_nm){oppActType="opp_tackle";oppActT=0;oppMesh=_nm;oppMesh._divePz=_nm.position.z;oppDiveDir=_nm.position.z>=0?1:-1;oppMesh._slideToX=_nm.position.x-3;oppMesh._slideToZ=_nm.position.z;_nm._src598=["passfail",P.hlSitKey];}
+                  /* [giro 640 PO-807 — DOPO L'INTERCETTO IL PALLONE RESTA AL DIFENSORE. Rosso __CPM_NO_G640; guardiano piede-598 (bracci 640)]
+                     MISURATO (misura-626, main 7.999.257, sequenza 18,47,111,158,47,47,47 fallita, corpi accesi): su 7 passaggi intercettati su 7,
+                     a fine arco qui partiva una SECONDA scivolata (stesso difensore, oppActT=0) e il ramo generico dava al pallone una deviazione a
+                     caso di 8-14 u/s di lato con un rimbalzo: il difensore che aveva appena fermato il pallone col piede lo inseguiva senza arrivarci
+                     (piede-pallone 1,01 · 1,09 · 1,41 u su gi47). Scelta del PO (questionario 05/12): il pallone resta a chi l'ha intercettato e la
+                     seconda scivolata non parte. Quando questo highlight ha un intercettore (scivolata «intercetto» armata col volo): niente
+                     deviazione, niente seconda scivolata; finita la sua scivolata lui e' il raccoglitore (_pkCol415, il driver del 7.415 lo porta
+                     a 1,2 u dal pallone). Senza intercettore (nessun avversario a portata) resta il ramo di prima. */
+                  const _i640=(!(typeof window!=='undefined'&&window.__CPM_NO_G640)&&sr.current._int640&&sr.current._int640.k===P.hlSitKey&&sr.current._int640.m)?sr.current._int640.m:null;
+                  sr.current._ok640=_i640?P.hlSitKey:null;if(_i640){hlPostVX=0;hlPostVZ=0;hlPostVY=0;sr.current._pkCol415={m:_i640,k:P.hlSitKey};}
+                  if(typeof window!=='undefined'&&window.__CPM_INT640!==undefined){try{const _W=window.__CPM_INT640;if(_W.length<200){const _im6=sr.current._int640&&sr.current._int640.k===P.hlSitKey?sr.current._int640.m:null;_W.push({k:P.hlSitKey,int:_im6?1:0,sec:0,vz:hlPostVZ,vy:hlPostVY,x0:ball.position.x,z0:ball.position.z,dmax:0,dint:null,m:_im6});}}catch(_e){}}/* testimone solo-sonde: in entrambi i bracci */
+                  if(!_i640){_nm=_castDif23(_nm,_rx598,_rz598,14);}else _nm=null;
+                  if(_nm&&typeof window!=='undefined'&&window.__CPM_INT640&&window.__CPM_INT640.length){try{window.__CPM_INT640[window.__CPM_INT640.length-1].sec=1;}catch(_e){}}
+                  if(_nm){oppActType="opp_tackle";oppActT=0;oppMesh=_nm;oppMesh._divePz=_nm.position.z;oppDiveDir=_nm.position.z>=0?1:-1;oppMesh._slideToX=_nm.position.x-3;oppMesh._slideToZ=_nm.position.z;_nm._src598=["passfail",P.hlSitKey];}
                   let _rd=99,_rm=null;sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(src&&src.team==='home'&&!src.gk&&pp.mesh!==hero&&pp.mesh.position.x>hero.position.x-2){const d=Math.hypot(pp.mesh.position.x-hero.position.x,pp.mesh.position.z-hero.position.z);if(d<_rd){_rd=d;_rm=pp.mesh;}}});
                   if(_rm){_rm._failRunT=0;_rm._runToX=Math.min(_rm.position.x+12,AWAY_GOAL_X-4);_rm._runToZ=_rm.position.z;}
                 }
@@ -23499,6 +23512,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
               e' stato murato, 3u indietro. */
            {const _blk70=!(typeof window!=='undefined'&&window.__CPM_NO_MURO70)&&_sf83&&!_wide83&&!P.hlDef&&(P.hlOutcomeKind==="blocked"||P.hlOutcomeKind==="wall_blocked"||P.hlOutcomeKind==="intercepted");
             if(_blk70){if(sr.current._blkK70!==P.hlSitKey){sr.current._blkK70=P.hlSitKey;sr.current._blkX70=ball.position.x;}_tx83=Math.min(_tx83,sr.current._blkX70-3);}}
+           if(sr.current._ok640!=null&&sr.current._ok640===P.hlSitKey&&!(typeof window!=='undefined'&&window.__CPM_NO_G640))_tx83=ball.position.x;/* [giro 640] dopo l'intercetto il pallone non scivola verso un punto d'assestamento (misurato: gi111 da x 43,4 a 38 con l'intercettore che lo inseguiva): resta dove il difensore l'ha fermato, e lui lo raccoglie */
            if(!P.hlDef)ball.position.x+=(_tx83-ball.position.x)*Math.min(aDt*1.6,1);
            /* [7.533.0 MP-0e — indagine 003, ipotesi H3] IL «FUORI» ESCE DALLO SPECCHIO: il settle del tiro
               wide/out/corner porta la x oltre la linea (AWAY_GOAL_X+2.5 ≈ 48,5) ma lasciava la z dov'era
@@ -23512,6 +23526,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
              const _zw546=((Math.abs(ball.position.z)>0.25?ball.position.z:(ballArcTgtZ||1))>=0)?4.5:-4.5;
              ball.position.z+=(_zw546-ball.position.z)*Math.min(aDt*5,1);
              if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)&&sr.current._netLog546!==P.hlSitKey+"|wide"){sr.current._netLog546=P.hlSitKey+"|wide";try{const _n5=(window.__CPM_NET546=window.__CPM_NET546||[]);if(_n5.length<60)_n5.push({ch:"wide_slide",ht:P.hlType||null,rew:P.hlReward||null,ok:P.hlOutcomeKind||null,cert:0});}catch(_e){}}}}/* [7.251.0 gi35/54 «il pallone deve andare avanti / non deve tornare indietro»] il settle dei miss è roba d'ATTACCO: sugli HL difensivi il beaten manda la palla in avanti col contropiede e questo pull (px+16 verso la porta avversaria) la RITRASCINAVA indietro = inversione visibile. La palla difensiva è del _defTraj, il settle non la tocca */
+          if(typeof window!=='undefined'&&window.__CPM_INT640&&window.__CPM_INT640.length){try{const _w6=window.__CPM_INT640[window.__CPM_INT640.length-1];if(_w6.k===P.hlSitKey){_w6.dmax=Math.max(_w6.dmax,Math.hypot(ball.position.x-_w6.x0,ball.position.z-_w6.z0));_w6.dz=Math.max(_w6.dz||0,Math.abs(ball.position.z-_w6.z0));if(_w6.m){_w6.dint=Math.hypot(ball.position.x-_w6.m.position.x,ball.position.z-_w6.m.position.z);_w6.dimx=Math.max(_w6.dimx||0,_w6.dint);}}}catch(_e){}}/* [giro 640] testimone: quanto si allontana il pallone dal punto dell'intercetto, e da chi l'ha intercettato */
           if(typeof window!=='undefined'&&window.__CPM_REC&&P.hlType==="cross"&&window.__CPM_X218&&window.__CPM_X218.length){try{const _x=window.__CPM_X218[window.__CPM_X218.length-1];if(_x.sk===(P.hlSitKey||null)){_x.n++;_x.xm=Math.max(_x.xm,+ball.position.x.toFixed(1));_x.zm=Math.max(_x.zm,+Math.abs(ball.position.z).toFixed(1));_x.xf=+ball.position.x.toFixed(1);_x.zf=+ball.position.z.toFixed(1);}}catch(_e){}}
           if(hlPostArcT>2.5){hlPostArcT=-1;hlPostArcType=null;hlPostVY=0;hlPostVX=0;}}
         if(_pa557&&ball&&(Math.abs(ball.position.x-_pa557.x)+Math.abs(ball.position.y-_pa557.y)+Math.abs(ball.position.z-_pa557.z))>1e-6){
@@ -24202,7 +24217,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
                  if(_bm){const _cm=_castDif23(null,_bq.qx,_bq.qz,14);if(_cm&&_cm!==_bm){const qc=_prj(_cm);if(qc.d<=_bq.d+3){_bm=_cm;_bq=qc;}}
                    _ix=_bq.qx;_iz=_bq.qz;ballArcTgtX=_ix;ballArcTgtZ=_iz;_im=_bm;sr.current._int10={d:_bq.d,m:_bm};}
                }catch(_e10){sr.current._int10=null;}}
-               if(!sr.current._int10)_im=_castDif23(_im,_ix,_iz,14);if(_im){oppActType="opp_tackle";oppActT=0;oppMesh=_im;oppMesh._divePz=_im.position.z;oppDiveDir=_iz>=_im.position.z?1:-1;oppMesh._slideToX=_ix;oppMesh._slideToZ=_iz;_im._src598=["intercetto",P.hlSitKey];}
+               if(!sr.current._int10)_im=_castDif23(_im,_ix,_iz,14);if(_im){oppActType="opp_tackle";oppActT=0;oppMesh=_im;oppMesh._divePz=_im.position.z;oppDiveDir=_iz>=_im.position.z?1:-1;oppMesh._slideToX=_ix;oppMesh._slideToZ=_iz;_im._src598=["intercetto",P.hlSitKey];sr.current._int640={m:_im,k:P.hlSitKey};/* [giro 640] chi ha intercettato: il pallone restera' suo */}
                passTargetMesh=null;}
              /* [7.341.0 setaccio delle azioni · gi111 «Assist rasoterra in area piccola» FALLITO: l'esito diceva
                 «intercettato» e la palla finiva IN RETE] UN PASSAGGIO NON ENTRA IN PORTA. Dentro l'area piccola il
