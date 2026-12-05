@@ -85,7 +85,20 @@ nessun cambio senza quelle variabili).
 
 ## Catena
 
-CATENA_IN_CORSO
+`node ci-runner.mjs giro teste-597 teste-568 barba-589 stempiati-554 capelli-526 volti-507 teste-chiare-532 teste-502 teste-470 teste-496`
+(+ 17 sentinelle), dentro il turno con attese in primo piano, sul codice finale (build ricomposto, `check-src` ok): **26/27 verdi**.
+Verdi: teste-597 57 s · teste-568 52 s · barba-589 109 s · stempiati-554 30 s · capelli-526 357 s · volti-507 628 s · teste-chiare-532 345 s ·
+teste-502 183 s · teste-496 210 s · mappa-unica · test:logic · save-compat 111 s · replay · migrazione-194 · design-system · tema-unico ·
+griglia-mobile 185 s · render-3d-023 · tunnel-285 184 s · home-298 · web-237 · career-critical 345 s · battito-264 309 s · partita-vera 385 s ·
+gk-dive-sync · schermate-97.
+
+**Rosso: teste-470 (3 su 3), NON di questo giro — viene dal 589.** Braccio verde: 9 prove fallite + 1 non giudicata («barba di lato
+presente» 4,9-5,8 e «pelle di lato, CIE76 dalla carnagione» 17-31 su lod0 e lod2; D4 «bordo della barba non rettilineo» non giudicato).
+Attribuzione sul banco: con `__CPM_NO_G597` (il mio giro spento) **identico**, stesse 9 + 1; con `__CPM_NO_G589` (basetta del 589 spenta)
+**verde, 0 fallite**. Il rapporto del 589 non elenca teste-470 nella sua catena. Segnalato al treno; il 589 non l'ho toccato.
+
+I file che la catena riscrive da se' (`docs/collaudo-grafico/`, `docs/governo/STABILITA.json`) riportati com'erano. Non girati qui: gli altri
+guardiani della riga di src/16 (serata, ritiro, volti-neri-515, ...): li gira il trenino.
 
 ## Cosa resta aperto (al PO)
 
