@@ -854,6 +854,10 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-824 | 05/12 15:10 | dal giro 637 (voce nuova): inquadratura più stretta sull'esultanza | miglioramento (partita, esultanze, camera) | IN CODA |
 | PO-825 | 05/12 16:10 | dal giro 628 (voce nuova): un tiro deviato dalla scivolata che finisce fuori deve dare calcio d'angolo, non rimessa dal fondo | difetto (partita, regole) | IN CODA |
 | PO-826 | 05/12 16:10 | dal giro 628 (voce nuova): cronaca e riquadro dell'esito non dicono «deviato» quando la scivolata tocca il tiro | difetto (partita, cronaca) | IN CODA |
+| PO-827 | 05/12 16:35 | dal giro 629 (voce nuova): piede-598 rosso 3/3 dentro la catena a due passi per volta, verde da solo: guardiano sensibile al carico | controlli (instabile) | IN CODA |
+| PO-828 | 05/12 16:35 | dal giro 629 (voce nuova): su gi33 (gol subito senza consegna in volo) il tiro passa attraverso il corpo dell'eroe; serve lo scarto laterale del 7.248 anche senza consegna `inbound` | difetto (partita 3D, corpi) | IN CODA |
+| PO-829 | 05/12 16:35 | dal giro 629 (voce nuova): «quasi» più stretto sul gol subito (eroe avvicinato alla traiettoria) | miglioramento (partita 3D) | CHIUSA · deciso dal rilascio con la consigliata: resta così (piede a 0,6-1,4 u dal pallone), avvicinare l'eroe rischia il tocco | fatto |
+| PO-830 | 05/12 16:35 | dal giro 641 (voce nuova): i doppi conteggi del giro 383 (bonus di forza del giro 69 + occasione del giro 158; mister che legge il voto delle simulate) sono cambi del gioco, restano sul ramo sviluppo/giro383-difficolta | decisione (curva difficoltà simulate) | IN CODA · da decidere se e quando portarli; se entrano, ritarare difficolta-156 |
 
 ## Ricostruzione (fonti e regole di stato)
 
