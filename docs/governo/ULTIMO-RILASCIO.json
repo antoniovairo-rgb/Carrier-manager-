@@ -1,26 +1,26 @@
 {
- "versione": "7.999.258",
- "precedente": "7.999.257",
- "quando": "2026-12-05T16:15:00Z",
+ "versione": "7.999.259",
+ "precedente": "7.999.258",
+ "quando": "2026-12-05T17:45:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro635-offerta-scade in main (7.999.258)",
-  "Unione sviluppo/giro636-debito-tempo-138 in main (7.999.258)",
-  "Unione sviluppo/giro630-pelle-ritratto in main (7.999.258)",
-  "Unione sviluppo/giro637-esultanze-decisive in main (7.999.258)",
-  "Unione sviluppo/giro633-situazione-club in main (7.999.258)"
+  "Unione sviluppo/giro628-scivolata-tiro in main (7.999.259)",
+  "Unione sviluppo/giro629-allungo-gol-subito in main (7.999.259)",
+  "Unione sviluppo/giro641-difficolta-po360 in main (7.999.259)",
+  "Unione sviluppo/giro639-numeri-maglia in main (7.999.259)",
+  "Unione sviluppo/giro632-ball-jump-26 in main (7.999.259)"
  ],
- "nota": "Offerta che scade a mercato chiuso; situazione del club vera nell'offerta; esultanze lunghe nei gol decisivi; recupero dopo l'ultimo highlight; pelle col ritratto. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Numeri di maglia personalizzati; scivolata che devia il tiro; allungo sul gol subito; difficoltà con PO-360; pulizia del backlog. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 27,
-  "verdi": 27,
-  "dettaglio": "ci-runner giro mercato-635 tempo-138 pelle-240 esultanze-637 offerta-633 anteprima-212 classifica-259 pelle-606 mercato-621 validate-situations + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
+  "guardiani": 25,
+  "verdi": 25,
+  "dettaglio": "ci-runner giro deviazione-628 allungo-629 difficolta-156 maglie-639 ball-jump-census piede-598 validate-situations gesti-motore-068 + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-05T16:15:00Z"
+ "data": "2026-12-05T17:45:00Z"
 }
