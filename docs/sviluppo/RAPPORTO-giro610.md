@@ -44,8 +44,7 @@ con morale ancora a caso; 4. il banco non accetta né rinnova (si dichiara).
 
 ## Commit
 
-⚠️ Il classificatore dell'ambiente ha bloccato `git commit` in questo thread (come per il giro 581). Le modifiche sono pronte
-nell'indice del clone; serve che Antonio scriva nel thread «fai il commit e il push».
+Il classificatore dell'ambiente ha bloccato `git commit` di notte; commit e push fatti la mattina del 05/12 su richiesta di Antonio («Fai commit e push»).
 
 ## Rituale: esito
 
