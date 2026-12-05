@@ -916,7 +916,8 @@
     "tunnel-529": "node tunnel-529.mjs && CPM_PROVA_ROSSO=1 node tunnel-529.mjs",
     "confronto-531": "node confronto-531.mjs",
     "serata-535": "node serata-535.mjs",
-    "difesa-582": "node difesa-582.mjs"
+    "difesa-582": "node difesa-582.mjs",
+    "piede-598": "node piede-598.mjs"
   },
   "dependencies": {
     "playwright": "^1.48.0",

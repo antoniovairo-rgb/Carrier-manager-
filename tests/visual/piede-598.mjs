@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+/* [giro 598 — PO-769] GUARDIANO «IL PIEDE DELLA SCIVOLATA ARRIVA AL PALLONE». Rosso __CPM_NO_G598 (src/12, blocco «giro 598» nella
+   scivolata opp_tackle: bersaglio del piede, partenza in tempo sul volo lungo, vita fino all'arrivo del pallone; scelta del difensore sul
+   passaggio perso dal pallone e non dall'eroe).
+   Misura (sonda misura-598): scene forzate, corpi GLB accesi, teatro acceso, esito ok e fallito; per ogni scivolata di un avversario la
+   distanza minima fra le ossa del piede e il centro del pallone (3D). Si GIUDICANO le scivolate che passano dalla scivolata opp_tackle:
+   intercetto, passaggio perso, conduzione persa, muro, fallo (almeno 5 fotogrammi a peso >= 0,5).
+     VERDE: almeno 8 scivolate giudicate, mediana <= 0,6 u, almeno il 75% entro 1,0 u; intercetto (almeno 4) mediana <= 0,8 u e in pianta <= 0,5 u (il pallone dell'intercetto
+     arriva spesso ancora un po' alto: il centro sta a 0,3-0,5 u da terra, quindi in 3D il minimo possibile e' gia' 0,2-0,4 u).
+     ROSSO: intercetto (almeno 4) mediana >= 1,5 u (prima del giro: 2,5-3,4 u, il piede fino a 3,3 u davanti alla radice).
+     Meno scivolate del minimo: NON GIUDICATO = rosso.
+   Dichiarati e NON giudicati (non passano da quel punto, voce nuova nel rapporto 598): la reazione al tiro (giro 519, il difensore
+   scivola dove sta mentre il pallone parte) e l'allungo dell'eroe (allungo582).
+   Uso: node piede-598.mjs · CPM_SOLO=verde|rosso · CPM_SCENE=18,47,... */
+import { startServer, launchBrowser } from './lib/harness.mjs';
+import { scene598, interventi598 } from './misura-598.mjs';
+const SOLO = process.env.CPM_SOLO || '';
+const SCENE = (process.env.CPM_SCENE || '18,47,111,158,30,150,53').split(',').map(Number);
+const COPERTE = /^(intercetto|passfail|persa|muro|fallo)$/;
+const med = a => { const s = [...a].sort((p, q) => p - q); return s.length ? s[Math.floor(s.length / 2)] : null; };
+const f = (x, n = 2) => x == null ? '—' : (+x).toFixed(n);
+const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); let esito = 0; const righe = [];
+for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; const rosso = nome === 'rosso'; const motivi = [];
+  const R = await scene598(b, port, { flags: rosso ? '__CPM_NO_G598' : '', scene: SCENE, nome: 'Piede598' + nome });
+  const I = interventi598(R.righe);
+  const giud = I.filter(x => !x.e && COPERTE.test(x.src) && x.n >= 5), inter = giud.filter(x => x.src === 'intercetto');
+  const tiro = I.filter(x => !x.e && x.src === '519' && x.n >= 5), allungo = I.filter(x => x.e && x.clip.indexOf('allungo582') === 0);
+  const L = giud.map(x => x.min), Li = inter.map(x => x.min), Lh = inter.map(x => x.hmin).filter(x => x != null), entro1 = L.filter(x => x <= 1.0).length;
+  console.log(`\n[${nome}] scene: ${R.giri.join(' ')} · corpi accesi ${R.glb} · errori ${R.errori.length}`);
+  for (const x of giud) console.log(`[${nome}]   ${x.g.padEnd(11)} ${x.src.padEnd(10)} ${x.clip.padEnd(19)} piede-pallone ${f(x.min)} u (in pianta ${f(x.hmin)}, pallone a y ${f(x.pyMin)})`);
+  console.log(`[${nome}] giudicate ${giud.length}: mediana ${f(med(L))} u · entro 1,0 u ${entro1}/${giud.length} · intercetto ${inter.length}: mediana ${f(med(Li))} u, in pianta ${f(med(Lh))} u`);
+  console.log(`[${nome}] dichiarato, non giudicato — reazione al tiro (519): ${tiro.map(x => f(x.min)).join(' ') || '—'} · allungo dell'eroe: ${allungo.map(x => f(x.min)).join(' ') || '—'}`);
+  if (!R.glb) motivi.push('corpi GLB non accesi: non giudicato');
+  if (R.errori.length) motivi.push('errori di pagina: ' + R.errori[0]);
+  if (R.err) motivi.push('testimone: ' + R.err);
+  if (giud.length < 8 || inter.length < 4) motivi.push(`non giudicato: ${giud.length} scivolate (servono 8), ${inter.length} sull'intercetto (servono 4)`);
+  else if (!rosso) { if (med(L) > 0.6) motivi.push(`mediana ${f(med(L))} u > 0,6`); if (entro1 < 0.75 * giud.length) motivi.push(`entro 1,0 u solo ${entro1}/${giud.length}`); if (med(Li) > 0.8) motivi.push(`intercetto mediana ${f(med(Li))} u > 0,8`); if (med(Lh) > 0.5) motivi.push(`intercetto in pianta mediana ${f(med(Lh))} u > 0,5`); }
+  else if (med(Li) < 1.5) motivi.push(`il rosso non riproduce: intercetto mediana ${f(med(Li))} u (attesa >= 1,5)`);
+  righe.push(motivi.length ? `✗ braccio ${nome}: ${motivi.join(' · ')}` : `✓ braccio ${nome}: ${rosso ? 'senza la riparazione il piede della scivolata resta lontano dal pallone' : 'il piede della scivolata arriva al pallone'}`);
+  if (motivi.length) esito = 1; }
+console.log('\n' + righe.join('\n')); console.log(esito ? '\n❌ piede-598 ROSSO' : '\n✅ piede-598 VERDE (verde + rosso)');
+await Promise.race([b.close(), new Promise(r => setTimeout(r, 5000))]); srv.close(); setTimeout(() => process.exit(esito), 200);
