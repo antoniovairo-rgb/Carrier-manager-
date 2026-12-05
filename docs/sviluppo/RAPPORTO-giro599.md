@@ -89,4 +89,11 @@ macchie-556 volti-507 capelli-526 teste-chiare-532 teste-502` + 17 sentinelle): 
 
 ## 8. Esito della catena
 
-(in compilazione)
+`node ci-runner.mjs giro barba-589 teste-470 teste-568 stempiati-554 macchie-556 volti-507 capelli-526 teste-chiare-532 teste-502`
+sul codice finale (build ricomposto, `check-src` ok), dentro il turno con attese in primo piano: **26/26 verdi, nessuno instabile**
+(barba-589 190 s · teste-470 427 s · teste-568 56 s · stempiati-554 32 s · macchie-556 394 s · volti-507 666 s · capelli-526 409 s alla
+prima prova · teste-chiare-532 382 s · teste-502 228 s · mappa-unica · test:logic · save-compat · replay · migrazione-194 · design-system ·
+tema-unico · griglia-mobile 198 s · render-3d-023 · tunnel-285 205 s · home-298 121 s · web-237 · career-critical 318 s · battito-264 363 s ·
+partita-vera 398 s · gk-dive-sync 216 s · schermate-97 117 s). capelli-526, che nel 589 era instabile, qui e' verde alla prima prova
+(non ho misurato il suo margine a parte). File riscritti dalla catena (`docs/governo/STABILITA.json`, `docs/collaudo-grafico/`)
+riportati com'erano.
