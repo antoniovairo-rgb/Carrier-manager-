@@ -11,9 +11,13 @@
      Meno scivolate del minimo: NON GIUDICATO = rosso.
    Dichiarati e NON giudicati (non passano da quel punto, voce nuova nel rapporto 598): la reazione al tiro (giro 519, il difensore
    scivola dove sta mentre il pallone parte) e l'allungo dell'eroe (allungo582).
-   Uso: node piede-598.mjs · CPM_SOLO=verde|rosso · CPM_SCENE=18,47,... */
+   [giro 607 — PO-779] BRACCI verde607 / rosso607 (rosso __CPM_NO_G607: passo del taglio tappato a 9 u/s): gi158 con la clip
+   mx-soccer-tackle-3 IMPOSTA (__CPM_VAR23_FORZA, pagina nuova; la clip la sceglie un contatore per corpo e una corsa sola ne misura una a
+   caso), esito ok e fallito, piede-pallone dell'intercetto. VERDE: entrambi <= 0,5 u (misurato 0,01-0,18). ROSSO: il peggiore >= 0,7 u (misurato 0,91-1,93).
+   Uso: node piede-598.mjs · CPM_SOLO=verde|rosso|verde607|rosso607 · CPM_SCENE=18,47,... */
 import { startServer, launchBrowser } from './lib/harness.mjs';
 import { scene598, interventi598 } from './misura-598.mjs';
+import { intercetti607 } from './misura-607.mjs';
 const SOLO = process.env.CPM_SOLO || '';
 const SCENE = (process.env.CPM_SCENE || '18,47,111,158,30,150,53').split(',').map(Number);
 const COPERTE = /^(intercetto|passfail|persa|muro|fallo)$/;
@@ -37,6 +41,16 @@ for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; co
   else if (!rosso) { if (med(L) > 0.6) motivi.push(`mediana ${f(med(L))} u > 0,6`); if (entro1 < 0.75 * giud.length) motivi.push(`entro 1,0 u solo ${entro1}/${giud.length}`); if (med(Li) > 0.8) motivi.push(`intercetto mediana ${f(med(Li))} u > 0,8`); if (med(Lh) > 0.5) motivi.push(`intercetto in pianta mediana ${f(med(Lh))} u > 0,5`); }
   else if (med(Li) < 1.5) motivi.push(`il rosso non riproduce: intercetto mediana ${f(med(Li))} u (attesa >= 1,5)`);
   righe.push(motivi.length ? `✗ braccio ${nome}: ${motivi.join(' · ')}` : `✓ braccio ${nome}: ${rosso ? 'senza la riparazione il piede della scivolata resta lontano dal pallone' : 'il piede della scivolata arriva al pallone'}`);
+  if (motivi.length) esito = 1; }
+for (const nome of ['verde607', 'rosso607']) { if (SOLO && SOLO !== nome) continue; const rosso = nome === 'rosso607'; const motivi = [];
+  const R = await intercetti607(b, port, { flags: rosso ? '__CPM_NO_G607' : '', scene: [158], clip: ['mx-soccer-tackle-3'] });
+  const L = R.righe.filter(x => x.clip === 'mx-soccer-tackle-3'); const peg = L.length ? Math.max(...L.map(x => x.min)) : null;
+  console.log(`\n[${nome}] gi158 con mx-soccer-tackle-3 imposta: ${L.map(x => x.g + ' ' + f(x.min) + ' u').join(' · ') || '—'} · errori ${R.errori.length}`);
+  if (!R.glb) motivi.push('corpi GLB non accesi: non giudicato'); if (R.errori.length) motivi.push('errori di pagina: ' + R.errori[0]);
+  if (L.length < 2) motivi.push(`non giudicato: ${L.length} intercetti con tackle-3 (servono 2)`);
+  else if (!rosso && peg > 0.5) motivi.push(`intercetto gi158 a ${f(peg)} u > 0,5`);
+  else if (rosso && peg < 0.7) motivi.push(`il rosso non riproduce: peggiore ${f(peg)} u (atteso >= 0,7)`);
+  righe.push(motivi.length ? `✗ braccio ${nome}: ${motivi.join(' · ')}` : `✓ braccio ${nome}: ${rosso ? 'col passo tappato a 9 u/s il piede arriva in ritardo sul pallone di gi158' : "l'intercetto di gi158 arriva al pallone anche con mx-soccer-tackle-3"}`);
   if (motivi.length) esito = 1; }
 console.log('\n' + righe.join('\n')); console.log(esito ? '\n❌ piede-598 ROSSO' : '\n✅ piede-598 VERDE (verde + rosso)');
 await Promise.race([b.close(), new Promise(r => setTimeout(r, 5000))]); srv.close(); setTimeout(() => process.exit(esito), 200);
