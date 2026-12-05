@@ -36,6 +36,8 @@ function atteso({ target, tipo, pts, io }) {
      stretta dell'obiettivo, la riga misura la distanza dal posto dell'obiettivo (prima: si saliva alla zona Europa/promozione) */
   if ((ob === 'meta' || ob === 'salvezza') && !nRetro) ob = 'posto';
   if (ob === 'europa' && target > nAlta) ob = 'posto';
+  /* [giro 659 · PO-814] obiettivo «primi N» piu' stretto della zona Europa: la riga misura il posto dell'obiettivo, non il 7° */
+  if (ob === 'europa' && target < nAlta) ob = 'posto';
   if (ob === 'posto' && target >= N) ob = 'titolo';
   if (ob === 'posto') return io < target ? `+${me - pts[target]} sull'obiettivo` : `${M}${pts[target - 1] - me} dall'obiettivo`;
   if (ob === 'titolo') return io === 0 ? `In testa, +${me - pts[1]}` : `${M}${pts[0] - me} dalla vetta`;
@@ -157,7 +159,7 @@ for (const [w, h] of RIS) {
   /* C */
   await page.evaluate(() => window.__CPM_CAREER.goTab('standings')); await sleep(900);
   const txtS = await page.evaluate(() => document.body.innerText || ''); visti.C++;
-  if (!/vetta|seconda|testa|zona|salvezza/i.test(txtS)) no('C', `${R}: scheda Classifica non riconosciuta (misura cieca)`);
+  if (!/vetta|seconda|testa|zona|salvezza|obiettivo/i.test(txtS))/* [giro 659] «±k dall'obiettivo» e' una riga valida della testata */ no('C', `${R}: scheda Classifica non riconosciuta (misura cieca)`);
   if (/Dagli altri campionati/i.test(txtS)) no('C', `${R}: «Dagli altri campionati» presente`);
   /* E (prima di D, che cambia club) */
   await page.evaluate(() => window.__CPM_CAREER.goTab('dashboard')); await sleep(500);
