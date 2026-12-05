@@ -14,11 +14,11 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['ok', 'fai
   await openMatch(page, port, { name: nome });
   await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
   const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
-  await page.evaluate(() => { window.__CPM_P598 = []; });
+  await page.evaluate(() => { window.__CPM_P598 = []; window.__CPM_G631 = []; /* [giro 631] tocchi sul fallo */ });
   await page.evaluate((re) => { const RX = new RegExp(re); const R = window.__CPM_R598 = { fr: 0, righe: [], tag: '' }; const L = () => { try { const s = window.__CPM_SCIV381 && window.__CPM_SCIV381();
       if (s && s.errore) R.err = s.errore;
       if (s && s.corpi && !window.__CPM_FROZEN && String(s.fase || '').indexOf('hl_') === 0) { R.fr++; const tm = performance.now();
-        for (const c of s.corpi) if (RX.test(c.clip) && R.righe.length < 60000) R.righe.push({ g: R.tag, sk: s.sk, fase: s.fase, tm, i: c.i, e: c.eroe ? 1 : 0, gk: c.gk ? 1 : 0, clip: c.clip, t: c.t, w: c.w, pp: c.piedePalla, py: c.pallaY, rx: c.rx, rz: c.rz, bx: c.bx, bz: c.bz, src: c.src, fx: c.fx, fpx: c.fpx, fpz: c.fpz, fpy: c.fpy, brain: c.brain, opp: c.opp ? 1 : 0, mfx: c.mfx ? 1 : 0 }); }
+        for (const c of s.corpi) if (RX.test(c.clip) && R.righe.length < 60000) R.righe.push({ g: R.tag, sk: s.sk, fase: s.fase, tm, i: c.i, e: c.eroe ? 1 : 0, gk: c.gk ? 1 : 0, clip: c.clip, t: c.t, w: c.w, pp: c.piedePalla, py: c.pallaY, rx: c.rx, rz: c.rz, bx: c.bx, bz: c.bz, src: c.src, fx: c.fx, fpx: c.fpx, fpz: c.fpz, fpy: c.fpy, brain: c.brain, opp: c.opp ? 1 : 0, mfx: c.mfx ? 1 : 0, pg: c.piedeGambe, cad: s.cad8, ex: c.eroe ? null : c.gpx, ez: c.eroe ? null : c.gpz }); }
     } catch (e) { R.err = String(e); } if (window.__CPM_R598 === R) requestAnimationFrame(L); }; requestAnimationFrame(L); }, SCIV598.source);
   if (scene === 'auto' || typeof scene === 'number') { const per = typeof scene === 'number' ? scene : 4; scene = await page.evaluate((per) => { const by = {}; SITUATIONS.forEach((s, i) => { try { const h = deriveHL(s, (s.actions || [])[0]); const t = h && (h.type || h.hlType); if (s.type === 'def') (by.def = by.def || []).push(i); else if (t) (by[t] = by[t] || []).push(i); } catch (e) {} });
       const out = []; for (const t of ['pass', 'dribble', 'shot', 'def']) { const L = by[t] || []; const passo = Math.max(1, Math.floor(L.length / per)); for (let k = 0; k < per && k * passo < L.length; k++) out.push(L[k * passo]); } return out; }, per); }
@@ -31,7 +31,7 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['ok', 'fai
     const t0 = Date.now(); while (Date.now() - t0 < 9000) { await sleep(300); const ph = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()); if (ph !== 'hl_result' && Date.now() - t0 > 1500) break; }
     const n1 = await page.evaluate(() => window.__CPM_R598.righe.length); giri.push(`gi${gi}/${es}:${n1 - n0}`);
   }
-  const R = await page.evaluate(() => ({ p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
+  const R = await page.evaluate(() => ({ g631: window.__CPM_G631, p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
   await ctx.close(); return { glb, errori, giri, scene, ...R };
 }
 /* un «intervento» = stesso giro, stesso corpo, stessa clip; peso >= 0,5 */
@@ -39,9 +39,9 @@ export function interventi598(righe) {
   const per = new Map();
   for (const r of righe) { if (r.w < 0.5 || r.gk) continue; const k = r.g + '|' + r.i + '|' + r.clip + '|' + (r.src || (r.opp ? 'opp' : '')); let p = per.get(k); if (!p) per.set(k, p = { g: r.g, i: r.i, e: r.e, clip: r.clip, n: 0, min: null, at: null, src: new Set(), brain: new Set(), opp: 0 });
     p.n++; if (r.src) p.src.add(r.src); if (r.brain) p.brain.add(r.brain); p.opp |= r.opp;
-    if (r.pp != null && (p.min == null || r.pp < p.min)) { p.min = r.pp; p.at = r; } if (r.fpx != null && r.bx != null) { const h = Math.hypot(r.fpx - r.bx, r.fpz - r.bz); if (p.hmin == null || h < p.hmin) p.hmin = h; } }
+    if (r.pp != null && (p.min == null || r.pp < p.min)) { p.min = r.pp; p.at = r; } if (r.pg != null && (p.gmin == null || r.pg < p.gmin)) p.gmin = r.pg; /* [giro 631] piede → gambe dell'eroe */ if (r.fpx != null && r.bx != null) { const h = Math.hypot(r.fpx - r.bx, r.fpz - r.bz); if (p.hmin == null || h < p.hmin) p.hmin = h; } }
   return [...per.values()].filter(p => p.min != null).map(p => ({ ...p, src: [...p.src].join('+') || (p.opp ? 'opp' : (p.brain.size ? 'brain:' + [...p.brain].join('+') : '?')), brain: [...p.brain].join('+'),
-    hmin: p.hmin == null ? null : +p.hmin.toFixed(2), radice: p.at ? +Math.hypot(p.at.rx - p.at.bx, p.at.rz - p.at.bz).toFixed(2) : null, tMin: p.at ? p.at.t : null, pyMin: p.at ? p.at.py : null }));
+    hmin: p.hmin == null ? null : +p.hmin.toFixed(2), gmin: p.gmin == null ? null : +p.gmin.toFixed(2), radice: p.at ? +Math.hypot(p.at.rx - p.at.bx, p.at.rz - p.at.bz).toFixed(2) : null, tMin: p.at ? p.at.t : null, pyMin: p.at ? p.at.py : null }));
 }
 const med = a => { const s = [...a].sort((p, q) => p - q); return s.length ? s[Math.floor(s.length / 2)] : null; };
 export function riassumi598(I) {
@@ -55,7 +55,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log('scene', JSON.stringify(R.scene));
   console.log('giri', R.giri.join(' '), '| errori', R.errori.length, R.errori[0] || '', R.err || '', '| glb', R.glb, '| fotogrammi', R.fr);
   const I = interventi598(R.righe);
-  for (const x of I) console.log(`  ${x.g.padEnd(12)} #${String(x.i).padEnd(2)} ${x.e ? 'EROE' : 'avv '} ${x.clip.padEnd(20)} src=${x.src.padEnd(12)} righe ${String(x.n).padEnd(3)} piede-pallone min ${x.min.toFixed(2)} (in pianta ${x.hmin} · t ${x.tMin} · radice-pallone ${x.radice} · pallone y ${x.pyMin})`);
+  for (const x of I) console.log(`  ${x.g.padEnd(12)} #${String(x.i).padEnd(2)} ${x.e ? 'EROE' : 'avv '} ${x.clip.padEnd(20)} src=${x.src.padEnd(12)} righe ${String(x.n).padEnd(3)} piede-pallone min ${x.min.toFixed(2)} · piede-gambe eroe ${x.gmin} (in pianta ${x.hmin} · t ${x.tMin} · radice-pallone ${x.radice} · pallone y ${x.pyMin})`);
   if (process.env.CPM_DUMP) { const [g, i] = process.env.CPM_DUMP.split('#'); for (const r of R.righe.filter(r => r.g === g && (i === '*' ? !r.e : i === 'E' ? r.e : String(r.i) === i))) console.log('   ', r.fase, r.clip, 't', r.t, 'w', r.w, 'radice', r.rx, r.rz, 'fx', r.fx, 'piede', r.fpx, r.fpz, r.fpy, 'pallone', r.bx, r.bz, r.py, 'pp', r.pp, r.src || '', r.opp ? 'opp' : ''); }
   if (process.env.CPM_DUMP) console.log('P598', (R.p598 || []).map(x => x.k + ':' + x.taglio + ':' + x.fd + '@' + x.t + (x.tocco ? 'T' : '')).join(' '));
   console.log('RIASSUNTO ' + JSON.stringify(riassumi598(I)));
