@@ -2374,3 +2374,13 @@ PO, sulla scheda di decisione e nel thread del giro 599: «Sì, unisci 599 e 597
 
 ## 05/12 08:43 Roma — tacco e rabona anche in partita normale (PO-798)
 PO, alla domanda del coordinatore sui rossi del treno (giro 612, gesti-motore-068): «1» = «Farli uscire anche in partita normale, ogni tanto e solo per chi ha dribbling alto». Prossimo giro libero su PO-798.
+
+## 05/12 10:23-10:26 Roma — sei scelte dal questionario, confermate per iscritto (10:30, 10:50)
+PO, 10:30: «Confermo le 6 scelte ed in futuro il questionario vale come prova scritta». PO, 10:50: «Registra le sei scelte».
+1. PO-777 scivolata sul tiro: A, il difensore arriva sul pallone e puo' deviarlo (giro 628).
+2. PO-782 pelle-240: A, il guardiano confronta la testa 3D col ritratto (giro 630).
+3. PO-785 ball-jump-census: B, puo' durare piu' di 15 minuti, tutte le 26 scene (giro 632).
+4. PO-791 gol subito: A, l'eroe si allunga verso il pallone (giro 629).
+5. PO-793 gi150 fallo: A, la scivolata del fallo si misura sulle gambe dell'eroe (giro 631).
+6. PO-803 basetta: C, «Va bene così», voce chiusa.
+Regola nuova: d'ora in poi le risposte del PO al questionario valgono come sua prova scritta.
