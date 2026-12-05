@@ -1828,6 +1828,31 @@ const getThisWeekMatchday=()=>{
      una scelta della settimana NON si sceglie da sola: ferma la corsa con la scelta davanti. Si ferma anche sul rinnovo (la
      card «Il contratto scade», una volta per stagione) e da svincolato non parte. Rosso __CPM_NO_G165 = da professionista il
      tasto non c'e' (il comportamento del giro 163). */
+  /* [giro 660 · PO-851, PO «il vai al prossimo momento si blocca per stupidaggini»] la risposta alla verifica del mister in un
+     gestore solo: il tasto della finestra e la corsa del tasto «Vai al prossimo momento» (che risponde da sola) fanno la stessa cosa. */
+  const _rispVerifica660=(ch,_m660)=>{
+                  const ef=ch.ef||{};
+                  setPlayer(p=>({...p,
+                    coachTrust:clamp((p.coachTrust||60)+(ef.coachTrust||0),0,100),
+                    morale:clamp((p.morale||70)+(ef.morale||0),0,100),
+                    form:clamp((p.form||70)+(ef.form||0),30,95),
+                    fatigue:clamp((p.fatigue||0)+(ef.fatigue||0),0,100),
+                    popularity:clamp((p.popularity||20)+popGain(p,ef.popularity||0),0,100),
+                    diary:capDiary([...(p.diary||[]),{season:p.season||1,week:p.week||1,type:"milestone",e:"🧑‍💼",headline:`Verifica trimestrale: ${_m660.perf==="excellent"?"ottima forma":"media forma"}`,body:`W.${p.week||1} — risposta: "${ch.txt}"`,color:_m660.perf==="excellent"?TH.txGreen:_m660.perf==="bad"?"#dc2626":"#ca8a04"}]),
+                  }));
+                  setMonthlyReviewModal(null);
+                  const cts=(ef.coachTrust||0);notify(`${ch.txt.slice(0,30)} ${cts>0?"→ +"+cts+" fiducia":cts<0?"→ "+cts+" fiducia":""}`,cts>0?TH.success:cts<0?TH.danger:TH.muted);
+  };
+  /* [giro 660 · PO-851] durante la corsa passano da sole le finestre di ROUTINE (opzione consigliata, scheda al PO 05/12):
+     la verifica del mister (torna ogni ~8 settimane: 9 fermate su 3 stagioni misurate), gli sponsor e le offerte economiche
+     (wi_sponsor*, OFFERTE182) i seguiti di una scelta gia' fatta e (scelta del PO 05/12 21:59, opzione B «Quasi tutto da solo») i momenti di carriera. Si sceglie con la stessa estrazione seedata della routine
+     (giro 163) e la scelta va nel riepilogo «Scelte fatte da solo». Restano ferme: partite chiave, mercato vero (offerte di club,
+     trattative, saga, procuratore), rinnovo, Nazionale, infortunio, scelte del mister, traguardi, interviste non
+     settimanali. Corretto anche il falso «mercato»: la parola «conCESSIONario» faceva scattare la regola delle cessioni.
+     Misura e numeri nel RAPPORTO-giro660. Rosso window.__CPM_NO_G660 = la corsa di prima. */
+  const _g660=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G660);
+  const _pick660=(ch,chiave)=>{const ok=(ch||[]).filter(c=>{try{return !sotto265(c,player.bankBalance);}catch(_e){return true;}});if(!ok.length)return null;
+    const u=(Math.abs(hashStr("ps153|scelta|"+(player.name||"")+"|"+(player.season||1)+"|"+(player.week||1)+"|"+chiave))%1000)/1000;return ok[Math.min(ok.length-1,Math.floor(u*ok.length))];};
   const _rinnVisto165=useRef(0);/* la stagione in cui la card del rinnovo ha gia' fermato la corsa */
   const _pro165=(p)=>(p.proStatus||"u18")==="pro"&&!(typeof window!=='undefined'&&window.__CPM_NO_G165);
   const _chiave165=(p,md)=>((p.proStatus||"u18")==="pro"?posta165(p,md):partitaChiave163(p,md));
@@ -1962,6 +1987,16 @@ const getThisWeekMatchday=()=>{
             if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{(window.__CPM_IV194=window.__CPM_IV194||[]).push({s:player.season||1,w:player.week||1,tono:_t194,risposta:_a194.tone,q:String((interviewModal.q&&interviewModal.q.q)||"").slice(0,60)});}catch(_e){}}}
           applyInterviewAnswer(_a194,true);return;}
         return _saltaStop163("intervista");}
+      if(careerMomentModal&&!milestoneModal&&!presEvent&&!ritiroEvent&&_g660()){/* [giro 660 · PO 05/12 21:59 «Quasi tutto da solo»] anche il momento di carriera passa da solo */
+        const _c=_pick660(careerMomentModal.choices,"momento660|"+(careerMomentModal.id||""));
+        if(_c){setSalta163(s=>s?{...s,scelte:[...(s.scelte||[]),{w:player.week||1,txt:(careerMomentModal.name?careerMomentModal.name+": ":"")+String(_c.txt||"")}]}:s);
+          if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{(window.__CPM_G660=window.__CPM_G660||[]).push({tipo:"momento",id:careerMomentModal.id||null,w:player.week||1});}catch(_e){}}
+          handleCareerMoment(_c);return;}}
+      if(monthlyReviewModal&&!milestoneModal&&!careerMomentModal&&!presEvent&&!ritiroEvent&&_g660()){/* [giro 660] la verifica del mister passa da sola */
+        const _c=_pick660(monthlyReviewModal.choices,"verifica660");
+        if(_c){setSalta163(s=>s?{...s,scelte:[...(s.scelte||[]),{w:player.week||1,txt:"Verifica del mister: "+String(_c.txt||"")}]}:s);
+          if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{(window.__CPM_G660=window.__CPM_G660||[]).push({tipo:"verifica",w:player.week||1});}catch(_e){}}
+          _rispVerifica660(_c,monthlyReviewModal);return;}}
       if(milestoneModal||careerMomentModal||presEvent||ritiroEvent||monthlyReviewModal)return _saltaStop163("momento importante",{chi:milestoneModal?"traguardo":careerMomentModal?"momento di carriera":presEvent?"presentazione":ritiroEvent?"ritiro":"verifica del mister"});
       if(!salta163.inj0&&player.injured)return _saltaStop163("infortunio");
       /* [giro 165] da professionista: qualunque altra finestra in primo piano (il confronto col procuratore, il patto col mister,
@@ -1973,11 +2008,11 @@ const getThisWeekMatchday=()=>{
       if(weekLiveModal){
         const ch=(weekLiveModal.choices||[]);
         if(!ch.length){setWeekLiveModal(null);return;}/* evento senza scelta: si legge nel diario, si chiude */
-        const _mk=/mercato|cession|offert|trasferiment|procurator|estero/i;
+        const _mk=_g660()?/mercato|\bcession|offert|trasferiment|procurator/i:/mercato|cession|offert|trasferiment|procurator|estero/i;/* [giro 660] «\b»: «conCESSIONario» non e' una cessione; «estero» da solo non e' mercato (l'amichevole all'estero, wi_amichevole: le offerte dall'estero dicono «offert») */
         const _txt=String((weekLiveModal.event&&weekLiveModal.event.txt)||"");
         if(["primopro","addio"].indexOf(weekLiveModal.cat)>=0)/* misurato (salta-163): gli impulsi «esordio» sono la famiglia di ROUTINE della prima stagione (bar, autografo, muretto…: 6 fermate in 23 settimane) e non si fermano */return _saltaStop163("momento importante",{chi:"impulso "+weekLiveModal.cat,imp:weekLiveModal.impId||null});
         if(weekLiveModal.impId==="wi_procuratore_push"||weekLiveModal.impId==="wi_giornalista_mercato"||_mk.test(_txt))return _saltaStop163("mercato",{chi:"impulso "+(weekLiveModal.impId||weekLiveModal.cat||"?")});/* [giro 165b] il testimone dice la sorgente: salta-163 confondeva questo impulso (estratto a caso) con la saga */
-        if(_pro165(player)&&ch.length>=2){const _st165b=_g165b()?_storia165b(weekLiveModal):"scelta";if(_st165b)return _saltaStop163("scelta da fare",{imp:weekLiveModal.impId||null,storia:_st165b});}/* [giro 165b] solo le scelte di storia restano al giocatore; la routine va all'estrazione seedata qui sotto *//* [giro 165] da professionista la scelta resta al giocatore */
+        if(_pro165(player)&&ch.length>=2){let _st165b=_g165b()?_storia165b(weekLiveModal):"scelta";if(_st165b&&_g660()){const _id=String(weekLiveModal.impId||"");if(_st165b==="seguito"||(_st165b==="offerta"&&(/^wi_sponsor/.test(_id)||OFFERTE182.indexOf(_id)>=0))){if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{(window.__CPM_G660=window.__CPM_G660||[]).push({tipo:_st165b,id:_id,w:player.week||1});}catch(_e){}}_st165b=null;}}/* [giro 660] routine: sceglie l'estrazione qui sotto */if(_st165b)return _saltaStop163("scelta da fare",{imp:weekLiveModal.impId||null,storia:_st165b});}/* [giro 165b] solo le scelte di storia restano al giocatore; la routine va all'estrazione seedata qui sotto *//* [giro 165] da professionista la scelta resta al giocatore */
         const ok=ch.map((c,i)=>({c,i})).filter(x=>{try{return !sotto265(x.c,player.bankBalance);}catch(_e){return true;}});
         if(!ok.length)return _saltaStop163("scelta da fare");
         const u=(Math.abs(hashStr("ps153|scelta|"+(player.name||"")+"|"+(player.season||1)+"|"+(player.week||1)+"|"+(weekLiveModal.impId||weekLiveModal.cat||"sp")))%1000)/1000;
@@ -7863,19 +7898,7 @@ const getThisWeekMatchday=()=>{
             <div style={{fontSize:FS.caption,color:TH.muted,marginBottom:10}}>Come rispondi al tuo allenatore?</div>
             <div style={{display:"flex",flexDirection:"column",gap:8}}>
               {monthlyReviewModal.choices.map((ch,i)=>(
-                <button key={i} onClick={()=>{
-                  const ef=ch.ef||{};
-                  setPlayer(p=>({...p,
-                    coachTrust:clamp((p.coachTrust||60)+(ef.coachTrust||0),0,100),
-                    morale:clamp((p.morale||70)+(ef.morale||0),0,100),
-                    form:clamp((p.form||70)+(ef.form||0),30,95),
-                    fatigue:clamp((p.fatigue||0)+(ef.fatigue||0),0,100),
-                    popularity:clamp((p.popularity||20)+popGain(p,ef.popularity||0),0,100),
-                    diary:capDiary([...(p.diary||[]),{season:p.season||1,week:p.week||1,type:"milestone",e:"🧑‍💼",headline:`Verifica trimestrale: ${monthlyReviewModal.perf==="excellent"?"ottima forma":"media forma"}`,body:`W.${p.week||1} — risposta: "${ch.txt}"`,color:monthlyReviewModal.perf==="excellent"?TH.txGreen:monthlyReviewModal.perf==="bad"?"#dc2626":"#ca8a04"}]),
-                  }));
-                  setMonthlyReviewModal(null);
-                  const cts=(ef.coachTrust||0);notify(`${ch.txt.slice(0,30)} ${cts>0?"→ +"+cts+" fiducia":cts<0?"→ "+cts+" fiducia":""}`,cts>0?TH.success:cts<0?TH.danger:TH.muted);
-                }} style={{padding:"7px 11px",borderRadius:RAD.sm,border:`1px solid ${TH.cardBorder}`,background:TH.bg,cursor:"pointer",fontFamily:"inherit",fontSize:FS.small,color:TH.text,textAlign:"left",lineHeight:1.5}}>
+                <button key={i} onClick={()=>_rispVerifica660(ch,monthlyReviewModal)/* [giro 660] stesso gestore della risposta automatica */} style={{padding:"7px 11px",borderRadius:RAD.sm,border:`1px solid ${TH.cardBorder}`,background:TH.bg,cursor:"pointer",fontFamily:"inherit",fontSize:FS.small,color:TH.text,textAlign:"left",lineHeight:1.5}}>
                   {ch.txt}
                 </button>
               ))}
