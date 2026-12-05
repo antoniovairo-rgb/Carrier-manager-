@@ -18,7 +18,7 @@
      A4. il «testa mia» non si allarga (entro 3 dal braccio «mi abbasso») e la sua richiesta segue la rotazione (< 50 % «fascia»);
      A5. ripetibile: lo stesso braccio giocato due volte da' la stessa firma;
      A6. nessun «non giudicato»: la scelta applicata in tutte le partite, e almeno una richiesta dopo la scelta in >= 90 %.
-     B.  verde e rosso della partita vera come sopra.
+     B.  verde e rosso della partita vera come sopra; dal giro 648 (PO-805) il verde B e' la MEDIA di 5 partite con la scheda (soglia 20).
    Uso: node allargati-423.mjs   ·   CPM_ROSSO=1 node allargati-423.mjs (tutti i bracci col rosso: deve uscire 1)   ·   N=400 */
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -85,14 +85,32 @@ if (!isMainThread) {
     const { startServer, launchBrowser } = await import('./lib/harness.mjs');
     const { partita423, largo423 } = await import('./misura-423.mjs');
     const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
-    const vera = async (rosso) => { const p = await partita423(b, port, 3, { idx: 0, forza: 1, rossi: rosso ? '__CPM_NO_G423' : '', fino: 45 });
+    /* [giro 648 PO-805] la parte B si giudica sulla MEDIA di piu' partite (soglia 20 invariata). Misura del giro 625 (e ripetuta qui):
+       su una partita sola la soglia era una moneta (dopo 17,1 · 17,5 · 24,7 · 27,9 · 24,5: sopra 20 in 3 su 5), media 22,3, prima 8,8.
+       Vivaio di nomi in ordine fisso (3, 4, 5, ...): una partita senza scheda e' «non giudicata» e si passa alla successiva, ci si ferma
+       a CPM_B_N partite con la scheda (5) o a CPM_B_MAX nomi (10). Verde: almeno CPM_B_N partite giudicate, media «dopo» >= 20, richiesta
+       dopo «fascia» in OGNI partita giudicata, nessun errore di pagina. CPM_B_UNA=1 = vecchio giudizio su una partita (solo misura). */
+    const BN = process.env.CPM_B_UNA === '1' ? 1 : Math.max(1, +(process.env.CPM_B_N || 5)), BMAX = Math.max(BN, +(process.env.CPM_B_MAX || 10));
+    const BPAR = Math.max(1, +(process.env.CPM_B_PAR || 3));
+    const vera = async (bb, i, rosso) => { const p = await partita423(bb, port, i, { idx: 0, forza: 1, rossi: rosso ? '__CPM_NO_G423' : '', fino: 45 });
       const sc = ((p.s259 && p.s259.scelte) || []).find(s => s.fatto === 'eroe_marcato'); const w = p.w423;
-      return { p, sc, w, largo: sc ? largo423(p, sc.min + 1, sc.min + 10) : null, prima: sc ? largo423(p, sc.min - 10, sc.min - 1) : null }; };
-    const [V, Rr] = await Promise.all([vera(ROSSO), vera(true)]);
-    await b.close(); srv.close();
+      return { i, p, sc, w, largo: sc ? largo423(p, sc.min + 1, sc.min + 10) : null, prima: sc ? largo423(p, sc.min - 10, sc.min - 1) : null }; };
+    const bs = [b]; for (let j = 1; j < BPAR; j++) bs.push(await launchBrowser());
+    const VV = []; let nx = 0; const giudicate = () => VV.filter(x => x.sc && x.largo != null).length;
+    const verde = Promise.all(bs.map(async (bb) => { while (nx < BMAX && giudicate() < BN) { const i = 3 + nx++; VV.push(await vera(bb, i, ROSSO)); } }));
+    const rossoP = (async () => { const br = await launchBrowser(); try { return await vera(br, 3, true); } finally { await br.close(); } })();
+    const [, Rr] = await Promise.all([verde, rossoP]);
+    for (const bb of bs) await bb.close(); srv.close();
+    VV.sort((a, c) => a.i - c.i);
     const d = (x) => x.sc ? `scheda al ${x.sc.min}', eroe dal centro ${f(x.prima)} → ${f(x.largo)}, richiesta dopo: ${x.w && x.w.richiesta ? x.w.richiesta.min + "' " + x.w.richiesta.tipo : 'nessuna'}` : `scheda NON uscita (minuto raggiunto ${Math.max(0, ...Object.keys(x.p.pos || {}).map(Number))}')${x.p.errore ? ' ERRORE ' + x.p.errore : ''}`;
-    console.log(`partita vera verde: ${d(V)}`); console.log(`partita vera rosso: ${d(Rr)}`);
-    giud(!!V.sc && V.largo != null && V.largo >= 20 && !!(V.w && V.w.richiesta && V.w.richiesta.tipo === 'fascia') && !(V.p.errori || []).length, 'B verde: la scheda esce, l\'eroe si allarga (>= 20) e la richiesta dopo e\' «fascia»');
+    for (const x of VV) console.log(`partita vera verde i${x.i}: ${d(x)}${x.sc ? '' : ' → non giudicata'}`);
+    console.log(`partita vera rosso i3: ${d(Rr)}`);
+    const G = VV.filter(x => x.sc && x.largo != null);
+    const med = (k) => G.reduce((a, x) => a + x[k], 0) / Math.max(1, G.length);
+    const fasc = G.filter(x => x.w && x.w.richiesta && x.w.richiesta.tipo === 'fascia').length;
+    const errV = VV.filter(x => (x.p.errori || []).length).length;
+    console.log(`media su ${G.length} partite giudicate (${VV.length} giocate): eroe dal centro ${f(med('prima'))} → ${f(med('largo'))} · sopra 20 da sola ${G.filter(x => x.largo >= 20).length}/${G.length} (informativo) · richiesta «fascia» ${fasc}/${G.length} · partite con errori di pagina ${errV}`);
+    giud(G.length >= BN && med('largo') >= 20 && fasc === G.length && !errV, `B verde: la scheda esce in ${G.length} partite (>= ${BN}), media dell'eroe dal centro nei 10' dopo ${f(med('largo'))} (>= 20), richiesta dopo «fascia» ${fasc}/${G.length}, errori ${errV}`);
     giud(!Rr.sc && Math.max(0, ...Object.keys(Rr.p.pos || {}).map(Number)) >= 30, 'B rosso: col __CPM_NO_G423 la scheda non esce (partita giudicata oltre il 30\')');
   }
   const ok = esiti.every(Boolean);
