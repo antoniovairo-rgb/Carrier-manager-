@@ -959,6 +959,7 @@
     "tiro-eroe-644": "node tiro-eroe-644.mjs",
     "piede-598": "node piede-598.mjs",
     "deviazione-628": "node deviazione-628.mjs",
+    "scatto-638": "node scatto-638.mjs",
     "gol-cross-601": "node gol-cross-601.mjs",
     "gol-cronaca-608": "node gol-cronaca-608.mjs",
     "righe-cronaca-618": "node righe-cronaca-618.mjs"
