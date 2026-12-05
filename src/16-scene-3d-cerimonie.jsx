@@ -2248,6 +2248,7 @@ function _chioma470(geo,M,kf){const S=TESTE470,T=THREE,n=geo.attributes.position
   for(let i=0;i<n;i++){const v=rep[i];if(v===i)continue;nor[i*3]=nor[v*3];nor[i*3+1]=nor[v*3+1];nor[i*3+2]=nor[v*3+2];}
   for(let i=0;i<n;i++){const l=Math.hypot(nor[i*3],nor[i*3+1],nor[i*3+2])||1;nor[i*3]/=l;nor[i*3+1]/=l;nor[i*3+2]/=l;}
   if(_g596())_naso596(pos,nor,n);/* [giro 596] ali del naso: normali piegate verso il raggio della testa (vedi _naso596) */
+  if(_g604())_orbite604(pos,nor,n);/* [giro 604] orbite e piega sotto le sopracciglia: stessa piega, facce rivolte in basso (vedi _orbite604) */
   g.setAttribute('normal',new T.BufferAttribute(nor,3));if(geo.boundingSphere)g.boundingSphere=geo.boundingSphere.clone();else g.computeBoundingSphere();g.boundingSphere.radius+=0.06;g.userData.mosso470=mosso;return g;}
 /* [giro 596 · PO-760] LE ALI DEL NASO SCURE AL TRAMONTO. Sulla testa cotta le facce delle ali del naso guardano in BASSO (32-36 vertici su 85
    del naso con normale y < -0,3, minimo -0,99, sonda-596): non le prende ne' il sole ne' la luce del fotografo, solo il lato «terreno»
@@ -2262,6 +2263,18 @@ function _g596(){return !(typeof window!=='undefined'&&window.__CPM_NO_G596);}
 function _naso596(pos,nor,n){const S=TESTE470,ss=_ss470,K=0.75;for(let i=0;i<n;i++){const x=pos[i*3]-S.CX,y=pos[i*3+1],z=pos[i*3+2];if(z<0.05||y<1.562||y>1.648)continue;
   const k=K*(1-ss(0.026,0.042,Math.abs(x)))*ss(1.562,1.578,y)*(1-ss(1.622,1.646,y))*ss(0.05,0.07,z);if(k<=0)continue;
   const dz=z-S.CZ,l=Math.hypot(x,dz)||1;let a=nor[i*3]*(1-k)+x/l*k,b=nor[i*3+1]*(1-k),c=nor[i*3+2]*(1-k)+dz/l*k;const q=Math.hypot(a,b,c)||1;nor[i*3]=a/q;nor[i*3+1]=b/q;nor[i*3+2]=c/q;}}
+/* [giro 604 · PO-775] ORBITE E PIEGA SOTTO LE SOPRACCIGLIA SCURE AL TRAMONTO. Seguito del giro 596, stessa causa in un'altra zona: sulla
+   testa cotta le facce della piega sotto l'arcata (palpebra superiore, incavo dell'orbita) guardano in BASSO; al tramonto la luce e' quasi
+   tutta direzionale e le prende solo il terreno dell'emisfero, e con la compensazione che schiarisce il viso diventano una striscia bruna
+   sopra l'occhio, mentre il ritratto cotto ha GIA' l'ombra dipinta della piega (sonda-604: piegando le sole normali della zona la striscia
+   sparisce). Qui, nella fascia occhi-sopracciglia (y 1,615-1,672, |x| < 0,065, davanti, bordi sfumati), le normali che guardano in basso
+   si piegano verso il raggio ORIZZONTALE dall'asse della testa, come le ali del naso: chi guarda di lato o in alto non cambia, la forma
+   resta. Rosso window.__CPM_NO_G604 (normali di prima). */
+function _g604(){return !(typeof window!=='undefined'&&window.__CPM_NO_G604);}
+function _orbite604(pos,nor,n){const S=TESTE470,ss=_ss470,K=0.75;for(let i=0;i<n;i++){const x=pos[i*3]-S.CX,y=pos[i*3+1],z=pos[i*3+2];if(z<0.03||y<1.615||y>1.672||Math.abs(x)>0.065)continue;
+  const ny=nor[i*3+1];if(ny>=0)continue;
+  const k=K*ss(0,0.15,-ny)*(1-ss(0.05,0.065,Math.abs(x)))*ss(1.615,1.625,y)*(1-ss(1.662,1.672,y))*ss(0.03,0.045,z);if(k<=0)continue;
+  const dz=z-S.CZ,l=Math.hypot(x,dz)||1;let a=nor[i*3]*(1-k)+x/l*k,b=ny*(1-k),c=nor[i*3+2]*(1-k)+dz/l*k;const q=Math.hypot(a,b,c)||1;nor[i*3]=a/q;nor[i*3+1]=b/q;nor[i*3+2]=c/q;}}
 const _lin470=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
 /* il materiale: quello della testa gia' tinto dal giro 225/240 (stessa compensazione delle luci), con la trama cotta al posto di quella del pacchetto */
 /* [giro 532 · PO-730, decisione PO 02/12 «Rosso noto ora, correggi poi»] LE TESTE COTTE USCIVANO PIU' CHIARE DEL RITRATTO. La compensazione
