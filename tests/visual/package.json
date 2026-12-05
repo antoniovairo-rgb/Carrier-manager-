@@ -780,6 +780,7 @@
     "peso-403": "node peso-403.mjs && CPM_PROVA_ROSSO=1 node peso-403.mjs",
     "indice-163": "node indice-163.mjs",
     "salta-163": "node salta-163.mjs",
+    "salto-660": "node salto-660.mjs",
     "salto-323": "node salto-323.mjs",
     "misura-323": "node misura-323.mjs",
     "gesto-177": "node gesto-177.mjs",
