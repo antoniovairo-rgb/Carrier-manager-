@@ -11229,6 +11229,12 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
        corse su due; il ramo del cronometro non arrivava mai. Ora, col debito aperto, si torna al gioco fluido e il fischio lo da'
        il cronometro, che paga 8 passi a battito e salda tutto al 96'. Rosso __CPM_NO_G636. */
     if(_fine500&&brain137()&&!(typeof window!=='undefined'&&(window.__CPM_NO_TEMPO138||window.__CPM_NO_G636))&&(debito202Ref.current|0)>0&&(clockRef.current|0)<97)_fine500=false;
+    /* [giro 645 PO-821] e anche SENZA debito la porta dell'highlight non fischia prima del minuto del cronometro (93', recupero 202,
+       7.999.132; 90' col rosso __CPM_NO_REC202): fino al giro 636 un highlight chiuso fra il 90' e il 92' fischiava da qui e quella
+       partita perdeva il recupero. Ora si torna al gioco fluido e fischia il cronometro, sempre. Testimone __CPM_FINE645 (porta e
+       minuto quando il fischio arriva da QUI). Rosso __CPM_NO_G645. */
+    if(_fine500&&!(typeof window!=='undefined'&&(window.__CPM_NO_G645||window.__CPM_NO500))&&(clockRef.current|0)<((typeof window!=='undefined'&&window.__CPM_NO_REC202)?90:93))_fine500=false;
+    if(_fine500&&typeof window!=='undefined'&&window.__CPM_REC){try{window.__CPM_FINE645={porta:"highlight",min:clockRef.current|0};}catch(_e645){}}
     if(_fine500){cpmEv("fine",{min:clockRef.current|0,causa:((clockRef.current|0)>=90)?"clock":"highlight"});/* [7.500.0 F4] LA CAUSA DEL FISCHIO, non solo il minuto. Tre prove del rosso di fila sono fallite misurando il minuto finale, il calendario degli highlight e la loro coda: nessuno dei tre separa, perche' la coda REATTIVA fa crescere `numHL` in corsa e il vecchio jitter era largo fino a 38 minuti. Cio' che il rimedio cambia per DEFINIZIONE e' chi decide la fine — il cronometro o l'esaurimento dei momenti — e quello si registra. */
       if(!_SIT_TEST&&!(typeof window!=='undefined'&&window.__CPM_FORCED_MODE))_goEndOrCeremony();}// [6.77.0 FLAKE-FIX] mai "ended" (unmount 3D) sotto force-sit; [7.2.0] titolo → premiazione 3D
     else{
