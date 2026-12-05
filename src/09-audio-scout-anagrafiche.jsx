@@ -1498,8 +1498,80 @@ function generateTeamRoster(club,season){
     if(!_no368()){for(let _k=1;(_equivoco368(_ln)||_usati49.has(_fn+" "+_ln)||(typeof _CR_FULLNAMES!=="undefined"&&_CR_FULLNAMES.has((_fn+" "+_ln).toLowerCase())))&&_k<lastPool.length;_k++)_ln=lastPool[(i+_off+_k)%lastPool.length];}/* [giro 368 PO-417] un cognome che si legge come parola della cronaca («Testa», «Cross»: «Cross di Cross», «TESTA addosso») scala al cognome successivo del pool; tocca SOLO chi lo portava (rosso __CPM_NO_G368) */
     _usati49.add(_fn+" "+_ln);
     if(_mod112&&i<=10)return{name:`${_fn} ${_ln}`,role,ln:i===0?0:_q112.ln};
-    return{name:`${_fn} ${_ln}`,role};});
+    return{name:`${_fn} ${_ln}`,role};}).map((q,i,a)=>{if(_noMaglie()||!q)return q;const M=maglie600(club,ss,null,a);return M?{...q,num:M[i]}:q;});
 }
+/* [giro 639 PO-823 · Antonio 05/12 «i numeri dei giocatori delle squadre devono essere personalizzati, non devono andare sempre
+   dall'1 all'11»] MISURATO: formazioni (src/13 withNums), campo 2D (src/15, progressivo per squadra), pagelle (_uomo918: i+1),
+   maglie 3D (src/12, _hN/_aN progressivi) e scheda Club (1..23 in fila) numeravano TUTTI i titolari 1-11 per posizione, uguali
+   per ogni club e ogni stagione. ORA ogni giocatore della rosa generata ha UN numero suo (campo `num`), realistico per ruolo
+   (portiere titolare quasi sempre 1, riserve 12/22/31/99; centrali 4-5-6-13-23-44; terzini 2-3-21-22; mediani 4-6-8-16;
+   trequartisti 10-8-7-20; ali 7-11-17-77; punte 9-11-19-99; jolly e under-21 sopra il 24), da 1 a 99, senza doppioni nella rosa.
+   Deterministico dal SEME DEL GIOCATORE (club + nome): il numero si prende quando si arriva e resta lo stesso finche' il
+   giocatore resta (misurato 100% dei passaggi di stagione); chi arriva sceglie fra i numeri rimasti liberi, quindi un nuovo
+   arrivato non toglie mai il numero a un veterano. `riservato` = il numero dell'eroe nella sua squadra: e'
+   preso per primo, e il compagno che lo aveva passa alla sua scelta successiva. Nessun campo nel salvataggio.
+   Rosso window.__CPM_NO_G639: nessun `num` nella rosa, si torna alla numerazione per posizione di sempre. */
+function _noMaglie(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G639;}catch(_e){return false;}}
+function _poolMaglie600(role,tit){/* [numero, peso] — dentro una funzione: l'audit di copyright chiama generateTeamRoster al caricamento */
+  const r=String(role||"").toLowerCase();
+  if(/portiere/.test(r))return tit?[[1,88],[12,3],[22,2],[31,2],[99,2],[16,1],[13,1],[33,1]]:[[12,30],[22,18],[1,10],[31,10],[99,6],[33,5],[13,5],[16,4],[30,4],[25,3],[23,3]];
+  if(/terzino/.test(r))return tit?[[2,30],[3,30],[22,6],[21,5],[12,4],[17,4],[19,3],[25,4],[29,3],[13,3],[15,2],[27,2],[77,1]]:[[22,10],[21,8],[25,8],[27,6],[29,6],[26,5],[13,5],[17,4],[32,4],[34,3],[12,3],[2,3],[3,3]];
+  if(/difensore|centrale|libero|stopper/.test(r))return tit?[[4,22],[5,24],[6,16],[3,6],[2,5],[13,6],[15,5],[14,3],[23,5],[24,3],[33,3],[44,3],[28,2]]:[[13,9],[15,9],[14,6],[23,7],[24,6],[25,5],[26,5],[28,5],[32,4],[33,5],[44,4],[34,3],[35,3],[5,3],[4,3],[6,3]];
+  if(/mediano/.test(r))return tit?[[4,22],[6,20],[8,14],[5,8],[16,8],[18,5],[14,6],[21,4],[23,4],[25,3],[28,2]]:[[16,10],[18,8],[14,8],[21,6],[23,6],[25,6],[28,5],[6,4],[4,4],[8,4],[34,3],[36,3]];
+  if(/mezzala|centrocampista|interno|regista/.test(r))return tit?[[8,30],[6,10],[4,8],[14,8],[16,7],[18,7],[20,6],[10,4],[21,6],[23,4],[5,3],[25,3]]:[[14,9],[16,9],[18,8],[20,8],[21,7],[8,4],[23,6],[24,5],[27,5],[30,4],[32,3],[38,3]];
+  if(/esterno|fascia/.test(r))return tit?[[7,20],[11,18],[17,10],[19,8],[21,8],[3,4],[2,4],[77,4],[27,4],[16,4],[22,3]]:[[17,8],[19,8],[21,7],[27,7],[77,5],[22,5],[29,5],[11,4],[7,4],[31,4],[37,3]];
+  if(/trequartista/.test(r))return tit?[[10,52],[8,10],[7,8],[20,8],[21,6],[14,4],[30,3],[22,3]]:[[20,10],[21,9],[10,6],[14,6],[30,6],[22,5],[8,4],[7,4],[80,3]];
+  if(/^ala\b|^ala$/.test(r))return tit?[[7,34],[11,30],[17,8],[19,6],[10,4],[20,4],[77,6],[27,3],[21,3]]:[[17,10],[19,9],[77,8],[27,8],[20,7],[11,5],[7,5],[37,4],[47,3],[29,4]];
+  if(/centravanti|attaccante|punta/.test(r))return tit?[[9,58],[11,8],[19,6],[18,5],[10,5],[99,4],[29,4],[32,3],[90,2],[20,3]]:[[19,9],[18,8],[29,8],[11,6],[9,5],[32,5],[99,6],[90,4],[39,4],[20,4],[23,4]];
+  if(/under-?21/.test(r))return[[30,6],[31,5],[34,6],[36,6],[38,6],[41,5],[42,5],[45,5],[47,4],[48,4],[50,3],[55,3],[62,2],[70,2]];
+  return[[24,7],[25,6],[26,6],[27,6],[28,6],[30,5],[33,5],[35,5],[37,4],[40,4],[42,4],[44,4],[88,3],[98,2]];/* jolly e altri */}
+/* STILE «MODERNI» (Antonio 05/12 14:11, questionario: «Moderni» — «numeri sparsi anche fra i titolari, l'1 al portiere resta
+   frequente»): per un titolare di movimento il sorteggio pesca dall'unione dei numeri da titolare e da riserva del suo ruolo, coi
+   pesi schiacciati (radice), cosi' i classici restano i piu' probabili ma un 23 o un 44 in difesa titolare e' normale. Il portiere
+   titolare tiene la sua tabella (l'1 e' la regola) con l'1 a peso 60. */
+function _moderni600(role,tit){
+  if(!tit)return _poolMaglie600(role,false);
+  if(/portiere/i.test(String(role||"")))return[[1,60],[12,6],[22,6],[31,6],[99,6],[16,4],[13,4],[33,4],[25,2],[30,2]];
+  const m=new Map();for(const[n,w]of _poolMaglie600(role,true))m.set(n,(m.get(n)||0)+Math.sqrt(w));
+  for(const[n,w]of _poolMaglie600(role,false))m.set(n,(m.get(n)||0)+0.8*Math.sqrt(w));
+  return[...m.entries()];}
+function _prefMaglie600(cid,q,tit){/* ordine di preferenza FISSO della persona: sorteggio pesato senza reimmissione (chiave -ln(u)/peso,
+   u dal seme club+nome e dal numero). Non dipende da cosa hanno preso gli altri. */
+  const seed=Math.abs(hashStr(cid+"_num600_"+((q&&q.name)||"x")))||7;
+  return _moderni600(q&&q.role,tit).map(([c,w])=>{const h=(Math.imul((seed^Math.imul(c,0x9E3779B1))>>>0,2654435761)>>>0)%1000003;return[c,-Math.log((h+1)/1000004)/w];}).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);}
+function _primoLibero600(pref,used,tit){for(const c of pref)if(!used.has(c))return c;const st=tit?2:24;for(let d=0;d<99;d++){const c=((st-1+d)%99)+1;if(!used.has(c))return c;}return 0;}
+function _maglieBase600(club,ss,roster){
+  /* IL NUMERO SI PRENDE QUANDO SI ARRIVA E NON SI CAMBIA PIU'. Stagione per stagione: chi era gia' nella rosa (stesso slot, stesso
+     nome) tiene il numero della stagione prima; chi arriva sceglie fra quelli rimasti liberi. Misurato prima di questa regola: lo
+     stesso giocatore cambiava numero nell'11% dei passaggi di stagione (quando partiva un compagno, prendeva il numero liberato). */
+  const cid=String((club&&(club.id||club.n))||"x"),C=_maglieBase600._c||(_maglieBase600._c=new Map()),k=cid+"|"+ss;
+  if(C.has(k))return C.get(k);
+  const R=roster||generateTeamRoster(club,ss);if(C.has(k))return C.get(k);/* generateTeamRoster ha gia' chiamato noi */
+  const prev=ss>1?_maglieBase600(club,ss-1,null):null,used=new Set(),out=new Array(R.length).fill(0),nuovi=[];
+  R.forEach((q,i)=>{const p=prev&&prev.R[i];if(p&&q&&p.name===q.name&&prev.n[i]&&!used.has(prev.n[i])){out[i]=prev.n[i];used.add(out[i]);}else nuovi.push(i);});
+  nuovi.sort((a,b)=>((b<=10?1:0)-(a<=10?1:0))||(a-b));/* fra i nuovi scelgono prima i titolari */
+  for(const i of nuovi){const n=_primoLibero600(_prefMaglie600(cid,R[i],i<=10),used,i<=10);out[i]=n;used.add(n);}
+  const v={R:R.map(q=>({name:q&&q.name})),n:out};if(C.size>3000)C.clear();C.set(k,v);return v;}
+function maglie600(club,season,riservato,roster){
+  /* numeri di maglia della rosa di `club` alla stagione `season` (uno per slot di generateTeamRoster). `riservato` (l'eroe): il
+     compagno che lo porta passa alla sua prima scelta libera; gli altri non cambiano. */
+  if(_noMaglie())return null;
+  const ss=Math.max(1,season||1),cid=String((club&&(club.id||club.n))||"x"),rs=(riservato>=1&&riservato<=99)?(riservato|0):0;
+  const B=_maglieBase600(club,ss,roster);if(!rs)return B.n;
+  const j=B.n.indexOf(rs);if(j<0)return B.n;
+  const out=B.n.slice(),used=new Set(out);used.add(rs);out[j]=_primoLibero600(_prefMaglie600(cid,B.R[j].name?{name:B.R[j].name,role:(roster&&roster[j]&&roster[j].role)||((generateTeamRoster(club,ss)[j]||{}).role)}:null,j<=10),used,j<=10);
+  return out;}
+/* [giro 639 PO-823 — Antonio 05/12 14:32, questionario: «Uno libero dal ruolo»] il numero con cui parte un giocatore NUOVO (campo
+   jerseyNum assente: la migrazione di CareerApp lo riempie una volta sola): la sua preferenza da titolare per il ruolo (seme nome+
+   nazione), il primo libero fra i compagni del club. Chi ha gia' un numero (scelto o di una carriera vecchia) lo tiene. */
+function numeroIniziale639(p){try{if(_noMaglie()||!p)return 0;
+  const M=(p.club&&maglie600(p.club,p.season||1,0))||[],used=new Set(M);
+  return _primoLibero600(_prefMaglie600("eroe|"+(p.nation||""),{name:p.name||"",role:p.position||"Attaccante"},true),used,true);}catch(_e){return 0;}}
+/* la rosa di una partita (titolari, eventualmente con l'eroe nello slot 10) coi numeri della squadra dell'eroe: il suo numero
+   riservato, i compagni coi numeri che restano. Le rose senza eroe tengono i numeri di generateTeamRoster. */
+function rosaConEroe600(r,club,season,heroNum,heroName){
+  if(!Array.isArray(r)||_noMaglie())return r;const M=maglie600(club,season,heroNum);if(!M)return r;
+  return r.map((q,i)=>{if(!q)return q;if(heroName&&q.name===heroName)return{...q,num:heroNum||10};return{...q,num:M[i]!=null?M[i]:q.num};});}
 /* [giro 368 PO-417 «Nomi senza equivoci»] MISURATO (misura-368.mjs, 13.770 incontri di lega in 3 stagioni, rose generate):
    9.100 (66%) avevano almeno un cognome uguale fra i due undici in campo, 13.425 (97%) fra le due rose intere; nei testi della
    cronaca (BG_MATCH, SITUATIONS) due cognomi del pool sono parole del racconto: «testa» 28 volte, «cross» 27 (+ «mediano»,

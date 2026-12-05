@@ -871,6 +871,7 @@
     "sonda-264t": "node sonda-264t.mjs",
     "sonda-259a": "node sonda-259a.mjs",
     "tocco-213": "node tocco-213.mjs",
+    "maglie-639": "node maglie-639.mjs",
     "barra-221": "node barra-221.mjs",
     "salienti-229": "node salienti-229.mjs",
     "salienti-243": "node salienti-243.mjs",

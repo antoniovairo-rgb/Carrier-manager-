@@ -2911,7 +2911,7 @@ function migratePlayer(player){
     if(!('coachHistory' in newP)){ // Sprint 70: coach career history
       newP={...newP,coachHistory:[]};changed=true;
     }
-    if(!('jerseyNum' in newP)){newP={...newP,jerseyNum:10,jerseyNumSeason:0};changed=true;} // Sprint 74
+    if(!('jerseyNum' in newP)){newP={...newP,jerseyNum:(typeof numeroIniziale639==="function"?numeroIniziale639(newP):0)||10,jerseyNumSeason:0};changed=true;} // Sprint 74 · [giro 639 PO-823] numero iniziale dal ruolo, libero nel club (Antonio 05/12 14:32, questionario: «Uno libero dal ruolo»); chi ha gia' jerseyNum non cambia
     if(!('yellAccum' in newP)){newP={...newP,yellAccum:0,isSuspended:false,seasonCards:{y:0,r:0}};changed=true;} // Sprint 75
     if(!('leagueOverrides' in newP)){newP={...newP,leagueOverrides:{}};changed=true;} // Sprint 84
     // [7.0.2 collaudo PO «la Salernitana è ANCORA marrone, anche in partita»] REFRESH identità visiva del club:

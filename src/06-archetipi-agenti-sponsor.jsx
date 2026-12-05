@@ -999,8 +999,11 @@ const _genNpcJerseyNums=(club,season)=>{
   while(out.length<10){s=((s*1664525)+1013904223)>>>0;const n=(s%99)+1;if(!used.has(n)){used.add(n);out.push(n);}}
   return out;
 };
-const _getAvailNums=(club,season,trust,fanLegend)=>{
-  const npc=new Set(_genNpcJerseyNums(club,season));
+const _getAvailNums=(club,season,trust,fanLegend,heroNum)=>{
+  /* [giro 639 PO-823] i numeri presi sono quelli VERI dei compagni (maglie600, col numero dell'eroe riservato): cio' che la scheda Club e
+     le formazioni mostrano. Rosso __CPM_NO_G639: i dieci numeri sorteggiati di prima (Sprint 74). */
+  const _m600=(typeof maglie600==="function")?maglie600(club,season,heroNum||0):null;
+  const npc=new Set(_m600||_genNpcJerseyNums(club,season));
   const free=[...Array(99)].map((_,i)=>i+1).filter(n=>!npc.has(n));
   const sac=(fanLegend||[]).filter(f=>f.clubId===club?.id).reduce((m,f)=>Math.max(m,f.seasons||0),0);
   const pri=Math.min(100,(trust||50)*0.5+sac*10);
