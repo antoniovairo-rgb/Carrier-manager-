@@ -39,7 +39,13 @@
 import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep, matchPhase } from './lib/harness.mjs';
 
 const TARGET = +(process.env.CPM_SCENES || 26);
-const BUDGET_MS = +(process.env.CPM_BUDGET_MS || 900000);/* il budget e' il TEMPO, non il numero di giri */
+/* [giro 632 PO-785, decisione PO 05/12 «B: oltre 15 minuti, 26 scene»] IL CENSIMENTO VEDE TUTTE LE SCENE. Con il tetto di 15 minuti
+   la copertura si fermava a 19-23 su 26 (giri 446 e 609) e il pavimento chiedeva solo la meta' (13): quattro scene su ventisei non le
+   guardava nessuno. Ora il tetto e' 30 minuti (si esce appena le 26 sono giocate, ~18-20 min misurati sul banco) e il pavimento e' il
+   bersaglio intero. Rosso `CPM_NO_G632=1` = tetto di prima (900 s) con lo stesso pavimento: deve uscire 2 per copertura insufficiente.
+   `CPM_BUDGET_MS` resta la manopola esplicita e vince su entrambi. */
+const NO_G632 = process.env.CPM_NO_G632 === '1';
+const BUDGET_MS = +(process.env.CPM_BUDGET_MS || (NO_G632 ? 900000 : 1800000));/* il budget e' il TEMPO, non il numero di giri */
 const srv = await startServer(); const port = srv.address().port;
 const b = await launchBrowser();
 const page = await b.newPage({ viewport: { width: 412, height: 915 } });
@@ -175,8 +181,9 @@ for (const e of errs.slice(0, 3)) console.log('  ⚠ pageerror: ' + e);
    guardare. Un varco vuoto e zero scene sono le due condizioni in cui il risultato non esiste. */
 /* il pavimento non e' «una scena»: con una sola scena «zero salti» non significa nulla. Meta' del
    bersaglio, mai sotto tre, e' il minimo perche' la frase «nessun salto osservato» valga qualcosa. */
-const MIN_SCENE = Math.max(3, Math.floor(TARGET / 2));
-console.log(`\ncopertura: ${scene}/${TARGET} scene giocate su ${partite} partite · ${visti} fotogrammi visti dal varco · piazzati portati alla scelta col tasto 0: ${tasti} · attese di 30 s senza scena: ${attese} · velocita' ${SPEED}x · GLB ${GLB ? 'acceso' : 'SPENTO'}${NO_G446 ? ' · BRACCIO ROSSO CPM_NO_G446 (attesa di prima)' : ''}`);
+/* [giro 632] il pavimento e' il bersaglio intero (era la meta'): «tutte e 26 le scene», parole del PO */
+const MIN_SCENE = Math.max(3, TARGET);
+console.log(`\ncopertura: ${scene}/${TARGET} scene giocate su ${partite} partite · ${visti} fotogrammi visti dal varco · piazzati portati alla scelta col tasto 0: ${tasti} · attese di 30 s senza scena: ${attese} · velocita' ${SPEED}x · GLB ${GLB ? 'acceso' : 'SPENTO'} · ${Math.round((Date.now() - t0run) / 1000)} s su un tetto di ${Math.round(BUDGET_MS / 1000)} s${NO_G632 ? ' · BRACCIO ROSSO CPM_NO_G632 (tetto di prima)' : ''}${NO_G446 ? ' · BRACCIO ROSSO CPM_NO_G446 (attesa di prima)' : ''}`);
 if (!visti) { console.log('❌ CIECO: il varco non ha guardato nessun fotogramma — la misura non esiste, non e\' un «nessun salto»'); process.exit(2); }
 if (scene < MIN_SCENE) { console.log(`❌ COPERTURA INSUFFICIENTE: ${scene} scene su un minimo di ${MIN_SCENE} — «nessun salto» su cosi' poco non e' un risultato`); process.exit(2); }
 console.log('✅ misura valida');
