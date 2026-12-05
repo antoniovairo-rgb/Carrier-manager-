@@ -21,7 +21,7 @@ export async function scene605(b, port, { flags = '', scene = null, esiti = ['su
   await page.evaluate(() => { const R = window.__CPM_R605 = { righe: [], tag: '' }; const L = () => { try { const s = window.__CPM_SCIV381 && window.__CPM_SCIV381();
       if (s && s.errore) R.err = s.errore;
       if (s && s.corpi && !window.__CPM_FROZEN && String(s.fase || '').indexOf('hl_') === 0) for (const c of s.corpi) if (c.eroe && /allungo582/.test(c.clip) && R.righe.length < 60000)
-        R.righe.push({ g: R.tag, fase: s.fase, ok: s.ok, dk: s.dk, og: s.og, inb: s.inb, g605: s.g605 ? JSON.stringify(s.g605) : null, t: c.t, w: c.w, pp: c.piedePalla, py: c.pallaY, rx: c.rx, rz: c.rz, bx: c.bx, bz: c.bz, fpx: c.fpx, fpz: c.fpz, fpy: c.fpy, fx: c.fx });
+        R.righe.push({ g: R.tag, fase: s.fase, ok: s.ok, dk: s.dk, og: s.og, inb: s.inb, g605: s.g605 ? JSON.stringify(s.g605) : null, g629: s.g629 ? JSON.stringify(s.g629) : null, t: c.t, w: c.w, pp: c.piedePalla, py: c.pallaY, rx: c.rx, rz: c.rz, bx: c.bx, bz: c.bz, fpx: c.fpx, epx: c.epx, epz: c.epz, epy: c.epy, fpz: c.fpz, fpy: c.fpy, fx: c.fx });
     } catch (e) { R.err = String(e); } if (window.__CPM_R605 === R) requestAnimationFrame(L); }; requestAnimationFrame(L); });
   const giri = [];
   for (const [gi, k] of sel) for (const es of esiti) {

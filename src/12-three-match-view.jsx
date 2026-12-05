@@ -2090,10 +2090,11 @@ function ThreeMatchView(props){
         let act=null;for(const x of (a.mx._actions||[])){const n=x.getClip().name;if(/tackle|trip|582/.test(n)&&(x.isRunning()||(x.paused&&x.enabled))&&x.getEffectiveWeight()>=0.3&&(!act||x.getEffectiveWeight()>act.getEffectiveWeight()))act=x;}
         if(!act)return;const u=_suola366(a.root,true),f=_suola366(a.root);let pd=null;
         let fpx=null,fpz=null,fpy=null;if(bp)for(const b of [a._ballL,a._ballR,a._footL,a._footR]){if(!b)continue;_v.setFromMatrixPosition(b.matrixWorld);const d=_v.distanceTo(bp);if(pd==null||d<pd){pd=d;fpx=+_v.x.toFixed(2);fpz=+_v.z.toFixed(2);fpy=+_v.y.toFixed(2);}}
-        out.push({i,eroe:!!(a.proc&&a.proc._isHero),gk:!!a._isGk,clip:act.getClip().name,t:+(act.time/Math.max(1e-3,act.getClip().duration)).toFixed(3),w:+act.getEffectiveWeight().toFixed(2),
+        let epx=null,epz=null,epy=null;{let _em=-1;for(const b of [a._ballL||a._footL,a._ballR||a._footR]){if(!b)continue;_v.setFromMatrixPosition(b.matrixWorld);const d=Math.hypot(_v.x-a.root.position.x,_v.z-a.root.position.z);if(d>_em){_em=d;epx=+_v.x.toFixed(2);epz=+_v.z.toFixed(2);epy=+_v.y.toFixed(2);}}}/* [giro 629] il piede che si allunga (il piu' lontano dalla radice in pianta) */
+        out.push({i,epx,epz,epy,eroe:!!(a.proc&&a.proc._isHero),gk:!!a._isGk,clip:act.getClip().name,t:+(act.time/Math.max(1e-3,act.getClip().duration)).toFixed(3),w:+act.getEffectiveWeight().toFixed(2),
           src:(a.proc&&a.proc._src598&&(a.proc._src598[1]==null||a.proc._src598[1]===(propsRef.current&&propsRef.current.hlSitKey)))?a.proc._src598[0]:null,fx:a.proc?+(a.proc.rotation.y).toFixed(2):null,fpx,fpz,fpy,brain:(a.proc&&a.proc._brainG&&a.proc._brainG.nomi)?String(a.proc._brainG.nomi[0]):null,mfx:!!(sr.current._mateFx&&sr.current._mateFx.mesh===a.proc),opp:!!(oppMesh&&oppMesh===a.proc&&oppActType==='opp_tackle'),rx:+a.root.position.x.toFixed(2),rz:+a.root.position.z.toFixed(2),bx:bp?+bp.x.toFixed(2):null,bz:bp?+bp.z.toFixed(2):null,corpo:u.y==null?null:+u.y.toFixed(3),suola:f.y==null?null:+f.y.toFixed(3),ry:+a.root.position.y.toFixed(3),piedePalla:pd==null?null:+pd.toFixed(3),pallaY:bp?+bp.y.toFixed(3):null});});
       const _P605=propsRef.current||{},_T605=_P605.hlDefTraj||null;/* [giro 605] contesto della scena difensiva (sola lettura): esito, descrittore, gol subito, testimone del blocco 605 */
-      return {fase:(propsRef.current&&propsRef.current.matchPhase)||null,sk:(propsRef.current&&propsRef.current.hlSitKey)||null,ok:_P605.hlSuccess,dk:_T605?(_T605.kind||null):null,og:!!(_T605&&_T605.toOwnGoal),inb:_T605?(_T605.inbound||null):null,dg:_P605.hlDefGesto||null,g605:sr.current._g605||null,corpi:out};}catch(e){return {errore:String(e&&e.message)};}};
+      return {fase:(propsRef.current&&propsRef.current.matchPhase)||null,sk:(propsRef.current&&propsRef.current.hlSitKey)||null,ok:_P605.hlSuccess,dk:_T605?(_T605.kind||null):null,og:!!(_T605&&_T605.toOwnGoal),inb:_T605?(_T605.inbound||null):null,dg:_P605.hlDefGesto||null,g629:sr.current._g629?{f:sr.current._g629.f,u0:sr.current._g629.u0,up:sr.current._g629.up,salto:+(+sr.current._g629.salto).toFixed(3),pas:sr.current._g629.pas}:null,g605:sr.current._g605||null,corpi:out};}catch(e){return {errore:String(e&&e.message)};}};
     /* [7.999.7 IL PASSO SEGUE LA VELOCITA' — scelta PO: «correggi, giudico a occhio». Rosso __CPM_NO_PASSO7]
        La cadenza della corsa era una formula fissa (0,62 + velocita'*0,185, scelta a mano): se il ciclo delle gambe non corrisponde
        allo spostamento, il piede d'appoggio scivola per forza. Qui si misura UNA volta per clip, su un clone fuori scena, quanto scorre
@@ -6269,6 +6270,44 @@ function ThreeMatchView(props){
             if(typeof window!=='undefined'&&window.__CPM_REC&&G.via&&!G.rec){G.rec=1;try{const W=(window.__CPM_G605=window.__CPM_G605||[]);if(W.length<400)W.push({k:String(P.hlSitKey),via:G.via,fd:G.fd,w:+G.w.toFixed(2),u:+_un605.toFixed(2),n:G.n});}catch(_eW){}}}
           else if(S._g605&&S._g605.k===P.hlSitKey&&!_su605)S._g605.x=null;/* la clip e' finita: il bersaglio torna al driver ordinario (l'appoggio del giro 31 tiene il punto raggiunto) */
         }catch(_e605){}}
+        /* [giro 629 PO-791 — SUL GOL SUBITO L'EROE SI ALLUNGA VERSO IL PALLONE, E LO MANCA. Decisione PO (questionario 05/12, scelta A).
+           Rosso __CPM_NO_G629; sonda misura-605 (CPM_ESITO=fail), guardiano allungo-629]
+           MISURATO (misura-605 su main 7.999.255, corpi accesi, 6 gol subiti col gesto «allungo»: gi33 44 45 132 133 157): il tiro passa
+           accanto all'eroe a u 0,03-0,13 della clip, cioe' in carica, e la gamba si distende (u 0,40-0,62) quando il pallone e' gia' 4-5 u
+           oltre; e si distende verso la PORTA, perche' la mira del gesto (7.517/7.636) si latcha sul bersaglio dell'arco, che sul gol subito
+           e' la nostra rete. L'arco del gol subito parte senza attesa (la consegna 7.244/7.248 arriva gia' in corsa accanto all'eroe): non si
+           puo' trattenere il pallone. Qui, coi corpi accesi, mentre l'arco del gol subito e' in volo e l'eroe suona allungo582 PRIMA che il
+           pallone gli sia passato: (1) il tempo della clip si porta avanti (salto nascosto dalla dissolvenza d'ingresso, poi al piu' 3 volte
+           la velocita') perche' la gamba sia distesa (u 0,50) quando il pallone passa nel punto piu' vicino alla radice; (2) la mira del gesto
+           punta quel punto (correggendo la direzione vera del piede, che con lo specchio non e' sempre l'avanti). Il pallone, l'arco, il
+           bersaglio e il mancato tocco (decisione 7.248) non cambiano: nessuno sposta l'eroe sulla traiettoria. Testimoni sr.current._g629 e
+           __CPM_G629 (solo con __CPM_REC). */
+        if(isResult&&P.hlDef&&hero&&!_cineTest&&ballArcActive&&!(typeof window!=='undefined'&&window.__CPM_NO_G629)){try{const S=sr.current;
+          const _dt629=P.hlDefTraj||{};
+          if(S._g629&&S._g629.k!==P.hlSitKey)S._g629=null;
+          if(_dt629.toOwnGoal&&P.hlSuccess!==true){let _a629=null;for(const _x of (glbAvatars||[]))if(_x&&_x.proc===hero){_a629=_x;break;}
+            const _ga=_a629&&_a629._gAct,_cl=_ga&&_ga.getClip&&_ga.getClip();
+            if(_cl&&/allungo582/.test(_cl.name||'')&&_a629.root&&ballArcDur>0){const R=_a629.root,_rx=R.position.x,_rz=R.position.z;
+              let G=S._g629;if(!G)G=S._g629={k:P.hlSitKey,f:null,salto:0,n:0,pas:false,u0:null,up:null,ang:null};
+              const _sx=(_arcSrcX!=null)?_arcSrcX:ball.position.x,_sz=(_arcSrcZ!=null)?_arcSrcZ:ball.position.z,_dx=ballArcTgtX-_sx,_dz=ballArcTgtZ-_sz,_dl=_dx*_dx+_dz*_dz;
+              const _f=_dl>1e-6?Math.max(0,Math.min(1,((_rx-_sx)*_dx+(_rz-_sz)*_dz)/_dl)):0;G.f=+_f.toFixed(3);
+              const _ub=Math.max(ballArcT,0)/ballArcDur,_cd=Math.max(1e-3,_cl.duration),_ts=Math.max(0.2,+_ga.getEffectiveTimeScale()||1);
+              const _un=(+_ga.time||0)/_cd;if(G.u0==null)G.u0=+_un.toFixed(3);
+              /* il tiro nasce ACCANTO all'eroe senza consegna in volo (gi133: 1,5 u, passa al primo fotogramma): l'arco aspetta che la gamba
+                 sia fuori (u >= 0,42 a peso pieno), tetto 0,45 s — come l'attesa del giro 605 sui tocchi. Con la consegna in volo mai. */
+              if(!_dt629.inbound&&ballArcT<=0&&_f<0.15&&Math.hypot(_sx-_rx,_sz-_rz)<3&&(G.w||0)<0.45&&(_un<0.42||_ga.getEffectiveWeight()<0.85||(G.err!=null&&G.err>0.26))){G.w=(G.w||0)+aDt;ballArcT=-aDt;}
+              if(_ub<_f||ballArcT<=0){const _tr=Math.max(0,(_f-_ub)*ballArcDur),_tc=0.5*_cd-_tr*_ts;
+                if(_tc>(+_ga.time||0)){const _w=_ga.getEffectiveWeight();const _nt=(_w<0.6)?_tc:Math.min(_tc,(+_ga.time||0)+aDt*_ts*2);G.salto+=_nt-(+_ga.time||0);_ga.time=_nt;}
+                const _px=_sx+_dx*_f,_pz=_sz+_dz*_f,_aP=Math.atan2(_px-_rx,_pz-_rz);
+                /* direzione vera del piede che si allunga (il piu' lontano dalla radice), se la gamba e' gia' fuori */
+                const _bL=_a629._ballL||_a629._footL,_bR=_a629._ballR||_a629._footR;let _aim=_aP;
+                if(_bL&&_bR){const _l=_bL.matrixWorld.elements,_r=_bR.matrixWorld.elements;const _dL=Math.hypot(_l[12]-_rx,_l[14]-_rz),_dR=Math.hypot(_r[12]-_rx,_r[14]-_rz);const _e=_dL>_dR?_l:_r,_dm=Math.max(_dL,_dR);
+                  if(_dm>0.45){const _aF=Math.atan2(_e[12]-_rx,_e[14]-_rz);let _d=((_aP-_aF+Math.PI*3)%(Math.PI*2))-Math.PI;_aim=R.rotation.y+_d;}}
+                _a629._aim517=_aim;_a629._tgt517=_aim;{let _da=((_aim-R.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;G.err=Math.abs(_da);R.rotation.y+=_da*Math.min(aDt*14,1);}/* giro rapido (riflesso), e l'attesa senza consegna aspetta anche il verso (entro 15°) */
+                G.n++;}
+              else if(!G.pas){G.pas=true;G.up=+_un.toFixed(3);
+                if(typeof window!=='undefined'&&window.__CPM_REC){try{const W=(window.__CPM_G629=window.__CPM_G629||[]);if(W.length<400)W.push({k:String(P.hlSitKey),f:G.f,u0:G.u0,up:G.up,att:+(G.w||0).toFixed(2),salto:+G.salto.toFixed(3),n:G.n,dur:+_cd.toFixed(2),ad:+ballArcDur.toFixed(2)});}catch(_eW){}}}}}
+        }catch(_e629){}}
         {const _V274=sr.current._volo274;if(_V274&&_V274.on&&_V274.k===P.hlSitKey&&ballArcT<0&&!(typeof window!=='undefined'&&window.__CPM_NO_VOLO274)&&_V274.f<_V274.D-Math.abs(_V274.t0)&&_V274.tr<2.4){ballArcT=Math.min(ballArcT,_V274.t0-aDt);}}/* [giro 53 PO-274] il calcio aspetta il pallone in volo (sotto, ramo _cgKickContact) */
         {const _s177=sr.current._g177s;if(_s177&&_s177.k===P.hlSitKey&&ballArcActive&&ballArcT<=0&&isResult&&actType===_s177.t&&_s177.w<1.5&&_g177On()){/* [giro 177] la partenza del pallone e' legata al fotogramma di contatto della clip: finche' la clip del gesto non arriva al contatto l'arco aspetta (tetto 1,5 s: mai un pallone inchiodato) */
           const _a177=_s177.av&&_s177.av._gAct;if(_a177&&_s177.keys.indexOf(_s177.av._gName)>=0){const _pr177=_g177Prof(_s177.av,_a177);if(_pr177){_s177.w+=aDt;const _ts177=Math.max(0.2,+_a177.getEffectiveTimeScale()||1);ballArcT=-Math.max(0,(_pr177.tc-(+_a177.time||0))/_ts177);}}}}
