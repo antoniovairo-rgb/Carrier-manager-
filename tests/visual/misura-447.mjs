@@ -27,7 +27,7 @@ export async function misura(casi, rosso) {
   for (const k of casi) {
     const ctx = await b.newContext({ viewport: { width: 412, height: 915 } }); const page = await ctx.newPage(); await installCdnRoutes(page);
     page.on('pageerror', e => console.log('  pageerror ' + k.id + ': ' + String(e).slice(0, 160)));
-    await page.addInitScript(s => { window.__CPM_GLB = true; window.__CPM_REC = true; if (s.r) window[s.r] = 1; localStorage.setItem('cpm-v3', JSON.stringify(s.sv)); }, { sv: k.save, r: rosso === true ? '__CPM_NO_G447' : (rosso || null) });
+    await page.addInitScript(s => { window.__CPM_GLB = true; window.__CPM_REC = true; if (s.r) { window[s.r] = 1; if (s.r === '__CPM_NO_ANTE212') window.__CPM_NO_G633 = 1; /* [giro 633 PO-806] firma e classifica del mondo ora coincidono: il rosso del 212 spegne anche il 633, o il difetto di allora non si vede */ } localStorage.setItem('cpm-v3', JSON.stringify(s.sv)); }, { sv: k.save, r: rosso === true ? '__CPM_NO_G447' : (rosso || null) });
     await page.goto(`http://localhost:${srv.address().port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });
     await page.waitForFunction(() => !!document.getElementById('root').children.length, null, { timeout: 60000 }); await sleep(1200);
     try { await page.getByText('Continua', { exact: false }).first().click({ timeout: 5000 }); } catch (e) {}

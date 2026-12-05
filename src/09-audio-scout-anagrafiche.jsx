@@ -2171,6 +2171,24 @@ function legaDopoTrasferimento212(p,club,ov){
     return{...e,played:true,result:{..._disp,simulated:true}};
   });
   let newStandings=initStandings(lcs);
+  /* [giro 633 · PO-806, PO 05/12 «Qualcuno mente!»] IN UN'ALTRA LEGA SI ENTRA NELLA CLASSIFICA CHE C'E'. Prima la lega del club nuovo veniva
+     RIGIOCATA da capo con un altro motore: l'offerta di LGI (Liga Belga) diceva «1ª su 18, 38 punti, 19 giocate» mentre la Classifica
+     della stessa lega, nella stessa schermata del gioco, diceva LGI 10ª con 29 punti, e dopo la firma restava la classifica inventata.
+     Ora, se la lega e' un'altra e il club ci sta davvero, la classifica e' quella del mondo (calcWorldStandings, la stessa della
+     Classifica) e le giornate passate del calendario del club portano i SUOI gol giornata per giornata (stessa somma della sua riga;
+     gli avversari del calendario restano quelli del calendario). Anteprima e firma passano entrambe da qui (PO-212). Rosso __CPM_NO_G633. */
+  const _lgMio633=p.club?(((ov||{})[p.club.id])||p.club.lg):null;
+  const _tr633={id:newClub.id};
+  const _mondo633=(!_no633()&&lc.length>=4&&lcs===lc&&_lgEffAT!==_lgMio633&&typeof calcWorldStandings==='function')?calcWorldStandings(_lgEffAT,p.season||1,currentWeek,ov||{},_tr633):null;
+  const _pass633=newCalendarFull.filter(e=>!e.type&&e.week<currentWeek).sort((x,y)=>(x.matchday||0)-(y.matchday||0));
+  if(_mondo633&&_mondo633.length===lcs.length&&_tr633.ris&&_tr633.ris.length===_pass633.length){
+    const _R633={};_pass633.forEach((e,k)=>{const r=_tr633.ris[k];_R633[e.matchday]={won:r.f>r.s,drew:r.f===r.s,homeScore:r.f,awayScore:r.s};});
+    const _cal633=newCalendarFull.map(e=>(e.week>=currentWeek||e.type||!_R633[e.matchday])?e:{...e,played:true,result:{..._R633[e.matchday],simulated:true}});
+    const _byId=new Map(_mondo633.map(r=>[r.id,r]));
+    const _st633=lcs.map(c=>{const r=_byId.get(c.id);return{...c,played:r.played,wins:r.wins,draws:r.draws,losses:r.losses,gf:r.gf,ga:r.ga,gd:r.gd,pts:r.pts};});
+    try{if(typeof window!=='undefined')window.__CPM_G633={lega:_lgEffAT,giornate:_pass633.length,fonte:'mondo'};}catch(_e){}
+    return{lgEff:_lgEffAT,newClub,lcs,seed,newCalendarFull,newCalendar:_cal633,newStandings:ordinaClassifica259(_st633,(a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf),pastR:_R633,mondo633:true};
+  }
   if(currentWeek>1){
     const _pastMds=newCalendarFull.filter(e=>!e.type&&e.week<currentWeek);
     for(const _pmd of _pastMds){
@@ -2240,7 +2258,15 @@ function seededRng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<
 function seededPoissonGoals(lambda,rng){const L=Math.exp(-Math.min(lambda,6));let k=0,p=1;do{k++;p*=rng();}while(p>L&&k<9);return Math.max(0,k-1);}
 // Compute world league standings deterministically for (lg, season, currentWeek)
 // Calling twice with same args always returns identical result — safe to compute on-demand
-function calcWorldStandings(lg,season,currentWeek,overrides){
+/* [giro 633 · PO-806, PO 05/12 «Qualcuno mente!»] IL MONDO GIOCA COL RITMO DEL CALENDARIO. La classifica delle altre leghe giocava una
+   giornata OGNI settimana, compresa quella in corso: alla settimana 22 la Liga Belga diceva 22 giocate mentre il calendario vero
+   (generateSeasonCalendar: soste dopo le giornate di indice _CAL_BREAKS) ne ha passate 19, e la tua lega ne mostrava 19. Qui:
+   giornate di lega con settimana < currentWeek, lo stesso conto del calendario; oltre la 38 (fine stagione) tutte. Rosso
+   __CPM_NO_G633 = una giornata per settimana come prima. */
+function giornatePassate633(nClubs,currentWeek){const md=nClubs>1?2*(nClubs-1):38;if((currentWeek||1)>38)return md;
+  let k=0,week=1;for(let i=0;i<md&&week<=38;i++){if(week<(currentWeek||1))k++;week+=1+(_CAL_BREAKS.has(i)?1:0);}return k;}
+function _no633(){return typeof window!=='undefined'&&!!window.__CPM_NO_G633;}
+function calcWorldStandings(lg,season,currentWeek,overrides,traccia){
   // [6.98.0 collaudo PO «Serie B sbagliata! siamo saliti insieme a Doria e Cremona»] la lega EFFETTIVA di un club
   //   rispetta gli spostamenti promozione/retrocessione (player.leagueOverrides) — prima leggeva il campo lg
   //   STATICO: i club promossi comparivano in DUE classifiche (nella vecchia lega e nella nuova).
@@ -2250,7 +2276,8 @@ function calcWorldStandings(lg,season,currentWeek,overrides){
   const st=clubs.map(c=>({...c,played:0,wins:0,draws:0,losses:0,gf:0,ga:0,gd:0,pts:0}));
   const lgH=hashStr(lg)>>>0;
   const _mxW=clubs.length>1?2*(clubs.length-1):38;/* [7.162.0 super-test CAL-F4] cap double-round-robin: il tab Classifica mostrava le ALTRE leghe a G=38 mentre la tua chiude a 34 */
-  const wMax=Math.min(currentWeek||1,38,_mxW);
+  const wMax=_no633()?Math.min(currentWeek||1,38,_mxW):Math.min(giornatePassate633(clubs.length,currentWeek),_mxW);
+  const _tr633=(traccia&&traccia.id)?(traccia.ris=[]):null;/* [giro 633] i risultati di un club, giornata per giornata (legaDopoTrasferimento212) */
   for(let w=1;w<=wMax;w++){
     const rng=seededRng((lgH+season*100003+w*9973)>>>0);
     // Fisher-Yates shuffle with seeded rng to get this week's pairings
@@ -2263,6 +2290,7 @@ function calcWorldStandings(lg,season,currentWeek,overrides){
       const hG=seededPoissonGoals(lH,rng),aG=seededPoissonGoals(lA,rng);
       h.played++;a.played++;h.gf+=hG;h.ga+=aG;h.gd=h.gf-h.ga;
       a.gf+=aG;a.ga+=hG;a.gd=a.gf-a.ga;
+      if(_tr633){if(h.id===traccia.id)_tr633.push({g:w,f:hG,s:aG,casa:true,avv:a.id});else if(a.id===traccia.id)_tr633.push({g:w,f:aG,s:hG,casa:false,avv:h.id});}
       if(hG>aG){h.wins++;h.pts+=3;a.losses++;}
       else if(hG<aG){a.wins++;a.pts+=3;h.losses++;}
       else{h.draws++;h.pts++;a.draws++;a.pts++;}
