@@ -930,6 +930,7 @@
     "confronto-531": "node confronto-531.mjs",
     "serata-535": "node serata-535.mjs",
     "difesa-582": "node difesa-582.mjs",
+    "allungo-605": "node allungo-605.mjs",
     "piede-598": "node piede-598.mjs"
   },
   "dependencies": {
