@@ -17,7 +17,7 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
   await openMatch(page, port, { name: nome });
   await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
   const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
-  await page.evaluate(() => { window.__CPM_P598 = []; });
+  await page.evaluate(() => { window.__CPM_P598 = []; window.__CPM_FIN626 = []; /* [giro 626] scarto pallone-bersaglio a fine arco del taglio */ });
   await page.evaluate((re) => { const RX = new RegExp(re); const R = window.__CPM_R598 = { fr: 0, righe: [], tag: '' }; const L = () => { try { const s = window.__CPM_SCIV381 && window.__CPM_SCIV381();
       if (s && s.errore) R.err = s.errore;
       if (s && s.corpi && !window.__CPM_FROZEN && String(s.fase || '').indexOf('hl_') === 0) { R.fr++; const tm = performance.now();
@@ -25,16 +25,18 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
     } catch (e) { R.err = String(e); } if (window.__CPM_R598 === R) requestAnimationFrame(L); }; requestAnimationFrame(L); }, SCIV598.source);
   if (scene === 'auto' || typeof scene === 'number') { const per = typeof scene === 'number' ? scene : 4; scene = await page.evaluate((per) => { const by = {}; SITUATIONS.forEach((s, i) => { try { const h = deriveHL(s, (s.actions || [])[0]); const t = h && (h.type || h.hlType); if (s.type === 'def') (by.def = by.def || []).push(i); else if (t) (by[t] = by[t] || []).push(i); } catch (e) {} });
       const out = []; for (const t of ['pass', 'dribble', 'shot', 'def']) { const L = by[t] || []; const passo = Math.max(1, Math.floor(L.length / per)); for (let k = 0; k < per && k * passo < L.length; k++) out.push(L[k * passo]); } return out; }, per); }
-  const giri = [];
+  const giri = []; const visti626 = new Map();
   for (const gi of scene) for (const es of esiti) {
     const n0 = await page.evaluate(() => window.__CPM_R598.righe.length);
-    await page.evaluate((t) => { window.__CPM_FROZEN = false; window.__CPM_R598.tag = t; }, `gi${gi}/${es}`);
+    /* [giro 626] la stessa scena ripetuta prende un'etichetta sua (gi47/fail#2): prima i giri ripetuti si fondevano in un intervento solo, col minimo */
+    const t626 = `gi${gi}/${es}`, r626 = (visti626.get(t626) || 0) + 1; visti626.set(t626, r626);
+    await page.evaluate((t) => { window.__CPM_FROZEN = false; window.__CPM_R598.tag = t; }, r626 > 1 ? `${t626}#${r626}` : t626);
     await forceSituation(page, gi, { settle: 900, choose: true }); await sleep(1500);
     await page.evaluate((e) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(0); }, es);
     const t0 = Date.now(); while (Date.now() - t0 < 9000) { await sleep(300); const ph = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()); if (ph !== 'hl_result' && Date.now() - t0 > 1500) break; }
     const n1 = await page.evaluate(() => window.__CPM_R598.righe.length); giri.push(`gi${gi}/${es}:${n1 - n0}`);
   }
-  const R = await page.evaluate(() => ({ p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
+  const R = await page.evaluate(() => ({ fin626: window.__CPM_FIN626, p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
   await ctx.close(); return { glb, errori, giri, scene, ...R };
 }
 /* un «intervento» = stesso giro, stesso corpo, stessa clip; peso >= 0,5 */
