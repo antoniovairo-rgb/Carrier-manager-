@@ -10793,7 +10793,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
     //   fa in 3D: rimessa/angolo/ripartenza/rilancio) non esce più a timer fisso _rd92 ma DENTRO il reveal
     //   sincronizzato all'animazione (fireOutcomeReveal per i non-gol · fireGoalCeleb per gol/assist).
     esito642Ref.current=false;/* [giro 642] la riga dell'esito di questa scena non e' ancora uscita */
-    try{setDev642Ui(null);}catch(_e642){}
+    try{setDev642Ui(null);dev642Ref.current=null;/* una scena nuova si risolve: la deviazione della precedente (se la ripresa non l'ha consumata, es. catena) non vale piu' */}catch(_e642){}
     const _comFn15=()=>{addCom(txt,ok?"#16a34a":"#dc2626",clock);esito642Ref.current=true;try{const _d642=dev642Ref.current;if(_d642&&_d642.pend){const _t=_d642.pend;_d642.pend=null;addCom(_t,"#f59e0b",clock);}}catch(_e642){}
       /* [7.820.0 — IL GOL DELL'EROE HA LA RIGA DEL GOL. Rosso __CPM_NO820] Playtest n°5 (N): 28' «Ha visto il taglio prima
          di tutti.» → assist → GOL, e nessuna riga dice CHI ha segnato; l'unico indizio arriva al 29' («Spada esce dal

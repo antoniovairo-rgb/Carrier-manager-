@@ -10,22 +10,25 @@
             Nessun tiro NON deviato riparte con l'angolo della deviazione.
      ROSSO: almeno 2 tiri deviati e usciti, nessuno riparte con l'angolo e nessuna riga «🔀».
      Meno del minimo: NON GIUDICATO = rosso.
-   Uso: node angolo-642.mjs · CPM_SOLO=verde|rosso · CPM_SCENE=22,2,62,145 · CPM_RIP=2 */
+   Uso: node angolo-642.mjs · CPM_SOLO=verde|rosso · CPM_SCENE=22,2,62,145 · CPM_RIP=5 (giri massimi sulla lista; si ferma prima appena ha i casi) */
 import { startServer, launchBrowser } from './lib/harness.mjs';
 import { scene642 } from './misura-642.mjs';
 const SOLO = process.env.CPM_SOLO || '';
-const SCENE = (process.env.CPM_SCENE || '22,2,62,145').split(',').map(Number), RIP = +(process.env.CPM_RIP || 2);
+const SCENE = (process.env.CPM_SCENE || '22,2,62,145').split(',').map(Number), RIP = +(process.env.CPM_RIP || 5);
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); let esito = 0; const righe = [];
 for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; const rosso = nome === 'rosso'; const motivi = [];
-  const R = await scene642(b, port, { flags: rosso ? '__CPM_NO_G642' : '', scene: SCENE, esiti: ['fail'], ripeti: RIP, nome: 'Ang642' + nome });
-  const fu = [], al = [], nd = [];
+  const R = await scene642(b, port, { flags: rosso ? '__CPM_NO_G642' : '', scene: SCENE, esiti: ['fail'], ripeti: RIP, nome: 'Ang642' + nome,
+    /* la deviazione dipende da dove stanno i corpi: si gioca finche' ci sono 2 tiri deviati e usciti (+1 deviato non uscito nel verde), al massimo RIP giri */
+    basta: (out) => { let f = 0, a = 0; for (const o of out) { const d = (o.dev || []).find(x => !x.no && x.fd != null); if (!d) continue; if (!(o.a642 || []).length) continue; /* ripresa non scritta (la partita e' entrata in un altro highlight): non conta */ if (/^(wide|fuori|miss|out)$/.test(d.kind)) f++; else a++; } return f >= 2 && (rosso || a >= 1); } });
+  const fu = [], al = [], nd = [], ns = [];
   console.log(`\n[${nome}] corpi accesi ${R.glb} · errori ${R.errori.length}`);
   for (const o of R.out) { const d = (o.dev || []).find(x => !x.no && x.fd != null); const a = (o.a642 || [])[0] || null;
     const iE = o.cro.findIndex(t => /^(😬|😔|❌|🧤|⚽|🥅|💥|🎯|✅|😱|🚀|⛔|🙈|😤|😩|🤦|🫣|😮)/u.test(t) && !/^🔀/.test(t)), iD = o.cro.findIndex(t => /^🔀/.test(t));
     const r = { gi: o.gi, kind: d ? d.kind : null, fermo: a ? a.fermo : null, ang: a ? a.ang : null, riga: iD >= 0 ? o.cro[iD] : null, dopo: iD >= 0 && (iE < 0 || iD > iE) };
-    console.log(`[${nome}]   gi${o.gi} ${d ? 'deviato ' + d.kind : 'non deviato (' + ((o.dev || [])[0] ? (o.dev[0].no || 'senza tocco') : '—') + ')'} · ripresa ${r.fermo || '—'}${a ? '' : ' (non scritta)'} · ${r.riga ? (r.dopo ? '' : '[PRIMA dell\'esito] ') + r.riga : 'nessuna riga di deviazione'}`);
+    console.log(`[${nome}]   gi${o.gi} ${d ? 'deviato ' + d.kind : 'non deviato (' + ((o.dev || [])[0] ? (o.dev[0].no || 'senza tocco') : '—') + ')'} · ripresa ${r.fermo || '—'}${a ? '' : ' (non scritta: fasi ' + (o.fasi || []).join('>') + ')'} · ${r.riga ? (r.dopo ? '' : '[PRIMA dell\'esito] ') + r.riga : 'nessuna riga di deviazione'}`);
+    if (d && !a) { ns.push(r); continue; } /* ripresa non scritta entro 20 s: la partita e' passata a un altro highlight prima del battito di ripresa, non si giudica */
     if (!d) nd.push(r); else if (/^(wide|fuori|miss|out)$/.test(d.kind)) fu.push(r); else al.push(r); }
-  console.log(`[${nome}] deviati e usciti ${fu.length} · deviati altri ${al.length} · non deviati ${nd.length}`);
+  console.log(`[${nome}] deviati e usciti ${fu.length} · deviati altri ${al.length} · non deviati ${nd.length} · deviati senza ripresa scritta (non giudicati) ${ns.length}`);
   if (!R.glb) motivi.push('corpi GLB non accesi: non giudicato');
   if (R.errori.length) motivi.push('errori di pagina: ' + R.errori[0]);
   if (fu.length < 2) motivi.push(`non giudicato: ${fu.length} tiri deviati e usciti (servono 2)`);
