@@ -5089,14 +5089,14 @@ function ThreeMatchView(props){
       const ux=lx/L,uz=lz/L,px=-uz,pz=ux;
       const valuta=(mm)=>{const rx=mm.position.x-sx,rz=mm.position.z-sz,s=(rx*ux+rz*uz)/L,dp=rx*px+rz*pz;let uP=Math.max(s,0.26/Math.max(ballArcDur,0.05));uP=Math.min(Math.max(uP,0.12),0.7);
         const off=0.8*(dp>=0?1:-1),/* il punto sta 0,8 u fuori dalla corda, dal lato del difensore: la deviazione si vede anche quando lui e' gia' sulla linea (misurato con min(0,8,|dp|): 4 gradi) */dx=sx+lx*uP+px*off,dz=sz+lz*uP+pz*off,tP=uP*ballArcDur,dist=Math.hypot(mm.position.x-dx,mm.position.z-dz);
-        return {mm,s,dp,uP,dx,dz,tP,dist,ok:!(s<0.05||s>0.75||dist>2.2+10*tP)};};
+        return {mm,s,dp,uP,dx,dz,tP,dist,ok:!(s<0.05||s>0.75||(dist>2.2+10*tP&&!(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_DEV642_LARGO)))};};/* [giro 642, solo collaudo] __CPM_DEV642_LARGO: chi sta sulla linea arriva comunque, per provocare la deviazione nel guardiano angolo-642 */
       /* chi devia: quello scelto dalla reazione 519 se puo' arrivare sulla linea; se no, l'avversario di movimento che ci arriva piu' facilmente (il piu' vicino alla 519 e' spesso ALLE SPALLE di chi tira: misurato s -0,11/-0,27 su gi72) */
       let V=valuta(m);if(!V.ok){let best=null;sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(!src||src.team!=='away'||src.gk||!pp.mesh||pp.mesh===oppMesh)return;const v=valuta(pp.mesh);if(v.ok&&(!best||v.dist<best.dist))best=v;});
         if(!best){rec({no:'lontano',s:+V.s.toFixed(2),dp:+V.dp.toFixed(1),dist:+V.dist.toFixed(1),tP:+V.tP.toFixed(2)});return;}V=best;m=V.mm;av=null;for(const a of (glbAvatars||[]))if(a&&a.proc===m){av=a;break;}
         if(!av||!av.root){rec({no:'corpo2'});return;}}
       const {s,dp,uP,dx,dz,tP,dist}=V;
       const r={k:String(P.hlSitKey),kind:P.hlOutcomeKind||null,uP:+uP.toFixed(2),s:+s.toFixed(2),dp:+dp.toFixed(1),dist:+dist.toFixed(1),tP:+tP.toFixed(2),fd:null,ang:null,fine:null};
-      S._dev628={k:P.hlSitKey,m,av,uP,dx,dz,sx,sz,tocco:false,cx:0,cz:0,cy:0,uC:0,fd:1e9,r:W!==undefined?r:null};if(W!==undefined&&W.length<400)W.push(r);m._src598=["519",P.hlSitKey];return m;
+      S._dev628={k:P.hlSitKey,m,av,uP,dx,dz,sx,sz,ii:(()=>{try{return sr.current.players.findIndex(pp=>pp&&pp.mesh===m);}catch(_e){return -1;}})()/* [giro 642] chi devia, per la cronaca */,tocco:false,cx:0,cz:0,cy:0,uC:0,fd:1e9,r:W!==undefined?r:null};if(W!==undefined&&W.length<400)W.push(r);m._src598=["519",P.hlSitKey];return m;
     }catch(_e628){}return null;};
     const _piede628=(a,qx,qz)=>{let fx=null,fy=0.25,fz=null,best=1e9;for(const b of [a._ballL,a._ballR,a._footL,a._footR]){if(!b)continue;const e=b.matrixWorld.elements;const d=Math.hypot(e[12]-qx,e[14]-qz);if(d<best){best=d;fx=e[12];fy=e[13];fz=e[14];}}return fx==null?null:[fx,fy,fz];};
     const BALL_ARC_BY_TYPE={shot:{h:2.8,dur:0.52},cross:{h:3.2,dur:0.68},save:{h:1.8,dur:0.55},tackle:{h:0.4,dur:0.35},pass:{h:0.9,dur:0.48}};
@@ -6345,6 +6345,9 @@ function ThreeMatchView(props){
             ball.position.x=D.sx+(fx-D.sx)*v;ball.position.z=D.sz+(fz-D.sz)*v;ball.position.y=ballArcY0+(yc-ballArcY0)*v+0.22*Math.sin(v*Math.PI);
             if(f){const fd=Math.hypot(f[0]-ball.position.x,f[1]-ball.position.y,f[2]-ball.position.z);if(fd<D.fd)D.fd=fd;}
             if(v>=1){D.tocco=true;D.cx=ball.position.x;D.cz=ball.position.z;D.cy=ball.position.y;D.uC=Math.max(u,0);
+              /* [giro 642 PO-825/826] il tocco e' avvenuto: il live lo sa (cronaca «deviato» e, se il tiro esce, calcio d'angolo). Il lato del fondo
+                 dal bersaglio del motore (z di scena -> y logica, inverso di toThree). Rosso __CPM_NO_G642 nel live. */
+              if(typeof P.onDev642==='function'){try{P.onDev642({k:P.hlSitKey,ii:D.ii,nf:(D.m&&(D.m._name||D.m._nf))||null/* il nome che il 3D scrive sopra di lui */,kind:P.hlOutcomeKind||null,y:Math.round((ballArcTgtZ+30)/60*100)});}catch(_e642){}}
               if(D.r){const a1=Math.atan2(D.cz-D.sz,D.cx-D.sx),a2=Math.atan2(ballArcTgtZ-D.cz,ballArcTgtX-D.cx);let da=Math.abs(a1-a2)%(2*Math.PI);if(da>Math.PI)da=2*Math.PI-da;D.r.ang=Math.round(da*180/Math.PI);D.r.fd=+(+D.fd).toFixed(2);}}}
           else{const u2=Math.min(Math.max((u-D.uC)/Math.max(1e-3,1-D.uC),0),1),H2=Math.min(1.6,Math.max(0.5,ballArcH*0.6));
             ball.position.x=D.cx+(ballArcTgtX-D.cx)*u2;ball.position.z=D.cz+(ballArcTgtZ-D.cz)*u2;ball.position.y=0.22+Math.sin(u2*Math.PI)*H2+(D.cy-0.22)*(1-u2)+(ballArcTgtY-0.22)*u2;

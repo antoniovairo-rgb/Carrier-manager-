@@ -1632,6 +1632,9 @@ for(let a=0;a<g.length;a++){const p=g[a];if(!attivo(p)||p.gk)continue;for(let b=
       const W=piuVicino(x,y,l,{noGk:true});if(W){W.p.x=x-dirDi(l)*0.4;W.p.y=y;S.palla.x=x;S.palla.y=y;tenuta(W.p,null);S.poss.t=1;}else libero(x,y);
       if(S.pend389)_fischia389();},/* [giro 389] il fallo cercato della scena appena chiusa: rigore o punizione, non gioco su azione */
     posiziona(x,y){S.palla.x=clamp(+x,0,100);S.palla.y=clamp(+y,0,100);},
+    /* [giro 642 PO-825] il tiro dell'eroe deviato da un difensore ed uscito sul fondo: calcio d'angolo per chi ha tirato, dal lato dove e' uscito
+       (la bandierina come in fuoriCampo). Lo chiede il live dopo riprendi, quando il 3D ha visto il tocco. */
+    angolo(o){o=o||{};const l=o.lato===AWAY?AWAY:HOME;S.scena=false;S.conta.fuori++;S.conta.corner++;fermoSet("corner",l,xDa(99,l),(+o.y||50)>=50?98:2,{dev:1});},
     /* [7.891] IL CALCIO PIAZZATO DELLA SCENA LO SCHIERA IL MOTORE. Il live match, due minuti prima di una
        scena a palla ferma (rigore, corner, punizione dell'eroe), non chiede piu' «vai verso quel punto»
        ma «fischia un piazzato li', con questo battitore»: il motore ferma il pallone, nomina il battitore
