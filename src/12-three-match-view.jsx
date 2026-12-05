@@ -11654,7 +11654,10 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           const _scorer373=(_pl&&_pl.by==="mate")?(passTargetMesh&&passTargetMesh.parent?passTargetMesh:null):null;
           if(_act&&_scorer373&&_cu<0.9){try{sr.current._mateFx={mesh:_scorer373,name:"lift",t:0.6};}catch(_e373){}}
           /* (a) CLIP GLB — riusa il canale gia' esistente dell'alzata del trofeo */
-          _PUGNO32=!!(_pl&&_pl.quiet);sr.current._g577=(_act&&_pl&&_esu577(_pl.gesto)&&!_scorer373&&!(typeof window!=='undefined'&&window.__CPM_NO_G577))?_pl.gesto:null;/* [giro 577] la clip fatta da noi chiesta dal piano */sr.current._celLift371=(_act&&_pl&&_pl.clip==="lift"&&!_scorer373&&_cu<((_pl&&_pl.quiet)?0.70:0.94))?1:0;/* [7.373.0] col gol del compagno le braccia al cielo sono SUE: l'eroe corre a raggiungerlo *//* [7.372.0] la versione SOBRIA tiene le braccia al cielo per meno tempo: con una sola clip di gioia la differenza fra esultare e contenersi la fanno durata e immobilita', non l'assenza del gesto */
+          _PUGNO32=!!(_pl&&_pl.quiet);sr.current._g577=(_act&&_pl&&_esu577(_pl.gesto)&&!_scorer373&&!(typeof window!=='undefined'&&window.__CPM_NO_G577))?_pl.gesto:null;/* [giro 577] la clip fatta da noi chiesta dal piano */
+          /* [giro 637 PO-820] L'ABBRACCIO CHIUDE L'ESULTANZA CORALE: passata meta' esultanza, con almeno due compagni arrivati accanto
+             (entro 3,4 u, gli stessi che suonano l'abbraccio), anche l'eroe passa all'abbraccio. Rosso __CPM_NO_G637. */
+          if(sr.current._g577&&_pl&&_pl.coro&&_cu>=0.55&&((sr.current._arr637&&sr.current._arr637.k===_pl.key)?sr.current._arr637.n:0)>=2&&!(typeof window!=='undefined'&&window.__CPM_NO_G637))sr.current._g577='abbraccio577';sr.current._celLift371=(_act&&_pl&&_pl.clip==="lift"&&!_scorer373&&_cu<((_pl&&_pl.quiet)?0.70:0.94))?1:0;/* [7.373.0] col gol del compagno le braccia al cielo sono SUE: l'eroe corre a raggiungerlo *//* [7.372.0] la versione SOBRIA tiene le braccia al cielo per meno tempo: con una sola clip di gioia la differenza fra esultare e contenersi la fanno durata e immobilita', non l'assenza del gesto */
           /* (b) CORSA verso la curva / i compagni / la bandierina. Il bersaglio resta DENTRO il campo e
                  lontano dai pali: una corsa non deve mai finire dentro la porta (§11). */
           let _tgt152=null;
@@ -11723,27 +11726,44 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           /* (e) REAZIONE DEI COMPAGNI — progressiva, MAI tutti insieme (§10). Chi parte e quando dipende
                  dalla DISTANZA: il vicino si muove quasi subito, il lontano parte tardi e semplicemente
                  non fa in tempo ad arrivare, invece di comparire dal nulla accanto al marcatore. */
+          /* [giro 637 PO-820, questionario PO 05/12 «solo i 3-4 piu' vicini»] ESULTANZA CORALE (piano `coro`, intensita' >= 2): i 4
+             compagni di movimento piu' vicini al marcatore (entro 40 u) corrono da lui e lo abbracciano; gli altri entro 40 u si fermano
+             dove sono, girati verso di lui, e applaudono o alzano il braccio. La scelta dei quattro si fa UNA volta per esultanza
+             (al primo fotogramma attivo, chiave del piano). MISURATO prima (giro 577): nessun compagno arrivava entro 3,4 u. */
+          const _coro637=!!(_act&&_pl&&_pl.coro&&!(typeof window!=='undefined'&&window.__CPM_NO_G637));
+          if(_coro637&&(!sr.current._coro637||sr.current._coro637.k!==_pl.key)){const _L=[];
+            sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(!src||src.team!=="home"||src.gk||!pp.mesh||pp.mesh===hero)return;
+              const _d=Math.hypot(hero.position.x-pp.mesh.position.x,hero.position.z-pp.mesh.position.z);if(_d<=40)_L.push([_d,pp.mesh]);});
+            _L.sort((a,b)=>a[0]-b[0]);sr.current._coro637={k:_pl.key,run:_L.slice(0,4).map(x=>x[1])};sr.current._arr637={k:_pl.key,n:0};}
+          if(_coro637&&sr.current._arr637)sr.current._arr637.n=0;
           if(_act&&_pl&&_pl.heat>=1){
             sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];
               if(!src||src.team!=="home"||src.gk||!pp.mesh||pp.mesh===hero)return;
               const _dx=hero.position.x-pp.mesh.position.x,_dz=hero.position.z-pp.mesh.position.z,_d=Math.hypot(_dx,_dz);
-              if(_d>26)return;/* troppo lontano: non arriverebbe mai — resta dov'e' */
+              const _cr637=_coro637?(sr.current._coro637.run.indexOf(pp.mesh)>=0?1:2):0;/* 1 = corre ad abbracciarlo · 2 = applaude da dov'e' */
+              if(_d>(_cr637?40:26))return;/* troppo lontano: non arriverebbe mai — resta dov'e' */
+              if(_cr637===1&&_d<3.4&&sr.current._arr637)sr.current._arr637.n++;
               /* [giro 577 PO-757] I COMPAGNI PARTECIPANO. MISURATO (sonda del giro, tre gol forzati): nessun compagno arrivava accanto al
                  marcatore prima della fine dell'esultanza (piu' vicino 12,6 u). Quindi: chi arriva entro 3,4 u fa abbraccio o batti cinque;
                  chi e' entro 18 u, passato il 40% dell'esultanza, rallenta e lo festeggia da dove sta (braccio al cielo o applauso). Il gesto parte
                  solo a corpo quasi fermo (sotto 1,5 u/s, come la regola delle braccia del giro 152): mai braccia ferme su gambe che corrono. */
               let _fermati577=false;
               if(!(typeof window!=='undefined'&&window.__CPM_NO_G577)){const _m=pp.mesh,_pp=_m._p577;const _vi=(_pp&&aDt>0)?Math.hypot(_m.position.x-_pp[0],_m.position.z-_pp[1])/aDt:0;_m._p577=[_m.position.x,_m.position.z];_m._v577=(_m._v577==null?_vi:_m._v577+(Math.min(_vi,40)-_m._v577)*Math.min(1,aDt*8));
-                const _vic=_d<3.4,_kk=(ii+((_pl&&_pl.key)|0));_fermati577=!_vic&&_d<18&&_cu>=0.4;
-                _m._cel577=(_cu<0.95&&celebT>=_cdel+0.3&&_m._v577<1.5&&(_vic||_fermati577))?(_vic?COMPAGNI577[_kk%2]:['cinque577','applauso577'][_kk%2]):null;
+                const _vic=_d<3.4,_kk=(ii+((_pl&&_pl.key)|0));_fermati577=_cr637===2?(_d>=3.4&&_cu>=0.12):_cr637===1?false:(!_vic&&_d<18&&_cu>=0.4);/* [giro 637] coro: i quattro non si fermano mai a meta', gli altri si fermano subito */
+                _m._cel577=(_cu<0.95&&celebT>=_cdel+0.3&&_m._v577<1.5&&(_vic||_fermati577))?(_vic?(_cr637===1?'abbraccio577':COMPAGNI577[_kk%2]):['cinque577','applauso577'][_kk%2]):null;/* [giro 637] chi arriva nel coro abbraccia */
                 if(typeof window!=='undefined'&&window.__CPM_G577D){const D=window.__CPM_G577D;D.n=(D.n|0)+1;D.min=Math.min(D.min==null?1e9:D.min,_d);if(_fermati577){D.f=(D.f|0)+1;D.vmin=Math.min(D.vmin==null?1e9:D.vmin,_m._v577);}if(_m._cel577)D.g=(D.g|0)+1;}}
               if(_fermati577){const _m=pp.mesh;if(!_m._stop577)_m._stop577=[_m.position.x+(hero.position.x-_m.position.x)*0.12,_m.position.z+(hero.position.z-_m.position.z)*0.12];_m._celT371=1;animOne(_m,_m._stop577[0],_m._stop577[1],aDt,ak,hero.position.x,hero.position.z);return;}/* rallenta sul posto, guardando il marcatore */
               if(_d<3)return;
-              const _start=_cdel+0.12+_d*0.035;/* scaglionamento per distanza */
+              const _start=_cr637===1?(_cdel+0.12+_d*0.012):(_cdel+0.12+_d*0.035);/* scaglionamento per distanza · [giro 637] i quattro del coro partono quasi subito */
               if(celebT<_start||_cu>=0.95)return;
               const _k=Math.max(0,(_d-2.6))/Math.max(0.1,_d);/* si fermano ATTORNO, non dentro il marcatore */
               const _tx=pp.mesh.position.x+_dx*_k,_tz=pp.mesh.position.z+_dz*_k;
               pp.mesh._celT371=1;animOne(pp.mesh,_tx,_tz,aDt,ak,_tx,_tz);});}
+          if(_act&&_pl&&typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)&&window.__CPM_G637W){try{const W=window.__CPM_G637W;/* [giro 637] testimone (solo collaudo): per esultanza durata del piano, coro, compagni arrivati (max), tempo di scena attivo */
+            if(!W.e||W.e.k!==_pl.key)W.e={k:_pl.key,id:_pl.id,dur:_cdur,coro:!!_pl.coro,arr:0,t:0,dmin:1e9};const e=W.e;e.t+=aDt;
+            const _n=(sr.current._arr637&&sr.current._arr637.k===_pl.key)?sr.current._arr637.n:0;
+            let _c=0,_dm=1e9;sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(!src||src.team!=="home"||src.gk||!pp.mesh||pp.mesh===hero)return;const _d=Math.hypot(hero.position.x-pp.mesh.position.x,hero.position.z-pp.mesh.position.z);if(_d<3.4)_c++;if(_d<_dm)_dm=_d;});
+            e.arr=Math.max(e.arr,_c,_n);if(_c>=2&&e.tA==null)e.tA=+(_cu).toFixed(2);if(_n>=2&&e.tN==null)e.tN=+(_cu).toFixed(2);if(sr.current._g577==='abbraccio577')e.abb=(e.abb|0)+1;if(_cu>=0.55){e.l55=(e.l55|0)+(sr.current._celLift371===1?1:0);e.v55=Math.max(e.v55||0,+(sr.current._cv152||0).toFixed(2));}e.dmin=Math.min(e.dmin,_dm);}catch(_e637){}}
           if(_cu>=1&&typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_CELDONE84=1;}catch(_e84){}}/* [7.384.0] il gioco DICHIARA la fine dell'esultanza: una sonda che aspetta a orologio non sa quanto tempo-scena abbia comprato */
           if(_cu>=1){celebT=-1;hero.position.y=0;sr.current._celPlan393=null;sr.current._pv152=null;sr.current._cv152=0;hero._aL.rotation.x=0;hero._aR.rotation.x=0;hero._aL.rotation.z=0;hero._aR.rotation.z=0;sr.current._celLift371=0;
             sr.current.players.forEach(pp=>{if(pp.mesh){pp.mesh._celT371=0;pp.mesh._cel577=null;pp.mesh._stop577=null;}});sr.current._g577=null;}// [6.76.0 LMV-A4] assegnamenti assoluti → cleanup esplicito
@@ -14834,7 +14854,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
                _e.n++;if(_e.gesti.length<8)_e.gesti.push(String(_want));
                const _t582=String(actType||'-');if(_e.tipi[_e.tipi.length-1]!==_t582)_e.tipi.push(_t582);
              }catch(_e582){}}
-             if(_ai===0&&_want&&_want!=='lift'&&_a._gKey396===_gk396&&_a._gName!==_want)_want=null;
+             if(_ai===0&&_want&&_want!=='lift'&&!(_want==='abbraccio577'&&sr.current._g577==='abbraccio577'&&!(typeof window!=='undefined'&&window.__CPM_NO_G637))/* [giro 637] l'abbraccio corale segue il gesto d'esultanza nella stessa scena */&&_a._gKey396===_gk396&&_a._gName!==_want)_want=null;
              if(_ai===0&&_want&&_a._gName!==_want)_a._gKey396=_gk396;}/* [7.247.0 gi33 «sembra uno zombie che vola»] una clip BREVE finita (kick 0.54s) restava CLAMPATA sull'ultimo frame per il resto della finestra actType (fino a 1.2s) mentre il corpo continuava a muoversi = statua che plana. A clip conclusa il gesto si rilascia (fade 0.22s) e la locomozione riprende; la scivolata (tackle, riscalata 1.75x per riempire la finestra) tiene la sua posa */
             /* [7.372.0] CONTATORE STICKY del gesto d'esultanza (test-only). Campionare __CPM_GST da
                node non basta: GLB-ON headless gira a ~0,3 fps e una celebrazione da 2,2s di tempo-scena

@@ -2777,7 +2777,15 @@ function goalContext(o){
     :(tier==="DECISIVE")?2
     :(tier==="EQUALIZER"||tier==="LEAD")?((min>=85)?2:1)
     :((min>=85)?1:0);
-  return {by,tier,tags,heat,usAfter:us1,themAfter:th1,minute:min};
+  /* [giro 637 PO-820 «le esultanze, soprattutto in partite importanti e gol decisivi, devono essere piu' lunghe e belle»; questionario PO
+     05/12: partite importanti = la stessa scala dell'ingresso in campo (tipoIngresso206: finale, Nazionale, derby, coppa europea, peso >= 7)]
+     In una partita importante ogni gol che conta pesa un gradino in piu': il vantaggio o il pareggio diventano 2, il gol decisivo nel finale 3.
+     Goleada e autorete restano a 0 (nessuna enfasi caricaturale). Rosso __CPM_NO_G637: il peso della partita non conta. */
+  const peso=String(g.peso||"normale");
+  const imp637=peso!=="normale"&&!(typeof window!=='undefined'&&window.__CPM_NO_G637);
+  let heat637=heat;
+  if(imp637&&tier!=="OWN_GOAL"&&tier!=="NORMAL")/* NORMAL = gol che non cambia l'esito (2-0, goleada): resta breve */{heat637=Math.min(3,heat+1);if(tags.indexOf("big_match")<0)tags.push("big_match");}
+  return {by,tier,tags,heat:heat637,peso:imp637?peso:"normale",usAfter:us1,themAfter:th1,minute:min};
 }
 
 /* IL VOCABOLARIO. `clip` = animazione GLB richiesta (null = sola locomozione/corpo).
