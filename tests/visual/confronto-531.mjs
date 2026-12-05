@@ -30,10 +30,15 @@ const misura = sel => {
   const q = fr.getBoundingClientRect(); const tetto = parseFloat(getComputedStyle(fr).maxHeight) || innerHeight * 0.9;
   const tasti = [...fr.querySelectorAll('button')].filter(x => x.offsetParent && x.textContent.trim() !== '×').map(x => ({ t: x.textContent.trim(), h: Math.round(x.getBoundingClientRect().height) }));
   let C = null; const fig = a.querySelector('[data-cpm-volto="1"]');
-  if (fig) { const img = fig.querySelector('img'); const ri = img && img.parentElement;
+  /* [giro 616 · PO-674] il ritratto senza testo ha una cornice sola (data-cpm-cornice408): niente fondo grigio attorno alla foto, il filo
+     e' lo strato data-cpm-filo408 sopra la foto. La «cornice» da cui il bordo deve staccare e' allora cio' che sta attorno al ritratto:
+     il fondo del pannello (primo antenato con un colore di fondo). Stesse soglie. */
+  if (fig) { const img = fig.querySelector('img'); const uno = fig.getAttribute('data-cpm-cornice408') === '1';
+    const ri = uno ? fig.querySelector('[data-cpm-filo408]') : (img && img.parentElement);
     const cs = ri ? getComputedStyle(ri).boxShadow : ''; const m = cs.match(/rgba?\([^)]*\)/); const lw = (cs.match(/0px 0px 0px ([\d.]+)px/) || [])[1];
-    const cornice = rgb((getComputedStyle(fig).backgroundImage.match(/rgba?\([^)]*\)/) || ['rgb(0,0,0)'])[0]);
-    if (m) { const filo = rgb(m[0]); const alfa = (m[0].match(/rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)/) || [])[1]; C = { filo: m[0], larg: +lw || 0, alfa: alfa != null ? +alfa : 1, vsCornice: rap(filo, cornice), vsBianco: rap(filo, [255, 255, 255]) }; } }
+    let fondoP = 'rgb(0,0,0)'; if (uno) { let a = fig.parentElement; while (a) { const bc = getComputedStyle(a).backgroundColor; if (bc && !/rgba\([^)]*,\s*0\)$|transparent/.test(bc)) { fondoP = bc; break; } a = a.parentElement; } }
+    const cornice = uno ? rgb(fondoP) : rgb((getComputedStyle(fig).backgroundImage.match(/rgba?\([^)]*\)/) || ['rgb(0,0,0)'])[0]);
+    if (m) { const filo = rgb(m[0]); const alfa = (m[0].match(/rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)/) || [])[1]; C = { filo: m[0], larg: +lw || 0, alfa: alfa != null ? +alfa : 1, vsCornice: uno ? rap([255, 255, 255], cornice) /* cornice sola: il bordo che si legge e' il ritratto bianco, chiuso dal filo, contro il pannello */ : rap(filo, cornice), uno, vsBianco: rap(filo, [255, 255, 255]) }; } }
   const righe = [...fr.querySelectorAll('*')].filter(e => !e.children.length).map(e => e.textContent.trim()).filter(x => x && x !== '×').sort();
   /* le finestre della home stanno dentro .cpm-scroll (zoom 1,12, giro 160): tetto e altezza naturale si portano in px di SCHERMO */
   const z = fr.offsetHeight ? q.height / fr.offsetHeight : 1; const naturale = fr.scrollHeight * z, tettoS = tetto * z;
