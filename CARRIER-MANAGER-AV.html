@@ -48692,6 +48692,11 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
      i comandi di gioco si spengono) li lascia vivi e spegne la velocita'. Rosso window.__CPM_NO_G475 = testata di prima. */
   const _g475=!(typeof window!=='undefined'&&window.__CPM_NO_G475);
   const _LATO475=28,_GAP475=44-_LATO475;
+  /* [giro 658 · PO-847 «I pulsantini sopra non sono allineati al centro»] i due gruppi ai lati del punteggio hanno la STESSA larghezza
+     (due posti ciascuno), stretti verso il punteggio: a sinistra pausa + velocita', a destra audio + nota. Prima a sinistra un posto
+     nascosto (velocita' tolta in «solo salienti», giro 173) spariva senza segnaposto, a destra il segnaposto della nota restava:
+     punteggio e tasti scivolavano di (28+16)/2 = 22 px a sinistra del minuto e della competizione. Rosso __CPM_NO_G658. */
+  const _ali658=j=>(typeof window!=='undefined'&&window.__CPM_NO_G658)?{}:{width:2*_LATO475+_GAP475,justifyContent:j,flex:"0 0 auto"};
   const _ptr500=(_g475&&!(typeof window!=='undefined'&&window.__CPM_NO_G500B))?'':' and (pointer:coarse)';/* [giro 500] vedi la barra (regola del giro 203) */
   const _fasiCmd475=["playing","hl_intro","hl_move","hl_choose","hl_result"].includes(phase);
   const _muto475=(()=>{try{return !!AudioMgr.getCfg().mute;}catch(_e){return false;}})();
@@ -48868,13 +48873,13 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
               {!(typeof window!=='undefined'&&window.__CPM_NO_G96B_D15)&&<style>{'@media(pointer:coarse){.cpm-t40m:not([style*="position"]){position:relative;z-index:1;}.cpm-t40m::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,'+(_no108("13")?42:44)+'px);height:max(100%,'+(_no108("13")?42:44)+'px);transform:translate(-50%,-50%);}}'}</style>}{/* [giro 108 G180-13] l'area di tocco allargata passa da 42 a 44 px (la soglia del collaudo). Rosso __CPM_NO_G108_13 */}
               <div data-cpm="centro495" style={{display:"flex",flexDirection:"column",alignItems:"center",flex:"0 0 auto",padding:"0 6px",minWidth:0}}>
                 <div data-cpm="comandi475" style={_g475?{display:"flex",alignItems:"center",gap:8}:{display:"contents"}}>
-                {_g475&&<div style={{display:"flex",gap:_GAP475}}>{_fasiCmd475&&_tPausa475}{_fasiCmd475&&!_sh173&&_tVel475}</div>}
+                {_g475&&<div data-cpm="lato-sx658" style={{display:"flex",gap:_GAP475,..._ali658("flex-end")}}>{_fasiCmd475&&_tPausa475}{_fasiCmd475&&!_sh173&&_tVel475}</div>}
                 <div data-cpm="risultato-v2" style={{fontSize:FS.h,fontWeight:900,lineHeight:1,letterSpacing:.4,fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap",background:TINTE.testo,borderRadius:RAD.xs,padding:"2px 9px",fontFamily:FONT_TV,fontWeight:800,..._g475?{height:_LATO475,boxSizing:"border-box",display:"flex",alignItems:"center"}:{}}}>
                   <span style={{color:TINTE.bg}}>{_swap893?_aVal901:_hVal901}</span>
                   <span style={{color:"rgba(13,15,20,0.72)",padding:"0 5px"}}>–</span>
                   <span style={{color:TINTE.bg}}>{_swap893?_hVal901:_aVal901}</span>
                 </div>
-                {_g475&&<div style={{display:"flex",gap:_GAP475}}>{_g172&&_fasiAudio294.includes(phase)?_tAudio475:<span aria-hidden="true" style={{width:_LATO475}}/>}{devToolsOn()&&["playing","hl_intro","hl_move","hl_choose","hl_result","ended","ceremony"].includes(phase)?_tNota475:<span aria-hidden="true" style={{width:_LATO475}}/>}</div>}
+                {_g475&&<div data-cpm="lato-dx658" style={{display:"flex",gap:_GAP475,..._ali658("flex-start")}}>{_g172&&_fasiAudio294.includes(phase)?_tAudio475:<span aria-hidden="true" style={{width:_LATO475}}/>}{devToolsOn()&&["playing","hl_intro","hl_move","hl_choose","hl_result","ended","ceremony"].includes(phase)?_tNota475:<span aria-hidden="true" style={{width:_LATO475}}/>}</div>}
                 </div>
                 <div style={{display:"flex",alignItems:"center",gap:3,marginTop:_g475?1:2,..._g475?{lineHeight:1.05}:{}}}>{/* [giro 475] colonna nei 60 px della barra: era alta 64 e il punteggio toccava il bordo */}
                   {phase==="playing"&&!paused&&<div style={{width:6,height:6,borderRadius:"50%",background:"#ef4444",boxShadow:"0 0 6px #ef4444",animation:"pulse 1s infinite",flexShrink:0}}/>}
