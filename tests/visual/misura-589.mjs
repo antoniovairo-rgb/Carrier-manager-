@@ -27,10 +27,11 @@ export const CAMPIONE = (() => { const vis = new Set(), out = [];
 const camp = process.env.CPM_CAMP ? process.env.CPM_CAMP.split(',').map(Number) : CAMPIONE;
 const L = +process.env.CPM_L589 || 400;
 
-export async function misura589({ no589 = false, rosso496 = false, foglio = null, log = true } = {}) {
+export async function misura589({ no589 = false, no620 = false, rosso496 = false, foglio = null, log = true } = {}) {
   const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
   const ctx = await b.newContext({ viewport: { width: 500, height: 500 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
   if (process.env.CPM_K589) await p.addInitScript(x => { window.__CPM_K589 = JSON.parse(x); }, process.env.CPM_K589);/* [giro 599] taratura della basetta dal banco */
+  if (no620 || process.env.CPM_NO620 === '1') await p.addInitScript(() => { window.__CPM_NO_G620 = 1; });/* [giro 620] basetta senza schiaritura */
   await p.addInitScript(([no, r4]) => { window.__CPM_T589 = []; if (no) window.__CPM_NO_G589 = 1; if (r4) window.__CPM_NO_TESTE496 = 1; }, [no589, rosso496]);
   await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 });
   { const e = await p.evaluate(() => window.LAB_ERR); if (e) throw new Error(e); }
@@ -60,6 +61,8 @@ export async function misura589({ no589 = false, rosso496 = false, foglio = null
           /* mandibola di lato: fra il bordo del viso e l'orecchio, dalla bocca al mento */ J: [pj(X, S0.MY - 0.004, 0.058), pj(X, S0.MENTO + 0.016, 0.058), pj(X, S0.MY - 0.004, 0.022), pj(X, S0.MENTO + 0.016, 0.022)],
           /* basetta: davanti all'orecchio, dalla quota degli occhi in giu' */ P: [pj(X, S0.EY - PZ[2], PZ[1]), pj(X, S0.EY - PZ[3], PZ[1]), pj(X, S0.EY - PZ[2], PZ[0]), pj(X, S0.EY - PZ[3], PZ[0])],
           /* zigomo di lato (sotto l'occhio, davanti alla basetta): la pelle di riferimento */ C: [pj(S0.CX + s * 0.062, S0.EY - 0.008, 0.072), pj(S0.CX + s * 0.062, S0.EY - 0.018, 0.072), pj(S0.CX + s * 0.062, S0.EY - 0.008, 0.048), pj(S0.CX + s * 0.062, S0.EY - 0.018, 0.048)],
+          /* [giro 620] guancia di lato davanti alla basetta, stessa quota */ G2: [pj(X, S0.MY + 0.006, 0.048), pj(X, S0.EY - 0.012, 0.048), pj(X, S0.MY + 0.006, 0.028), pj(X, S0.EY - 0.012, 0.028)],
+          /* [giro 620] fascia della basetta */ Bb: [pj(X, S0.MY + 0.006, 0.024), pj(X, S0.EY - 0.012, 0.024), pj(X, S0.MY + 0.006, 0.012), pj(X, S0.EY - 0.012, 0.012)],
           cima: pj(S0.CX, S0.CIMA, -0.004), occhio: pj(S0.CX, S0.EY, 0.0),
           /* [giro 599] finestre da disegnare (CPM_SALVA599): guancia di lato del 470 (zz 12-45 mm, y 1,598-1,626) e guancia dei barbuti dopo la ritaratura (zz 44-72 mm, y 1,618-1,632) */ box: { g470: [pj(X, 1.598, S0.CZ + 0.012), pj(X, 1.626, S0.CZ + 0.045)], g599: [pj(X, 1.618, S0.CZ + 0.044), pj(X, 1.632, S0.CZ + 0.072)] },
           /* [giro 599] colonne verticali davanti all'orecchio (z 12-22 mm, ~68-76 gradi), dal mento a sopra gli occhi, un punto per mm: la striscia di pelle fra barba e capelli */ col: CZ599.map(z => { const a = []; for (let y = S0.MENTO + 0.016; y <= S0.EY + 0.06; y += 0.001) a.push(pj(X, y, z)); return a; }) }; }
@@ -67,7 +70,7 @@ export async function misura589({ no589 = false, rosso496 = false, foglio = null
       out.chioma = U && U.mod ? { cls: U.mod.cls } : null; return out; }, [n, '../../' + mm.file, PELLE[n] || null, L, PZ589, CZ599]);
     if (!r) { if (log) console.log(`  ${n}: non cotta`); continue; }
     const F = dec(r.fig), V0 = dec(r.viste[0].url), Vd = dec(r.viste[90].url), Vs = dec(r.viste[-90].url);
-    if (process.env.CPM_SALVA599) { fs.mkdirSync(process.env.CPM_SALVA599, { recursive: true }); for (const az of [90, -90]) fs.writeFileSync(`${process.env.CPM_SALVA599}/${n}-${az}.png`, Buffer.from(r.viste[az].url.split(',')[1], 'base64')); fs.writeFileSync(`${process.env.CPM_SALVA599}/${n}-fig.png`, Buffer.from(r.fig.split(',')[1], 'base64')); fs.writeFileSync(`${process.env.CPM_SALVA599}/${n}.json`, JSON.stringify({ box90: r.viste[90].box, boxm90: r.viste[-90].box, col90: r.viste[90].col.map(c => [c[0], c[c.length - 1]]), e: r.viste[0].e })); }
+    if (process.env.CPM_SALVA599) { fs.mkdirSync(process.env.CPM_SALVA599, { recursive: true }); for (const az of [90, -90]) fs.writeFileSync(`${process.env.CPM_SALVA599}/${n}-${az}.png`, Buffer.from(r.viste[az].url.split(',')[1], 'base64')); fs.writeFileSync(`${process.env.CPM_SALVA599}/${n}-fig.png`, Buffer.from(r.fig.split(',')[1], 'base64')); fs.writeFileSync(`${process.env.CPM_SALVA599}/${n}.json`, JSON.stringify({ box90: r.viste[90].box, boxm90: r.viste[-90].box, col90: r.viste[90].col.map(c => [c[0], c[c.length - 1]]), Bb: r.viste[90].Bb, J: r.viste[90].J, G2: r.viste[90].G2, e: r.viste[0].e })); }
     /* DAVANTI: guance, mento, baffi, figurina e resa con la stessa regola (pelle = guancia alta) */
     const davanti = (img, cx, yE, yM, bg) => { const u = yM - yE, P = (X, Y) => [cx + X * u, yE - Y * u]; const pel = []; for (const s of [-1, 1]) for (let Y = -0.30; Y <= -0.15; Y += 1 / u) for (let X = 0.25; X <= 0.45; X += 1 / u) { const c = px(img, ...P(s * X, Y)); if (c && !bg(c)) pel.push(c); }
       const sk = medv(pel); if (!sk) return null; const pelo = peloDi(sk), q = (x0, x1, y0, y1) => quota(img, [P(x0, y0), P(x1, y1)], pelo, bg);
@@ -76,7 +79,13 @@ export async function misura589({ no589 = false, rosso496 = false, foglio = null
     const df = davanti(F, r.figE[0], r.figE[1], r.figM, bgF), dr = davanti(V0, r.viste[0].e[0], r.viste[0].e[1], r.viste[0].mo[1], bgR);
     /* PROFILO: mandibola e basetta contro lo zigomo */
     const lato = (img, v) => { const cs = []; { const xs = v.C.map(q => q[0]), ys = v.C.map(q => q[1]); for (let y = Math.min(...ys); y <= Math.max(...ys); y++) for (let x = Math.min(...xs); x <= Math.max(...xs); x++) { const c = px(img, x, y); if (c && !bgR(c)) cs.push(c); } }
-      const sk = medv(cs); if (!sk) return null; const pelo = peloDi(sk); return { J: quota(img, v.J, pelo, bgR), P: quota(img, v.P, pelo, bgR), S: striscia(img, v.col, pelo) }; };
+      const sk = medv(cs); if (!sk) return null; const pelo = peloDi(sk); return { J: quota(img, v.J, pelo, bgR), P: quota(img, v.P, pelo, bgR), S: striscia(img, v.col, pelo), dL: scarto(img, v) }; };
+    /* [giro 620 · PO-773] SCARTO DI LUMINOSITA' guancia − basetta: L* MEDIO di tutti i pixel (non sfondo) della fascia della basetta (Bb: davanti
+       all'orecchio, z 12-24 mm, dalla quota della bocca a 12 mm sotto gli occhi) contro quello della guancia barbuta subito davanti, alla stessa
+       quota (G2: z 28-48 mm). Media e non mediana dei soli pixel di pelo: l'occhio vede densita' e colore insieme. Positivo = basetta piu' SCURA
+       della barba che ha accanto. Escono anche Lb, Lg, Lj (mandibola di lato), Lc (zigomo). */
+    function scarto(img, v) { const Lm = pts => { const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]); let s = 0, n = 0; for (let y = Math.round(Math.min(...ys)); y <= Math.max(...ys); y++) for (let x = Math.round(Math.min(...xs)); x <= Math.max(...xs); x++) { const c = px(img, x, y); if (c && !bgR(c)) { s += lab(...c)[0]; n++; } } return n > 12 ? s / n : null; };
+      const lb = Lm(v.Bb), lj = Lm(v.J), lg = Lm(v.G2), lc = Lm(v.C); return lb === null || lg === null ? null : { dG: lg - lb, dJ: lj === null ? null : lj - lb, Lb: lb, Lg: lg, Lj: lj, Lc: lc }; }
     /* [giro 599] STRISCIA: per colonna, dalla barba (prima corsa di pelo di 3 mm dal basso) ai capelli (corsa di pelo di 3 mm sopra la pelle), quanti mm di pelle.
        Mediana delle colonne giudicate (barba sotto e capelli sopra); null se nessuna colonna ha entrambi. */
     function striscia(img, cols, pelo) { const g = []; for (const c of cols) { const v = c.map(q => { const k = px(img, q[0], q[1]); return !k || bgR(k) ? -1 : pelo(k) ? 1 : 0; });
@@ -89,9 +98,9 @@ export async function misura589({ no589 = false, rosso496 = false, foglio = null
     const cimaMm = (img, v) => { const ppm = (v.occhio[1] - v.cima[1]) / (1.7525 - 1.6385); let top = null; for (let y = 0; y < img.height && top === null; y++) for (let x = 0; x < img.width; x++) { const c = px(img, x, y); if (c && !bgR(c)) { top = y; break; } } return top === null ? null : (v.cima[1] - top) / ppm * 1000; };
     const t = tipoBarba(mm.barba);
     const riga = { n, capelli: mm.capelli, barba: mm.barba, tipo: t, cls: r.cls, mand: r.mand, fig: df && { G: +df.G?.toFixed(3), M: +df.M?.toFixed(3), B: +df.B?.toFixed(3) }, resa: dr && { G: +dr.G?.toFixed(3), M: +dr.M?.toFixed(3), B: +dr.B?.toFixed(3) },
-      J: +(avg(ld && ld.J, ls && ls.J) ?? NaN).toFixed(3), P: +(avg(ld && ld.P, ls && ls.P) ?? NaN).toFixed(3), S: +(avg(ld && ld.S, ls && ls.S) ?? NaN).toFixed(1), cima: +(avg(cimaMm(Vd, r.viste[90]), cimaMm(Vs, r.viste[-90])) ?? NaN).toFixed(1) };
+      J: +(avg(ld && ld.J, ls && ls.J) ?? NaN).toFixed(3), P: +(avg(ld && ld.P, ls && ls.P) ?? NaN).toFixed(3), S: +(avg(ld && ld.S, ls && ls.S) ?? NaN).toFixed(1), dL: +(avg(ld && ld.dL && ld.dL.dG, ls && ls.dL && ls.dL.dG) ?? NaN).toFixed(1), dLs: { d: ld && ld.dL, s: ls && ls.dL }, cima: +(avg(cimaMm(Vd, r.viste[90]), cimaMm(Vs, r.viste[-90])) ?? NaN).toFixed(1) };
     righe.push(riga);
-    if (log) console.log(`  ${n} ${r.cls} «${mm.capelli} · ${mm.barba}» → davanti fig G${riga.fig?.G} M${riga.fig?.M} B${riga.fig?.B} · resa G${riga.resa?.G} M${riga.resa?.M} B${riga.resa?.B} · profilo mandibola ${riga.J} basetta ${riga.P} striscia ${riga.S} mm · cima +${riga.cima} mm`);
+    if (log) console.log(`  ${n} ${r.cls} «${mm.capelli} · ${mm.barba}» → davanti fig G${riga.fig?.G} M${riga.fig?.M} B${riga.fig?.B} · resa G${riga.resa?.G} M${riga.resa?.M} B${riga.resa?.B} · profilo mandibola ${riga.J} basetta ${riga.P} striscia ${riga.S} mm · basetta piu' scura della guancia ${riga.dL} L* · cima +${riga.cima} mm`);
     if (foglio) { const S = +process.env.CPM_S589 || 150, cut = (img, cx, cy, lato) => { const o = new Uint8Array(S * S * 4); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = px(img, cx - lato / 2 + x / S * lato, cy - lato * 0.5 + y / S * lato) || [40, 40, 40], j = (y * S + x) * 4; o[j] = c[0]; o[j + 1] = c[1]; o[j + 2] = c[2]; o[j + 3] = 255; } return o; };
       const uF = r.figM - r.figE[1], uR = r.viste[0].mo[1] - r.viste[0].e[1];
       fogli.push([cut(F, r.figE[0], r.figE[1] - 0.2 * uF, 3.6 * uF), cut(V0, r.viste[0].e[0], r.viste[0].e[1] - 0.2 * uR, 3.6 * uR), cut(Vd, L / 2, r.viste[0].e[1] - 0.2 * uR, 3.6 * uR), cut(Vs, L / 2, r.viste[0].e[1] - 0.2 * uR, 3.6 * uR)]); }
@@ -106,14 +115,14 @@ export async function misura589({ no589 = false, rosso496 = false, foglio = null
 
 export function riassunto(righe) { const med = a => { const s = a.filter(v => v !== null && v !== undefined && !Number.isNaN(v)).sort((x, y) => x - y); return s.length ? +s[s.length >> 1].toFixed(3) : null; };
   const perTipo = {}, perCls = {};
-  for (const t of ['rasato', 'baffi', 'pizzetto', 'corta', 'piena']) { const rs = righe.filter(r => r.tipo === t); perTipo[t] = { n: rs.length, J: med(rs.map(r => r.J)), P: med(rs.map(r => r.P)), figG: med(rs.map(r => r.fig?.G)), resaG: med(rs.map(r => r.resa?.G)), figM: med(rs.map(r => r.fig?.M)), resaM: med(rs.map(r => r.resa?.M)), figB: med(rs.map(r => r.fig?.B)), resaB: med(rs.map(r => r.resa?.B)) }; }
+  for (const t of ['rasato', 'baffi', 'pizzetto', 'corta', 'piena']) { const rs = righe.filter(r => r.tipo === t); perTipo[t] = { n: rs.length, dL: med(rs.map(r => r.dL)), J: med(rs.map(r => r.J)), P: med(rs.map(r => r.P)), figG: med(rs.map(r => r.fig?.G)), resaG: med(rs.map(r => r.resa?.G)), figM: med(rs.map(r => r.fig?.M)), resaM: med(rs.map(r => r.resa?.M)), figB: med(rs.map(r => r.fig?.B)), resaB: med(rs.map(r => r.resa?.B)) }; }
   for (const c of 'RSDWCMALFK') { const rs = righe.filter(r => r.cls === c); if (rs.length) perCls[c] = { n: rs.length, cima: med(rs.map(r => r.cima)) }; }
   return { perTipo, perCls }; }
 
 if (process.argv[1] && process.argv[1].endsWith('misura-589.mjs')) {
   const { righe, err } = await misura589({ no589: process.env.CPM_NO589 === '1', rosso496: process.env.CPM_ROSSO496 === '1', foglio: process.env.CPM_FOGLIO || null });
   if (err.length) console.log('errori di pagina:', err.slice(0, 3));
-  const R = riassunto(righe); console.log('per tipo di barba:'); for (const [t, v] of Object.entries(R.perTipo)) console.log(`  ${t.padEnd(8)} n${v.n} · profilo mandibola ${v.J} basetta ${v.P} · guance fig ${v.figG} resa ${v.resaG} · mento fig ${v.figM} resa ${v.resaM} · baffi fig ${v.figB} resa ${v.resaB}`);
+  const R = riassunto(righe); console.log('per tipo di barba:'); for (const [t, v] of Object.entries(R.perTipo)) console.log(`  ${t.padEnd(8)} n${v.n} · scarto basetta ${v.dL} L* · profilo mandibola ${v.J} basetta ${v.P} · guance fig ${v.figG} resa ${v.resaG} · mento fig ${v.figM} resa ${v.resaM} · baffi fig ${v.figB} resa ${v.resaB}`);
   console.log('per taglio (cima sopra il cranio liscio, mm):', Object.entries(R.perCls).map(([c, v]) => `${c} ${v.cima} (n${v.n})`).join(' · '));
   if (process.env.CPM_JSON) fs.writeFileSync(process.env.CPM_JSON, JSON.stringify(righe, null, 1));
 }
