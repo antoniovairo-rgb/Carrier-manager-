@@ -55705,6 +55705,13 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
   const _isEL132=_g765?_cp765==="UEL":(_isTopFlight132&&playerPos>=4&&playerPos<=5);
   const _isConL132=_g765?_cp765==="UECL":(_isTopFlight132&&playerPos===6);
   const _isEuroZone132=_isCL132||_isEL132||_isConL132;
+  /* [giro 661 · PO-856 · Antonio 05/12 21:58 «Errore per la liga anatolica...»] il riquadro «Qualificazioni europee» e la legenda della Classifica
+     finale avevano 1-4 Champions · 5-6 Europa · 7 Conference cablati per ogni lega: in Liga Anatolica (e nelle altre prime divisioni senza
+     serie B) mostravano 7 club in coppa mentre il rollover ne manda 4 (PO-763: 1-2 CL · 3 EL · 4 Conf.). PO-765 aveva allineato solo il
+     banner del giocatore. Ora entrambi leggono postiEuropa530/coppaPerPosto763. Rosso __CPM_NO_G661 = com'era. Guardiano `npm run europa-661`. */
+  const _g661=_g765&&!(typeof window!=='undefined'&&window.__CPM_NO_G661);
+  const _eu661=c=>sorted.slice(0,_pe765).filter((t,i)=>coppaPerPosto763(_curLg99,i)===c);
+  const _leg661=_g661?_leg763(_curLg99,_pe765):[];
   // [7.157.0 collaudo PO «qualificato in Conference ma la competizione non è partita»] AUDIT: il motore è corretto
   //   (top-7 → Europa: 1-4 Champions · 5-6 Europa · 7° Conference), ma la Salernum aveva chiuso 8° = un posto
   //   SOTTO lo spot Conference → nessuna Europa, e la schermata non lo diceva. Scelta PO: regola invariata +
@@ -56080,9 +56087,10 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
             {_isYouth99?<span style={{color:"#f59e0b"}}>🏆 Campione Primavera</span>:_isTopFlight132?(
               <>
                 <span style={{color:"#f59e0b"}}>🏆 Campione</span>
+                {_g661?_leg661.map(([z,t])=>(<span key={z} style={{color:z==="cl"?"#3b82f6":z==="el"?"#f97316":"#22c55e"}}>{z==="cl"?t.replace("⬆","🌍"):t}</span>)):<>
                 <span style={{color:"#3b82f6"}}>🌍 CL (1-4)</span>
                 <span style={{color:"#f97316"}}>🟠 EL (5-6)</span>
-                <span style={{color:"#22c55e"}}>🟢 Conf. (7)</span>
+                <span style={{color:"#22c55e"}}>🟢 Conf. (7)</span></>}
               </>
             ):<span style={{color:TH.warning}}>🟡 Top 3 · promozione</span>}
             {!_isYouth99&&_hasLower98&&<span style={{color:TH.danger}}>🔴 Ultimi 3 · retrocessione</span>}
@@ -56096,7 +56104,7 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
           {_isTopFlight132?(
             <>
               <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.5,marginBottom:8}}>🌍 Qualificazioni Europee</div>
-              {[{label:`🏆/🌍 Champions Cup`,color:"#3b82f6",teams:sorted.slice(0,4)},{label:"🟠 Europa Cup",color:"#f97316",teams:sorted.slice(4,6)},{label:"🟢 Conference Cup",color:"#22c55e",teams:sorted.slice(6,7)}].map(({label,color,teams})=>(
+              {[{label:`🏆/🌍 Champions Cup`,color:"#3b82f6",teams:_g661?_eu661("UCL"):sorted.slice(0,4)},{label:"🟠 Europa Cup",color:"#f97316",teams:_g661?_eu661("UEL"):sorted.slice(4,6)},{label:"🟢 Conference Cup",color:"#22c55e",teams:_g661?_eu661("UECL"):sorted.slice(6,7)}].filter(g=>g.teams.length).map(({label,color,teams})=>(
                 <div key={label} style={{marginBottom:8}}>
                   <div style={{fontSize:FS.caption,fontWeight:700,color,marginBottom:3}}>{label}</div>
                   {teams.map((t,i)=>(
