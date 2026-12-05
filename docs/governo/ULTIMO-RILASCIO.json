@@ -1,26 +1,26 @@
 {
- "versione": "7.999.259",
- "precedente": "7.999.258",
- "quando": "2026-12-05T17:45:00Z",
+ "versione": "7.999.260",
+ "precedente": "7.999.259",
+ "quando": "2026-12-05T20:00:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro628-scivolata-tiro in main (7.999.259)",
-  "Unione sviluppo/giro629-allungo-gol-subito in main (7.999.259)",
-  "Unione sviluppo/giro641-difficolta-po360 in main (7.999.259)",
-  "Unione sviluppo/giro639-numeri-maglia in main (7.999.259)",
-  "Unione sviluppo/giro632-ball-jump-26 in main (7.999.259)"
+  "Unione sviluppo/giro643-pelle-606-in-240 in main (7.999.260)",
+  "Unione sviluppo/giro640-intercetto-al-difensore in main (7.999.260)",
+  "Unione sviluppo/giro646-obiettivo-dopo-trasferimento in main (7.999.260)",
+  "Unione sviluppo/giro644-gi33-tiro-eroe in main (7.999.260)",
+  "Unione sviluppo/giro638-seconda-scivolata in main (7.999.260)"
  ],
- "nota": "Numeri di maglia personalizzati; scivolata che devia il tiro; allungo sul gol subito; difficoltà con PO-360; pulizia del backlog. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Pallone al difensore dopo l'intercetto; niente scatto nella seconda scivolata; tiro che non attraversa l'eroe; obiettivo personale dopo il trasferimento; pulizia del backlog. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 25,
-  "verdi": 25,
-  "dettaglio": "ci-runner giro deviazione-628 allungo-629 difficolta-156 maglie-639 ball-jump-census piede-598 validate-situations gesti-motore-068 + 17 sentinelle; rilascio-312 e trenino-317 su clone completo"
+  "guardiani": 24,
+  "verdi": 22,
+  "dettaglio": "rossi: scatto-638 (non giudica la seconda scivolata tolta dal 640, PO-844) e piede-598 (instabile su due bracci diversi, PO-827); rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-05T17:45:00Z"
+ "data": "2026-12-05T20:00:00Z"
 }
