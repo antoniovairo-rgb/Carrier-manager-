@@ -2391,3 +2391,12 @@ PO, 17:01 in questo thread: «Registra le quattro scelte». Risposte al question
 2. PO-807, 15:32: «Resta al difensore» = dopo l'intercetto il pallone resta al difensore e la seconda scivolata non parte (giro 640).
 3. PO-515, 15:32: «Tengo PO-360» = resta il +0,3, difficolta-156 si ritara su quei valori (giro 641, nella 7.999.259).
 4. PO-585, 15:32: «No, chiudila» = il pallone che torna indietro dopo il tiro non si è più visto; voce chiusa.
+
+## 05/12 17:30-18:08 Roma — pulizia del backlog, sei risposte dal questionario
+PO, 18:09: «applica le risposte della pulizia». Risposte (questionario, vale come prova scritta):
+1. Idee dei questionari di novembre (PO-381…447): fuori dalla coda attiva, in una lista «Idee da riprendere».
+2. Fine carriera (PO-433, 438, 443, 444, 445): una voce sola (PO-438), un giro unico.
+3. Teste 3D (PO-612, PO-700): chiuse; i difetti rimasti hanno voci loro (PO-774).
+4. Ricerca di clip libere (PO-639, PO-666): chiusa, i gesti nuovi si chiedono come voci singole.
+5. PO-414 «Alla prossima occasione»: chiusa, lo fa il tasto dei salienti (PO-706).
+6. Selfie e prova col ritratto (PO-702, PO-703): scartate.
