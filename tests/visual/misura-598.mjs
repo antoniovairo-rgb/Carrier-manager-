@@ -17,7 +17,7 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
   await openMatch(page, port, { name: nome });
   await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
   const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
-  await page.evaluate(() => { window.__CPM_P598 = []; window.__CPM_FIN626 = []; /* [giro 626] scarto pallone-bersaglio a fine arco del taglio */ });
+  await page.evaluate(() => { window.__CPM_P598 = []; window.__CPM_FIN626 = []; /* [giro 626] scarto pallone-bersaglio a fine arco del taglio */ window.__CPM_INT640 = []; /* [giro 640] dopo l'intercetto: seconda scivolata e strada del pallone */ });
   await page.evaluate((re) => { const RX = new RegExp(re); const R = window.__CPM_R598 = { fr: 0, righe: [], tag: '' }; const L = () => { try { const s = window.__CPM_SCIV381 && window.__CPM_SCIV381();
       if (s && s.errore) R.err = s.errore;
       if (s && s.corpi && !window.__CPM_FROZEN && String(s.fase || '').indexOf('hl_') === 0) { R.fr++; const tm = performance.now();
@@ -36,7 +36,7 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
     const t0 = Date.now(); while (Date.now() - t0 < 9000) { await sleep(300); const ph = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()); if (ph !== 'hl_result' && Date.now() - t0 > 1500) break; }
     const n1 = await page.evaluate(() => window.__CPM_R598.righe.length); giri.push(`gi${gi}/${es}:${n1 - n0}`);
   }
-  const R = await page.evaluate(() => ({ fin626: window.__CPM_FIN626, dev628: window.__CPM_DEV628 || [], p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
+  const R = await page.evaluate(() => ({ int640: (window.__CPM_INT640 || []).map(({ m, ...x }) => x), fin626: window.__CPM_FIN626, dev628: window.__CPM_DEV628 || [], p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
   await ctx.close(); return { glb, errori, giri, scene, ...R };
 }
 /* un «intervento» = stesso giro, stesso corpo, stessa clip; peso >= 0,5 */
