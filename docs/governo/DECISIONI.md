@@ -2368,3 +2368,9 @@ PO, sulle foto del giro 578 (PO-759): «Valuta tu, per me ok». Velo e tacco esc
 
 ## 04/12 sera Roma — scheda della scelta del mister in partita
 PO, sulla grafica del giro 580 (PO-765): «Al centro, solo ripulita». La scheda resta al centro, ripulita; esce nella 7.999.250.
+
+## 05/12 07:00 Roma — barba: ritaratura di teste-470 e teste-488 approvata
+PO, sulla scheda di decisione e nel thread del giro 599: «Sì, unisci 599 e 597» · «Ok barba». Barba (giri 589+599, PO-686) e testa larga come la figurina (giro 597, PO-761) escono nella 7.999.256, con teste-470 ritarato sui barbuti.
+
+## 05/12 08:43 Roma — tacco e rabona anche in partita normale (PO-798)
+PO, alla domanda del coordinatore sui rossi del treno (giro 612, gesti-motore-068): «1» = «Farli uscire anche in partita normale, ogni tanto e solo per chi ha dribbling alto». Prossimo giro libero su PO-798.

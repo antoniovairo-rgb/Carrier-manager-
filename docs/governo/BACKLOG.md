@@ -273,7 +273,7 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-795 | 05/12 08:23 | Antonio: il riquadro «Mercato invernale aperto — Vai dal procuratore» «deve essere in primo piano quando compare» (in cima alla Home); giro 621 | UI (Home) visibile al PO | FATTO · 7.999.256: il riquadro del mercato invernale sta in cima alla Home quando compare (giro 621, guardiano mercato-621) | fatto | — | — | — |
 | PO-796 | 05/12 07:40 | dal giro 612 (rossi del treno, difetto vero): aspetto-412, il mister in giacca è alto 192 cm invece di 172 | difetto (3D, mister) | IN CODA · n° 7 | in coda | — | — | RAPPORTO-giro612 |
 | PO-797 | 05/12 07:40 | dal giro 612 (rossi del treno, difetto vero): dribbling-226, corpi compenetrati nel fallo da dietro e nel velo (vedi anche PO-772) | difetto (partita 3D, corpi) | IN CODA · n° 8 | in coda | — | — | RAPPORTO-giro612 |
-| PO-798 | 05/12 07:40 | dal giro 612 (rossi del treno, difetto vero): gesti-motore-068, tacco e rabona non escono mai in partita vera (domanda al PO dal coordinatore) | difetto (partita, gesti) | IN CODA · n° 9 | in coda | — | — | RAPPORTO-giro612 |
+| PO-798 | 05/12 07:40 | dal giro 612 (rossi del treno, difetto vero): gesti-motore-068, tacco e rabona non escono mai in partita vera — decisione PO 05/12 08:43: «1», farli uscire anche in partita normale, ogni tanto e solo per chi ha dribbling alto | difetto (partita, gesti) | IN CODA · n° 9 | in coda | — | — | RAPPORTO-giro612 |
 
 ## Storico — voci chiuse (547)
 
