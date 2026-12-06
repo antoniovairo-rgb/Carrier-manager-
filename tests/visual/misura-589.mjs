@@ -24,15 +24,19 @@ export const tipoBarba = b => /piena/.test(b) ? 'piena' : /corta/.test(b) ? 'cor
 export const CAMPIONE = (() => { const vis = new Set(), out = [];
   for (const m of MAN) { const n = +m.id.replace(/\D/g, ''); const r = FIG[n + '']; if (!r || m.categoria !== 'giocatore') continue; const k = tipoBarba(m.barba) + '|' + r[8]; if (vis.has(k)) continue; vis.add(k); out.push(n); }
   return out; })();
-const camp = process.env.CPM_CAMP ? process.env.CPM_CAMP.split(',').map(Number) : CAMPIONE;
+const CAMP0 = process.env.CPM_CAMP ? process.env.CPM_CAMP.split(',').map(Number) : CAMPIONE;
 const L = +process.env.CPM_L589 || 400;
 
-export async function misura589({ no589 = false, no620 = false, rosso496 = false, foglio = null, log = true } = {}) {
+export async function misura589({ no589 = false, no620 = false, rosso496 = false, foglio = null, log = true, dy = null, no667 = false, campione = null } = {}) {
+  const camp = campione || CAMP0;
   const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
   const ctx = await b.newContext({ viewport: { width: 500, height: 500 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
   if (process.env.CPM_K589) await p.addInitScript(x => { window.__CPM_K589 = JSON.parse(x); }, process.env.CPM_K589);/* [giro 599] taratura della basetta dal banco */
+  /* [giro 667] dy: la camera guarda piu' in basso (window.__LAB_DY), cosi' di fronte il mento 3D sta tutto nel quadro (a 0 il quadro finisce a ~1,4 u sotto gli occhi, sopra il contorno del mento) · no667: rosso del pizzetto */
+  if (dy !== null || process.env.CPM_DY589) await p.addInitScript(v => { window.__LAB_DY = v; }, dy !== null ? dy : +process.env.CPM_DY589);
+  if (no667 || process.env.CPM_NO667 === '1') await p.addInitScript(() => { window.__CPM_NO_G667 = 1; });
   if (no620 || process.env.CPM_NO620 === '1') await p.addInitScript(() => { window.__CPM_NO_G620 = 1; });/* [giro 620] basetta senza schiaritura */
-  await p.addInitScript(([no, r4]) => { window.__CPM_T589 = []; if (no) window.__CPM_NO_G589 = 1; if (r4) window.__CPM_NO_TESTE496 = 1; }, [no589, rosso496]);
+  await p.addInitScript(([no, r4]) => { window.__CPM_T589 = []; window.__CPM_T667 = []; if (no) window.__CPM_NO_G589 = 1; if (r4) window.__CPM_NO_TESTE496 = 1; }, [no589, rosso496]);
   await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 });
   { const e = await p.evaluate(() => window.LAB_ERR); if (e) throw new Error(e); }
   await p.evaluate(() => new Promise(r => _prep470(r)));
@@ -75,7 +79,8 @@ export async function misura589({ no589 = false, no620 = false, rosso496 = false
     const davanti = (img, cx, yE, yM, bg) => { const u = yM - yE, P = (X, Y) => [cx + X * u, yE - Y * u]; const pel = []; for (const s of [-1, 1]) for (let Y = -0.30; Y <= -0.15; Y += 1 / u) for (let X = 0.25; X <= 0.45; X += 1 / u) { const c = px(img, ...P(s * X, Y)); if (c && !bg(c)) pel.push(c); }
       const sk = medv(pel); if (!sk) return null; const pelo = peloDi(sk), q = (x0, x1, y0, y1) => quota(img, [P(x0, y0), P(x1, y1)], pelo, bg);
       const G = [q(-0.75, -0.45, -0.55, -1.05), q(0.45, 0.75, -0.55, -1.05)].filter(v => v !== null);
-      return { G: G.length ? G.reduce((a, c) => a + c, 0) / G.length : null, M: q(-0.3, 0.3, -1.25, -1.5), B: q(-0.3, 0.3, -0.76, -0.88) }; };
+      /* [giro 667] F1/F2: il FONDO del mento, sopra il contorno — della testa 3D (1,36-1,48 u sotto gli occhi, contorno a ~1,52) e della figurina (1,55-1,75, contorno a ~1,7-1,8) */
+      return { G: G.length ? G.reduce((a, c) => a + c, 0) / G.length : null, M: q(-0.3, 0.3, -1.25, -1.5), B: q(-0.3, 0.3, -0.76, -0.88), F1: q(-0.3, 0.3, -1.36, -1.48), F2: q(-0.3, 0.3, -1.55, -1.75) }; };
     const df = davanti(F, r.figE[0], r.figE[1], r.figM, bgF), dr = davanti(V0, r.viste[0].e[0], r.viste[0].e[1], r.viste[0].mo[1], bgR);
     /* PROFILO: mandibola e basetta contro lo zigomo */
     const lato = (img, v) => { const cs = []; { const xs = v.C.map(q => q[0]), ys = v.C.map(q => q[1]); for (let y = Math.min(...ys); y <= Math.max(...ys); y++) for (let x = Math.min(...xs); x <= Math.max(...xs); x++) { const c = px(img, x, y); if (c && !bgR(c)) cs.push(c); } }
@@ -97,7 +102,7 @@ export async function misura589({ no589 = false, no620 = false, rosso496 = false
     /* TAGLIO: cima della sagoma di profilo sopra il cranio liscio (mm) — px per metro dalla distanza occhi→cima del cranio proiettata */
     const cimaMm = (img, v) => { const ppm = (v.occhio[1] - v.cima[1]) / (1.7525 - 1.6385); let top = null; for (let y = 0; y < img.height && top === null; y++) for (let x = 0; x < img.width; x++) { const c = px(img, x, y); if (c && !bgR(c)) { top = y; break; } } return top === null ? null : (v.cima[1] - top) / ppm * 1000; };
     const t = tipoBarba(mm.barba);
-    const riga = { n, capelli: mm.capelli, barba: mm.barba, tipo: t, cls: r.cls, mand: r.mand, fig: df && { G: +df.G?.toFixed(3), M: +df.M?.toFixed(3), B: +df.B?.toFixed(3) }, resa: dr && { G: +dr.G?.toFixed(3), M: +dr.M?.toFixed(3), B: +dr.B?.toFixed(3) },
+    const riga = { n, capelli: mm.capelli, barba: mm.barba, tipo: t, cls: r.cls, mand: r.mand, fig: df && { G: +df.G?.toFixed(3), M: +df.M?.toFixed(3), B: +df.B?.toFixed(3), F1: +df.F1?.toFixed(3), F2: +df.F2?.toFixed(3) }, resa: dr && { G: +dr.G?.toFixed(3), M: +dr.M?.toFixed(3), B: +dr.B?.toFixed(3), F1: +dr.F1?.toFixed(3), F2: +dr.F2?.toFixed(3) },
       J: +(avg(ld && ld.J, ls && ls.J) ?? NaN).toFixed(3), P: +(avg(ld && ld.P, ls && ls.P) ?? NaN).toFixed(3), S: +(avg(ld && ld.S, ls && ls.S) ?? NaN).toFixed(1), dL: +(avg(ld && ld.dL && ld.dL.dG, ls && ls.dL && ls.dL.dG) ?? NaN).toFixed(1), dLs: { d: ld && ld.dL, s: ls && ls.dL }, cima: +(avg(cimaMm(Vd, r.viste[90]), cimaMm(Vs, r.viste[-90])) ?? NaN).toFixed(1) };
     righe.push(riga);
     if (log) console.log(`  ${n} ${r.cls} «${mm.capelli} · ${mm.barba}» → davanti fig G${riga.fig?.G} M${riga.fig?.M} B${riga.fig?.B} · resa G${riga.resa?.G} M${riga.resa?.M} B${riga.resa?.B} · profilo mandibola ${riga.J} basetta ${riga.P} striscia ${riga.S} mm · basetta piu' scura della guancia ${riga.dL} L* · cima +${riga.cima} mm`);
@@ -105,12 +110,12 @@ export async function misura589({ no589 = false, no620 = false, rosso496 = false
       const uF = r.figM - r.figE[1], uR = r.viste[0].mo[1] - r.viste[0].e[1];
       fogli.push([cut(F, r.figE[0], r.figE[1] - 0.2 * uF, 3.6 * uF), cut(V0, r.viste[0].e[0], r.viste[0].e[1] - 0.2 * uR, 3.6 * uR), cut(Vd, L / 2, r.viste[0].e[1] - 0.2 * uR, 3.6 * uR), cut(Vs, L / 2, r.viste[0].e[1] - 0.2 * uR, 3.6 * uR)]); }
   }
-  const t589 = await p.evaluate(() => window.__CPM_T589 || []); if (process.env.CPM_DBG) console.log(JSON.stringify(t589));
+  const t589 = await p.evaluate(() => window.__CPM_T589 || []), t667 = await p.evaluate(() => window.__CPM_T667 || []); if (process.env.CPM_DBG) console.log(JSON.stringify(t589));
   await ctx.close(); await b.close(); srv.close();
   if (foglio && fogli.length) { const S = +process.env.CPM_S589 || 150, per = 4, col = Math.min(3, fogli.length), rows = Math.ceil(fogli.length / col), W = col * per * S + (col - 1) * 10, H = rows * S + (rows - 1) * 6, sh = new PNG({ width: W, height: H }); sh.data.fill(30);
     fogli.forEach((f, k) => { const ox = (k % col) * (per * S + 10), oy = Math.floor(k / col) * (S + 6); f.forEach((im, c) => { for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = (y * S + x) * 4, o = ((oy + y) * W + ox + c * S + x) * 4; sh.data[o] = im[i]; sh.data[o + 1] = im[i + 1]; sh.data[o + 2] = im[i + 2]; sh.data[o + 3] = 255; } }); });
     fs.writeFileSync(foglio, PNG.sync.write(sh)); if (log) console.log('foto affiancate:', foglio); }
-  return { righe, err, t589 };
+  return { righe, err, t589, t667 };
 }
 
 export function riassunto(righe) { const med = a => { const s = a.filter(v => v !== null && v !== undefined && !Number.isNaN(v)).sort((x, y) => x - y); return s.length ? +s[s.length >> 1].toFixed(3) : null; };
