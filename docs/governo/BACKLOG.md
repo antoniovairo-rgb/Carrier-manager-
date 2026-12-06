@@ -17,7 +17,7 @@ La sezione «Ricostruzione» con fonti e regole di stato è in fondo.
 > **Priorità del PO (22/11 17:20, DECISIONI):** 1) velocità dei rilasci: PO-624 → 621 → 620+610 → 603; 2) chiarezza delle schermate: PO-623 → 608 → 609 → 606+617 → 615 → 614+595 → 616+569+570 → 618 → 622; 3) difetti in partita e carriera (più visibili prima); 4) idee nuove dei questionari di novembre, per data di arrivo.
 > **Come si legge lo stato (PO 23/11 00:25):** «IN CODA · n° K» = nessun giro ci lavora, K è la posizione secondo le priorità qui sopra (area 3 nell'ordine confermato dal PO il 23/11: A partita, B carriera, C Primavera, D scene 3D; poi il resto per arrivo, poi le idee di novembre); «IN CORSO — versione» = un giro ci sta lavorando e la voce sale su quel vagone; «FATTO — versione» = uscita. «già uscita una parte» dice cosa è già nel gioco e cosa resta. Le posizioni le ricalcola `python3 tools/coda-backlog.py`.
 
-## Voci aperte o parziali (80)
+## Voci aperte o parziali (81)
 
 Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + cancellazione poc 1 · 7.999.212 1 · prossima versione 3.
 
@@ -103,6 +103,7 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-900 | 06/12 07:20 | dal giro 695 (voce nuova): trenino-317 braccio «D scelta» è rosso anche su main quando l'ultimo commit di main non è il rilascio (es. commit di governo o del bot dopo il rilascio) | controlli (treno) | IN CORSO — giro 697 | 7.999.267 | — | — | RAPPORTO-giro695 |
 | PO-901 | 06/12 07:40 | dal giro 697 (voce nuova): la sonda D di trenino-317 dipende ancora da ULTIMO-RILASCIO.json del banco per la versione; senza quel file D è rosso dichiarato (comportamento su un banco senza il file non misurato) | controlli (treno) | IN CODA · n° 28 | in coda | — | — | RAPPORTO-giro697 |
 | PO-902 | 06/12 07:40 | dal giro 697: i commit di governo fuori da docs/governo/ (solo docs/collaudo-po/ o *.md) non fanno avanzare la base del trenino | controlli (treno) | CHIUSO — scelta della madre 06/12: resta così (prudente: nel dubbio il trenino guarda di più); si riapre se un rilascio ne soffre | — | — | — | RAPPORTO-giro697 |
+| PO-903 | 06/12 07:45 | dal giro 694 (voce nuova): il campo «npd» non è deterministico fra pagine: i guardiani che lo confrontano al decimale darebbero rossi a caso | controlli (determinismo) | IN CORSO — giro 699 | 7.999.267 | — | — | RAPPORTO-giro694 |
 
 ## Idee da riprendere (28)
 
