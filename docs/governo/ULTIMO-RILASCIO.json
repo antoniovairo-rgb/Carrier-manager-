@@ -1,25 +1,28 @@
 {
- "versione": "7.999.263",
- "precedente": "7.999.262",
- "quando": "2026-12-06T01:05:00Z",
+ "versione": "7.999.264",
+ "precedente": "7.999.263",
+ "quando": "2026-12-06T02:50:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro657-compenetrazione in main (7.999.263)",
-  "Unione sviluppo/giro659-incongruenze-carriera in main (7.999.263)",
-  "Unione sviluppo/giro660-salto-momento in main (7.999.263)",
-  "Unione sviluppo/giro662-coppa-nazionale-europa in main (7.999.263)"
+  "Unione sviluppo/giro663-piede-598 in main (7.999.264)",
+  "Unione sviluppo/giro664-caduta-a-terra in main (7.999.264)",
+  "Unione sviluppo/giro665-gi30-chiusura in main (7.999.264)",
+  "Unione sviluppo/giro666-vincitore-coppa-riquadro in main (7.999.264)",
+  "Unione sviluppo/giro668-gol-subito-addosso in main (7.999.264)",
+  "Unione sviluppo/giro669-gara-europea-23 in main (7.999.264)",
+  "Unione sviluppo/giro667-pizzetto in main (7.999.264)"
  ],
- "nota": "Corpi separati nel fallo da dietro e nel velo; quattro incongruenze della carriera; «Vai al prossimo momento» si ferma solo sulle cose importanti; Coppa Nazionale vinta porta in Coppa Europa (anche da retrocessa e dalla serie B). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "L'eroe resta a terra dopo il fallo; su gi30 il difensore chiude; il vincitore della coppa nel riquadro europeo; il tiro non passa dentro l'eroe addosso al tiratore; pizzetto fino al mento come nella figurina; piede-598 riparato. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 25,
-  "verdi": 24,
-  "dettaglio": "rosso: dribbling-226 33/34, solo gi30 (PO-857, riparata dal giro 665 nella 264); validate-situations verde; rilascio-312 e trenino-317 su clone completo"
+  "guardiani": 28,
+  "verdi": 28,
+  "dettaglio": "tutti verdi, compresi piede-598, dribbling-226 e validate-situations; rilascio-312 e trenino-317 su clone completo"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-06T01:05:00Z"
+ "data": "2026-12-06T02:50:00Z"
 }
