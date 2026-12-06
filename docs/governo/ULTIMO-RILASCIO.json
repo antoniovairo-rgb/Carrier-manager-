@@ -1,28 +1,28 @@
 {
- "versione": "7.999.264",
- "precedente": "7.999.263",
- "quando": "2026-12-06T02:50:00Z",
+ "versione": "7.999.265",
+ "precedente": "7.999.264",
+ "quando": "2026-12-06T05:00:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro663-piede-598 in main (7.999.264)",
-  "Unione sviluppo/giro664-caduta-a-terra in main (7.999.264)",
-  "Unione sviluppo/giro665-gi30-chiusura in main (7.999.264)",
-  "Unione sviluppo/giro666-vincitore-coppa-riquadro in main (7.999.264)",
-  "Unione sviluppo/giro668-gol-subito-addosso in main (7.999.264)",
-  "Unione sviluppo/giro669-gara-europea-23 in main (7.999.264)",
-  "Unione sviluppo/giro667-pizzetto in main (7.999.264)"
+  "Unione sviluppo/giro671-trenino-al-push in main (7.999.265)",
+  "Unione sviluppo/giro672-scene598-tempo-scena in main (7.999.265)",
+  "Unione sviluppo/giro673-obiettivo-procuratore in main (7.999.265)",
+  "Unione sviluppo/giro670-tackle-3-tocco in main (7.999.265)",
+  "Unione sviluppo/giro678-hud-voci in main (7.999.265)",
+  "Unione sviluppo/giro679-ok-success-sonde in main (7.999.265)",
+  "Unione sviluppo/giro681-teste-chiare-532 in main (7.999.265)"
  ],
- "nota": "L'eroe resta a terra dopo il fallo; su gi30 il difensore chiude; il vincitore della coppa nel riquadro europeo; il tiro non passa dentro l'eroe addosso al tiratore; pizzetto fino al mento come nella figurina; piede-598 riparato. Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Controlli giudicati da GitHub al push (671); sonde di angolo/fallo/deviazione/scatto in tempo di scena (672); il procuratore riparte dal valore del giorno della firma (673); la scivolata tackle-3 arriva al tocco giusto (670); voci della partita in colonna (678); esiti «success» nelle sonde (679); teste chiare (681). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 28,
-  "verdi": 28,
-  "dettaglio": "tutti verdi, compresi piede-598, dribbling-226 e validate-situations; rilascio-312 e trenino-317 su clone completo"
+  "guardiani": 31,
+  "verdi": 31,
+  "dettaglio": "14 guardiani dei giri + 17 sentinelle tutti verdi, compresi scatto-638, piede-598 e validate-situations. Trenino su GitHub (giro 671) al primo uso: 33 non giudicati, nessuna macchina libera (treno in corsa); giudice il banco"
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-06T02:50:00Z"
+ "data": "2026-12-06T05:00:00Z"
 }
