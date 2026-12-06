@@ -25,19 +25,21 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
     } catch (e) { R.err = String(e); } if (window.__CPM_R598 === R) requestAnimationFrame(L); }; requestAnimationFrame(L); }, SCIV598.source);
   if (scene === 'auto' || typeof scene === 'number') { const per = typeof scene === 'number' ? scene : 4; scene = await page.evaluate((per) => { const by = {}; SITUATIONS.forEach((s, i) => { try { const h = deriveHL(s, (s.actions || [])[0]); const t = h && (h.type || h.hlType); if (s.type === 'def') (by.def = by.def || []).push(i); else if (t) (by[t] = by[t] || []).push(i); } catch (e) {} });
       const out = []; for (const t of ['pass', 'dribble', 'shot', 'def']) { const L = by[t] || []; const passo = Math.max(1, Math.floor(L.length / per)); for (let k = 0; k < per && k * passo < L.length; k++) out.push(L[k * passo]); } return out; }, per); }
-  const giri = []; const visti626 = new Map();
+  const giri = []; const visti626 = new Map(); const pos683 = [];
   for (const gi of scene) for (const es of esiti) {
     const n0 = await page.evaluate(() => window.__CPM_R598.righe.length);
     /* [giro 626] la stessa scena ripetuta prende un'etichetta sua (gi47/fail#2): prima i giri ripetuti si fondevano in un intervento solo, col minimo */
     const t626 = `gi${gi}/${es}`, r626 = (visti626.get(t626) || 0) + 1; visti626.set(t626, r626);
     await page.evaluate((t) => { window.__CPM_FROZEN = false; window.__CPM_R598.tag = t; }, r626 > 1 ? `${t626}#${r626}` : t626);
     await forceSituation(page, gi, { settle: 900, choose: true }); await sleep(1500);
+    pos683.push(await page.evaluate((k) => { const mp = (window.__CPM_MP && window.__CPM_MP()) || []; const av = mp.filter(q => q && q.t === 'away' && !q.gk); /* [giro 683] stato LOGICO alla scelta */
+      return { k, ax: av.length ? +(av.reduce((a, q) => a + q.x, 0) / av.length).toFixed(1) : null, mp: mp.map(q => q ? [q.x, q.y] : null) }; }, t626));
     await page.evaluate((e) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(0); }, es);
     const t0 = Date.now(); while (Date.now() - t0 < attesa) { await sleep(300); const ph = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()); if (ph !== 'hl_result' && Date.now() - t0 > 1500) break; }
     const n1 = await page.evaluate(() => window.__CPM_R598.righe.length); giri.push(`gi${gi}/${es}:${n1 - n0}`);
   }
   const R = await page.evaluate(() => ({ g654: window.__CPM_G654 || [], g631: window.__CPM_G631, r638: window.__CPM_R638, int640: (window.__CPM_INT640 || []).map(({ m, ...x }) => x), fin626: window.__CPM_FIN626, dev628: window.__CPM_DEV628 || [], p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
-  await ctx.close(); return { glb, errori, giri, scene, ...R };
+  await ctx.close(); return { glb, errori, giri, scene, pos683, ...R };
 }
 /* un «intervento» = stesso giro, stesso corpo, stessa clip; peso >= 0,5 */
 export function interventi598(righe) {

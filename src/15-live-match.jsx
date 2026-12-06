@@ -3672,10 +3672,10 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
        Senza questo, «il pallone e' fermo 4 secondi» non distingue il difetto dalla regola del gioco.
        Sola strumentazione: legge dei ref, non tocca stato ne' render. */
     window.__CPM_HOLD=()=>{try{return{fermo:!!fermoRef.current,out:!!outRef.current,sp:!!spRef.current,ko:(kickoffRef.current|0)>0,kick:(kickRef.current|0)>0,pg:!!pendingGoalRef.current,pgStep:(pendingGoalRef.current&&pendingGoalRef.current.piano)?(pendingGoalRef.current.step|0):null,pgLen:(pendingGoalRef.current&&pendingGoalRef.current.piano)?pendingGoalRef.current.piano.length:null,pgTicks:pendingGoalRef.current?(pendingGoalRef.current.ticks|0):null,pgDir:pendingGoalRef.current?(pendingGoalRef.current.dir|0):null};}catch(_e){return null;}};/* [7.693 strumentazione] pgStep/pgLen/pgTicks: a che punto del PIANO e' la costruzione. Senza, «la scena si chiude prima del tiro» resta un'impressione. *//* [7.587.0] +pg: la finestra in cui il gol si COSTRUISCE, per poter chiedere «e mentre si costruisce, qualcuno tocca il pallone?» */
-    window.__CPM_BG_INJECT=(ty,x,y)=>{setHlIdx(99999);setPhase("playing");setBgAction({type:ty,t:Date.now(),ballEnd:{x:x,y:y}});return true;};/* [collaudo PO «il portiere sembra imbabolato»] iniettore test-only di un'azione di CRONACA (stesso setBgAction del feed reale, r.19015): gli archi BG veri arrivano ~3/minuto — il guardiano gk-bg-react non puo' aspettarli. setHlIdx oltre hlTimes: raggiunto l'orario di un highlight, OGNI tick di clock in "playing" rientrava in hl_intro azzerando bgAction — l'iniezione rimbalzava senza mai lanciare l'arco */
+    window.__CPM_BG_INJECT=(ty,x,y)=>{window.__CPM_VIA683=1;/* [giro 683] da qui il motore puo' nascere */setHlIdx(99999);setPhase("playing");setBgAction({type:ty,t:Date.now(),ballEnd:{x:x,y:y}});return true;};/* [collaudo PO «il portiere sembra imbabolato»] iniettore test-only di un'azione di CRONACA (stesso setBgAction del feed reale, r.19015): gli archi BG veri arrivano ~3/minuto — il guardiano gk-bg-react non puo' aspettarli. setHlIdx oltre hlTimes: raggiunto l'orario di un highlight, OGNI tick di clock in "playing" rientrava in hl_intro azzerando bgAction — l'iniezione rimbalzava senza mai lanciare l'arco */
     window.__CPM_CURSIT=()=>{try{const _s=(situationsRef.current||[])[hlIdxRef.current|0];if(!_s)return null;
       return{i:hlIdxRef.current|0,t:String(_s.text||"").slice(0,60),type:_s.type||null,def:!!_s.def,intent:(typeof deriveIntent==="function"?(deriveIntent(_s)||null):null),offBall:!!_s.offBall,gi:(typeof SITUATIONS!=='undefined'?SITUATIONS.indexOf(_s):-1)};}catch(_e){return null;}};/* [7.698 strumentazione] QUALE situazione sta girando: senza, il censimento dei codici del PO dice QUANTE scene hanno il difetto e non QUALI — e la nota del 7.391 accusa proprio una famiglia (le scene off-ball, che piazzano il pallone in un punto geometrico cieco a dove siano i compagni). Sola lettura. */
-    window.__CPM_FORCE_SIT=(gi,choose,ppos)=>{ const sit=SITUATIONS[gi]; if(!sit)return false;
+    window.__CPM_FORCE_SIT=(gi,choose,ppos)=>{ const sit=SITUATIONS[gi]; if(!sit)return false; window.__CPM_VIA683=1;/* [giro 683] da qui il motore puo' nascere: la fase non e' piu' `playing` (LOAD_ALL) */
       /* [7.212.0 collaudo PO «tra un rivedi e un altro il portiere e un altro giocatore non si fermano mai»]
          lo snap di scena (7.194.0) si arma al CAMBIO di `hlSitKey`, che è l'indice della situation: rigiocando
          la STESSA scena la chiave non cambiava, lo snap non scattava e i 22 restavano dove li aveva lasciati
@@ -6925,7 +6925,19 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
            emette FATTI, e il narratore (narra870) li racconta. Il microsim resta la fonte del punteggio:
            il gol decretato diventa una RICHIESTA al motore, che costruisce l'azione fino alla rete. */
         let _evM870=[],_stM870=null,_narr870=null;
-        if(MOTORE870&&!_inHL77){try{
+        /* [giro 683 PO-880 — IL BANCO NON FA NASCERE IL MOTORE PRIMA DELLE SCENE FORZATE. Rosso __CPM_NO_G683, solo banco]
+           MISURATO (misura-683, 14 pagine sotto carico, 7 processi): 4 pagine con le posizioni logiche «ferme» (x media degli avversari
+           ~80, 1-4 u a scena) e in TUTTE e 4 il motore del possesso era gia' nato alla prima forzatura; nelle altre 10 no (x ~88, 10-12 u
+           a scena). Il motore nasce al primo battito di `playing`: sul banco il provino gira in `playing` finche' l'harness non chiama
+           __CPM_LOAD_ALL, e se la pagina e' lenta un battito arriva prima. Col motore nato, nelle scene offensive i ventidue li muove
+           `scenaMuovi` (B3) dalle posizioni ereditate, senza il ponte che nel gioco vero li ha gia' portati sulla scena; senza motore li
+           muove lo scrittore di scena. Due banchi diversi secondo il carico: ora, quando l'harness lo chiede (`banco683=1`, solo
+           openMatch con LOAD_ALL) e finche' il banco non ha forzato una scena (o iniettato cronaca, o avviato l'autoplay), il motore non
+           nasce; dopo, nulla cambia. ⚠️ Lo sblocco a LOAD_ALL non bastava (misurato: 2 pagine su 14 ancora ferme sotto carico, una con
+           una nascita bloccata): fra la chiamata e il cambio di fase un battito vede ancora `playing`. Il gioco vero non ha `banco683`. */
+        const _blocca683=!motoreRef.current&&_CPM_TEST&&typeof window!=='undefined'&&!window.__CPM_NO_G683&&!window.__CPM_VIA683&&window.__CPM_FORCED_MODE!==false&&/[?&]banco683=1\b/.test((window.location&&window.location.search)||"");
+        if(_blocca683){try{window.__CPM_B683=(window.__CPM_B683|0)+1;}catch(_e683){}}
+        if(MOTORE870&&!_inHL77&&!_blocca683){try{
           if(!motoreRef.current){
             /* [giro 310 · decisione PO 21/11 «Crescita del club ovunque», rosso __CPM_NO_G310B] UNA FORZA SOLA PER LA STESSA PARTITA. Dal vivo la
                forza era il prestigio puro (club.p), nella simulata prestigio + clubPrestigeShifts: dalla seconda stagione giocare o simulare la

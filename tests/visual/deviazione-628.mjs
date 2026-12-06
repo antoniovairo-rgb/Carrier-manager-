@@ -22,6 +22,7 @@ for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; co
   const D = (R.dev628 || []).filter(d => !d.no), T = D.filter(d => d.fd != null), tiro = interventi598(R.righe).filter(x => !x.e && x.src === '519' && x.n >= 3);
   const Lf = T.map(d => d.fd), La = T.map(d => d.ang), Lfine = T.map(d => d.fine).filter(x => x != null);
   console.log(`\n[${nome}] scene: ${R.giri.join(' ')} · corpi accesi ${R.glb} · errori ${R.errori.length}`);
+  if (process.env.CPM_POS683) console.log(`[${nome}] POS683 ` + (R.pos683 || []).map(p => p.k + ':' + p.ax).join(' '));
   for (const d of R.dev628 || []) console.log(`[${nome}]   ${d.k.padEnd(7)} ${String(d.kind).padEnd(7)} ${d.no ? 'nessuna deviazione: ' + d.no : `piede-pallone ${f(d.fd)} u · angolo ${d.ang == null ? '—' : d.ang + '°'} · arrivo ${f(d.fine)} u · difensore a ${d.dist} u, ${d.tP} s`}`);
   console.log(`[${nome}] deviazioni ${D.length}, toccate ${T.length}: piede-pallone mediana ${f(med(Lf))} u (max ${f(Lf.length ? Math.max(...Lf) : null)}) · angolo mediano ${med(La) == null ? '—' : med(La) + '°'} · arrivo max ${f(Lfine.length ? Math.max(...Lfine) : null)} u`);
   console.log(`[${nome}] reazione al tiro (519), piede-pallone: ${tiro.map(x => f(x.min)).join(' ') || '—'}`);

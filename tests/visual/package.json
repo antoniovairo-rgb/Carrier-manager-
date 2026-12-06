@@ -973,6 +973,7 @@
     "interventi-650": "node interventi-650.mjs",
     "caduta-654": "node caduta-654.mjs",
     "deviazione-628": "node deviazione-628.mjs",
+    "banco-683": "node banco-683.mjs",
     "scatto-638": "node scatto-638.mjs",
     "angolo-642": "node angolo-642.mjs",
     "angolo-653": "node angolo-653.mjs",

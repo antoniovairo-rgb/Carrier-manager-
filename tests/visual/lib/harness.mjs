@@ -218,6 +218,9 @@ export async function clickByText(page, src, timeout = 9000) {
    Ritorna { total, consoleErrors } e lascia la pagina pronta per forceSituation(). */
 export async function openMatch(page, port, opts) {
   const _params = new URLSearchParams({ cpmtest: '1' });
+  /* [giro 683 PO-880] banco forzato: il motore del possesso non nasce prima di LOAD_ALL (src/15). Misurato: sotto carico 4 pagine su 14
+     lo facevano nascere nel provino, e le scene forzate partivano con le posizioni logiche ferme (difensori ~8 u piu' indietro). */
+  if (!(opts && opts.skipLoadAll)) _params.set('banco683', '1');
   if (opts && opts.query) Object.entries(opts.query).forEach(([key, value]) => { if (value != null) _params.set(key, String(value)); });
   const url = `http://localhost:${port}/CARRIER-MANAGER-AV.html?${_params.toString()}`;
   /* [7.213.0] il timeout era 30s: il sorgente è cresciuto (2.9 MB) e Babel in-browser, su software-GL cloud,
@@ -241,6 +244,7 @@ export async function openMatch(page, port, opts) {
   await page.waitForFunction(() => typeof window.__CPM_FORCE_SIT === 'function' && typeof window.__CPM_STATE === 'function' && typeof window.__CPM_PROBE === 'function', null, { timeout: 120000 });/* [giro 503] 30 → 120 s: sotto carico (tre pagine, CPU x4 come il runner) il provino montava in 30-60 s e volo-482 finiva «non giudicato: Timeout 30000ms» su scelte intere. Il tetto serve a non appendersi (PROCESSO, regola 4): se scade, l'eccezione resta. *//* [30/09] terzo argomento; 30 s = il limite che valeva di fatto finora (il 20000 scritto non era mai applicato) */
   // [5.76.0 ARC-1a] skipLoadAll: lascia la partita REALE in `playing` (clock vero, niente force) — per il live-smoke
   if (opts && opts.skipLoadAll) { await sleep(300); return { total: 0 }; }
+  if (opts && opts.attesaProvino) await sleep(opts.attesaProvino); /* [giro 683] solo guardiano banco-683: una pagina lenta, deterministica */
   const total = await page.evaluate(() => window.__CPM_LOAD_ALL());
   await sleep(500);
   return { total };
