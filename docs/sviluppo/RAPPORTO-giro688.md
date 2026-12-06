@@ -52,7 +52,7 @@ Catena del giro: `node ci-runner.mjs giro portiere-688 tiri-367 portiere-295` (=
 test:logic · save-compat · replay · migrazione-194 · design-system · tema-unico · griglia-mobile · render-3d-023 · tunnel-285 · home-298 ·
 web-237 · career-critical · battito-264 · partita-vera · gk-dive-sync · schermate-97.
 `docs/governo/STABILITA.json` scritto dal runner: rimesso com'era (governo).
-validate-situations (il gate delle 191 scene forzate, che il cambio tocca): vedi sotto.
+validate-situations (il gate delle 191 scene forzate, che il cambio tocca): **14/14 PASS**, fingerprint 00001505, 0 failure, golden invariato (783 s).
 
 ## Cosa resta aperto
 - Voce nuova (strumenti): sul banco le scene forzate **non hanno il motore**, quindi i ventidue (e fino a oggi il portiere) li muove il
