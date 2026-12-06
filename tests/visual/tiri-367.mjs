@@ -24,7 +24,7 @@
    DOPO la misura: in due corse senza la correzione sono usciti larghi sempre gli stessi quattro (potenza 7,3 · di prima 7,3-7,4 · a giro
    8,0-8,1 · volee 6,9-10,2 m dal palo) con scivolata massima 4,4 e 4,7 m; negli altri quattro la vecchia ricerca cambiava lato.
    Un tiro non giudicabile (corpi spenti, porta non letta, esito diverso, calcio non campionato, linea non raggiunta) e' ROSSO.
-     CPM_CHROME=… node tiri-367.mjs     CPM_SOLO=verde|rosso   CPM_PAR=n (default 3)   CPM_FOTO=1 (foto prima/dopo in docs/collaudo-po) */
+     CPM_CHROME=… node tiri-367.mjs     CPM_NO_G680=1 (attese di parete, giro 680: deve uscire rosso)   CPM_SOLO=verde|rosso   CPM_PAR=n (default 3)   CPM_FOTO=1 (foto prima/dopo in docs/collaudo-po) */
 import path from 'node:path';
 import { ROOT, startServer } from './lib/harness.mjs';
 import { tiro, misura } from './misura-367.mjs';
@@ -32,6 +32,15 @@ import { tiro, misura } from './misura-367.mjs';
 const SOLO = process.env.CPM_SOLO || '', PAR = +(process.env.CPM_PAR || 3), FOTO = !!process.env.CPM_FOTO;
 const FAM = [['8', '0', 'tiro-da-fuori'], ['3', '1', 'tiro-potenza'], ['62', '1', 'di-prima'], ['0', '0', 'uno-contro-uno'], ['17', '2', 'a-giro'], ['0', '2', 'pallonetto'], ['1', '0', 'volee'], ['86', '0', 'testa']].map(([gi, ai, fam]) => ({ gi, ai, fam }));
 const PIAZZATI = [{ gi: '13', ai: '0', fam: 'punizione' }, { gi: '5', ai: '0', fam: 'rigore' }];
+/* [giro 680 PO-792] LA SCELTA PARTE A UN NUMERO FISSO DI GIRI DEL CICLO DEL PRESSING, non dopo 300 ms di parete. Nelle scene il portiere avversario
+   logico (da cui il 3D prende il bersaglio del portiere, e il blocco del giro 367 il lato libero del tiro fuori) si sposta dell'8% verso la y
+   dell'eroe a ogni giro del ciclo del pressing di scena (src/15), che gira a orologio da POLSO (550-700 ms) senza tetto di giri. Con l'attesa di
+   parete la scelta cadeva dopo 0 o 1 giri, e col carico dopo di piu': gi62 «di prima» provocato 2 volte su 24 «oltre» il tetto (2,45 · 3,20 m,
+   anche da solo). Passando alla sola attesa in tempo di scena (1,5 s) gi62 tornava stabile (36/36) ma sotto carico i giri diventavano 8 e gi86
+   (testa) usciva a 5-8 m dal palo. Ora: GIRI680 giri contati (testimone __CPM_PRESS959, in sola lettura) e almeno 0,3 s di scena; misurato
+   gi62 12/12 a 2,18-2,21 m e gi86 8/8 a 0,70-1,99 m, con e senza 4 processi a vuoto. Una scena scelta a un numero di giri diverso e' NON
+   GIUDICATA (= rosso). CPM_NO_G680=1 rimette le attese di parete (prova del rosso: tutte le scene non giudicate). */
+const NO680 = !!process.env.CPM_NO_G680, GIRI680 = 4, PRIMA680 = 0.3, RIP680 = true;
 const TETTO = d => Math.min(4.0, Math.max(1.5, 1.0 + 0.10 * d));
 const f = (x, n = 2) => x == null ? '—' : (+x).toFixed(n);
 
@@ -39,12 +48,17 @@ async function braccio(port, nome) {
   const rosso = nome === 'rosso'; const lavori = [];
   FAM.forEach((sc, i) => lavori.push({ sc, pz: i % 2 ? -11 : 11, foto: FOTO && [1, 2, 4].includes(i) ? path.join(ROOT, 'docs', 'collaudo-po', `367-${sc.fam}-${rosso ? 'prima' : 'dopo'}.png`) : null }));
   if (!rosso) { FAM.forEach(sc => lavori.push({ sc, pz: null })); PIAZZATI.forEach(sc => lavori.push({ sc, pz: null })); }
+  /* [giro 680] nel rosso (in tempo di scena) le otto provocate si girano DUE volte e per ogni scena vale la ripetizione peggiore: la spinta della finta
+     respinta arriva solo se il portiere si tuffa, e sulla stessa scena alla stessa scena passata capita una volta si' e una no (gi62 rosso a 0,30 s:
+     1,39 · 1,44 · 0 · 0 · 0 · 0 m dal bersaglio). Le soglie e i conteggi (3 larghi, 4 spinti su 8 scene) non cambiano. */
+  if (rosso && !NO680 && RIP680) FAM.forEach((sc, i) => lavori.push({ sc, pz: i % 2 ? -11 : 11, rip: 1 }));
   /* [giro 393] rosso del rigore fuori: senza la correzione (__CPM_NO_G393) il pallone si ferma a 0,02-0,29 m dal palo (12 corse su 12 sotto 0,5) */
   if (rosso) for (let k = 0; k < 3; k++) lavori.push({ sc: PIAZZATI[1], pz: null, no393: true });
   const ris = []; let nx = 0;
   await Promise.all(Array.from({ length: PAR }, async () => { while (nx < lavori.length) { const L = lavori[nx++];
-    let o = await tiro(null, port, L.sc, { rosso: rosso && !L.no393, pz: L.pz, foto: L.foto, no393: !!L.no393 }); if (o.skip && /^errore/.test(o.skip)) o = await tiro(null, port, L.sc, { rosso: rosso && !L.no393, pz: L.pz, foto: L.foto, no393: !!L.no393 }); /* un guasto del browser si riprova una volta */
-    const m = misura(o); ris.push({ ...L, o, m });
+    const op = { rosso: rosso && !L.no393, pz: L.pz, foto: L.foto, no393: !!L.no393, tempoScena: !NO680, prima: PRIMA680, giri: L.no393 ? 0 : GIRI680 }; /* il rosso 393 (rigore: portiere fisso sul bersaglio 98;50, il ciclo non lo muove) sceglie a 0,3 s di scena: misurato al 4° giro 1,07 · 0,26 · 0,51 m (uno solo sotto 0,5), a 0,3 s 12 rigori su 12 sotto 0,5 tranne uno (2,20) in quattro corse */
+    let o = await tiro(null, port, L.sc, op); if (o.skip && /^errore/.test(o.skip)) o = await tiro(null, port, L.sc, op); /* un guasto del browser si riprova una volta */
+    const m = misura(o); if (!m.nonGiud && !(o.sc680 && (L.no393 ? o.sc680.s >= PRIMA680 - 0.001 : o.sc680.giri === GIRI680))) m.nonGiud = `scelta dopo ${o.sc680 ? o.sc680.giri : '?'} giri del pressing di scena (servono ${GIRI680}: e' il portiere logico a decidere il lato)`; ris.push({ ...L, o, m });
     console.log(`  [${nome}] gi${L.sc.gi} ${L.sc.fam.padEnd(14)} ${L.pz == null ? 'naturale ' : 'provocato'} ` + (m.nonGiud ? 'NON GIUDICATO: ' + m.nonGiud : m.nonLinea ? `non arriva alla linea (x max ${f(m.xMax, 1)})` : `da ${f(m.dist, 0)} m · esce a ${f(m.lato)} m dal palo (tetto ${f(TETTO(m.dist))}) · a ${f(m.daBersaglio)} m dal bersaglio dell'arco · dopo l'uscita fino a ${f(m.dopoLato)} · esito ${m.tipi.join('/')} · post-arco ${m.post.join('/') || '—'}${m.inRete ? ' · IN RETE' : ''}${o.foto ? ' · foto' : ''}`)); } }));
   return ris;
 }
@@ -70,7 +84,9 @@ function giudica(nome, ris) {
   if (nome === 'rosso') { const r393 = ris.filter(r => r.no393), g393 = r393.filter(r => r.m.lato != null), s393 = g393.filter(r => r.m.nelloSpecchio || (r.m.lato < 0.5 && r.m.sopra <= 0)).length;
     console.log(`[rosso] rigore fuori senza la correzione 393 (m dal palo): ${r393.map(r => r.m.lato == null ? 'non giudicato' : f(r.m.lato)).join(' · ')}`);
     if (s393 < 2) motivi.push(`il rosso 393 non riproduce: ${s393} rigori fuori su ${r393.length} a meno di 0,5 m dal palo o nello specchio (servono 2)`); }
-  if (nome === 'rosso') { const g = prov.filter(r => r.m.lato != null), larghi = g.filter(r => r.m.lato > 4.35).length, sciv = Math.max(0, ...g.map(r => r.m.dopoLato - r.m.lato));
+  if (nome === 'rosso') { const per = {}; for (const r of prov.filter(r => r.m.lato != null)) { const k = r.sc.gi + ':' + r.sc.fam, q = per[k];
+      if (!q) per[k] = { ...r, m: { ...r.m } }; else { q.m.lato = Math.max(q.m.lato, r.m.lato); q.m.daBersaglio = Math.max(q.m.daBersaglio, r.m.daBersaglio); q.m.dopoLato = Math.max(q.m.dopoLato ?? 0, r.m.dopoLato ?? 0); } }
+    const g = Object.values(per), larghi = g.filter(r => r.m.lato > 4.35).length, sciv = Math.max(0, ...g.map(r => r.m.dopoLato - r.m.lato));
     if (larghi < 3) motivi.push(`il rosso non riproduce: ${larghi} tiri provocati su ${g.length} oltre 4,35 m dal palo (servono 3)`);
     const spinti = g.filter(r => r.m.daBersaglio > 0.35).length;
     console.log(`[rosso] arrivo sul fondo lontano dal bersaglio dell'arco (m): ${g.map(r => f(r.m.daBersaglio)).join(' · ')} · scivolata massima ${f(sciv)}`);
