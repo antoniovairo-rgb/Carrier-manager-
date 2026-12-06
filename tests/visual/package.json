@@ -122,6 +122,7 @@
     "pass-forward": "node pass-forward-test.mjs",
     "outcome-not-goal": "node outcome-not-goal-test.mjs",
     "ball-jump-census": "node ball-jump-census.mjs",
+    "salti-691": "CPM_SCENES=4 CPM_DT691=1 CPM_SALTO691=1 CPM_CPU691=3 node ball-jump-census.mjs",
     "gala": "node gala-2d.mjs",
     "gala-3d": "node gala-3d.mjs",
     "intervista": "node intervista-2d.mjs",

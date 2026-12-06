@@ -60,11 +60,28 @@ const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 
        (`playing`): le finestre d'esito degli highlight non cambiano (7.484) e la sequenza della partita e' identica a ogni
        velocita' (7.489, `match-speed-change`). `CPM_SPEED=1` torna a 1x. */
 const SPEED = String(process.env.CPM_SPEED || '2'), GLB = process.env.CPM_GLB !== '0';
-await page.addInitScript(([m, sp, glb]) => { window.__CPM_GLB = glb; window.__CPM_CINE = 1; window.__CPM_PRESENT = 1; window.__CPM_REC = true; if (m) window.__CPM_BJMIN = m; try { localStorage.setItem('cpm-devtools', '1'); localStorage.setItem('cpm-match-speed', sp); } catch (e) {} }, [+(process.env.CPM_BJMIN || 0), SPEED, GLB]);
+/* [giro 691 PO-831] DUE PROVOCAZIONI DEL BANCO, per provare che la separazione fra salto vero e campionamento vede davvero.
+   `CPM_DT691=1` → `__CPM_DTREAL`: il tempo di scena tiene il passo della parete (tetto 0,3 s invece di 0,05). Il pallone non
+     cambia velocita', cambia solo l'intervallo fra due campioni: e' la trappola del 7.360 fabbricata apposta. Le coppie >=6 u
+     che nascono cosi' devono finire tutte in «velocita' × intervallo», mai in «salto vero».
+   `CPM_SALTO691=1` → `__CPM_SALTO274`: un teletrasporto VERO di 25 u a meta' arco, una volta per scena, senza stacco. Deve
+     finire in «salto vero scoperto», attribuito alla provocazione (`prova274`, o l'arco che lo riprende nel fotogramma dopo). */
+const DT691 = process.env.CPM_DT691 === '1', SALTO691 = process.env.CPM_SALTO691 === '1';
+/* [giro 691] `CPM_DT691=1` rallenta ANCHE la CPU della pagina (`CPM_CPU691`, default 4x, Emulation.setCPUThrottlingRate):
+   col tetto di 0,05 s di scena un arco del gioco fa 0,6-1,6 u per fotogramma (misurato) e nessuna coppia di moto continuo arriva
+   a 6 u da sola. Con fotogrammi lunghi e il tempo di scena che li segue (fino a 0,3 s) lo stesso pallone, alla stessa velocita',
+   fa coppie da 6 u e oltre: la trappola del 7.360 alla soglia vera. */
+/* E ABBASSA LA SOGLIA a 2 u (coppia e varco): misurato col rallentamento 3x, il passo dell'arco nelle scene arriva a 3 u per
+   fotogramma e non oltre (gli archi degli highlight sono lenti: rampa `slow` dell'esito), quindi a 6 u il braccio non avrebbe
+   coppie di moto continuo da giudicare. A 2 u ne ha: la separazione deve chiamarle «velocita'», mai «salto». */
+const SOGLIA = +(process.env.CPM_SOGLIA691 || (DT691 ? 2 : 6));
+if (DT691 && !process.env.CPM_BJMIN) process.env.CPM_BJMIN = String(SOGLIA);
+if (DT691) { try { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +(process.env.CPM_CPU691 || 4) }); } catch (e) { console.log('⚠ rallentamento CPU non applicato: ' + String(e.message).slice(0, 80)); } }
+await page.addInitScript(([m, sp, glb, dtr, sal]) => { window.__CPM_GLB = glb; window.__CPM_CINE = 1; window.__CPM_PRESENT = 1; window.__CPM_REC = true; if (m) window.__CPM_BJMIN = m; if (dtr) window.__CPM_DTREAL = 1; if (sal) window.__CPM_SALTO274 = 1; try { localStorage.setItem('cpm-devtools', '1'); localStorage.setItem('cpm-match-speed', sp); } catch (e) {} }, [+(process.env.CPM_BJMIN || 0), SPEED, GLB, DT691, SALTO691]);
 await openMatch(page, port, { skipLoadAll: true });
 await sleep(700);
 
-const salti = [];
+const salti = [], letture = [];
 /* accumulatori del varco: vanno svuotati PRIMA di ogni `page.goto`, che li azzererebbe */
 let fonti = [], visti = 0, partite = 1;
 const raccogli = async () => {
@@ -73,7 +90,55 @@ const raccogli = async () => {
     fonti = fonti.concat(d.f); visti += d.n;
   } catch (_e) {}
 };
-const riapri = async () => { await raccogli(); await openMatch(page, port, { skipLoadAll: true }); await sleep(700); partite++; };
+/* [giro 691 PO-831] L'ANELLO SI LEGGE SCENA PER SCENA, NON «LA CHIAVE PIU' ALTA». Misurato (traccia delle finestre lette): gli
+   highlight si incatenano in meno di 1,5 s, e quando la sonda leggeva l'anello la chiave piu' alta era spesso gia' quella della
+   scena DOPO — la sonda guardava i primi 3-4 s (30 campioni) della scena successiva, cioe' la sua apertura, e la scena appena
+   giocata non la guardava nessuno. Ecco perche' l'elenco era fatto quasi solo di riposizionamenti d'apertura. Ora ogni scena
+   chiusa (chiave < della piu' alta) si legge una volta, intera; la piu' alta si legge solo prima di riaprire e alla fine.
+   Le coppie si abbinano al varco qui in node: il varco si svuota a ogni lettura (tetto di 300 voci per pagina) e le sue voci
+   restano in `vPag` finche' la pagina non si riapre (il tempo `t` riparte da zero a ogni navigazione). */
+let lastK = -1, vPag = [];
+const leggiAnello = async (finale) => {
+  let r = null;
+  try { r = await page.evaluate(([SOGLIA, GAP, lastK, finale]) => {
+    const vv = (window.__CPM_BJ478 || []).splice(0);
+    const snap = window.__CPM_WATCH_SNAP && window.__CPM_WATCH_SNAP();
+    if (!snap || !snap.samples || !snap.samples.length) return { vv, gruppi: [] };
+    const S = snap.samples, ks = [...new Set(S.map(s => s.sk).filter(k => k != null && k >= 0))];
+    if (!ks.length) return { vv, gruppi: [] };
+    const kMax = Math.max(...ks), gruppi = [];
+    for (const k of ks.sort((x, y) => x - y)) {
+      if (k <= lastK || (k === kMax && !finale)) continue;
+      const W = S.filter(s => s.sk === k), out = [];
+      for (let i = 1; i < W.length; i++) {
+        const a = W[i - 1], b2 = W[i], dt = (b2.t - a.t) / 1000;
+        /* ⚠️ IL PALLONE NELL'ANELLO SI CHIAMA `x,y,z` — NON `bx,bz` (lezione della prima stesura: zero salti finti). */
+        if (dt <= 0 || dt > GAP || a.x == null || b2.x == null) continue;/* [giro 691] GAP 0,5 s; 2 s col rallentamento: un fotogramma lungo non e' un buco della registrazione */
+        const d = Math.hypot(b2.x - a.x, (b2.z - a.z) || 0);
+        if (d >= SOGLIA) out.push({ d: +d.toFixed(1), dt: Math.round(dt * 1000), ta: a.t, tb: b2.t, x: +b2.x.toFixed(1), z: +(b2.z || 0).toFixed(1), fa: a.f | 0, fb: b2.f | 0, hx: +(b2.hx || 0).toFixed(1), ws: b2.ws | 0 });
+      }
+      gruppi.push({ k, n: W.length, t0: Math.round(W[0].t), t1: Math.round(W[W.length - 1].t), out });
+    }
+    return { vv, gruppi };
+  }, [SOGLIA, DT691 ? 2 : 0.5, lastK, finale]); } catch (_e) { return; }
+  if (!r) return;
+  fonti = fonti.concat(r.vv); vPag = vPag.concat(r.vv);
+  for (const g of r.gruppi) {
+    lastK = Math.max(lastK, g.k); letture.push({ k: g.k, n: g.n, t0: g.t0, t1: g.t1, finale });
+    if (g.n < 8) continue;
+    for (const c of g.out) {
+      /* [giro 691 PO-831] IL TEMPO NELLA COPPIA. L'anello scrive il pallone in TESTA al fotogramma (prima degli scrittori), il varco
+         lo giudica in CODA allo stesso fotogramma: la coppia a→b e' il moto del fotogramma che inizia in a, e il varco di quel
+         fotogramma ha t in [a.t, b.t). Da li' il tempo di SCENA del fotogramma (`dts`, tetto 0,05 s: il pallone vive sul tempo
+         di scena, non su quello di parete), lo scrittore e lo stato dell'arco (lunghezza `al`, durata `ad`). */
+      const V = vPag.filter(v => v.t >= c.ta - 1 && v.t < c.tb && (v.sk == null || v.sk === g.k));
+      const v = V.length ? V[V.length - 1] : null;
+      salti.push({ scena: g.k, partita: partite, ...c, ta: Math.round(c.ta), tb: Math.round(c.tb), nv: V.length,
+        v: v ? { d: v.d, t: v.t, src: v.src, tutti: v.tutti, dts: v.dt, ar: v.ar, al: v.al, ad: v.ad, aT: v.aT, aT0: v.aT0, mask: !!v.mask, nascosto: !!v.nascosto, ph: v.ph, prima: v.prima || null } : null });
+    }
+  }
+};
+const riapri = async () => { await leggiAnello(true); await raccogli(); await openMatch(page, port, { skipLoadAll: true }); await sleep(700); partite++; lastK = -1; vPag = []; };
 
 let secchi = 0, scene = 0, tasti = 0, attese = 0;
 const NO_G446 = process.env.CPM_NO_G446 === '1';
@@ -123,38 +188,48 @@ while (scene < TARGET && Date.now() - t0run < BUDGET_MS) {
   await page.waitForFunction(() => { try { return !window.__CPM_PHASE || window.__CPM_PHASE() !== 'hl_result'; } catch (e) { return true; } }, { timeout: 25000 }).catch(() => {});
   scene++;
   await sleep(250);
-  const r = await page.evaluate(() => {
-    const snap = window.__CPM_WATCH_SNAP && window.__CPM_WATCH_SNAP();
-    if (!snap || !snap.samples || !snap.samples.length) return null;
-    const S = snap.samples, ks = S.map(s => s.sk).filter(k => k != null && k >= 0);
-    if (!ks.length) return null;
-    const k = Math.max(...ks), W = S.filter(s => s.sk === k);
-    if (W.length < 8) return null;
-    const out = [];
-    for (let i = 1; i < W.length; i++) {
-      const a = W[i - 1], b2 = W[i], dt = (b2.t - a.t) / 1000;
-      /* ⚠️ IL PALLONE NELL'ANELLO SI CHIAMA `x,y,z` — NON `bx,bz`. La prima stesura leggeva `bx`, che
-         non esiste, e saltava ogni campione in silenzio: zero salti su quattro scene, cioe' un verde
-         che non voleva dire niente. Verificato stampando le chiavi di un campione prima di fidarsi. */
-      if (dt <= 0 || dt > 0.5 || a.x == null || b2.x == null) continue;
-      const d = Math.hypot(b2.x - a.x, (b2.z - a.z) || 0);
-      if (d >= 6) out.push({ d: +d.toFixed(1), dt: Math.round(dt * 1000), x: +b2.x.toFixed(1), z: +(b2.z || 0).toFixed(1),
-        fa: a.f | 0, fb: b2.f | 0, hx: +(b2.hx || 0).toFixed(1) });
-    }
-    return { k, n: W.length, out };
-  });
-  if (r && r.out.length) for (const s of r.out) salti.push({ scena: r.k, ...s });
+  await leggiAnello(false);
 }
 /* [7.478.0] LA SORGENTE, non la dimensione. L'anello del testimone dice QUANTO salta il pallone ma non chi
    lo sposta, e la sua finestra (una sola chiave-scena) esclude proprio l'apertura di scena a cui la prima
    passata aveva attribuito i salti. Il varco `__CPM_BJ478` e' scritto dal render-loop accanto a ogni
    riassegnazione secca del pallone e letto a fine fotogramma, con lo stato dello stacco nero. */
+await leggiAnello(true);
 await raccogli();/* ultima raccolta: quella della partita in corso, che nessuna riapertura ha svuotato */
 await b.close(); srv.close();
 
-const bit = f => [(f & 1) ? 'arco' : '', (f & 2) ? 'post-arco' : '', (f & 4) ? 'build-up' : '', (f & 8) ? 'in-scena' : ''].filter(Boolean).join('+') || '—';
+if (process.env.CPM_DUMP691) { const fs = await import('node:fs'); fs.writeFileSync(process.env.CPM_DUMP691, JSON.stringify({ salti, fonti, letture }, null, 1)); }
+const bit = f => [(f & 1) ? 'arco' : '', (f & 2) ? 'post-arco' : '', (f & 4) ? 'build-up' : '', (f & 8) ? 'in-scena' : '', (f & 16) ? 'STACCO' : ''].filter(Boolean).join('+') || '—';/* [giro 691] il bit 16 (maschera di taglio, 7.528) non veniva stampato: l'elenco diceva «in-scena» anche per i salti dentro lo stacco */
+/* [giro 691 PO-831] SALTO VERO O VELOCITA' × INTERVALLO. Ogni coppia dell'anello porta il suo tempo di parete (ta→tb) e, dal varco
+   dello stesso fotogramma, il tempo di SCENA (`dts`, quello con cui il gioco muove il pallone) e lo scrittore. Il passo che lo
+   scrittore puo' fare in quel tempo e' la velocita' dell'arco (lunghezza/durata) per l'arco, e 34 u/s per gli altri (il tetto
+   dell'inseguitore, il piu' veloce degli scrittori continui) — mai la parete: a 4 fotogrammi al secondo 83-403 ms di parete sono
+   comunque 0,05 s di scena. Una coppia entro 1,5 volte quel passo (+0,5 u) e' velocita' × intervallo; oltre e' un salto vero,
+   coperto se cade dentro lo stacco (maschera del varco, primo fotogramma dopo il campo 2D, o bit 16 dell'anello), scoperto se no.
+   Una coppia senza il varco del suo fotogramma NON e' giudicata. Rosso `CPM_NO_G691=1` = la lettura di prima: ogni coppia
+   >=6 u e' un salto, senza tempo di scena ne' stacco. */
+const NO_G691 = process.env.CPM_NO_G691 === '1';
+const VCONT691 = 34;
+/* scrittori che muovono il pallone a passi (arco, inseguimento, conduzione, avvicinamento, voli d'attesa): solo loro possono
+   fare «velocita' × intervallo». Gli altri (scena, consegna, fine del build-up, ricevente, prova…) lo RIASSEGNANO. */
+const CONTINUI691 = new Set(['arco', 'inseguitore', 'portatore', 'addosso', 'raccolta90', 'avanzata773', 'portatore31', 'fermo', 'passo364', 'continuo', 'volo274', 'volo274t', 'avvicinamento', 'ricevente-cross', 'buildup-volo', 'testa']);
+const classe = s => {
+  const v = s.v;
+  if (NO_G691) return 'vero-scoperto';
+  if (!v) return 'non-giudicato';
+  const arco = (v.ar || v.src === 'arco') && v.al && v.ad;
+  const passo = (arco ? v.al / v.ad : VCONT691) * (v.dts || 0.05);
+  s.passo = +passo.toFixed(2); s.vs = Math.round(s.d / (v.dts || 0.05));
+  if (v.mask || v.nascosto || (s.fb & 16)) return 'vero-coperto';/* dentro lo stacco: il giocatore non lo vede, qualunque sia la causa */
+  if ((arco || CONTINUI691.has(v.src)) && s.d <= 1.5 * passo + 0.5) return 'velocita';
+  return 'vero-scoperto';
+};
+for (const s of salti) s.cl = classe(s);
+const daProva = s => !!(s.v && (s.v.src === 'prova274' || /prova274/.test(s.v.tutti || '') || (s.v.prima && /prova274/.test(s.v.prima.s || ''))));
 console.log(`\n=== ${salti.length} salti (>=6u in un fotogramma) su ${scene} scene ===`);
-for (const s of salti.slice(0, 30)) console.log(`  ${String(s.d).padStart(5)}u in ${String(s.dt).padStart(3)}ms → x ${String(s.x).padStart(6)} z ${String(s.z).padStart(6)} · prima: ${bit(s.fa).padEnd(22)} dopo: ${bit(s.fb)}`);
+for (const s of salti.slice(0, 40)) console.log(`  ${String(s.d).padStart(5)}u · parete ${String(s.ta).padStart(7)}→${String(s.tb).padStart(7)} ms (${String(s.dt).padStart(3)}) · scena ${s.v ? (s.v.dts * 1000).toFixed(0).padStart(3) + ' ms' : '   ? '} · passo ${s.passo != null ? String(s.passo).padStart(5) : '    ?'}u · ${(s.v ? s.v.src : '(varco assente)').padEnd(14)} · ${s.cl.padEnd(13)} · x ${String(s.x).padStart(6)} z ${String(s.z).padStart(6)} · dopo: ${bit(s.fb)}`);
+{ const per = {}; for (const s of salti) per[s.cl] = (per[s.cl] || 0) + 1;
+  console.log(`\n=== separazione [giro 691]: ${['vero-coperto', 'vero-scoperto', 'velocita', 'non-giudicato'].map(k => `${k} ${per[k] || 0}`).join(' · ')} su ${salti.length} coppie${NO_G691 ? ' · BRACCIO ROSSO CPM_NO_G691 (lettura di prima)' : ''}${DT691 ? ' · provocato: tempo di scena reale' : ''}${SALTO691 ? ' · provocato: salto vero' : ''} ===`); }
 if (salti.length) {
   const perX = {};
   for (const s of salti) { const k = Math.round(s.x); perX[k] = (perX[k] || 0) + 1; }
@@ -184,6 +259,20 @@ for (const e of errs.slice(0, 3)) console.log('  ⚠ pageerror: ' + e);
 /* [giro 632] il pavimento e' il bersaglio intero (era la meta'): «tutte e 26 le scene», parole del PO */
 const MIN_SCENE = Math.max(3, TARGET);
 console.log(`\ncopertura: ${scene}/${TARGET} scene giocate su ${partite} partite · ${visti} fotogrammi visti dal varco · piazzati portati alla scelta col tasto 0: ${tasti} · attese di 30 s senza scena: ${attese} · velocita' ${SPEED}x · GLB ${GLB ? 'acceso' : 'SPENTO'} · ${Math.round((Date.now() - t0run) / 1000)} s su un tetto di ${Math.round(BUDGET_MS / 1000)} s${NO_G632 ? ' · BRACCIO ROSSO CPM_NO_G632 (tetto di prima)' : ''}${NO_G446 ? ' · BRACCIO ROSSO CPM_NO_G446 (attesa di prima)' : ''}`);
+/* [giro 691] il giudizio della separazione. Senza provocazioni: nessun salto vero scoperto e nessuna coppia non giudicata.
+   Con le provocazioni: ogni salto vero scoperto viene dalla prova; se e' stata chiesta, la prova c'e'; e il tempo di scena reale
+   ha prodotto almeno una coppia di velocita' × intervallo (altrimenti la provocazione non ha provocato e il braccio non vale). */
+{ const sc = salti.filter(s => s.cl === 'vero-scoperto'), ng = salti.filter(s => s.cl === 'non-giudicato');
+  /* il giudizio resta alla soglia vera (6 u): sotto, a soglia abbassata, ci sono anche gli armi dell'arco (sorgente dell'arco a 2-3 u
+     dal pallone, misurato), veri ma sotto la soglia del censimento — si stampano, non si giudicano */
+  const estranei = sc.filter(s => s.d >= 6 && !(SALTO691 && daProva(s))), prove = sc.filter(s => SALTO691 && daProva(s)).length, vel = salti.filter(s => s.cl === 'velocita').length;
+  const motivi = [];
+  if (estranei.length) motivi.push(`${estranei.length} salti veri SCOPERTI (${estranei.slice(0, 4).map(s => `${s.d}u ${s.v ? s.v.src : '?'}`).join(', ')})`);
+  if (ng.length) motivi.push(`${ng.length} coppie senza il varco del loro fotogramma (non giudicate)`);
+  if (SALTO691 && !prove) motivi.push('salto provocato non visto');
+  if (DT691 && vel < 5) motivi.push('tempo di scena reale con meno di 5 coppie di velocita\' × intervallo (' + vel + '): la provocazione non ha provocato');
+  if (motivi.length) { console.log(`\ncopertura: ${scene}/${TARGET} scene · ${visti} fotogrammi visti`); console.log(`❌ SEPARAZIONE [giro 691]: ${motivi.join(' · ')}${NO_G691 ? ' · BRACCIO ROSSO CPM_NO_G691' : ''}`); process.exit(1); }
+  console.log(`separazione [giro 691] ✅ salti veri scoperti fuori dalle prove: 0 · non giudicate: 0${SALTO691 ? ` · prove viste ${prove}` : ''}${DT691 ? ` · coppie di velocita' × intervallo ${vel}` : ''}`); }
 if (!visti) { console.log('❌ CIECO: il varco non ha guardato nessun fotogramma — la misura non esiste, non e\' un «nessun salto»'); process.exit(2); }
 if (scene < MIN_SCENE) { console.log(`❌ COPERTURA INSUFFICIENTE: ${scene} scene su un minimo di ${MIN_SCENE} — «nessun salto» su cosi' poco non e' un risultato`); process.exit(2); }
 console.log('✅ misura valida');
