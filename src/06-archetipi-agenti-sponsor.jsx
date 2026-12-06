@@ -306,8 +306,21 @@ function agentHirePatch(p,fee,amb,archId,nomeSc){
   if(_ag&&amb&&typeof agentRemember==="function")_ag.memory=agentRemember(_ag.memory,{k:"ambizione",v:amb});
   return{..._np,
     agent:_ag||undefined,
-    agentPlan:(typeof agentPlanFor==="function")?agentPlanFor(_np,p.season||1):null};
+    agentPlan:pianoAgente673(_np,p.season||1)};
 }
+/* [giro 673 PO-819] IL PIANO DEL PROCURATORE SI SCRIVE ALL'INGAGGIO. `agentPlanFor` vive DENTRO CareerApp:
+   da qui `typeof agentPlanFor` era sempre "undefined" e ogni ingaggio (anche il cambio dal catalogo) lasciava
+   `agentPlan:null`; la scheda allora ricalcolava il piano dal valore di OGGI a ogni apertura e mostrava sempre
+   «+€0». Questa e' l'unica formula (CareerApp vi delega); solo per i pro, come la migration: l'U18 resta com'era.
+   Rosso `__CPM_NO_G673` = comportamento di prima (piano nullo). */
+function pianoAgente673(p,s){
+  if(typeof window!=='undefined'&&window.__CPM_NO_G673)return null;
+  if(!p||(p.proStatus||"u18")!=="pro")return null;
+  return calcPianoAgente673(p,s);
+}
+function calcPianoAgente673(p,s){const v=Math.max(0.1,p.value||0.5);const age=p.age||20;
+  const mult=age<=23?1.35:age<=27?1.2:age<=30?1.08:1.0;
+  return{season:s||p.season||1,base:Math.round(v*100)/100,target:Math.round(v*mult*100)/100,hold:mult===1.0};}
 function agentHireFee(p){return Math.max(500,Math.round((p&&p.contract&&p.contract.wage)||0));}
 
 /* Il reminder, con l'anti-spam della §12 dentro la regola invece che nell'UI: la prima volta si

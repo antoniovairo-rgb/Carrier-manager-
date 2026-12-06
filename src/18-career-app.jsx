@@ -2367,9 +2367,14 @@ const getThisWeekMatchday=()=>{
   /* [7.40.0 §9.7] IL PIANO DEL PROCURATORE — target di VALUTAZIONE a baseline di stagione: campo lazy
      p.agentPlan {season,base,target,hold} scritto al rollover (+ init in migration per i save esistenti);
      moltiplicatore dall'età (giovane cresce, veterano difende). Verdetto al rollover: centrato → +2 popolarità. */
-  const agentPlanFor=(p,seasonOverride)=>{const v=Math.max(0.1,p.value||0.5);const age=p.age||20;
-    const mult=age<=23?1.35:age<=27?1.2:age<=30?1.08:1.0;
-    return{season:seasonOverride||p.season||1,base:Math.round(v*100)/100,target:Math.round(v*mult*100)/100,hold:mult===1.0};};
+  const agentPlanFor=(p,seasonOverride)=>calcPianoAgente673(p,seasonOverride);/* [giro 673] formula unica in src/06 */
+  /* [giro 673 PO-819] rete di sicurezza: un pro con procuratore e senza piano della stagione (ingaggio da un percorso
+     che non lo scrive, carriera creata a meta' stagione) riceve il piano UNA volta, sul valore di quel momento:
+     la scheda non lo ricalcola piu' a ogni apertura. Rosso `__CPM_NO_G673`. */
+  useEffect(()=>{try{if(typeof window!=='undefined'&&window.__CPM_NO_G673)return;
+    if(player&&(player.proStatus||"u18")==="pro"&&player.hasAgent&&(!player.agentPlan||player.agentPlan.season!==(player.season||1)))
+      setPlayer(p=>((p.proStatus||"u18")==="pro"&&p.hasAgent&&(!p.agentPlan||p.agentPlan.season!==(p.season||1)))?{...p,agentPlan:calcPianoAgente673(p,p.season||1)}:p);
+  }catch(_e){}},[player&&player.hasAgent,player&&player.proStatus,player&&player.season,player&&player.agentPlan]);
   const agentPlanOutcome=(p)=>{const ap=p.agentPlan;if(!p.hasAgent||!ap||ap.season!==(p.season||1))return null;/* niente agente ⇒ niente piano */
     const ok=(p.value||0)>=ap.target;const _f=(v)=>v>=1?String(Math.round(v*10)/10)+"M":Math.round(v*1000)+"k";
     return{ok,dPop:ok?2:0,log:ok?`🤵 Il procuratore esulta: valutazione a €${_f(ap.target)} come da piano — il telefono squilla.`:`🤵 Il piano del procuratore (€${_f(ap.target)}) resta sulla lavagna: «ci arriviamo, serve continuità».`};};
