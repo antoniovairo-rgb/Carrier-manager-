@@ -27,7 +27,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const srv = await startServer(); const b = await launchBrowser();
   const R = await falli631(b, srv.address().port, { flags: process.env.CPM_FLAG || '', clip: process.env.CPM_CLIP ? process.env.CPM_CLIP.split(',') : CLIP631, rip: +(process.env.CPM_RIP || 1) });
   for (const x of R.righe) { console.log(`  ${x.forzata.padEnd(19)} suonata ${String(x.clip).padEnd(19)} fotogrammi ${String(x.n).padEnd(3)} piede-gambe min ${x.gmin == null ? '—' : x.gmin.toFixed(2)} u (clip a ${x.tG}) · fotogrammi entro 0,3 u ${x.entro03} · piede-pallone min ${x.pmin == null ? '—' : x.pmin.toFixed(2)} u · tocco a ${x.tocchi.join(',') || '—'} s · quando l'eroe cade piede-gambe ${x.pgCaduta == null ? '—' : x.pgCaduta.toFixed(2)} u (sonda, clip a ${x.tCaduta}) · ${x.cadutaGioco == null ? '—' : x.cadutaGioco.toFixed(2)} u (gioco)`);
-    if (process.env.CPM_DUMP) for (const r of x.righe) console.log('     cad', r.cad, 't', r.t, 'w', r.w, 'pg', r.pg, 'pp', r.pp, 'piede', r.fpx, r.fpz, r.fpy, 'gamba', r.ex, r.ez, 'pallone', r.bx, r.bz); }
+    if (process.env.CPM_DUMP) for (const r of x.righe) console.log('     cad', r.cad, 't', r.t, 'w', r.w, 'pg', r.pg, 'gfy', r.gfy, 'L', r.fyL, 'R', r.fyR, 'pp', r.pp, 'piede', r.fpx, r.fpz, r.fpy, 'gamba', r.ex, r.ez, 'pallone', r.bx, r.bz); }
   console.log('errori', R.errori.length, R.errori[0] || '', '| glb', R.glb);
   await Promise.race([b.close(), new Promise(r => setTimeout(r, 5000))]); srv.close(); setTimeout(() => process.exit(0), 200);
 }
