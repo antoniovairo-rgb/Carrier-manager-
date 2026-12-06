@@ -34,7 +34,7 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
     } catch (e) { R.err = String(e); } if (window.__CPM_R598 === R) requestAnimationFrame(L); }; requestAnimationFrame(L); }, SCIV598.source);
   if (scene === 'auto' || typeof scene === 'number') { const per = typeof scene === 'number' ? scene : 4; scene = await page.evaluate((per) => { const by = {}; SITUATIONS.forEach((s, i) => { try { const h = deriveHL(s, (s.actions || [])[0]); const t = h && (h.type || h.hlType); if (s.type === 'def') (by.def = by.def || []).push(i); else if (t) (by[t] = by[t] || []).push(i); } catch (e) {} });
       const out = []; for (const t of ['pass', 'dribble', 'shot', 'def']) { const L = by[t] || []; const passo = Math.max(1, Math.floor(L.length / per)); for (let k = 0; k < per && k * passo < L.length; k++) out.push(L[k * passo]); } return out; }, per); }
-  const giri = []; const visti626 = new Map(); const tetti = [], attese = [];
+  const giri = []; const visti626 = new Map(); const tetti = [], attese = []; const pos683 = [];
   if (tempoScena) await page.evaluate(() => { const C = window.__CPM_SC663 = { s: 0, fr: 0, w0: performance.now() }; let last = performance.now(); const L = (now) => { const raw = (now - last) / 1000; last = now; if (!window.__CPM_FROZEN) { C.s += Math.min(Math.max(raw, 0), 0.05); C.fr++; } requestAnimationFrame(L); }; requestAnimationFrame(L); });
   for (const gi of scene) for (const es of esiti) {
     const n0 = await page.evaluate(() => window.__CPM_R598.righe.length);
@@ -51,6 +51,8 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
       if (!fuori) tetti.push(`gi${gi}/${es}`); attese.push(+((await sc()) - s1).toFixed(2));
     } else {
     await forceSituation(page, gi, { settle: 900, choose: true }); await sleep(1500);
+    pos683.push(await page.evaluate((k) => { const mp = (window.__CPM_MP && window.__CPM_MP()) || []; const av = mp.filter(q => q && q.t === 'away' && !q.gk); /* [giro 683] stato LOGICO alla scelta */
+      return { k, ax: av.length ? +(av.reduce((a, q) => a + q.x, 0) / av.length).toFixed(1) : null, mp: mp.map(q => q ? [q.x, q.y] : null) }; }, t626));
     await page.evaluate((e) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(0); }, es);
     const t0 = Date.now(); while (Date.now() - t0 < attesa) { await sleep(300); const ph = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()); if (ph !== 'hl_result' && Date.now() - t0 > 1500) break; }
     }
@@ -58,7 +60,7 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
   }
   const R = await page.evaluate(() => ({ g654: window.__CPM_G654 || [], g631: window.__CPM_G631, r638: window.__CPM_R638, int640: (window.__CPM_INT640 || []).map(({ m, ...x }) => x), fin626: window.__CPM_FIN626, dev628: window.__CPM_DEV628 || [], p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
   const sc663 = tempoScena ? await page.evaluate(() => ({ s: window.__CPM_SC663.s, fps: window.__CPM_SC663.fr / ((performance.now() - window.__CPM_SC663.w0) / 1000) })) : null;
-  await ctx.close(); return { glb, errori, giri, scene, tetti, attese, fps: sc663 ? +sc663.fps.toFixed(1) : null, ...R };
+  await ctx.close(); return { glb, errori, giri, scene, pos683, tetti, attese, fps: sc663 ? +sc663.fps.toFixed(1) : null, ...R };
 }
 /* un «intervento» = stesso giro, stesso corpo, stessa clip; peso >= 0,5 */
 export function interventi598(righe) {
