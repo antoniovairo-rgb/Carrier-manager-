@@ -38,8 +38,24 @@ export async function ritiro(b, port, tod, flags, fotoMax) { const w = { __CPM_G
   const { ctx, page, err } = await apriRitiro(b, port, w); try { await attendiPronta(page);
     await page.waitForFunction(() => { const D = window.__CPM_R481_DBG; return D && D.uomini.length && D.uomini.every(u => { const h = u.av.userData.cpmNativeHair; return h && h.applied; }); }, null, { timeout: 60000 }).catch(() => {});
     await vaiAllaFoto(page); await sleep(3000);
-    await page.waitForFunction(() => { const D = window.__CPM_R481_DBG; return D && D.uomini.every(u => { const U = u.av.userData.testa470; return !u.av.userData.chi240 || !u.av.userData.chi240.nome || (U && U.pronta); }); }, null, { timeout: 90000 }).catch(() => {});
-    const r = await misuraScena(page, 'ritiro', 3, fotoMax); r.err = err.slice(0, 3); return r; } finally { await ctx.close(); } }
+    const attesa = await attendiTeste(page);
+    const r = await misuraScena(page, 'ritiro', 3, fotoMax); r.err = err.slice(0, 3); r.attesa = attesa; return r; } finally { await ctx.close(); } }
+
+/* [giro 681 · PO-809] le teste cotte del ritiro arrivano una alla volta: misurato 71 s (verde) e 84-86 s (rosso, o banco carico) dopo la foto,
+   contro un'attesa FISSA di 90 s → sotto carico l'ultima testa restava cruda e il braccio usciva «non giudicato» (11 < 12). Ora si aspetta
+   l'EVENTO: finche' ogni corpo con nome ha la sua testa, con un tetto solo se il conto delle teste pronte non cresce per 90 s (cottura ferma)
+   e uno assoluto di 360 s. Restituisce {pronte, totale, ms, esito}. CPM_NO_G681=1 = l'attesa fissa di prima (90 s, braccio di confronto). */
+export async function attendiTeste(page) { const t0 = Date.now();
+  const conta = () => page.evaluate(() => { const D = window.__CPM_R481_DBG; if (!D) return null; let n = 0, ok = 0; for (const u of D.uomini) { const d = u.av.userData; if (!d.chi240 || !d.chi240.nome) continue; n++; if (d.testa470 && d.testa470.pronta) ok++; } return { n, ok }; }).catch(() => null);
+  if (process.env.CPM_NO_G681 === '1') { await page.waitForFunction(() => { const D = window.__CPM_R481_DBG; return D && D.uomini.every(u => { const U = u.av.userData.testa470; return !u.av.userData.chi240 || !u.av.userData.chi240.nome || (U && U.pronta); }); }, null, { timeout: 90000 }).catch(() => {});
+    const c = await conta() || { n: 0, ok: 0 }; return { pronte: c.ok, totale: c.n, ms: Date.now() - t0, esito: 'attesa fissa 90 s (CPM_NO_G681)' }; }
+  let ult = -1, tUlt = Date.now(), c = null;
+  for (;;) { c = await conta(); const ora = Date.now();
+    if (c && c.n > 0 && c.ok >= c.n) return { pronte: c.ok, totale: c.n, ms: ora - t0, esito: 'tutte' };
+    const ok = c ? c.ok : -1; if (ok > ult) { ult = ok; tUlt = ora; }
+    if (ora - tUlt > 90000) return { pronte: c ? c.ok : 0, totale: c ? c.n : 0, ms: ora - t0, esito: 'cottura ferma da 90 s' };
+    if (ora - t0 > 360000) return { pronte: c ? c.ok : 0, totale: c ? c.n : 0, ms: ora - t0, esito: 'tetto 360 s' };
+    await sleep(1000); } }
 
 export async function partita(b, port, tod, flags, fotoMax) {
   const ctx = await b.newContext({ viewport: { width: 800, height: 450 }, serviceWorkers: 'block' }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(String(e.message).slice(0, 160)));
