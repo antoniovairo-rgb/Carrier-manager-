@@ -4,8 +4,8 @@
    Uso: node misura-640.mjs · CPM_SCENE=18,47,111,158,47,47,47 · CPM_FLAG=__CPM_NO_G640 */
 import { startServer, launchBrowser } from './lib/harness.mjs';
 import { scene598, interventi598 } from './misura-598.mjs';
-export async function sequenza640(b, port, { flags = '', scene = [18, 47, 111, 158, 47, 47, 47] } = {}) {
-  const R = await scene598(b, port, { flags, scene, esiti: ['fail'], nome: 'Piede640' });
+export async function sequenza640(b, port, { flags = '', scene = [18, 47, 111, 158, 47, 47, 47], ...extra } = {}) { /* [giro 663] extra: tempoScena/prima/tetto */
+  const R = await scene598(b, port, { flags, scene, esiti: ['fail'], nome: 'Piede640', ...extra });
   const I = interventi598(R.righe); const pf = I.filter(x => !x.e && x.src === 'passfail' && x.n >= 3);
   return { R, I, pf, int: (R.int640 || []).filter(x => x.int) };
 }
