@@ -32,6 +32,7 @@ async function nuovaPagina0() {
   page._errs = []; page.on('pageerror', e => page._errs.push(String(e.message).slice(0, 140)));
   await page.addInitScript(INIT);
   if (process.env.CPM_ROSSO) await page.addInitScript(() => { window.__CPM_NO_G226 = 1; });
+  if (process.env.CPM_NO665) await page.addInitScript(() => { window.__CPM_NO_G665 = 1; }); /* [giro 665] braccio «prima» della corsa a chiudere */
   await openMatch(page, port);
   await page.waitForFunction(() => window.__CPM_GLB_READY === true, null, { timeout: 60000 }).catch(() => {});
   page._glb = await page.evaluate(() => window.__CPM_GLB_READY === true);
