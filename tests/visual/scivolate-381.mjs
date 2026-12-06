@@ -16,12 +16,20 @@
        animati del walkout (ogni AnimationMixer: 22 giocatori, 3 arbitri, quarto uomo, 19 bambini), nessuno suona `jog`.
    (F) la fila — VERDE: walkout visto, almeno 40 corpi animati, nessuna clip `jog` attiva, nessun corpo con locomozione >= 0,3 da fermo
        (velocita' smussata < 0,3 u/s) per piu' di 1,5 s di fila. ROSSO (__CPM_NO_G381B rimette il difetto di PO-227): almeno 5 corpi
-       oltre 3 s. Uso: node scivolate-381.mjs · CPM_SOLO=verde|rosso */
+       oltre 3 s.
+   [giro 682 PO-879] (E) L'EROE IN SCIVOLATA — prima nessuna parte guardava l'eroe: gi18/gi19 sono dribbling (l'eroe non scivola mai), e
+       in gi31/gi168 l'eroe scivola con le varianti `mx-soccer-tackle*` (3 volte su 4 nel sorteggio), che (S) scartava per nome.
+       Ora l'eroe e' FORZATO su ogni clip del suo sorteggio (hook di sonda __CPM_VAR23_FORZA) in gi31 riuscita + gi168 fallita, e si
+       misurano solo le sue righe a meta' clip (tempo 0,3-0,7, peso >= 0,8). VERDE: ogni clip almeno 6 righe, p90 del punto piu' basso
+       del corpo <= 0,10 u. ROSSO (__CPM_NO_G381A + __CPM_NO_G682, nessuna riparazione): `slide-tackle` mediana >= 0,35 u e
+       `mx-soccer-tackle` p90 >= 0,25 u (misurati 0,68 e 0,351). Meno di 6 righe su una clip = NON GIUDICATO = rosso.
+   Uso: node scivolate-381.mjs · CPM_SOLO=verde|rosso */
 import { startServer, launchBrowser } from './lib/harness.mjs';
 import { scene381, riassumi381 } from './misura-381-scene.mjs';
 import { fila381 } from './misura-381-fila.mjs';
 const SOLO = process.env.CPM_SOLO || '';
 const SCENE = (process.env.CPM_SCENE || '18,19,31,168').split(',').map(Number);
+const CLIP_EROE = (process.env.CPM_CLIP_EROE || 'slide-tackle,mx-soccer-tackle,mx-soccer-tackle-2,mx-soccer-tackle-3').split(',');/* [giro 682] il sorteggio dell'intervento `tackle` dell'eroe: la base dei corpi CGTrader + le tre varianti Mixamo */
 const RAGGIO = 0.20;/* raggio del pallone (src/12, SphereGeometry 0,20): sotto, il piede tocca un pallone a terra; sopra il diametro, non puo' */
 const f = (x, n = 3) => x == null ? '—' : (+x).toFixed(n);
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); let esito = 0; const righe = [];
@@ -42,6 +50,18 @@ for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; co
   if (r.mid < 12 || r.corpi < 2) motivi.push(`S non giudicato: ${r.mid} righe da ${r.corpi} scivolate (servono 12 · 2)`);
   else if (!rosso && r.corpoP90 > 0.10) motivi.push(`S: p90 del corpo ${f(r.corpoP90)} u > 0,10`);
   else if (rosso && r.corpoMed < 0.35) motivi.push(`S: il rosso non riproduce (mediana ${f(r.corpoMed)} u, attesa >= 0,35)`);
+  /* E: l'eroe forzato su ogni clip della sua scivolata [giro 682] */
+  const E = await scene381(b, port, { flags: rosso ? '__CPM_NO_G381A,__CPM_NO_G682' : '', nome: 'Eroe682', piano: CLIP_EROE.flatMap(c => [[31, 'success', c], [168, 'fail', c]]) });
+  if (E.errori.length) motivi.push('errori di pagina (eroe): ' + E.errori[0]);
+  const eR = {}; for (const c of CLIP_EROE) eR[c] = E.righe.filter(x => x[2] && x[3] === c && x[4] >= 0.3 && x[4] <= 0.7 && x[5] >= 0.8 && x[6] != null).map(x => x[6]).sort((p, q) => p - q);
+  const q = (a, p) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * p))] : null;
+  console.log(`[${nome}] (E) eroe forzato: ${E.giri.join(' ')}`);
+  for (const c of CLIP_EROE) { const a = eR[c]; console.log(`[${nome}] (E) eroe in ${c}: ${a.length} righe a meta' clip · punto piu' basso del corpo mediana ${f(q(a, 0.5))} u · p90 ${f(q(a, 0.9))} · massimo ${f(q(a, 1))}`);
+    if (a.length < 6) { motivi.push(`E non giudicato: eroe in ${c} ${a.length} righe (servono 6)`); continue; }
+    if (!rosso && q(a, 0.9) > 0.10) motivi.push(`E: eroe in ${c} p90 ${f(q(a, 0.9))} u > 0,10`); }
+  if (rosso) { const st = eR['slide-tackle'], mt = eR['mx-soccer-tackle'];
+    if (st.length >= 6 && q(st, 0.5) < 0.35) motivi.push(`E: il rosso non riproduce su slide-tackle (mediana ${f(q(st, 0.5))} u, attesa >= 0,35)`);
+    if (mt.length >= 6 && q(mt, 0.9) < 0.25) motivi.push(`E: il rosso non riproduce su mx-soccer-tackle (p90 ${f(q(mt, 0.9))} u, atteso >= 0,25)`); }
   /* F: la fila */
   const F = await fila381(b, port, rosso ? '__CPM_NO_G381B' : '');
   const anim = F.corpi.filter(c => c.n > 0), jog = anim.filter(c => /(^|,)jog(,|$)/.test(c.clips)), lunghi = anim.filter(c => c.maxSt > 1.5), moltoLunghi = anim.filter(c => c.maxSt >= 3);
@@ -52,7 +72,7 @@ for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; co
   else if (!rosso) { if (jog.length) motivi.push(`F: ${jog.length} corpi con la clip jog`); if (lunghi.length) motivi.push(`F: ${lunghi.length} corpi con locomozione da fermo oltre 1,5 s`); }
   else if (moltoLunghi.length < 5) motivi.push(`F: il rosso non riproduce (${moltoLunghi.length} corpi oltre 3 s, attesi >= 5)`);
   /* braccio e motivo stampati per ultimi */
-  righe.push(motivi.length ? `✗ braccio ${nome}: ${motivi.join(' · ')}` : `✓ braccio ${nome}: ${rosso ? 'scivolate a mezz\'aria e corsa da fermi si riproducono senza le riparazioni' : 'scivolate sul prato, nessuno corre da fermo nella fila'}`);
+  righe.push(motivi.length ? `✗ braccio ${nome}: ${motivi.join(' · ')}` : `✓ braccio ${nome}: ${rosso ? 'scivolate a mezz\'aria (anche dell\'eroe) e corsa da fermi si riproducono senza le riparazioni' : 'scivolate sul prato (anche l\'eroe, su ogni sua clip), nessuno corre da fermo nella fila'}`);
   if (motivi.length) esito = 1; }
 console.log('\n' + righe.join('\n')); console.log(esito ? '\n❌ scivolate-381 ROSSO' : '\n✅ scivolate-381 VERDE (verde + rosso)');
 await Promise.race([b.close(), new Promise(r => setTimeout(r, 5000))]); srv.close(); setTimeout(() => process.exit(esito), 200);

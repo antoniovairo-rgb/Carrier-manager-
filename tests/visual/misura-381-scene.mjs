@@ -3,7 +3,9 @@
    hl_* il testimone __CPM_SCIV381 (src/12) da' per chi suona `tackle`/`slide-tackle`: punto piu' basso del CORPO INTERO sul prato,
    suola, distanza piede-pallone. Uso: node misura-381-scene.mjs  CPM_FLAG=__CPM_NO_G381A  CPM_SCENE=...  CPM_ESITO=fail|success */
 import { startServer, launchBrowser, installCdnRoutes, openMatch, forceSituation, sleep } from './lib/harness.mjs';
-export async function scene381(b, port, { flags = '', scene = null, esiti = ['success', 'fail'], nome = 'Scivola381', tetto = 0 } = {}) {
+export async function scene381(b, port, { flags = '', scene = null, esiti = ['success', 'fail'], nome = 'Scivola381', tetto = 0, piano = null } = {}) {
+  /* [giro 682 PO-879] `piano` = [[scena, esito, clip], ...]: ogni giro impone all'intervento `tackle` l'esecuzione `clip` (hook di sonda
+     __CPM_VAR23_FORZA, src/12 _scegliGesto23), cosi' l'eroe scivola con ognuna delle sue clip; clip null = sorteggio del gioco. */
   /* [giro 679 PO-794] il gioco legge l'esito forzato solo come `=== 'success'` (src/15): 'ok' valeva FALLITO, quindi le scene «ok»
      erano esiti falliti ripetuti. 'ok' resta accettato e tradotto (come misura-598, giro 619). */
   esiti = esiti.map(e => e === 'ok' ? 'success' : e);
@@ -19,13 +21,15 @@ export async function scene381(b, port, { flags = '', scene = null, esiti = ['su
       if (s && s.corpi && !window.__CPM_FROZEN && String(s.fase || '').indexOf('hl_') === 0) { R.fr++; for (const c of s.corpi) if (R.righe.length < 40000) R.righe.push([s.sk, c.i, c.eroe ? 1 : 0, c.clip, c.t, c.w, c.corpo, c.suola, c.piedePalla, c.pallaY, c.ry]); }
     } catch (e) { R.err = String(e); } if (window.__CPM_R381 === R) requestAnimationFrame(L); }; requestAnimationFrame(L); });
   const giri = [];
-  for (const gi of cand) for (const es of esiti) {
+  const giri0 = piano || cand.flatMap(gi => esiti.map(es => [gi, es, null]));
+  for (const [gi, es0, clip] of giri0) { const es = es0 === 'ok' ? 'success' : es0;
+    await page.evaluate((c) => { window.__CPM_VAR23_FORZA = c ? { tackle: c } : null; }, clip || null);
     const n0 = await page.evaluate(() => window.__CPM_R381.righe.length);
     await page.evaluate(() => { window.__CPM_FROZEN = false; });
     await forceSituation(page, gi, { settle: 900, choose: true }); await sleep(1500);
     await page.evaluate((e) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(0); }, es);
     const t0 = Date.now(); while (Date.now() - t0 < 9000) { await sleep(300); const ph = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()); if (ph !== 'hl_result' && Date.now() - t0 > 1500) break; }
-    const n1 = await page.evaluate(() => window.__CPM_R381.righe.length); giri.push(`gi${gi}/${es}:${n1 - n0}`);
+    const n1 = await page.evaluate(() => window.__CPM_R381.righe.length); giri.push(`gi${gi}/${es}${clip ? '/' + clip : ''}:${n1 - n0}`);
     if (tetto && n1 >= tetto) break;
   }
   const R = await page.evaluate(() => ({ fr: window.__CPM_R381.fr, righe: window.__CPM_R381.righe, err: window.__CPM_R381.err || null, t381: window.__CPM_T381 || null }));
