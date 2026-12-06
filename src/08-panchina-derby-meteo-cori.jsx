@@ -328,6 +328,8 @@ function titoloAllievo359(){return _g155("T359")?"Il ragazzo della Primavera":"I
    MATCH WEIGHT — importance of the match (1-10)
 ======================================== */
 function calcMatchWeight(player,opponentId,standings,week){
+  /* [giro 684 · PO-745] difetto provocato SOLO col banco (?cpmtest=1): peso sempre 1, come se il big match non esistesse. Guardiano npm run big-match-684. */
+  if(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_NO_G684)return 1;
   let w=1;
   if(isDerby(player.club?.id,opponentId))w+=3;
   // Ex-club memory
