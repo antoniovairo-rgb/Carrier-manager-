@@ -8,7 +8,7 @@ attaccatura, stempiatura, barba, baffi e colori si leggono dal ritratto, non da 
 E una seconda voce dal catalogo (campo «barba»): se la barba copre la MANDIBOLA (barba corta, barba piena) oppure no (rasato, baffi,
 pizzetto). Serve solo per i lati della testa, che il ritratto non mostra: quanta barba, fin dove e di che colore lo dice il ritratto.
 (Provato a leggerlo dal ritratto: una barba bionda corta e l'ombra sotto la mandibola di un rasato danno lo stesso numero.)
-Riga: [occhi[sx,dx,y], bocca, cima, attaccatura, quota chioma %, sagoma[23], capelli hex, sfondo hex, classe, mandibola, barba sulla mandibola 0/1]  (millesimi del lato)
+Riga: [occhi[sx,dx,y], bocca, cima, attaccatura, quota chioma %, sagoma[23], capelli hex, sfondo hex, classe, mandibola, barba sulla mandibola 0/1, pizzetto 0/1 (giro 667)]  (millesimi del lato)
 Uso: python3 tools/teste-470-figurine.py   (deterministico)"""
 import json, os, re
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,7 +36,8 @@ def main():
         n = str(int(re.sub(r'\D', '', v['id']))); r = t467['t'].get(n)
         if not r: continue
         bb = v.get('barba') or ''; mand = 1 if (re.search('barba|piena|corta', bb) and not re.search('rasato|senza|nessuna', bb)) else 0
-        out['t'][n] = [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], classe(v.get('capelli')), r[9], mand]
+        pz = 1 if (not mand and re.search('pizzetto', bb)) else 0   # [giro 667 · PO-774] pizzetto: il fondo va sul contorno del mento 3D (_leggi470)
+        out['t'][n] = [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], classe(v.get('capelli')), r[9], mand, pz]
     p = os.path.join(BASE, 'assets/teste470/figurine.json'); json.dump(out, open(p, 'w'), separators=(',', ':'))
     print('figurine', len(out['t']), '·', os.path.getsize(p), 'byte')
 

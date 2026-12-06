@@ -52420,6 +52420,9 @@ function _dT554(d,az){if(!(d>0)||!_v554())return d*(1-_ss470(54,74,az));const K=
 /* [giro 597 · PO-761] rosso dei brizzolati scuri: con window.__CPM_NO_G597 una chioma grigia scura torna letta come castana (giro 589) */
 function _v597(){const M=_VM496;if(M&&M.v597!==undefined)return M.v597;let r=false;try{r=_v589()&&_v568()&&!(typeof window!=='undefined'&&window.__CPM_NO_G597);}catch(_e){}if(M)M.v597=r;return r;}
 function _k597(){let K={mix:0.75,kL:1.06,kw:1.06};try{if(typeof window!=='undefined'&&window.__CPM_K597)K=Object.assign({},K,window.__CPM_K597);}catch(_e){}return K;}/* [giro 597] tinta: meta' quella dei fili neutri, meta' quella media della chioma (sola quella dei fili usciva fredda: b* 7-8 contro 12-15 della figurina); __CPM_K597 solo banco */
+/* [giro 667 · PO-774] il fondo del pizzetto sul contorno del mento 3D (vedi _leggi470); rosso window.__CPM_NO_G667. Manopole dal banco (__CPM_K667, solo LAB/test). */
+function _v667(){const M=_VM496;if(M&&M.v667!==undefined)return M.v667;let r=false;try{r=_v488()&&!(typeof window!=='undefined'&&window.__CPM_NO_G667);}catch(_e){}if(M)M.v667=r;return r;}
+function _k667(){const M=_VM496;if(M&&M.k667)return M.k667;let K={bx:0.30,um:0.072,y0:0.40,yi:0.85,y1:1.10,fr:0.60,gap:0.04,fd:0.78,yC:1.519,kMax:1.6,x0:0.030,x1:0.052};try{const w=typeof window!=='undefined'&&window.__CPM_K667;if(w&&((typeof _CPM_TEST!=='undefined'&&_CPM_TEST)||window.LAB))K=Object.assign({},K,w);}catch(_e){}if(M)M.k667=K;return K;}
 function _v589(){const M=_VM496;if(M&&M.v589!==undefined)return M.v589;let r=false;try{r=_v488()&&!(typeof window!=='undefined'&&window.__CPM_NO_G589);}catch(_e){}if(M)M.v589=r;return r;}
 /* [giro 599 · PO-686] LA BASETTA E' STRETTA, ACCANTO ALL'ORECCHIO. La prima stesura (589) apriva la barba da 42-54 gradi: una toppa larga dallo
    zigomo all'orecchio (misurata: arriva fino a zz 60 mm, dove sulle figurine c'e' pelle) e il colore preso alla quota della bocca gia' da 42 gradi
@@ -52685,6 +52688,24 @@ function _leggi470(n,file,riga,pelleHex,poi){const S=TESTE470,k=n+'';if(S.rit[k]
     R.t624=_v624()?_lung624(R):null;/* [giro 624 · PO-776] la lunghezza ai lati si legge qui: dopo la cottura il ritratto (cap) non c'e' piu' */
     R.camp=(arr,fx,fy)=>{fx=Math.min(L-1.001,Math.max(0,fx-0.5));fy=Math.min(L-1.001,Math.max(0,fy-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,i=y*L+x;return (arr[i]*(1-a)+arr[i+1]*a)*(1-b)+(arr[i+L]*(1-a)+arr[i+L+1]*a)*b;};
     R.col=(fx,fy,out)=>{fx=Math.min(L-1.001,Math.max(0,fx-0.5));fy=Math.min(L-1.001,Math.max(0,fy-0.5));const x=fx|0,y=fy|0,a=fx-x,b=fy-y,i=(y*L+x)*4;for(let k=0;k<3;k++)out[k]=(d[i+k]*(1-a)+d[i+4+k]*a)*(1-b)+(d[i+L*4+k]*(1-a)+d[i+L*4+4+k]*a)*b;return out;};
+    /* [giro 667 · PO-774] IL PIZZETTO ARRIVA AL MENTO. La testa 3D ha il mento piu' corto della figurina: di fronte il contorno del mento 3D
+       sta a ~1,52 unita' occhi-bocca sotto gli occhi, quello della figurina a ~1,7. Il ritratto e' proiettato con la scala del volto, quindi la
+       parte bassa del pizzetto (la piu' scura, sul contorno del mento) finiva sotto il mento, dove il ritratto si spegne (peso sulla normale,
+       giro 488): misurato sugli 8 pizzetti del campione 589, mento davanti 0,20 contro 0,37 della figurina. Ora, solo per chi ha il PIZZETTO nel catalogo
+       (figurine.json, colonna 11, senza barba sulla mandibola), sotto la bocca il
+       ritratto si legge piu' in basso quanto serve perche' il fondo del pizzetto cada sul contorno del mento 3D (fattore k fra 1 e K.kMax,
+       pieno al centro, nullo sui lati della mascella). Il fondo si legge dal ritratto (fascia scura continua al centro del mento). Rasati, baffi e barbe: niente cambia. Rosso window.__CPM_NO_G667. */
+    R.k667=1;R.b667=null;if(_v667()&&iri&&riga[11]===1&&!riga[10]){const K=_k667(),t=[0,0,0],lum=c=>c[0]*0.3+c[1]*0.59+c[2]*0.11,pm=R.px(S.CX,S.MY),pe7=R.px(S.CX,S.EY),u=pm[1]-pe7[1];
+      if(u>4){const ref=[];for(const sx of [-1,1])for(let j=0;j<5;j++)for(let h=0;h<4;h++){const q=R.px(S.CX+sx*(0.036+0.004*j),S.MY+0.012+0.005*h);R.col(q[0],q[1],t);ref.push([t[0],t[1],t[2],lum(t)]);}
+        ref.sort((a,b)=>a[3]-b[3]);const z=ref[ref.length>>1],lz=Math.max(1,z[3]);
+        const barba=(X,Y)=>{R.col(X,Y,t);const lc=lum(t),k=lc/lz;return Math.max(_ss470(0.22,0.40,1-k),_ss470(0.10,0.22,Math.hypot(t[0]-z[0]*k,t[1]-z[1]*k,t[2]-z[2]*k)/Math.max(40,lc)))>0.5;};
+        const riga7=fy=>{let n=0,h=0;for(let fx=-K.bx;fx<=K.bx+1e-6;fx+=0.03){const q=R.px(S.CX+fx*K.um,S.MY);n++;if(barba(q[0],fy))h++;}return h/n;};
+        try{if(typeof window!=='undefined'&&window.__CPM_P667){const pr=[];for(let j=0;j<60;j++){const fy=pm[1]+u*0.02*j;R.col(pm[0],fy,t);pr.push([+(0.02*j).toFixed(2),+riga7(fy).toFixed(2),Math.round(lum(t)/lz*100)]);}window.__CPM_P667[k]=pr;}}catch(_e){}/* il fondo: la prima fascia continua di barba (>= K.fr delle colonne, buchi <= K.gap) che comincia fra K.y0 e K.yi sotto la bocca; se non c'e', K.fd (mediana) */
+        const passo=u*0.02;let fondo=null,buco=0,iniz=false;for(let fy=pm[1]+u*K.y0;fy<pm[1]+u*K.y1;fy+=passo){const f=riga7(fy);if(f>=K.fr){if(!iniz&&fy>pm[1]+u*K.yi)break;iniz=true;fondo=fy;buco=0;}else if(iniz){buco+=passo;if(buco>u*K.gap)break;}}
+        if(fondo===null)fondo=pm[1]+u*K.fd;{const yG=S.MY-(fondo-pm[1])/u*(S.EY-S.MY);/* la quota della testa in cui il ritratto ha il fondo del pizzetto, con la scala del volto */
+          const kk=Math.min(K.kMax,Math.max(1,(S.MY-yG)/Math.max(0.005,S.MY-K.yC)));R.b667=+((fondo-pm[1])/u).toFixed(3);
+          if(kk>1.02){R.k667=kk;const px0=R.px,x0=K.x0,x1=K.x1;R.px=(x,y,zz)=>{if(y<S.MY-0.003){const w=(1-_ss470(x0,x1,Math.abs(x-S.CX)))*_ss470(S.MY-0.003,S.MY-0.013,y);if(w>0)y=S.MY-(S.MY-y)*(1+(kk-1)*w);}return px0(x,y,zz);};}}}
+      try{if(typeof window!=='undefined'&&window.__CPM_T667)window.__CPM_T667.push({n:k,k:+R.k667.toFixed(3),fondo:R.b667});}catch(_e){}}
     /* la LINEA DI CIMA: per ogni colonna, quanto e' capelli la testa appena sotto la sagoma (64 campioni da -0,10 a +0,10 m) */
     yield 0;/*502*/
     R.cima=new Float32Array(64);for(let j=0;j<64;j++){const xm=-0.10+0.20*j/63,fx=Math.round((R.cxo+xm*R.sx)*L/1000);let v=0;if(fx>=0&&fx<L){let y=0;while(y<L&&bg[y*L+fx])y++;for(const k of [0.03,0.045,0.06]){const yy=Math.min(L-1,y+Math.round(L*k));if(!bg[yy*L+fx])v=Math.max(v,cap[yy*L+fx]);}}R.cima[j]=v;}
@@ -53443,8 +53464,8 @@ function _apri502(poi){const D=_DB502;if(D.stato===2){poi(D.db);return;}if(D.sta
     rq.onsuccess=()=>chiudi(rq.result);rq.onerror=()=>chiudi(null);rq.onblocked=()=>chiudi(null);}catch(_e){chiudi(null);}}
 function _h502(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return (h>>>0).toString(36);}
 /* la firma: il testo delle funzioni che fanno la testa (cambiato il codice, cambia la chiave) + gli interruttori del banco */
-function _firma502(){const D=_DB502;if(D.firma)return D.firma;let t='';try{[_leggi470,_capelli474g,_grana502,_k502,_modello470,_cuoci470g,_pos502x,_neutro474,_forma491,_atlante470,_zona470,_zona474,_ciocche474,_flusso474,_fili474,_n470,_salda470,_tex502,_naso507,_att507,_k507,_lati507].forEach(f=>{t+=String(f);});}catch(_e){t+='?';}
-  const fl=[_v474(),_v478(),_v488(),_v491(),_v493(),_v496(),_v496x('C'),_v496x('R'),typeof _v502c==='function'?_v502c():'-',_v507(),_v589(),_v597(),_v624()].map(x=>x?1:0).join('');let x='';try{x=String(window.__CPM_X496||'')+'|'+String(window.__CPM_X493||'')+'|'+String(window.__CPM_X507||'')+'|'+JSON.stringify(window.__CPM_K507||null);}catch(_e){}
+function _firma502(){const D=_DB502;if(D.firma)return D.firma;let t='';try{[_leggi470,_capelli474g,_grana502,_k502,_modello470,_cuoci470g,_pos502x,_neutro474,_forma491,_atlante470,_zona470,_zona474,_ciocche474,_flusso474,_fili474,_n470,_salda470,_tex502,_naso507,_att507,_k507,_lati507,_k667].forEach(f=>{t+=String(f);});}catch(_e){t+='?';}
+  const fl=[_v474(),_v478(),_v488(),_v491(),_v493(),_v496(),_v496x('C'),_v496x('R'),typeof _v502c==='function'?_v502c():'-',_v507(),_v589(),_v597(),_v624(),_v667()].map(x=>x?1:0).join('');let x='';try{x=String(window.__CPM_X496||'')+'|'+String(window.__CPM_X493||'')+'|'+String(window.__CPM_X507||'')+'|'+JSON.stringify(window.__CPM_K507||null);}catch(_e){}
   D.firma=_h502(t)+'.'+t.length.toString(36)+'.'+fl+'.'+_h502(x);return D.firma;}
 function _chiave502(n,riga,pelle){const S=TESTE470,k=n+'';let ex='';try{ex=JSON.stringify([riga,S.volti&&S.volti[k],S.visi&&S.visi[k],S.visi493&&S.visi493[k]]);}catch(_e){}return k+'|'+_firma502()+'|'+(pelle||'')+'|'+_h502(ex);}
 async function _zip502(parti){const tot=parti.reduce((s,a)=>s+a.byteLength,0),u=new Uint8Array(tot);let o=0;for(const a of parti){u.set(new Uint8Array(a.buffer,a.byteOffset,a.byteLength),o);o+=a.byteLength;}
