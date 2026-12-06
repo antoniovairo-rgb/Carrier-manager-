@@ -5,7 +5,7 @@
    fermo del motore (corner / rinvio / nessuno) e chi riparte.
    Uso: node misura-642.mjs · CPM_SCENE=2,22 · CPM_ESITO=fail · CPM_FLAG=__CPM_NO_G642 */
 import { startServer, launchBrowser, installCdnRoutes, openMatch, forceSituation, sleep } from './lib/harness.mjs';
-export async function scene642(b, port, { flags = '', scene, esiti = ['fail'], nome = 'Dev642', ripeti = 1, foto = null, basta = null, continua = '', viewport = { width: 1062, height: 549 } } = {}) {
+export async function scene642(b, port, { flags = '', scene, esiti = ['fail'], nome = 'Dev642', ripeti = 1, foto = null, basta = null, continua = '', viewport = { width: 1062, height: 549 }, tempoScena = false, prima = 1.2, dopo = 3.5, minimo = 0.9 } = {}) {
   const ctx = await b.newContext({ viewport }); const page = await ctx.newPage(); await installCdnRoutes(page);
   const errori = []; page.on('pageerror', e => errori.push(String(e.message).slice(0, 160)));
   await page.addInitScript((fl) => { window.__CPM_GLB = true; window.__CPM_TOD = 'day'; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; window.__CPM_REC = true; window.__CPM_DEV628 = []; window.__CPM_DEV642_LARGO = 1; /* il tocco si provoca: in partita la deviazione e' rara */
@@ -16,15 +16,34 @@ export async function scene642(b, port, { flags = '', scene, esiti = ['fail'], n
   await page.evaluate(() => window.__CPM_LOAD_ALL());
   await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
   const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
+  /* [giro 672 PO-866] tempoScena: come scene598 (giro 663), le attese della scena forzata si contano in SECONDI DI SCENA (ogni fotogramma vale
+     min(dt reale, 0,05) s, zero da congelato), non in parete: `prima` s dalla forzatura alla scelta (era 900 + 1500 ms), poi si aspetta il
+     testimone 628 «fine» con almeno `minimo` s di scena (era 2,5 s di parete) e al massimo `dopo` s (era 8 s di parete: 2,8 s di scena a 7 fps,
+     meno sotto carico). La ripresa dopo «Continua» resta in parete: la gioca il metronomo della partita (setInterval), non l'orologio di scena.
+     Rete di 60 s / 90 s di parete: una scena che non raggiunge i suoi secondi di scena va in `tetti` = non giudicata. */
+  const tetti = [], attese = [];
+  if (tempoScena) await page.evaluate(() => { const C = window.__CPM_SC663 = { s: 0, fr: 0, w0: performance.now() }; let last = performance.now(); const L = (now) => { const raw = (now - last) / 1000; last = now; if (!window.__CPM_FROZEN) { C.s += Math.min(Math.max(raw, 0), 0.05); C.fr++; } requestAnimationFrame(L); }; requestAnimationFrame(L); });
+  const sc = () => page.evaluate(() => window.__CPM_SC663.s);
   const out = [];
   fuori: for (let rr = 0; rr < ripeti; rr++) for (const gi of scene) for (const es of esiti) {
     if (basta && basta(out)) break fuori; /* il guardiano si ferma quando ha i casi che gli servono */
     await page.evaluate(() => { window.__CPM_CRO802 = []; window.__CPM_DEV628 = []; window.__CPM_FROZEN = false; window.__CPM_APRI653 = 0; });
+    const fineDev = () => page.evaluate(() => { const d = (window.__CPM_DEV628 || []).find(x => !x.no); return !!(d && d.fine != null) || ((window.__CPM_DEV628 || []).length > 0 && !(window.__CPM_DEV628 || []).some(x => !x.no)); });
+    if (tempoScena) { /* [giro 672] */
+      await page.evaluate(([i, c]) => window.__CPM_FORCE_SIT(i, c), [gi, true]); const s0 = await sc();
+      const w0 = Date.now(); while ((await sc()) - s0 < prima && Date.now() - w0 < 60000) await sleep(50);
+      if ((await sc()) - s0 < prima) tetti.push(`gi${gi}/${es}:prima`);
+      await page.evaluate((e) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(0); }, es); const s1 = await sc(); let s = s1;
+      const w1 = Date.now(); while (Date.now() - w1 < 90000) { await sleep(150); s = await sc(); if (s - s1 >= dopo || (s - s1 >= minimo && await fineDev())) break; }
+      if (s - s1 < minimo || (s - s1 < dopo && !(await fineDev()))) tetti.push(`gi${gi}/${es}`); attese.push(+(s - s1).toFixed(2));
+      const s2 = await sc(), w2 = Date.now(); while ((await sc()) - s2 < 0.2 && Date.now() - w2 < 10000) await sleep(50);
+    } else {
     await forceSituation(page, gi, { settle: 900, choose: true }); await sleep(1500);
     await page.evaluate((e) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(0); }, es);
     /* la scena forzata non si chiude da sola: si aspetta che il pallone abbia finito (testimone 628 «fine», o 6 s di scena) e si tocca «Continua» */
     { const t1 = Date.now(); while (Date.now() - t1 < 8000) { await sleep(200); const ok = await page.evaluate(() => { const d = (window.__CPM_DEV628 || []).find(x => !x.no); return !!(d && d.fine != null) || ((window.__CPM_DEV628 || []).length > 0 && !(window.__CPM_DEV628 || []).some(x => !x.no)); }); if (ok && Date.now() - t1 > 2500) break; } }
     await sleep(600);
+    }
     if (foto) await foto(page, gi, 'esito');
     await page.evaluate((cf) => { if ((window.__CPM_D642 || []).some(x => x.ang)) (cf || '').split(',').filter(Boolean).forEach(f => { window[f] = 1; }); /* [giro 653] ganci armati sul tocco di «Continua», solo dopo un tiro deviato e uscito (le altre scene restano come nel giro 642) */ window.__CPM_A642 = []; window.__CPM_A653 = []; window.__CPM_FORCED_MODE = false; /* la scena forzata e' un campione statico (6.78): qui la si lascia chiudere come in partita */ const b = document.querySelector('[data-cpm="continua-hl-v2"]') || document.querySelector('[data-cpm="esito"]'); if (b) b.click(); }, continua);
     const fasi = []; let ferm = [], ph = '';
@@ -40,7 +59,8 @@ export async function scene642(b, port, { flags = '', scene, esiti = ['fail'], n
     await page.evaluate(() => { window.__CPM_FROZEN = true; });
     out.push({ gi, es, fasi, ferm, ...R });
   }
-  await ctx.close(); return { glb, errori, out };
+  const sc663 = tempoScena ? await page.evaluate(() => window.__CPM_SC663.fr / ((performance.now() - window.__CPM_SC663.w0) / 1000)) : null;
+  await ctx.close(); return { glb, errori, out, tetti, attese, fps: sc663 == null ? null : +sc663.toFixed(1) };
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();

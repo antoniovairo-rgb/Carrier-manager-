@@ -10,14 +10,17 @@
             Nessun tiro NON deviato riparte con l'angolo della deviazione.
      ROSSO: almeno 2 tiri deviati e usciti, nessuno riparte con l'angolo e nessuna riga «🔀».
      Meno del minimo: NON GIUDICATO = rosso.
+   [giro 672 — PO-866] attese in SECONDI DI SCENA come piede-598 (giro 663): sul banco il gioco gira a 4-7 fps, la scena rallenta sotto carico
+   e le attese di parete tagliavano l'esito. Una scena che non raggiunge i suoi secondi di scena e' NON GIUDICATA. Soglie invariate (misura-642: 1,2 s prima della scelta, esito fra 0,9 e 3,5 s). CPM_NO_G672=1 = attese di parete.
    Uso: node angolo-642.mjs · CPM_SOLO=verde|rosso · CPM_SCENE=22,2,62,145 · CPM_RIP=5 (giri massimi sulla lista; si ferma prima appena ha i casi) */
 import { startServer, launchBrowser } from './lib/harness.mjs';
 import { scene642 } from './misura-642.mjs';
 const SOLO = process.env.CPM_SOLO || '';
+const NO672 = !!process.env.CPM_NO_G672; /* [giro 672 PO-866] attese della scena in secondi di scena (misura-642) */
 const SCENE = (process.env.CPM_SCENE || '22,2,62,145').split(',').map(Number), RIP = +(process.env.CPM_RIP || 5);
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); let esito = 0; const righe = [];
 for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; const rosso = nome === 'rosso'; const motivi = [];
-  const R = await scene642(b, port, { flags: rosso ? '__CPM_NO_G642' : '', scene: SCENE, esiti: ['fail'], ripeti: RIP, nome: 'Ang642' + nome,
+  const R = await scene642(b, port, { flags: rosso ? '__CPM_NO_G642' : '', scene: SCENE, esiti: ['fail'], ripeti: RIP, nome: 'Ang642' + nome, tempoScena: !NO672,
     /* la deviazione dipende da dove stanno i corpi: si gioca finche' ci sono 2 tiri deviati e usciti (+1 deviato non uscito nel verde), al massimo RIP giri */
     basta: (out) => { let f = 0, a = 0; for (const o of out) { const d = (o.dev || []).find(x => !x.no && x.fd != null); if (!d) continue; if (!(o.a642 || []).length) continue; /* ripresa non scritta (la partita e' entrata in un altro highlight): non conta */ if (/^(wide|fuori|miss|out)$/.test(d.kind)) f++; else a++; } return f >= 2 && (rosso || a >= 1); } });
   const fu = [], al = [], nd = [], ns = [];
@@ -28,6 +31,8 @@ for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; co
     console.log(`[${nome}]   gi${o.gi} ${d ? 'deviato ' + d.kind : 'non deviato (' + ((o.dev || [])[0] ? (o.dev[0].no || 'senza tocco') : '—') + ')'} · ripresa ${r.fermo || '—'}${a ? '' : ' (non scritta: fasi ' + (o.fasi || []).join('>') + ')'} · ${r.riga ? (r.dopo ? '' : '[PRIMA dell\'esito] ') + r.riga : 'nessuna riga di deviazione'}`);
     if (d && !a) { ns.push(r); continue; } /* ripresa non scritta entro 20 s: la partita e' passata a un altro highlight prima del battito di ripresa, non si giudica */
     if (!d) nd.push(r); else if (/^(wide|fuori|miss|out)$/.test(d.kind)) fu.push(r); else al.push(r); }
+  console.log(`[${nome}] fps ${R.fps ?? '—'} · esito in s di scena ${(R.attese || []).join(' ') || '—'}`);
+  if ((R.tetti || []).length) motivi.push(`scene senza i loro secondi di scena: ${R.tetti.join(' ')} (non giudicato)`);
   console.log(`[${nome}] deviati e usciti ${fu.length} · deviati altri ${al.length} · non deviati ${nd.length} · deviati senza ripresa scritta (non giudicati) ${ns.length}`);
   if (!R.glb) motivi.push('corpi GLB non accesi: non giudicato');
   if (R.errori.length) motivi.push('errori di pagina: ' + R.errori[0]);

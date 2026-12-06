@@ -14,18 +14,23 @@
        (l'osso del piede sta dentro la scarpa e quello della gamba al centro dello stinco: sotto ~0,3 u e' contatto).
      ROSSO: alla caduta piede-gambe >= 2,0 u, o nessuna scivolata del fallo ancora partita, su almeno 3 clip (prima del giro: 4,5-6,0 u, l'eroe cadeva all'esito col difensore lontano).
      Meno di 4 scivolate del fallo misurate: NON GIUDICATO = rosso.
+   [giro 672 — PO-866] attese in SECONDI DI SCENA come piede-598 (giro 663): sul banco il gioco gira a 4-7 fps, la scena rallenta sotto carico
+   e le attese di parete tagliavano l'esito. Una scena che non raggiunge i suoi secondi di scena e' NON GIUDICATA. Soglie invariate. CPM_NO_G672=1 = attese di parete.
    Uso: node fallo-631.mjs · CPM_SOLO=verde|rosso */
 import { startServer, launchBrowser } from './lib/harness.mjs';
 import { falli631, CLIP631 } from './misura-631.mjs';
 const SOLO = process.env.CPM_SOLO || '';
+const NO672 = !!process.env.CPM_NO_G672; /* [giro 672 PO-866] attese in secondi di scena (misura-598, giro 663) */
 const f = (x, n = 2) => x == null ? '—' : (+x).toFixed(n);
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); let esito = 0; const righe = [];
 for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; const rosso = nome === 'rosso'; const motivi = [];
-  const R = await falli631(b, port, { flags: rosso ? '__CPM_NO_G631' : '', clip: CLIP631 });
+  const R = await falli631(b, port, { flags: rosso ? '__CPM_NO_G631' : '', clip: CLIP631, tempoScena: !NO672 });
   for (const x of R.righe) console.log(`[${nome}] ${x.forzata.padEnd(19)} suonata ${String(x.clip).padEnd(19)} alla caduta piede-gambe ${x.cadutaRec && x.cadutaGioco == null ? 'nessuna scivolata ancora' : f(x.cadutaGioco) + ' u'} (gioco; sonda ${f(x.pgCaduta)}) · minima ${f(x.gmin)} u · tocco ${x.tocchi.length ? 'si' : 'no'}`);
   const mis = R.righe.filter(x => x.n >= 5 && x.cadutaRec);
   if (!R.glb) motivi.push('corpi GLB non accesi: non giudicato');
   if (R.errori.length) motivi.push('errori di pagina: ' + R.errori[0]);
+  if ((R.tetti || []).length) motivi.push(`scene senza i loro secondi di scena: ${R.tetti.join(' ')} (non giudicato)`);
+  console.log(`[${nome}] fps ${(R.fps || []).join(' ') || '—'}`);
   if (mis.length < CLIP631.length) motivi.push(`non giudicato: ${mis.length} scivolate del fallo misurate (servono ${CLIP631.length})`);
   else if (!rosso) { const lont = mis.filter(x => x.cadutaGioco == null || x.cadutaGioco > 0.5), sen = mis.filter(x => !x.tocchi.length), vic = mis.filter(x => x.gmin != null && x.gmin <= 0.3);
     if (lont.length) motivi.push(`alla caduta il piede e' lontano dalle gambe: ${lont.map(x => x.forzata + ' ' + f(x.cadutaGioco)).join(', ')}`);
