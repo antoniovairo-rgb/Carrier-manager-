@@ -62,6 +62,29 @@ function misuraDom() {
     })() };
 }
 
+/* [giro 687 · PO-735] la scena si GIOCA come la gioca una persona, non si aspetta a orologio. MISURATO (treno 47459424024 e banco):
+   la scena raggiunta col primo tocco e' un piazzato (niente barra di pressione) e in hl_move resta ferma finche' qualcuno non preme
+   «Pronto»: l'attesa di 60 s finiva sempre in hl_move e C cadeva in ENTRAMBI i bracci (rosso deterministico, non instabile).
+   Qui: hl_move -> tocco vero su «Scegli» (telefono) o «Pronto» (PC); hl_choose -> la prima giocata (__CPM_RESOLVE, lo stesso binario del tasto); poi si
+   aspetta l'EVENTO «fase playing», con un tetto largo (120 s) pensato per il runner. Restituisce i passi fatti (diagnosi). */
+/* [giro 687] dopo un tocco si aspetta l'EVENTO (data-modo cambiato e tasto rilasciato dallo strato tocco213), mai 250-300 ms fissi:
+   sotto carico il tocco puo' arrivare dopo, e misurato col tasto ancora premuto (scale .96) l'area di tocco esce 43x44. */
+const aspettaModo = (page, m) => page.waitForFunction(x => { const b = document.querySelector('[data-cpm="salienti476"]'); return !!b && b.getAttribute('data-modo') === x && !b.hasAttribute('data-premuto213'); }, m, { timeout: 15000 }).catch(() => {});
+async function giocaScena(page) {
+  const passi = []; const t0 = Date.now();
+  while (Date.now() - t0 < 120000) {
+    const f = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()).catch(() => null);
+    if (f === 'playing') { passi.push('playing'); break; }
+    if (f === 'hl_move') { /* il tasto che una persona preme per passare alla scelta: «Scegli» (telefono, data-cpm="scegli") o «Pronto» (pannello PC) */
+      const sc = page.locator('[data-cpm="scegli"]').first(); const pr = page.getByRole('button', { name: /Pronto/ }).first();
+      if (await sc.isVisible().catch(() => false)) { await sc.click().catch(() => {}); passi.push('scegli'); }
+      else if (await pr.isVisible().catch(() => false)) { await pr.click().catch(() => {}); passi.push('pronto'); } }
+    else if (f === 'hl_choose') { const ok = await page.evaluate(() => { try { return !!(window.__CPM_RESOLVE && window.__CPM_RESOLVE(0)); } catch (e) { return false; } }).catch(() => false); if (ok) passi.push('giocata'); }
+    await page.waitForFunction(f0 => (window.__CPM_PHASE && window.__CPM_PHASE()) !== f0, f, { timeout: 4000 }).catch(() => {});
+  }
+  return { passi: passi.slice(0, 12), ms: Date.now() - t0 };
+}
+
 async function tocca(page, v) {
   const r = await page.evaluate(() => { const b = document.querySelector('[data-cpm="salienti476"]'); if (!b) return null; const q = b.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; });
   if (!r) return false;
@@ -104,7 +127,7 @@ async function vista(browser, port, v, o) {
         const iv = setInterval(() => { const f = window.__CPM_PHASE && window.__CPM_PHASE(); const m = window.__CPM_CLOCK ? window.__CPM_CLOCK() : -1; if (m > S.minMax) S.minMax = m;
           if (f === 'playing') { S.playing++; if (document.querySelector('[data-cpm="solo-166-velo"]')) S.veloPlaying++; } else if (/^hl_/.test(f || '')) S.hl++;
           if (performance.now() - t0 > 2500) clearInterval(iv); }, 20); });
-      await sleep(250); const b = await M('salienti'); b.primaDelTocco = { min: a.min, score: a.score };
+      await aspettaModo(page, 'salienti'); const b = await M('salienti'); b.primaDelTocco = { min: a.min, score: a.score };
       await sleep(2400); R.dopoTocco = await page.evaluate(() => window.__S477);
       /* i salienti corrono a lotti: aspetta che il minuto vada avanti di qualche passo, restando nel gioco fluido o arrivando a una scena */
       await page.waitForFunction(m0 => (window.__CPM_CLOCK && window.__CPM_CLOCK() >= m0 + 4) || /^hl_/.test(window.__CPM_PHASE && window.__CPM_PHASE() || ''), a.min | 0, { timeout: 30000 }).catch(() => {});
@@ -113,15 +136,15 @@ async function vista(browser, port, v, o) {
       else { await sleep(600); await M('salienti-scena'); }
       /* ritorno al 2D: dal gioco fluido; se si e' in scena, il tocco vale dopo la scena */
       if (await tocca(page, v)) {
-        await sleep(250); const d = await M('ritorno');
-        if (d.f !== 'playing') { await page.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'playing', null, { timeout: 60000 }).catch(() => {}); await sleep(900); await M('ritorno-dopo-scena'); }
+        await aspettaModo(page, '2d'); const d = await M('ritorno');
+        if (d.f !== 'playing') { if (process.env.CPM_NO_G687 === '1') { /* rosso del giro 687: la sonda di prima, attesa a orologio */ await page.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'playing', null, { timeout: 60000 }).catch(() => {}); } else R.giocata = await giocaScena(page); await sleep(900); await M('ritorno-dopo-scena'); }
         else { await sleep(2500); await M('ritorno-corre'); }
       } else R.err = 'pulsante assente per il ritorno';
       /* una scena forzata: il pulsante nelle scene */
       const ok = await page.evaluate(() => { try { window.__CPM_FORCE_SIT(3); return true; } catch (e) { return false; } });
       if (ok) { await page.waitForFunction(() => /^hl_/.test(window.__CPM_PHASE && window.__CPM_PHASE() || ''), null, { timeout: 20000 }).catch(() => {}); await sleep(1200); await M('scena');
         /* [giro 490] lo stato acceso dentro una scena: un tocco e si misura di nuovo */
-        if (await tocca(page, v)) { await sleep(300); await M('scena-accesa'); } }
+        if (await tocca(page, v)) { await aspettaModo(page, 'salienti'); await M('scena-accesa'); } }
     }
     /* tastiera (solo PC): H due volte, il modo cambia e torna */
     if (!v.mobile) { const modo = () => page.evaluate(() => { const b = document.querySelector('[data-cpm="salienti476"]'); return b ? b.getAttribute('data-modo') : null; });

@@ -17,6 +17,10 @@
    dell'icona >= 4,5 nel caso peggiore (fondo composto sopra bianco e sopra nero), nessuna sovrapposizione con la testata/tabellone (D)
    ne' col centro della scena (meta' centrale del contenitore in larghezza e in altezza). Nel 2D B resta com'era (tasto approvato).
    ROSSO window.__CPM_NO_G490 (telefono): torna la pillola grande e G deve cadere.
+   [giro 687 · PO-735] il rosso del treno (01-05/12) non era instabile ne' nel braccio rosso490: era C del VERDE, deterministico — la
+   scena raggiunta e' un piazzato che in hl_move aspetta «Pronto», e la sonda aspettava 60 s a orologio. Ora la sonda gioca la scena
+   (misura-477 `giocaScena`) e dopo ogni tocco aspetta l'evento data-modo, mai 250-300 ms fissi.
+   Prova del rosso del giro: CPM_NO_G687=1 CPM_SOLO=verde rimette l'attesa a orologio e C deve cadere (tel e pc).
    CPM_SOLO=verde|rosso|rosso490 per un braccio solo (diagnosi). */
 import { misura477, VISTE } from './misura-477.mjs';
 const SOLO = process.env.CPM_SOLO || '';
@@ -78,7 +82,7 @@ function giudica(r) {
 const conta = ko => Object.values(ko).reduce((s, a) => s + a.length, 0);
 const stampa = (tag, ko) => { for (const [k, a] of Object.entries(ko)) for (const x of a) log(`  ✗ ${tag} ${k}: ${x}`); };
 const riassunto = r => { for (const [v, R] of Object.entries(r)) { log(`  [${v}] ` + (R.passi || []).map(p => `${p.nome}:${p.f}@${p.min}' ${p.assente ? 'ASSENTE' : `${p.modo} ${p.tw}x${p.th} c${p.cont}${p.velo ? ' velo' : ''}${p.campo ? ' campo' : ''}${/^hl_/.test(p.f || '') && p.g490 ? ` [disegno ${p.w}x${p.h}=${p.g490.area}px² fondo ${p.g490.fondo} bordo ${p.g490.bordo}${p.g490.puntino ? ' puntino' : ''} cPeggio ${p.g490.contPeggio} centro ${p.g490.sopraCentro}]` : ''}`}`).join(' · '));
-  log(`  [${v}] dopo il tocco ${JSON.stringify(R.dopoTocco)} · fuoco ${JSON.stringify(R.fuoco)} · tastiera ${JSON.stringify(R.tastiera || null)}`); } };
+  log(`  [${v}] dopo il tocco ${JSON.stringify(R.dopoTocco)} · fuoco ${JSON.stringify(R.fuoco)} · tastiera ${JSON.stringify(R.tastiera || null)} · scena giocata ${JSON.stringify(R.giocata || null)}`); } };
 
 let esito = true;
 if (SOLO === '' || SOLO === 'verde') {
