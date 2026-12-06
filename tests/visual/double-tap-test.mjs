@@ -14,6 +14,7 @@
  *   5 il gioco resta usabile dopo l'operazione
  */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 
 const srv = await startServer(); const port = srv.address().port;
 const b = await launchBrowser();
@@ -112,7 +113,7 @@ async function avanza(page, volte) {
 
 /* ── 4: scelta d'evento cliccata due volte → effetti applicati una volta sola ── */
 async function evento(rompi) {
-  const page = await apri(mkSave({ weekLived: false }), rompi);
+  const page = await apri(mkSave({ weekLived: false }), rompi); await contaSalvataggi543(page);/* [giro 689] contatore armato all'apertura */
   const leggi = () => page.evaluate(() => { try { const p = JSON.parse(localStorage.getItem('cpm-v3')).player; return { fatigue: p.fatigue, pop: p.popularity, trust: p.coachTrust, morale: p.morale }; } catch (e) { return null; } });
   await page.evaluate(() => { const b2 = Array.from(document.querySelectorAll('button')).find(x => /Vivi la Settimana/i.test(x.textContent || '')); if (b2) b2.click(); });
   await page.waitForFunction(() => /IMPULSO|SPOGLIATOIO|SETTIMANA \d+ —/i.test(document.body.innerText || ''), { timeout: 30000 }).catch(() => {});
@@ -124,8 +125,9 @@ async function evento(rompi) {
     const inModal = (el) => { let n = el; while (n && n !== document.body) { const s = getComputedStyle(n); if (s.position === 'fixed' && (parseInt(s.zIndex) || 0) > 1000) return true; n = n.parentElement; } return false; };
     return Array.from(document.querySelectorAll('button')).some(x => { const t = (x.textContent || '').trim(); return t.length > 6 && t.length < 90 && inModal(x) && !/Home|Stagione|Club|Carriera|Agente|Opzioni|Salva|Sostieni|Idee|Gioca vs|Vivi la/i.test(t); });
   }, { timeout: 12000 }).catch(() => {});
-  await sleep(1200);
+  await attendiSalvataggio543(page, { motivo: 'evento aperto, prima della scelta' });
   const pre = await leggi();
+  const n4 = await contaSalvataggi543(page);
   await page.evaluate(() => { window.__CPM_TAP449 = { adv: 0, evt: 0 }; });
   const info = await page.evaluate(() => {
     const inModal = (el) => { let n = el; while (n && n !== document.body) { const s = getComputedStyle(n); if (s.position === 'fixed' && (parseInt(s.zIndex) || 0) > 1000) return true; n = n.parentElement; } return false; };
@@ -134,7 +136,7 @@ async function evento(rompi) {
     c[0].click(); c[0].click();           // DOPPIO tap nello stesso tick
     return (c[0].textContent || '').trim().slice(0, 40);
   });
-  await sleep(2500);
+  await attendiSalvataggio543(page, { dopo: n4, motivo: 'scelta d\'evento applicata' });
   const post = await leggi();
   const n = await page.evaluate(() => (window.__CPM_TAP449 || {}).evt);
   await page.close();

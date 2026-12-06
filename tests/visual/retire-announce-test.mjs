@@ -20,6 +20,7 @@
 
      CPM_CHROME=… PLAYWRIGHT_BROWSERS_PATH=… node retire-announce-test.mjs                        */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 
 const srv = await startServer(); const port = srv.address().port;
 const b = await launchBrowser();
@@ -67,11 +68,12 @@ const guasti = [];
   const card = await page.evaluate(() => /ultima stagione|ultima danza/i.test(document.body.innerText || ''));
   if (!card) guasti.push('(A) a 35 anni il wizard non propone la card del ritiro');
   else {
+    const nA = await contaSalvataggi543(page);
     const hit = await page.evaluate(() => {
       const b2 = Array.from(document.querySelectorAll('button')).find(x => /Annuncio|annuncio il ritiro/i.test(x.textContent || ''));
       if (b2) { b2.click(); return true; } return false;
     });
-    await sleep(1500);
+    if (hit) await attendiSalvataggio543(page, { dopo: nA, motivo: '(A) annuncio del ritiro' });/* [giro 689] era sleep(1500) */
     const flag = await page.evaluate(() => { try { const sv = JSON.parse(localStorage.getItem('cpm-v3') || '{}'); return sv.player && sv.player.retireAnnounced; } catch (e) { return null; } });
     if (!hit) guasti.push('(A) bottone dell\'annuncio non trovato');
     else if (flag !== 5) guasti.push(`(A) l'annuncio non persiste il flag (retireAnnounced=${flag})`);
@@ -125,8 +127,9 @@ const guasti = [];
     if (st.nuova) guasti.push('(C) con l\'annuncio fatto il gioco offre ancora «Inizia Stagione»');
     if (!st.addio) guasti.push('(C) manca il bottone «Il giorno dell\'addio»');
     else {
-      await page.evaluate(() => { const b2 = Array.from(document.querySelectorAll('button')).find(x => /giorno dell'addio/i.test(x.textContent || '')); if (b2) b2.click(); });
-      await sleep(2500);
+      const nC = await contaSalvataggi543(page);
+      const hitC = await page.evaluate(() => { const b2 = Array.from(document.querySelectorAll('button')).find(x => /giorno dell'addio/i.test(x.textContent || '')); if (b2) { b2.click(); return true; } return false; });
+      if (hitC) await attendiSalvataggio543(page, { dopo: nC, motivo: '(C) giorno dell\'addio' });/* [giro 689] era sleep(2500) */
       const fine = await page.evaluate(() => { try { const sv = JSON.parse(localStorage.getItem('cpm-v3') || '{}'); return !!(sv.player && sv.player.retired); } catch (e) { return false; } });
       if (!fine) guasti.push('(C) il giorno dell\'addio non porta al ritiro persistito');
       console.log(`(C) ritiro persistito dopo l'addio: ${fine}`);

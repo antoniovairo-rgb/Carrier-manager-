@@ -23,6 +23,7 @@
  * che DEVE cambiare sia cio' che NON deve cambiare.
  */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 
 const srv = await startServer(); const port = srv.address().port;
 const b = await launchBrowser();
@@ -179,7 +180,9 @@ const conSidecar = async (rompi) => {
   await sleep(1500);
   try { await page.getByText('CONTINUA', { exact: false }).first().click({ timeout: 8000 }); } catch (e) {}
   await page.waitForFunction(() => !!window.__CPM_CAREER, { timeout: 20000 });
-  await sleep(6000);   // recovery + commit + autosave (debounce 600ms) + _mrCleanup
+  /* [giro 689 PO-749] era sleep(6000): il recovery (montaggio + 1,2 s) committa la coppa, l'autosave la scrive e _mrCleanup decide
+     nel .then del salvataggio; si aspetta la coppa giocata NEL SALVATAGGIO, allineato e fermo (senza, la sonda e' cieca: «H» lo dice) */
+  await attendiSalvataggio543(page, { quando: (p) => !!(p.calendar || []).find(x => x.matchday === 990 && x.played), motivo: 'H: coppa committata dal recovery' });
   const r = await page.evaluate(() => {
     let coppa = null; try { const p = JSON.parse(localStorage.getItem('cpm-v3')).player; const e = (p.calendar || []).find(x => x.matchday === 990); coppa = e ? !!e.played : null; } catch (er) {}
     return { sidecar: !!localStorage.getItem('cpm-pending-mr'), coppa, md: window.__CPM_CAREER.thisWeekMd() };
@@ -269,8 +272,9 @@ const conSidecar = async (rompi) => {
     const prima = await page.evaluate(() => window.__CPM_CAREER.thisWeekMd());
     /* la prova appare (fischio finale dell'andata) e il gioco salva: e' il momento in cui _mrCleanup decide */
     const dopo = await page.evaluate(m => { localStorage.setItem('cpm-pending-mr', JSON.stringify(m)); return window.__CPM_CAREER.thisWeekMd(); }, mr);
+    const n0 = await contaSalvataggi543(page);
     await page.evaluate(() => window.__CPM_CAREER.patch({ morale: 61 }));   // tocca il player → autosave → _mrCleanup
-    await sleep(3000);
+    await attendiSalvataggio543(page, { dopo: n0, motivo: 'J: autosave dopo la prova' });/* [giro 689] era sleep(3000) */
     const r = await page.evaluate(() => {
       let andata = null; try { const p = JSON.parse(localStorage.getItem('cpm-v3')).player; const e = (p.calendar || []).find(x => x.matchday === 3); andata = e ? !!e.played : null; } catch (er) {}
       return { sidecar: !!localStorage.getItem('cpm-pending-mr'), andata };

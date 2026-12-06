@@ -16,6 +16,7 @@
    dispatch (cio' che faceva il consumo-al-commit): alla riapertura il selettore RIPROPONE la stessa
    giornata — il sintomo del PO, riprodotto e misurato. */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 
 const srv = await startServer(); const port = srv.address().port;
 const b = await launchBrowser();
@@ -62,7 +63,7 @@ async function apri({ sidecar = null, breakSave = false, ls = {}, save = null } 
 let md0 = null, SAVE_HYDRATED = null;
 {
   const page = await apri();
-  await sleep(2500); // autosave del calendario generato
+  await attendiSalvataggio543(page, { quando: (p) => (p.calendar || []).length > 0, motivo: 'pass 0: calendario generato salvato' });/* [giro 689] era sleep(2500) */
   const r0 = await page.evaluate(() => {
     const m = window.__CPM_CAREER.thisWeekMd(); if (!m) return null;
     try { const d = JSON.parse(localStorage.getItem('cpm-v3')); const e = (d.player.calendar || []).find(x => x.matchday === m.matchday); return { md: e ? { ...m, oid: e.opponentId, isHome: !!e.isHome } : m, save: d }; } catch (e2) { return { md: m, save: null }; }
@@ -100,7 +101,9 @@ let lsAfterCrash = null;
 {
   const ls = {}; if (lsAfterCrash && lsAfterCrash.mr) ls['cpm-pending-mr'] = lsAfterCrash.mr;
   const page = await apri({ ls, save: SAVE_HYDRATED }); // save = quello PRE-partita (il crash ha impedito la persistenza)
-  await sleep(5000); // recovery + autosave sano
+  /* [giro 689 PO-749] era sleep(5000): il recovery (montaggio + 1,2 s) committa la giornata e l'autosave sano la scrive; si aspetta la
+     giornata giocata nel salvataggio, allineato e fermo. Se non arriva la lettura e' «non giudicata» (e A2 la segnala comunque) */
+  await attendiSalvataggio543(page, { quando: '(p) => !!(p.calendar || []).find(m => m.matchday === ' + md0.matchday + ' && m.played)', motivo: 'A2: giornata recuperata salvata' });
   const r = await page.evaluate((mdN) => {
     const saved = (function () { try { return JSON.parse(localStorage.getItem('cpm-v3')).player; } catch (e) { return null; } })();
     const cal = (saved && saved.calendar) || [];

@@ -5,6 +5,7 @@
    Uso: CPM_FOTO=<cartella> CPM_TAG=prima node misura-205.mjs   (CPM_SOLO=telefono|pc, CPM_ROUND=4|2, CPM_FLAGS=__CPM_NO_G205) */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543, attendiEvento543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
 export const SCHERMI = { telefono: { width: 375, height: 667 }, pc: { width: 1366, height: 768 } };
 export const mkSave = (round, seed) => ({ phase: 'career', player: { name: 'Riserva Probe' + (seed || ''), nation: 'Italia', avatarId: 0, proStatus: 'pro', season: 4, week: 12, weekLived: true, age: 24, ovr: 80, tutorialDone: true, campDone: true, jerseyNumSeason: 4, presidentModalSeason: 4, seasonPledge: { season: 4, tone: 'equilibrato' }, drawSeen: 4, coachPactSeason: 4, bondEv: { s: 4, w: 11 }, sponsorDecl: { tier: 'tecnico', season: 4 }, matches: 8, goals: 5,
@@ -38,6 +39,11 @@ export async function apri(browser, port, schermo, { round = 4, seed = 8080, fla
   await pg.evaluate(() => window.__CPM_AUTOPLAY && window.__CPM_AUTOPLAY(false)); await sleep(800);
   return { pg, errs };
 }
+/* [giro 689 PO-749] dopo la rassegna: si aspetta la carriera montata senza rassegna, poi il salvataggio allineato e fermo (erano 2-2,5 s fissi) */
+async function tornaCarriera689(pg, motivo) {
+  const ok = await attendiEvento543(pg, () => !!window.__CPM_CAREER && !document.querySelector('[data-cpm="rassegna200"]') && !(window.__CPM_PHASE && ['playing', 'shootout', 'ceremony', 'ended', 'walkout'].includes(window.__CPM_PHASE()) && document.querySelector('[data-cpm="vista3d-box"]'))/* stessa «carriera» di leggiStato */, { tetto: 15000, motivo });
+  if (ok.ok) await attendiSalvataggio543(pg, { motivo });
+}
 /* dalla rassegna alla carriera: Avanti fino all'ultima scheda, poi il tasto di sempre */
 export async function chiudiRassegna(pg, foto, tag) {
   const passi = [];
@@ -63,8 +69,9 @@ async function percorso(browser, port, schermo, foto, tag, opz) {
   L.push('fasi: ' + fasi.join(' → '));
   L.push('lotteria finale: ' + JSON.stringify(fin));
   const mh0 = (await leggiStato(pg)).mh; let passi = [];
+  await contaSalvataggi543(pg);/* [giro 689] contatore armato prima della rassegna: la quiete si misura dalle sue scritture */
   if (fEnd) passi = await chiudiRassegna(pg, foto, `${tag}-${schermo}`);
-  await sleep(2500); const sF = await leggiStato(pg); await shot('e-carriera');
+  await tornaCarriera689(pg, 'percorso: ritorno alla carriera'); const sF = await leggiStato(pg); await shot('e-carriera');
   L.push(`rassegna ${fEnd ? 'si' : 'NO (bloccato?)'} · passi ${passi.join(',')} · matchHistory ${mh0}→${sF.mh} · carriera ${sF.carriera} · cup ${JSON.stringify(sF.cup)} · testo «${sF.testo.slice(0, 140)}»`);
   L.push('errori: ' + errs.length + (errs.length ? ' ' + JSON.stringify(errs.slice(0, 3)) : ''));
   await pg.context().close(); return { L, fin, sF, errs, fEnd, fasi };
@@ -73,11 +80,12 @@ async function cerimonie(browser, port, schermo, foto, tag, opz) {
   const out = [];
   for (const k of [{ kind: 'cup', name: 'COPPA NAZIONALE' }, { kind: 'league', name: 'CAMPIONI DI LEGA B' }, { kind: 'cup', name: 'COPPA', light: true, festa: { titolo: 'Vittoria', punteggio: '2-1', avversario: 'FC Internazionale', casa: true, voci: [{ n: '7.5', et: 'voto', oro: true }] } }]) {
     const { pg, errs } = await apri(browser, port, schermo, opz); const nm = k.light ? 'festa' : k.kind;
-    await pg.evaluate(o => window.__CPM_FORCE_CEREMONY(o), k); await sleep(2500);
+    const tF = Date.now(); await pg.evaluate(o => window.__CPM_FORCE_CEREMONY(o), k);
+    await attendiEvento543(pg, () => !!window.__CPM_PHASE && window.__CPM_PHASE() === 'ceremony', { tetto: 15000, motivo: nm + ': cerimonia in scena' });/* [giro 689] era sleep(2500) */
     const s0 = await leggiStato(pg); if (foto) await pg.screenshot({ path: `${foto}/${tag}-${schermo}-cer-${nm}.png` });
     let s = s0; const t0 = Date.now(); while (Date.now() - t0 < 40000) { s = await leggiStato(pg); if (s.ph === 'ended') break; await sleep(400); }
-    const durata = ((Date.now() - t0) / 1000 + 2.5).toFixed(1);
-    const passi = s.ph === 'ended' ? await chiudiRassegna(pg, null, '') : []; await sleep(2000); const sF = await leggiStato(pg);
+    const durata = ((Date.now() - tF) / 1000).toFixed(1);/* [giro 689] dal comando della cerimonia, non piu' «+2,5» fissi */
+    await contaSalvataggi543(pg); const passi = s.ph === 'ended' ? await chiudiRassegna(pg, null, '') : []; await tornaCarriera689(pg, nm + ': ritorno alla carriera'); const sF = await leggiStato(pg);
     out.push(`${nm}: in cerimonia d2=${s0.d2} ph=${s0.ph} vista2d=${s0.vista2d} cer2d=${s0.cer2d} · fine dopo ${durata}s fase ${s.ph} · rassegna ${s.rass} · passi ${passi.join(',')} · carriera ${sF.carriera} · errori ${errs.length}${errs.length ? ' ' + JSON.stringify(errs.slice(0, 2)) : ''}`);
     await pg.context().close(); }
   return out;
