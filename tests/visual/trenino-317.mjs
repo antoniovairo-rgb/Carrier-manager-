@@ -192,6 +192,13 @@ ok(bA.ramo === 'lavoro/201' && bB.ramo === 'main', `bersaglio: lavoro corrente c
   ok(x.status === 0 && b && b.attivo === true, `esito del treno grande mancante: blocco ${b && b.attivo ? 'ACCESO' : 'spento'} (mai spento per assenza di dati)`);
   fs.rmSync(TMPc, { recursive: true, force: true }); }
 
+/* [giro 697] pura: la base avanza solo sui commit di soli docs/governo, si ferma al primo che tocca altro o non dice i file */
+{ const A = T.avanzaGoverno697;
+  ok(A([{ sha: 'g1', files: ['docs/governo/BACKLOG.md'] }, { sha: 'g2', files: ['docs/governo/BLOCCO-RILASCI.json'] }]) === 'g2'
+    && A([{ sha: 'g1', files: ['docs/governo/BACKLOG.md'] }, { sha: 'c1', files: ['src/16-scene-3d-cerimonie.jsx', 'docs/governo/X.md'] }, { sha: 'g3', files: ['docs/governo/Y.json'] }]) === 'g1'
+    && A([{ sha: 'c1', files: ['docs/sviluppo/RAPPORTO.md'] }]) === null && A([{ sha: 'm', files: [] }]) === null && A([]) === null,
+    'giro 697: la base passa i commit di soli docs/governo e si ferma al primo commit di codice (o fuori da docs/governo, o senza file)'); }
+
 /* ---------------------------------------------------------------- D. percorso vero su un remoto finto */
 console.log('\n== D. percorso vero su un remoto finto (vagone su src/16) ==');
 const TMP = fs.mkdtempSync(path.join(process.env.CPM_TMP || os.tmpdir(), 'trenino-317-'));
