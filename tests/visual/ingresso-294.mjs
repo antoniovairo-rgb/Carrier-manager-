@@ -9,7 +9,17 @@
        (AudioMgr e 'cpm-audio'), l'icona lo dice; lo stesso tasto c'e' nella cerimonia (premiazione/parata). Rosso: nell'ingresso non c'e'.
    C · INDIETRO (PO-566): dalle Formazioni «Indietro» (e Esc) riporta al pre-partita; rientrando formazioni, numero di highlight, stato
        salvato e la cronaca fino al primo highlight sono IDENTICI a una partita aperta senza tornare indietro. Rosso: il tasto non c'e'.
+   [giro 694 — PO-894] Due rossi di main erano della SONDA, non del gioco (misurati, docs/sviluppo/RAPPORTO-giro694.md):
+   B · dal giro 475 l'icona della barra e' un DISEGNO (svg) e lo stato «muto» lo dice aria-pressed (+ aria-label «spento»); la sonda
+       cercava ancora l'emoji 🔇 nel testo e leggeva null. Ora «muto» = 🔇 oppure aria-pressed="true", e l'icona PRIMA di silenziare deve
+       dire «acceso» (cosi' la lettura ha il suo rosso nello stesso giro).
+   C · l'unico campo diverso era `npd` della riga di cronaca: strumentazione (7.624) che legge matchPlayersRef, aggiornato da un effetto
+       DOPO il disegno → dipende dal tempo di pagina. Succede anche fra due partite aperte SENZA Indietro (1 su 4). Il confronto esclude i
+       campi testimone dichiarati in CAMPI_TESTIMONE_694 e li stampa a parte. Rosso della partita identica (__CPM_NO_G694): la pagina del rientro
+       gioca col nome dell'eroe cambiato, quindi con un altro seme di partita: il confronto DEVE vederla diversa. (Prima prova con
+       __CPM_NO489 scartata: oggi la cronaca fino al primo highlight non lo legge, la partita restava identica.)
    «Non giudicato» = rosso. Uso: node ingresso-294.mjs   (CPM_SOLO=A|B|C per un braccio) */
+const CAMPI_TESTIMONE_694 = ['npd'];
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.json', import.meta.url)));
@@ -19,8 +29,8 @@ const ph = page => page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE(
 async function apri(o) {
   const page = await b.newPage({ viewport: { width: o.w || 412, height: o.h || 915 } }); await installCdnRoutes(page);
   const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 140)));
-  await page.addInitScript(o => { window.__CPM_GLB = !!o.glb; window.__CPM_PRESENT = 1; if (o.glb) window.__CPM_WALKTEST74 = 1; window.__CPM_PAL294W = []; if (o.r) window.__CPM_NO_G294 = 1;
-    if (!sessionStorage.getItem('g294')) { sessionStorage.setItem('g294', '1'); localStorage.setItem('cpm-v3', JSON.stringify(o.s)); } }, { s: SAVE, r: !!o.rosso, glb: !!o.glb });
+  await page.addInitScript(o => { window.__CPM_GLB = !!o.glb; window.__CPM_PRESENT = 1; if (o.glb) window.__CPM_WALKTEST74 = 1; window.__CPM_PAL294W = []; if (o.r) window.__CPM_NO_G294 = 1; if (o.r694) window.__CPM_NO_G694 = 1;
+    if (!sessionStorage.getItem('g294')) { sessionStorage.setItem('g294', '1'); localStorage.setItem('cpm-v3', JSON.stringify(o.s)); } }, { s: o.rosso694 ? { ...SAVE, player: { ...SAVE.player, name: String(SAVE.player.name || 'Eroe') + ' Bis' } } : SAVE, r: !!o.rosso, r694: !!o.rosso694, glb: !!o.glb });/* [giro 694] rosso della partita identica: il seme di partita nasce anche dal NOME (CLAUDE.md, 7.496): un nome diverso nella pagina del rientro = una partita diversa che il confronto deve vedere */
   await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 120000 });
   await page.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 90000 }); await sleep(1200);
   try { await page.getByText('Continua', { exact: false }).first().click({ timeout: 5000 }); } catch (e) {}
@@ -31,7 +41,9 @@ async function apri(o) {
 }
 const premi = (page, re, no) => page.evaluate(([a, n]) => { const bs = [...document.querySelectorAll('button')].filter(b => b.offsetParent !== null); const x = bs.find(b => new RegExp(a, 'i').test(b.textContent || '') && !(n && new RegExp(n, 'i').test(b.textContent || ''))); if (x) { x.click(); return true; } return false; }, [re, no || '']);
 async function fino(page, fase, re, no, giri = 60) { for (let k = 0; k < giri; k++) { if ((await ph(page)) === fase) return true; await premi(page, re, no); await sleep(700); } return (await ph(page)) === fase; }
-const visibile = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return (r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden') ? { w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.x), y: Math.round(r.y), txt: (e.textContent || '').trim() } : null; }, sel);
+/* [giro 694] l'icona dice «muto» con l'emoji (barre vecchie) o con aria-pressed (barra 475, disegno svg) */
+const dice = v => !v ? null : (v.txt === '🔇' || v.pressed === 'true') ? 'muto' : (v.txt === '🔊' || v.pressed === 'false') ? 'acceso' : null;
+const visibile = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return (r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden') ? { w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.x), y: Math.round(r.y), txt: (e.textContent || '').trim(), pressed: e.getAttribute('aria-pressed'), label: e.getAttribute('aria-label') } : null; }, sel);
 
 /* ---------- A · pallone ---------- */
 async function braccioA(rosso) {
@@ -59,15 +71,15 @@ async function braccioB(rosso) {
     out.walk = await fino(page, 'walkout', 'Vedi le formazioni|Ingresso in campo|Diplomatico|Siamo pronti|Continua', 'Salta');
     await sleep(600); out.tasto = await visibile(page, '[data-cpm="audio-partita"]');
     const muto = () => page.evaluate(() => { let l = null; try { l = JSON.parse(localStorage.getItem('cpm-audio') || 'null'); } catch (e) {} return { mgr: !!AudioMgr.getCfg().mute, ls: l ? !!l.mute : null }; });
-    if (out.tasto) { out.prima = await muto();
+    if (out.tasto) { out.prima = await muto(); out.iconaPrima = dice(out.tasto);
       await page.click('[data-cpm="audio-partita"]'); await sleep(500); out.pannello = !!(await visibile(page, '[data-cpm="audio-pannello"]'));
       if (out.pannello) { await page.click('[data-cpm="audio-muto"]'); await sleep(300); out.dopo = await muto(); await page.click('[data-cpm="audio-chiudi"]'); await sleep(500); }
-      out.pannelloChiuso = !(await visibile(page, '[data-cpm="audio-pannello"]')); out.icona = ((await visibile(page, '[data-cpm="audio-partita"]')) || {}).txt || null; out.faseDopo = await ph(page);
+      out.pannelloChiuso = !(await visibile(page, '[data-cpm="audio-pannello"]')); out.icona = dice(await visibile(page, '[data-cpm="audio-partita"]')); out.faseDopo = await ph(page);
       await page.screenshot({ path: new URL('./out/ingresso-294-B.png', import.meta.url).pathname }).catch(() => {}); }
     /* lo stesso stato in partita: si salta l'ingresso e si guarda l'icona della barra */
     await page.evaluate(() => { const x = document.querySelector('[data-cpm="salta-ingresso-v2"]'); if (x) x.click(); });
     for (let k = 0; k < 40 && (await ph(page)) === 'walkout'; k++) await sleep(500);
-    out.inPartita = { fase: await ph(page), icona: ((await visibile(page, '[data-cpm="audio-partita"]')) || {}).txt || null };
+    out.inPartita = { fase: await ph(page), icona: dice(await visibile(page, '[data-cpm="audio-partita"]')) };
     /* cerimonia dentro la partita (premiazione/parata: fase `ceremony`) */
     await page.evaluate(() => window.__CPM_FORCE_CEREMONY && window.__CPM_FORCE_CEREMONY({}));
     for (let k = 0; k < 20 && (await ph(page)) !== 'ceremony'; k++) await sleep(300);
@@ -82,12 +94,13 @@ const impronta = page => page.evaluate(() => { const f = document.querySelector(
 async function cronaca(page) { /* dalle Formazioni: salta l'ingresso e gioca fino al primo highlight (il minuto e' fermo negli highlight) */
   await premi(page, "Salta l'ingresso"); const t0 = Date.now(); let f = null;
   while (Date.now() - t0 < 150000) { f = await ph(page); if (f && f !== 'playing' && f !== 'formations' && f !== 'walkout') break; await sleep(250); }
-  const ev = await page.evaluate(() => { const E = (window.__CPM_EV && window.__CPM_EV()) || []; return E.map(e => { const o = { ...e }; delete o.t; delete o.ts; delete o.at; return JSON.stringify(o); }); });
+  const raw = await page.evaluate(() => { const E = (window.__CPM_EV && window.__CPM_EV()) || []; return E.map(e => { const o = { ...e }; delete o.t; delete o.ts; delete o.at; return o; }); });
+  const ev = raw.map(o => { const q = { ...o }; for (const k of CAMPI_TESTIMONE_694) delete q[k]; return JSON.stringify(q); }); const tes = raw.map(o => JSON.stringify(CAMPI_TESTIMONE_694.map(k => o[k])));
   const o = await page.evaluate(() => ({ score: window.__CPM_SCORE ? window.__CPM_SCORE() : null, numHL: window.__CPM_NUMHL ? window.__CPM_NUMHL() : null, own: window.__CPM_OWN ? window.__CPM_OWN() : null }));
-  return { fase: f, ev, minuto: o.own ? o.own.c : null, score: JSON.stringify(o.score), numHL: o.numHL }; }
-async function braccioC(rosso, quadro) {
-  const out = { rosso, quadro: quadro.w + 'x' + quadro.h };
-  const { page, errs } = await apri({ rosso, glb: false, ...quadro });
+  return { fase: f, ev, tes, minuto: o.own ? o.own.c : null, score: JSON.stringify(o.score), numHL: o.numHL }; }
+async function braccioC(rosso, quadro, rosso694) {
+  const out = { rosso, rosso694: !!rosso694, quadro: quadro.w + 'x' + quadro.h };
+  const { page, errs } = await apri({ rosso, rosso694, glb: false, ...quadro });
   try {
     out.formazioni = await fino(page, 'formations', 'Vedi le formazioni|Diplomatico|Siamo pronti|Continua', 'Salta|Ingresso');
     await sleep(900); out.tasto = await visibile(page, '[data-cpm="indietro294"]'); const A = await impronta(page);
@@ -104,7 +117,8 @@ async function braccioC(rosso, quadro) {
           out.uguali.formazioniControllo = K.formazioni === B.formazioni; out.senzaIndietro = await cronaca(k.page); } finally { await k.page.close(); }
         const a = out.conIndietro, c = out.senzaIndietro;
         out.partita = { eventi: a.ev.length, eventiControllo: c.ev.length, identica: a.ev.length > 0 && a.ev.length === c.ev.length && a.ev.every((x, i) => x === c.ev[i]), minuto: [a.minuto, c.minuto], fase: [a.fase, c.fase], score: a.score === c.score, numHL: a.numHL === c.numHL };
-        if (!out.partita.identica) out.diff = a.ev.map((x, i) => x === c.ev[i] ? null : [i, x.slice(0, 160), (c.ev[i] || '').slice(0, 160)]).filter(Boolean).slice(0, 3);
+        if (!out.partita.identica) out.diff = a.ev.map((x, i) => { if (x === c.ev[i]) return null; let A = {}, C = {}; try { A = JSON.parse(x); C = JSON.parse(c.ev[i] || '{}'); } catch (e) {} const ks = [...new Set([...Object.keys(A), ...Object.keys(C)])].filter(k => JSON.stringify(A[k]) !== JSON.stringify(C[k])); return [i, A.ev, A.min, ks.map(k => k + ':' + String(JSON.stringify(A[k])).slice(0, 80) + '≠' + String(JSON.stringify(C[k])).slice(0, 80))]; }).filter(Boolean).slice(0, 4);
+        out.testimoniDiversi = a.tes.filter((x, i) => x !== c.tes[i]).length;/* informativo: campi strumento esclusi dal confronto */
         delete out.conIndietro; delete out.senzaIndietro; }
     }
   } catch (e) { out.errore = String(e.message).slice(0, 160); }
@@ -125,9 +139,10 @@ if (!SOLO || SOLO === 'B') {
   else { if (!V.tasto) g.push('B verde: nell\'ingresso il tasto audio non c\'e\'');
     else { if (!V.pannello) g.push('B verde: il tasto non apre il pannello audio');
       if (!(V.prima && V.dopo && V.dopo.mgr === !V.prima.mgr && V.dopo.ls === V.dopo.mgr)) g.push('B verde: «Silenzia tutto» non cambia lo stato condiviso ' + JSON.stringify([V.prima, V.dopo]));
-      if (!V.pannelloChiuso) g.push('B verde: il pannello non si chiude'); if (V.icona !== '🔇') g.push('B verde: l\'icona nell\'ingresso non dice «muto» (' + V.icona + ')');
+      if (!V.pannelloChiuso) g.push('B verde: il pannello non si chiude'); if (V.icona !== 'muto') g.push('B verde: l\'icona nell\'ingresso non dice «muto» (' + V.icona + ')');
+      if (V.iconaPrima !== 'acceso') g.push('B verde: prima di silenziare l\'icona non dice «acceso» (' + V.iconaPrima + '): la lettura dell\'icona non distingue');
       if (V.faseDopo !== 'walkout' && V.faseDopo !== 'playing') g.push('B verde: dopo il pannello la fase e\' ' + V.faseDopo); }
-    if (!(V.inPartita && V.inPartita.icona === '🔇')) g.push('B verde: in partita lo stato non e\' lo stesso ' + JSON.stringify(V.inPartita));
+    if (!(V.inPartita && V.inPartita.icona === 'muto')) g.push('B verde: in partita lo stato non e\' lo stesso ' + JSON.stringify(V.inPartita));
     if (!(V.cerimonia && V.cerimonia.fase === 'ceremony')) g.push('B verde: cerimonia non raggiunta (non giudicato)'); else if (!V.cerimonia.tasto) g.push('B verde: nella cerimonia il tasto audio non c\'e\''); }
   if (V.errori.length) g.push('B verde: errori di pagina ' + V.errori.join(' | '));
   if (!Ro.walk || Ro.tasto) g.push('B rosso: il difetto non si vede ' + JSON.stringify(Ro));
@@ -147,6 +162,9 @@ if (!SOLO || SOLO === 'C') {
       else if (!V.partita.identica || !V.partita.score || !V.partita.numHL || !V.uguali.formazioniControllo) g.push('C verde: la partita dopo il rientro NON e\' identica ' + JSON.stringify([V.partita, V.diff]));
       if (V.errori.length) g.push('C verde: errori di pagina ' + V.errori.join(' | ')); }
   }
+  const R6 = await braccioC(false, { w: 412, h: 915, partita: true }, true); console.log('C ROSSO694 ' + JSON.stringify(R6));
+  if (!R6.partita || !(R6.partita.eventi >= 3)) g.push('C rosso694: partita non giudicata ' + JSON.stringify(R6.partita || R6.errore));
+  else if (R6.partita.identica && R6.partita.score) g.push('C rosso694: con la cronaca non seedata nel rientro la partita risulta ancora identica: il confronto non vede ' + JSON.stringify(R6.partita));
   const Ro = await braccioC(true, { w: 412, h: 915 }); console.log('C ROSSO ' + JSON.stringify(Ro));
   if (!Ro.formazioni || Ro.tasto) g.push('C rosso: il difetto non si vede ' + JSON.stringify(Ro));
 }
