@@ -19,6 +19,7 @@
      A5. ripetibile: lo stesso braccio giocato due volte da' la stessa firma;
      A6. nessun «non giudicato»: la scelta applicata in tutte le partite, e almeno una richiesta dopo la scelta in >= 90 %.
      B.  verde e rosso della partita vera come sopra; dal giro 648 (PO-805) il verde B e' la MEDIA di 5 partite con la scheda (soglia 20).
+         Dal giro 692 (PO-840): punteggio per minuto, «fuori bilico» distinto da «MANCATA», B regola sul nome 7 (rosso CPM_NO_G692=1).
    Uso: node allargati-423.mjs   ·   CPM_ROSSO=1 node allargati-423.mjs (tutti i bracci col rosso: deve uscire 1)   ·   N=400 */
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -92,26 +93,42 @@ if (!isMainThread) {
        dopo «fascia» in OGNI partita giudicata, nessun errore di pagina. CPM_B_UNA=1 = vecchio giudizio su una partita (solo misura). */
     const BN = process.env.CPM_B_UNA === '1' ? 1 : Math.max(1, +(process.env.CPM_B_N || 5)), BMAX = Math.max(BN, +(process.env.CPM_B_MAX || 10));
     const BPAR = Math.max(1, +(process.env.CPM_B_PAR || 3));
-    const vera = async (bb, i, rosso) => { const p = await partita423(bb, port, i, { idx: 0, forza: 1, rossi: rosso ? '__CPM_NO_G423' : '', fino: 45 });
+    /* [giro 692 PO-840] PERCHE' IL NOME 7 NON FACEVA USCIRE LA SCHEDA. Misurato: con «Prova Marino 7» la partita e' 1-0 al 5', 2-0 al 16', 3-0 al 21'
+       e resta 3-0 fino al 45'. La scheda eroe_marcato esce solo con la partita in bilico (|scarto| <= 1, regola del giro 423 in src/14): il gioco ha
+       ragione, la sonda la contava «non giudicata» senza sapere perche'. Ora ogni partita porta il punteggio minuto per minuto (misura-423 `punti`)
+       e una partita senza scheda e' «fuori bilico» (nessun minuto in bilico fra il 25' e il 45': non giudicata, ed e' la regola) oppure «MANCATA»
+       (almeno BIL minuti in bilico e niente scheda: difetto del gioco → rosso). La regola si giudica: B regola = nessuna scheda a partita chiusa
+       (nome 7, rosso CPM_NO_G692=1 → __CPM_NO_G692 toglie la condizione dello scarto e la scheda deve uscire). Il rosso B si giudica solo su una
+       partita in bilico, altrimenti passerebbe per la ragione sbagliata. */
+    const BIL = Math.max(1, +(process.env.CPM_B_BIL || 5));
+    const bilico = (p) => Object.entries(p.punti || {}).filter(([m, v]) => +m >= 25 && +m <= 45 && Math.abs(v[0] - v[1]) <= 1).length;
+    const vera = async (bb, i, rosso, extra) => { const p = await partita423(bb, port, i, { idx: 0, forza: 1, rossi: [rosso ? '__CPM_NO_G423' : '', extra || ''].filter(Boolean).join(','), fino: 45 });
       const sc = ((p.s259 && p.s259.scelte) || []).find(s => s.fatto === 'eroe_marcato'); const w = p.w423;
-      return { i, p, sc, w, largo: sc ? largo423(p, sc.min + 1, sc.min + 10) : null, prima: sc ? largo423(p, sc.min - 10, sc.min - 1) : null }; };
+      return { i, p, sc, w, bil: bilico(p), sch: ((p.s259 && p.s259.schede) || []).find(s => s.fatto === 'eroe_marcato'), largo: sc ? largo423(p, sc.min + 1, sc.min + 10) : null, prima: sc ? largo423(p, sc.min - 10, sc.min - 1) : null }; };
     const bs = [b]; for (let j = 1; j < BPAR; j++) bs.push(await launchBrowser());
     const VV = []; let nx = 0; const giudicate = () => VV.filter(x => x.sc && x.largo != null).length;
     const verde = Promise.all(bs.map(async (bb) => { while (nx < BMAX && giudicate() < BN) { const i = 3 + nx++; VV.push(await vera(bb, i, ROSSO)); } }));
     const rossoP = (async () => { const br = await launchBrowser(); try { return await vera(br, 3, true); } finally { await br.close(); } })();
-    const [, Rr] = await Promise.all([verde, rossoP]);
+    const regolaP = (async () => { const br = await launchBrowser(); try { return await vera(br, 7, ROSSO, process.env.CPM_NO_G692 === '1' ? '__CPM_NO_G692' : ''); } finally { await br.close(); } })();
+    const [, Rr, Rg] = await Promise.all([verde, rossoP, regolaP]);
     for (const bb of bs) await bb.close(); srv.close();
     VV.sort((a, c) => a.i - c.i);
-    const d = (x) => x.sc ? `scheda al ${x.sc.min}', eroe dal centro ${f(x.prima)} → ${f(x.largo)}, richiesta dopo: ${x.w && x.w.richiesta ? x.w.richiesta.min + "' " + x.w.richiesta.tipo : 'nessuna'}` : `scheda NON uscita (minuto raggiunto ${Math.max(0, ...Object.keys(x.p.pos || {}).map(Number))}')${x.p.errore ? ' ERRORE ' + x.p.errore : ''}`;
-    for (const x of VV) console.log(`partita vera verde i${x.i}: ${d(x)}${x.sc ? '' : ' → non giudicata'}`);
+    const d = (x) => x.sc ? `scheda al ${x.sc.min}' (scarto ${x.sch && x.sch.diff != null ? x.sch.diff : 'n.d.'}), eroe dal centro ${f(x.prima)} → ${f(x.largo)}, richiesta dopo: ${x.w && x.w.richiesta ? x.w.richiesta.min + "' " + x.w.richiesta.tipo : 'nessuna'}`
+      : `scheda NON uscita [${x.bil ? 'MANCATA: ' + x.bil + ' minuti in bilico' : 'fuori bilico'}, punteggio al 25' ${((x.p.punti && x.p.punti[25]) || []).join('-') || 'n.d.'}] (minuto raggiunto ${Math.max(0, ...Object.keys(x.p.pos || {}).map(Number))}')${x.p.errore ? ' ERRORE ' + x.p.errore : ''}`;
+    for (const x of VV) console.log(`partita vera verde i${x.i}: ${d(x)}${x.sc ? '' : x.bil >= BIL ? ' → DIFETTO DEL GIOCO' : ' → non giudicata'}`);
+    console.log(`partita vera regola i7${process.env.CPM_NO_G692 === '1' ? ' (PROVA DEL ROSSO __CPM_NO_G692)' : ''}: ${d(Rg)}`);
     console.log(`partita vera rosso i3: ${d(Rr)}`);
     const G = VV.filter(x => x.sc && x.largo != null);
     const med = (k) => G.reduce((a, x) => a + x[k], 0) / Math.max(1, G.length);
     const fasc = G.filter(x => x.w && x.w.richiesta && x.w.richiesta.tipo === 'fascia').length;
     const errV = VV.filter(x => (x.p.errori || []).length).length;
+    const mancate = VV.filter(x => !x.sc && x.bil >= BIL).length, scFuori = G.filter(x => x.sch && x.sch.diff != null && Math.abs(x.sch.diff) > 1).length;
     console.log(`media su ${G.length} partite giudicate (${VV.length} giocate): eroe dal centro ${f(med('prima'))} → ${f(med('largo'))} · sopra 20 da sola ${G.filter(x => x.largo >= 20).length}/${G.length} (informativo) · richiesta «fascia» ${fasc}/${G.length} · partite con errori di pagina ${errV}`);
     giud(G.length >= BN && med('largo') >= 20 && fasc === G.length && !errV, `B verde: la scheda esce in ${G.length} partite (>= ${BN}), media dell'eroe dal centro nei 10' dopo ${f(med('largo'))} (>= 20), richiesta dopo «fascia» ${fasc}/${G.length}, errori ${errV}`);
-    giud(!Rr.sc && Math.max(0, ...Object.keys(Rr.p.pos || {}).map(Number)) >= 30, 'B rosso: col __CPM_NO_G423 la scheda non esce (partita giudicata oltre il 30\')');
+    giud(!mancate && !scFuori, `B bilico: schede mancate in partita in bilico (>= ${BIL} minuti fra 25' e 45') ${mancate}, schede uscite a scarto > 1 ${scFuori}`);
+    giud(!Rr.sc && Math.max(0, ...Object.keys(Rr.p.pos || {}).map(Number)) >= 30 && Rr.bil >= BIL, `B rosso: col __CPM_NO_G423 la scheda non esce (partita giudicata oltre il 30', in bilico ${Rr.bil} minuti >= ${BIL})`);
+    const gm = Math.max(0, ...Object.keys(Rg.p.pos || {}).map(Number)); const chiusa = Object.entries(Rg.p.punti || {}).filter(([m, v]) => +m >= 25 && +m <= 45).every(([, v]) => Math.abs(v[0] - v[1]) > 1);
+    giud(!Rg.sc && gm >= 30 && chiusa && Object.keys(Rg.p.punti || {}).length > 0 && !(Rg.p.errori || []).length, `B regola (giro 692): a partita chiusa (i7, scarto > 1 dal 25' al 45': ${chiusa ? 'si' : 'NO'}) la scheda non esce: ${Rg.sc ? "USCITA al " + Rg.sc.min + "'" : 'non uscita'}, minuto raggiunto ${gm}'`);
   }
   const ok = esiti.every(Boolean);
   console.log(ok ? '✅ ALLARGATI-423 VERDE' : '❌ ALLARGATI-423 ROSSO');
