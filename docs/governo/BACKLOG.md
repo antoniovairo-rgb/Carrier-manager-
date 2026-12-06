@@ -17,7 +17,7 @@ La sezione «Ricostruzione» con fonti e regole di stato è in fondo.
 > **Priorità del PO (22/11 17:20, DECISIONI):** 1) velocità dei rilasci: PO-624 → 621 → 620+610 → 603; 2) chiarezza delle schermate: PO-623 → 608 → 609 → 606+617 → 615 → 614+595 → 616+569+570 → 618 → 622; 3) difetti in partita e carriera (più visibili prima); 4) idee nuove dei questionari di novembre, per data di arrivo.
 > **Come si legge lo stato (PO 23/11 00:25):** «IN CODA · n° K» = nessun giro ci lavora, K è la posizione secondo le priorità qui sopra (area 3 nell'ordine confermato dal PO il 23/11: A partita, B carriera, C Primavera, D scene 3D; poi il resto per arrivo, poi le idee di novembre); «IN CORSO — versione» = un giro ci sta lavorando e la voce sale su quel vagone; «FATTO — versione» = uscita. «già uscita una parte» dice cosa è già nel gioco e cosa resta. Le posizioni le ricalcola `python3 tools/coda-backlog.py`.
 
-## Voci aperte o parziali (77)
+## Voci aperte o parziali (78)
 
 Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + cancellazione poc 1 · 7.999.212 1 · prossima versione 3.
 
@@ -100,6 +100,7 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-897 | 06/12 07:00 | dal giro 693 (voce nuova): censire altre 4 sonde che cercano testi vecchi dei tasti (come retire-announce-test, dove il gioco funzionava e la sonda cercava testi superati) | controlli (sonde) | IN CODA · n° 27 | in coda | — | — | giro 693 |
 | PO-898 | 06/12 07:10 | dal giro 691 (voce nuova): 5 consegne d'apertura del varco __CPM_BJ478 non compaiono in nessuna scena letta dall'anello (chiave di scena diversa fra anello e varco, o scena troppo corta): capire se è una finestra dell'anello o un fotogramma senza chiave | controlli (sonda) | IN CODA · n° 28 | in coda | — | — | RAPPORTO-giro691 |
 | PO-899 | 06/12 07:10 | dal giro 691 (voce nuova): all'armo di un arco la sorgente dell'arco sta a ~2 u dal pallone (piccolo salto vero, sotto soglia, non coperto dallo stacco) | difetto (partita, pallone) | IN CODA · n° 1 | in coda | — | — | RAPPORTO-giro691 |
+| PO-900 | 06/12 07:20 | dal giro 695 (voce nuova): trenino-317 braccio «D scelta» è rosso anche su main quando l'ultimo commit di main non è il rilascio (es. commit di governo o del bot dopo il rilascio) | controlli (treno) | IN CORSO — giro 697 | 7.999.267 | — | — | RAPPORTO-giro695 |
 
 ## Idee da riprendere (28)
 
