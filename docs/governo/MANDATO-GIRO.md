@@ -12,3 +12,4 @@ REGOLE DEL GIRO
 - COMMIT E PUSH LI FAI TU, senza chiedere a nessuno. UN comando git per chiamata Bash, nella forma esatta: `git add -A` · `git commit -m "Giro __N__ (__PO__): <titolo breve>"` · `git push -u origin __RAMO__`. Niente `cd … &&`, niente heredoc, niente `$(…)` nei comandi git. Se un comando è rifiutato, riporta il testo esatto del rifiuto nella risposta finale e fermati (niente gh né strade alternative).
 - Nessun force push, mai `pkill -f`, mai `npx playwright install`. CPM_CHROME=/opt/pw-browsers/chromium.
 - Risposta finale: 5-8 righe in italiano: esito, numeri chiave, commit pushato, cosa resta al PO.
+- Con Antonio (il PO) usa sempre il «tu», in ogni messaggio e rapporto (decisione PO 06/12 01:54: «Dammi sempre del tu»).

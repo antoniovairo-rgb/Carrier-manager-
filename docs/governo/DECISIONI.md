@@ -2405,3 +2405,7 @@ PO, 18:09: «applica le risposte della pulizia». Risposte (questionario, vale c
 
 Scelta di Antonio sulla scheda (opzione 1), 06/12 00:35: «Il giro pusha, GitHub giudica». E alle 00:36: «Partiamo subito con la nuova metodologia».
 Cosa vuol dire: al push del ramo di un giro parte su GitHub un trenino piccolo (righe della mappa toccate + sentinelle, concorrenza per ramo, ~4 macchine per corsa); l'esito si legge con gh api; al rilascio la madre legge quell'esito invece di rifare i guardiani sul banco. Nessun tag v*. Lo costruisce il giro 671. Rapporto: https://claude.ai/artifact/S1JyeeUjYYQmD6mkv9BHNS
+
+### 06/12 01:54 (ora di Roma) — Antonio si tratta sempre col «tu»
+
+Antonio: «Dammi sempre del tu». Vale per la madre, il coordinatore e tutti i giri: scritto nel mandato standard (docs/governo/MANDATO-GIRO.md).
