@@ -19,7 +19,7 @@ const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length 
 export const stat = a => ({ n: a.length, med: pct(a, 0.5), p90: pct(a, 0.9), max: a.length ? Math.max(...a) : null });
 const f = (x, n = 2) => x == null ? '—' : (+x).toFixed(n);
 
-export async function tiro(b, port, sc, { rosso = false, kind = 'wide', foto = null, pz = null, no393 = false } = {}) {
+export async function tiro(b, port, sc, { rosso = false, kind = 'wide', foto = null, pz = null, no393 = false, tempoScena = false, prima = 0.3, giri = 0 } = {}) {
   /* un browser per tiro: con piu' pagine GLB nello stesso browser la scheda grafica software cade (misurato: «Failed to open a new tab») */
   const mio = !b; let ctx = null; const errs = [];
   try {
@@ -31,16 +31,40 @@ export async function tiro(b, port, sc, { rosso = false, kind = 'wide', foto = n
     await openMatch(page, port, { name: 'Tiri367' });
     await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
     const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
-    const ok = await page.evaluate(g => window.__CPM_FORCE_SIT(+g, true), sc.gi).catch(() => false);
+    /* [giro 680 PO-792] orologio di SCENA nella pagina (stessa regola del gioco e di misura-598/663: ogni fotogramma vale min(dt reale, 0,05) s,
+       zero da congelato), azzerato alla forzatura: dice quanta scena e' passata prima della scelta, in ogni braccio */
+    await page.evaluate(() => { const C = window.__CPM_SC680 = { s: 0, fr: 0, w0: performance.now() }; let last = performance.now(); const L = (now) => { const raw = (now - last) / 1000; last = now; if (!window.__CPM_FROZEN) { C.s += Math.min(Math.max(raw, 0), 0.05); C.fr++; } requestAnimationFrame(L); }; requestAnimationFrame(L); });
+    const ok = await page.evaluate(g => { const C = window.__CPM_SC680; C.s = 0; C.fr = 0; C.w0 = performance.now(); window.__CPM_PRESS959 = {}; return window.__CPM_FORCE_SIT(+g, true); }, sc.gi).catch(() => false);
     if (!ok) { await ctx.close(); if (mio) await b.close(); return { sc, skip: 'forzatura fallita' }; }
     /* si aspetta che la scena forzata sia davvero quella in campo (le sue etichette), non un tempo fisso: letta troppo presto l'etichetta
        era quella della scena precedente (misurato nel primo censimento) */
     await page.waitForFunction(g => { try { const a = window.__CPM_ACTS() || [], s = SITUATIONS[g]; return !!s && a.length === s.actions.length && a.every((l, i) => l === String(s.actions[i].label || '')); } catch (e) { return false; } }, +sc.gi, { timeout: 8000 }).catch(() => {});
-    await sleep(300);
+    if (!tempoScena) await sleep(300);
     const label = await page.evaluate(a => (window.__CPM_ACTS() || [])[a] || null, +sc.ai);
     const punti0 = await page.evaluate(() => { try { return JSON.stringify(window.__CPM_SCORE ? window.__CPM_SCORE() : null); } catch (e) { return null; } });
     await page.evaluate(k => { window.__CPM_FROZEN = false; window.__CPM_GK229 = []; window.__CPM_REC229 = 1; window.__CPM_V241 = {}; window.__CPM_FORCE_OUTCOME = 'fail'; window.__CPM_FORCE_KIND = k; }, kind);
-    await page.evaluate(a => window.__CPM_RESOLVE(a), +sc.ai);
+    let sc680;
+    if (tempoScena) { /* [giro 680] la scelta parte dopo `prima` secondi di SCENA dalla forzatura, non dopo un tempo di parete: sotto carico la scena
+         scorre piu' lenta e il portiere (da cui dipende il lato del tiro fuori) era ancora in viaggio. La scelta la fa la pagina stessa, nel primo
+         fotogramma che raggiunge i suoi secondi di scena (una sonda che interroga da fuori scivola di uno o piu' fotogrammi sotto carico). Se le
+         etichette sono arrivate dopo, la scelta parte subito e la scena passata si dichiara (chi giudica la confronta). Rete di 60 s di parete. */
+      await page.evaluate(([p, a, ng]) => { const C = window.__CPM_SC680; const giri = () => Object.values(window.__CPM_PRESS959 || {}).reduce((x, y) => x + (y | 0), 0);
+        const fai = () => { C.sRes = C.s; C.fpsRes = C.fr / Math.max(0.001, (performance.now() - C.w0) / 1000); C.gRes = giri(); window.__CPM_RESOLVE(a); };
+        /* `giri`: la scelta parte al giro `giri` del ciclo del pressing di scena (src/15, «Continuous AI pressing during all HL phases»: gira a orologio da
+           POLSO, 550 ms nelle scene d'area, 650-700 altrove, e a ogni giro sposta il portiere avversario logico dell'8% verso la y dell'eroe, senza
+           tetto di giri). Il portiere della scena 3D va su quel bersaglio. Con un'attesa fissa — di parete o di scena — i giri fatti alla scelta
+           cambiavano col carico (0-1 con 300 ms di parete, 4 a 1,5 s di scena da soli, 8 col carico). Contatore: __CPM_PRESS959 (testimone del giro
+           959, in sola lettura). Si sceglie UN fotogramma dopo il giro (le posizioni scritte arrivano al 3D al render successivo), e mai prima di `p`
+           secondi di scena. */
+        let gV = -1, fV = 0; const pronto = () => { if (C.s < p) return false; if (!ng) return true; const g = giri(); if (g < ng) return false; if (g !== gV) { gV = g; fV = 0; return false; } return ++fV >= 1; };
+        if (pronto()) fai(); else { const L = () => { if (pronto()) fai(); else requestAnimationFrame(L); }; requestAnimationFrame(L); } }, [prima, +sc.ai, giri]);
+      const ok680 = await page.waitForFunction(() => window.__CPM_SC680.sRes != null, null, { timeout: 60000, polling: 100 }).then(() => true).catch(() => false);
+      if (!ok680) { await ctx.close(); if (mio) await b.close(); return { sc, skip: `tetto: ${prima} s di scena non raggiunti in 60 s di parete` }; }
+      sc680 = await page.evaluate(() => ({ s: +window.__CPM_SC680.sRes.toFixed(2), fps: +window.__CPM_SC680.fpsRes.toFixed(1), giri: window.__CPM_SC680.gRes, gk: (window.__CPM_GKT705 || {}).away || null }));
+    } else {
+      sc680 = await page.evaluate(() => { const C = window.__CPM_SC680; return { s: +C.s.toFixed(2), fps: +(C.fr / Math.max(0.001, (performance.now() - C.w0) / 1000)).toFixed(1) }; });
+      await page.evaluate(a => window.__CPM_RESOLVE(a), +sc.ai);
+    }
     /* attesa in TEMPO DI SCENA: arco finito + 3,2 s di scena (il post-arco dura 2,5), tetto di parete 120 s */
     const t0 = Date.now(); let fotoFatta = null;
     while (Date.now() - t0 < 120000) {
@@ -54,13 +78,13 @@ export async function tiro(b, port, sc, { rosso = false, kind = 'wide', foto = n
     if (foto) { /* foto a pallone fermo, DOPO la misura: la scena si ferma solo per lo scatto */
       await page.evaluate(() => { window.__CPM_FROZEN = true; }); await sleep(350);
       try { await page.screenshot({ path: foto, timeout: 60000 }); fotoFatta = foto; } catch (e) { fotoFatta = 'errore'; } }
-    const R = await page.evaluate(n => (window.__CPM_GK229 || []).slice(0, n).map(r => ({ ck: r.ck, ph: r.ph, ok: r.ok, at: r.at, aT: r.aT, aD: r.aD, bx: r.bx, bz: r.bz, by: r.by, atx: r.atx, atz: r.atz, pa: r.pa, ht: r.ht })), R0);
+    const R = await page.evaluate(n => (window.__CPM_GK229 || []).slice(0, n).map(r => ({ ck: r.ck, ph: r.ph, ok: r.ok, at: r.at, aT: r.aT, aD: r.aD, bx: r.bx, bz: r.bz, by: r.by, atx: r.atx, atz: r.atz, pa: r.pa, ht: r.ht, gx: r.gx, gz: r.gz, gn: r.gn, g1z: r.g1z, g2z: r.g2z, tl: r.tl, ez: r.ez, cz: r.cz })), R0);
     const porta = await page.evaluate(() => window.__CPM_PORTA367 || null);
     const w367 = await page.evaluate(() => (window.__CPM_TIRI367 || []).slice(-1)[0] || null);
     const esito = await page.evaluate(() => { try { const s = window.__CPM_SCORE ? window.__CPM_SCORE() : null; const tl = (window.__CPM_TIMELINE ? window.__CPM_TIMELINE() : []).filter(e => e.type === 'ActionResolved').pop() || null; return { score: JSON.stringify(s), tl: tl ? { ok: tl.ok, key: tl.key } : null }; } catch (e) { return null; } });
     if (esito) esito.score0 = punti0;
     await ctx.close(); if (mio) await b.close();
-    return { sc, label, R, porta, glb, esito, errs, w367, foto: fotoFatta };
+    return { sc, label, R, porta, glb, esito, errs, w367, foto: fotoFatta, sc680 };
   } catch (e) { try { if (ctx) await ctx.close(); } catch (_e) {} try { if (mio && b) await b.close(); } catch (_e) {} return { sc, skip: 'errore: ' + String(e.message || e).split('\n')[0].slice(0, 100) }; }
 }
 
