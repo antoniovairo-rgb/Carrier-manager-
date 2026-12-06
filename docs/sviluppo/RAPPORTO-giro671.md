@@ -34,11 +34,17 @@ Treno, trenino di `lavoro/**`, treno grande, rilascio automatico, blocco, docs/g
 - Catena del giro: tocco solo macchina del treno (nessun file di gioco), quindi guardiani statici.
 
 ## Prova su un push vero
-NON FATTA: il commit è stato rifiutato dal classificatore dei permessi della sessione. Durata ed esito del primo trenino: non posso confermarli.
-Stima (non misura): sentinelle ~50 min di banco → ~25-35 min a parete su 4 macchine, più ~5 min d'installazione per parte.
+Corsa 47590158295 (push di `claude/project-thread-qyylve`, commit del giro): **18 min 19 s** dal push alla fine (00:53:16 → 01:11:35 UTC).
+Piano 1 min 12 s; 19 guardiani in 5 parti, 4 macchine insieme (la quinta è partita alle 01:00:37, quando si è liberata la prima); corsa «success»
+(nessuna mail «Run failed»). Stati del commit letti con una chiamata `gh api …/commits/<sha>/statuses`: 20 contesti.
+Esito: **17 verdi · 1 rosso nuovo · 1 rosso noto · 0 non giudicati** → `trenino-giro` failure.
+- rosso noto: `render-3d-023` (in `solo_runner` di ROSSI-DICHIARATI di main) → riconosciuto come noto.
+- rosso nuovo: `battito-264` (437 s): «verde: PASSA / ROSSO: NON CADE — il guardiano e' cieco» sul runner. Il giro non tocca il gioco:
+  è un difetto del guardiano sul runner, non di questo giro; non è in ROSSI-DICHIARATI ne' in BLOCCO-RILASCI. Voce nuova: battito-264 cieco sul runner.
+Il push dello stesso commit su `sviluppo/giro671-trenino-al-push` non ha aperto una seconda corsa (stesso commit già giudicato; causa non verificata).
 
 ## Aperto
-- Prova sul push vero (serve il commit).
+- `battito-264` rosso sul runner (braccio rosso che non cade): da dare a un giro.
 - Il giro usa `claude/project-thread-qyylve` (ramo assegnato alla sessione); il workflow copre anche `sviluppo/**`.
 - Residuo dichiarato: due giri che pianificano nello stesso istante si vedono a vicenda come 4 (prudente); il conto può sbagliare
   solo se un'altra corsa parte fra il piano e l'avvio delle parti.
