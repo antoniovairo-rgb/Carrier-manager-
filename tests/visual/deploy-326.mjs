@@ -134,5 +134,14 @@ if (pianoVero) {
   const ev = a < 0 ? [] : r.slice(a + 1, z < 0 ? undefined : z).filter(l => /^  [a-z_]+:/.test(l)).map(l => l.trim().split(':')[0]);
   ok(ev.length === 1 && ev[0] === 'workflow_dispatch', `eventi di validate-situations.yml: ${JSON.stringify(ev)} (atteso solo workflow_dispatch: niente push, niente pull_request)`); }
 
+/* ------------------------------------------------ F. [giro 671, PO-865] il trenino del giro al push resta fuori dai 2 posti riservati */
+if (!NO) { console.log('\n== F. trenino del giro (giro 671): al massimo 4 macchine, mai dentro la riserva ==');
+  const WG = fs.readFileSync(path.join(ROOT, '.github/workflows/trenino-giro-671.yml'), 'utf8');
+  const G671 = await import(path.join(ROOT, 'tools/giro-671.mjs'));
+  ok(/max-parallel:\s*\$\{\{\s*fromJSON\(needs\.piano\.outputs\.paralleli/.test(WG), 'trenino del giro: max-parallel dai posti del piano');
+  ok(G671.TETTO_671 <= 4 && G671.RISERVA_671 === RISERVA514 && G671.TETTO_TRENO_671 === Math.max(tG, tT), `tetto ${G671.TETTO_671} ≤ 4, riserva ${G671.RISERVA_671} = ${RISERVA514}, treno contato ${G671.TETTO_TRENO_671} = ${Math.max(tG, tT)}`);
+  ok(G671.posti671(Math.max(tG, tT)) === 0 && Math.max(tG, tT) + G671.posti671(G671.occupate671([{ path: G671.WF_TRENO, jobs: [{ status: 'in_progress' }] }])) <= MACCHINE - RISERVA514,
+    `col treno in corsa (anche solo nel piano) il giro prende ${G671.posti671(G671.occupate671([{ path: G671.WF_TRENO, jobs: [{ status: 'in_progress' }] }]))} macchine: restano ${RISERVA514} posti`); }
+
 console.log(`\n${fall ? '❌ ROSSO' : '✅ VERDE'} — deploy-326: ${fall} controlli falliti${NO ? ' (braccio rosso: atteso ROSSO)' : ''}`);
 process.exit(fall ? 1 : 0);
