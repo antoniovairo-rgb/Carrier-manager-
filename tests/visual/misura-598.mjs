@@ -7,13 +7,13 @@
    Uso: node misura-598.mjs · CPM_SCENE=18,19 · CPM_PER=4 (4 scene per tipo: passaggio, dribbling, tiro, difesa) · CPM_ESITO=success,fail · CPM_FLAG=__CPM_NO_G598 */
 import { startServer, launchBrowser, installCdnRoutes, openMatch, forceSituation, sleep } from './lib/harness.mjs';
 export const SCIV598 = /tackle|slide|allungo582|contrasto582/;
-export async function scene598(b, port, { flags = '', scene, esiti = ['success', 'fail'], nome = 'Piede598', forza = null, attesa = 9000 } = {}) { /* [giro 654] attesa: tetto in ms reali di hl_result per scena */
+export async function scene598(b, port, { flags = '', scene, esiti = ['success', 'fail'], nome = 'Piede598', forza = null, attesa = 9000, valori = null } = {}) { /* [giro 670] valori: ganci di banco con un valore (es. { __CPM_D670: 3.5 }) */ /* [giro 654] attesa: tetto in ms reali di hl_result per scena */
   /* [giro 619 PO-790] il gioco riconosce solo 'success' (src/15: ok=(__CPM_FORCE_OUTCOME==='success')): 'ok' era letto come FALLITO,
      quindi tutte le scene «ok» del giro 598 erano esiti falliti. 'ok' resta accettato e tradotto. */
   esiti = esiti.map(e => e === 'ok' ? 'success' : e);
   const ctx = await b.newContext({ viewport: { width: 1062, height: 549 } }); const page = await ctx.newPage(); await installCdnRoutes(page);
   const errori = []; page.on('pageerror', e => errori.push(String(e.message).slice(0, 160)));
-  await page.addInitScript(([fl, fz]) => { if (fz) window.__CPM_VAR23_FORZA = fz; window.__CPM_GLB = true; window.__CPM_TOD = 'day'; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; window.__CPM_DEV628 = []; /* [giro 628] testimone della deviazione */ (fl || '').split(',').filter(Boolean).forEach(f => { window[f] = 1; }); }, [flags, forza]); /* [giro 607] forza: impone la clip (es. { tackle: 'mx-soccer-tackle-3' }) */
+  await page.addInitScript(([fl, fz, va]) => { if (va) Object.assign(window, va); if (fz) window.__CPM_VAR23_FORZA = fz; window.__CPM_GLB = true; window.__CPM_TOD = 'day'; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; window.__CPM_DEV628 = []; /* [giro 628] testimone della deviazione */ (fl || '').split(',').filter(Boolean).forEach(f => { window[f] = 1; }); }, [flags, forza, valori]); /* [giro 607] forza: impone la clip (es. { tackle: 'mx-soccer-tackle-3' }) */
   await openMatch(page, port, { name: nome });
   await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
   const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
@@ -21,7 +21,7 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
   await page.evaluate((re) => { const RX = new RegExp(re); const R = window.__CPM_R598 = { fr: 0, righe: [], tag: '' }; const L = () => { try { const s = window.__CPM_SCIV381 && window.__CPM_SCIV381();
       if (s && s.errore) R.err = s.errore;
       if (s && s.corpi && !window.__CPM_FROZEN && String(s.fase || '').indexOf('hl_') === 0) { R.fr++; const tm = performance.now();
-        for (const c of s.corpi) if (RX.test(c.clip) && R.righe.length < 60000) R.righe.push({ g: R.tag, sk: s.sk, fase: s.fase, tm, i: c.i, e: c.eroe ? 1 : 0, gk: c.gk ? 1 : 0, clip: c.clip, t: c.t, w: c.w, pp: c.piedePalla, py: c.pallaY, rx: c.rx, rz: c.rz, bx: c.bx, bz: c.bz, src: c.src, fx: c.fx, fpx: c.fpx, fpz: c.fpz, fpy: c.fpy, brain: c.brain, opp: c.opp ? 1 : 0, mfx: c.mfx ? 1 : 0, pg: c.piedeGambe, cad: s.cad8, ex: c.eroe ? null : c.gpx, ez: c.eroe ? null : c.gpz }); }
+        for (const c of s.corpi) if (RX.test(c.clip) && R.righe.length < 60000) R.righe.push({ g: R.tag, sk: s.sk, fase: s.fase, tm, i: c.i, e: c.eroe ? 1 : 0, gk: c.gk ? 1 : 0, clip: c.clip, t: c.t, w: c.w, pp: c.piedePalla, py: c.pallaY, rx: c.rx, rz: c.rz, bx: c.bx, bz: c.bz, src: c.src, fx: c.fx, fpx: c.fpx, fpz: c.fpz, fpy: c.fpy, brain: c.brain, opp: c.opp ? 1 : 0, mfx: c.mfx ? 1 : 0, pg: c.piedeGambe, gfy: c.gfy, fyL: c.fyL, fyR: c.fyR, cad: s.cad8, ex: c.eroe ? null : c.gpx, ez: c.eroe ? null : c.gpz }); }
     } catch (e) { R.err = String(e); } if (window.__CPM_R598 === R) requestAnimationFrame(L); }; requestAnimationFrame(L); }, SCIV598.source);
   if (scene === 'auto' || typeof scene === 'number') { const per = typeof scene === 'number' ? scene : 4; scene = await page.evaluate((per) => { const by = {}; SITUATIONS.forEach((s, i) => { try { const h = deriveHL(s, (s.actions || [])[0]); const t = h && (h.type || h.hlType); if (s.type === 'def') (by.def = by.def || []).push(i); else if (t) (by[t] = by[t] || []).push(i); } catch (e) {} });
       const out = []; for (const t of ['pass', 'dribble', 'shot', 'def']) { const L = by[t] || []; const passo = Math.max(1, Math.floor(L.length / per)); for (let k = 0; k < per && k * passo < L.length; k++) out.push(L[k * passo]); } return out; }, per); }
