@@ -46,7 +46,7 @@ console.log(`scene a intento PASSAGGIO sull'azione 0: ${SCENE.length} campionate
 
 const righe = []; let forzFallite = 0, risolte = 0, vuote = 0;
 for (const gi of SCENE) {
-  for (const modo of ['ok', 'fail']) {
+  for (const modo of ['success', 'fail']) {/* [giro 679 PO-794] era 'ok': il gioco legge solo `=== 'success'` (src/15), 'ok' valeva FALLITO */
     let ok = false; try { ok = await page.evaluate(g => window.__CPM_FORCE_SIT(g, true), gi); } catch (e) {}
     if (!ok) { forzFallite++; continue; }
     await sleep(350);
@@ -68,7 +68,7 @@ if (!righe.length) { console.log('❌ nessun passaggio osservato: il guardiano e
 const indietro = righe.filter(r => r.d <= 0);
 const senzaUomo = righe.filter(r => !r.uomo);
 console.log(`\n=== ${righe.length} passaggi misurati su ${SCENE.length} scene (riusciti + falliti) ===`);
-if (VERB) for (const r of righe) console.log(`  gi${r.gi} ${r.modo.padEnd(4)} · origine x=${r.ox} → bersaglio x=${r.tx} (${r.d > 0 ? '+' : ''}${r.d}) · uomo=${r.uomo}`);
+if (VERB) for (const r of righe) console.log(`  gi${r.gi} ${r.modo.padEnd(7)} · origine x=${r.ox} → bersaglio x=${r.tx} (${r.d > 0 ? '+' : ''}${r.d}) · uomo=${r.uomo}`);
 console.log(`giocati all'INDIETRO: ${indietro.length}/${righe.length} · senza un uomo a cui mirare: ${senzaUomo.length}/${righe.length}`);
 for (const e of errs.slice(0, 3)) console.log('  ⚠ pageerror: ' + e);
 if (indietro.length) {
