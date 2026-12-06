@@ -71,11 +71,8 @@ ok(R.prossimaVersione(['7.999.200', '7.999.201']) === '7.999.202', 'prossima ver
 const nota = R.componiNota({ versione: '7.999.201', precedente: '7.999.200', unioni: ['Unione sviluppo/a in lavoro/201', 'Unione */ x\ny in lavoro/201'], corsa: '9' });
 ok(!nota.includes('*/') && !nota.includes('\n') && nota.includes('Unione sviluppo/a in lavoro/201'), 'nota su una riga, senza «*/», coi titoli delle unioni');
 
-/* [giro 338] ripiego dichiarato: un file di governo che main non ha si legge dal ramo di appoggio, solo se esiste ancora */
-{ const tab = { 'M:a': 1, 'P:a': 2, 'P:b': 3 }, leggi = (r, f) => tab[`${r}:${f}`] ?? null;
-  const x1 = R.leggiConRipiego338(leggi, 'a', 'M', 'P'), x2 = R.leggiConRipiego338(leggi, 'b', 'M', 'P'), x3 = R.leggiConRipiego338(leggi, 'b', 'M', null), x4 = R.leggiConRipiego338(leggi, 'c', 'M', 'P');
-  ok(x1.valore === 1 && x1.da === 'main' && x2.valore === 3 && x2.da === 'ripiego 338' && x3.valore === null && x4.valore === null,
-    `[338] ripiego: main vince (${x1.da}) · manca su main → appoggio (${x2.da}) · appoggio cancellato → niente (${x3.valore}) · manca ovunque → niente (${x4.valore})`); }
+/* [giro 695, PO-832] il ripiego 338 e' tolto: nessuna lettura dal vecchio ramo esportata */
+ok(typeof R.leggiConRipiego338 === 'undefined', `[695] ripiego 338 tolto (leggiConRipiego338: ${typeof R.leggiConRipiego338})`);
 
 /* [giro 505] regola pura dei tag mancanti */
 { const st = [

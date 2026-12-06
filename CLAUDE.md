@@ -81,8 +81,7 @@ carica su richiesta; questa disciplina no). Il playbook esteso di ciascuna sta n
    `rilascio=prova` (rami `prova/cd-<corsa>-*`, niente deploy; `rosso_finto=true` deve fermarlo). Guardiano `npm run rilascio-312`
    (remoto finto), rosso `CPM_NO_G312=1`.
    📌 **NIENTE RAMO DI APPOGGIO (decisione PO 23/11 08:00, giro 338):** interruttore, rossi dichiarati e blocco si leggono da main, il vagone
-   si unisce in main, il push atomico porta lavoro + main + tag. Unica eccezione dichiarata: il «ripiego 338» (un file di governo che main
-   non ha si legge dal vecchio ramo, se esiste ancora) — da togliere dopo la cancellazione del ramo. Guardiano statico `npm run via-poc-338`
+   si unisce in main, il push atomico porta lavoro + main + tag (il ripiego sul vecchio ramo e' tolto dal giro 695, PO-832). Guardiano statico `npm run via-poc-338`
    (nessun riferimento al vecchio ramo fuori dalle righe marcate «338»); rosso `CPM_NO_G338=1` (percorso di prima: rilascio-312 e trenino-317
    girano su un remoto finto senza quel ramo e devono uscire rossi).
    📌 **TRENINO, TRENO GRANDE DI NOTTE, BLOCCO (decisioni PO 21/11 22:35, giro 317, PO-604).** Il push su `lavoro/**` NON gira piu' la

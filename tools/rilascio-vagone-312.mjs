@@ -31,9 +31,8 @@
    [giro 338, decisione PO 23/11 08:00 «elimina il ramo poc, non serve a nulla. Crea solo rumore»] Niente piu' ramo di appoggio:
    interruttore, rossi dichiarati e blocco si leggono da main, il vagone si unisce --no-ff in main. Restano due cose dichiarate,
    marcate «338» (il guardiano statico npm run via-poc-338 non ne accetta altre):
-     - RIPIEGO 338 (da togliere quando la madre ha cancellato il ramo): se main NON ha uno dei tre file di governo lo si legge dal
-       ramo di appoggio di prima, se esiste ancora (serve nella transizione: il treno grande notturno gira col workflow di main, che
-       fino al primo rilascio senza appoggio scrive ancora il blocco li'). Un ramo che non c'e' piu' non e' un errore.
+     - [giro 695, PO-832] il RIPIEGO 338 (lettura dal vecchio ramo se main non aveva un file di governo) e' TOLTO: il ramo non
+       esiste piu'. I file di governo si leggono SOLO da main; se main non ce l'ha, il valore e' assente (come prima a ramo cancellato).
      - ROSSO 338: CPM_NO_G338=1 = il percorso di prima (unione nel ramo di appoggio, main in fast-forward, push di tre rami); i
        guardiani rilascio-312 e trenino-317 girano su un remoto finto SENZA quel ramo e devono uscire rossi.
    L'interruttore in prova si legge e si riporta ma non ferma (la prova e' un avvio a mano esplicito).
@@ -57,7 +56,7 @@
    Rosso: CPM_NO_G559=1 = recupero del giro 505 (i tag mancanti tornano nel push). CPM_NO_G505 non serve piu'.
 
    Rosso del guardiano: CPM_NO_G312=1 fa ignorare a «decidi» i rossi nuovi e i non giudicati (il difetto che il guardiano
-   deve vedere). Variabili: CPM_REMOTO (default origin), CPM_RAMO_MAIN (default main), CPM_RAMO_POC (solo ripiego/rosso 338), CPM_RILASCIO_AUTO (variabile di repository; «spento» ferma sempre), CPM_CORSA, CPM_CORSA_URL.
+   deve vedere). Variabili: CPM_REMOTO (default origin), CPM_RAMO_MAIN (default main), CPM_RAMO_POC (solo rosso 338), CPM_RILASCIO_AUTO (variabile di repository; «spento» ferma sempre), CPM_CORSA, CPM_CORSA_URL.
    ============================================================================ */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -205,26 +204,13 @@ const jsonDa = (cwd, ref, file) => { const t = leggiDa(cwd, ref, file); try { re
 
 function contesto(cwd) {
   const remoto = process.env.CPM_REMOTO || 'origin';
-  const appoggio = process.env.CPM_RAMO_POC || 'poc/marioprada-character-system'; /* [ripiego 338 + rosso 338] unico nome del ramo di appoggio */
+  const appoggio = process.env.CPM_RAMO_POC || 'poc/marioprada-character-system'; /* [rosso 338] unico nome del ramo di appoggio */
   const viaPoc = process.env.CPM_NO_G338 === '1'; /* [rosso 338] percorso di prima */
   return { cwd, remoto, main: process.env.CPM_RAMO_MAIN || 'main', appoggio, viaPoc, base: viaPoc ? appoggio : (process.env.CPM_RAMO_MAIN || 'main') };
 }
 function punteRemote(c, rami) {
   git(c.cwd, ['fetch', '-q', c.remoto, ...rami.map(r => `+refs/heads/${r}:refs/remotes/${c.remoto}/${r}`), '--tags']);
   return Object.fromEntries(rami.map(r => { const x = gitProva(c.cwd, ['rev-parse', '-q', '--verify', `refs/remotes/${c.remoto}/${r}`]); return [r, x.status === 0 ? x.stdout.trim() : null]; }));
-}
-/* [ripiego 338] il ramo di appoggio si legge solo se esiste ancora: fetch tollerante, mai un errore se e' stato cancellato */
-function refAppoggio338(c) {
-  const r = gitProva(c.cwd, ['fetch', '-q', c.remoto, `+refs/heads/${c.appoggio}:refs/remotes/${c.remoto}/${c.appoggio}`]);
-  if (r.status !== 0) { gitProva(c.cwd, ['update-ref', '-d', `refs/remotes/${c.remoto}/${c.appoggio}`]); return null; }
-  return `refs/remotes/${c.remoto}/${c.appoggio}`;
-}
-/** [ripiego 338] un file di governo da main; se main non ce l'ha, dal ramo di appoggio (dichiarato nelle note). Pura: la prova il guardiano. */
-export function leggiConRipiego338(leggi, file, refMain, refAppoggio) {
-  const m = leggi(refMain, file);
-  if (m != null || !refAppoggio) return { valore: m, da: m != null ? 'main' : null };
-  const a = leggi(refAppoggio, file);
-  return { valore: a, da: a != null ? 'ripiego 338' : null };
 }
 export function unioniDal(cwd, base, sha) {
   const out = git(cwd, ['log', '--merges', '--first-parent', '--reverse', '--format=%s', `${base}..${sha}`]);
@@ -244,9 +230,7 @@ async function cmdDecidi(o, cwd) {
   let esito = null; try { esito = JSON.parse(fs.readFileSync(o.esito, 'utf8')); } catch {}
   const punte = punteRemote(c, [ramo, c.base, c.main].filter((r, i, a) => r && a.indexOf(r) === i));
   const baseRil = `refs/remotes/${c.remoto}/${c.base}`; /* [giro 338] main (col rosso 338: il ramo di appoggio) */
-  const refRip = c.viaPoc ? null : refAppoggio338(c); /* [ripiego 338] */
-  const daGoverno = (file, ref = baseRil) => { const r = leggiConRipiego338((rf, f) => jsonDa(cwd, rf, f), file, ref, refRip); if (r.da === 'ripiego 338') noteRip.push(`ripiego 338: ${file} manca su main, letto dal ramo di appoggio`); return r.valore; };
-  const noteRip = [];
+  const daGoverno = (file, ref = baseRil) => jsonDa(cwd, ref, file); /* [giro 695] solo da main: ripiego 338 tolto */
   let unioni = []; try { unioni = sha ? unioniDal(cwd, baseRil, sha) : []; } catch {}
   const interruttore = daGoverno(FILE_INTERRUTTORE);
   /* [giro 317] scelta del trenino ricalcolata da qui (mai presa dall'esito) + blocco e rossi dichiarati da main */
@@ -260,7 +244,6 @@ async function cmdDecidi(o, cwd) {
   const d = decidi({ esito, modo, ramo, sha, punta: punte[ramo], interruttore, variabile: process.env.CPM_RILASCIO_AUTO, unioni,
     rossoFinto: !!o['rosso-finto'], senzaGuardia: process.env.CPM_NO_G312 === '1', sceltaAttesa, blocco, rossiDich, bloccanti: T.bloccanti,
     senza317: process.env.CPM_NO_G317 === '1' });
-  d.note.push(...noteRip);
   if (sceltaAttesa && modo === 'prova') d.note.push(`prova: il trenino e' ricalcolato sulla base che dichiara (${sceltaAttesa.base.merge_base.slice(0, 8)}), non sull'ultimo rilascio`);
   /* versione e nota si calcolano anche quando ci si ferma: l'esito dice cosa SAREBBE uscito */
   const corsa = process.env.CPM_CORSA || '';
