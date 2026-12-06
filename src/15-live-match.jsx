@@ -2089,6 +2089,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     var form=player.form||70;
     var fat=player.fatigue||0;
     var mwv=context==="trial"?1:calcMatchWeight(player,opponent?.id||opponent?.n,player.standings||[],player.week||1);
+    try{if(_CPM_TEST)window.__CPM_MW684={mw:mwv,ctx:context,opp:(opponent&&(opponent.id||opponent.n))||null,week:player.week|0};}catch(_e684){}/* [giro 684 · PO-745] testimone inerte: il peso che la partita ha visto al calcio d'inizio */
     var n=2;
     if(mwv>=8)n+=2;else if(mwv>=5)n+=1;  // big match = more moments
     if(oppP>=78)n+=1;else if(oppP<=40)n-=1; // top opp = more contested

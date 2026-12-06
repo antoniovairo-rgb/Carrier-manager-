@@ -8639,6 +8639,8 @@ function titoloAllievo359(){return _g155("T359")?"Il ragazzo della Primavera":"I
    MATCH WEIGHT — importance of the match (1-10)
 ======================================== */
 function calcMatchWeight(player,opponentId,standings,week){
+  /* [giro 684 · PO-745] difetto provocato SOLO col banco (?cpmtest=1): peso sempre 1, come se il big match non esistesse. Guardiano npm run big-match-684. */
+  if(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_NO_G684)return 1;
   let w=1;
   if(isDerby(player.club?.id,opponentId))w+=3;
   // Ex-club memory
@@ -38885,6 +38887,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     var form=player.form||70;
     var fat=player.fatigue||0;
     var mwv=context==="trial"?1:calcMatchWeight(player,opponent?.id||opponent?.n,player.standings||[],player.week||1);
+    try{if(_CPM_TEST)window.__CPM_MW684={mw:mwv,ctx:context,opp:(opponent&&(opponent.id||opponent.n))||null,week:player.week|0};}catch(_e684){}/* [giro 684 · PO-745] testimone inerte: il peso che la partita ha visto al calcio d'inizio */
     var n=2;
     if(mwv>=8)n+=2;else if(mwv>=5)n+=1;  // big match = more moments
     if(oppP>=78)n+=1;else if(oppP<=40)n-=1; // top opp = more contested
