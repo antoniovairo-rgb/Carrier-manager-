@@ -40517,7 +40517,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   const pendingBtRef=useRef(null);/* [7.643.0] la proposta di bersaglio in coda: parte quando la consegna corrente si completa */
   const ballLagRef=useRef(false);/* [7.642.0 v5 — IL BERSAGLIO ASPETTA LA PALLA] misurato in v4: la palla e' entro 2,5u di un uomo solo 3 tick su 36 — le marce delle macchine avanzano il bersaglio anche con la palla lontana e il viaggio non si completa mai. Con la palla a >6u dal bersaglio, le quattro marce (gol-in-costruzione, contropiede, catena, trama) NON avanzano quel tick: prima si arriva, poi si riparte. */
   const carrierRef=useRef(null);
-  const motoreRef=useRef(null),golMotoreRef=useRef(null),quotaMotoreRef=useRef([]);const brainEvRef=useRef({seq:0,coda:[]});const scenaBase23Ref=useRef(null);const castBrainRef=useRef(null);/* [23/09 POC — IL 3D PARLA COL BRAIN. Direttiva PO: «il render 3D deve parlare solo con il motore unico»] ogni evento del motore, appena nasce, entra in questa coda con un numero d'ordine; il 3D la legge (prop `brain`) e ne ricava i gesti per indice di giocatore, senza cognomi ne' prossimita'. */const _brain23=(evs)=>{try{const B=brainEvRef.current;if(typeof window!=='undefined'&&window.__CPM_BRAIN_REC)window.__CPM_BRAINQ=B;for(const e of (evs||[])){B.seq++;B.coda.push({...e,_seq:B.seq});}if(B.coda.length>64)B.coda.splice(0,B.coda.length-64);}catch(_eB){}};/* [7.870] IL MOTORE DEL POSSESSO (src/14-motore-possesso.jsx): unico scrittore del pallone e dei ventidue nel gioco vivo */
+  const motoreRef=useRef(null),golMotoreRef=useRef(null),quotaMotoreRef=useRef([]);const brainEvRef=useRef({seq:0,coda:[]});const scenaBase23Ref=useRef(null);const gkBase688Ref=useRef(null);/* [giro 688 PO-887] base dei portieri della scena per il vecchio ciclo del pressing */const castBrainRef=useRef(null);/* [23/09 POC — IL 3D PARLA COL BRAIN. Direttiva PO: «il render 3D deve parlare solo con il motore unico»] ogni evento del motore, appena nasce, entra in questa coda con un numero d'ordine; il 3D la legge (prop `brain`) e ne ricava i gesti per indice di giocatore, senza cognomi ne' prossimita'. */const _brain23=(evs)=>{try{const B=brainEvRef.current;if(typeof window!=='undefined'&&window.__CPM_BRAIN_REC)window.__CPM_BRAINQ=B;for(const e of (evs||[])){B.seq++;B.coda.push({...e,_seq:B.seq});}if(B.coda.length>64)B.coda.splice(0,B.coda.length-64);}catch(_eB){}};/* [7.870] IL MOTORE DEL POSSESSO (src/14-motore-possesso.jsx): unico scrittore del pallone e dei ventidue nel gioco vivo */
   const evAcc898Ref=useRef([]),k898Ref=useRef(0);/* [7.898 A2 v3] i fatti dei sotto-tick del motore (fisica: ricezioni, intercetti, arrivi), narrati al battito del minuto; contatore dei sotto-tick */
   const chaserRef850=useRef(null);/* [7.850 v3] chi INSEGUE il pallone secondo la simulazione (`_cI553` del blocco del movimento): il renderer lo disegna sul suo punto logico come il portatore */
   const lastGoalChiRef814=useRef(null);/* [7.814.0 — H del playtest n°4] chi ha fatto l'ultima battuta del piano del gol: e' lui il marcatore, non un nome a caso dalla rosa *//* [7.641.0 — F1a: IL PORTATORE E' UNO STATO, NON UNA DEDUZIONE] Decisione B:
@@ -41617,6 +41617,24 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
          un pelo di piu' in un giro, scrive una volta di piu' — e da quando il motore del possesso (7.870)
          legge `matchPlayers`, quella scrittura in piu' entra nella simulazione. */
       if(typeof window!=='undefined'&&window.__CPM_PRESS959){try{const _m=clockRef.current|0;window.__CPM_PRESS959[_m]=(window.__CPM_PRESS959[_m]|0)+1;}catch(_e959){}}
+      /* [giro 688 PO-887 · rosso __CPM_NO_G688] I PORTIERI DEL VECCHIO CICLO HANNO UN TETTO DI GIRI. Questo ciclo gira a orologio da polso e, senza
+         tetto, a ogni giro portava il portiere verso la y dell'eroe: MISURATO sul banco (gi86, scena forzata) y 51 -> 54 al 4° giro, 61,5 all'8°, 72
+         (il limite) dal 18°; gi62 65,4 al 25°. Quindi il lato libero del tiro fuori (blocco del giro 367) dipendeva da quanto si legge prima di
+         scegliere. Dove gira questo ciclo: scene forzate (banco e revisione delle scene, dove il motore non c'e'), piazzati e scene difensive; nelle
+         scene d'attacco della partita vera i ventidue li muove il brain (B3 qui sotto, gia' 8 passi: misurato in partita il portiere si sposta di
+         0,1-1,5 in 13-15 giri). Ora come B3: i portieri partono dalla y FOTOGRAFATA alla prima scrittura della scena (dentro l'updater, dalle
+         posizioni gia' messe in scena) e fanno al piu' 4 passi della loro regola (4: e' il giro a cui tiri-367 giudica, gi86 a 0,7-2 m dal palo):
+         y = funzione pura di (base, passi, eroe), non del tempo di lettura. La chiave di scena porta anche il progressivo delle forzature, e una
+         scena aperta da una forzatura (banco, «Rivedi» della revisione: il motore non c'e' e nessuno rimette i portieri in porta) parte dal centro
+         della porta (y 50, lo stesso punto dello schieramento dei piazzati senza motore): misurato prima, la seconda forzatura di gi86 ripartiva da
+         dove aveva lasciato la prima (65,1 -> 68,4). Nella partita vera la base resta la posizione corrente (continuita').
+         Gli altri giocatori continuano a muoversi come prima. */
+      const _g688=!(typeof window!=='undefined'&&window.__CPM_NO_G688);
+      if(_g688){const _b=gkBase688Ref.current,_sq=_forceSeqRef.current|0;if(!_b||_b.hl!==hlIdx||_b.sit!==sit||_b.sq!==_sq)gkBase688Ref.current={hl:hlIdx,sit,sq:_sq,k:0,forz:_sq>0&&(!_b||_b.sq!==_sq)};gkBase688Ref.current.k=Math.min(4,gkBase688Ref.current.k+1);}
+      const _gk688=(chi,y0)=>{const B=gkBase688Ref.current;if(B[chi]==null)B[chi]=B.forz?50:y0;let y=B[chi];
+        for(let i=0;i<B.k;i++)y=chi==='a'?clamp(y+clamp((pPos.y-y)*0.08,-2,2),28,72):chi==='h'?clamp(y+clamp((pPos.y-y)*0.06,-1.5,1.5),30,70):clamp(y+(50-y)*0.06,38,62);
+        if(typeof window!=='undefined'&&(window.__CPM_REC||_CPM_TEST)){try{const W=(window.__CPM_GK688=window.__CPM_GK688||{});W[chi]={k:B.k,y0:+B[chi].toFixed(2),y:+y.toFixed(2),sq:B.sq};}catch(_e){}}
+        return y;};
       // Rigore / punizione: area libera, avversari in fila fuori dal box
       if(isSetPieceSit(sit)){/* [7.186.0] era `sit?.lockMovement`: sulle punizioni CON movimento il loop di pressing riscriveva le posizioni ogni ~600ms e CANCELLAVA la barriera appena schierata */
         // 3DV-MOV2 (fix posizioni sballate): set piece (rigore/punizione) — i giocatori TENGONO
@@ -41626,8 +41644,8 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
         // Ora il loop NON sovrascrive più: solo i portieri fanno un micro-assestamento verso il centro porta.
         setMatchPlayers(prev=>prev.map((pl,idx)=>{
           if(pl.team==="ref")return pl;
-          if(pl.team==="away"&&idx-10===0)return{...pl,y:clamp(pl.y+(50-pl.y)*0.06,38,62)};// away GK micro-tracking
-          if(pl.team==="home"&&idx===0)return{...pl,y:clamp(pl.y+(50-pl.y)*0.06,38,62)};// home GK micro-tracking
+          if(pl.team==="away"&&idx-10===0)return{...pl,y:_g688?_gk688('pa',pl.y):clamp(pl.y+(50-pl.y)*0.06,38,62)};// away GK micro-tracking ([giro 688] al piu' 4 passi dalla base di scena)
+          if(pl.team==="home"&&idx===0)return{...pl,y:_g688?_gk688('ph',pl.y):clamp(pl.y+(50-pl.y)*0.06,38,62)};// home GK micro-tracking
           return pl;// giocatori di movimento: mantieni le posizioni del set piece (muro/area)
         }));
         return;
@@ -41702,7 +41720,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
         if(pl.team==="away"){
           const ai=idx-10;
           // Away GK: stays in goal, tracks ball laterally
-          if(ai===0){const tyStep=clamp((pPos.y-pl.y)*0.08,-2,2);return{...pl,x:clamp(pl.x,88,98),y:clamp(pl.y+tyStep,28,72)};}
+          if(ai===0){if(_g688)return{...pl,x:clamp(pl.x,88,98),y:_gk688('a',pl.y)};/* [giro 688] */const tyStep=clamp((pPos.y-pl.y)*0.08,-2,2);return{...pl,x:clamp(pl.x,88,98),y:clamp(pl.y+tyStep,28,72)};}
           if(isDef){
             // HL DIFENSIVO: gli avversari HANNO palla → portatore ingaggiato + opzioni di passaggio, non un anello sull'eroe
             if(idx===_carrierIdx){// portatore: protegge palla davanti all'eroe, lato porta propria dell'eroe (attacca verso x-)
@@ -41746,7 +41764,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
           }
         }else{
           // Home GK: stays in goal, tracks ball laterally
-          if(idx===0){const tyStep=clamp((pPos.y-pl.y)*0.06,-1.5,1.5);return{...pl,x:clamp(pl.x,2,8),y:clamp(pl.y+tyStep,30,70)};}
+          if(idx===0){if(_g688)return{...pl,x:clamp(pl.x,2,8),y:_gk688('h',pl.y)};/* [giro 688] */const tyStep=clamp((pPos.y-pl.y)*0.06,-1.5,1.5);return{...pl,x:clamp(pl.x,2,8),y:clamp(pl.y+tyStep,30,70)};}
           if(idx>=1&&idx<=4&&!isDef){
             // [6.75.0 DEF-1] DIFENSORI di casa: NON si ammassano attorno all'eroe in attacco — tengono la linea
             // arretrata (copertura per la transizione), scorrendo col lato palla
