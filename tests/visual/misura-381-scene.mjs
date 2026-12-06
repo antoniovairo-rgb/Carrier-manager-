@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 /* SONDA giro 381 (PO-663) — stampa. Scene forzate col pilota del banco, corpi GLB accesi, teatro acceso. A ogni fotogramma delle fasi
    hl_* il testimone __CPM_SCIV381 (src/12) da' per chi suona `tackle`/`slide-tackle`: punto piu' basso del CORPO INTERO sul prato,
-   suola, distanza piede-pallone. Uso: node misura-381-scene.mjs  CPM_FLAG=__CPM_NO_G381A  CPM_SCENE=...  CPM_ESITO=fail|ok */
+   suola, distanza piede-pallone. Uso: node misura-381-scene.mjs  CPM_FLAG=__CPM_NO_G381A  CPM_SCENE=...  CPM_ESITO=fail|success */
 import { startServer, launchBrowser, installCdnRoutes, openMatch, forceSituation, sleep } from './lib/harness.mjs';
-export async function scene381(b, port, { flags = '', scene = null, esiti = ['ok', 'fail'], nome = 'Scivola381', tetto = 0 } = {}) {
+export async function scene381(b, port, { flags = '', scene = null, esiti = ['success', 'fail'], nome = 'Scivola381', tetto = 0 } = {}) {
+  /* [giro 679 PO-794] il gioco legge l'esito forzato solo come `=== 'success'` (src/15): 'ok' valeva FALLITO, quindi le scene «ok»
+     erano esiti falliti ripetuti. 'ok' resta accettato e tradotto (come misura-598, giro 619). */
+  esiti = esiti.map(e => e === 'ok' ? 'success' : e);
   const ctx = await b.newContext({ viewport: { width: 1062, height: 549 } }); const page = await ctx.newPage(); await installCdnRoutes(page);
   const errori = []; page.on('pageerror', e => errori.push(String(e.message).slice(0, 160)));
   await page.addInitScript((fl) => { window.__CPM_GLB = true; window.__CPM_TOD = 'day'; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; (fl || '').split(',').filter(Boolean).forEach(f => { window[f] = 1; }); }, flags);
@@ -40,7 +43,7 @@ export function riassumi381(R) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
   const sc = process.env.CPM_SCENE ? process.env.CPM_SCENE.split(',').map(Number) : null;
-  const R = await scene381(b, port, { flags: process.env.CPM_FLAG || '', scene: sc, esiti: (process.env.CPM_ESITO || 'ok,fail').split(',') });
+  const R = await scene381(b, port, { flags: process.env.CPM_FLAG || '', scene: sc, esiti: (process.env.CPM_ESITO || 'success,fail').split(',') });
   console.log('primo errore', R.errori[0] || '-');
   console.log('candidate', JSON.stringify(R.cand), '\ngiri', R.giri.join(' '), '\nerrori', R.errori.length, R.err || '', 'glb', R.glb);
   console.log(JSON.stringify(riassumi381(R)));
