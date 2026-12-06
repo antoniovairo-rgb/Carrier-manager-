@@ -21,7 +21,7 @@ if (SOLO.includes('verde')) { out.verdeR = await giro('ritiro', () => ritiro(b, 
 if (SOLO.includes('rosso')) out.rossoR = await giro('ritiro', () => ritiro(b, port, 'day', ['__CPM_NO_G532'], 0));
 await b.close(); srv.close();
 fs.writeFileSync('out/g532/teste-chiare-532.json', JSON.stringify(out, null, 1));
-const S = {}; for (const k in out) { S[k] = out[k].errore ? null : riassunto(out[k].corpi || []); console.log(`${k}: ${out[k].errore || JSON.stringify(S[k])}`); (out[k].corpi || []).forEach(c => console.log(`   ${String(c.nome).padEnd(22)} ritratto ${c.rif} · resa ${c.reso} · dL ${c.dL}`)); }
+const S = {}; for (const k in out) { S[k] = out[k].errore ? null : riassunto(out[k].corpi || []); console.log(`${k}: ${out[k].errore || JSON.stringify(S[k])}${out[k].attesa ? ' · teste cotte ' + out[k].attesa.pronte + '/' + out[k].attesa.totale + ' in ' + Math.round(out[k].attesa.ms / 1000) + ' s (' + out[k].attesa.esito + ')' : ''}`); (out[k].corpi || []).forEach(c => console.log(`   ${String(c.nome).padEnd(22)} ritratto ${c.rif} · resa ${c.reso} · dL ${c.dL}`)); }
 if (SOLO.includes('verde')) {
   const R = S.verdeR, P = S.verdeP;
   if (!R || R.n < MIN_R) ko.push(`verde · R non giudicato: teste cotte misurate nel ritiro ${R ? R.n : 0} < ${MIN_R}`); else if (Math.abs(R.dLmed) > SOGLIA_R) ko.push(`verde · R ritiro di giorno: mediana dL ${R.dLmed} fuori da ±${SOGLIA_R}`);
