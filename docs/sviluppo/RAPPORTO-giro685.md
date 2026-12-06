@@ -90,7 +90,13 @@ Tre bracci nello script npm:
 
 ## 5. Catena
 
-`node ci-runner.mjs giro pizzetto-667 barba-589 teste-502 volti-507 teste-chiare-532` (+ 17 sentinelle): esito in fondo (§7).
+`node ci-runner.mjs giro pizzetto-667 barba-589 teste-502 volti-507 teste-chiare-532` (+ 17 sentinelle), sul codice finale (build ricomposto,
+`check-src` ok), dentro il turno con attese in primo piano: **22/22 verdi, nessuno instabile**: pizzetto-667 188 s · barba-589 143 s ·
+teste-502 200 s · volti-507 605 s · teste-chiare-532 295 s · mappa-unica · test:logic · save-compat 108 s · replay 49 s · migrazione-194 ·
+design-system · tema-unico · griglia-mobile 184 s · render-3d-023 · tunnel-285 175 s · home-298 120 s · web-237 · career-critical 349 s ·
+battito-264 354 s · partita-vera 406 s · gk-dive-sync 196 s · schermate-97 116 s.
+Non girati in questo giro (li gira il treno): pelle-240, teste-568, stempiati-554, macchie-556, capelli-526 e il resto della riga di src/16.
+I file che la catena riscrive da se' (`docs/collaudo-grafico/`, `docs/governo/STABILITA.json`) riportati com'erano.
 
 ## 6. Cosa resta aperto
 
