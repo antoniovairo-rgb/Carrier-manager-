@@ -55725,6 +55725,13 @@ function SeasonAwardsScreen({awards,player,season,club,onContinue}){
 /* ========================================
    SEASON END SCREEN  (Sprint 2 — B06/B05)
 ======================================== */
+/* [giro 666 PO-858] riga del vincitore della Coppa Nazionale nel riquadro «Qualificazioni europee» */
+function RigaCoppa666({c,color}){const n=(c.w&&(c.w.n||c.w.name))||"";
+  return(<div data-coppa666-riga="1" style={{display:"flex",alignItems:"center",gap:6,padding:"2px 0",fontSize:FS.caption}}>
+    <span style={{color,fontWeight:700,width:20,textAlign:"right"}}>🏆</span>
+    <span style={{flex:1,color:c.me?TH.primary:TH.text,fontWeight:c.me?700:400}}>{n}{c.me?" 👈":""}</span>
+    <span style={{color:TH.muted,fontSize:FS.caption}}>Coppa Nazionale</span>
+  </div>);}
 function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){/* [7.432.0] farewell = ritiro ANNUNCIATO a inizio stagione: la fine stagione onora l'annuncio */
   const{season,club,finalStandings,playerStats,champion,playerPos,isChampion,awards,seasonObjectives,rival,euro,leagueOverrides}=data;
   /* [7.423.0 evolutiva PO] LA PARATA DEL PULLMAN SCOPERTO: su scudetto o coppa europea, prima del
@@ -55829,6 +55836,19 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
   const sorted=finalStandings||[];
   const playerClubId=club?.id||club?.n;
   const isPlayerRow=t=>t.id===playerClubId||(t.n||t.name)===(club?.n||club?.name);
+  /* [giro 666 · PO-858] il riquadro «Qualificazioni europee» non elencava chi vince la Coppa Nazionale, che dal giro 662 (decisioni Antonio
+     05/12 21:57 e 23:25) va in COPPA EUROPA anche da retrocesso o da serie B. Ora il vincitore (l'eroe se l'ha vinta, altrimenti il tabellone
+     vero, cup.winnerId) compare nel gruppo Europa Cup con «🏆 Coppa Nazionale»; se il piazzamento valeva la Conference passa da li' all'Europa
+     (stessa regola del rollover); se era gia' in Champions/Europa resta dov'e' col 🏆. In serie B il riquadro dei movimenti aggiunge la riga.
+     Solo la coppa della stessa coppia di leghe. Rosso __CPM_NO_G666 = com'era. Guardiano `npm run coppa-666`. */
+  const _g666=_g661&&!(typeof window!=='undefined'&&window.__CPM_NO_G666);
+  const _cw666=(()=>{try{
+    if(!_g666||_isYouth99||(player.proStatus||"u18")!=="pro")return null;const cup=player.cup;if(!cup)return null;
+    const w=cup.champion?club:(cup.winnerId?CLUBS.find(c=>c.id===cup.winnerId||c.n===cup.winnerId):null);if(!w)return null;
+    const lg=cup.champion?_curLg99:(((leagueOverrides||{})[w.id])||w.lg);if(!(lg===_curLg99||(_pair99&&_pair99.includes(lg))))return null;
+    const row=sorted.find(t=>(w.id&&t.id===w.id)||(t.n||t.name)===(w.n||w.name))||null;const pos=row?sorted.indexOf(row):-1;
+    const cp=(row&&_isTopFlight132&&pos<_pe765)?coppaPerPosto763(_curLg99,pos):null;
+    return{w,row,pos,lg,cp,me:cup.champion||isPlayerRow(w)};}catch(_e){return null;}})();
 
   const renderRow=(t,i)=>(
     <div key={t.id||i} style={{display:"flex",alignItems:"center",gap:8,padding:"5px 8px",borderRadius:RAD.xs,
@@ -56169,16 +56189,17 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
           {_isTopFlight132?(
             <>
               <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.5,marginBottom:8}}>🌍 Qualificazioni Europee</div>
-              {[{label:`🏆/🌍 Champions Cup`,color:"#3b82f6",teams:_g661?_eu661("UCL"):sorted.slice(0,4)},{label:"🟠 Europa Cup",color:"#f97316",teams:_g661?_eu661("UEL"):sorted.slice(4,6)},{label:"🟢 Conference Cup",color:"#22c55e",teams:_g661?_eu661("UECL"):sorted.slice(6,7)}].filter(g=>g.teams.length).map(({label,color,teams})=>(
+              {[{label:`🏆/🌍 Champions Cup`,color:"#3b82f6",teams:_g661?_eu661("UCL"):sorted.slice(0,4)},{label:"🟠 Europa Cup",color:"#f97316",teams:_g661?_eu661("UEL"):sorted.slice(4,6),coppa:_cw666&&(!_cw666.cp||_cw666.cp==="UECL")?_cw666:null},{label:"🟢 Conference Cup",color:"#22c55e",teams:(_g661?_eu661("UECL"):sorted.slice(6,7)).filter(t=>!(_cw666&&_cw666.row===t))}].filter(g=>g.teams.length||g.coppa).map(({label,color,teams,coppa})=>(
                 <div key={label} style={{marginBottom:8}}>
                   <div style={{fontSize:FS.caption,fontWeight:700,color,marginBottom:3}}>{label}</div>
                   {teams.map((t,i)=>(
                     <div key={i} style={{display:"flex",alignItems:"center",gap:6,padding:"2px 0",fontSize:FS.caption}}>
                       <span style={{color,fontWeight:700,width:20,textAlign:"right"}}>{sorted.indexOf(t)+1}°</span>
-                      <span style={{flex:1,color:isPlayerRow(t)?TH.primary:TH.text,fontWeight:isPlayerRow(t)?700:400}}>{t.n||t.name}{isPlayerRow(t)?" 👈":""}</span>
+                      <span style={{flex:1,color:isPlayerRow(t)?TH.primary:TH.text,fontWeight:isPlayerRow(t)?700:400}}>{t.n||t.name}{_cw666&&_cw666.row===t?" 🏆":""}{isPlayerRow(t)?" 👈":""}</span>
                       <span style={{color:TH.muted,fontSize:FS.caption}}>{t.pts}pt</span>
                     </div>
                   ))}
+                  {coppa&&<RigaCoppa666 c={coppa} color={color}/>}
                 </div>
               ))}
               {_hasLower98&&<div style={{borderTop:"1px solid "+TH.cardBorder,paddingTop:8}}>
@@ -56193,8 +56214,14 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
               </div>}
             </>
           ):(
-            promoTeams.length>0&&(
+            (promoTeams.length>0||_cw666)&&(
               <>
+                {_cw666&&<div data-coppa666="1" style={{marginBottom:8}}>{/* [giro 666 PO-858] la coppa della serie B vale la Coppa Europa */}
+                  <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.5,marginBottom:6}}>🌍 Qualificazioni Europee</div>
+                  <div style={{fontSize:FS.caption,fontWeight:700,color:"#f97316",marginBottom:3}}>🟠 Europa Cup</div>
+                  <RigaCoppa666 c={_cw666} color="#f97316"/>
+                </div>}
+                {promoTeams.length>0&&<>
                 <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.5,marginBottom:8}}>🔀 Movimenti di lega</div>
                 <div style={{marginBottom:6}}>
                   <div style={{fontSize:FS.small,fontWeight:700,color:"#16a34a",marginBottom:4}}>⬆️ {_promoDestLg99?`Promosse in ${_promoDestLg99}`:"Promosse alla lega superiore"}</div>
@@ -56216,6 +56243,7 @@ function SeasonEndScreen({data,player,onNewSeason,onRetire,notifBusy,farewell}){
                     </div>
                   ))}
                 </div>}
+                </>}
               </>
             )
           )}

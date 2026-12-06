@@ -10,6 +10,12 @@
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 
+/* [giro 666 · PO-859] il salvataggio di prova (save-c177-s5w20) e' in PRESTITO fino alla stagione 6: il primo cambio di stagione del
+   braccio B riportava l'eroe al club madre (FC Oostzijde, Liga Oranje) e il caso «2ª → Champions» si giudicava su un club diverso da
+   FC Alanya (misurato). La chiusura di startNewSeason invece e' fresca (snapshot prima del cambio: ala, classifica anatolica).
+   Ora metti() toglie il prestito e B pretende FC Alanya dopo il cambio, altrimenti «non giudicato». CPM_PRESTITO666=1 = sonda di prima:
+   deve uscire rossa (non giudicato) — terzo braccio dello script npm. */
+const PRESTITO666 = process.env.CPM_PRESTITO666 === '1';
 const ROSSO = process.env.CPM_ROSSO === '1';
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/save-c177-s5w20.json', import.meta.url)));
 const difetti = []; const visti = { A: 0, B: 0 }; const no = (k, m) => difetti.push(`[${k}] ${m}`);
@@ -30,7 +36,7 @@ const base = await page.evaluate(() => window.__CPM_CAREER.snapshot());
 
 /* Alanya al posto «pos» (indice 0) di una classifica di Liga Anatolica a fine stagione */
 async function metti(pos, week) {
-  return page.evaluate(async ([pos, week, base]) => {
+  return page.evaluate(async ([pos, week, base, PRESTITO]) => {
     const C = window.__CPM_CAREER;
     const lega = CLUBS.filter(x => !x.isU18 && x.lg === 'Liga Anatolica').map(x => ({ id: x.id, n: x.n, a: x.a, p: x.p, c: x.c, c2: x.c2, nat: x.nat, lg: x.lg }));
     const me = lega.find(x => x.id === 'ala'); const altri = lega.filter(x => x.id !== 'ala');
@@ -38,10 +44,10 @@ async function metti(pos, week) {
     const st = ord.map((x, i) => ({ ...x, pts: 80 - 3 * i, played: 34, wins: 20 - i, draws: 0, losses: 14 + i, gf: 50 - i, ga: 30, gd: 20 - i }));
     const cal = (base.calendar || []).filter(m => m && (!m.type || m.type === 'league')).map(m => ({ ...m, played: true, result: m.result || { won: true, drew: false, homeScore: 1, awayScore: 0 } }));
     C.patch({ club: me, standings: st, clubPrestigeShifts: {}, week, season: base.season, calendar: cal, euro: null, cup: { ...(base.cup || {}), champion: false, active: false },
-      contract: { ...(base.contract || {}), yearsLeft: 3 }, contractExpired: false, leagueOverrides: {} });
+      contract: { ...(base.contract || {}), yearsLeft: 3 }, contractExpired: false, leagueOverrides: {}, ...(PRESTITO ? {} : { loan: null }) });
     await new Promise(r => setTimeout(r, 400));
     return st.findIndex(x => x.id === 'ala');
-  }, [pos, week, base]);
+  }, [pos, week, base, PRESTITO666]);
 }
 
 /* A — colori e legenda */
@@ -69,11 +75,12 @@ for (const [pos, att] of [[1, 'UCL'], [2, 'UEL'], [3, 'UECL'], [4, null]]) {
     for (let i = 0; i < 80 && window.__CPM_CAREER.snapshot().season === s0; i++) await new Promise(r => setTimeout(r, 50));
     await new Promise(r => setTimeout(r, 300));
     const P = window.__CPM_CAREER.snapshot();/* l'oggetto si rifa' a ogni disegno: mai tenere il vecchio */ const g = (P.calendar || []).filter(m => m && m.type === 'euro_group');
-    return { e0, season: P.season, comp: P.euro && P.euro.active ? P.euro.competition : null, gare: g.length, gcomp: [...new Set(g.map(m => m.competition))].join(','), lg: P.club && P.club.lg }; }, base.season);
+    return { e0, season: P.season, comp: P.euro && P.euro.active ? P.euro.competition : null, gare: g.length, gcomp: [...new Set(g.map(m => m.competition))].join(','), lg: P.club && P.club.lg, club: P.club && P.club.id }; }, base.season);
   visti.B++;
   console.log(`B Alanya ${ix + 1}ª → stagione ${r.season}: coppa ${r.comp || 'nessuna'} · girone ${r.gare} gare (${r.gcomp || '—'})`);
   const e = [];
   if (r.e0 !== true || r.season !== base.season + 1) e.push(`la stagione non e' ripartita (${r.e0}, ${r.season}) — non giudicato`);
+  if (r.club !== 'ala') e.push(`dopo il cambio di stagione il club e' ${r.club} (${r.lg}), non FC Alanya — non giudicato`);/* [giro 666 PO-859] il salvataggio di prova e' in prestito: senza loan:null il primo caso rientrava al club madre (Liga Oranje) */
   if (r.comp !== att) e.push(`coppa ${r.comp || 'nessuna'} invece di ${att || 'nessuna'}`);
   if (att && (r.gare !== 6 || r.gcomp !== att)) e.push(`girone ${r.gare} gare (${r.gcomp})`);
   if (!att && r.gare) e.push(`girone europeo con ${r.gare} gare senza coppa`);
