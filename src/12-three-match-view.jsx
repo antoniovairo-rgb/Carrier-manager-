@@ -1163,6 +1163,9 @@ function coloriAbito573_(abito,club){const k=club||{};const c=k.shirt||'#1f3a5f'
   if(dist(cravatta,G)<70)cravatta=(k.c2&&dist(k.c2,G)>=70&&lum(k.c2)<200)?k.c2:'#7a1f2b';/* una cravatta scura come la giacca non si vede (distanza di colore < 70): secondo colore del club o bordeaux */
   return{abito,giacca:G,pantaloni:'#252a33',cintura:'#101114',profilo:G,camicia:'#eef0f2',cravatta,scarpe:'#121317'};}
 
+/* [giro 668 PO-833] profilo della pancia laterale del gol subito senza consegna: pk=0 -> sin(u·pi) (giro 644, massimo a meta' volo);
+   pk>0 -> massimo sull'eroe (u=pk), sin(pi/2·u/pk) poi cos(pi/2·(u-pk)/(1-pk)). Vale 0 a u=0 e u=1 in entrambi i casi. */
+function _pancia668(G,u){const pk=G&&G.pk;if(!(pk>0))return Math.sin(u*Math.PI);if(u<=0||u>=1)return 0;return u<=pk?Math.sin(Math.PI*0.5*u/pk):Math.cos(Math.PI*0.5*(u-pk)/(1-pk));}
 function ThreeMatchView(props){
   const {heroFoot=null,playerX,playerY,homeCol,oppCol,allPlayers,brain=null,castBrain=null,homeClub,heroClub=null,oppClub=null,heroKitCol,avatarId=0,heroNum=10,subEntry=0,
     scoreHome=0,scoreAway=0,homeAbbr="HOM",awayAbbr="AWA",competitionLabel,
@@ -5900,12 +5903,30 @@ function ThreeMatchView(props){
            if(S._g644&&S._g644.k!==P.hlSitKey)S._g644=null;
            if(!S._g644&&ballArcT>0){let _a644=null;for(const _x of (glbAvatars||[]))if(_x&&_x.proc===hero){_a644=_x;break;}
              const _R=(_a644&&_a644.root)||hero,_rx=_R.position.x,_rz=_R.position.z;
+             /* [giro 668] SOLO BANCO: provoca l'eroe a ridosso del tiratore spostando la PARTENZA dell'arco (window.__CPM_ADDOSSO668={f,d}):
+                l'eroe resta dov'e', la sorgente si mette dove l'eroe cade alla frazione f della corda con scarto laterale d. */
+             if(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_ADDOSSO668){const _q=window.__CPM_ADDOSSO668,_qf=+_q.f,_qd=+(_q.d||0);
+               const _hx=_btX-_rx,_hz=_btZ-_rz,_hl=Math.hypot(_hx,_hz)||1,_k=_qf/(1-_qf),_s=-_qd/(1-_qf);
+               _arcSrcX=_rx-_hx*_k+(-_hz/_hl)*_s;_arcSrcZ=_rz-_hz*_k+(_hx/_hl)*_s;
+               ball.position.x=_arcSrcX+(_btX-_arcSrcX)*_au;ball.position.z=_arcSrcZ+(_btZ-_arcSrcZ)*_au;}
              const _cx=_btX-_arcSrcX,_cz=_btZ-_arcSrcZ,_cl=Math.hypot(_cx,_cz)||1,_nx=-_cz/_cl,_nz=_cx/_cl;
              const _f=((_rx-_arcSrcX)*_cx+(_rz-_arcSrcZ)*_cz)/(_cl*_cl),_d=(_rx-_arcSrcX)*_nx+(_rz-_arcSrcZ)*_nz;
              let _B=0,_sg=0;
+             let _pk=0;
              if(_f>0.08&&_f<0.94&&Math.abs(_d)<1.5){_sg=Math.abs(_d)>0.05?-Math.sign(_d):(((_arcSrcZ+_btZ)*0.5*_nz>=0)?1:-1);_B=Math.min(4,(1.5-Math.abs(_d))/Math.max(0.25,Math.sin(Math.PI*_f)));}
-             S._g644={k:P.hlSitKey,B:+(_B*_sg).toFixed(3),nx:_nx,nz:_nz,f:+_f.toFixed(3),d0:+_d.toFixed(2),sx:_arcSrcX,sz:_arcSrcZ,tx:_btX,tz:_btZ};}
-           const G=S._g644;if(G&&G.B){const _o=G.B*Math.sin(_au*Math.PI);ball.position.x+=G.nx*_o;ball.position.z+=G.nz*_o;}
+             /* [giro 668 PO-833 — L'EROE A RIDOSSO DEL TIRATORE. Rosso __CPM_NO_G668; guardiano addosso-668, sonda misura-668]
+                Col 644 la pancia sin(u·pi) ha il massimo a meta' volo: con l'eroe a meno dell'8% della corda dal tiratore (f <= 0,08) non
+                serviva a nulla e il blocco la spegneva — il tiro passava dentro l'eroe (provocato: 0,0-0,3 u dalla radice). Qui la pancia ha
+                il massimo PROPRIO sull'eroe: sale come sin(pi/2·u/f) fino a f, scende come cos(pi/2·(u-f)/(1-f)) fino alla porta (0 agli
+                estremi: partenza, bersaglio e gol non cambiano). Ampiezza 1,5-|d|. Niente se l'eroe sta a meno di 0,5 u dal pallone lungo la
+                corda (sarebbe dentro il tiratore: corpi separati, fuori ambito). */
+             else if(!(typeof window!=='undefined'&&window.__CPM_NO_G668)&&_f>0&&_f<=0.08&&_f*_cl>=0.5&&Math.abs(_d)<1.5){_sg=Math.abs(_d)>0.05?-Math.sign(_d):(((_arcSrcZ+_btZ)*0.5*_nz>=0)?1:-1);_B=1.5-Math.abs(_d);_pk=_f;}
+             S._g644={k:P.hlSitKey,B:+(_B*_sg).toFixed(3),nx:_nx,nz:_nz,f:+_f.toFixed(3),d0:+_d.toFixed(2),sx:_arcSrcX,sz:_arcSrcZ,tx:_btX,tz:_btZ,pk:_pk,L:+_cl.toFixed(2),a:_a644};}
+           const G=S._g644;if(G&&G.B){const _o=G.B*_pancia668(G,_au);ball.position.x+=G.nx*_o;ball.position.z+=G.nz*_o;}
+           /* [giro 668] testimone (solo banco, entrambi i bracci): distanza minima in pianta pallone-radice dell'eroe durante il volo */
+           if(G&&G.k===P.hlSitKey&&ballArcT>0&&_au<1&&typeof window!=='undefined'&&(_CPM_TEST||window.__CPM_REC)){try{const _R=(G.a&&G.a.root)||hero,_dm=Math.hypot(ball.position.x-_R.position.x,ball.position.z-_R.position.z);
+             const W=(window.__CPM_G668=window.__CPM_G668||{});const w=W[G.k]||(W[G.k]={f:G.f,d0:G.d0,L:G.L,B:G.B,pk:G.pk,min:null,n:0,salto:0,lx:null,lz:null});
+             if(w.min==null||_dm<w.min)w.min=+_dm.toFixed(3);if(w.lx!=null){const _j=Math.hypot(ball.position.x-w.lx,ball.position.z-w.lz);if(_j>w.salto)w.salto=+_j.toFixed(3);}w.lx=ball.position.x;w.lz=ball.position.z;w.n++;}catch(_e668){}}
          }catch(_e644){}}
          }
        else{
@@ -6328,7 +6349,7 @@ function ThreeMatchView(props){
               if(!_dt629.inbound&&ballArcT<=0&&_f<0.15&&Math.hypot(_sx-_rx,_sz-_rz)<3&&(G.w||0)<0.45&&(_un<0.42||_ga.getEffectiveWeight()<0.85||(G.err!=null&&G.err>0.26))){G.w=(G.w||0)+aDt;ballArcT=-aDt;}
               if(_ub<_f||ballArcT<=0){const _tr=Math.max(0,(_f-_ub)*ballArcDur),_tc=0.5*_cd-_tr*_ts;
                 if(_tc>(+_ga.time||0)){const _w=_ga.getEffectiveWeight();const _nt=(_w<0.6)?_tc:Math.min(_tc,(+_ga.time||0)+aDt*_ts*2);G.salto+=_nt-(+_ga.time||0);_ga.time=_nt;}
-                let _px=_sx+_dx*_f,_pz=_sz+_dz*_f;{const _G644=S._g644;if(_G644&&_G644.k===P.hlSitKey&&_G644.B){const _o=_G644.B*Math.sin(Math.PI*_f);_px+=_G644.nx*_o;_pz+=_G644.nz*_o;}}/* [giro 644] il punto di passaggio e' sulla pancia, non sulla corda */const _aP=Math.atan2(_px-_rx,_pz-_rz);
+                let _px=_sx+_dx*_f,_pz=_sz+_dz*_f;{const _G644=S._g644;if(_G644&&_G644.k===P.hlSitKey&&_G644.B){const _o=_G644.B*_pancia668(_G644,_f);_px+=_G644.nx*_o;_pz+=_G644.nz*_o;}}/* [giro 644] il punto di passaggio e' sulla pancia, non sulla corda */const _aP=Math.atan2(_px-_rx,_pz-_rz);
                 /* direzione vera del piede che si allunga (il piu' lontano dalla radice), se la gamba e' gia' fuori */
                 const _bL=_a629._ballL||_a629._footL,_bR=_a629._ballR||_a629._footR;let _aim=_aP;
                 if(_bL&&_bR){const _l=_bL.matrixWorld.elements,_r=_bR.matrixWorld.elements;const _dL=Math.hypot(_l[12]-_rx,_l[14]-_rz),_dR=Math.hypot(_r[12]-_rx,_r[14]-_rz);const _e=_dL>_dR?_l:_r,_dm=Math.max(_dL,_dR);
