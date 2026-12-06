@@ -27,14 +27,19 @@ function gruppo(flag, semi) {
 }
 const SEMI_GIOCATI = {};
 function braccio(flag, ordine, basta) {
-  const parate = []; let g525 = 0, giocati = [];
+  const parate = []; let g525 = 0, giocati = []; const partite = [];
   for (let i = 0; i < ordine.length; i += FERMA ? GRUPPO : ordine.length) {
     const semi = ordine.slice(i, FERMA ? i + GRUPPO : ordine.length); const J = gruppo(flag, semi); giocati.push(...semi);
-    if (!J) return null; parate.push(...J.parate); g525 += J.g525 | 0;
+    if (!J) return null; parate.push(...J.parate); g525 += J.g525 | 0; partite.push(...(J.partite690 || []));
     if (FERMA && basta(parate)) break;
   }
   SEMI_GIOCATI[flag || 'verde'] = giocati;
   console.log(`    (semi giocati ${giocati.join(',')} · parate del brain trattenute dal giro 525 nelle scene: ${g525})`);
+  /* [giro 690 PO-801] come e' finita ogni partita: una partita fermata dal tetto di parete della sonda (CPM_TETTO, 540 s) ha giocato meno
+     scene, e sul treno lento e' la ragione per cui un braccio arriva a meno di 3 parate. Si stampa per sapere, sul runner, se il vivaio
+     basta o se le partite vengono tagliate. */
+  const tagliate = partite.filter(x => x.ph !== 'ended' && x.ph !== 'ceremony');
+  console.log(`    (partite: ${partite.length} · durata mediana ${partite.length ? partite.map(x => x.sec).sort((a, b) => a - b)[Math.floor(partite.length / 2)] : '—'} s · fermate dal tetto di parete prima del fischio: ${tagliate.length}${tagliate.length ? ' (' + tagliate.map(x => x.sd + ':' + x.ph + '@' + x.sec + 's').join(' ') + ')' : ''})`);
   const difetti = parate.map(o => { const d = [];
     if (o.pre > 0) d.push(`il portiere si butta PRIMA del tiro (${o.pre} fotogrammi di clip di parata nella scena prima della reazione)`);
     if (o.terra) d.push(`tuffo gia' a terra al contatto (clip ${o.ct})`);

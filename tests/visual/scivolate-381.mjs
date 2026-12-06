@@ -35,8 +35,14 @@ const f = (x, n = 3) => x == null ? '—' : (+x).toFixed(n);
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); let esito = 0; const righe = [];
 for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; const rosso = nome === 'rosso'; const motivi = [];
   /* A + S: scene forzate, fino a due giri dell'elenco per avere abbastanza scivolate */
-  let S = await scene381(b, port, { flags: rosso ? '__CPM_NO_G381A' : '', scene: SCENE }); let r = riassumi381(S);
-  if (r.mid < 12 || r.corpi < 2) { const S2 = await scene381(b, port, { flags: rosso ? '__CPM_NO_G381A' : '', scene: SCENE, nome: 'Scivola381b' }); S = { ...S, righe: S.righe.concat(S2.righe.map(x => ['b' + x[0], ...x.slice(1)])), errori: S.errori.concat(S2.errori), giri: S.giri.concat(S2.giri) }; r = riassumi381(S); }
+  /* [giro 690 PO-801] (S) con la clip IMPOSTA: dal giro 682 anche i difensori scivolano col sorteggio `slide-tackle` + tre varianti
+     `mx-soccer-tackle*`, e (S) conta solo `tackle`/`slide-tackle`: misurato sul treno del 6/12 verde 2 scivolate (4 righe) e rosso 3 (1
+     riga), a CPU x4 sul banco 1 scivolata (20 righe) → «non giudicato» per il sorteggio, non per il gioco. Ora ogni giro impone la clip
+     dell'intervento (__CPM_VAR23_FORZA, vale per chiunque scivoli), alternando `tackle` e `slide-tackle`; il secondo giro inverte l'alternanza.
+     CPM_NO_G690=1 = sorteggio di prima. Le varianti le guarda (E). */
+  const piano690 = (k) => process.env.CPM_NO_G690 ? null : SCENE.flatMap((gi, i) => ['success', 'fail'].map((es, j) => [gi, es, ((i * 2 + j + k) % 2) ? 'slide-tackle' : 'tackle']));
+  let S = await scene381(b, port, { flags: rosso ? '__CPM_NO_G381A' : '', scene: SCENE, piano: piano690(0) }); let r = riassumi381(S);
+  if (r.mid < 12 || r.corpi < 2) { const S2 = await scene381(b, port, { flags: rosso ? '__CPM_NO_G381A' : '', scene: SCENE, nome: 'Scivola381b', piano: piano690(1) }); S = { ...S, righe: S.righe.concat(S2.righe.map(x => ['b' + x[0], ...x.slice(1)])), errori: S.errori.concat(S2.errori), giri: S.giri.concat(S2.giri) }; r = riassumi381(S); }
   const T = S.t381 || {};
   console.log(`\n[${nome}] scene: ${S.giri.join(' ')}`);
   for (const k of ['tackle', 'slide-tackle']) { const c = T[k]; console.log(`[${nome}] (A) clip ${k}: ${c ? `corpo intero sopra la posa ferma — prima mediana ${f(c.primaCorpoMed)} massimo ${f(c.primaCorpoMax)} · piede a meta' ${f(c.primaPiedeMez)}${c.riparata ? ` · dopo mediana ${f(c.dopoCorpoMed)} massimo ${f(c.dopoCorpoMax)} piede a meta' ${f(c.dopoPiedeMez)}` : ' · NON riparata'} (altezze-corpo, ${c.chiavi} chiavi)` : 'testimone assente'}`);

@@ -49,14 +49,14 @@ function analizza(L, A, T) {
     const iS = F.findIndex(f => f.cur === 'dive' && f.ct >= 0.8); o.ant = iS >= 0 && iS <= iC ? +(C.arcT - F[iS].arcT).toFixed(2) : null; out.push(o); }
   return out;
 }
-const flag = process.env.CPM_FLAG || ''; let g525tot = 0; const coda = [...SEMI], tutte = [];
+const flag = process.env.CPM_FLAG || ''; let g525tot = 0; const coda = [...SEMI], tutte = [], partite690 = [];
 await Promise.all(Array.from({ length: PAR }, async () => { while (coda.length) { const sd = coda.shift(); const r = await gioca(sd, flag); const S = analizza(r.L, r.A, r.T);
   console.log(`\n== seme ${sd}${flag ? ' ' + flag : ''}: fase finale ${r.ph} · ${r.sec} s · fotogrammi del portiere ${r.L.length} · reazioni ${S.length}`);
   for (const o of S) console.log(`  scena ${o.hk} ${o.ht || '?'} esito ${o.kind || '?'} tipo-arco ${o.tp || '?'} lato ${o.lat} testo-tuffo ${o.tt} · gesto ${o.act} (deciso ${o.deciso}, armato dal sito ${o.sito})` + (o.nc ? ' · contatto non trovato' : ` · al contatto clip ${o.cur} ${o.ct}${o.preTuffo ? ` · TUFFO PRIMA DEL TIRO (${o.preTuffo} fotogrammi di clip di parata prima della reazione)` : ''}${o.terra ? ' A TERRA' : ''} · stacco ${o.ant} s prima · lato misurato (pallone al contatto - portiere a inizio reazione) ${o.latG} · pallone a ${o.vis} u dal bacino visibile (bacino a quota ${o.vy}, pallone a ${o.by})`));
-  S.forEach(o => { o.sd = sd; }); tutte.push(...S); console.log(`  (decisioni del portiere agganciate: ${r.A.length} · parate del brain trattenute dal giro 525: ${r.g525})`); g525tot += r.g525; } }));
+  S.forEach(o => { o.sd = sd; }); tutte.push(...S); partite690.push({ sd, ph: r.ph, sec: r.sec });/* [giro 690] come e' finita ogni partita: al fischio o al tetto di parete */ console.log(`  (decisioni del portiere agganciate: ${r.A.length} · parate del brain trattenute dal giro 525: ${r.g525})`); g525tot += r.g525; } }));
 const P = tutte.filter(o => (o.kind === 'saved' || o.kind === 'save') && !o.nc);
 const LT = o => (o.lat != null ? o.lat : o.latG); const cen = P.filter(o => LT(o) < 2), lat = P.filter(o => LT(o) >= 2); /* [giro 525] lato nullo (decisione non agganciata) -> lato misurato sui corpi */
 console.log(`\nRIEPILOGO parate con contatto: ${P.length} · centrali (lato < 2) ${cen.length}: tuffi ${cen.filter(o => o.act === 'gk_dive').length}, pallone oltre 1 u dal bacino ${cen.filter(o => o.vis > 1).length} · laterali ${lat.length}: a terra al contatto ${lat.filter(o => o.terra).length}, pallone oltre 1,6 u dal bacino ${lat.filter(o => o.vis > 1.6).length}`);
 if (process.env.CPM_DUMP) fs.writeFileSync(process.env.CPM_DUMP, JSON.stringify(P)); /* [giro 525] fotogrammi delle parate */
-console.log('JSON525 ' + JSON.stringify({ parate: P.map(o => ({ sd: o.sd, hk: o.hk, ht: o.ht, act: o.act, cur: o.cur, ct: o.ct, terra: !!o.terra, vis: o.vis, vy: o.vy, by: o.by, lato: (o.lat != null ? o.lat : o.latG), pre: o.preTuffo || 0 })), partite: SEMI.length, g525: g525tot })); /* [giro 525] riga per il guardiano portiere-525 */
+console.log('JSON525 ' + JSON.stringify({ parate: P.map(o => ({ sd: o.sd, hk: o.hk, ht: o.ht, act: o.act, cur: o.cur, ct: o.ct, terra: !!o.terra, vis: o.vis, vy: o.vy, by: o.by, lato: (o.lat != null ? o.lat : o.latG), pre: o.preTuffo || 0 })), partite: SEMI.length, g525: g525tot, partite690 })); /* [giro 525] riga per il guardiano portiere-525 */
 await b.close(); srv.close(); process.exit(0);

@@ -69,6 +69,7 @@ const MAPPA = [/* [giro 308 PO-527] MAPPA UNICA: una riga per gruppo di file (le
   [/^tests\/visual\/banco-sw-555\.mjs$/, ['banco-sw-555'/* [giro 555 PO-750] il banco gira senza service worker: launchBrowser blocca serviceWorkers di default, sw-cache-120 e misura-430 dichiarano 'allow' (verde + rosso CPM_NO_G555) */]],
   [/^\.github\/workflows\/trenino-giro-671\.yml$|^tools\/giro-671\.mjs$|^tests\/visual\/giro-671\.mjs$/, ['giro-671'/* [giro 671 PO-865] trenino del giro al push di sviluppo/** e claude/**: righe toccate + sentinelle, max 4 macchine fuori dai 2 posti riservati, esito come stati del commit (verde + rosso CPM_NO_G671) */, 'deploy-326']],
   [/^\.github\/workflows\/deploy-pages\.yml$|^tests\/visual\/deploy-326\.mjs$/, ['deploy-326'/* [giro 326 PO-624] il deploy non parte per soli documenti, riprova sui guasti passeggeri di GitHub, trova macchine libere (verde + rosso CPM_NO_G326) */]],
+  [/^tests\/visual\/lib\/macchina-690\.mjs$/, ['respiro-534'/* [giro 690 PO-801] lentezza della macchina contro il banco: respiro-534 rallenta la CPU fino al telefono del banco (x4), non x4 sopra una macchina gia' lenta */]],
 ];
 if (process.argv[2] === 'mirata') {
   const R0 = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..'); let base = process.argv[3];
