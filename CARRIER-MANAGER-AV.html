@@ -62375,7 +62375,8 @@ const getThisWeekMatchday=()=>{
   useEffect(()=>{if(_CPM_TEST&&typeof window!=='undefined'){
     window.__CPM_CAREER={
       bond659:(q)=>{try{return bondEvent(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 659] episodio dello spogliatoio VERO su un eroe qualsiasi */
-      curva659:(q)=>{try{return curvaView(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 659] legame con la curva VERO */
+      curva659:(q)=>{try{return curvaView(q||player);}catch(e){return "error:"+(e&&e.message);}},
+      life708:(q)=>{try{return lifeView(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 708] la vita privata VERA su un eroe qualsiasi (guardiano matrimonio-708) *//* [giro 659] legame con la curva VERO */
       persGoals646:(q)=>{try{return persGoals(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 646] gli obiettivi personali VERI su un eroe qualsiasi (guardiano obiettivo-646) */
       goScreen:(sc)=>{try{setScreen(sc);return true;}catch(e){return "error:"+(e&&e.message);}},
       giudizi372:(o)=>{try{/* [giro 372] solo collaudo: i giudizi del mister calcolati dalle funzioni VERE del gioco sullo stato dato (o = sovrascritture) */
@@ -63589,7 +63590,12 @@ const getThisWeekMatchday=()=>{
       const name=pool[hashStr((p.name||"x")+"_love")%pool.length];
       return{st:"incontro",name,e:"❤️",t:"Qualcuno in tribuna",d:`${name} era alla partita con gli amici; vi presentano dopo il fischio finale e la serata finisce a parlare di tutto tranne che di calcio. È tanto che non ti capitava.`};
     }
-    if(lf.stage==="coppia"&&sn>(lf.since?.s||1)&&wk>=2&&wk<=3)
+    /* [giro 708 · PO-917 «il matrimonio d'estate avviene dopo la prima partita di campionato, e' sbagliato»] il calendario parte
+       dalla settimana 1 con la 1a giornata: la finestra 2-3 cadeva SEMPRE dopo la prima partita. Ora il matrimonio sta nella pausa
+       estiva: settimana 1, prima che si giochi la prima partita di campionato della stagione (se la salti, torna l'estate dopo).
+       Rosso __CPM_NO_G708 = finestra di prima (settimane 2-3). */
+    const _w708=(typeof window!=='undefined'&&window.__CPM_NO_G708)?(wk>=2&&wk<=3):(wk===1&&!(p.calendar||[]).some(m=>m&&!m.type&&m.played));
+    if(lf.stage==="coppia"&&sn>(lf.since?.s||1)&&_w708)
       return{st:"matrimonio",name:lf.name,e:"💍",t:"Il matrimonio d'estate",d:`Tu e ${lf.name} vi sposate nella settimana del raduno: c'è ${((p.teammates||[])[0]?.name)||"tutta la squadra"} tra gli invitati, e il mister manda un video-augurio. La città vi ferma per strada da giorni.`};
     if(lf.stage==="sposato"&&sn>(lf.since?.s||1)&&quiet&&((sn*7+wk)%6)===0)
       return{st:"figlio",name:lf.name,e:"👶",t:"Una notte insonne (bellissima)",d:`È nato il vostro primo figlio. Dormi poco, sbagli i tempi in allenamento e non te ne importa niente: da questa settimana giochi per qualcuno.`};
