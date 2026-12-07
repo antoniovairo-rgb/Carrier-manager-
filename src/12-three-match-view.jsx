@@ -2058,19 +2058,37 @@ function ThreeMatchView(props){
        vere del PC l'ombra resta a terra e il corpo sta sospeso sopra: e' la foto. Stessa classe di riparaCadute7 e del disappunto del
        giro 73. Qui la clip si ripara UNA volta al caricamento: a ogni chiave il bacino scende di quanto l'avampiede piu' basso sta sopra
        la quota della posa ferma (solo verso il basso). Nessun costo per fotogramma. Testimone __CPM_T366 (prima/dopo, in entrambi i bracci). */
+    /* [giro 703, PO-907 «dopo le formazioni la partita ci mette molto a caricare» — rosso __CPM_NO_G703, guardiano avvio-703]
+       MISURATO (misura-703, profilo del filo principale dal clic su «Ingresso in campo», banco): ~15 s di pagina BLOCCATA prima del
+       primo fotogramma; 5,5 s di questi sono le due riparazioni «a terra» delle clip (_aTerra381 su tackle/standTackle, _aTerra366),
+       ciascuna misurata DUE volte: prima (serve) e dopo (serve solo ai testimoni __CPM_T366/__CPM_T381). Il risultato dipende solo
+       dalla clip e dal corpo: (1) fuori dal banco la misura «dopo» non si fa piu'; (2) la traccia riparata si conserva nel telefono
+       (localStorage, chiave = impronta della traccia originale + maglie disegnate del corpo) e alla partita dopo si rilegge identica,
+       bit per bit. Sul banco tutto resta com'era (i guardiani 366/381 misurano ancora) salvo __CPM_COMEVERO703 (percorso del gioco vero). */
+    const _v703=()=>{try{if(typeof window==='undefined'||window.__CPM_NO_G703)return false;if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&!window.__CPM_COMEVERO703)return false;return true;}catch(_e){return false;}};
+    const _c703=()=>{try{return (window.__CPM_C703=window.__CPM_C703||{lette:0,scritte:0,senzaDopo:0});}catch(_e){return {};}};
+    const _dopo703=()=>{if(!_v703())return true;try{if(window.__CPM_REC)return true;}catch(_e){}_c703().senzaDopo++;return false;};
+    const _chiave703=(tag,clip,tr,N,av)=>{let h=2166136261>>>0;const mx=x=>{h=Math.imul(h^(x|0),16777619)>>>0;};const v=tr.values,t=tr.times;for(let i=0;i<v.length;i++)mx(Math.round(v[i]*1e4));for(let i=0;i<t.length;i++)mx(Math.round(t[i]*1e4));mx(N);const hv=h;h=2166136261>>>0;
+      const r=av.visualRoot||av.root;const D=[];r.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry||!o.geometry.attributes.position||/hair|brow|mouth|eye/i.test(o.name||''))return;/* capelli e viso cambiano da corpo a corpo e non toccano il prato: fuori dall'impronta */let vis=1;for(let q=o;q&&q!==r.parent;q=q.parent)if(!q.visible){vis=0;break;}D.push(o.geometry.attributes.position.count+':'+vis);});D.sort();for(const x of D)for(let i=0;i<x.length;i++)mx(x.charCodeAt(i));/* l'ordine delle maglie nel clone cambia da caricamento a caricamento: impronta ordinata */
+      const k='cpm-t703-'+tag+'-'+String(clip.name||'').slice(0,40)+'-'+hv.toString(36)+'-'+h.toString(36);try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST){const c=_c703();(c.chiavi=c.chiavi||[]).push(k);}}catch(_e){}return k;};
+    const _imp703=V=>{let h=2166136261>>>0;const u=new Uint8Array(V.buffer,V.byteOffset,V.byteLength);for(let i=0;i<u.length;i++)h=Math.imul(h^u[i],16777619)>>>0;return h.toString(36);};/* impronta bit per bit della traccia (testimone __CPM_C703.imp, solo banco) */
+    const _neg703=new Set();/* clip e corpo su cui la misura non si puo' fare (es. corpo senza ossa ball_): misurato 21 tentativi a vuoto per montaggio, ciascuno con un clone del corpo */
+    const _leggi703=(k,n)=>{try{if(!_v703())return null;const s=localStorage.getItem(k);if(!s)return null;const b=atob(s);if(b.length!==4*n)return null;const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const V=new Float32Array(u.buffer);for(let i=0;i<V.length;i++)if(!isFinite(V[i]))return null;_c703().lette++;try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST){const c=_c703();(c.imp=c.imp||{})[k]=_imp703(V);}}catch(_e){}return V;}catch(_e){return null;}};
+    const _scrivi703=(k,V)=>{try{if(!_v703())return;const u=new Uint8Array(V.buffer,V.byteOffset,V.byteLength);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);localStorage.setItem(k,btoa(s));_c703().scritte++;try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST){const c=_c703();(c.imp=c.imp||{})[k]=_imp703(V);}}catch(_e){}}catch(_e){}};
     const _aTerra366=(clip,av)=>{try{if(!clip||clip._t366)return;
       const tr=clip.tracks.find(t=>/(^|\.|\/)pelvis\.position$/.test(t.name));if(!tr||!(clip.duration>0))return;
       /* la traccia del bacino di questa clip ha due chiavi uguali, mentre i piedi si muovono per tutta la durata: si ricampiona a 30 al secondo */
       const N=Math.max(2,Math.min(240,Math.round(clip.duration*30)+1)),T=[],n=N;for(let i=0;i<N;i++)T.push(clip.duration*i/(N-1));
       const t0=tr.times,v0=tr.values,n0=t0.length,V=new Float32Array(3*N);
       for(let i=0;i<N;i++){let k=1;while(k<n0-1&&t0[k]<T[i])k++;const u=n0<2?0:Math.max(0,Math.min(1,(T[i]-t0[k-1])/Math.max(1e-5,t0[k]-t0[k-1])));for(let c=0;c<3;c++)V[3*i+c]=n0<2?v0[c]:v0[3*(k-1)+c]+(v0[3*k+c]-v0[3*(k-1)+c])*u;}
-      const m0=_alza366(av,clip,T);if(!m0||Math.abs(m0.k)<1e-6)return;clip._t366=1;
+      const k703=(typeof window!=='undefined'&&window.__CPM_NO_G366)?null:_chiave703('366',clip,tr,N,av);const c703=k703&&_leggi703(k703,3*N);if(c703){clip._t366=1;tr.times=Float32Array.from(T);tr.values=c703;try{(window.__CPM_T366=window.__CPM_T366||{})[clip.name]={chiavi:N,riparata:true,cache703:true};}catch(_e){}return;}/* [giro 703] */
+      if(k703&&_v703()&&_neg703.has(k703)){_c703().neg=(_c703().neg|0)+1;return;}const m0=_alza366(av,clip,T);if(!m0||Math.abs(m0.k)<1e-6){if(k703)_neg703.add(k703);return;}clip._t366=1;
       const W=(typeof window!=='undefined')?(window.__CPM_T366=window.__CPM_T366||{}):{};const mx0=Math.max(...m0.alza),md0=m0.alza.reduce((a,b)=>a+b,0)/n;
       const rec={chiavi:n,alt:+m0.alt.toFixed(3),primaMax:+(mx0/m0.alt).toFixed(4),primaMedia:+(md0/m0.alt).toFixed(4),riparata:false};W[clip.name]=rec;
       if(typeof window!=='undefined'&&window.__CPM_NO_G366)return;
       for(let i=0;i<n;i++){const a=m0.alza[i];if(a>0.004*m0.alt)V[3*i+1]-=a/m0.k;}
-      tr.times=Float32Array.from(T);tr.values=V;
-      const m1=_alza366(av,clip,T);if(m1){rec.dopoMax=+(Math.max(...m1.alza)/m1.alt).toFixed(4);rec.dopoMedia=+(m1.alza.reduce((a,b)=>a+b,0)/n/m1.alt).toFixed(4);}rec.riparata=true;
+      tr.times=Float32Array.from(T);tr.values=V;if(k703)_scrivi703(k703,V);try{if(k703&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST){const c=_c703();(c.calc=c.calc||{})[k703]=_imp703(V);}}catch(_e){}/* [giro 703] calc = traccia calcolata qui (in entrambi i bracci) */
+      const m1=_dopo703()?_alza366(av,clip,T):null;if(m1){rec.dopoMax=+(Math.max(...m1.alza)/m1.alt).toFixed(4);rec.dopoMedia=+(m1.alza.reduce((a,b)=>a+b,0)/n/m1.alt).toFixed(4);}rec.riparata=true;
     }catch(_e366){try{(window.__CPM_T366=window.__CPM_T366||{}).errore=String(_e366&&_e366.message);}catch(_e){}}};
     /* [giro 381, PO-663 «le scivolate si fanno a mezz'aria» — rosso __CPM_NO_G381A, guardiano scivolate-381] LA SCIVOLATA SI FA SUL PRATO.
        MISURATO (misura-381, profilo delle clip col testimone __CPM_VOLA366 {clip}): `tackle` e `slide-tackle` hanno il bacino inchiodato
@@ -2084,14 +2102,15 @@ function ThreeMatchView(props){
       const N=Math.max(2,Math.min(240,Math.round(clip.duration*30)+1)),T=[];for(let i=0;i<N;i++)T.push(clip.duration*i/(N-1));
       const t0=tr.times,v0=tr.values,n0=t0.length,V=new Float32Array(3*N);
       for(let i=0;i<N;i++){let k=1;while(k<n0-1&&t0[k]<T[i])k++;const u=n0<2?0:Math.max(0,Math.min(1,(T[i]-t0[k-1])/Math.max(1e-5,t0[k]-t0[k-1])));for(let c=0;c<3;c++)V[3*i+c]=n0<2?v0[c]:v0[3*(k-1)+c]+(v0[3*k+c]-v0[3*(k-1)+c])*u;}
-      const m0=_alza366(av,clip,T,true);if(!m0||Math.abs(m0.k)<1e-6||!m0.corpo.length)return false;clip._t381=1;
+      const k703=(typeof window!=='undefined'&&window.__CPM_NO_G381A)?null:_chiave703('381',clip,tr,N,av);const c703=k703&&_leggi703(k703,3*N);if(c703){clip._t381=1;tr.times=Float32Array.from(T);tr.values=c703;try{(window.__CPM_T381=window.__CPM_T381||{})[clip.name]={chiavi:N,riparata:true,cache703:true};}catch(_e){}return true;}/* [giro 703] */
+      if(k703&&_v703()&&_neg703.has(k703)){_c703().neg=(_c703().neg|0)+1;return false;}const m0=_alza366(av,clip,T,true);if(!m0||Math.abs(m0.k)<1e-6||!m0.corpo.length){if(k703)_neg703.add(k703);return false;}clip._t381=1;
       const W=(typeof window!=='undefined')?(window.__CPM_T381=window.__CPM_T381||{}):{};const S=a=>[...a].sort((p,q)=>p-q)[a.length>>1];
       const mez=a=>a.slice(Math.floor(N/3),Math.ceil(2*N/3));/* il terzo centrale: il difensore e' steso e il piede va sul pallone */
       const rec={chiavi:N,alt:+m0.alt.toFixed(3),primaCorpoMax:+(Math.max(...m0.corpo)/m0.alt).toFixed(4),primaCorpoMed:+(S(m0.corpo)/m0.alt).toFixed(4),primaPiedeMez:+(S(mez(m0.alza))/m0.alt).toFixed(4),riparata:false};W[clip.name]=rec;
       if(typeof window!=='undefined'&&window.__CPM_NO_G381A)return false;
       for(let i=0;i<N;i++){const a=m0.corpo[i];if(a>0.004*m0.alt)V[3*i+1]-=a/m0.k;}
-      tr.times=Float32Array.from(T);tr.values=V;
-      const m1=_alza366(av,clip,T,true);if(m1){rec.dopoCorpoMax=+(Math.max(...m1.corpo)/m1.alt).toFixed(4);rec.dopoCorpoMed=+(S(m1.corpo)/m1.alt).toFixed(4);rec.dopoCorpoMin=+(Math.min(...m1.corpo)/m1.alt).toFixed(4);rec.dopoPiedeMez=+(S(mez(m1.alza))/m1.alt).toFixed(4);}rec.riparata=true;return true;
+      tr.times=Float32Array.from(T);tr.values=V;if(k703)_scrivi703(k703,V);try{if(k703&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST){const c=_c703();(c.calc=c.calc||{})[k703]=_imp703(V);}}catch(_e){}/* [giro 703] calc = traccia calcolata qui (in entrambi i bracci) */
+      const m1=_dopo703()?_alza366(av,clip,T,true):null;if(m1){rec.dopoCorpoMax=+(Math.max(...m1.corpo)/m1.alt).toFixed(4);rec.dopoCorpoMed=+(S(m1.corpo)/m1.alt).toFixed(4);rec.dopoCorpoMin=+(Math.min(...m1.corpo)/m1.alt).toFixed(4);rec.dopoPiedeMez=+(S(mez(m1.alza))/m1.alt).toFixed(4);}rec.riparata=true;return true;
     }catch(_e381){try{(window.__CPM_T381=window.__CPM_T381||{}).errore=String(_e381&&_e381.message);}catch(_e){}return false;}};
     /* [giro 381] TESTIMONE (sola lettura, solo banco): per ogni corpo che sta suonando una clip di contrasto (`tackle`, `slide-tackle`, `mx-soccer-tackle*`, `mx-soccer-trip`; peso >= 0,3) il punto piu'
        basso del CORPO INTERO e la suola nel mondo (prato a y 0), la distanza fra il pallone e il piede piu' vicino (ossa foot/ball), il
