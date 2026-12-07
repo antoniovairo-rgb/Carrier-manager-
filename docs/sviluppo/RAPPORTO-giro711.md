@@ -61,10 +61,12 @@ il giro 700. Le soglie di altri guardiani. La soglia di 6 u del censimento.
 | `fine-arco-711` verde | ✅ 501 fotogrammi (469 vincitore, 32 deflect), max 0,7 u · 14 u/s |
 | `fine-arco-711` rosso `CPM_NO_G711=1` | ❌ atteso: 10 fotogrammi oltre 30 u/s (48,9-90,6 u/s) |
 | `mappa-unica` | ✅ verde |
-| `ci-runner giro fine-arco-711` (+17 sentinelle) | vedi 5b |
+| `ci-runner giro fine-arco-711` (+17 sentinelle) | ✅ 18/18 verdi |
 
 ### 5b. Giro con le sentinelle
-ESITO_GIRO
+`node ci-runner.mjs giro fine-arco-711` sulla 7.999.265 ricomposta: **18/18 verdi** (fine-arco-711, mappa-unica, test:logic, save-compat,
+replay, migrazione-194, design-system, tema-unico, griglia-mobile, render-3d-023, tunnel-285, home-298, web-237, career-critical,
+battito-264, partita-vera, gk-dive-sync, schermate-97). `docs/governo/STABILITA.json` scritto dal runner NON e' committato.
 
 ## 6. Limiti
 - Una corsa del censimento: le scene giocate cambiano fra corse. Non posso confermare che sul telefono non esista un salto di questi due
