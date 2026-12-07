@@ -881,6 +881,7 @@
     "europa-717": "node europa-717.mjs && CPM_ROSSO=1 node europa-717.mjs",
     "trofei-721": "node trofei-721.mjs && CPM_ROSSO=1 node trofei-721.mjs",
     "presidente-724": "node presidente-724.mjs && CPM_ROSSO=1 node presidente-724.mjs",
+    "europa-722": "node europa-722.mjs && CPM_ROSSO=1 node europa-722.mjs",
     "coppa-662": "node coppa-662.mjs && CPM_ROSSO=1 node coppa-662.mjs",
     "europa-765": "node europa-765.mjs && CPM_ROSSO=1 node europa-765.mjs",
     "europa-661": "node europa-661.mjs && CPM_ROSSO=1 node europa-661.mjs",
