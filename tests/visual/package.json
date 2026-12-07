@@ -598,6 +598,7 @@
     "pelle-606": "CPM_SCENE=partita CPM_SOLO=verde,rosso606 node pelle-240.mjs",
     "ritiro-489": "node ritiro-489.mjs",
     "ritiro-518": "node ritiro-518.mjs",
+    "ritiro-701": "node ritiro-701.mjs",
     "teste-470": "node teste-470-guardiano.mjs && CPM_ROSSO=1 node teste-470-guardiano.mjs && CPM_NO474=1 node teste-470-guardiano.mjs && CPM_NO478=1 node teste-470-guardiano.mjs && CPM_NO488=1 node teste-470-guardiano.mjs && node teste-488-volti.mjs && CPM_NO488=1 node teste-488-volti.mjs && node volto-478-guardiano.mjs",
     "visi-491": "node visi-491.mjs && CPM_NO491=1 node visi-491.mjs",
     "visi-493": "node visi-493.mjs && CPM_NO493=1 node visi-493.mjs",
