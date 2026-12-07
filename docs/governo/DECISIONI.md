@@ -2462,3 +2462,12 @@ Alla domanda «Se vinci una gara di coppa recuperata alla settimana 38 o 39, com
 
 ### 07/12 22:07 (ora di Roma) — coppe e calendario da rivedere insieme; PO-953 sospeso (PO-961)
 Antonio in chat di progetto: «La questione coppe è da rivedere, non voglio che si affolla il calendario anziché simulare le partite se gioco europeo o mondiale. Tra l'altro europei e mondiali andrebbero giocati a fine stagione. Fermiamoci a ragionare insieme». La scelta «Turni restanti subito» delle 22:06 (PO-953) è sospesa finché non si decide di nuovo.
+
+### 07/12 22:10 (ora di Roma) — tornei della Nazionale in estate, dopo il campionato (PO-961)
+Sulla scheda «Quando si giocano Europeo, Mondiale e Coppa delle Nazioni?» (chat di progetto, cmsg_018jYW7dJssW9JejXsAZLwoCHxRTMeMF9x6FVRoLSHGwmc) Antonio ha scelto «In estate, dopo il campionato»: Europeo, Mondiale e Coppa delle Nazioni si giocano in una finestra estiva dopo l'ultima giornata, solo il torneo della Nazionale; club e Nazionale mai nella stessa settimana.
+
+### 07/12 22:11 (ora di Roma) — qualificazioni nelle soste della Nazionale (PO-961)
+Sulla scheda «E le qualificazioni al torneo, quando le giochi?» (cmsg_018jYW7dJssW9JejXsAZLwoCAVYUsdX6oTkBzfEFNNBLVu) Antonio ha scelto «Nelle soste della Nazionale»: una gara di qualificazione per sosta (W.9, 19, 28, 35); in estate solo la fase finale.
+
+### 07/12 22:12 (ora di Roma) — gara di coppa saltata: tutto simulato (PO-961, rivede PO-863, chiude PO-953)
+Sulla scheda «Una gara di coppa saltata, come la chiudiamo adesso?» (cmsg_018jYW7dJssW9JejXsAZLwoCCepBK1JqE1tPzPYA8kWN4r) Antonio ha scelto «Tutto simulato»: la gara saltata si simula subito, nessun recupero. Rivede la decisione del 07/12 13:13 (PO-863, recupero giocabile prima della fine) e chiude PO-953. Il recupero del giro 718, uscito con la 7.999.268, va tolto dal giro del calendario.
