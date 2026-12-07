@@ -499,6 +499,8 @@
     "recupero-coppa-718:rosso": "CPM_RED=723 node recupero-coppa-718.mjs",
     "estate-723": "node estate-723.mjs",
     "estate-723:rosso": "CPM_RED=1 node estate-723.mjs",
+    "coppa-soste-728": "node coppa-soste-728.mjs",
+    "coppa-soste-728:rosso": "CPM_RED=1 node coppa-soste-728.mjs",
     "etichette-108": "node etichette-108-test.mjs",
     "titolo-110": "node titolo-110-test.mjs",
     "pre-188": "node pre-188-test.mjs",

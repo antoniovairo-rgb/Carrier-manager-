@@ -2524,7 +2524,7 @@ function migratePlayer(player){
      if(_mrg312.length!==_cur312.length||!newP.playedMd||newP.playedMd.s!==_sn312){newP={...newP,playedMd:{s:_sn312,md:_mrg312}};changed=true;}}
     // S41: migrate old saves — add current cup round to calendar if missing
     if((newP.proStatus||"u18")==="pro"&&newP.cup?.active&&!newP.cup?.eliminated&&!newP.cup?.champion&&(newP.cup.round||1)<=4&&!(newP.calendar||[]).some(md=>md.type==="cup"&&!md.played)){
-      const _m41RW=[0,9,19,28,35];const _m41RN=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
+      const _m41RW=coppaW728();const _m41RN=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
       const _m41cr=Math.min(newP.cup.round||1,4);const _m41wk=_m41RW[_m41cr];
       /* [7.473.0] e la sorgente si tappa dove nasce: se il turno ha gia' il suo risultato, non c'e'
          niente da ricreare — la coppa e' semplicemente finita e lo stato va chiuso, non riaperto. */
@@ -2534,7 +2534,7 @@ function migratePlayer(player){
       }else{
       // [5.93.0 BIL-7] la week standard del turno può essere GIÀ PASSATA (save post-trasferimento pre-5.93):
       //   fallback sulla prima week libera ≤37; niente spazio → la coppa si chiude onestamente.
-      const _m41wkEff=(function(){const u=new Set((newP.calendar||[]).filter(m=>!m.played).map(m=>m.week));let w=Math.max(_m41wk||9,(newP.week||1)+1)-1;do{w++;}while(w<=37&&u.has(w));return w<=37?w:null;})();
+      const _m41wkEff=(function(){const u=new Set((newP.calendar||[]).filter(m=>!m.played).map(m=>m.week));if(_g728())return settCoppa728(newP.calendar,_m41cr,(newP.week||1)+1);/* [giro 728] */let w=Math.max(_m41wk||9,(newP.week||1)+1)-1;do{w++;}while(w<=37&&u.has(w));return w<=37?w:null;})();
       if(_m41wkEff){
         const _m41lc=getLeagueClubs(newP);
         const _m41bc=(newP.cup.bracket||[]).map(id=>_m41lc.find(c=>c.id===id||c.n===id)).filter(Boolean);
@@ -2614,10 +2614,10 @@ function migratePlayer(player){
          di un'altra squadra e a calendario c'e' ancora spazio, la Coppa RIPARTE col club attuale dal turno che
          ci sta; se spazio non ce n'e', resta timbrato e il pannello lo dichiara senza mostrare il tabellone. */
       if(_own!==_cid){
-        const _wk=newP.week||1,_CW=[0,9,19,28,35],_CN=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
+        const _wk=newP.week||1,_CW=coppaW728(),_CN=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
         let _rd=0;for(let r=1;r<=4;r++){if(_CW[r]>_wk){_rd=r;break;}}
         const _busy=new Set((newP.calendar||[]).filter(m=>!m.played).map(m=>m.week));
-        let _w=0;if(_rd){for(let d=0;d<3;d++){const c=_CW[_rd]+d;if(c<=37&&!_busy.has(c)){_w=c;break;}}}
+        let _w=0;if(_rd&&_g728())_w=settCoppa728(newP.calendar,_rd,_wk+1)||0;/* [giro 728] */else if(_rd){for(let d=0;d<3;d++){const c=_CW[_rd]+d;if(c<=37&&!_busy.has(c)){_w=c;break;}}}
         let _pool=[];try{_pool=(getLeagueClubs(newP)||[]).filter(c=>c&&c.id!==_cid);}catch(_e){}
         if(_rd&&_w&&_pool.length){
           const _opp=_pool[Math.abs(hashStr(String(_cid)+"cupHeal293"+(newP.season||1)+_rd))%_pool.length];
