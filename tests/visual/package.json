@@ -863,6 +863,7 @@
     "obiettivo-374": "node obiettivo-374.mjs",
     "obiettivo-646": "node obiettivo-646.mjs && CPM_ROSSO=1 node obiettivo-646.mjs",
     "incongruenze-659": "node incongruenze-659.mjs && CPM_ROSSO=1 node incongruenze-659.mjs",
+    "matrimonio-708": "node matrimonio-708.mjs && CPM_ROSSO=1 node matrimonio-708.mjs",
     "pulsanti-263": "node pulsanti-263.mjs",
     "patto-227": "node patto-227.mjs",
     "patto-238": "node patto-238.mjs",
