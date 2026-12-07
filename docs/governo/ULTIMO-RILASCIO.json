@@ -1,40 +1,27 @@
 {
- "versione": "7.999.267",
- "precedente": "7.999.266",
- "quando": "2026-12-07T20:45:00Z",
+ "versione": "7.999.268",
+ "precedente": "7.999.267",
+ "quando": "2026-12-07T22:35:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro674-portatore-286 in main (7.999.267)",
-  "Unione sviluppo/giro675-deviazione-628 in main (7.999.267)",
-  "Unione sviluppo/giro676-bozza-cont121 in main (7.999.267)",
-  "Unione sviluppo/giro677-battito-264-runner in main (7.999.267)",
-  "Unione sviluppo/giro686-g3-javascript in main (7.999.267)",
-  "Unione sviluppo/giro698-fine-scena-banco in main (7.999.267)",
-  "Unione sviluppo/giro699-npd-stabile in main (7.999.267)",
-  "Unione sviluppo/giro700-sorgente-arco in main (7.999.267)",
-  "Unione claude/project-thread-g0w0nc (giro 701) in main (7.999.267)",
-  "Unione sviluppo/giro702-tuffi-portiere in main (7.999.267)",
-  "Unione sviluppo/giro703-avvio-partita in main (7.999.267)",
-  "Unione sviluppo/giro704-braccia-alzate in main (7.999.267)",
-  "Unione claude/project-thread-gqofyu (giro 705) in main (7.999.267)",
-  "Unione sviluppo/giro706-mondiale-4-anni in main (7.999.267)",
-  "Unione sviluppo/giro707-avvio-nazionale in main (7.999.267)",
-  "Unione sviluppo/giro708-matrimonio-estate in main (7.999.267)",
-  "Unione sviluppo/giro709-chi-chiama in main (7.999.267)",
-  "Unione sviluppo/giro712-scena-cross-dichiarata in main (7.999.267)",
-  "Unione sviluppo/giro713-mondiale-32 in main (7.999.267)"
+  "Unione sviluppo/giro710-parate-assist in main (7.999.268)",
+  "Unione sviluppo/giro711-fine-arco in main (7.999.268)",
+  "Unione sviluppo/giro714-prepara-formazioni in main (7.999.268)",
+  "Unione sviluppo/giro716-scena-aspetta-ripresa in main (7.999.268)",
+  "Unione sviluppo/giro717-europa-rientro-prestito in main (7.999.268)",
+  "Unione sviluppo/giro718-recupero-coppa in main (7.999.268)"
  ],
- "nota": "Mondiale ogni 4 anni a 32 nazioni, Europeo sfalsato e Coppa delle Nazioni negli anni dispari (706, 713); la partita della Nazionale parte come quella del club, senza «Simula» (707); matrimonio nella pausa estiva (708); chi chiama l'eroe dice chi è (709); parata del titolo col pullman scoperto e tifosi veri (705); scene del ritiro naturali (701); avvio partita più rapido (703); tuffi del portiere sincronizzati (702); niente braccia alzate dopo un'esultanza interrotta (704); pallone che rotola al piede all'armo del tiro (700); piede sul pallone nella deviazione (675); controlli riparati (674, 676, 677, 686, 698, 699, 712). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "La parata sul tiro del compagno dopo l'assist si vede (710); niente salti del pallone a fine arco (711); la scena si prepara durante le formazioni e il tasto risponde (714); dopo Continua la scena successiva aspetta la ripresa (716); al rientro dal prestito l'Europa la decide il club madre (717); gara di coppa saltata recuperata dopo la W.37 (718, già rivista dalla decisione «Tutto simulato» del 07/12 22:12, giro 723 in arrivo). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 40,
-  "verdi": 38,
-  "dettaglio": "38/40: npd-699 rosso solo nel braccio rosso (lo specchio non è più avanti nella build, il rosso non riproduce: guardiano cieco, PO-957); career-critical rosso per double-tap «non giudicato (attese-543)» sotto carico, verde da solo su main e sulla 267 (PO-959); braccia-704 instabile (verde alla 2ª prova). fps-249 e fluidita-547 verdi."
+  "guardiani": 27,
+  "verdi": 27,
+  "dettaglio": "27/27: portiere-702 instabile (verde alla 2ª prova)."
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-07T20:45:00Z"
+ "data": "2026-12-07T22:35:00Z"
 }
