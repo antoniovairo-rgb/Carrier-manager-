@@ -109,6 +109,7 @@
     "pattinamento-451": "node pattinamento-451.mjs",
     "ferma-455": "node ferma-455.mjs",
     "volo-482": "node volo-482.mjs",
+    "braccia-704": "node braccia-704.mjs",
     "scossa-548": "node scossa-548.mjs",
     "tiri-367": "node tiri-367.mjs",
     "portiere-688": "node portiere-688.mjs && CPM_NO_G688=1 node portiere-688.mjs",

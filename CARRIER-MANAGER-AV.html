@@ -28787,7 +28787,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
              resta su coriandoli/fuochi come prima. */
           const _ck422=(P.ceremony&&P.ceremony.kind)||"league";
           if(typeof window!=='undefined'&&!window.__CPM_STORE_BUILD){window.__CPM_CERT=_ct;window.__CPM_CERX=hero.position.x;}/* [7.278.0] +x eroe: la probe del lato curva la misura */// [7.2.0] collaudo: tempo cerimonia per screenshot per-beat
-          actType=null;celebT=-1;sr.current._celPlan393=null;heroPostT=-1;subEntryT=-1;sr.current._g577=null;sr.current.players.forEach(pp=>{if(pp.mesh){pp.mesh._cel577=null;pp.mesh._stop577=null;}});// la premiazione ha priorità su ogni altra posa/coreografia
+          actType=null;if(celebT>=0&&!(typeof window!=='undefined'&&window.__CPM_NO_G704)){hero.position.y=0;sr.current._celLift371=0;}/* [giro 704 PO-908] chi chiude l'esultanza dall'esterno la chiude intera: braccia al cielo e quota del salto */celebT=-1;sr.current._celPlan393=null;heroPostT=-1;subEntryT=-1;sr.current._g577=null;sr.current.players.forEach(pp=>{if(pp.mesh){pp.mesh._cel577=null;pp.mesh._stop577=null;}});// la premiazione ha priorità su ogni altra posa/coreografia
           // compagni di casa (outfield, non portiere, non eroe)
           const _cel=[];sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(pp.mesh&&pp.mesh!==hero&&src&&src.team==="home"&&!src.gk)_cel.push(pp.mesh);});
           /* [24/09 POC — commento PO sull'anteprima «la premiazione deve essere di squadra con palco in mezzo con il nome della
@@ -29482,7 +29482,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           const _no58=(typeof window!=='undefined'&&!!window.__CPM_NO_RIGORI58);
           const _homeGk58=(()=>{let m=null;sr.current.players.forEach((pp,ii)=>{const s0=(P.allPlayers||[])[ii];if(s0&&s0.gk&&s0.team==='home'&&pp.mesh)m=pp.mesh;});return m;})();
           const _gkS=(!_no58&&_k&&_k.side==="A"&&_homeGk58)?_homeGk58:awayGkMesh;sr.current._soGk58=_gkS;
-          actType=null;celebT=-1;sr.current._celPlan393=null;heroPostT=-1;subEntryT=-1;sr.current._g577=null;sr.current.players.forEach(pp=>{if(pp.mesh){pp.mesh._cel577=null;pp.mesh._stop577=null;}});
+          actType=null;if(celebT>=0&&!(typeof window!=='undefined'&&window.__CPM_NO_G704)){hero.position.y=0;sr.current._celLift371=0;}/* [giro 704 PO-908] chi chiude l'esultanza dall'esterno la chiude intera: braccia al cielo e quota del salto */celebT=-1;sr.current._celPlan393=null;heroPostT=-1;subEntryT=-1;sr.current._g577=null;sr.current.players.forEach(pp=>{if(pp.mesh){pp.mesh._cel577=null;pp.mesh._stop577=null;}});
           sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(!pp.mesh||!src)return;
             if(pp.mesh===sr.current._soKicker)return;/* il kicker è guidato sotto */
             if(_no58?(src.gk&&src.team==='away'):(pp.mesh===_gkS))return;/* il portiere che para è guidato sotto */
@@ -31895,6 +31895,12 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
              ancora un gesto montato o peso residuo (_gName o _gw>0.02): dentro, _want=null lo rilascia e il
              peso decade fino a zero. __CPM_NO516 = rosso (ingresso solo con _mateWant, orfani di nuovo
              possibili). Testimone __CPM_ORF516: conta gli avatar fuori dal ramo con peso >0,5. */
+          /* [giro 704 PO-908 «l'eroe in diverse azioni consecutive fino al termine aveva le braccia alzate e volava invece che correre, non
+             faceva altri gesti». Rosso __CPM_NO_G704] MISURATO (sonda-704-rigori, corpi 3D accesi): gol con esultanza a braccia al cielo e fine
+             partita subito dopo (1-1 → rigori): la serie dei rigori spegne l'esultanza (celebT=-1) ma non la bandiera _celLift371, che
+             nella scelta del gesto dell'eroe viene PRIMA di ogni altro gesto. Risultato: clip `lift` in pausa all'apice per tutta la serie
+             (76 campioni su 77), corsa a peso ridotto (scivola), nessun calcio. La bandiera vive solo dentro un'esultanza: fuori, vale 0. */
+          if(_ai===0&&celebT<0&&sr.current._celLift371===1&&!(typeof window!=='undefined'&&window.__CPM_NO_G704))sr.current._celLift371=0;
           const _ent516=_a.gestures&&(_ai===0||_a._isGk||_mateWant||_brainWant||(oppActType==='opp_tackle'&&_a.proc===oppMesh)||(!(typeof window!=='undefined'&&window.__CPM_NO516)&&(_a._gName||(_a._gw||0)>0.02)));
           if(typeof window!=='undefined'&&window.__CPM_ORF516!==undefined&&_a.gestures&&!_ent516&&_a._gAct&&_a._gAct.weight>0.5){try{window.__CPM_ORF516.push(_ai);}catch(_e){}}
           if(_ent516){// EROE, PORTIERE o COMPAGNO che conclude (o in RILASCIO): gesto one-shot in crossfade con la locomozione
@@ -31970,6 +31976,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
                node non basta: GLB-ON headless gira a ~0,3 fps e una celebrazione da 2,2s di tempo-scena
                dura due fotogrammi — la sonda concludeva «nessun gesto» su celebrazioni che c'erano.
                Qui il conteggio lo fa il gioco, fotogramma per fotogramma: o e' stato montato o non lo e'. */
+            if(_ai===0&&typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)&&window.__CPM_W704){try{const W=window.__CPM_W704;W.fr=(W.fr|0)+1;W.c=celebT>=0?1:0;W.s=P.shootout?1:0;if(_g==='lift'||_esu577(_g)){W.lift=(W.lift|0)+1;if(celebT<0&&!P.ceremony){W.orf=(W.orf|0)+1;W.u={so:!!P.shootout,ph:P.matchPhase||null,sk:P.hlSitKey,l371:sr.current._celLift371|0,cer:sr.current._cerLift|0,g:_g};}}}catch(_e704){}}/* [giro 704 PO-908] testimone (solo collaudo): fotogrammi in cui l'eroe chiede le braccia al cielo SENZA esultanza ne' cerimonia */
             if(_ai===0&&typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)&&sr.current._celLift371===1){try{window.__CPM_CELGST=(window.__CPM_CELGST||0)+((_want==='lift'||_a._gName==='lift'||_esu577(_a._gName))?1:0);window.__CPM_CELFR=(window.__CPM_CELFR||0)+1;
               /* [7.384.0 collaudo PO «le esultanze non funzionano»] LA CLIP VA MISURATA MENTRE SUONA.
                  Il contatore sticky del 7.372 diceva se il gesto era MONTATO, non COME veniva suonato — e
