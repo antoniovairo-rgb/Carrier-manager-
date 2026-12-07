@@ -76,7 +76,7 @@ const PERCORSI = [
   { nome: 'finestra della settimana · titolare', tag: 'prompt-titolare', tipo: 'prompt', st: 'starter' },
   { nome: 'finestra della settimana · panchina', tag: 'prompt-panchina', tipo: 'prompt', st: 'bench' },
   { nome: 'finestra della settimana · Primavera U18', tag: 'prompt-u18', tipo: 'prompt', st: 'starter', u18: true },
-  { nome: 'Nazionale amichevole · finestra → convocazione', tag: 'prompt-nazionale', tipo: 'prompt', st: 'starter', md: 'national' },
+  { nome: 'Nazionale amichevole · finestra → pre-partita', tag: 'prompt-nazionale', tipo: 'prompt', st: 'starter', md: 'national' },
   { nome: 'home · card «Prossima»', tag: 'home', tipo: 'home' },
   { nome: 'Coppa delle Nazioni · lobby', tag: 'lobby-nc', tipo: 'lobby', patch: s => NC(s) },
   { nome: 'Mondiale · lobby', tag: 'lobby-em', tipo: 'lobby', patch: () => EM() },
@@ -155,7 +155,9 @@ function giudica(O, P) {
     { k: 'non tagliata a 360', ok: !ng && rigaOk(i, VP.width), info: ng || `${J(i.righe)} · scorrimento orizzontale ${i.scorre}` },
   ];
   if (P.tag === 'home') righe.push({ k: 'la finestra che segue ha la riga', ok: !!O.finestra && rigaOk(O.finestra, VP.width), info: O.finestra ? J(O.finestra.righe) : 'NON GIUDICATO: finestra non letta' });
-  if (P.md === 'national') righe.push({ k: 'la convocazione ha la riga', ok: !!O.convocazione && rigaOk(O.convocazione, VP.width), info: O.convocazione ? J(O.convocazione.righe) : 'NON GIUDICATO: convocazione mai vista' });
+  /* [giro 707 · PO-916] la convocazione non sta piu' fra la finestra e la pre-partita (come nel club): se manca, si pretende la pre-partita
+     raggiunta dritta; se c'e' (rosso __CPM_NO_G707), si pretende la riga come prima */
+  if (P.md === 'national') righe.push({ k: 'la convocazione ha la riga (o non c\'e\', giro 707)', ok: O.convocazione ? rigaOk(O.convocazione, VP.width) : !!(O.pre && O.pre.pp && !O.pre.fuoriPre), info: O.convocazione ? J(O.convocazione.righe) : (O.pre && O.pre.pp ? 'convocazione tolta (giro 707): pre-partita raggiunta dritta' : 'NON GIUDICATO: ne\' convocazione ne\' pre-partita') });
   righe.push({ k: 'unico punto (nessun tasto salienti prima)', ok: !ng && pre && O.fuori.length === 0, info: pre ? `fuori ${J(O.fuori)}` : 'NON GIUDICATO: pre-partita non raggiunta ' + J(O.pre || O.err || null).slice(0, 160) });
   righe.push({ k: 'la pre-partita ha il tasto', ok: pre && O.pre.solo, info: pre ? `solo-243 ${O.pre.solo}` : 'NON GIUDICATO' });
   righe.push({ k: 'errori di pagina', ok: !(O.errs || []).length && !O.err, info: J([O.errs, O.err || null]) });

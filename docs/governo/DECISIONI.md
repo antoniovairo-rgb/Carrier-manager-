@@ -2447,3 +2447,30 @@ Antonio ha scelto sulla scheda in chat di progetto («"Simula la partita" c'è p
 
 ### 07/12 18:24 (ora di Roma) — Mondiale a 32 nazioni, le nuove solo come avversarie (PO-943)
 Alla sua domanda delle 17:42 «Ma mettere più nazioni che partecipano al mondiale?» Antonio ha scelto sulla scheda in chat di progetto («Quante nazioni al Mondiale?») l'opzione «32, solo avversarie»: «Mondiale vero con avversari diversi ogni volta; circa un giro.» Le nuove nazioni non sono sceglibili come nazionale dell'eroe (si potrà aggiungere dopo).
+
+### 07/12 21:00 (ora di Roma) — gol del compagno dopo assist: resta al 33% (PO-922, giro 710)
+Antonio ha scelto sulla scheda del giro 710 («Vuoi che il compagno segni più spesso dopo il tuo assist riuscito?») l'opzione «Lascia com'è (33%)»: «Resta la taratura che hai deciso col giro 93: un gol ogni 3 assist riusciti, dentro i valori del calcio vero.» Nessuna modifica al motore; il giro 710 rende visibile la parata.
+
+### 07/12 21:01 (ora di Roma) — trofei vinti in prestito: nel palmarès, non al club (PO-951, giro 717)
+Alla domanda «Coppa e titolo europeo vinti col club del prestito: al rientro restano nel tuo palmarès?» Antonio ha scelto sulla scheda in chat di progetto «Nel palmarès, non al club»: «Le vittorie restano nella tua carriera, ma il club madre non risulta campione né difende la coppa.»
+
+### 07/12 21:10 (ora di Roma) — questionario nuove idee: tre in coda, quattro scartate (PO-954, PO-955, PO-956)
+Sulle sette schede del questionario «nuove idee» Antonio ha toccato: «Il figlio d'arte» → «Sì, in coda» (21:07, PO-954); «La tua estate» → «Sì, ma più piccola» (21:08: quattro scelte, tournée senza amichevoli giocabili, PO-955); «I tuoi seguaci sui social» → «Sì, in coda» (21:10, PO-956). Scartate con «No», da non riproporre: galleria dei gol rivedibili in 3D, cambio di ruolo dopo i 29 anni, mappa dei gol nel profilo, sessione di punizioni facoltativa.
+
+### 07/12 22:06 (ora di Roma) — recupero di coppa vinto a W.38/39: turni restanti subito (PO-953, giro 718)
+Alla domanda «Se vinci una gara di coppa recuperata alla settimana 38 o 39, come si gioca il turno dopo?» Antonio ha scelto sulla scheda in chat di progetto (cmsg_018jYW7dJssW9JejXsAZLwoCMxGbes45j6oTya2Yyakq3A, tocco 21:06 UTC) «Turni restanti subito»: «I turni che mancano si giocano a fila prima di chiudere la stagione: la coppa arriva sempre alla finale.» Scartate: «Simulati in automatico», «Resta com'è».
+
+### 07/12 22:07 (ora di Roma) — coppe e calendario da rivedere insieme; PO-953 sospeso (PO-961)
+Antonio in chat di progetto: «La questione coppe è da rivedere, non voglio che si affolla il calendario anziché simulare le partite se gioco europeo o mondiale. Tra l'altro europei e mondiali andrebbero giocati a fine stagione. Fermiamoci a ragionare insieme». La scelta «Turni restanti subito» delle 22:06 (PO-953) è sospesa finché non si decide di nuovo.
+
+### 07/12 22:10 (ora di Roma) — tornei della Nazionale in estate, dopo il campionato (PO-961)
+Sulla scheda «Quando si giocano Europeo, Mondiale e Coppa delle Nazioni?» (chat di progetto, cmsg_018jYW7dJssW9JejXsAZLwoCHxRTMeMF9x6FVRoLSHGwmc) Antonio ha scelto «In estate, dopo il campionato»: Europeo, Mondiale e Coppa delle Nazioni si giocano in una finestra estiva dopo l'ultima giornata, solo il torneo della Nazionale; club e Nazionale mai nella stessa settimana.
+
+### 07/12 22:11 (ora di Roma) — qualificazioni nelle soste della Nazionale (PO-961)
+Sulla scheda «E le qualificazioni al torneo, quando le giochi?» (cmsg_018jYW7dJssW9JejXsAZLwoCAVYUsdX6oTkBzfEFNNBLVu) Antonio ha scelto «Nelle soste della Nazionale»: una gara di qualificazione per sosta (W.9, 19, 28, 35); in estate solo la fase finale.
+
+### 07/12 22:12 (ora di Roma) — gara di coppa saltata: tutto simulato (PO-961, rivede PO-863, chiude PO-953)
+Sulla scheda «Una gara di coppa saltata, come la chiudiamo adesso?» (cmsg_018jYW7dJssW9JejXsAZLwoCCepBK1JqE1tPzPYA8kWN4r) Antonio ha scelto «Tutto simulato»: la gara saltata si simula subito, nessun recupero. Rivede la decisione del 07/12 13:13 (PO-863, recupero giocabile prima della fine) e chiude PO-953. Il recupero del giro 718, uscito con la 7.999.268, va tolto dal giro del calendario.
+
+### 07/12 22:55 (ora di Roma) — turni di Coppa Nazionale fuori dalle soste della Nazionale (PO-964)
+Alla domanda «I turni di Coppa Nazionale cadono nelle soste della Nazionale (W.9, 19, 28, 35): li spostiamo?» Antonio ha scelto sulla scheda in chat di progetto (cmsg_018jYW7dJssW9JejXsAZLwoC8RQSVUmX4B1ofoDiMUFFNW) «Spostarli fuori dalle soste»: «La coppa va nelle settimane libere vicine: mai due partite nella stessa settimana.» Scartate: «Simulare la qualificazione», «Lasciare com'è».

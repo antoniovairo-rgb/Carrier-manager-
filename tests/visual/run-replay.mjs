@@ -27,7 +27,7 @@ const SAMPLE = [0, 8, 17, 30, 60, 88, 120, 132];
       const rep = await recordReplay(page, gi);
       // persisti il replay completo (artefatto D1)
       fs.writeFileSync(path.join(OUT, `full_${String(gi).padStart(3, '0')}.json`), JSON.stringify({ gi: rep.gi, intent: rep.intent, frameCount: rep.frameCount, durMs: rep.durMs, frames: rep.frames, events: rep.events }));
-      const v = validateReplay(rep);
+      const v = validateReplay(rep); if (rep.ripetuta) warnings.push(`gi${gi}: registrata due volte — ${rep.ripetuta}`);
       issues.push(...v.issues); warnings.push(...v.warnings); infos.push(v.info);
     }
   } catch (e) {

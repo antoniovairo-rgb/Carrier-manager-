@@ -1,37 +1,27 @@
 {
- "versione": "7.999.266",
- "precedente": "7.999.265",
- "quando": "2026-12-07T18:40:00Z",
+ "versione": "7.999.268",
+ "precedente": "7.999.267",
+ "quando": "2026-12-07T22:35:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro684-big-match-salvataggio in main (7.999.266)",
-  "Unione sviluppo/giro682-scivolata-eroe-381 in main (7.999.266)",
-  "Unione sviluppo/giro683-banco-posizioni-ferme in main (7.999.266)",
-  "Unione sviluppo/giro680-tiri-367-carico in main (7.999.266)",
-  "Unione sviluppo/giro687-pulsante-rosso in main (7.999.266)",
-  "Unione sviluppo/giro685-pizzetti-chiari in main (7.999.266)",
-  "Unione sviluppo/giro688-portiere-lettura in main (7.999.266)",
-  "Unione sviluppo/giro689-attese-fisse in main (7.999.266)",
-  "Unione sviluppo/giro690-controlli-lenti in main (7.999.266)",
-  "Unione sviluppo/giro691-salti-veri in main (7.999.266)",
-  "Unione sviluppo/giro692-nome7-allargati in main (7.999.266)",
-  "Unione sviluppo/giro694-ingresso-294 in main (7.999.266)",
-  "Unione sviluppo/giro695-via-ripiego-338 in main (7.999.266)",
-  "Unione sviluppo/giro696-nomi-scrittori-pallone in main (7.999.266)",
-  "Unione sviluppo/giro697-base-trenino in main (7.999.266)",
-  "Unione sviluppo/giro693-ritiro-sonda in main (7.999.266)"
+  "Unione sviluppo/giro710-parate-assist in main (7.999.268)",
+  "Unione sviluppo/giro711-fine-arco in main (7.999.268)",
+  "Unione sviluppo/giro714-prepara-formazioni in main (7.999.268)",
+  "Unione sviluppo/giro716-scena-aspetta-ripresa in main (7.999.268)",
+  "Unione sviluppo/giro717-europa-rientro-prestito in main (7.999.268)",
+  "Unione sviluppo/giro718-recupero-coppa in main (7.999.268)"
  ],
- "nota": "L'eroe non scivola più a mezz'aria con le clip di scivolata (682); il portiere non si sposta più col tempo di lettura e «Rivedi» riparte dal centro porta (688); pizzetti chiari più marcati (685); controlli riparati o resi giudicabili (680, 683, 684, 687, 689, 690, 691, 692, 693, 694, 696, 697); via il ripiego 338 (695). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "La parata sul tiro del compagno dopo l'assist si vede (710); niente salti del pallone a fine arco (711); la scena si prepara durante le formazioni e il tasto risponde (714); dopo Continua la scena successiva aspetta la ripresa (716); al rientro dal prestito l'Europa la decide il club madre (717); gara di coppa saltata recuperata dopo la W.37 (718, già rivista dalla decisione «Tutto simulato» del 07/12 22:12, giro 723 in arrivo). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 50,
-  "verdi": 48,
-  "dettaglio": "48/50: tocco-670 rosso solo nel braccio rosso (il rosso non riproduce il difetto, 0/3: guardiano instabile, non un difetto del gioco); assist-nome-98 rosso, già fra i rossi dichiarati; salti-691 instabile (verde alla 2ª prova). validate-situations e career-critical verdi."
+  "guardiani": 27,
+  "verdi": 27,
+  "dettaglio": "27/27: portiere-702 instabile (verde alla 2ª prova)."
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-07T18:40:00Z"
+ "data": "2026-12-07T22:35:00Z"
 }
