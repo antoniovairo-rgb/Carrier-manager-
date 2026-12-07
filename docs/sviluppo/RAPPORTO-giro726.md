@@ -75,7 +75,10 @@ Prima corsa: **verde 6/7** (un palo letto «altro»: vedi aperto), **rosso 0/7**
 
 ## 6. Controlli
 
-CATENA_DA_COMPILARE
+Catena del giro `node ci-runner.mjs giro tiri-726` sul build finale (base 7.999.265 del ramo 710): **18/18 verdi** — mappa-unica,
+test:logic, save-compat, replay, migrazione-194, design-system, tema-unico, griglia-mobile, render-3d-023, tunnel-285, home-298,
+web-237, **tiri-726** (287 s, verde + rosso), career-critical, battito-264, partita-vera, gk-dive-sync, schermate-97.
+`check-src` IDENTICO; `mappa-unica` verde con la riga nuova.
 
 ## Resta aperto
 
