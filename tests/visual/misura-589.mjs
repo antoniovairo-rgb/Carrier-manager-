@@ -25,18 +25,20 @@ export const CAMPIONE = (() => { const vis = new Set(), out = [];
   for (const m of MAN) { const n = +m.id.replace(/\D/g, ''); const r = FIG[n + '']; if (!r || m.categoria !== 'giocatore') continue; const k = tipoBarba(m.barba) + '|' + r[8]; if (vis.has(k)) continue; vis.add(k); out.push(n); }
   return out; })();
 const CAMP0 = process.env.CPM_CAMP ? process.env.CPM_CAMP.split(',').map(Number) : CAMPIONE;
-const L = +process.env.CPM_L589 || 400;
+const L0 = +process.env.CPM_L589 || 400;
 
-export async function misura589({ no589 = false, no620 = false, rosso496 = false, foglio = null, log = true, dy = null, no667 = false, campione = null } = {}) {
+export async function misura589({ no589 = false, no620 = false, rosso496 = false, foglio = null, log = true, dy = null, no667 = false, campione = null, luce = 'piatta', resa = null, grezzo = false, L = L0, win = null } = {}) {/* [giro 685] luce del banco ('piatta' | 'notte': in notte lo sfondo resta verde) · resa: compensazione RESA240 sulla testa (uResa240, come in partita) · grezzo: le righe portano immagini e punti */
   const camp = campione || CAMP0;
   const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
   const ctx = await b.newContext({ viewport: { width: 500, height: 500 } }); await installCdnRoutes(ctx); const p = await ctx.newPage(); const err = []; p.on('pageerror', e => err.push(e.message));
+  if (win) await p.addInitScript(x => { Object.assign(window, JSON.parse(x)); }, JSON.stringify(win));/* [giro 685] interruttori dal chiamante (rosso __CPM_NO_G685) */
+  if (process.env.CPM_WIN589) await p.addInitScript(x => { Object.assign(window, JSON.parse(x)); }, process.env.CPM_WIN589);/* [giro 685] variabili di finestra dal banco (attribuzione: __CPM_X493, manopole) */
   if (process.env.CPM_K589) await p.addInitScript(x => { window.__CPM_K589 = JSON.parse(x); }, process.env.CPM_K589);/* [giro 599] taratura della basetta dal banco */
   /* [giro 667] dy: la camera guarda piu' in basso (window.__LAB_DY), cosi' di fronte il mento 3D sta tutto nel quadro (a 0 il quadro finisce a ~1,4 u sotto gli occhi, sopra il contorno del mento) · no667: rosso del pizzetto */
   if (dy !== null || process.env.CPM_DY589) await p.addInitScript(v => { window.__LAB_DY = v; }, dy !== null ? dy : +process.env.CPM_DY589);
   if (no667 || process.env.CPM_NO667 === '1') await p.addInitScript(() => { window.__CPM_NO_G667 = 1; });
   if (no620 || process.env.CPM_NO620 === '1') await p.addInitScript(() => { window.__CPM_NO_G620 = 1; });/* [giro 620] basetta senza schiaritura */
-  await p.addInitScript(([no, r4]) => { window.__CPM_T589 = []; window.__CPM_T667 = []; if (no) window.__CPM_NO_G589 = 1; if (r4) window.__CPM_NO_TESTE496 = 1; }, [no589, rosso496]);
+  await p.addInitScript(([no, r4]) => { window.__CPM_T589 = []; window.__CPM_T667 = []; window.__CPM_T685 = []; if (no) window.__CPM_NO_G589 = 1; if (r4) window.__CPM_NO_TESTE496 = 1; }, [no589, rosso496]);
   await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 });
   { const e = await p.evaluate(() => window.LAB_ERR); if (e) throw new Error(e); }
   await p.evaluate(() => new Promise(r => _prep470(r)));
@@ -51,11 +53,11 @@ export async function misura589({ no589 = false, no620 = false, rosso496 = false
   const quota = (img, pts, pelo, bg) => { const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]); let n = 0, h = 0; for (let y = Math.min(...ys); y <= Math.max(...ys); y++) for (let x = Math.min(...xs); x <= Math.max(...xs); x++) { const c = px(img, x, y); if (!c || bg(c)) continue; n++; if (pelo(c)) h++; } return n > 12 ? h / n : null; };
   const righe = [], fogli = [];
   for (const n of camp) { const mm = man(n); if (!mm) continue;
-    const r = await p.evaluate(async ([n, file, pelle, L, PZ, CZ599]) => { const S0 = TESTE470, riga = S0.dati.t[n + ''];
+    const r = await p.evaluate(async ([n, file, pelle, L, PZ, CZ599, LUCE, RS]) => { const S0 = TESTE470, riga = S0.dati.t[n + ''];
       const Rg = await new Promise(res => _leggi470(n, file, riga, null, res)); const figE = [Rg.cxo * L / 1000, Rg.oy * L / 1000], figM = (Rg.riga || riga)[1] * L / 1000; delete S0.rit[n + ''];
-      const c = await LAB.corpo('lod0'); LAB.mostra('lod0'); via470(c.av); const vivo = !!(window.__CPM_NO_TESTE496 ? false : true); if (vivo) testa470(c.av, { n, file, p: pelle }); const t0 = performance.now();
+      const c = await LAB.corpo('lod0'); LAB.mostra('lod0'); via470(c.av); if (RS) { const v = new THREE.Vector3(RS[0], RS[1], RS[2]); c.mat0.onBeforeCompile = sh => { sh.uniforms.uResa240 = { value: v }; }; c.mat0.customProgramCacheKey = () => 'resa685'; } else if (c.mat0.onBeforeCompile && c.mat0.customProgramCacheKey && c.mat0.customProgramCacheKey() === 'resa685') { c.mat0.onBeforeCompile = () => {}; c.mat0.customProgramCacheKey = () => ''; } const vivo = !!(window.__CPM_NO_TESTE496 ? false : true); if (vivo) testa470(c.av, { n, file, p: pelle }); const t0 = performance.now();
       if (vivo) while (!(c.av.userData.testa470 && c.av.userData.testa470.pronta && c.av.userData.testa470.geo) && performance.now() - t0 < 40000) await new Promise(r => setTimeout(r, 30));
-      const U = c.av.userData.testa470; if (vivo && (!U || !U.pronta)) return null; LAB.luce('piatta');
+      const U = c.av.userData.testa470; if (vivo && (!U || !U.pronta)) return null; LAB.luce(LUCE); if (LUCE !== 'piatta') LAB.renderer.setClearColor(0x00ff00);
       const m = c.testa, sk = m.skeleton; let bi = -1; sk.bones.forEach((bn, i) => { if (/^head$/i.test(bn.name)) bi = i; }); const T = THREE;
       const out = { figE, figM, cls: riga[8], mand: riga[10], viste: {} };
       for (const az of [0, 90, -90]) { const url = LAB.scatta('lod0', az, 0, 0.72, L); LAB.cam.updateMatrixWorld(true); m.updateMatrixWorld(true);
@@ -71,7 +73,7 @@ export async function misura589({ no589 = false, no620 = false, rosso496 = false
           /* [giro 599] finestre da disegnare (CPM_SALVA599): guancia di lato del 470 (zz 12-45 mm, y 1,598-1,626) e guancia dei barbuti dopo la ritaratura (zz 44-72 mm, y 1,618-1,632) */ box: { g470: [pj(X, 1.598, S0.CZ + 0.012), pj(X, 1.626, S0.CZ + 0.045)], g599: [pj(X, 1.618, S0.CZ + 0.044), pj(X, 1.632, S0.CZ + 0.072)] },
           /* [giro 599] colonne verticali davanti all'orecchio (z 12-22 mm, ~68-76 gradi), dal mento a sopra gli occhi, un punto per mm: la striscia di pelle fra barba e capelli */ col: CZ599.map(z => { const a = []; for (let y = S0.MENTO + 0.016; y <= S0.EY + 0.06; y += 0.001) a.push(pj(X, y, z)); return a; }) }; }
       out.fig = await new Promise(res => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = cv.height = L; const gg = cv.getContext('2d'); gg.drawImage(im, 0, 0, L, L); res(cv.toDataURL('image/png')); }; im.src = file; });
-      out.chioma = U && U.mod ? { cls: U.mod.cls } : null; return out; }, [n, '../../' + mm.file, PELLE[n] || null, L, PZ589, CZ599]);
+      out.chioma = U && U.mod ? { cls: U.mod.cls } : null; return out; }, [n, '../../' + mm.file, PELLE[n] || null, L, PZ589, CZ599, luce, resa]);
     if (!r) { if (log) console.log(`  ${n}: non cotta`); continue; }
     const F = dec(r.fig), V0 = dec(r.viste[0].url), Vd = dec(r.viste[90].url), Vs = dec(r.viste[-90].url);
     if (process.env.CPM_SALVA599) { fs.mkdirSync(process.env.CPM_SALVA599, { recursive: true }); for (const az of [90, -90]) fs.writeFileSync(`${process.env.CPM_SALVA599}/${n}-${az}.png`, Buffer.from(r.viste[az].url.split(',')[1], 'base64')); fs.writeFileSync(`${process.env.CPM_SALVA599}/${n}-fig.png`, Buffer.from(r.fig.split(',')[1], 'base64')); fs.writeFileSync(`${process.env.CPM_SALVA599}/${n}.json`, JSON.stringify({ box90: r.viste[90].box, boxm90: r.viste[-90].box, col90: r.viste[90].col.map(c => [c[0], c[c.length - 1]]), Bb: r.viste[90].Bb, J: r.viste[90].J, G2: r.viste[90].G2, e: r.viste[0].e })); }
@@ -104,18 +106,19 @@ export async function misura589({ no589 = false, no620 = false, rosso496 = false
     const t = tipoBarba(mm.barba);
     const riga = { n, capelli: mm.capelli, barba: mm.barba, tipo: t, cls: r.cls, mand: r.mand, fig: df && { G: +df.G?.toFixed(3), M: +df.M?.toFixed(3), B: +df.B?.toFixed(3), F1: +df.F1?.toFixed(3), F2: +df.F2?.toFixed(3) }, resa: dr && { G: +dr.G?.toFixed(3), M: +dr.M?.toFixed(3), B: +dr.B?.toFixed(3), F1: +dr.F1?.toFixed(3), F2: +dr.F2?.toFixed(3) },
       J: +(avg(ld && ld.J, ls && ls.J) ?? NaN).toFixed(3), P: +(avg(ld && ld.P, ls && ls.P) ?? NaN).toFixed(3), S: +(avg(ld && ld.S, ls && ls.S) ?? NaN).toFixed(1), dL: +(avg(ld && ld.dL && ld.dL.dG, ls && ls.dL && ls.dL.dG) ?? NaN).toFixed(1), dLs: { d: ld && ld.dL, s: ls && ls.dL }, cima: +(avg(cimaMm(Vd, r.viste[90]), cimaMm(Vs, r.viste[-90])) ?? NaN).toFixed(1) };
+    if (grezzo) riga._raw = { fig: r.fig, v0: r.viste[0].url, figE: r.figE, figM: r.figM, e: r.viste[0].e, mo: r.viste[0].mo };
     righe.push(riga);
     if (log) console.log(`  ${n} ${r.cls} «${mm.capelli} · ${mm.barba}» → davanti fig G${riga.fig?.G} M${riga.fig?.M} B${riga.fig?.B} · resa G${riga.resa?.G} M${riga.resa?.M} B${riga.resa?.B} · profilo mandibola ${riga.J} basetta ${riga.P} striscia ${riga.S} mm · basetta piu' scura della guancia ${riga.dL} L* · cima +${riga.cima} mm`);
     if (foglio) { const S = +process.env.CPM_S589 || 150, cut = (img, cx, cy, lato) => { const o = new Uint8Array(S * S * 4); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = px(img, cx - lato / 2 + x / S * lato, cy - lato * 0.5 + y / S * lato) || [40, 40, 40], j = (y * S + x) * 4; o[j] = c[0]; o[j + 1] = c[1]; o[j + 2] = c[2]; o[j + 3] = 255; } return o; };
       const uF = r.figM - r.figE[1], uR = r.viste[0].mo[1] - r.viste[0].e[1];
       fogli.push([cut(F, r.figE[0], r.figE[1] - 0.2 * uF, 3.6 * uF), cut(V0, r.viste[0].e[0], r.viste[0].e[1] - 0.2 * uR, 3.6 * uR), cut(Vd, L / 2, r.viste[0].e[1] - 0.2 * uR, 3.6 * uR), cut(Vs, L / 2, r.viste[0].e[1] - 0.2 * uR, 3.6 * uR)]); }
   }
-  const t589 = await p.evaluate(() => window.__CPM_T589 || []), t667 = await p.evaluate(() => window.__CPM_T667 || []); if (process.env.CPM_DBG) console.log(JSON.stringify(t589));
+  const t589 = await p.evaluate(() => window.__CPM_T589 || []), t667 = await p.evaluate(() => window.__CPM_T667 || []), t685 = await p.evaluate(() => window.__CPM_T685 || []); if (process.env.CPM_DBG) console.log(JSON.stringify(t589));
   await ctx.close(); await b.close(); srv.close();
   if (foglio && fogli.length) { const S = +process.env.CPM_S589 || 150, per = 4, col = Math.min(3, fogli.length), rows = Math.ceil(fogli.length / col), W = col * per * S + (col - 1) * 10, H = rows * S + (rows - 1) * 6, sh = new PNG({ width: W, height: H }); sh.data.fill(30);
     fogli.forEach((f, k) => { const ox = (k % col) * (per * S + 10), oy = Math.floor(k / col) * (S + 6); f.forEach((im, c) => { for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = (y * S + x) * 4, o = ((oy + y) * W + ox + c * S + x) * 4; sh.data[o] = im[i]; sh.data[o + 1] = im[i + 1]; sh.data[o + 2] = im[i + 2]; sh.data[o + 3] = 255; } }); });
     fs.writeFileSync(foglio, PNG.sync.write(sh)); if (log) console.log('foto affiancate:', foglio); }
-  return { righe, err, t589, t667 };
+  return { righe, err, t589, t667, t685 };
 }
 
 export function riassunto(righe) { const med = a => { const s = a.filter(v => v !== null && v !== undefined && !Number.isNaN(v)).sort((x, y) => x - y); return s.length ? +s[s.length >> 1].toFixed(3) : null; };
