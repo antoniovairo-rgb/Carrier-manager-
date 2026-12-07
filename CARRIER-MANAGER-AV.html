@@ -60101,6 +60101,24 @@ const natCupNext700=(q,res,finalOpp)=>{
   return{...q,matchIdx:idx,pts,matches,done:esaurita};
 };
 
+/* [giro 706 · PO-915] «il mondiale va giocato ogni 4 anni come nella realta'». Prima: UN solo torneo grande ogni 4 stagioni
+   (%4), alternato Mondiale/Europeo (%8) → per una nazione europea il Mondiale tornava ogni 8 stagioni (e l'Europeo pure), e la Coppa
+   delle Nazioni occupava le stagioni %4===2. Ora, come nella realta' (Mondiale 2026/2030, Europeo 2024/2028, finali di Nations League
+   negli anni dispari): Mondiale ogni 4 stagioni (%4===0) per tutti; Europeo ogni 4 stagioni sfalsato di 2 (%4===2) per le europee;
+   Coppa delle Nazioni nelle stagioni dispari per le europee, e per le extra-europee (che l'Europeo non lo giocano) nello slot %4===2.
+   UNA regola sola, letta dal trigger (natTournamentPatch) e dal calendario della Nazionale. Rosso __CPM_NO_G706 = regola di prima. */
+const NAT_EU706=["Italia","Spagna","Francia","Germania","Inghilterra","Portogallo","Olanda","Belgio"];
+const natTorneo706=(season,nation)=>{
+  const s=season||1,eu=NAT_EU706.includes(nation||"Italia");
+  if(typeof window!=='undefined'&&window.__CPM_NO_G706){
+    if(s%4===0)return(s%8===0||!eu)?"Mondiale":"Europeo";
+    return s%2===0?"Coppa delle Nazioni":null;
+  }
+  if(s%4===0)return"Mondiale";
+  if(s%4===2)return eu?"Europeo":"Coppa delle Nazioni";
+  return eu?"Coppa delle Nazioni":null;
+};
+
 /* [7.957 · rilievo PO: «che significa 990ª giornata??»] IL 990 NON E' UNA GIORNATA, E' UN CODICE.
    Le voci di calendario della Coppa nascono con `matchday: 990 + turno` (990 ottavi, 991 quarti…):
    e' la codifica interna che permette di distinguerle dalle giornate di lega, e la Nazionale usa
@@ -62220,7 +62238,7 @@ const getThisWeekMatchday=()=>{
       staleMd:(p2,md)=>{try{return _isStaleMd(p2||player,md);}catch(e){return "error:"+(e&&e.message);}}, /* [7.418.0] il rilevatore UNICO delle voci stantie, esposto per il guardiano della partita-gia'-giocata */
       mdRef:()=>{try{const r=_playingMdRef.current;return r?{matchday:r.matchday,type:r.type||null,oppId:r.oppId||null,isHome:!!r.isHome}:null;}catch(e){return "error:"+(e&&e.message);}}, /* [P0 #3] la gara di CLUB attualmente aperta: senza questa sonda il guardiano del ciclo di vita misurerebbe solo gli effetti, non la causa */
       resolveOpening:()=>{try{setPlayer(p=>{const sn=p.season||1;return{...p,campDone:true,presidentModalSeason:sn,jerseyNumSeason:sn,drawSeen:sn,mercatoSeen:sn,presentSeason:sn,...(((p.proStatus||"u18")==="pro"&&sn>=2&&(!p.seasonPledge||p.seasonPledge.season!==sn))?{seasonPledge:{season:sn,tone:"equilibrato"}}:{})};});return true;}catch(e){return "error:"+(e&&e.message);}}, // [7.16.0] risoluzione minima (flag, +drawSeen per i sorteggi) delle interazioni d'apertura per l'harness · [7.147.0] +mercatoSeen
-      natTournamentPatch:(p)=>{try{return natTournamentPatch(p);}catch(e){return "error:"+(e&&e.message);}}, // [6.32.0 STAB-2] espone l'helper trigger tornei Nazionali per la suite career-invariants
+      natTorneo706:(s,n)=>natTorneo706(s,n),natTournamentPatch:(p)=>{try{return natTournamentPatch(p);}catch(e){return "error:"+(e&&e.message);}}, // [6.32.0 STAB-2] espone l'helper trigger tornei Nazionali per la suite career-invariants
       weeklyEconomyFields:(p)=>{try{return weeklyEconomyFields(p);}catch(e){return "error:"+(e&&e.message);}},
       weeklyStaffRel:(p)=>{try{return weeklyStaffRel(p);}catch(e){return "error:"+(e&&e.message);}},/* [PO-281] sonda reazioni dei beni */
       chiudiInvestimenti:(r,p)=>{try{return chiudiInvestimenti281(r,p);}catch(e){return "error:"+(e&&e.message);}},/* [PO-281] sonda chiusura unica */
@@ -62326,15 +62344,16 @@ const getThisWeekMatchday=()=>{
     const season=p.season||1;
     const mkRng=(s)=>{let sr=hashStr(s);return ()=>{sr=((sr*1664525+1013904223)&0xffffffff)>>>0;return sr/0xffffffff;};};
     // Coppa delle Nazioni — ogni 2 stagioni pro (skip negli anni Euro/Mondiale)
-    if(season%2===0&&season%4!==0&&(p.nationalCaps||0)>=2&&!(p.worldMemory||[]).some(m=>m.type==="nations_cup"&&m.season===season)&&!p.nationsCupQueue?.active){
+    const _t706=natTorneo706(season,p.nation);/* [giro 706 · PO-915] la cadenza la decide natTorneo706 */
+    if(_t706==="Coppa delle Nazioni"&&(p.nationalCaps||0)>=2&&!(p.worldMemory||[]).some(m=>m.type==="nations_cup"&&m.season===season)&&!p.nationsCupQueue?.active&&!(p.euroMondiale?.active&&!p.euroMondiale?.done)){
       const rng=mkRng((p.nation||"Italia")+season);
       const opps=[...natOppPool(NAT_POOL_EU.includes(p.nation||"Italia")?"Europeo":"Mondiale").filter(n=>n!==(p.nation||"Italia"))].sort(()=>rng()-.5).slice(0,3);/* [6.46.0] Coppa Nazioni = continentale (europee) · [6.74.0 QA-12] per le nazioni extra-europee usa il pool mondiale (Brasile non gioca un torneo di sole europee) */
       return {patch:{nationsCupQueue:{active:true,opponents:opps,matchIdx:0,pts:0,matches:[],done:false,season}},
         notif:{msg:"🌍 Sei convocato per la Coppa delle Nazioni! Gioca le 3 partite dal tuo profilo.",col:TH.accent,delay:600}};
     }
     // Europeo/Mondiale — ogni 4 stagioni pro (qualificazioni a W20)
-    if(season%4===0&&(p.nationalCaps||0)>=3&&!p.euroMondiale?.active&&!(p.worldMemory||[]).some(m=>m.type==="euro_mondiale"&&m.season===season)){
-      const emType=(season%8===0||!NAT_POOL_EU.includes(p.nation||"Italia"))?"Mondiale":"Europeo";/* [6.74.0 QA-12] una nazione EXTRA-europea (Brasile/Argentina) non può giocare l'«Europeo»: per loro il torneo %4 è SEMPRE il Mondiale (realistico: coppa del mondo ogni 4 stagioni) */
+    if((_t706==="Mondiale"||_t706==="Europeo")&&(p.nationalCaps||0)>=3&&!p.euroMondiale?.active&&!(p.worldMemory||[]).some(m=>m.type==="euro_mondiale"&&m.season===season)&&!(p.nationsCupQueue?.active&&!p.nationsCupQueue?.done)){
+      const emType=_t706;/* [giro 706] era (season%8===0||extra-europea)?Mondiale:Europeo — vedi natTorneo706 *//* [6.74.0 QA-12] una nazione EXTRA-europea (Brasile/Argentina) non può giocare l'«Europeo»: per loro il torneo %4 è SEMPRE il Mondiale (realistico: coppa del mondo ogni 4 stagioni) */
       const rng=mkRng((p.nation||"Italia")+emType+season);
       const shuffled=[...natOppPool(emType).filter(n=>n!==(p.nation||"Italia"))].sort(()=>rng()-.5);/* [6.46.0] Europeo→europee, Mondiale→mondiali */
       const _hostPool41=natOppPool(emType);
@@ -73127,7 +73146,7 @@ const getThisWeekMatchday=()=>{
             )}
 
             {/* [6.30.0 collaudo PO] Calendario Nazionale — prossime partite (REALE, dai trigger del motore:
-                settimana 20 · stagione %4===0 → Europeo/Mondiale [%8===0 Mondiale, altrimenti Europeo] · altrimenti
+                settimana 20 · regola natTorneo706 [giro 706: Mondiale %4===0, Europeo %4===2, Coppa Nazioni dispari] · prima:
                 stagione pari → Coppa delle Nazioni). Gli avversari dei tornei futuri si definiscono all'avvio. */}
             {(()=>{
               const _cs=player.season||1,_cw=player.week||1;
@@ -73138,8 +73157,8 @@ const getThisWeekMatchday=()=>{
                 if(s===_cs&&_cw>=20)continue;// finestra di questa stagione già passata
                 if(s===_activeS)continue;// il torneo in corso è già nella riga "in corso"
                 let _t=null,_ic="🌍";
-                if(s%4===0){_t=(s%8===0)?"Mondiale":"Europeo";_ic=(_t==="Mondiale")?"🌍":"🏆";}
-                else if(s%2===0){_t="Coppa delle Nazioni";_ic="🌐";}
+                _t=natTorneo706(s,player.nation);/* [giro 706 · PO-915] stessa regola del trigger */
+                _ic=_t==="Mondiale"?"🌍":_t==="Europeo"?"🏆":"🌐";
                 if(_t)_sched.push({season:s,type:_t,ic:_ic,thisSeason:s===_cs});
               }
               let _next=null;
