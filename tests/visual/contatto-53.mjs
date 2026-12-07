@@ -9,7 +9,7 @@ import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep } from '
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
 async function braccio(rosso) {
   const page = await b.newPage({ viewport: { width: 380, height: 300 } }); await installCdnRoutes(page);
-  await page.addInitScript(r => { window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; if (r) window.__CPM_NO_CONT53 = 1; }, rosso);
+  await page.addInitScript(r => { window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; if (r) { window.__CPM_NO_CONT53 = 1; window.__CPM_NO_CONT121 = 1; } }, rosso); /* [giro 676] la bozza legge __CPM_CONT121: il rosso spegne entrambi i testimoni */
   await openMatch(page, port, { skipLoadAll: true, name: 'Contatto53' }); await sleep(1500);
   await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 60000 }).catch(() => {});
   await page.evaluate(() => { window.__CPM_CONT53 = []; window.__CPM_FORCE_SIT(3, false); window.__CPM_FROZEN = false; });
