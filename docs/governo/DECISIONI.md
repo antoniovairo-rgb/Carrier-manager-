@@ -2438,3 +2438,6 @@ Scelta di Antonio sulla scheda, 07/12 13:15, alla domanda «Durante il gioco le 
 
 Scelta di Antonio sulla scheda, 07/12 13:15, alla domanda «Mentre leggi la scelta, gli altri 20 giocatori devono restare fermi come il portiere?»: «Prima misuriamo se cambia l'esito». Un giro misura se il tempo di lettura sposta un esito; poi si decide coi numeri.
 
+
+### 07/12 17:21 (ora di Roma) — Coppa delle Nazioni negli anni dispari (PO-915, giro 706)
+Antonio ha scelto sulla scheda del giro 706 («Dove metto la Coppa delle Nazioni ora che Mondiale ed Europeo sono ogni 4 anni?») l'opzione «Negli anni dispari»: «Come la Nations League: Europeo, Coppa, Mondiale, Coppa... Per le europee un torneo di nazionale ogni stagione.» Mondiale ogni 4 stagioni per tutte le nazionali, Europeo ogni 4 stagioni sfalsato di due.
