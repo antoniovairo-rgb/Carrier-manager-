@@ -1,4 +1,4 @@
-name: Trenino del giro — GitHub giudica al push (PROVA 730, ramo da cancellare)
+name: Trenino del giro — GitHub giudica al push (PROVA 730 C senza paths-ignore, ramo da cancellare)
 
 # [giro 671, PO-865 — decisione PO 6/12 00:35 «Il giro pusha, GitHub giudica»]
 # Al push del ramo di un giro (sviluppo/** o claude/**) gira un TRENINO PICCOLO: le righe della mappa toccate dal giro (diff dall'antenato
@@ -14,7 +14,6 @@ name: Trenino del giro — GitHub giudica al push (PROVA 730, ramo da cancellare
 on:
   push:
     branches: ['sviluppo/**', 'claude/**']
-    paths-ignore: ['docs/**', '**/*.md']
   workflow_dispatch:
 
 permissions:
@@ -31,4 +30,4 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: echo "prova giro 730 ${{ github.ref_name }} ${{ github.sha }} ${{ github.event.before }} forced=${{ github.event.forced }} created=${{ github.event.created }} commits=${{ toJSON(github.event.commits) }}"
+      - run: echo "prova giro 730 ${{ github.ref_name }} ${{ github.sha }} ${{ github.event.before }} forced=${{ github.event.forced }} created=${{ github.event.created }}"
