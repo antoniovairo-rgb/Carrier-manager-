@@ -2471,3 +2471,6 @@ Sulla scheda «E le qualificazioni al torneo, quando le giochi?» (cmsg_018jYW7d
 
 ### 07/12 22:12 (ora di Roma) — gara di coppa saltata: tutto simulato (PO-961, rivede PO-863, chiude PO-953)
 Sulla scheda «Una gara di coppa saltata, come la chiudiamo adesso?» (cmsg_018jYW7dJssW9JejXsAZLwoCCepBK1JqE1tPzPYA8kWN4r) Antonio ha scelto «Tutto simulato»: la gara saltata si simula subito, nessun recupero. Rivede la decisione del 07/12 13:13 (PO-863, recupero giocabile prima della fine) e chiude PO-953. Il recupero del giro 718, uscito con la 7.999.268, va tolto dal giro del calendario.
+
+### 07/12 22:55 (ora di Roma) — turni di Coppa Nazionale fuori dalle soste della Nazionale (PO-964)
+Alla domanda «I turni di Coppa Nazionale cadono nelle soste della Nazionale (W.9, 19, 28, 35): li spostiamo?» Antonio ha scelto sulla scheda in chat di progetto (cmsg_018jYW7dJssW9JejXsAZLwoC8RQSVUmX4B1ofoDiMUFFNW) «Spostarli fuori dalle soste»: «La coppa va nelle settimane libere vicine: mai due partite nella stessa settimana.» Scartate: «Simulare la qualificazione», «Lasciare com'è».
