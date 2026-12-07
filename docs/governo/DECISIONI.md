@@ -2434,3 +2434,7 @@ Scelta di Antonio sulla scheda, 07/12 13:14, alla domanda «Sul fallo il difenso
 
 Scelta di Antonio sulla scheda, 07/12 13:15, alla domanda «Durante il gioco le grida del mister oggi non si vedono: come le mostriamo?»: «Solo nella scelta». Il mister parla solo nel pop-up della scelta; in gioco fluido resta zitto, come oggi. Nessun lavoro.
 
+### 07/12 13:15 (ora di Roma) — Gli altri venti durante la lettura: prima la misura (PO-893)
+
+Scelta di Antonio sulla scheda, 07/12 13:15, alla domanda «Mentre leggi la scelta, gli altri 20 giocatori devono restare fermi come il portiere?»: «Prima misuriamo se cambia l'esito». Un giro misura se il tempo di lettura sposta un esito; poi si decide coi numeri.
+
