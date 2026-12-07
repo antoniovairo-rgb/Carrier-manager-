@@ -2447,3 +2447,6 @@ Antonio ha scelto sulla scheda in chat di progetto («"Simula la partita" c'è p
 
 ### 07/12 18:24 (ora di Roma) — Mondiale a 32 nazioni, le nuove solo come avversarie (PO-943)
 Alla sua domanda delle 17:42 «Ma mettere più nazioni che partecipano al mondiale?» Antonio ha scelto sulla scheda in chat di progetto («Quante nazioni al Mondiale?») l'opzione «32, solo avversarie»: «Mondiale vero con avversari diversi ogni volta; circa un giro.» Le nuove nazioni non sono sceglibili come nazionale dell'eroe (si potrà aggiungere dopo).
+
+### 07/12 21:00 (ora di Roma) — gol del compagno dopo assist: resta al 33% (PO-922, giro 710)
+Antonio ha scelto sulla scheda del giro 710 («Vuoi che il compagno segni più spesso dopo il tuo assist riuscito?») l'opzione «Lascia com'è (33%)»: «Resta la taratura che hai deciso col giro 93: un gol ogni 3 assist riusciti, dentro i valori del calcio vero.» Nessuna modifica al motore; il giro 710 rende visibile la parata.
