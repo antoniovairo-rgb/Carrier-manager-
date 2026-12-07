@@ -19,6 +19,11 @@ import fs from 'fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 const RED = process.env.CPM_RED === '1'; const RED723 = process.env.CPM_RED === '723';
 const FIX = JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.json', import.meta.url)));
+/* [giro 727, PO-864] il salvataggio di prova e' stato ripulito (gli ottavi della W.23 ora sono giocati): il residuo del giro 669
+   per il caso C si ricostruisce qui, in memoria, come scena provocata */
+{ const p = FIX.player, m = (p.calendar || []).find(x => x && x.matchday === 995 && x.type === 'euro');
+  if (m && m.played) { m.played = false; m.result = null; delete m.simulated; p.euro = { ...p.euro, phase: 'r16', eliminated: false, koResults: [], koRound: 0 };
+    if (p.playedMd) p.playedMd.md = (p.playedMd.md || []).filter(x => x !== 995); } }
 const srv = await startServer(); const port = srv.address().port; const browser = await launchBrowser();
 const PAGINA = `http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`;
 const errori = [];
