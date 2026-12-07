@@ -259,9 +259,37 @@ export function riferimentiDaGit(cwd, sha, files) {
   return out;
 }
 const pkgDa = (cwd, ref) => { const t = leggiDa(cwd, ref, FILE_PKG); try { return t ? JSON.parse(t) : null; } catch { return null; } };
-/** Scelta dal repository: diff fra l'ultimo rilascio e sha (dal loro antenato comune). */
+/* [giro 697, PO-900] COMMIT DI GOVERNO DOPO IL RILASCIO. Il rilascio a mano chiude con «X: governo del rilascio», ma dopo di lui
+   main riceve altri commit che toccano SOLO docs/governo (backlog, il bot del treno grande che scrive BLOCCO-RILASCI.json, TRENO-NOTTE.json).
+   I lavoro/<n> nascono dalla punta di main, quindi li contengono: col diff dal commit del rilascio quei file finivano fra i «toccati» del
+   vagone e l'antenato comune non era la punta di main (il braccio «D scelta» di trenino-317 era rosso su main appena la punta non era il
+   rilascio). Ora la base del vagone avanza lungo main (--first-parent) sui commit che toccano solo docs/governo/, e si ferma al primo che
+   tocca altro (codice su main non rilasciato resta nel vagone) o che non dice i suoi file. Vale solo per la base calcolata, mai per una
+   base data (--base / modo prova); ultimoRilascio() non cambia (il rilascio resta quello). Rosso: CPM_NO_G697=1 = base al commit del rilascio. */
+export const GOVERNO_697 = 'docs/governo/';
+/** [giro 697] pura: storia = commit di main DOPO la base, dal piu' vecchio, [{sha, files}]; ritorna l'ultimo sha di soli docs/governo o null. */
+export function avanzaGoverno697(storia) {
+  let fin = null;
+  for (const c of storia || []) { if (!c.files || !c.files.length || !c.files.every(f => f.startsWith(GOVERNO_697))) break; fin = c.sha; }
+  return fin;
+}
+function baseVagone697(cwd, ult, remoto = process.env.CPM_REMOTO || 'origin', main = process.env.CPM_RAMO_MAIN || 'main') {
+  if (process.env.CPM_NO_G697 === '1') return ult;
+  const rm = gitProva(cwd, ['rev-parse', '-q', '--verify', `refs/remotes/${remoto}/${main}`]);
+  const refMain = rm.status === 0 ? `refs/remotes/${remoto}/${main}` : main;
+  if (gitProva(cwd, ['merge-base', '--is-ancestor', ult.sha, refMain]).status !== 0) return ult;
+  const log = gitProva(cwd, ['log', '--first-parent', '--reverse', '--diff-merges=first-parent', '--name-only', '--format=@@%H', `${ult.sha}..${refMain}`]);
+  if (log.status !== 0) return ult;
+  const storia = [];
+  for (const r of log.stdout.split('\n')) { if (r.startsWith('@@')) storia.push({ sha: r.slice(2), files: [] }); else if (r.trim() && storia.length) storia.at(-1).files.push(r.trim()); }
+  const fin = avanzaGoverno697(storia);
+  if (!fin) return ult;
+  const n = storia.findIndex(c => c.sha === fin) + 1;
+  return { ...ult, ref: fin, sha: fin, rilascio: ult.sha, come: `${ult.come} + ${n} commit di soli docs/governo dopo il rilascio (giro 697, fino a ${fin.slice(0, 8)})` };
+}
+/** Scelta dal repository: diff fra l'ultimo rilascio (+ i commit di soli docs/governo dopo di lui, giro 697) e sha (dal loro antenato comune). */
 export function sceltaDaGit(cwd, sha, baseRef) {
-  const ult = baseRef ? { ref: baseRef, sha: git(cwd, ['rev-parse', `${baseRef}^{commit}`]), come: `base data: ${baseRef}` } : ultimoRilascio(cwd);
+  const ult = baseRef ? { ref: baseRef, sha: git(cwd, ['rev-parse', `${baseRef}^{commit}`]), come: `base data: ${baseRef}` } : baseVagone697(cwd, ultimoRilascio(cwd));
   const mb = git(cwd, ['merge-base', ult.sha, sha]);
   const toccati = git(cwd, ['diff', '--name-only', mb, sha]).split('\n').filter(Boolean);
   const mappa = leggiMappa(leggiDa(cwd, sha, FILE_RUNNER));

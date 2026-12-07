@@ -192,6 +192,13 @@ ok(bA.ramo === 'lavoro/201' && bB.ramo === 'main', `bersaglio: lavoro corrente c
   ok(x.status === 0 && b && b.attivo === true, `esito del treno grande mancante: blocco ${b && b.attivo ? 'ACCESO' : 'spento'} (mai spento per assenza di dati)`);
   fs.rmSync(TMPc, { recursive: true, force: true }); }
 
+/* [giro 697] pura: la base avanza solo sui commit di soli docs/governo, si ferma al primo che tocca altro o non dice i file */
+{ const A = T.avanzaGoverno697;
+  ok(A([{ sha: 'g1', files: ['docs/governo/BACKLOG.md'] }, { sha: 'g2', files: ['docs/governo/BLOCCO-RILASCI.json'] }]) === 'g2'
+    && A([{ sha: 'g1', files: ['docs/governo/BACKLOG.md'] }, { sha: 'c1', files: ['src/16-scene-3d-cerimonie.jsx', 'docs/governo/X.md'] }, { sha: 'g3', files: ['docs/governo/Y.json'] }]) === 'g1'
+    && A([{ sha: 'c1', files: ['docs/sviluppo/RAPPORTO.md'] }]) === null && A([{ sha: 'm', files: [] }]) === null && A([]) === null,
+    'giro 697: la base passa i commit di soli docs/governo e si ferma al primo commit di codice (o fuori da docs/governo, o senza file)'); }
+
 /* ---------------------------------------------------------------- D. percorso vero su un remoto finto */
 console.log('\n== D. percorso vero su un remoto finto (vagone su src/16) ==');
 const TMP = fs.mkdtempSync(path.join(process.env.CPM_TMP || os.tmpdir(), 'trenino-317-'));
@@ -208,16 +215,24 @@ try {
   const HEAD = g(ROOT, 'rev-parse', 'HEAD');
   g(TMP, 'init', '-q', '--bare', REM);
   fs.writeFileSync(path.join(REM, 'objects/info/alternates'), path.join(ROOT, '.git/objects') + '\n');
-  /* ultimo rilascio = main = HEAD (nessun tag v*): il vagone e' solo cio' che si aggiunge sopra */
+  /* [giro 697, PO-900] lo scenario porta il SUO rilascio: prima la base era «main = HEAD del banco» e il rilascio vero di
+     ULTIMO-RILASCIO.json (cercato nella storia condivisa), quindi D era rosso appena la punta di main non era il commit del rilascio
+     (dopo un commit di governo o del bot del treno grande) e sui rami di sviluppo. Ora: commit del rilascio finto «V: …» (V dal file del
+     banco) → commit di soli docs/governo (interruttore + blocco) → lavoro/317 nasce dalla punta di main, come fa la madre. */
   for (const [r, s] of [['main', HEAD], ['lavoro/317', HEAD]]) g(REM, 'update-ref', `refs/heads/${r}`, s);
+  const V697 = (() => { try { return JSON.parse(g(ROOT, 'show', 'HEAD:' + T.FILE_ULTIMO_546)).versione; } catch { return null; } })();
   g(TMP, 'clone', '-q', '--shared', REM, W);
   const rami0 = g(REM, 'for-each-ref', '--format=%(refname)', 'refs/heads');
   g(W, 'checkout', '-q', '-B', 'm', 'origin/main');
+  if (V697) g(W, ...chi, 'commit', '-q', '--allow-empty', '-m', `${V697}: rilascio finto (prova 317, giro 697)`);
+  const RIL697 = g(W, 'rev-parse', 'HEAD');
   fs.writeFileSync(path.join(W, R.FILE_INTERRUTTORE), JSON.stringify({ attivo: true }) + '\n');
   if (!NO435) fs.writeFileSync(path.join(W, T.FILE_BLOCCO), JSON.stringify({ _: 'blocco finto dello scenario trenino-317 (giro 435)', attivo: false, rossi: [], sbloccati: [], storia: [] }, null, 1) + '\n');
   g(W, 'add', '-A'); g(W, ...chi, 'commit', '-q', '-m', 'Governo: interruttore acceso (prova 317)'); g(W, 'push', '-q', 'origin', 'HEAD:refs/heads/main');
+  const GOV697 = g(W, 'rev-parse', 'HEAD');
+  g(W, 'push', '-q', 'origin', 'HEAD:refs/heads/lavoro/317');
   /* il vagone: un ritocco di src/16 (commento) + ricomposto, unito in lavoro/317 come fa la madre */
-  g(W, 'checkout', '-q', '-B', 'svil', HEAD);
+  g(W, 'checkout', '-q', '-B', 'svil', GOV697);
   const f16 = path.join(W, 'src/16-scene-3d-cerimonie.jsx'); fs.appendFileSync(f16, '\n/* [prova trenino-317] vagone finto */\n');
   execFileSync('node', ['tools/build-src.mjs'], { cwd: W, stdio: 'ignore', env: { ...process.env, CPM_FORZA_BUILD: '1' } });
   g(W, 'add', '-A'); g(W, ...chi, 'commit', '-q', '-m', 'giro 317 prova: vagone su src/16');
@@ -232,7 +247,11 @@ try {
   /* scelta dal repository */
   const SC = path.join(TMP, 'scelta.json'); x = node(W, TT, 'scegli', '--sha', sha, '--uscita', SC);
   const s = JSON.parse(fs.readFileSync(SC, 'utf8'));
-  ok(s.tipo === 'trenino' && s.toccati.sort().join() === 'CARRIER-MANAGER-AV.html,src/16-scene-3d-cerimonie.jsx' && s.base.merge_base === HEAD, `D scelta: ${s.tipo}, toccati ${s.toccati.join(', ')}, base ${s.base.come}`);
+  ok(!!V697 && s.tipo === 'trenino' && s.toccati.sort().join() === 'CARRIER-MANAGER-AV.html,src/16-scene-3d-cerimonie.jsx' && s.base.merge_base === GOV697, `D scelta: ${s.tipo}, toccati ${s.toccati.join(', ')}, base ${s.base.come}`);
+  /* [giro 697] braccio rosso: commit di governo dopo il rilascio, base ferma al rilascio (comportamento di prima) */
+  { const SC0 = path.join(TMP, 'scelta-697.json'); spawnSync('node', [TT, 'scegli', '--sha', sha, '--uscita', SC0, '--cwd', W], { cwd: W, encoding: 'utf8', env: { ...envN, CPM_NO_G697: '1' } });
+    let s0 = null; try { s0 = JSON.parse(fs.readFileSync(SC0, 'utf8')); } catch {}
+    ok(!!s0 && s0.base.merge_base === RIL697 && s0.toccati.some(f => f.startsWith('docs/governo/')), `D braccio rosso 697 (CPM_NO_G697=1, base al rilascio ${RIL697.slice(0, 8)}): antenato ${s0 ? s0.base.merge_base.slice(0, 8) : '?'}, toccati ${s0 ? s0.toccati.join(', ') : '?'} (attesi i file di governo)`); }
   ok(riga('src/16-scene-3d-cerimonie.jsx').every(n => s.guardiani.includes(n)) && !s.guardiani.includes('portiere-265'), `D ${s.guardiani.length} guardiani: riga di src/16 + sentinelle, non portiere-265 (riga src/12-13)`);
   /* esito del trenino come lo scrive ci-treno-308 riunisci: tutti verdi tranne un rosso dichiarato */
   const esito = (f) => { const e = { commit: sha, ramo: 'lavoro/317', tipo: 'trenino', scelta: { base: s.base.sha, merge_base: s.base.merge_base }, mappa_intera: false, guardiani: s.guardiani.length, verdi: s.guardiani.length, parti_attese: 3, parti_arrivate: 3,
