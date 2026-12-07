@@ -77,7 +77,12 @@ scena, i numeri delle partite vere sono la misura.
 ## 5. Catena del giro
 
 `node ci-runner.mjs giro portiere-702 portiere-525 portiere-410 portiere-295 portiere-265 portiere-223 gk-dive-sync tiri-367`
-(+ 17 sentinelle): ESITI_CATENA
+(+ 17 sentinelle):
+**✅ 24/24 verdi** sul build del ramo (ricomposto), nessun passo rifatto, nessuna soglia cambiata — `portiere-702` (1452 s) ·
+`portiere-525` (1164 s) · `portiere-410` (938 s) · `portiere-295` (574 s) · `tiri-367` (386 s) · `portiere-223` (363 s) · `portiere-265` (334 s) ·
+`gk-dive-sync` (175 s) · le 17 sentinelle (`mappa-unica`, `test:logic`, `save-compat`, `replay`, `migrazione-194`, `design-system`, `tema-unico`,
+`griglia-mobile`, `render-3d-023`, `tunnel-285`, `home-298`, `web-237`, `career-critical`, `battito-264`, `partita-vera`, `schermate-97`, …).
+Il registro `docs/governo/STABILITA.json` e le schermate di `docs/collaudo-grafico` riscritte dalla catena non sono state committate (mandato).
 
 `npm run mappa-unica`: ✅ verde. Ricomposizione `CPM_FORZA_BUILD=1 node tools/build-src.mjs` + `node tools/check-src.mjs` pulite.
 
