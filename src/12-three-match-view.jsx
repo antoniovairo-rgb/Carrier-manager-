@@ -7296,7 +7296,24 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
            ball.position.x=_V.sx+(_cx-_V.sx)*_u;ball.position.z=_V.sz+(_cz-_V.sz)*_u;ball.position.y=_V.sy+(_cy23-_V.sy)*_u+_V.H*Math.sin(_u*Math.PI);
            _vol274=true;if(sr.current._bj0){sr.current._bj0.src='volo274';sr.current._bj0.srcs.push('volo274');}}
          if(!_vol274){
-         ball.position.x+=(_cx-ball.position.x)*_gain;ball.position.z+=(_cz-ball.position.z)*_gain;ball.position.y+=(_cy23-ball.position.y)*(_kc23.alto?_gain:Math.min(aDt*12,1));}
+         /* [giro 700 PO-899 — IL PALLONE ROTOLA AL PIEDE, NON SALTA. Rosso __CPM_NO_G700; guardiano piede-700, sonda misura-700]
+            MISURATO (censimento del giro 691 a tempo di scena reale, partite vere, corpi accesi): al primo fotogramma del caricamento
+            (ballArcT -0,24 → -0,19) il pallone si spostava di 2,4 u in UN fotogramma senza che nessuno scrittore si dichiarasse. Era
+            questo aggancio: il guadagno min(aDt*24,1) vale 1 sotto i 24 fotogrammi al secondo (aDt >= 0,042: banco e telefono
+            lento), cioe' il pallone ricopiato sul punto d'attesa davanti all'eroe in un colpo solo. Fuori dalla finestra del contatto
+            (dove il pallone segue l'osso del piede e resta com'era) il passo ora ha un tetto di velocita': almeno 12 u/s, e quanto
+            serve per arrivare al punto d'attesa entro il contatto (distanza / tempo d'arco che manca). Sopra i 4 u resta il volo
+            del giro 274. L'arco parte comunque da dove sta il pallone (la sorgente lo segue finche' ballArcT <= 0). */
+         /* solo banco: la scena forzata arma col pallone gia' al piede; `__CPM_SPOSTA700`=u lo sposta di u di lato al primo fotogramma del caricamento (una volta per scena) */
+         if(_CPM_TEST&&typeof window!=='undefined'&&+window.__CPM_SPOSTA700>0&&sr.current._sp700!==P.hlSitKey){sr.current._sp700=P.hlSitKey;const _q=+window.__CPM_SPOSTA700;
+           ball.position.x+=Math.cos(hero.rotation.y)*_q;ball.position.z-=Math.sin(hero.rotation.y)*_q;window.__CPM_SPOSTA700F=(window.__CPM_SPOSTA700F|0)+1;}
+         let _g700=_gain;
+         if(!_nearImpact&&!(typeof window!=='undefined'&&window.__CPM_NO_G700)&&aDt>0){const _d700=Math.hypot(_cx-ball.position.x,_cz-ball.position.z);
+           const _v700=Math.max(12,_d700/Math.max(-ballArcT,aDt));if(_d700*_gain>_v700*aDt)_g700=_v700*aDt/_d700;}
+         if(typeof window!=='undefined'&&(_CPM_TEST||window.__CPM_REC)){try{const _px=ball.position.x,_pz=ball.position.z,_st=Math.hypot(_cx-_px,_cz-_pz)*_g700;
+           const W=(window.__CPM_K700=window.__CPM_K700||{});const w=W[P.hlSitKey]||(W[P.hlSitKey]={n:0,max:0,maxU:0,d0:null,rosso:(typeof window!=='undefined'&&window.__CPM_NO_G700)?1:0});
+           if(w.d0==null)w.d0=+Math.hypot(_cx-_px,_cz-_pz).toFixed(2);w.n++;if(!_nearImpact&&_st>w.max){w.max=+_st.toFixed(3);w.dt=+(+aDt).toFixed(3);w.aT=+(+ballArcT).toFixed(3);}if(!_nearImpact&&_st/aDt>(w.v||0))w.v=+(_st/aDt).toFixed(1);if(_nearImpact&&_st>w.maxU)w.maxU=+_st.toFixed(3);}catch(_e700){}}
+         ball.position.x+=(_cx-ball.position.x)*_g700;ball.position.z+=(_cz-ball.position.z)*_g700;try{const _w7=window.__CPM_K700&&window.__CPM_K700[P.hlSitKey];if(_w7){_w7.res=+Math.hypot(_cx-ball.position.x,_cz-ball.position.z).toFixed(3);_w7.resAT=+(+ballArcT).toFixed(3);}}catch(_e7){}/* [giro 700] residuo dal punto d'attesa all'ultimo fotogramma del caricamento */ball.position.y+=(_cy23-ball.position.y)*(_kc23.alto?_gain:Math.min(aDt*12,1));}
          if(_V&&_V.w&&aDt>0){const _v274=Math.hypot(ball.position.x-_px274,ball.position.z-_pz274)/aDt;if(_v274>_V.w.vmax)_V.w.vmax=+_v274.toFixed(1);}
          if(typeof window!=="undefined")window.__CPM_CGTRADER_KICK_TOUCH={u:+_u.toFixed(3),anchor:_anchor,arcT:+ballArcT.toFixed(3),targetX:+_cx.toFixed(3),targetZ:+_cz.toFixed(3),gesture:"kick",lod:_cgAvatar._cgLod||null};
        } else if(isResult&&P.hlType==="dribble"&&P.hlSuccess===true&&!P.hlDef&&hero){
