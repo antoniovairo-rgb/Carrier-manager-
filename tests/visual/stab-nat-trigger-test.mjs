@@ -32,7 +32,9 @@ const R = await page.evaluate(()=>{
   const fails=[]; const F=(cond,msg)=>{ if(!cond) fails.push(msg); };
   const npt=window.__CPM_CAREER&&window.__CPM_CAREER.natTournamentPatch;
   if(typeof npt!=='function') return { fails:['STAB-NT: hook natTournamentPatch non disponibile'] };
-  const base=(o)=>({proStatus:'pro',week:20,season:4,nation:'Italia',nationalCaps:8,worldMemory:[],euroMondiale:null,nationsCupQueue:null,...o});
+  /* [giro 723 · PO-961] Europeo/Mondiale: qualificazioni dalle soste (trigger dalla W.8, una gara per sosta rimasta); Coppa delle Nazioni
+     all'arrivo dell'estate (chiusura della W.38). La base e' la W.8 (tutte e quattro le soste davanti). */
+  const base=(o)=>({proStatus:'pro',week:8,season:4,nation:'Italia',nationalCaps:8,worldMemory:[],euroMondiale:null,nationsCupQueue:null,...o});
   // [giro 706 · PO-915] cadenza reale: Mondiale %4===0, Europeo %4===2 (europee), Coppa Nazioni stagioni dispari (europee)
   // 1) Mondiale a season%4===0 — qualificazioni
   const e4=npt(base({season:4}));
@@ -41,28 +43,30 @@ const R = await page.evaluate(()=>{
   const m8=npt(base({season:6}));
   F(m8&&m8.patch&&m8.patch.euroMondiale&&m8.patch.euroMondiale.type==='Europeo', `STAB-NT: season6 non avvia Europeo`);
   // 3) Coppa Nazioni nelle stagioni dispari (caps>=2)
-  const c2=npt(base({season:3}));
+  const c2=npt(base({season:3,week:38}));
   F(c2&&c2.patch&&c2.patch.nationsCupQueue&&c2.patch.nationsCupQueue.active===true, `STAB-NT: season3 non avvia Coppa Nazioni`);
-  // 4) settimana != 20 → null
-  F(npt(base({season:4,week:19}))===null, `STAB-NT: week19 dovrebbe essere null`);
-  F(npt(base({season:4,week:21}))===null, `STAB-NT: week21 dovrebbe essere null`);
+  // 4) [giro 723] fuori finestra → null: prima della W.8, dopo l'ultima sosta (W.35), Coppa Nazioni prima dell'estate
+  F(npt(base({season:4,week:7}))===null, `STAB-NT: week7 dovrebbe essere null`);
+  F(npt(base({season:4,week:35}))===null, `STAB-NT: week35 (nessuna sosta rimasta) dovrebbe essere null`);
+  F(npt(base({season:3,week:20}))===null, `STAB-NT: Coppa Nazioni a meta' stagione (W.20) dovrebbe essere null`);
+  { const w20=npt(base({season:4,week:20})); F(w20&&w20.patch.euroMondiale&&JSON.stringify(w20.patch.euroMondiale.qualWeeks)==='[28,35]'&&w20.patch.euroMondiale.qualOpponents.length===2, `STAB-NT: a W.20 le qualificazioni restano 2 (soste 28 e 35) (got ${JSON.stringify(w20&&w20.patch.euroMondiale&&w20.patch.euroMondiale.qualWeeks)})`); }
   // 5) U18 → null
   F(npt(base({season:4,proStatus:'u18'}))===null, `STAB-NT: U18 dovrebbe essere null`);
   // 6) caps insufficienti → null (Euro serve >=3, Nazioni >=2)
   F(npt(base({season:4,nationalCaps:1}))===null, `STAB-NT: Euro con caps<3 dovrebbe essere null`);
-  F(npt(base({season:3,nationalCaps:1}))===null, `STAB-NT: Nazioni con caps<2 dovrebbe essere null`);
+  F(npt(base({season:3,week:38,nationalCaps:1}))===null, `STAB-NT: Nazioni con caps<2 dovrebbe essere null`);
   // 7) idempotenza: torneo già attivo → null
   F(npt(base({season:4,euroMondiale:{active:true}}))===null, `STAB-NT: Euro già attivo dovrebbe essere null`);
-  F(npt(base({season:3,nationsCupQueue:{active:true}}))===null, `STAB-NT: Nazioni già attive dovrebbe essere null`);
+  F(npt(base({season:3,week:38,nationsCupQueue:{active:true}}))===null, `STAB-NT: Nazioni già attive dovrebbe essere null`);
   // 8) idempotenza: già giocato quella stagione (worldMemory) → null
   F(npt(base({season:4,worldMemory:[{type:'euro_mondiale',season:4}]}))===null, `STAB-NT: Euro già in worldMemory dovrebbe essere null`);
-  F(npt(base({season:3,worldMemory:[{type:'nations_cup',season:3}]}))===null, `STAB-NT: Nazioni già in worldMemory dovrebbe essere null`);
+  F(npt(base({season:3,week:38,worldMemory:[{type:'nations_cup',season:3}]}))===null, `STAB-NT: Nazioni già in worldMemory dovrebbe essere null`);
   // 9) determinismo: stesso input → stessi avversari
   const a=npt(base({season:4})), b=npt(base({season:4}));
   F(JSON.stringify(a.patch.euroMondiale.qualOpponents)===JSON.stringify(b.patch.euroMondiale.qualOpponents)&&JSON.stringify(a.patch.euroMondiale.groupOpponents)===JSON.stringify(b.patch.euroMondiale.groupOpponents), `STAB-NT: avversari NON deterministici`);
-  // 10) avversari validi: mai la propria nazione, no overlap qual/group, 2+3 nazioni distinte
+  // 10) avversari validi: mai la propria nazione, no overlap qual/group, 4+3 nazioni distinte [giro 723: una qualificazione per sosta]
   const q=a.patch.euroMondiale.qualOpponents, g=a.patch.euroMondiale.groupOpponents, all=[...q,...g];
-  F(q.length===2&&g.length===3, `STAB-NT: qualOpponents ${q.length}/2, groupOpponents ${g.length}/3`);
+  F(q.length===4&&g.length===3&&JSON.stringify(a.patch.euroMondiale.qualWeeks)==='[9,19,28,35]', `STAB-NT: qualOpponents ${q.length}/4, groupOpponents ${g.length}/3, soste ${JSON.stringify(a.patch.euroMondiale.qualWeeks)}`);
   F(!all.includes('Italia'), `STAB-NT: la propria nazione tra gli avversari`);
   F(new Set(all).size===all.length, `STAB-NT: avversari duplicati tra qual/group`);
 
