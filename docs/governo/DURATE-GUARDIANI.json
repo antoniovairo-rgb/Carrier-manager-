@@ -404,13 +404,13 @@
    ]
   },
   "ball-jump-census": {
-   "s": 1250,
+   "s": 1100,
    "fonte": "rapporti",
    "rapporti": {
-    "mediana": 1250,
+    "mediana": 1100,
     "n": 1,
     "da": [
-     "RAPPORTO-giro632.md"
+     "RAPPORTO-giro691.md"
     ]
    }
   },
@@ -5214,6 +5214,17 @@
     "n": 1,
     "da": [
      "RAPPORTO-giro663.md"
+    ]
+   }
+  },
+  "salti-691": {
+   "s": 140,
+   "fonte": "rapporti",
+   "rapporti": {
+    "mediana": 140,
+    "n": 1,
+    "da": [
+     "RAPPORTO-giro691.md"
     ]
    }
   }
