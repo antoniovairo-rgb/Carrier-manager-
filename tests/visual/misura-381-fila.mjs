@@ -11,7 +11,12 @@ const FLAG = process.env.CPM_FLAG || '', SEC = +(process.env.CPM_SEC || 90), VIS
 export async function fila381(b, port, flags) { const fl612 = !!process.env.CPM_PARETE;
   const ctx = await b.newContext({ viewport: VISTA === 'pc' ? { width: 1062, height: 549 } : { width: 412, height: 915 } }); const page = await ctx.newPage(); await installCdnRoutes(page); if (+process.env.CPM_CPU > 1) { const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPM_CPU }); }/* [giro 612] solo collaudo: macchina lenta simulata */
   const errori = []; page.on('pageerror', e => errori.push(String(e.message).slice(0, 160)));
-  await page.addInitScript(([s, fl, fl612]) => { window.__CPM_GLB = true; window.__CPM_WALKTEST74 = 1; (fl || '').split(',').filter(Boolean).forEach(f => { window[f] = 1; }); if (fl612) window.__CPM_PARETE612 = 1; localStorage.setItem('cpm-v3', JSON.stringify(s)); }, [save, flags, fl612]);
+  /* [giro 690 PO-801] IL TEMPO DI SCENA AL PASSO DEL REALE (__CPM_DTREAL, gancio di collaudo del banco 819: la scena avanza del tempo davvero
+     trascorso, tetto 0,3 s, invece del morsetto a 50 ms). Misurato: l'ingresso finisce coi tempi della pagina (tempo reale), e con la CPU
+     rallentata x4 la scena viveva un terzo del reale: il braccio rosso (__CPM_NO_G381B) vedeva 0 corpi oltre 3 s (attesi >= 5), come sul
+     treno del 6/12. Col gancio: rosso 22 corpi oltre 1,5 s / 12 oltre 3 s sul banco, 22 / 14 a CPU x4; verde 0 / 0 su entrambi (striscia
+     massima 0,3 s). Sul telefono (~30 fps) il morsetto non morde, quindi il gancio e' il telefono. CPM_PARETE690=1 = senza gancio. */
+  await page.addInitScript(([s, fl, fl612, dtr690]) => { window.__CPM_GLB = true; window.__CPM_WALKTEST74 = 1; (fl || '').split(',').filter(Boolean).forEach(f => { window[f] = 1; }); if (fl612) window.__CPM_PARETE612 = 1; if (dtr690) window.__CPM_DTREAL = 1; localStorage.setItem('cpm-v3', JSON.stringify(s)); }, [save, flags, fl612, !process.env.CPM_PARETE690]);
   await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 60000 }); await sleep(1200);
   try { await page.getByText('Continua', { exact: false }).first().click({ timeout: 5000 }); } catch (e) {}

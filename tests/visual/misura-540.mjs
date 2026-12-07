@@ -13,6 +13,7 @@ const srv = await startServer(process.env.CPM_ROOT || undefined); const port = s
 const ctxOpt = disp === 'tel' ? { viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 900 } };
 const ctx = await b.newContext(ctxOpt); const page = await ctx.newPage(); await installCdnRoutes(page);
 const cdp = await ctx.newCDPSession(page);
+if (+process.env.CPM_CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPM_CPU });/* [giro 690] solo collaudo: macchina lenta simulata */
 const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 160)));
 await page.addInitScript(([s, v, rosso, glb, flag]) => {
   if (glb !== '1') window.__CPM_GLB = false; localStorage.setItem('cpm-match-speed', v); localStorage.setItem('cpm-v3', JSON.stringify(s));
@@ -40,17 +41,22 @@ for (let k = 0; k < 14; k++) { const ph0 = await page.evaluate(() => window.__CP
     const x = bs.find(b => /Diplomatico|Siamo pronti|Continua|Chiudi|Prosegui|Avanti/i.test(b.textContent || '') && !/Chiudi la stagione|Vivi la Settimana/i.test(b.textContent || '')); if (x) x.click(); });
   await sleep(900); }
 await page.waitForFunction(() => window.__CPM_PHASE && window.__CPM_PHASE() === 'playing', null, { timeout: 40000 }).catch(() => {});
-await page.evaluate(() => window.__CPM_AUTOPLAY && window.__CPM_AUTOPLAY(true, { seed: 1941, policy: 'seeded', tickMs: 150 }));
+await page.evaluate((SEME) => window.__CPM_AUTOPLAY && window.__CPM_AUTOPLAY(true, { seed: SEME, policy: 'seeded', tickMs: 150 }), +(process.env.CPM_SEME || 1941));/* [giro 690] seme del pilota (CPM_SEME, default 1941 come prima) */
 await page.evaluate(() => { const R = window.__R384 = { f: [] }; const fr = () => { R.f.push(performance.now()); if (R.f.length > 4000) R.f.splice(0, 2000); requestAnimationFrame(fr); }; requestAnimationFrame(fr); });
 const lens = () => page.evaluate(() => {
   const L = (x) => { try { const v = typeof x === 'function' ? x() : x; return Array.isArray(v) ? v.length : (v && typeof v === 'object' ? Object.keys(v).length : null); } catch (e) { return null; } };
   const T = window.__CPM_T384, R = window.__R384; const fr = R.f; const d = []; for (let i = Math.max(1, fr.length - 120); i < fr.length; i++) d.push(fr[i] - fr[i - 1]); d.sort((a, b) => a - b);
   const q = x => d.length ? Math.round(d[Math.floor(d.length * x)]) : null;
+  /* [giro 690 PO-801] FOTOGRAMMA DEL SOLO MINUTO: gli intervalli dei fotogrammi nati dopo il campione precedente (R.mark). La finestra
+     di 120 fotogrammi qui sopra sul banco (17 ms) copre ~2 s, sulla macchina del treno (50 ms) ~6 s, cioe' molti minuti di gioco: dopo un
+     highlight i fotogrammi 3D (lenti) sporcano tutti i campioni che seguono. */
+  const dm = []; for (let i = 1; i < fr.length; i++) if (fr[i - 1] > (R.mark || 0)) dm.push(fr[i] - fr[i - 1]); dm.sort((a, b) => a - b);
+  const fmedMin = dm.length >= 3 ? Math.round(dm[Math.floor(dm.length / 2)]) : null;
   let ri = null; try { ri = window.__CPM_RINFO769 ? window.__CPM_RINFO769() : null; } catch (e) {}
   let scn = null; try { scn = window.__CPM_SCN384 ? window.__CPM_SCN384() : null; } catch (e) {}
   const ev = window.__CPM_EV; const tl = window.__CPM_TIMELINE;
   return { t: performance.now(), m: window.__CPM_CLOCK ? window.__CPM_CLOCK() : null, ph: window.__CPM_PHASE ? window.__CPM_PHASE() : null,
-    dom: document.getElementsByTagName('*').length, fmed: q(.5), fp90: q(.9), iv: T.iv.size, to: T.to.size, raf: T.raf, nfr: fr.length,
+    dom: document.getElementsByTagName('*').length, fmed: q(.5), fmedMin, nMin: dm.length, fp90: q(.9), iv: T.iv.size, to: T.to.size, raf: T.raf, nfr: fr.length,
     ri, scn, heat: window.__CPM_HEAT23 ? window.__CPM_HEAT23.celle : null, sfoc: window.__CPM_SFOC384 ? window.__CPM_SFOC384.sfoc : null, sfocMax: window.__CPM_SFOC384 ? window.__CPM_SFOC384.max : null, ev: L(ev), tl: L(tl), ivNati: T.ivNati, toNati: T.toNati };
 });
 const PROF = (process.env.PROF || '').split(',').filter(Boolean).map(Number); const profFatti = new Set();
@@ -64,6 +70,7 @@ while (Date.now() - t0 < (+process.env.TETTO || 1500000)) {
     const rafPerFr = (s.nfr - lastFr) > 0 ? +((s.raf - lastRaf) / Math.max(1, s.nfr - lastFr)).toFixed(2) : null; lastRaf = s.raf; lastFr = s.nfr;
     out.push({ ...s, wall: Date.now() - t0, nodes: dc.nodes, docs: dc.documents, lis: dc.jsEventListeners, heapMB: hu.usedSize ? +(hu.usedSize / 1048576).toFixed(1) : null, rafPerFr, hl: hlVisto });
     lastM = s.m; hlVisto = false;
+    await page.evaluate(t => { window.__R384.mark = t; }, s.t).catch(() => {});/* [giro 690] inizio della finestra del minuto dopo */
     if ((s.m | 0) >= MIN_FINE && (s.heat | 0) >= MIN_CELLE) break;/* [giro 540] la corsa si ferma solo col velo davvero acceso: il velo si azzera a ogni highlight, e su una pagina contesa al 30' poteva avere 29 celle (prima corsa del giro: «non giudicato») */
     if (PROF.includes(s.m | 0) && !profFatti.has(s.m | 0)) { profFatti.add(s.m | 0); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); await sleep(+process.env.PROF_MS || 6000);
       const { profile } = await cdp.send('Profiler.stop'); fs.writeFileSync(`out/prof-540-${disp}-m${s.m | 0}.cpuprofile`, JSON.stringify(profile)); console.log('PROFILO min', s.m); }
