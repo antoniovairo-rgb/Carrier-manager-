@@ -143,7 +143,7 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-940 | 07/12 16:56 | dal giro 705 (voce aperta): nella parata del titolo la folla è ancora rada | grafica (cerimonie, parata) | IN CODA · n° 68 — APERTO | in coda | — | — | RAPPORTO-giro705 |
 | PO-941 | 07/12 16:56 | dal giro 705 (voce aperta): nella parata del titolo la coppa è color crema invece che oro | grafica (cerimonie, parata) | IN CODA · n° 69 — APERTO | in coda | — | — | RAPPORTO-giro705 |
 | PO-942 | 07/12 17:03 | dal giro 702 (voce nuova): sull'incornata del compagno da cross che finisce in gol il portiere avversario parte col colpo di testa ed è ancora in piedi al contatto (clip a 0,02-0,15 s); serve un portiere che si sposti già durante il volo del cross (piazzamento sul secondo palo) per un tuffo visibile | difetto (partita, portiere) | IN CODA · n° 3 — APERTO | in coda | — | — | RAPPORTO-giro702 |
-| PO-943 | 07/12 16:42 | «Ma mettere più nazioni che partecipano al mondiale?» — scelta di Antonio sulla scheda (07/12 18:24 ora di Roma): «32, solo avversarie» (oggi 10 nazionali; le nuove solo come avversarie, circa un giro) | nuova funzione (nazionale, mondiale) | IN CODA · n° 79 — APERTO · giro 713 | in coda | — | — | Antonio 07/12 16:42 + scheda 17:24 |
+| PO-943 | 07/12 16:42 | «Ma mettere più nazioni che partecipano al mondiale?» — scelta di Antonio sulla scheda (07/12 18:24 ora di Roma): «32, solo avversarie» (oggi 10 nazionali; le nuove solo come avversarie, circa un giro) | nuova funzione (nazionale, mondiale) | IN CORSO · giro 713 | in coda | — | — | Antonio 07/12 16:42 + scheda 17:24 |
 
 ## Idee da riprendere (28)
 
