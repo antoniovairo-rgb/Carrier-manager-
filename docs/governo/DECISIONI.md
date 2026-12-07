@@ -2426,3 +2426,7 @@ Scelta di Antonio sulla scheda, 07/12 13:13, alla domanda «Una gara di coppa sa
 
 Scelta di Antonio sulla scheda, 07/12 13:13, alla domanda «Dopo "Continua", la scena successiva deve aspettare sempre che il gioco riprenda?»: «Sì, aspetta sempre la ripresa». La scena nuova parte solo quando il pallone è ripartito, in ogni caso, anche senza deviazione.
 
+### 07/12 13:14 (ora di Roma) — Sul fallo niente scivolata che vola (PO-876)
+
+Scelta di Antonio sulla scheda, 07/12 13:14, alla domanda «Sul fallo il difensore con una scivolata vola sopra le gambe dell'eroe: che facciamo?»: «Togliere quella scivolata dal fallo». mx-soccer-tackle-3 esce dal sorteggio della scivolata sul fallo e resta per gli interventi puliti.
+
