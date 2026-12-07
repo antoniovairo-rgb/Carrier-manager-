@@ -28,12 +28,14 @@ giocati per intero da entrambe le partite. Una coppia senza passi registrati è 
 | dopo | 3/3 coppie identiche, passi uguali | cade alla 1ª coppia: passi diversi a 9', 10', 16', 17', 22', 24' (e libro mastro all'11') |
 Durata: 5 min 57 s.
 
-## Runner
-**Non verificato**: commit e push bloccati dal classificatore dei permessi. Appena il push passa, il trenino del giro 671 sceglie
-`battito-264` (il suo script è cambiato); l'esito si legge con
-`gh api repos/antoniovairo-rgb/Carrier-manager-/commits/<sha>/statuses` (contesto `giro/battito-264`).
-Non posso confermare che sul runner il rosso cada finché quella corsa non c'è; la misura dice che il passo in più è sincrono
-(due chiamate nella stessa battuta, nessun disegno in mezzo) e quindi non dipende dalla velocità della macchina.
+## Runner (verificato con un push vero)
+Commit 51e669d, corsa del trenino 47850577648. Stato `giro/battito-264`: **success «verde · 347 s»** (`gh api .../commits/51e669d.../statuses`).
+Dal log della parte che l'ha girato:
+- verde: 3 coppie (2 provocate con 297 battute doppie + 1 a tempo reale), libro mastro, scene e passi per minuto uguali;
+- rosso: cade alla 1ª coppia. Passi diversi a 10' 1/0, 16' 1/0, 19' 23/22, 24' 1/0, 26' 23/22; anche il libro mastro, ma solo al 28'.
+Prima di questo giro, sullo stesso runner, il rosso non cadeva (0 divergenze su 2 coppie). È una corsa sola: in questa anche il
+libro mastro e' diviso al 28', quindi non posso dire da una corsa sola quante volte sul runner cadrebbe col vecchio confronto; il
+conto dei passi diverge gia' dal 10'.
 
 ## Voci nuove
 - Voce nuova: il motore assorbe in silenzio i passi arrivati durante una scena dichiarata (S.scena); un passo fuori ordine su una
