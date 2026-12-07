@@ -23818,6 +23818,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
             if(_u3>=0.55&&awayGkMesh&&!oppActType){oppActType="gk_dive";{try{if(typeof window!=='undefined'&&window.__CPM_REC){const _G=(window.__CPM_GK799=window.__CPM_GK799||[]);if(_G.length<200)_G.push({tag:"T5",t:(typeof ballArcT!=="undefined"&&ballArcT!=null)?+(+ballArcT).toFixed(2):null,act:(typeof ballArcActive!=="undefined"&&ballArcActive)?1:0,dur:(typeof ballArcDur!=="undefined"&&ballArcDur!=null)?+(+ballArcDur).toFixed(2):null});}}catch(_e799){}}oppActT=0;oppMesh=awayGkMesh;oppDiveDir=ball.position.z>=oppMesh.position.z?1:-1;oppMesh._divePz=oppMesh.position.z;oppMesh._diveYaw=oppMesh.rotation.y;oppMesh._diveToZ=clamp(oppMesh.position.z+(ball.position.z-oppMesh.position.z)*0.3,oppMesh.position.z-4,oppMesh.position.z+4);}
             if(_u3>=1){hlPostArcType="in_net";hlPostArcT=0;hlInNetFlashed=false;contactFlashT=0;}}}// [5.78.0 SIT-4] chance ⇒ mai rete // 3DV-14: flash al secondo tocco
         else if(hlPostArcType==="deflect"){// 3DV-14: deflect con fisica rimbalzo (gravity + restituzione)
+          if(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_NO_G711&&sr.current._s711!==P.hlSitKey){sr.current._s711=P.hlSitKey;ball.position.z+=2.3;}/* [giro 711 PO-930, solo banco] il salto provocato, primo fotogramma del deflect */
           hlPostVY-=aDt*22;// gravità
           ball.position.y+=hlPostVY*aDt;
           if(ball.position.y<=0.22&&hlPostVY<0){ball.position.y=0.22;hlPostVY*=-0.30;contactFlashT=0;}// rimbalzo + flash
@@ -28597,6 +28598,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
            else{_q31.pres=1;/* palla al piede: davanti al vincitore nel suo verso (noi: lontano dal portatore battuto; loro: verso la nostra porta), il corpo avanza a passo di conduzione */
              _q31.tx=clamp(_wm.position.x+_vx*3,-47,47);_q31.tz=clamp(_wm.position.z+_vz*3,-31,31);
              ball.position.x=_wm.position.x+_vx*0.6;ball.position.z=_wm.position.z+_vz*0.6;
+             if(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_NO_G711&&!_q31.s711){_q31.s711=1;ball.position.z+=2.3;}/* [giro 711 PO-930, solo banco: rosso del guardiano fine-arco-711] provoca il salto da 2,3 u della voce nel primo fotogramma col pallone al piede del vincitore */
              if((sr.current._ws524=31)&&sr.current._bj0){sr.current._bj0.src='vincitore';sr.current._bj0.srcs.push('vincitore');}}
            if(_wm!==hero)_wm._carry526={x:_q31.tx,z:_q31.tz,t:0.6};
            if(typeof window!=='undefined'&&window.__CPM_TIENI31ON){try{window.__CPM_TIENI31={k:_q31.k,ok:_q31.ok,eroe:_wm===hero?1:0,pres:_q31.pres?1:0,d:+_dd.toFixed(2),t:+_q31.t.toFixed(2)};}catch(_e){}}}}}

@@ -104,6 +104,7 @@
     "misura-703": "node misura-703.mjs",
     "volano-366": "node volano-366.mjs",
     "piede-700": "node piede-700.mjs && { CPM_NO_G700=1 node piede-700.mjs; test $? -eq 1; }",
+    "fine-arco-711": "node fine-arco-711.mjs && { CPM_NO_G711=1 node fine-arco-711.mjs; test $? -eq 1; }",
     "scivolate-381": "node scivolate-381.mjs",
     "fluidita-547": "node fluidita-547.mjs",
     "pattinamento-451": "node pattinamento-451.mjs",
