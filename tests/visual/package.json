@@ -985,6 +985,7 @@
     "deploy-326": "node deploy-326.mjs",
     "giro-671": "node giro-671.mjs",
     "figurine-729": "node figurine-729.mjs && ! CPM_NO_G729=1 node figurine-729.mjs",
+    "secondo-push-730": "node secondo-push-730.mjs",
     "privacy-542": "node privacy-542.mjs",
     "attese-543": "node attese-543.mjs lib/attese-543.mjs fixtures/attese-543-prima.json fixtures/attese-560-prima.json fixtures/attese-689-prima.json",
     "treno-tempo-358": "node treno-tempo-358.mjs",
