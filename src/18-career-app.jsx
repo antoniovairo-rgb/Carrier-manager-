@@ -1466,7 +1466,14 @@ const getThisWeekMatchday=()=>{
     const lc=getLeagueClubs(player);
     if(md.type==="national"){// [6.81.0] amichevole CALENDARIZZATA: la lobby convocazione presenta, startNationalMatch gioca (context national)
       const _caps81=player.nationalCaps||0;
-      setNationalCallupData({nation:player.nation||"Italia",isFirst:_caps81===0,newCaps:_caps81+1,opp:md.opponentName||"Avversario"});
+      const _cu707={nation:player.nation||"Italia",isFirst:_caps81===0,newCaps:_caps81+1,opp:md.opponentName||"Avversario"};
+      setNationalCallupData(_cu707);
+      /* [giro 707 · PO-916 «l'avvio della partita della nazionale richiede N schermate (troppe) diversamente dalle partite di club»]
+         Misurato (sonda misura-707): club = finestra → pre-partita → formazioni (3 tocchi), amichevole della Nazionale = finestra →
+         CONVOCAZIONE → pre-partita → formazioni (4). La convocazione era una schermata in piu' col solo «Gioca la partita": ora il «Gioca»
+         della finestra porta dritto alla pre-partita, come nel club (e come gia' i tornei della Nazionale). La prima convocazione resta
+         un traguardo: avviso in alto + diario/ricordi a fine gara (nationalCallupData resta valorizzato). Rosso __CPM_NO_G707. */
+      if(!(typeof window!=='undefined'&&window.__CPM_NO_G707)){if(_cu707.isFirst)setTimeout(()=>notify(`🌟 Prima convocazione in Nazionale ${_cu707.nation}!`,TH.accent),50);startNationalMatch(null,_cu707);return;}
       setScreen("nationalCallup");return;
     }
     const isEuroMd=md.type==="euro_group"||md.type==="euro";
@@ -6486,10 +6493,10 @@ const getThisWeekMatchday=()=>{
   /* [giro 229] chi apre una partita della Nazionale fuori da startMatch (lobby dei tornei, ripresa) dice da se' la modalita': la ripresa
      rientra in quella in cui si giocava, la lobby consuma la scelta appena fatta. Senza, soloHL166Ref restava quello dell'ultima gara. */
   const _modo229=(resumeSnap,daStart)=>{if(!_g229())return;if(resumeSnap&&resumeSnap.v){soloHL166Ref.current=!!resumeSnap.s166;}else if(!daStart){soloHL166Ref.current=!!soloChiesta166Ref.current;}soloChiesta166Ref.current=false;};
-  const startNationalMatch=(resumeSnap=null)=>{
+  const startNationalMatch=(resumeSnap=null,cu707=null)=>{/* [giro 707] cu707: dati della chiamata passati da startMatch (lo stato non e' ancora aggiornato) */
     _modo229(resumeSnap,true);/* l'amichevole arriva da startMatch (che ha gia' fissato la modalita') o dalla ripresa */
     matchResumeRef.current=(resumeSnap&&resumeSnap.v)?resumeSnap:null;/* [7.999.55] ripresa dopo il background */
-    const callup=nationalCallupData;
+    const callup=cu707||nationalCallupData;
     if(!callup)return;
     const oppName=callup.opp||"Avversario";
     const nd=NAT_CLUB_DATA[oppName]||{id:"xx-nt",a:"INT",p:75,c:"#888888",c2:"#fff",nat:"🏳️"};
@@ -13066,7 +13073,8 @@ const getThisWeekMatchday=()=>{
                   <span style={{fontSize:FS.title}}>{(NAT_DATA[nationalCallupData.opp]||{}).flag||"🏳️"}</span>
                   <span style={{fontWeight:700,fontSize:FS.small}}>{nationalCallupData.opp}</span>
                 </div>
-                <Btn v="primary" fw onClick={()=>setScreen("nationalCallup")}>🏟️ Vai alla Convocazione</Btn>
+                {(typeof window!=='undefined'&&window.__CPM_NO_G707)?<Btn v="primary" fw onClick={()=>setScreen("nationalCallup")}>🏟️ Vai alla Convocazione</Btn>
+                :<Btn data-cpm="gioca-naz707" v="primary" fw onClick={()=>startNationalMatch()}>Gioca la partita</Btn>/* [giro 707] dritto alla pre-partita, come il club */}
               </Card>
             )}
 
