@@ -25195,6 +25195,28 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
               if(!(typeof window!=='undefined'&&window.__CPM_NO_G223)&&ballArcTgtX>_gx229&&_sx229<_gx229)oppMesh._u223={u:clamp((_gx229-_sx229)/(ballArcTgtX-_sx229),0.35,1),k:sr.current._actSitKey403};
               oppDiveDir=_zp229>=_gz229?1:-1;
               if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_GK229ARM={k:P.hlOutcomeKind,act:oppActType,zp:+_zp229.toFixed(2),tz:+ballArcTgtZ.toFixed(2),tx:+ballArcTgtX.toFixed(2),gz:+_gz229.toFixed(2),gx:+_gx229.toFixed(2),sx:+_sx229.toFixed(2),sz:+_sz229.toFixed(2)};}catch(_e){}}}
+            /* [giro 702 PO-906 «occhio alla sincronizzazione dei tuffi del portiere, in alcune scene ancora non lo e'». Rosso __CPM_NO_G702,
+               guardiano portiere-702] MISURATO (misura-410-vere, 9 partite vere su 7.999.265, corpi accesi): sul GOL dell'eroe il tuffo
+               «battuto» (6.74: 55% della distanza dal pallone) col pallone che passa a meno di 1-2 u dal portiere lo distendeva SUL pallone:
+               pallone al contatto a 0,08 · 0,09 · 0,26 u dal bacino visibile, a quota del corpo — un gol che entra ATTRAVERSO il portiere.
+               Ora, sul gol, il corpo disteso resta a una mano (1,3 u, la regola del giro 223 sul tiro fuori) dalla traiettoria disegnata,
+               lungo tutto il volo: prima si accorcia il tuffo verso il pallone; se il pallone gli passa addosso anche da fermo, il portiere e'
+               SPIAZZATO e si tuffa dall'altra parte. Esito, arco e bersaglio non cambiano. Deterministico, nessun sorteggio. */
+            if(!(typeof window!=='undefined'&&window.__CPM_NO_G702)&&P.hlSuccess===true&&P.hlOutcomeKind==null&&(t==="shot"||t==="header"||t==="freekick")&&oppMesh===awayGkMesh&&ball.position.x<oppMesh.position.x){/* anche col portiere sulla linea (bersaglio non oltre il suo piano): la distanza si misura fino al punto d'arrivo */
+              const _gx7=oppMesh.position.x,_gz7=oppMesh.position.z,_sx7=ball.position.x,_sz7=ball.position.z,_C7=1.3;
+              const _cu7=(t==="shot"&&P.hlVariant==="shot_curled")||(t==="freekick"&&P.hlVariant==="freekick_direct");
+              /* l'arco del gol puo' finire DAVANTI al portiere (bersaglio x < suo piano): il pallone entra poi in rete col post-arco. Misurato (foto-702 gi11): arco finito a x 46,2 col portiere a 47, curva «lontana» 2,1 u e pallone poi a 0,1 u
+                 dal bacino. Quindi conta anche il punto in cui il pallone attraversa il piano del portiere dopo l'arco. */
+              const _ze7=(ballArcTgtX<_gx7)?ballArcTgtZ:null;/* il post-arco in_net porta il pallone in rete a z quasi costante: misurato gi9 (bersaglio -1,62, pallone sul piano a -1,7) e gi11 (-1,46 · -1,3) */
+              const _md7=(z)=>Math.min(_minD223(_sx7,_sz7,ballArcTgtX,ballArcTgtZ,_cu7,_gx7,z),_ze7==null?1e9:Math.abs(_ze7-z));
+              const _z0=(oppMesh._diveToZ!=null?oppMesh._diveToZ:_gz7),_m0=_md7(oppActType==="gk_block"?_gz7:_z0);let _ge7=_z0,_es7="libero";
+              if(_m0<_C7){_es7="accorciato";if(oppActType==="gk_block")_ge7=_gz7;
+                for(let _k=0;_k<25&&Math.abs(_ge7-_gz7)>0.05&&_md7(_ge7)<_C7;_k++)_ge7-=Math.sign(_ge7-_gz7)*Math.min(0.2,Math.abs(_ge7-_gz7));
+                if(_md7(_ge7)<_C7||Math.abs(_ge7-_gz7)<0.6){_es7="spiazzato";const _s7=(((_ze7!=null)?_ze7:_zq252)>=_gz7)?-1:1;_ge7=_gz7+_s7*0.6;
+                  for(let _k=0;_k<20&&_md7(_ge7)<_C7+0.3;_k++)_ge7+=_s7*0.2;_ge7=clamp(_ge7,_gz7-4.5,_gz7+4.5);}
+                oppActType="gk_dive";oppMesh._diveToZ=_ge7;oppDiveDir=_ge7>=_gz7?1:-1;oppMesh._blk229=null;oppMesh._blk223=null;}
+              oppMesh._g702d=sr.current._actSitKey403;/* deciso qui: la guardia generica del driver non lo ritocca */
+              if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{const _W=(window.__CPM_G702=window.__CPM_G702||[]);if(_W.length<200)_W.push({k:sr.current._actSitKey403,t:t,es:_es7,m0:+_m0.toFixed(2),m1:+_md7(_ge7).toFixed(2),gz:+_gz7.toFixed(2),z0:+_z0.toFixed(2),z1:+_ge7.toFixed(2),gx:+_gx7.toFixed(2),sx:+_sx7.toFixed(2),sz:+_sz7.toFixed(2),tx:+ballArcTgtX.toFixed(2),tz:+ballArcTgtZ.toFixed(2),ty:ballArcTgtY==null?null:+(+ballArcTgtY).toFixed(2),cu:_cu7?1:0});}catch(_e){}}}
             oppMesh._diveBallY=ballArcTgtY;oppMesh._diveDur=(typeof window!=='undefined'&&window.__CPM_NO465)?clamp(ballArcDur*0.92,0.48,1.20):clamp((ballArcDur-Math.min(0,ballArcT))*1.10,0.55,1.70);/* [7.465.0] IL TUFFO DEVE DURARE QUANTO IL VOLO. Legandolo a `ballArcDur*0.92` il gesto finiva PRIMA che la palla arrivasse — e non per poco: l'arco parte con `ballArcT` NEGATIVO (il wind-up del 6.74), quindi il tempo reale fino all'arrivo e' `ballArcDur - ballArcT`, sempre maggiore della sola durata dell'arco. Misurato dopo aver agganciato l'estensione al pallone: il gesto si spegneva col portiere al 31-61% della distesa. Ora la vita del tuffo copre il volo (+10% di margine), e i due morsetti si allargano di conseguenza. *//* [7.215.0] quota e tempo della conclusione → il tuffo li segue invece di essere sempre uguale a se stesso */
           } else if(t==="tackle"||t==="dribble"){
             let nearD=99,nearM=null;
@@ -27587,6 +27609,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
            fuori tempo per costruzione: si annulla prima che il corpo parta (oppActT ancora a zero). Non scatta sulle parate ne' sui gol. */
         if(!(typeof window!=='undefined'&&window.__CPM_NO_GK229M)&&oppActType==="gk_dive"&&oppActT===0&&oppMesh&&oppMesh===awayGkMesh&&P.hlSuccess===false&&/^(wide|out|post)$/.test(String(P.hlOutcomeKind||""))&&!ballArcActive&&ball.position.x>oppMesh.position.x+0.5){
           oppActType=null;if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_GK229TARDI=(window.__CPM_GK229TARDI|0)+1;}catch(_e){}}}
+        {const _c7=sr.current._pc702;sr.current._pb702=_c7;sr.current._pc702={x:ball.position.x,z:ball.position.z};}/* [giro 702] pallone del fotogramma prima, per la guardia del gol (driver del tuffo) */
         /* [7.999.162 PO-229 misura] TESTIMONE DEL PORTIERE SUI TIRI, fotogramma per fotogramma e in TEMPO DI SCENA (ck = somma dei dt
            del renderer): stato dell'arco, gesto del portiere e posizioni. Serve a dire QUANDO parte il tuffo rispetto all'arrivo del
            pallone sulla linea anche sui tiri SBAGLIATI, dove `__CPM_DIVE465` (che scrive solo durante la traslazione) non basta. Test-only. */
@@ -27682,6 +27705,22 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           const _glb674=!!(oppMesh&&oppMesh._glbDriven)&&!(typeof window!=='undefined'&&window.__CPM_NO674);
           if(typeof window!=='undefined'&&window.__CPM_REC&&oppMesh&&oppActType==="gk_dive"){try{const _D=(window.__CPM_DIVE854=window.__CPM_DIVE854||[]);if(_D.length<600)_D.push({t:Date.now(),at:+oppActT.toFixed(2),rz:+oppMesh.rotation.z.toFixed(2),y:+oppMesh.position.y.toFixed(2),bx:+(ball.position.x+50).toFixed(1)});}catch(_e){}}/* [7.854 misura] il tuffo fotogramma per fotogramma */
           if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)&&oppMesh&&oppActType==="gk_dive"){try{window.__CPM_GKPOSE674=+oppMesh.rotation.z.toFixed(3);}catch(_e){}}
+          /* [giro 702 PO-906, rosso __CPM_NO_G702] GOL DEL COMPAGNO (passaggio e tiro, cross e incornata, palla in rete dalla
+             cronaca): i siti che armano il tuffo sul gol fuori dal ramo dell'eroe (T2..T6) lo mandano sulla z del pallone. MISURATO
+             (misura-410-vere, partite vere): pallone al contatto a 0,22-0,52 u dal bacino visibile, cioe' sotto/attraverso il corpo.
+             Qui, al primo fotogramma col pallone in moto verso il portiere, la z in cui il pallone attraversa il suo piano (velocita'
+             vera, come il riflesso del 7.999.162) decide: tuffo accorciato a una mano (1,3 u) dal pallone, o spiazzato dall'altra
+             parte se il pallone gli passa addosso. Una decisione sola per scena (il lato della clip si sceglie al montaggio). */
+          if(!(typeof window!=='undefined'&&window.__CPM_NO_G702)&&oppActType==="gk_dive"&&oppMesh&&oppMesh===awayGkMesh&&P.hlSuccess===true&&P.hlOutcomeKind==null&&!P.hlDef&&oppMesh._g702d!==sr.current._actSitKey403&&oppActT<0.2){
+            const _pb7=sr.current._pb702;
+            if(_pb7&&ball.position.x<oppMesh.position.x&&ball.position.x-_pb7.x>1e-3){
+              const _gz7=(oppMesh._divePz!=null?oppMesh._divePz:oppMesh.position.z),_zq7=ball.position.z+(ball.position.z-_pb7.z)*(oppMesh.position.x-ball.position.x)/(ball.position.x-_pb7.x);
+              const _z0=(oppMesh._diveToZ!=null?oppMesh._diveToZ:_gz7);let _ge7=_z0,_es7="libero";
+              if(Math.abs(_zq7-_z0)<1.3){_es7="accorciato";const _sd=Math.sign(_zq7-_gz7)||1;_ge7=_zq7-_sd*1.3;
+                if(Math.sign(_ge7-_gz7)!==_sd||Math.abs(_ge7-_gz7)<0.6){_es7="spiazzato";_ge7=clamp(_zq7-_sd*1.9,_gz7-4.5,_gz7+4.5);if(Math.abs(_ge7-_gz7)<0.6)_ge7=_gz7-_sd*0.6;}
+                oppMesh._diveToZ=_ge7;oppDiveDir=_ge7>=_gz7?1:-1;}
+              oppMesh._g702d=sr.current._actSitKey403;
+              if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{const _W=(window.__CPM_G702=window.__CPM_G702||[]);if(_W.length<200)_W.push({k:sr.current._actSitKey403,t:"driver",es:_es7,zq:+_zq7.toFixed(2),gz:+_gz7.toFixed(2),z0:+_z0.toFixed(2),z1:+_ge7.toFixed(2),oT:+oppActT.toFixed(2)});}catch(_e){}}}}
           if(oppActType==="gk_dive"){// item 1 (5.49.0): tuffo CREDIBILE — estensione COMPLETA verso la palla, mani avanti, FACING FISSO, niente recoil/molla
             if(oppMesh._diveYaw!=null)oppMesh.rotation.y=oppMesh._diveYaw;
             const _dpz=(oppMesh._divePz||0),_dtz=(oppMesh._diveToZ!=null?oppMesh._diveToZ:_dpz+oppDiveDir*5);
