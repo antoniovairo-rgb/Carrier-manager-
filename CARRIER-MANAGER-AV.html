@@ -66316,21 +66316,39 @@ const getThisWeekMatchday=()=>{
       // Sprint 85: tier guard — solo leghe superiori (non Lega B etc.); club retrocessi esclusi
       let newEuro=null,_euroQualLog83=null;/* [7.8.3] log persistente della qualificazione europea (festeggiamento) */
       const _euroTierOk85=!_pairPre||(_pairPre[0]===(p.club?.lg||"Lega A")&&!playerClubRelegated);
-      if((p.proStatus||"u18")==="pro"&&p.club&&nT>0&&_euroTierOk85){
-        const _epos=sortedForShifts.findIndex(t=>(t.id&&t.id===(p.club?.id||p.club?.n))||(t.n&&t.n===(p.club?.n||p.club?.id)));
+      /* [giro 717 · PO-861 · decisione PO 06/12 09:35 «Decide il piazzamento del club madre»] al RIENTRO dal prestito il posto
+         europeo si calcolava sul piazzamento del club del prestito (p.club) e viaggiava con l'eroe al club madre (misurato:
+         prestito 2° in Liga Anatolica → Coppa dei Campioni giocata col club madre di Liga Oranje). Ora, se l'eroe cambia club
+         perche' il prestito finisce, conta solo il club madre: il suo posto nella classifica della lega dove ha giocato
+         quest'anno (la stessa del tab Classifica: p.standings se e' la lega del prestito, altrimenti calcWorldStandings),
+         con le stesse guardie (solo lega superiore, non retrocesso). Il diritto da campione d'Europa in carica e la Coppa
+         Nazionale vinti col club del prestito restano al club del prestito. Nessun campo nuovo nel salvataggio.
+         Rosso __CPM_NO_G717 = com'era. Guardiano `npm run europa-717`. */
+      const _rientro717=!(typeof window!=='undefined'&&window.__CPM_NO_G717)&&!!_loanReturnClub&&!!nextClub84&&!!p.club&&(nextClub84.id||nextClub84.n)!==(p.club.id||p.club.n);
+      let _euC717=p.club,_sf717=sortedForShifts,_pair717=_pairPre,_tierOk717=_euroTierOk85;
+      if(_rientro717){
+        const _pid717=nextClub84.id||nextClub84.n;
+        const _plg717=((p.leagueOverrides||{})[_pid717])||_loanReturnClub.lg||nextClub84.lg;/* la lega in cui il club madre ha giocato QUESTA stagione */
+        _euC717={..._loanReturnClub,lg:_plg717};
+        _sf717=_plg717===p.club.lg?sortedForShifts:(function(){try{return calcWorldStandings(_plg717,p.season||1,39,p.leagueOverrides||{})||[];}catch(_e){return[];}})();
+        _pair717=_plg717?LEAGUE_PAIRS.find(([u,l])=>u===_plg717||l===_plg717):null;
+        _tierOk717=!_pair717||(_pair717[0]===_plg717&&_newOvPre[_pid717]!==_pair717[1]);
+      }
+      if((p.proStatus||"u18")==="pro"&&_euC717&&_sf717.length>0&&_tierOk717){
+        const _epos=_sf717.findIndex(t=>(t.id&&t.id===(_euC717?.id||_euC717?.n))||(t.n&&t.n===(_euC717?.n||_euC717?.id)));
         // Sprint 86: leghe minori (senza coppia, es. Primeira Liga) top 2; leghe maggiori top 4
-        if(_epos>=0&&_epos<=(_g530()?postiEuropa530(p.club?.lg)-1:(_pairPre?6:1))){/* [giro 530] la regola unica */// 5.50.4: top 7 nelle leghe maggiori (1-4 UCL,5-6 UEL,7 UECL)
-          const _ec=coppaPerPosto763(p.club?.lg,_epos);/* [PO-763] tabella unica posto→coppa */
+        if(_epos>=0&&_epos<=(_g530()?postiEuropa530(_euC717?.lg)-1:(_pair717?6:1))){/* [giro 530] la regola unica */// 5.50.4: top 7 nelle leghe maggiori (1-4 UCL,5-6 UEL,7 UECL)
+          const _ec=coppaPerPosto763(_euC717?.lg,_epos);/* [PO-763] tabella unica posto→coppa */
           const _minP=_ec==="UCL"?78:_ec==="UEL"?62:50;
           const _maxP=_ec==="UCL"?99:_ec==="UEL"?88:74;
           const _epool=CLUBS.filter(c=>((((_newOvPre||{})[c.id])||c.lg)!==(nextClub84?.lg||p.club?.lg||"Lega A"))/* [7.162.0 CAL-F9] override-aware (pool post-rollover) */&&!c.isU18&&c.p>=_minP&&c.p<=_maxP); // Sprint 85: usa nextClub84.lg
-          let _eseed=hashStr((p.club?.id||"x")+"euro"+(newSeason||2));let _er=_eseed;
+          let _eseed=hashStr((_euC717?.id||"x")+"euro"+(newSeason||2));let _er=_eseed;
           const _erd=()=>{_er=((_er*1664525+1013904223)&0xffffffff)>>>0;return _er/0xffffffff;};
           const _eshuf=[..._epool].sort(()=>_erd()-0.5);
           const _gopp=_eshuf.slice(0,3);
           if(_gopp.length>=3){
             newEuro={active:true,competition:_ec,phase:"group",groupOpponents:_gopp,pts:0,groupResults:[],qualified:false,champion:false,eliminated:false,koResults:[],koRound:0};
-            {const _ecFull83={UCL:"Coppa dei Campioni",UEL:"Coppa Europa",UECL:"Coppa Conference"}[_ec]||"Europa";const _small83=(p.club?.p||60)<62;_euroQualLog83=`🌍 QUALIFICAZIONE IN ${_ecFull83.toUpperCase()}!${_small83?` Impresa storica per ${p.club?.n||"il club"}!`:` ${p.club?.n||"Il club"} torna in Europa.`}`;}
+            {const _ecFull83={UCL:"Coppa dei Campioni",UEL:"Coppa Europa",UECL:"Coppa Conference"}[_ec]||"Europa";const _small83=(_euC717?.p||60)<62;_euroQualLog83=`🌍 QUALIFICAZIONE IN ${_ecFull83.toUpperCase()}!${_small83?` Impresa storica per ${_euC717?.n||"il club"}!`:` ${_euC717?.n||"Il club"} torna in Europa.`}`;}
             // Add 6 playable group stage matches to the new season calendar (home+away vs each opponent)
             const _egSlots=[{w:5,h:true},{w:7,h:false},{w:10,h:true},{w:12,h:false},{w:14,h:true},{w:16,h:false}]; // Sprint 138: H-A-H-A-H-A alternation
             _gopp.forEach((opp,i)=>{
@@ -66350,7 +66368,7 @@ const getThisWeekMatchday=()=>{
          dalla classifica: il caso segnalato (13ª in Lega A ma campione d'Europa) restava fuori dall'Europa.
          Se il campionato aveva già dato una coppa MINORE, il diritto la sostituisce e il girone viene
          rigenerato col pool del tier corretto (le 6 gare appena messe a calendario sono scartate). */
-      const _euHold199=(p.euro&&p.euro.champion===true)?({UCL:"UCL",UEL:"UCL",UECL:"UEL"}[p.euro.competition]||null):null;
+      const _euHold199=(!_rientro717&&p.euro&&p.euro.champion===true)?/* [giro 717] il diritto da campione resta al club del prestito */({UCL:"UCL",UEL:"UCL",UECL:"UEL"}[p.euro.competition]||null):null;
       if(_euHold199&&_euroTierOk85&&(p.proStatus||"u18")==="pro"&&p.club){
         const _tier199={UCL:3,UEL:2,UECL:1};
         if(!newEuro||(_tier199[_euHold199]||0)>(_tier199[newEuro.competition]||0)){
@@ -66373,7 +66391,7 @@ const getThisWeekMatchday=()=>{
         }
       }
       // Sprint 99: Coppa Nazionale winner → UEL automatica (se non già in UCL/UEL)
-      const _prevCupChamp99=p.cup?.champion===true;
+      const _prevCupChamp99=!_rientro717&&p.cup?.champion===true;/* [giro 717] la Coppa Nazionale vinta col prestito resta al club del prestito */
       /* [giro 662 · PO-852/853/855] la Coppa Nazionale vale la COPPA EUROPA in tutto, non solo nel nome:
          PO-852 il club da Conference (7°) che vince la coppa aveva solo competition:"UEL", ma le 6 gare del girone restavano
            "UECL" con avversari della fascia Conference (prestigio 50-74) e la notizia diceva «QUALIFICAZIONE IN COPPA CONFERENCE»:
