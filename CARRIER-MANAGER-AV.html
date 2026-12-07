@@ -10762,6 +10762,13 @@ const NAME_BY_NAT={
   "🇧🇪":{first:FIRSTNAMES_FR,last:["Martens","Claes","Wouters","Peeters","Janssens","Maes","Jacobs","Leclercq","Fontaine","Dubois","Simon","Herman","Willems","Lemmens","Raes","Hanssen","De Backer","Vermeulen","Coppens","Verhaegen","Aerts","Goossens","Luyckx","Michiels","Claessens","Thys","Charlier","Franssen","Declercq","Nys"]},
   "🇹🇷":{first:["Can","Burak","Serdar","Aras","Emre","Ozan","Hakan","Cengiz","Orkun","Salih","Baris","Kerem","Haluk","Ferdi","Umut","Çağatay","Zeki","Metin","Ufuk","Altay","Mert","Dorukhan","Taylan","Yunus","Kaan","Ahmet","Mehmet","Ali","Mustafa","Murat","Ibrahim","Ismail","Yusuf","Abdullah","Furkan","Berkay","Tolgay","Oguzhan","Cenk","Sinan","Olcan","Gokhan","Nuri","Selcuk","Hamit","Tuncay","Yildiray","Bulent","Nihat"],last:["Yilmaz","Tosun","Arslan","Turan","Demir","Kabakci","Cigerci","Akbas","Ince","Karaman","Sahin","Aydin","Kaya","Kurt","Celik","Soyer","Caliskan","Yazici","Kokmen","Demirhan","Bozok","Yalcin","Akgül","Altinel","Avci","Babacan","Bakirci","Balta","Baysal","Bayrak","Bayram","Bostanci","Cengiz","Ciftci","Colak","Dogan","Dursun","Erkin","Gunes","Guven","Karaca","Karadeniz","Kerimoglu","Kilicarslan","Koybasi","Kucukdeveci","Mustafa","Onder","Onur","Ozbay","Ozdemir","Ozer","Ozturk","Pekel","Polat","Sarı","Simşek","Teber","Tekdemir","Topal","Tore","Turuc","Ucan","Ucal","Ugur","Uluc","Unsal","Uraz","Uzun","Veysel","Volkan","Yildiz","Yuksel","Zengin","Zeybek"]},
 };
+/* [giro 713 · PO-943] I VIVAI DELLE 22 NAZIONALI DEL MONDIALE A 32. Stanno FUORI da NAME_BY_NAT di proposito: contro368 scorre
+   Object.keys(NAME_BY_NAT) per i cognomi di riserva dei CLUB, e un vivaio nuovo li' cambierebbe i nomi derivati delle rose che esistono.
+   Nomi e cognomi comuni inventati; l'audit (FIRST/LAST) li scansiona come gli altri. nomiNazione713(bandiera): il vivaio di NAME_BY_NAT
+   se c'e', altrimenti quello del giro 713 (proprio o della nazione affine: Uruguay -> Argentina, Stati Uniti -> Inghilterra, ...). */
+const NOMI_NAZ713={"slavo":{first:["Ivan", "Marko", "Petar", "Nikola", "Tomislav", "Dario", "Josip", "Ante", "Mateusz", "Kamil", "Bartosz", "Filip", "Dominik", "Stefan", "Milan", "Bojan", "Damjan", "Jakub", "Krzysztof", "Igor", "Zoran", "Mario"],last:["Kovač", "Horvat", "Babić", "Marić", "Jurić", "Novak", "Pavlović", "Petrović", "Nikolić", "Jelić", "Stanković", "Đorđević", "Kowalczyk", "Nowicki", "Wiśniewski", "Zieliński", "Kamiński", "Mazur", "Krawczyk", "Grabowski", "Vuković", "Lončar", "Radić", "Perić", "Tomić", "Barić", "Matić", "Šimunović", "Lisowski", "Majewski"]},"nordico":{first:["Mads", "Rasmus", "Anders", "Mikkel", "Jonas", "Emil", "Oskar", "Viktor", "Gustav", "Nils", "Erik", "Johan", "Magnus", "Frederik", "Linus", "Henrik", "Sebastian", "Kasper", "Joakim", "Elias"],last:["Nielsen", "Jensen", "Hansen", "Pedersen", "Andersen", "Larsen", "Sørensen", "Rasmussen", "Johansson", "Karlsson", "Lindqvist", "Bergström", "Holm", "Lund", "Dahl", "Nyberg", "Sandberg", "Åberg", "Lindgren", "Ekström", "Mortensen", "Kjærgaard", "Thomsen", "Madsen", "Vestergaard", "Hedlund", "Wahlberg", "Strand", "Engström", "Holmqvist"]},"arabo":{first:["Youssef", "Hamza", "Omar", "Karim", "Mehdi", "Anas", "Ayoub", "Bilal", "Tarek", "Ahmed", "Mostafa", "Amr", "Hossam", "Khaled", "Nabil", "Rachid", "Samir", "Walid", "Ismail", "Adel"],last:["El Amrani", "Benali", "Bennani", "Tazi", "Ouali", "Chakir", "Idrissi", "Alaoui", "Berrada", "Lahlou", "Haddad", "Mansour", "Soufiani", "Abdelaziz", "Shawky", "Rizk", "Saber", "Gamal", "Chraibi", "Fawzy", "El Mansouri", "Bouzid", "Kettani", "Sebti", "Zerouali", "Naciri", "Tahiri", "Farouk", "Lamrani", "Nour"]},"africa":{first:["Moussa", "Ibrahima", "Cheikh", "Pape", "Mamadou", "Abdou", "Chinedu", "Emeka", "Tunde", "Kwame", "Kofi", "Yaw", "Samuel", "Joseph", "Emmanuel", "Junior", "Désiré", "Franck", "Olivier", "Stéphane", "Ikenna", "Daniel"],last:["Diop", "Ndiaye", "Seck", "Fall", "Faye", "Thiam", "Cissé", "Gueye", "Mbaye", "Diallo", "Okafor", "Eze", "Nwosu", "Adeyemi", "Okoro", "Mensah", "Agyeman", "Owusu", "Asante", "Appiah", "Nkoulou", "Mbarga", "Ekotto", "Fotso", "Abena", "Ngono", "Oduya", "Danso", "Ofori", "Nwachukwu"]},"giappone":{first:["Haruto", "Sota", "Yuto", "Riku", "Kaito", "Takumi", "Ren", "Daiki", "Kenta", "Shota", "Ryo", "Yuki", "Hiroki", "Naoki", "Taiga", "Kazuki", "Shun", "Kohei", "Yusuke", "Takeru"],last:["Sato", "Suzuki", "Takahashi", "Tanaka", "Watanabe", "Ito", "Yamamoto", "Nakamura", "Kobayashi", "Saito", "Kato", "Yoshida", "Yamada", "Sasaki", "Matsumoto", "Inoue", "Kimura", "Hayashi", "Shimizu", "Mori", "Ikeda", "Hashimoto", "Ishikawa", "Ogawa", "Fujita", "Okada", "Goto", "Hasegawa", "Murakami", "Kondo"]},"corea":{first:["Min-jun", "Seo-jun", "Do-yun", "Ji-ho", "Ha-jun", "Jun-woo", "Hyun-woo", "Ji-hoon", "Dong-hyun", "Sung-min", "Tae-yang", "Woo-jin", "Jae-won", "Kyung-ho", "Sang-woo", "Young-jae", "Seung-ho", "Chan-woo", "Joon-ho", "Hyun-soo"],last:["Kim", "Lee", "Park", "Choi", "Jung", "Kang", "Cho", "Yoon", "Jang", "Lim", "Han", "Oh", "Seo", "Shin", "Kwon", "Hwang", "Ahn", "Song", "Jeon", "Hong", "Yoo", "Ko", "Moon", "Yang", "Bae", "Baek", "Heo", "Nam", "Noh", "Ha"]}};
+const ALIAS_NAZ713={"🇺🇾":"🇦🇷","🇭🇷":"slavo","🇲🇽":"🇦🇷","🇨🇴":"🇦🇷","🇨🇭":"🇩🇪","🇩🇰":"nordico","🇲🇦":"arabo","🇸🇳":"africa","🇯🇵":"giappone","🇺🇸":"🏴󠁧󠁢󠁥󠁮󠁧󠁿","🇷🇸":"slavo","🇵🇱":"slavo","🇸🇪":"nordico","🇰🇷":"corea","🇳🇬":"africa","🇨🇱":"🇦🇷","🇦🇺":"🏴󠁧󠁢󠁥󠁮󠁧󠁿","🇨🇲":"africa","🇪🇬":"arabo","🇬🇭":"africa","🇨🇦":"🏴󠁧󠁢󠁥󠁮󠁧󠁿"};
+function nomiNazione713(flag){const b=NAME_BY_NAT[flag];if(b)return b;if(typeof window!=="undefined"&&window.__CPM_NO_G713)return null;const a=ALIAS_NAZ713[flag];if(!a)return null;return NAME_BY_NAT[a]||NOMI_NAZ713[a]||null;}
 // ===== Fase 4: Copyright anti-regression validator (centralised, dev-only) =====
 // BRANDS: substring scan on club/league/stadium/record fields. PLAYERS: exact-token scan on name pools.
 const _CR_BRANDS=["Liverpool","Arsenal","Chelsea","Tottenham","Bournemouth","Juventus","Sevilla","Villarreal","Bayern","Dortmund","Wolfsburg","Leverkusen","Schalke","Galatasaray","Fenerbahçe","Beşiktaş","Bundesliga","Eredivisie","Süper Lig","Primeira Liga","Primera División","Segunda División","Pro League","Serie A","Premier League","Ligue 1","Anfield","Wembley","Camp Nou","Bernabéu","San Siro","Old Trafford","Stamford Bridge","Allianz","Signal Iduna","Maradona","Vélodrome",
@@ -10881,7 +10888,7 @@ function _auditCopyrightSafety(){
     if(typeof DERBIES!=="undefined")subScan("DERBY",Object.values(DERBIES).map(d=>d.name));
     Object.values(EURO_COMP_WINNERS||{}).forEach(a=>subScan("EURO",a.map(x=>x.club)));
     Object.entries(LEAGUE_RECORDS||{}).forEach(([k,v])=>{subScan("REC_KEY",[k]);subScan("REC",[v.allTimeScorer,v.seasonRecord]);});
-    Object.values(NAME_BY_NAT||{}).forEach(o=>{eqScan("FIRST",o.first);eqScan("LAST",o.last);});try{eqScan("RIVAL_FIRST",RIVAL_FIRST);eqScan("RIVAL_LAST",RIVAL_LAST);}catch(e){}/* [7.999.160] anche i rivali */
+    Object.values(NAME_BY_NAT||{}).forEach(o=>{eqScan("FIRST",o.first);eqScan("LAST",o.last);});try{Object.values(NOMI_NAZ713).forEach(o=>{eqScan("FIRST",o.first);eqScan("LAST",o.last);});}catch(e){}/* [giro 713] vivai del Mondiale a 32 */try{eqScan("RIVAL_FIRST",RIVAL_FIRST);eqScan("RIVAL_LAST",RIVAL_LAST);}catch(e){}/* [7.999.160] anche i rivali */
     // 5.49.3 — giornali/media: scan delle testate (NEWSPAPERS) e dei giornali dei giornalisti (JOURNALIST_POOL) contro i brand reali
     if(typeof NEWSPAPERS!=="undefined")subScan("NEWS",NEWSPAPERS.map(n=>n.name+" "+(n.short||"")));
     if(typeof JOURNALIST_POOL!=="undefined")subScan("JOURNO",JOURNALIST_POOL.map(j=>j.paper));
@@ -11044,7 +11051,7 @@ function rosaConModulo112(roster,f){const t=moduliTab112()[moduloValido112(f)||"
   return roster.map((r,i)=>{if(!r||i===0||i>10)return r;const q=t[i-1];if(i===10&&r.ln==null)return r;return {...r,role:q.ro,ln:q.ln};});}
 function generateTeamRoster(club,season){
   const nat=club?.nat||"🇮🇹";
-  const names=NAME_BY_NAT[nat]||NAME_BY_NAT["🇮🇹"];
+  const names=nomiNazione713(nat)||NAME_BY_NAT["🇮🇹"];/* [giro 713] le avversarie del Mondiale a 32 hanno il loro vivaio */
   // 11 titolari + 12 panchina = 23 giocatori
   const roles=[
     "Portiere","Difensore","Difensore","Terzino","Terzino","Mediano","Centrocampista","Trequartista","Ala","Ala","Centravanti",
@@ -58154,6 +58161,29 @@ const NAT_DATA={
   "Argentina": {flag:"🇦🇷",col:"#74ACDF",col2:"#fff",opp:"Brasile"},
   "Olanda":    {flag:"🇳🇱",col:"#FF4F00",col2:"#fff",opp:"Germania"},
   "Belgio":    {flag:"🇧🇪",col:"#1a1a1a",col2:"#FDDA24",opp:"Francia"},
+  /* [giro 713 · PO-943] le 22 nazionali del Mondiale a 32: SOLO avversarie (la lista di creazione e' NATIONS di src/05, invariata) */
+  "Uruguay":{flag:"🇺🇾",col:"#5CBFEB",col2:"#fff",opp:"Croazia"},
+  "Croazia":{flag:"🇭🇷",col:"#E4002B",col2:"#fff",opp:"Messico"},
+  "Messico":{flag:"🇲🇽",col:"#006847",col2:"#fff",opp:"Colombia"},
+  "Colombia":{flag:"🇨🇴",col:"#FCD116",col2:"#003893",opp:"Svizzera"},
+  "Svizzera":{flag:"🇨🇭",col:"#D52B1E",col2:"#fff",opp:"Danimarca"},
+  "Danimarca":{flag:"🇩🇰",col:"#C60C30",col2:"#fff",opp:"Marocco"},
+  "Marocco":{flag:"🇲🇦",col:"#C1272D",col2:"#006233",opp:"Senegal"},
+  "Senegal":{flag:"🇸🇳",col:"#00853F",col2:"#FDEF42",opp:"Giappone"},
+  "Giappone":{flag:"🇯🇵",col:"#000080",col2:"#fff",opp:"Stati Uniti"},
+  "Stati Uniti":{flag:"🇺🇸",col:"#0A3161",col2:"#fff",opp:"Serbia"},
+  "Serbia":{flag:"🇷🇸",col:"#C6363C",col2:"#fff",opp:"Polonia"},
+  "Polonia":{flag:"🇵🇱",col:"#fff",col2:"#DC143C",opp:"Svezia"},
+  "Svezia":{flag:"🇸🇪",col:"#FECC02",col2:"#006AA7",opp:"Turchia"},
+  "Turchia":{flag:"🇹🇷",col:"#E30A17",col2:"#fff",opp:"Corea del Sud"},
+  "Corea del Sud":{flag:"🇰🇷",col:"#CD2E3A",col2:"#fff",opp:"Nigeria"},
+  "Nigeria":{flag:"🇳🇬",col:"#008751",col2:"#fff",opp:"Cile"},
+  "Cile":{flag:"🇨🇱",col:"#D52B1E",col2:"#0039A6",opp:"Australia"},
+  "Australia":{flag:"🇦🇺",col:"#FFCD00",col2:"#00843D",opp:"Camerun"},
+  "Camerun":{flag:"🇨🇲",col:"#007A5E",col2:"#FCD116",opp:"Egitto"},
+  "Egitto":{flag:"🇪🇬",col:"#C8102E",col2:"#fff",opp:"Ghana"},
+  "Ghana":{flag:"🇬🇭",col:"#fff",col2:"#000",opp:"Canada"},
+  "Canada":{flag:"🇨🇦",col:"#D80621",col2:"#fff",opp:"Uruguay"},
 };
 const NAT_CLUB_DATA={
   "Italia":{id:"it-nt",a:"ITA",p:82,c:"#003399",c2:"#fff",nat:"🇮🇹"},
@@ -58166,6 +58196,29 @@ const NAT_CLUB_DATA={
   "Argentina":{id:"ar-nt",a:"ARG",p:89,c:"#74ACDF",c2:"#fff",nat:"🇦🇷"},
   "Olanda":{id:"nl-nt",a:"NED",p:78,c:"#FF4F00",c2:"#fff",nat:"🇳🇱"},
   "Belgio":{id:"be-nt",a:"BEL",p:79,c:"#1a1a1a",c2:"#FDDA24",nat:"🇧🇪"},
+  /* [giro 713 · PO-943] avversarie del Mondiale a 32 (solo avversarie: prestigio 71-82, sotto le 10 storiche tranne l'Uruguay) */
+  "Uruguay":{id:"uru-nt",a:"URU",p:82,c:"#5CBFEB",c2:"#fff",nat:"🇺🇾"},
+  "Croazia":{id:"cro-nt",a:"CRO",p:81,c:"#E4002B",c2:"#fff",nat:"🇭🇷"},
+  "Messico":{id:"mex-nt",a:"MEX",p:78,c:"#006847",c2:"#fff",nat:"🇲🇽"},
+  "Colombia":{id:"col-nt",a:"COL",p:78,c:"#FCD116",c2:"#003893",nat:"🇨🇴"},
+  "Svizzera":{id:"sui-nt",a:"SUI",p:78,c:"#D52B1E",c2:"#fff",nat:"🇨🇭"},
+  "Danimarca":{id:"den-nt",a:"DEN",p:79,c:"#C60C30",c2:"#fff",nat:"🇩🇰"},
+  "Marocco":{id:"mar-nt",a:"MAR",p:79,c:"#C1272D",c2:"#006233",nat:"🇲🇦"},
+  "Senegal":{id:"sen-nt",a:"SEN",p:77,c:"#00853F",c2:"#FDEF42",nat:"🇸🇳"},
+  "Giappone":{id:"jpn-nt",a:"JPN",p:77,c:"#000080",c2:"#fff",nat:"🇯🇵"},
+  "Stati Uniti":{id:"usa-nt",a:"USA",p:76,c:"#0A3161",c2:"#fff",nat:"🇺🇸"},
+  "Serbia":{id:"srb-nt",a:"SRB",p:76,c:"#C6363C",c2:"#fff",nat:"🇷🇸"},
+  "Polonia":{id:"pol-nt",a:"POL",p:75,c:"#fff",c2:"#DC143C",nat:"🇵🇱"},
+  "Svezia":{id:"swe-nt",a:"SWE",p:75,c:"#FECC02",c2:"#006AA7",nat:"🇸🇪"},
+  "Turchia":{id:"tur-nt",a:"TUR",p:75,c:"#E30A17",c2:"#fff",nat:"🇹🇷"},
+  "Corea del Sud":{id:"kor-nt",a:"KOR",p:74,c:"#CD2E3A",c2:"#fff",nat:"🇰🇷"},
+  "Nigeria":{id:"nga-nt",a:"NGA",p:74,c:"#008751",c2:"#fff",nat:"🇳🇬"},
+  "Cile":{id:"chi-nt",a:"CHI",p:73,c:"#D52B1E",c2:"#0039A6",nat:"🇨🇱"},
+  "Australia":{id:"aus-nt",a:"AUS",p:72,c:"#FFCD00",c2:"#00843D",nat:"🇦🇺"},
+  "Camerun":{id:"cmr-nt",a:"CMR",p:72,c:"#007A5E",c2:"#FCD116",nat:"🇨🇲"},
+  "Egitto":{id:"egy-nt",a:"EGY",p:72,c:"#C8102E",c2:"#fff",nat:"🇪🇬"},
+  "Ghana":{id:"gha-nt",a:"GHA",p:71,c:"#fff",c2:"#000",nat:"🇬🇭"},
+  "Canada":{id:"can-nt",a:"CAN",p:71,c:"#D80621",c2:"#fff",nat:"🇨🇦"},
 };
 /* [PO-235, 14/10 «Schermata fuori standard» — rosso __CPM_NO_235] LA CONVOCAZIONE IN NAZIONALE NEL KIT DEL GIOCO. Era l'unica
    schermata pre-partita fatta a mano: fondo a gradiente scuro dal colore della nazionale (il titolo bianco ci stava sopra, il
@@ -62405,6 +62458,9 @@ const getThisWeekMatchday=()=>{
       life708:(q)=>{try{return lifeView(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 708] la vita privata VERA su un eroe qualsiasi (guardiano matrimonio-708) *//* [giro 659] legame con la curva VERO */
       persGoals646:(q)=>{try{return persGoals(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 646] gli obiettivi personali VERI su un eroe qualsiasi (guardiano obiettivo-646) */
       goScreen:(sc)=>{try{setScreen(sc);return true;}catch(e){return "error:"+(e&&e.message);}},
+      simEM713:()=>{try{simulateEuroMondialeMatch();return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 713] una gara di Europeo/Mondiale SIMULATA con gli handler veri (guardiano mondiale-713) */
+      pool713:(t)=>{try{return natOppPool(t);}catch(e){return "error:"+(e&&e.message);}},
+      em713:()=>player.euroMondiale||null,
       giudizi372:(o)=>{try{/* [giro 372] solo collaudo: i giudizi del mister calcolati dalle funzioni VERE del gioco sullo stato dato (o = sovrascritture) */
         const q={...player,...(o||{})},out={trust:Math.round(q.coachTrust||60),form:Math.round(q.form||70),morale:Math.round(q.morale||70),role:q.squadRole||null,grado:gradoFiducia372(q.coachTrust||60),barra:GRADINI235.fiducia.p[gradoFiducia372(q.coachTrust||60)],testi:[]};
         const sv=sackView(q);if(sv&&sv.st!=="sack"){const e=esame372(sv,q);out.testi.push({f:"esame",k:e.k,t:e.txt});}
@@ -62622,7 +62678,13 @@ const getThisWeekMatchday=()=>{
   //   Europeo/Coppa delle Nazioni = solo nazioni EUROPEE; Mondiale = pool mondiale.
   const NAT_POOL_EU=["Italia","Spagna","Francia","Germania","Inghilterra","Portogallo","Olanda","Belgio"];
   const NAT_POOL_WORLD=["Italia","Spagna","Francia","Germania","Inghilterra","Portogallo","Olanda","Belgio","Brasile","Argentina"];
-  const natOppPool=(type)=>(type==="Mondiale"?NAT_POOL_WORLD:NAT_POOL_EU);
+  /* [giro 713 · PO-943, scelta PO 07/12 18:24 «32, solo avversarie»] il Mondiale ha 32 nazioni: le 10 di sempre + le 22 avversarie
+     di NAT_CLUB_DATA (src/17). Solo il MONDIALE: Europeo, Coppa delle Nazioni e paese ospitante restano sulle 10 (natOppPool10).
+     Gli avversari di un torneo gia' salvato non cambiano (sono nel salvataggio); i turni KO ancora da sorteggiare pescano dalle 32.
+     Rosso __CPM_NO_G713 = pool di 10. */
+  const NAT_POOL_WORLD32=["Italia","Spagna","Francia","Germania","Inghilterra","Portogallo","Olanda","Belgio","Brasile","Argentina","Uruguay","Croazia","Messico","Colombia","Svizzera","Danimarca","Marocco","Senegal","Giappone","Stati Uniti","Serbia","Polonia","Svezia","Turchia","Corea del Sud","Nigeria","Cile","Australia","Camerun","Egitto","Ghana","Canada"];
+  const natOppPool10=(type)=>(type==="Mondiale"?NAT_POOL_WORLD:NAT_POOL_EU);
+  const natOppPool=(type)=>(type==="Mondiale"&&!(typeof window!=="undefined"&&window.__CPM_NO_G713)?NAT_POOL_WORLD32:natOppPool10(type));
   const _NAT_POOL=NAT_POOL_WORLD;// retro-compat per eventuali riferimenti; i punti caldi ora usano natOppPool(type)
   const natTournamentPatch=(p)=>{
     const wk=p.week||1;const inU18=(p.proStatus||"u18")==="u18";
@@ -62633,7 +62695,7 @@ const getThisWeekMatchday=()=>{
     const _t706=natTorneo706(season,p.nation);/* [giro 706 · PO-915] la cadenza la decide natTorneo706 */
     if(_t706==="Coppa delle Nazioni"&&(p.nationalCaps||0)>=2&&!(p.worldMemory||[]).some(m=>m.type==="nations_cup"&&m.season===season)&&!p.nationsCupQueue?.active&&!(p.euroMondiale?.active&&!p.euroMondiale?.done)){
       const rng=mkRng((p.nation||"Italia")+season);
-      const opps=[...natOppPool(NAT_POOL_EU.includes(p.nation||"Italia")?"Europeo":"Mondiale").filter(n=>n!==(p.nation||"Italia"))].sort(()=>rng()-.5).slice(0,3);/* [6.46.0] Coppa Nazioni = continentale (europee) · [6.74.0 QA-12] per le nazioni extra-europee usa il pool mondiale (Brasile non gioca un torneo di sole europee) */
+      const opps=[...natOppPool10(NAT_POOL_EU.includes(p.nation||"Italia")?"Europeo":"Mondiale").filter(n=>n!==(p.nation||"Italia"))].sort(()=>rng()-.5).slice(0,3);/* [6.46.0] Coppa Nazioni = continentale (europee) · [6.74.0 QA-12] per le nazioni extra-europee usa il pool mondiale (Brasile non gioca un torneo di sole europee) */
       return {patch:{nationsCupQueue:{active:true,opponents:opps,matchIdx:0,pts:0,matches:[],done:false,season}},
         notif:{msg:"🌍 Sei convocato per la Coppa delle Nazioni! Gioca le 3 partite dal tuo profilo.",col:TH.accent,delay:600}};
     }
@@ -62642,7 +62704,7 @@ const getThisWeekMatchday=()=>{
       const emType=_t706;/* [giro 706] era (season%8===0||extra-europea)?Mondiale:Europeo — vedi natTorneo706 *//* [6.74.0 QA-12] una nazione EXTRA-europea (Brasile/Argentina) non può giocare l'«Europeo»: per loro il torneo %4 è SEMPRE il Mondiale (realistico: coppa del mondo ogni 4 stagioni) */
       const rng=mkRng((p.nation||"Italia")+emType+season);
       const shuffled=[...natOppPool(emType).filter(n=>n!==(p.nation||"Italia"))].sort(()=>rng()-.5);/* [6.46.0] Europeo→europee, Mondiale→mondiali */
-      const _hostPool41=natOppPool(emType);
+      const _hostPool41=natOppPool10(emType);/* [giro 713] l'ospitante resta fra le 10 (stadi e seme di sempre) */
       const _host41=_hostPool41[hashStr((p.nation||"Italia")+emType+season+"|host")%Math.max(1,_hostPool41.length)]||"Italia";/* [7.41.0 Sprint 4] il torneo ha una NAZIONE OSPITANTE seedata (può essere anche la tua: torneo in casa!) — le gare si giocano nel suo stadio */
       return {patch:{euroMondiale:{active:true,type:emType,season,phase:"qualificazioni",host:_host41,
         qualOpponents:shuffled.slice(0,2),qualMatchIdx:0,qualPts:0,qualDone:false,qualQualified:false,

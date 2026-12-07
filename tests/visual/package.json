@@ -203,6 +203,7 @@
     "predestinato-649": "node predestinato-649.mjs",
     "stab-nat-trigger": "node stab-nat-trigger-test.mjs",
     "mondiale-706": "node mondiale-706-test.mjs && CPM_ROSSO=1 node mondiale-706-test.mjs",
+    "mondiale-713": "node mondiale-713.mjs",
     "engine-sweep": "node engine-mass-sweep.mjs",
     "def-sweep": "node def-mass-sweep.mjs",
     "tripath-chokepoint": "node tripath-chokepoint-test.mjs",

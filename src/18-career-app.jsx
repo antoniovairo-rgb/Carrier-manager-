@@ -2072,6 +2072,9 @@ const getThisWeekMatchday=()=>{
       life708:(q)=>{try{return lifeView(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 708] la vita privata VERA su un eroe qualsiasi (guardiano matrimonio-708) *//* [giro 659] legame con la curva VERO */
       persGoals646:(q)=>{try{return persGoals(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 646] gli obiettivi personali VERI su un eroe qualsiasi (guardiano obiettivo-646) */
       goScreen:(sc)=>{try{setScreen(sc);return true;}catch(e){return "error:"+(e&&e.message);}},
+      simEM713:()=>{try{simulateEuroMondialeMatch();return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 713] una gara di Europeo/Mondiale SIMULATA con gli handler veri (guardiano mondiale-713) */
+      pool713:(t)=>{try{return natOppPool(t);}catch(e){return "error:"+(e&&e.message);}},
+      em713:()=>player.euroMondiale||null,
       giudizi372:(o)=>{try{/* [giro 372] solo collaudo: i giudizi del mister calcolati dalle funzioni VERE del gioco sullo stato dato (o = sovrascritture) */
         const q={...player,...(o||{})},out={trust:Math.round(q.coachTrust||60),form:Math.round(q.form||70),morale:Math.round(q.morale||70),role:q.squadRole||null,grado:gradoFiducia372(q.coachTrust||60),barra:GRADINI235.fiducia.p[gradoFiducia372(q.coachTrust||60)],testi:[]};
         const sv=sackView(q);if(sv&&sv.st!=="sack"){const e=esame372(sv,q);out.testi.push({f:"esame",k:e.k,t:e.txt});}
@@ -2289,7 +2292,13 @@ const getThisWeekMatchday=()=>{
   //   Europeo/Coppa delle Nazioni = solo nazioni EUROPEE; Mondiale = pool mondiale.
   const NAT_POOL_EU=["Italia","Spagna","Francia","Germania","Inghilterra","Portogallo","Olanda","Belgio"];
   const NAT_POOL_WORLD=["Italia","Spagna","Francia","Germania","Inghilterra","Portogallo","Olanda","Belgio","Brasile","Argentina"];
-  const natOppPool=(type)=>(type==="Mondiale"?NAT_POOL_WORLD:NAT_POOL_EU);
+  /* [giro 713 · PO-943, scelta PO 07/12 18:24 «32, solo avversarie»] il Mondiale ha 32 nazioni: le 10 di sempre + le 22 avversarie
+     di NAT_CLUB_DATA (src/17). Solo il MONDIALE: Europeo, Coppa delle Nazioni e paese ospitante restano sulle 10 (natOppPool10).
+     Gli avversari di un torneo gia' salvato non cambiano (sono nel salvataggio); i turni KO ancora da sorteggiare pescano dalle 32.
+     Rosso __CPM_NO_G713 = pool di 10. */
+  const NAT_POOL_WORLD32=["Italia","Spagna","Francia","Germania","Inghilterra","Portogallo","Olanda","Belgio","Brasile","Argentina","Uruguay","Croazia","Messico","Colombia","Svizzera","Danimarca","Marocco","Senegal","Giappone","Stati Uniti","Serbia","Polonia","Svezia","Turchia","Corea del Sud","Nigeria","Cile","Australia","Camerun","Egitto","Ghana","Canada"];
+  const natOppPool10=(type)=>(type==="Mondiale"?NAT_POOL_WORLD:NAT_POOL_EU);
+  const natOppPool=(type)=>(type==="Mondiale"&&!(typeof window!=="undefined"&&window.__CPM_NO_G713)?NAT_POOL_WORLD32:natOppPool10(type));
   const _NAT_POOL=NAT_POOL_WORLD;// retro-compat per eventuali riferimenti; i punti caldi ora usano natOppPool(type)
   const natTournamentPatch=(p)=>{
     const wk=p.week||1;const inU18=(p.proStatus||"u18")==="u18";
@@ -2300,7 +2309,7 @@ const getThisWeekMatchday=()=>{
     const _t706=natTorneo706(season,p.nation);/* [giro 706 · PO-915] la cadenza la decide natTorneo706 */
     if(_t706==="Coppa delle Nazioni"&&(p.nationalCaps||0)>=2&&!(p.worldMemory||[]).some(m=>m.type==="nations_cup"&&m.season===season)&&!p.nationsCupQueue?.active&&!(p.euroMondiale?.active&&!p.euroMondiale?.done)){
       const rng=mkRng((p.nation||"Italia")+season);
-      const opps=[...natOppPool(NAT_POOL_EU.includes(p.nation||"Italia")?"Europeo":"Mondiale").filter(n=>n!==(p.nation||"Italia"))].sort(()=>rng()-.5).slice(0,3);/* [6.46.0] Coppa Nazioni = continentale (europee) · [6.74.0 QA-12] per le nazioni extra-europee usa il pool mondiale (Brasile non gioca un torneo di sole europee) */
+      const opps=[...natOppPool10(NAT_POOL_EU.includes(p.nation||"Italia")?"Europeo":"Mondiale").filter(n=>n!==(p.nation||"Italia"))].sort(()=>rng()-.5).slice(0,3);/* [6.46.0] Coppa Nazioni = continentale (europee) · [6.74.0 QA-12] per le nazioni extra-europee usa il pool mondiale (Brasile non gioca un torneo di sole europee) */
       return {patch:{nationsCupQueue:{active:true,opponents:opps,matchIdx:0,pts:0,matches:[],done:false,season}},
         notif:{msg:"🌍 Sei convocato per la Coppa delle Nazioni! Gioca le 3 partite dal tuo profilo.",col:TH.accent,delay:600}};
     }
@@ -2309,7 +2318,7 @@ const getThisWeekMatchday=()=>{
       const emType=_t706;/* [giro 706] era (season%8===0||extra-europea)?Mondiale:Europeo — vedi natTorneo706 *//* [6.74.0 QA-12] una nazione EXTRA-europea (Brasile/Argentina) non può giocare l'«Europeo»: per loro il torneo %4 è SEMPRE il Mondiale (realistico: coppa del mondo ogni 4 stagioni) */
       const rng=mkRng((p.nation||"Italia")+emType+season);
       const shuffled=[...natOppPool(emType).filter(n=>n!==(p.nation||"Italia"))].sort(()=>rng()-.5);/* [6.46.0] Europeo→europee, Mondiale→mondiali */
-      const _hostPool41=natOppPool(emType);
+      const _hostPool41=natOppPool10(emType);/* [giro 713] l'ospitante resta fra le 10 (stadi e seme di sempre) */
       const _host41=_hostPool41[hashStr((p.nation||"Italia")+emType+season+"|host")%Math.max(1,_hostPool41.length)]||"Italia";/* [7.41.0 Sprint 4] il torneo ha una NAZIONE OSPITANTE seedata (può essere anche la tua: torneo in casa!) — le gare si giocano nel suo stadio */
       return {patch:{euroMondiale:{active:true,type:emType,season,phase:"qualificazioni",host:_host41,
         qualOpponents:shuffled.slice(0,2),qualMatchIdx:0,qualPts:0,qualDone:false,qualQualified:false,
