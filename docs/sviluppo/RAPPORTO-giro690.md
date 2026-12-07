@@ -61,15 +61,27 @@ prima del fischio. Nient'altro cambia.
 | scivolate-381 a CPU ×4, solo rosso, prima della clip imposta | ✗ S 20 righe da 1 scivolata (il sorteggio): da qui la causa 2 |
 | lentezza-540 a CPU ×3, prima del vivaio | ✗ PC «velo con 38 celle»; telefono verde ×1,17; rosso cade ×3,1 |
 | lentezza-540 a CPU ×3 | ✓ PC ×1,04 (seme 2027) · telefono ×1,00 (seme 2027) · rosso ×6,01, 32 sfocature |
-| BANCO_SCIV | |
-| BANCO_RESP | |
-| BANCO_LENT | |
-| BANCO_PORT | |
+| scivolate-381 sul banco | ✓ verde + rosso, 751 s (S 51/52 righe da 4 scivolate; F rosso 12 corpi oltre 3 s) |
+| respiro-534 sul banco | ✓ macchina x1,21 → CPU x3,31; verde catena 188 ms, rosso 787 ms; 152 s |
+| lentezza-540 sul banco | ✓ PC ×1,06 · telefono ×1,00 · rosso ×5,84 (34 sfocature); 513 s |
+| portiere-525 sul banco | non concluso: la sessione si è fermata a metà corsa (corsa che non vale) |
 | mappa-unica | ✓ |
 | giro-671, deploy-326 (dopo l'unione del 671) | ✓ |
-| TRENINO | |
+| **trenino del giro su GitHub** (corsa 47619203250, commit 272cc371) | respiro-534 ✓ (macchina x1,18 → CPU x3,39; verde 152 ms, rosso 1291) · scivolate-381 ✓ 1106 s · portiere-525 ✓ 1917 s (verde 4 parate 0 difetti, rosso tuffo prima del tiro in 2) · **lentezza-540 ✗**: telefono ✓ ×1,11 (seme 2027 dopo 1941 a 38 celle), rosso cade ×6,86, ma **PC verde 64 → 169 ms (×2,64)** |
+| trenino, il resto | 70 verdi · 5 rossi nuovi fuori dai miei (avvio-233, pressing-143, battito-264 cieco come nel 671, angolo-642, lotteria-191, panchina-293) · 103 rimandati al treno grande (il 682 tocca src/12) |
 
-## Cosa NON cambia
+## Esito sul treno, in breve
+- **respiro-534, scivolate-381, portiere-525: giudicabili sulla macchina lenta** (verdi col verde, rossi col rosso, al primo passaggio
+  sul runner). Una corsa sola: per dirli stabili (regola 8) servono altre corse, che faranno i treni grandi.
+- **lentezza-540: il telefono ora è giudicabile, il PC no.** Sul runner il braccio PC (1280x900) cresce ×2,64 nei soli minuti di gioco
+  fluido, con le sfocature a 1 (non è il difetto del giro 540); sul banco, anche a CPU ×3, resta ×1,04-1,06. La CPU rallentata non lo
+  riproduce, quindi non è lentezza di JavaScript: probabilmente il disegno senza scheda grafica del runner su una tela grande.
+  Non posso confermarlo: i dati per minuto sono nell'artifact della corsa, che da questa sessione non si scarica (rete bloccata).
+  Consiglio: braccio PC «solo banco» finché non si misura sul runner cosa cresce, oppure un giro che lo misuri lì.
+- portiere-525: sul runner **tutte** le partite (8 + 4) si fermano al tetto di parete di 540 s, in hl_result, prima del fischio: il vivaio
+  basta lo stesso, ma la sonda gioca mezze partite. Consiglio: tetto in tempo di gioco o tetto più alto (costo: corse più lunghe).
+
+
 Il gioco, le soglie di tutti e quattro i guardiani, le altre parti dei guardiani, gli altri guardiani. Nessuno è dichiarato «solo banco»:
 tutti e quattro si possono giudicare sulla macchina lenta con gli strumenti nuovi (la prova vera è il trenino del push, sotto).
 
@@ -77,4 +89,7 @@ tutti e quattro si possono giudicare sulla macchina lenta con gli strumenti nuov
 - respiro-534: il riferimento del banco (25 ms) è di questa sessione; sul runner il fattore lo vedremo dalla prima riga «macchina: …».
   Non posso confermare che il lavoro di JavaScript rappresenti bene la lentezza della macchina del treno nel disegno: è un'ipotesi.
 - portiere-525 dura ~32 min sul treno: se il tetto taglia partite, il rimedio è il tetto in tempo di gioco (non fatto, non misurato).
+- Voce nuova: lentezza-540 braccio PC sul runner cresce ×2,64 nel gioco fluido (sfocature a 1, banco piatto anche a CPU ×3): misurare sul runner cosa cresce, o dichiarare il braccio PC «solo banco» (decisione tua).
+- Voce nuova: portiere-525 sul runner tutte le partite fermate dal tetto di parete (540 s) in hl_result prima del fischio.
+- Voce nuova: respiro-534, il riferimento del banco del lavoro fisso varia 23-30 ms fra corse (il runner misura x1,18): valutare il minimo delle prove invece della mediana.
 - Voce nuova: scivolate-381 parte S — gi18/gi19 con esito riuscito danno sempre 0 righe (già scritta dal giro 682).
