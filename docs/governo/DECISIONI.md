@@ -2409,3 +2409,12 @@ Cosa vuol dire: al push del ramo di un giro parte su GitHub un trenino piccolo (
 ### 06/12 01:54 (ora di Roma) — Antonio si tratta sempre col «tu»
 
 Antonio: «Dammi sempre del tu». Vale per la madre, il coordinatore e tutti i giri: scritto nel mandato standard (docs/governo/MANDATO-GIRO.md).
+
+### 06/12 09:35 (ora di Roma) — Rientro dal prestito: l'Europa la decide il club madre (PO-861)
+
+Scelta di Antonio sulla scheda, 06/12 09:35, alla domanda «Quando rientri dal prestito, l'Europa conquistata col club del prestito ti segue?»: «Decide il piazzamento del club madre». Il posto europeo guadagnato col club del prestito non segue l'eroe: al rientro conta solo dove è arrivato il club madre.
+
+### 06/12 17:57 (ora di Roma) — La coda si smaltisce dalla voce più vecchia
+
+Antonio: «cerchiamo adesso, eccetto bug / difetti di smaltire la coda in ordine cronologico dal meno recente al più recente (stanno invecchiando alcune richieste!), non dare priorità sempre alle nuove richieste!». Vale per la scelta dei giri: prima i difetti, poi tutto il resto dalla voce più vecchia. Coincide con l'ordine di `tools/coda-backlog.py` (fasce, poi per arrivo).
+
