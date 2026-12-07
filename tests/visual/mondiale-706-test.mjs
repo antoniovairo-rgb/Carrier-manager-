@@ -35,9 +35,11 @@ const R = await page.evaluate(()=>{
   if(typeof npt!=='function'||typeof cal!=='function') return { fails:['hook natTournamentPatch/natTorneo706 non disponibile'], righe:{} };
   const base=(o)=>({proStatus:'pro',week:20,nation:'Italia',nationalCaps:8,worldMemory:[],euroMondiale:null,nationsCupQueue:null,...o});
   const tipo=(r)=>!r||!r.patch?null:r.patch.euroMondiale?r.patch.euroMondiale.type:r.patch.nationsCupQueue?'Coppa delle Nazioni':'?';
+  /* [giro 723 · PO-961] il torneo della stagione si legge dove nasce: Europeo/Mondiale alle soste (W.8), Coppa delle Nazioni in estate (W.38) */
+  const npt0=npt; const npt723=(pp)=>{const a=npt0({...pp,week:8});return a&&a.patch?a:npt0({...pp,week:38});};
   const righe={}, gaps={};
   for(const nat of ['Italia','Brasile']){
-    const seq=[]; for(let s=1;s<=40;s++){const t=tipo(npt(base({season:s,nation:nat})));seq.push(t);
+    const seq=[]; for(let s=1;s<=40;s++){const t=tipo(npt723(base({season:s,nation:nat})));seq.push(t);
       F(t===cal(s,nat), `${nat} S${s}: trigger ${t} ma calendario ${cal(s,nat)}`);}
     righe[nat]=seq.map((t,i)=>`${i+1}:${t?(t==='Mondiale'?'M':t==='Europeo'?'E':'C'):'-'}`).join(' ');
     const at=(k)=>seq.map((t,i)=>t===k?i+1:null).filter(x=>x!=null);
@@ -51,9 +53,9 @@ const R = await page.evaluate(()=>{
     } else F(at('Europeo').length===0, `Brasile: gioca l'Europeo`);
   }
   // salvataggi vecchi: un torneo in corso blocca l'altro
-  F(npt(base({season:6,nationsCupQueue:{active:true,done:false}}))===null, `S6 con Coppa Nazioni in corso: parte un altro torneo`);
-  F(npt(base({season:5,euroMondiale:{active:true,done:false}}))===null, `S5 con Europeo/Mondiale in corso: parte la Coppa Nazioni`);
-  F(npt(base({season:8,worldMemory:[{type:'euro_mondiale',season:8}]}))===null, `S8 Mondiale gia' giocato: riparte`);
+  F(npt723(base({season:6,nationsCupQueue:{active:true,done:false}}))===null, `S6 con Coppa Nazioni in corso: parte un altro torneo`);
+  F(npt723(base({season:5,euroMondiale:{active:true,done:false}}))===null, `S5 con Europeo/Mondiale in corso: parte la Coppa Nazioni`);
+  F(npt723(base({season:8,worldMemory:[{type:'euro_mondiale',season:8}]}))===null, `S8 Mondiale gia' giocato: riparte`);
   return { fails, righe, gaps };
 });
 console.log(`=== MONDIALE-706 (${ROSSO?'braccio ROSSO, __CPM_NO_G706':'braccio verde'}) ===`);

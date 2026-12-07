@@ -492,7 +492,7 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
     try{if(localStorage.getItem('cpm-pending-mr'))return;}catch(_e3){}
     const _viva=(p,m)=>m.type==="cup"?!!(p.cup&&p.cup.active&&!p.cup.eliminated&&!p.cup.champion)
       :(m.type==="euro"||m.type==="euro_group")?!!(p.euro&&p.euro.active&&!p.euro.eliminated&&!p.euro.champion):false;
-    const _rinv=p=>{const wk=p.week||1;if(wk>(typeof window!=='undefined'&&window.__CPM_NO_G718?37:39))return[];/* [giro 718 PO-863, decisione PO 07/12 13:13 «Recupero giocabile prima della fine»] il tetto W.37 (PO-186) lasciava una gara saltata «in programma» per sempre: ora si rinvia anche alla W.38 e alla settimana di chiusura (W.39, prima del «Chiudi la stagione», che il CTA mostra solo senza gara della settimana). Rosso __CPM_NO_G718 */return(p.calendar||[]).filter(m=>m&&(m.type==="cup"||m.type==="euro"||m.type==="euro_group")&&!m.played&&(m.week||0)<wk&&_viva(p,m)&&!_isStaleMd(p,m));};
+    const _rinv=p=>{const wk=p.week||1;if(wk>((typeof window!=='undefined'&&window.__CPM_NO_G718)||_g723()/* [giro 723 · decisione PO 07/12 22:12 «Tutto simulato»] il recupero W.38/39 del giro 718 e' tolto: oltre la W.37 la gara saltata la chiude chiudiSaltate723 (sotto) */?37:39))return[];/* [giro 718 PO-863, decisione PO 07/12 13:13 «Recupero giocabile prima della fine»] il tetto W.37 (PO-186) lasciava una gara saltata «in programma» per sempre: ora si rinvia anche alla W.38 e alla settimana di chiusura (W.39, prima del «Chiudi la stagione», che il CTA mostra solo senza gara della settimana). Rosso __CPM_NO_G718 */return(p.calendar||[]).filter(m=>m&&(m.type==="cup"||m.type==="euro"||m.type==="euro_group")&&!m.played&&(m.week||0)<wk&&_viva(p,m)&&!_isStaleMd(p,m));};
     if(!_rinv(player).length)return;
     setPlayer(p=>{const r=_rinv(p);if(!r.length)return p;const wk=p.week||1;const ids=new Set(r.map(m=>m.type+"|"+m.matchday+"|"+m.week));
       try{window.__CPM_RINVIO107={n:r.length,voci:r.map(m=>m.type+":"+m.matchday+"@"+m.week)};}catch(_e){}
@@ -504,10 +504,77 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
      settimana: senza questo si arrivava a una «W.40» con un «Vivi la Settimana» in piu' prima di «Chiudi la stagione». Si torna alla W.39
      gia' vissuta. Tocca SOLO una carriera oltre la W.39 con un recupero 107 della W.39 giocato. Rosso __CPM_NO_G718. */
   useEffect(()=>{try{
-    if(typeof window!=='undefined'&&window.__CPM_NO_G718)return;
+    if((typeof window!=='undefined'&&window.__CPM_NO_G718)||_g723())return;/* [giro 723] senza recupero alla W.39 non c'e' una W.40 da riportare indietro */
     const _r40=p=>(p.week||1)>39&&(p.calendar||[]).some(m=>m&&m.rinviata107&&m.week===39&&m.played);
     if(!_r40(player))return;
     setPlayer(p=>_r40(p)?{...p,week:39,weekLived:true}:p);
+  }catch(_e){}},[player]);// eslint-disable-line
+  /* [giro 723 · PO-961, decisione PO 07/12 22:12 «Tutto simulato»: «La gara saltata si simula subito e non c'e' nessun recupero da
+     giocare. Si toglie il recupero del giro 718»] Oltre la W.37 la rete 107 non rinvia piu' (non c'e' settimana per i turni dopo): una gara
+     di Coppa Nazionale o europea rimasta indietro, con la competizione viva, si SIMULA SUBITO senza di te (come il recupero 103 del
+     campionato) e, se si passa, si simulano anche i turni che restano, fino all'eliminazione o al trofeo. Seed fissi: due letture danno
+     lo stesso esito. Mai con un risultato al fischio in attesa. Testimone window.__CPM_SALT723. Rosso __CPM_NO_G723 (torna il recupero 718). */
+  const chiudiSaltate723=(p)=>{
+    const wk=p.week||1;if(wk<38||(p.proStatus||"u18")==="u18")return null;
+    const _cupV=!!(p.cup&&p.cup.active&&!p.cup.eliminated&&!p.cup.champion);
+    const _eurV=!!(p.euro&&p.euro.active&&!p.euro.eliminated&&!p.euro.champion);
+    const salt=(p.calendar||[]).filter(m=>m&&!m.played&&(m.week||0)<wk&&((m.type==="cup"&&_cupV)||((m.type==="euro"||m.type==="euro_group")&&_eurV))&&!_isStaleMd(p,m));
+    if(!salt.length)return null;
+    const sn=p.season||1,pId=p.club?.id||p.club?.n;let q={...p};const righe=[];
+    const club=(id,n)=>CLUBS.find(c=>c.id===id)||CLUBS.find(c=>c.n===n||c.n===id)||{id:id||n,n:n||id||"Avversario",p:70,a:String(n||id||"AVV").slice(0,3).toUpperCase(),c:"#888888",c2:"#ffffff"};
+    const sim=(opp,home,k)=>simulateMatch(p.club,opp,p.ovr||65,!!home,(hashStr("salt723|"+sn+"|"+k)>>>0)||1,p.clubPrestigeShifts||{},{motore:true,giocatore:null});
+    const segna=(cal,m,r)=>cal.map(x=>x===m?{...x,played:true,simulated:true,simulata723:true,result:r}:x);
+    const vc=salt.find(m=>m.type==="cup");
+    if(vc){
+      const CRN=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
+      let cup={...q.cup},cal=q.calendar,round=cup.round||vc.cupRound||1,opp=club(vc.opponentId,vc.opponentName),home=vc.isHome,voce=vc,tr=q.trophies||[];
+      for(let g=0;g<5;g++){
+        const r=sim(opp,home,"cup|"+round);const won=r.won||(r.drew&&koShootoutWin(p,"cupko723|"+sn+"|"+round));const pen=!r.won&&r.drew&&won;
+        if(voce)cal=segna(cal,voce,{homeScore:r.homeScore,awayScore:r.awayScore,won,drew:r.drew});
+        const cm=_simCupOtherMatches(cup,pId,opp.id||opp.n,won,r.homeScore,r.awayScore);
+        cup={...cup,round:round+1,nextWeek:null,eliminated:!won,champion:won&&round===4,results:[...(cup.results||[]),{round,name:CRN[round]||`R${round}`,opponent:opp.n,homeScore:r.homeScore,awayScore:r.awayScore,won,penalties:pen,simulata723:true}],cupBracketMatches:{...(cup.cupBracketMatches||{}),[cm.roundKey]:cm.bracketMatches},cupSurvivors:cm.nextSurvivors,...(won&&round===4?{winnerId:pId}:{})};
+        righe.push(`Coppa · ${CRN[round]||"turno"} vs ${opp.n} ${r.homeScore}-${r.awayScore}${pen?" dcr":""} (${won?(round===4?"COPPA VINTA":"passa"):"eliminati"})`);
+        if(!won){const rem=_simCupRemainder(cup);cup={...cup,cupBracketMatches:rem.cupBracketMatches,winnerId:rem.winnerId};break;}
+        if(round>=4){tr=[...tr,{season:sn,club:p.club?.n,league:"Coppa",type:"cup"}];break;}
+        const sv=(cm.nextSurvivors||[]).filter(id=>id!==pId);if(!sv.length)break;
+        const nid=sv[(hashStr("salt723n|"+sn+"|"+round)>>>0)%sv.length];round++;opp=club(nid,nid);home=((hashStr("kocup723|"+sn+"|"+round)>>>0)%2)===0;voce=null;
+      }
+      q={...q,cup,calendar:cal,trophies:tr};
+    }
+    if(salt.some(m=>m.type==="euro"||m.type==="euro_group")){
+      let e={...q.euro},cal=q.calendar,tr=q.trophies||[];const comp=e.competition||"UCL";const sig=(typeof euroSig==="function"&&euroSig(comp))||"Coppa europea";
+      salt.filter(m=>m.type==="euro_group").forEach((m,i)=>{const o=m.opponentData||club(m.opponentId,m.opponentName);const r=sim(o,m.isHome,"eg|"+(m.matchday||i));
+        cal=segna(cal,m,{homeScore:r.homeScore,awayScore:r.awayScore,won:r.won,drew:r.drew});
+        e={...e,groupResults:[...(e.groupResults||[]),{opp:o.n,oppCol:o.c,home:!!m.isHome,won:r.won,drew:r.drew,hs:r.homeScore,as:r.awayScore}],pts:(e.pts||0)+(r.won?3:r.drew?1:0)};
+        righe.push(`${sig} · girone vs ${o.n} ${r.homeScore}-${r.awayScore}`);});
+      if(e.phase==="group"){const k=euroGroupKOPatch({...q,euro:e,calendar:cal});if(k&&k.euro){e=k.euro;if(k.calendar)cal=k.calendar;}}
+      const NX={r16:"quarti",quarti:"sf",sf:"final",final:"champion"};const NOM={r16:"Ottavi di Finale",quarti:"Quarti di Finale",sf:"Semifinale",final:"Finale"};
+      let voce=(cal||[]).find(m=>m&&m.type==="euro"&&!m.played&&(m.week||0)<wk);let ph=voce?(voce.euroPhase||e.phase||"r16"):e.phase;
+      let opp=voce?(voce.opponentData||club(voce.opponentId,voce.opponentName)):null,home=voce?voce.isHome:true;
+      for(let g=0;g<5&&NX[ph]&&!e.eliminated&&!e.champion;g++){
+        if(!opp){const fac=[...(e.groupOpponents||[]).flatMap(o=>[o.id,o.n]),...(e.koResults||[]).flatMap(r=>[r.oppId,r.opp,r.opponent])].filter(Boolean);
+          const pool=CLUBS.filter(c=>((((p.leagueOverrides||{})[c.id])||c.lg)!==(p.club?.lg||"Lega A"))&&!c.isU18&&c.p>=(comp==="UCL"?80:62)&&!fac.includes(c.id)&&!fac.includes(c.n));
+          opp=pool.length?pool[(hashStr("salt723e|"+sn+"|"+ph)>>>0)%pool.length]:club("x","Avversario");home=((hashStr("kov723|"+sn+"|"+ph)>>>0)%2)===0;}
+        const r=sim(opp,home,"ek|"+ph);const won=r.won||(r.drew&&koShootoutWin(p,"euroko723|"+sn+"|"+ph));const pen=!r.won&&r.drew&&won;
+        if(voce)cal=segna(cal,voce,{homeScore:r.homeScore,awayScore:r.awayScore,won,drew:r.drew});
+        const kor=[...(e.koResults||[]),{phase:ph,oppId:opp.id,opp:opp.n,opponent:opp.n,homeScore:r.homeScore,awayScore:r.awayScore,won,penalties:pen,simulata723:true}];
+        const nx=won?NX[ph]:"eliminated";
+        e={...e,phase:nx,koResults:kor,koRound:kor.length,champion:nx==="champion",eliminated:!won};
+        righe.push(`${sig} · ${NOM[ph]||ph} vs ${opp.n} ${r.homeScore}-${r.awayScore}${pen?" dcr":""} (${!won?"eliminati":nx==="champion"?"TROFEO":"passa"})`);
+        if(nx==="champion")tr=[...tr,{season:sn,club:p.club?.n,league:comp,type:"euro"}];
+        ph=nx;opp=null;voce=null;
+      }
+      q={...q,euro:e,calendar:cal,trophies:tr};
+    }
+    return{p:q,righe};
+  };
+  useEffect(()=>{try{
+    if(!_g723())return;
+    try{if(localStorage.getItem('cpm-pending-mr'))return;}catch(_e3){}
+    if(!chiudiSaltate723(player))return;
+    setPlayer(p=>{const r=chiudiSaltate723(p);if(!r)return p;
+      try{window.__CPM_SALT723={n:r.righe.length,righe:r.righe,week:p.week||1};}catch(_e){}
+      return{...r.p,log:[`📋 Gara di coppa saltata, simulata senza di te (non c'e' recupero a fine stagione): ${r.righe.join(" · ")}.`,...(p.log||[])].slice(0,60)};});
   }catch(_e){}},[player]);// eslint-disable-line
   /* [7.999.104 PO-181] IL GIRONE DELL'EUROPEO/MONDIALE SI APRE DALLO STATO, NON DA UNA STRADA. La transizione qualificazioni→girone
      stava solo in doAdvanceWeek (weekVal===24): se la W.24 si attraversava giocando o simulando la gara di club (simulateAndAdvance,
@@ -522,7 +589,7 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
     setPlayer(p=>{const e=p.euroMondiale;if(!e||e.phase!=="qualificazioni"||!e.qualDone||(p.week||1)<24)return p;
       return _q?{...p,euroMondiale:{...e,phase:"group"}}
         :{...p,worldMemory:[...(p.worldMemory||[]),{type:"euro_mondiale",season:p.season||1,type_em:e.type,won:false}].slice(-40),euroMondiale:{...e,phase:"done",done:true,eliminated:true,active:false}};});
-    setTimeout(()=>notify(_q?`🌍 ${em.type||"Torneo"} — Qualificati! Il torneo comincia. Gioca i gironi dal pannello Nazione.`:`😔 ${em.type||"Torneo"} — Non qualificati. Riprova tra 4 stagioni.`,_q?TH.success:TH.danger),500);
+    setTimeout(()=>notify(_q?(_g723()?`🌍 ${em.type||"Torneo"} — Qualificati! La fase finale si gioca in estate, dopo il campionato.`:`🌍 ${em.type||"Torneo"} — Qualificati! Il torneo comincia. Gioca i gironi dal pannello Nazione.`):`😔 ${em.type||"Torneo"} — Non qualificati. Riprova tra 4 stagioni.`,_q?TH.success:TH.danger),500);
   }catch(_e){}},[player]);// eslint-disable-line
   const _playingMdRef=useRef(null);
   /* [P0 #4 · audit forense] UNA SOLA INTENZIONE DELL'UTENTE = UNA SOLA APPLICAZIONE.
@@ -1206,7 +1273,25 @@ const _mdMatchesCtx=(ctx,md)=>{
    pulsante principale e «Continua» lanciavano ancora la gara della Nazionale, e startEuroMondialeMatch rispondeva soltanto «attendi la
    prossima fase»: nessuna via per arrivare alla W.24. Il torneo IN ATTESA non comanda il pulsante: si gioca il club e si avanza.
    Rosso __CPM_NO181. */
-const _emInAttesa=em=>!!(em&&em.active&&!em.done&&em.phase==="qualificazioni"&&em.qualDone&&!(typeof window!=='undefined'&&window.__CPM_NO181));
+/* [giro 723 · PO-961, scelte di Antonio 07/12 22:10-22:12] I TORNEI DELLA NAZIONALE IN ESTATE. Prima: qualificazioni (2 gare) dalla W.20,
+   girone dalla W.24 e fase finale giocati IN MEZZO alla stagione del club (stessa settimana: Nazionale e poi club), Coppa delle Nazioni
+   dalla W.20. Ora: (1) Europeo, Mondiale e Coppa delle Nazioni si giocano in ESTATE, dopo l'ultima settimana di club (estate723: W.39,
+   la settimana di chiusura, prima di «Chiudi la stagione»): club e Nazionale mai nella stessa settimana; (2) le qualificazioni sono una
+   gara per sosta della Nazionale (SOSTE723, la stessa tabella delle soste del CT) e la qualificazione i si gioca dalla sua sosta; in
+   estate solo la fase finale. Un torneo di un salvataggio vecchio (avviato alla W.20, senza qualWeeks) tiene le sue qualificazioni
+   libere ma la fase finale aspetta l'estate: niente si perde. UNA regola, letta da comando, «Continua», salto e riquadri.
+   Rosso __CPM_NO_G723 = calendario di prima (e recupero del giro 718). */
+const SOSTE723=[9,19,28,35];
+const _g723=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G723);
+const estate723=p=>!!p&&(p.week||1)>38;
+const _ncqInAttesa=(q,p)=>!!(q&&q.active&&!q.done&&_g723()&&p&&!estate723(p));
+const _emInAttesa=(em,p)=>{
+  if(_g723()&&p&&em&&em.active&&!em.done){
+    if(em.phase==="qualificazioni"&&!em.qualDone){const qw=em.qualWeeks;if(!qw)return false;if(estate723(p))return true;return (p.week||1)<(qw[em.qualMatchIdx||0]||0);}
+    return !estate723(p);
+  }
+  return !!(em&&em.active&&!em.done&&em.phase==="qualificazioni"&&em.qualDone&&!(typeof window!=='undefined'&&window.__CPM_NO181));
+};
 const _mdSameVenue=(ih,md)=>(ih==null||!md||md.isHome==null||(!!md.isHome)===(!!ih));
 const _isStaleMd=(p,md)=>{try{
     if(!p||!md||md.played)return false;
@@ -1828,9 +1913,9 @@ const getThisWeekMatchday=()=>{
     if(!player.weekLived){liveCurrentWeek();return;}
     // Sprint 158: national match priority routing
     const _ncq2=player.nationsCupQueue;
-    if(_ncq2?.active&&!_ncq2?.done){startNationsCupMatch();return;}
+    if(_ncq2?.active&&!_ncq2?.done&&!_ncqInAttesa(_ncq2,player)){startNationsCupMatch();return;}
     const _em2=player.euroMondiale;
-    if(_em2?.active&&!_em2?.done&&!_emInAttesa(_em2)){startEuroMondialeMatch();return;}
+    if(_em2?.active&&!_em2?.done&&!_emInAttesa(_em2,player)){startEuroMondialeMatch();return;}
     const md=getThisWeekMatchday();
     if(md){if(openingGate())return;setSimula302(simula===true);setShowMatchPrompt(md);return;} // always ask: Gioca / Simula / Annulla · [7.16.0] W1 vincolante: niente prompt partita con interazioni d'apertura pendenti
     doAdvanceWeek();
@@ -1951,7 +2036,7 @@ const getThisWeekMatchday=()=>{
     if(openingPending().length)return "prima avvia la stagione";
     if((player.week||1)>38)return "stagione finita";
     const _nq=player.nationsCupQueue,_em=player.euroMondiale;
-    if((_nq&&_nq.active&&!_nq.done)||(_em&&_em.active&&!_em.done&&!_emInAttesa(_em)))return "prima la Nazionale";
+    if((_nq&&_nq.active&&!_nq.done&&!_ncqInAttesa(_nq,player))||(_em&&_em.active&&!_em.done&&!_emInAttesa(_em,player)))return "prima la Nazionale";
     if(richiamo198||svinc198)return "chiudi prima la finestra aperta";/* [giro 198] */
     if(coachModal&&!coachModal.chosen&&!no249())return "chiudi prima la finestra aperta";/* [giro 249, dubbio 8 del 238 — rosso __CPM_NO_G249] «Il mister ti cerca» copre il tasto: spento col suo motivo, non acceso con motivo nullo */
     if(weekLiveModal||showMatchPrompt||transferOffer||negoModal||agentIntro||milestoneModal||careerMomentModal||presEvent||ritiroEvent||interviewModal||monthlyReviewModal||nationalCallupData)return "chiudi prima la finestra aperta";
@@ -2007,7 +2092,7 @@ const getThisWeekMatchday=()=>{
        if((_card||_ck)&&_saltaVisti163.current!==_k){_saltaVisti163.current=_k;return _saltaStop163("mercato");}}
       if(nationalCallupData)return _saltaStop163("chiamata");
       const _nq=player.nationsCupQueue,_em=player.euroMondiale;
-      if((_nq&&_nq.active&&!_nq.done)||(_em&&_em.active&&!_em.done&&!_emInAttesa(_em)))return _saltaStop163("chiamata");
+      if((_nq&&_nq.active&&!_nq.done&&!_ncqInAttesa(_nq,player))||(_em&&_em.active&&!_em.done&&!_emInAttesa(_em,player)))return _saltaStop163("chiamata");
       if(interviewModal){
         /* [giro 194 · PO-405] l'intervista SETTIMANALE non ferma piu' la corsa: risponde da sola col tono abituale (stessi effetti di
            una scelta, sulle due domande), chiude la prima pagina e la elenca fra le «Scelte fatte da solo». Le altre interviste fermano. */
@@ -2162,8 +2247,8 @@ const getThisWeekMatchday=()=>{
         if(screen==="seasonEnd"||screen==="seasonAwards")return "seasonEnd";
         /* [7.999.43 imbracatura per il collaudo massivo delle carriere] con window.__CPM_SIM_NAT=1 la partita della Nazionale si SIMULA con
            la funzione del bottone «Simula» (stessa del gioco) invece di fermarsi: senza, il banco doveva chiudere i tornei d'ufficio. Spento = identico a prima. */
-        if(player.euroMondiale?.active&&!player.euroMondiale?.done&&!_emInAttesa(player.euroMondiale)){if(typeof window!=='undefined'&&window.__CPM_SIM_NAT){simulateEuroMondialeMatch();return "nat:euroMondiale";}return "blocked:euroMondiale";}
-        if(player.nationsCupQueue?.active&&!player.nationsCupQueue?.done){if(typeof window!=='undefined'&&window.__CPM_SIM_NAT){simulateNationsCupMatch();return "nat:nationsCup";}return "blocked:nationsCup";}
+        if(player.euroMondiale?.active&&!player.euroMondiale?.done&&!_emInAttesa(player.euroMondiale,player)){if(typeof window!=='undefined'&&window.__CPM_SIM_NAT){simulateEuroMondialeMatch();return "nat:euroMondiale";}return "blocked:euroMondiale";}
+        if(player.nationsCupQueue?.active&&!player.nationsCupQueue?.done&&!_ncqInAttesa(player.nationsCupQueue,player)){if(typeof window!=='undefined'&&window.__CPM_SIM_NAT){simulateNationsCupMatch();return "nat:nationsCup";}return "blocked:nationsCup";}
         if(openingPending().length){window.__CPM_CAREER.resolveOpening();return "opening-resolved";}/* [7.16.0] W1 vincolante: il sim risolve le interazioni d'apertura come farebbe l'utente */
         if(!player.weekLived){liveCurrentWeek();return "lived";}
         if(getThisWeekMatchday()){simulateAndAdvance();return "simulated";}
@@ -2203,7 +2288,7 @@ const getThisWeekMatchday=()=>{
       staleMd:(p2,md)=>{try{return _isStaleMd(p2||player,md);}catch(e){return "error:"+(e&&e.message);}}, /* [7.418.0] il rilevatore UNICO delle voci stantie, esposto per il guardiano della partita-gia'-giocata */
       mdRef:()=>{try{const r=_playingMdRef.current;return r?{matchday:r.matchday,type:r.type||null,oppId:r.oppId||null,isHome:!!r.isHome}:null;}catch(e){return "error:"+(e&&e.message);}}, /* [P0 #3] la gara di CLUB attualmente aperta: senza questa sonda il guardiano del ciclo di vita misurerebbe solo gli effetti, non la causa */
       resolveOpening:()=>{try{setPlayer(p=>{const sn=p.season||1;return{...p,campDone:true,presidentModalSeason:sn,jerseyNumSeason:sn,drawSeen:sn,mercatoSeen:sn,presentSeason:sn,...(((p.proStatus||"u18")==="pro"&&sn>=2&&(!p.seasonPledge||p.seasonPledge.season!==sn))?{seasonPledge:{season:sn,tone:"equilibrato"}}:{})};});return true;}catch(e){return "error:"+(e&&e.message);}}, // [7.16.0] risoluzione minima (flag, +drawSeen per i sorteggi) delle interazioni d'apertura per l'harness · [7.147.0] +mercatoSeen
-      natTorneo706:(s,n)=>natTorneo706(s,n),natTournamentPatch:(p)=>{try{return natTournamentPatch(p);}catch(e){return "error:"+(e&&e.message);}}, // [6.32.0 STAB-2] espone l'helper trigger tornei Nazionali per la suite career-invariants
+      natTorneo706:(s,n)=>natTorneo706(s,n),emInAttesa723:(em,pp)=>_emInAttesa(em,pp),ncqInAttesa723:(q,pp)=>_ncqInAttesa(q,pp),chiudiSaltate723:(pp)=>{try{const r=chiudiSaltate723(pp);return r?{righe:r.righe,cup:r.p.cup,euro:r.p.euro,trophies:r.p.trophies}:null;}catch(e){return "error:"+(e&&e.message);}},/* [giro 723] banco */natTournamentPatch:(p)=>{try{return natTournamentPatch(p);}catch(e){return "error:"+(e&&e.message);}}, // [6.32.0 STAB-2] espone l'helper trigger tornei Nazionali per la suite career-invariants
       weeklyEconomyFields:(p)=>{try{return weeklyEconomyFields(p);}catch(e){return "error:"+(e&&e.message);}},
       weeklyStaffRel:(p)=>{try{return weeklyStaffRel(p);}catch(e){return "error:"+(e&&e.message);}},/* [PO-281] sonda reazioni dei beni */
       chiudiInvestimenti:(r,p)=>{try{return chiudiInvestimenti281(r,p);}catch(e){return "error:"+(e&&e.message);}},/* [PO-281] sonda chiusura unica */
@@ -2311,29 +2396,33 @@ const getThisWeekMatchday=()=>{
   const _NAT_POOL=NAT_POOL_WORLD;// retro-compat per eventuali riferimenti; i punti caldi ora usano natOppPool(type)
   const natTournamentPatch=(p)=>{
     const wk=p.week||1;const inU18=(p.proStatus||"u18")==="u18";
-    if(inU18||wk!==20)return null;
+    const _e723=_g723();/* [giro 723 · PO-961] prima: solo alla W.20. Ora l'Europeo/Mondiale apre le qualificazioni alle soste che restano
+       (dalla W.8, una gara per sosta), la Coppa delle Nazioni parte all'arrivo dell'estate (chiusura della W.38) */
+    if(inU18||(!_e723&&wk!==20))return null;
     const season=p.season||1;
+    const _qw723=_e723?SOSTE723.filter(x=>x>wk):null;
     const mkRng=(s)=>{let sr=hashStr(s);return ()=>{sr=((sr*1664525+1013904223)&0xffffffff)>>>0;return sr/0xffffffff;};};
     // Coppa delle Nazioni — ogni 2 stagioni pro (skip negli anni Euro/Mondiale)
     const _t706=natTorneo706(season,p.nation);/* [giro 706 · PO-915] la cadenza la decide natTorneo706 */
-    if(_t706==="Coppa delle Nazioni"&&(p.nationalCaps||0)>=2&&!(p.worldMemory||[]).some(m=>m.type==="nations_cup"&&m.season===season)&&!p.nationsCupQueue?.active&&!(p.euroMondiale?.active&&!p.euroMondiale?.done)){
+    if(_t706==="Coppa delle Nazioni"&&(!_e723||wk>=38)&&(p.nationalCaps||0)>=2&&!(p.worldMemory||[]).some(m=>m.type==="nations_cup"&&m.season===season)&&!p.nationsCupQueue?.active&&!(p.euroMondiale?.active&&!p.euroMondiale?.done)){
       const rng=mkRng((p.nation||"Italia")+season);
       const opps=[...natOppPool10(NAT_POOL_EU.includes(p.nation||"Italia")?"Europeo":"Mondiale").filter(n=>n!==(p.nation||"Italia"))].sort(()=>rng()-.5).slice(0,3);/* [6.46.0] Coppa Nazioni = continentale (europee) · [6.74.0 QA-12] per le nazioni extra-europee usa il pool mondiale (Brasile non gioca un torneo di sole europee) */
       return {patch:{nationsCupQueue:{active:true,opponents:opps,matchIdx:0,pts:0,matches:[],done:false,season}},
-        notif:{msg:"🌍 Sei convocato per la Coppa delle Nazioni! Gioca le 3 partite dal tuo profilo.",col:TH.accent,delay:600}};
+        notif:{msg:_e723?"🌍 Estate: sei convocato per la Coppa delle Nazioni! Il campionato e' finito, 3 partite con la Nazionale prima della nuova stagione.":"🌍 Sei convocato per la Coppa delle Nazioni! Gioca le 3 partite dal tuo profilo.",col:TH.accent,delay:600}};
     }
     // Europeo/Mondiale — ogni 4 stagioni pro (qualificazioni a W20)
-    if((_t706==="Mondiale"||_t706==="Europeo")&&(p.nationalCaps||0)>=3&&!p.euroMondiale?.active&&!(p.worldMemory||[]).some(m=>m.type==="euro_mondiale"&&m.season===season)&&!(p.nationsCupQueue?.active&&!p.nationsCupQueue?.done)){
+    if((_t706==="Mondiale"||_t706==="Europeo")&&(!_e723||(wk>=8&&_qw723.length>0))&&(p.nationalCaps||0)>=3&&!p.euroMondiale?.active&&!(p.worldMemory||[]).some(m=>m.type==="euro_mondiale"&&m.season===season)&&!(p.nationsCupQueue?.active&&!p.nationsCupQueue?.done)){
       const emType=_t706;/* [giro 706] era (season%8===0||extra-europea)?Mondiale:Europeo — vedi natTorneo706 *//* [6.74.0 QA-12] una nazione EXTRA-europea (Brasile/Argentina) non può giocare l'«Europeo»: per loro il torneo %4 è SEMPRE il Mondiale (realistico: coppa del mondo ogni 4 stagioni) */
       const rng=mkRng((p.nation||"Italia")+emType+season);
       const shuffled=[...natOppPool(emType).filter(n=>n!==(p.nation||"Italia"))].sort(()=>rng()-.5);/* [6.46.0] Europeo→europee, Mondiale→mondiali */
       const _hostPool41=natOppPool10(emType);/* [giro 713] l'ospitante resta fra le 10 (stadi e seme di sempre) */
       const _host41=_hostPool41[hashStr((p.nation||"Italia")+emType+season+"|host")%Math.max(1,_hostPool41.length)]||"Italia";/* [7.41.0 Sprint 4] il torneo ha una NAZIONE OSPITANTE seedata (può essere anche la tua: torneo in casa!) — le gare si giocano nel suo stadio */
+      const _nq723=_e723?_qw723.length:2;/* [giro 723] una qualificazione per sosta rimasta (4 se il torneo si apre prima della W.9) */
       return {patch:{euroMondiale:{active:true,type:emType,season,phase:"qualificazioni",host:_host41,
-        qualOpponents:shuffled.slice(0,2),qualMatchIdx:0,qualPts:0,qualDone:false,qualQualified:false,
-        groupOpponents:shuffled.slice(2,5),groupMatchIdx:0,groupPts:0,groupMatches:[],
+        qualOpponents:shuffled.slice(0,_nq723),qualMatchIdx:0,qualPts:0,qualDone:false,qualQualified:false,...(_e723?{qualWeeks:_qw723}:{}),
+        groupOpponents:shuffled.slice(_nq723,_nq723+3),groupMatchIdx:0,groupPts:0,groupMatches:[],
         koPhase:null,koOpponent:null,koResults:[],qualified:false,champion:false,eliminated:false,done:false}},
-        notif:{msg:`🌍 ${emType} — Qualificazioni! 2 partite per staccare il pass. Gioca dal pannello Nazione.`,col:TH.accent,delay:600}};
+        notif:{msg:_e723?`🌍 ${emType} — Qualificazioni! ${_nq723} ${_nq723===1?"partita":"partite"}, una per sosta della Nazionale (sett. ${_qw723.join(", ")}). La fase finale si gioca in estate, dopo il campionato.`:`🌍 ${emType} — Qualificazioni! 2 partite per staccare il pass. Gioca dal pannello Nazione.`,col:TH.accent,delay:600}};
     }
     return null;
   };
@@ -4288,7 +4377,7 @@ const getThisWeekMatchday=()=>{
      torneo, turno, gara del club che segue), e la usano entrambi. Stesso ordine di handleContinua. */
   const prossimaNazionale131=()=>{
     const _ncq=player.nationsCupQueue;
-    if(_ncq?.active&&!_ncq?.done){
+    if(_ncq?.active&&!_ncq?.done&&!_ncqInAttesa(_ncq,player)){
       const _ncOpp=(_ncq.opponents||[])[_ncq.matchIdx||0]||"?";
       const _ncIdx=_ncq.matchIdx||0;
       const _clubMd=getThisWeekMatchday();
@@ -4301,7 +4390,7 @@ const getThisWeekMatchday=()=>{
         label:`🌍 Gioca vs ${_ncOpp} — Coppa Nazioni`,sub:`${_ncFin700?"FINALE":_turno} · ${_ncq.pts||0}pt${_clubMd?` · poi: ${poiWN137(_clubMd.opponentName,_clubMd.week)}`:""}`,color:TH.txBlue,action:"nationsCup"};
     }
     const _em=player.euroMondiale;
-    if(_em?.active&&!_em?.done&&!_emInAttesa(_em)){
+    if(_em?.active&&!_em?.done&&!_emInAttesa(_em,player)){
       const _emType=_em.type||"Torneo";
       const _clubMd=getThisWeekMatchday();
       if(_em.phase==="qualificazioni"&&!_em.qualDone){
@@ -4494,7 +4583,8 @@ const getThisWeekMatchday=()=>{
       const _qIdx=(_emQ.qualMatchIdx||0)+1;
       const _qPts=(_emQ.qualPts||0)+(result.won?3:result.drew?1:0);
       const _qAllDone=_qIdx>=(_emQ.qualOpponents||[]).length;
-      const _qQualified=_qAllDone&&_qPts>=3;
+      const _qQualified=_qAllDone&&_qPts>=(_g723()?Math.max(3,Math.ceil((_emQ.qualOpponents||[]).length*1.5)):3);/* [giro 723] la meta' dei punti in palio (3 su 2 gare come prima, 6 su 4) */
+      const _qNext723=_g723()&&_emQ.qualWeeks?_emQ.qualWeeks[_qIdx]:null;
       setPlayer(p=>{
         const em=p.euroMondiale||{};
         return{...p,fatigue:clamp((p.fatigue||0)+(result.simulated?0:rng(6,12)),0,100),/* [7.164.0 deferito LIVE-F6b] anche le gare euro/nazionale LIVE costano fatica (prima: semifinale UCL dal vivo = 0; il sim resta senza costo come il sim di lega, design 7.9.0) */...natHistPush(p,{comp:"Qualif. "+(em.type||"Europeo"),opp:result.opponent,hs:result.homeScore,as:result.awayScore,won:!!result.won,drew:!!result.drew,goals:result.goals||0,assists:result.assists||0,rating:result.rating,sim:!!result.simulated}),nationalCaps:(p.nationalCaps||0)+1,nationalGoals:(p.nationalGoals||0)+(result.goals||0),
@@ -4503,8 +4593,8 @@ const getThisWeekMatchday=()=>{
             // FIX finestra morta: al termine delle qualificazioni transita SUBITO (non aspetta la W24) → niente card "vs ?" né qualificazioni rigiocabili
             ...(_qAllDone?(_qQualified?{phase:"group"}:{phase:"done",done:true,eliminated:true,active:false}):{})}};
       });
-      if(!_qAllDone)setTimeout(()=>notify(`🌍 Qualif. ${_emQ.type||"Euro"}: ${result.won?"✅ Vittoria":"risultato"} · ${_qPts}pt · prossima gara qualif.`,result.won?TH.success:TH.warning),400);
-      else if(_qQualified)setTimeout(()=>notify(`🌍 QUALIFICATI! ${_emQ.type||"Euro"} — la fase a gironi inizia ORA.`,TH.success),400);
+      if(!_qAllDone)setTimeout(()=>notify(`🌍 Qualif. ${_emQ.type||"Euro"}: ${result.won?"✅ Vittoria":"risultato"} · ${_qPts}pt · prossima gara qualif.${_qNext723?` alla sosta della settimana ${_qNext723}`:""}`,result.won?TH.success:TH.warning),400);
+      else if(_qQualified)setTimeout(()=>notify(_g723()?`🌍 QUALIFICATI! ${_emQ.type||"Euro"} — la fase finale si gioca in estate, dopo l'ultima giornata.`:`🌍 QUALIFICATI! ${_emQ.type||"Euro"} — la fase a gironi inizia ORA.`,TH.success),400);
       else setTimeout(()=>notify(`😔 Qualificazioni ${_emQ.type||"Euro"}: non qualificati. Prossima volta!`,TH.danger),400);
       setScreen("dashboard");setTab("dashboard");/*[7.95.0] via la 2ª schermata post-partita redondante: il riepilogo ended (ora in stile giornale) e l unico post-partita*/
       _iv243();
@@ -5306,7 +5396,7 @@ const getThisWeekMatchday=()=>{
              DEL CALENDARIO DEL CLUB, senza guardare il torneo della Nazionale (che vive fuori dal calendario): un'amichevole in
              mezzo alla fase finale di un Europeo/Mondiale. Ora nessuna amichevole durante la fase finale, ne' nelle settimane
              in cui la fase finale arriva (dalla 24, dove si chiudono le qualificazioni). Rosso __CPM_NO_CAL35. */
-          const _em35=player.euroMondiale;const _torneo35=!!(_em35&&_em35.active&&!_em35.done&&(_em35.phase!=="qualificazioni"||_natW>=24))&&!(typeof window!=='undefined'&&window.__CPM_NO_CAL35);
+          const _em35=player.euroMondiale;const _torneo35=!!(_em35&&_em35.active&&!_em35.done&&(_em35.phase!=="qualificazioni"||_natW>=24||(_g723()&&!!_em35.qualWeeks)/* [giro 723] nelle soste dell'anno di qualificazione la Nazionale gioca la qualificazione, non l'amichevole */))&&!(typeof window!=='undefined'&&window.__CPM_NO_CAL35);
           if(_natW<=37&&!_torneo35){
             setPlayer(pp=>({...pp,calendar:[...(pp.calendar||[]),{matchday:1470+_natW/* [7.160.0 super-test · CAL-F1] era 970+W: per W20-29 il matchday cadeva in 990-999 = namespace di Coppa (990+round) ed euro KO (996+koRound) → le marcature per matchday cross-contaminavano (semifinale euro marcata dal risultato dell'amichevole, o non più giocabile via _committedMdRef). 1470+W (1475-1507) non collide con nessun range (lega 1-34, euro group 900-905, cup 990-994, euro KO 995-999). Save-safe: unico produttore, identità sempre per uguaglianza esatta dalla stessa voce */,week:_natW,opponentId:"nt-"+_callupOpp.toLowerCase().slice(0,3),opponentName:_callupOpp,isHome:true,played:false,result:null,type:"national",competition:"Amichevole Internazionale",...(fin?{finestra:true,ctRole:_ruolo155,ctRel:_rel155?_rel155.v:null}:{})}],...(fin?{log:[`🌍 Sosta di settimana ${_natW}: il CT ti convoca (${_ruolo155}) per l'amichevole con ${_callupOpp}. ${_rel155?_rel155.label+".":""}`,...(pp.log||[])].slice(0,60)}:{})}));
             setTimeout(()=>notify(fin?`🌍 Il CT ti convoca per la sosta: amichevole vs ${_callupOpp}, settimana ${_natW} — ${_ruolo155}.`:`🌍 Convocazione in Nazionale! Amichevole vs ${_callupOpp} — settimana ${_natW}.`,TH.accent),700);
@@ -5488,7 +5578,7 @@ const getThisWeekMatchday=()=>{
       }
     }
     // Safety net W27: forza chiusura qualificazioni se non giocate (evita blocco)
-    if(!isInU18&&weekVal===27&&player.euroMondiale?.active&&player.euroMondiale?.phase==="qualificazioni"){
+    if(!isInU18&&weekVal===(_g723()?38:27)/* [giro 723] le qualificazioni vivono fino alla sosta della W.35: la rete chiude alla fine della W.38 */&&player.euroMondiale?.active&&player.euroMondiale?.phase==="qualificazioni"){
       const _qDone=player.euroMondiale.qualDone;
       const _qQ=player.euroMondiale.qualQualified;
       if(!_qDone){
@@ -5502,7 +5592,7 @@ const getThisWeekMatchday=()=>{
       }else{
         // Qualificati ma fase group non ancora partita
         setPlayer(p=>({...p,euroMondiale:{...p.euroMondiale,phase:"group"}}));
-        setTimeout(()=>notify(`🌍 ${player.euroMondiale.type} — Il torneo inizia ora!`,TH.accent),400);
+        setTimeout(()=>notify(_g723()?`🌍 ${player.euroMondiale.type} — Qualificati: la fase finale si gioca in estate.`:`🌍 ${player.euroMondiale.type} — Il torneo inizia ora!`,TH.accent),400);
       }
     }
 
@@ -9020,7 +9110,7 @@ const getThisWeekMatchday=()=>{
               {(()=>{/* [PO-302 tappa 2 · decisione PO 02/11] GIOCA + SIMULA. Simula non salta le regole: apre lo stesso prompt (decisione del
                   mister, squalifica, infortunio) con la scelta gia' fatta. Quando non e' possibile resta spento e dice perche'. */
                 const _nq=player.nationsCupQueue,_em=player.euroMondiale;
-                const _mot=cs.disabled?(cs.sub||"non disponibile ora"):player.injured?"sei infortunato":!player.weekLived?"prima vivi la settimana":(_nq?.active&&!_nq?.done)?"prima la Nazionale":(_em?.active&&!_em?.done&&!_emInAttesa(_em))?"prima il torneo della Nazionale":null;
+                const _mot=cs.disabled?(cs.sub||"non disponibile ora"):player.injured?"sei infortunato":!player.weekLived?"prima vivi la settimana":(_nq?.active&&!_nq?.done&&!_ncqInAttesa(_nq,player))?"prima la Nazionale":(_em?.active&&!_em?.done&&!_emInAttesa(_em,player))?"prima il torneo della Nazionale":null;
                 /* [giro 263 · PO-514] i due pulsanti hanno la stessa larghezza (e la stessa altezza: la riga li stira). Rosso __CPM_NO_G263 = com'era. */
                 const _g263=!(typeof window!=="undefined"&&window.__CPM_NO_G263);
                 return(
@@ -10095,9 +10185,9 @@ const getThisWeekMatchday=()=>{
           <Card style={{marginBottom:8,padding:"9px 12px",border:_n30(`1px solid ${TH.bdBlue}`,"1px solid "+TH.cardBorder),background:_n30(TH.bgBlue,TH.card)}}>
             <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
               <div style={{fontSize:FS.caption,color:TH.txBlue,textTransform:"uppercase",letterSpacing:1.5,flex:1}}>Coppa delle Nazioni · S.{_ncq.season}</div>
-              <div style={{fontSize:FS.caption,background:"#1d4ed8",color:"#fff",borderRadius:RAD.sm,padding:"2px 8px",fontWeight:700}}>PRIORITÀ</div>
+              <div style={{fontSize:FS.caption,background:_ncqInAttesa(_ncq,player)?TH.muted:"#1d4ed8",color:"#fff",borderRadius:RAD.sm,padding:"2px 8px",fontWeight:700}}>{_ncqInAttesa(_ncq,player)?"IN ATTESA":"PRIORITÀ"}</div>
             </div>
-            <div style={{fontSize:FS.small,color:TH.text,fontWeight:700,marginBottom:2}}>vs {_ncOpp} — Partita {_ncIdx+1}/3</div>
+            <div style={{fontSize:FS.small,color:TH.text,fontWeight:700,marginBottom:2}}>vs {_ncOpp} — Partita {_ncIdx+1}/3{_ncqInAttesa(_ncq,player)?" · si gioca in estate, dopo la W.38":""}</div>
             <div style={{fontSize:FS.caption,color:TH.muted,marginBottom:_clubMd?8:0}}>Punti accumulati: {_ncq.pts||0}/9</div>
             {_clubMd&&<div style={{fontSize:FS.caption,color:TH.muted,background:`${TH.txBlue}12`,borderRadius:RAD.xs,padding:"4px 8px"}}>⏭️ Dopo: {_clubMd.opponentName} · {_clubMd.isHome?"in casa":"in trasferta"} · sett. {_clubMd.week}</div>}
           </Card>
@@ -10118,9 +10208,9 @@ const getThisWeekMatchday=()=>{
            girone/KO) e «Partita da eliminazione diretta · Nessun pareggio», falso; e in ATTESA (qualificazioni chiuse, girone alla W.24)
            gridava PRIORITA' senza nessuna gara da giocare. Rosso __CPM_NO_RIQ105. */
         const _r105=!(typeof window!=='undefined'&&window.__CPM_NO_RIQ105);
-        const _att105=_r105&&_emInAttesa(em);
+        const _att105=_r105&&_emInAttesa(em,player);
         const _q105=_r105&&em.phase==="qualificazioni"&&!em.qualDone;
-        const oppName=em.phase==="group"?(em.groupOpponents||[])[em.groupMatchIdx||0]:_q105?(em.qualOpponents||[])[em.qualMatchIdx||0]:em.koOpponent;
+        const oppName=em.phase==="group"?(em.groupOpponents||[])[em.groupMatchIdx||0]:(_q105||(_g723()&&em.phase==="qualificazioni"&&!em.qualDone))?(em.qualOpponents||[])[em.qualMatchIdx||0]:em.koOpponent;
         const emCol=em.type==="Mondiale"?"#4f46e5":"#0369a1";
         const _clubMd=getThisWeekMatchday();
         return(
@@ -10129,7 +10219,7 @@ const getThisWeekMatchday=()=>{
               <div style={{fontSize:FS.caption,color:emCol,textTransform:"uppercase",letterSpacing:1.5,flex:1}}>{em.type==="Mondiale"?"🌍 Coppa del Mondo":"🏆 Europeo"} · S.{em.season} · {phaseLabel}</div>
               <div style={{fontSize:FS.caption,background:_att105?TH.muted:emCol,color:"#fff",borderRadius:RAD.sm,padding:"2px 8px",fontWeight:700}}>{_att105?"IN ATTESA":"PRIORITÀ"}</div>
             </div>
-            {_att105?<div style={{fontSize:FS.small,color:TH.text,fontWeight:700,marginBottom:2}}>{em.qualQualified?`Qualificati ✓ · ${em.qualPts||0} pt`:"Qualificazioni chiuse"} · il girone inizia alla settimana 24</div>
+            {_att105?<div style={{fontSize:FS.small,color:TH.text,fontWeight:700,marginBottom:2}}>{(_g723()&&em.phase==="qualificazioni"&&!em.qualDone)?`Qualificazione ${(em.qualMatchIdx||0)+1}/${(em.qualOpponents||[]).length} vs ${oppName||"?"} · sosta della settimana ${(em.qualWeeks||[])[em.qualMatchIdx||0]||"?"}`:_g723()?`${em.qualDone||em.phase!=="qualificazioni"?`Qualificati ✓ · ${em.qualPts||0} pt`:"Qualificazioni chiuse"} · la fase finale si gioca in estate, dopo la W.38`:`${em.qualQualified?`Qualificati ✓ · ${em.qualPts||0} pt`:"Qualificazioni chiuse"} · il girone inizia alla settimana 24`}</div>
               :<div style={{fontSize:FS.small,color:TH.text,fontWeight:700,marginBottom:2}}>vs {oppName||"?"}</div>}
             {em.phase==="group"&&<div style={{fontSize:FS.caption,color:TH.muted,marginBottom:_clubMd?8:0}}>Punti gironi: {em.groupPts||0}/{((em.groupOpponents||[]).length||3)*3} · Serve min. 4pt per qualificarsi</div>}
             {_q105&&<div style={{fontSize:FS.caption,color:TH.muted,marginBottom:_clubMd?8:0}}>Qualificazione {(em.qualMatchIdx||0)+1}/{(em.qualOpponents||[]).length||2} · {em.qualPts||0} pt</div>}
@@ -13176,7 +13266,7 @@ const getThisWeekMatchday=()=>{
               const _activeS=(em&&em.active&&!em.done)?(em.season||_cs):((q&&q.active&&!q.done)?(q.season||_cs):null);
               const _sched=[];
               for(let s=_cs;s<=_cs+8&&_sched.length<4;s++){
-                if(s===_cs&&_cw>=20)continue;// finestra di questa stagione già passata
+                if(s===_cs&&_cw>=(_g723()?35:20))continue;// finestra di questa stagione già passata [giro 723: ultima sosta W.35]
                 if(s===_activeS)continue;// il torneo in corso è già nella riga "in corso"
                 let _t=null,_ic="🌍";
                 _t=natTorneo706(s,player.nation);/* [giro 706 · PO-915] stessa regola del trigger */
@@ -13187,8 +13277,8 @@ const getThisWeekMatchday=()=>{
               try{
                 if(em&&em.active&&!em.done){
                   const _hst41=em.host?` · si gioca in ${em.host}${em.host===(player.nation||"Italia")?" 🏟️ TORNEO IN CASA!":""}`:"";/* [7.41.0] paese ospitante */
-                  if(em.phase==="qualificazioni"){const _i=em.qualMatchIdx||0,_o=(em.qualOpponents||[])[_i];if(_o)_next={l:`Qualif. ${em.type} · vs ${_o}`,s:`Gara ${_i+1}/${(em.qualOpponents||[]).length||2}`};}
-                  else if(em.phase==="group"){const _i=em.groupMatchIdx||0,_o=(em.groupOpponents||[])[_i]||((em.groupMatches||[])[_i]||{}).opp;if(_o)_next={l:`${em.type} · Girone · vs ${_o}`,s:`Giornata ${_i+1}/3${_hst41}`};}
+                  if(em.phase==="qualificazioni"){const _i=em.qualMatchIdx||0,_o=(em.qualOpponents||[])[_i];if(_o)_next={l:`Qualif. ${em.type} · vs ${_o}`,s:`Gara ${_i+1}/${(em.qualOpponents||[]).length||2}${em.qualWeeks&&em.qualWeeks[_i]?` · sosta della settimana ${em.qualWeeks[_i]}`:""}`};}
+                  else if(em.phase==="group"){const _i=em.groupMatchIdx||0,_o=(em.groupOpponents||[])[_i]||((em.groupMatches||[])[_i]||{}).opp;if(_o)_next={l:`${em.type} · Girone · vs ${_o}`,s:`Giornata ${_i+1}/3${_hst41}${_emInAttesa(em,player)?" · in estate, dopo la W.38":""}`};}
                   else if(em.phase==="ko"&&em.koOpponent){_next={l:`${em.type} · ${EM_KO_LABEL[em.koPhase]||"Fase finale"} · vs ${em.koOpponent?.n||em.koOpponent}`,s:`Fase a eliminazione${_hst41}`};}
                 } else if(q&&q.active&&!q.done){const _i=q.matchIdx||0,_o=(q.opponents||[])[_i];const _fin41=q.isFinal&&_i>=((q.opponents||[]).length-1);_next={l:`Coppa delle Nazioni${_fin41?" · 🏆 FINALE":""}${_o?" · vs "+_o:""}`,s:_fin41?"Finale in campo neutro":`Gara ${_i+1}/${q.isFinal?(q.opponents||[]).length:((q.opponents||[]).length||3)}`};}
               }catch(_e){}
@@ -13210,7 +13300,7 @@ const getThisWeekMatchday=()=>{
                           <span style={{fontSize:FS.bodyLg}}>{it.ic}</span>
                           <div style={{flex:1,minWidth:0}}>
                             <div style={{fontSize:FS.small,fontWeight:700,color:TH.text}}>{it.type}</div>
-                            <div style={{fontSize:FS.caption,color:TH.muted}}>Stagione {it.season} · Settimana 20</div>
+                            <div style={{fontSize:FS.caption,color:TH.muted}}>Stagione {it.season} · {_g723()?(it.type==="Coppa delle Nazioni"?"in estate, dopo il campionato":"qualificazioni nelle soste · fase finale in estate"):"Settimana 20"}</div>
                           </div>
                           {it.thisSeason&&<span style={{fontSize:FS.caption,background:natCol,color:"#fff",padding:"2px 7px",borderRadius:RAD.sm,fontWeight:700,flexShrink:0}}>Questa stagione</span>}
                         </div>

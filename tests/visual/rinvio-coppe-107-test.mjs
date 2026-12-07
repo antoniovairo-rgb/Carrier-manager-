@@ -38,7 +38,7 @@ const V = await giro(SAVES.viva, 4), T = await giro(SAVES.tardi, 0), M = await g
 await browser.close(); srv.close();
 console.log(`viva  (W25): ${JSON.stringify(V)}`); console.log(`tardi (W38): ${JSON.stringify(T)}`); console.log(`morta (W25): ${JSON.stringify(M)}`);
 const okV = V.voce && V.voce.rinv && V.voce.played && V.turni.includes(2);
-const okC = T.voce && T.voce.rinv && T.voce.week === 38 && (!M.voce || !M.voce.rinv);/* [giro 718 PO-863] decisione PO 07/12 «Recupero giocabile prima della fine»: a W.38 si rinvia (prima, PO-186: no). Il recupero oltre la W.37 lo giudica recupero-coppa-718 *//* coppa chiusa: la voce la toglie gia la pulizia delle coppe zombie (6.79) */
+const okC = T.voce && !T.voce.rinv && T.voce.played && (!M.voce || !M.voce.rinv);/* [giro 723 · decisione PO 07/12 22:12 «Tutto simulato»] a W.38 niente rinvio: la gara saltata e' gia' simulata (chiudiSaltate723; il dettaglio lo giudica recupero-coppa-718). Prima del 718: no rinvio e gara ferma; 718: rinvio *//* [giro 718 PO-863] decisione PO 07/12 «Recupero giocabile prima della fine»: a W.38 si rinvia (prima, PO-186: no). Il recupero oltre la W.37 lo giudica recupero-coppa-718 *//* coppa chiusa: la voce la toglie gia la pulizia delle coppe zombie (6.79) */
 console.log(`viva ${okV ? 'ok' : 'NO'} · controlli ${okC ? 'ok' : 'NO'}`);
 if (RED) { const r = !okV && !(T.voce && T.voce.rinv) && (!M.voce || !M.voce.rinv);/* [giro 718] col rosso la rete e' spenta del tutto: niente rinvio nemmeno a W.38 */ console.log(r ? '✅ ROSSO come atteso: la gara resta indietro' : '❌ il rosso non riproduce'); process.exit(r ? 0 : 1); }
 console.log(okV && okC ? '✅ PASS rinvio-coppe-107' : '❌ FAIL rinvio-coppe-107'); process.exit(okV && okC ? 0 : 1);
