@@ -5,7 +5,7 @@
    e il centro del pallone, posizione della radice, pallone, chi ha chiesto il gesto (`src`: 519 · muro · persa · fallo · intercetto ·
    passfail · cronaca; `brain`: gesto del motore; `opp`: scivolata procedurale opp_tackle; `mfx`: canale _mateFx).
    Uso: node misura-598.mjs · CPM_SCENE=18,19 · CPM_PER=4 (4 scene per tipo: passaggio, dribbling, tiro, difesa) · CPM_ESITO=success,fail · CPM_FLAG=__CPM_NO_G598 */
-import { startServer, launchBrowser, installCdnRoutes, openMatch, forceSituation, sleep } from './lib/harness.mjs';
+import { startServer, launchBrowser, installCdnRoutes, openMatch, forceSituation, sleep, fineScena698, fineScena698Dopo } from './lib/harness.mjs';
 export const SCIV598 = /tackle|slide|allungo582|contrasto582/;
 /* [giro 663 PO-827/850] tempoScena: le attese della sonda si contano in SECONDI DI SCENA (orologio nella pagina, stessa regola del gioco:
    ogni fotogramma vale min(dt reale, 0,05) s, zero da congelato), non in millisecondi di parete. MISURATO (misura-663, gi158 con
@@ -16,7 +16,7 @@ export const SCIV598 = /tackle|slide|allungo582|contrasto582/;
    sola: prima la finestra era 9 s di parete, cioe' 3,2 s di scena a 7 fps e 2,1 s a 4,6 fps — l'intervento veniva tagliato sotto carico).
    Rete di 60 s / 90 s di parete: una scena che non raggiunge i suoi secondi di scena si conta in `tetti` e chi giudica la tratta come non
    giudicata. */
-export async function scene598(b, port, { flags = '', scene, esiti = ['success', 'fail'], nome = 'Piede598', forza = null, attesa = 9000, tempoScena = false, prima = 1.2, dopo = 3.5, valori = null } = {}) { /* [giro 670] valori: ganci di banco con un valore (es. { __CPM_D670: 3.5 }) */ /* [giro 654] attesa: tetto in ms reali di hl_result per scena (percorso senza tempoScena) */
+export async function scene598(b, port, { flags = '', scene, esiti = ['success', 'fail'], nome = 'Piede598', forza = null, attesa = 9000, tempoScena = false, prima = 1.2, dopo = 3.5, valori = null, fine = !process.env.CPM_NO_FINE698, tetto = 20 } = {}) { /* [giro 670] valori: ganci di banco con un valore (es. { __CPM_D670: 3.5 }) */ /* [giro 654] attesa: tetto in ms reali di hl_result per scena (percorso senza tempoScena) */
   /* [giro 619 PO-790] il gioco riconosce solo 'success' (src/15: ok=(__CPM_FORCE_OUTCOME==='success')): 'ok' era letto come FALLITO,
      quindi tutte le scene «ok» del giro 598 erano esiti falliti. 'ok' resta accettato e tradotto. */
   esiti = esiti.map(e => e === 'ok' ? 'success' : e);
@@ -34,7 +34,7 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
     } catch (e) { R.err = String(e); } if (window.__CPM_R598 === R) requestAnimationFrame(L); }; requestAnimationFrame(L); }, SCIV598.source);
   if (scene === 'auto' || typeof scene === 'number') { const per = typeof scene === 'number' ? scene : 4; scene = await page.evaluate((per) => { const by = {}; SITUATIONS.forEach((s, i) => { try { const h = deriveHL(s, (s.actions || [])[0]); const t = h && (h.type || h.hlType); if (s.type === 'def') (by.def = by.def || []).push(i); else if (t) (by[t] = by[t] || []).push(i); } catch (e) {} });
       const out = []; for (const t of ['pass', 'dribble', 'shot', 'def']) { const L = by[t] || []; const passo = Math.max(1, Math.floor(L.length / per)); for (let k = 0; k < per && k * passo < L.length; k++) out.push(L[k * passo]); } return out; }, per); }
-  const giri = []; const visti626 = new Map(); const tetti = [], attese = [];
+  const giri = []; const visti626 = new Map(); const tetti = [], attese = [], fini = [];
   if (tempoScena) await page.evaluate(() => { const C = window.__CPM_SC663 = { s: 0, fr: 0, w0: performance.now() }; let last = performance.now(); const L = (now) => { const raw = (now - last) / 1000; last = now; if (!window.__CPM_FROZEN) { C.s += Math.min(Math.max(raw, 0), 0.05); C.fr++; } requestAnimationFrame(L); }; requestAnimationFrame(L); });
   for (const gi of scene) for (const es of esiti) {
     const n0 = await page.evaluate(() => window.__CPM_R598.righe.length);
@@ -46,8 +46,16 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
       await page.evaluate(([i, c]) => window.__CPM_FORCE_SIT(i, c), [gi, true]); const s0 = await sc();
       const w0 = Date.now(); while ((await sc()) - s0 < prima && Date.now() - w0 < 60000) await sleep(50);
       if ((await sc()) - s0 < prima) tetti.push(`gi${gi}/${es}:prima`);
+      /* [giro 698 PO-868] con `fine` (default) la scena finisce quando il GIOCO la chiude (fineScena698: handleContinue dell'auto-avanzamento,
+         segnato da src/15), non dopo `dopo` s fissi: misurato (misura-698) arriva fra 4 e 7 s di scena, quindi i 3,5 s di prima tagliavano
+         la coda della conclusione. `tetto` (s di scena, rete 150 s di parete) e' solo la rete: una scena che ci arriva va in `tetti` e chi
+         giudica la tratta come non giudicata (cosi' fa il braccio rosso __CPM_NO_G698). fine=false = il percorso del giro 663. */
+      const nf = fine ? await fineScena698(page) : 0;
       await page.evaluate((e) => { window.__CPM_FORCE_OUTCOME = e; window.__CPM_RESOLVE(0); }, es); const s1 = await sc(); let fuori = false;
-      const w1 = Date.now(); while (Date.now() - w1 < 90000) { await sleep(100); const [ph, s] = await page.evaluate(() => [window.__CPM_PHASE && window.__CPM_PHASE(), window.__CPM_SC663.s]); if ((ph !== 'hl_result' && s - s1 > 0.5) || s - s1 >= dopo) { fuori = true; break; } }
+      const w1 = Date.now(); while (Date.now() - w1 < (fine ? 150000 : 90000)) { await sleep(100); const [ph, s, nn] = await page.evaluate(() => [window.__CPM_PHASE && window.__CPM_PHASE(), window.__CPM_SC663.s, window.__CPM_FINE698N | 0]);
+        if (fine) { if ((nn > nf || ph !== 'hl_result') && s - s1 > 0.5) { fuori = true; break; } if (s - s1 >= tetto) break; }
+        else if ((ph !== 'hl_result' && s - s1 > 0.5) || s - s1 >= dopo) { fuori = true; break; } }
+      if (fine) fini.push({ k: `gi${gi}/${es}`, s: +((await sc()) - s1).toFixed(2), rec: fuori ? await fineScena698Dopo(page, nf) : null });
       if (!fuori) tetti.push(`gi${gi}/${es}`); attese.push(+((await sc()) - s1).toFixed(2));
     } else {
     await forceSituation(page, gi, { settle: 900, choose: true }); await sleep(1500);
@@ -58,7 +66,7 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
   }
   const R = await page.evaluate(() => ({ g654: window.__CPM_G654 || [], g631: window.__CPM_G631, r638: window.__CPM_R638, int640: (window.__CPM_INT640 || []).map(({ m, ...x }) => x), fin626: window.__CPM_FIN626, dev628: window.__CPM_DEV628 || [], p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
   const sc663 = tempoScena ? await page.evaluate(() => ({ s: window.__CPM_SC663.s, fps: window.__CPM_SC663.fr / ((performance.now() - window.__CPM_SC663.w0) / 1000) })) : null;
-  await ctx.close(); return { glb, errori, giri, scene, tetti, attese, fps: sc663 ? +sc663.fps.toFixed(1) : null, ...R };
+  await ctx.close(); return { glb, errori, giri, scene, tetti, attese, fini, fps: sc663 ? +sc663.fps.toFixed(1) : null, ...R };
 }
 /* un «intervento» = stesso giro, stesso corpo, stessa clip; peso >= 0,5 */
 export function interventi598(righe) {

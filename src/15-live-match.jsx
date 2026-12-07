@@ -11176,6 +11176,13 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
     //   Prima l'auto-advance sul GOL faceva la ripresa (palla→50,50, phase→playing) MENTRE il poller final-state
     //   campionava ancora → sui run freddi il check leggeva la palla a centrocampo («goal ma palla @37»).
     if(typeof window!=='undefined'&&window.__CPM_REC241&&(_CPM_TEST||_SIT_TEST)&&window.__CPM_FINE241==null){try{window.__CPM_FINE241=(window.__CPM_G241W||[]).length;}catch(_e241){}}/* [giro 241, solo prova] la scena forzata non avanza: qui si segna il fotogramma in cui il gioco vero l'avrebbe chiusa */
+    /* [giro 698 PO-868, solo banco] LA FINE VERA DELLA SCENA FORZATA. Sotto forzatura la riga qui sotto esce subito (6.78: la scena e' un
+       campione statico) e hl_result non si chiude mai: misurato (misura-698, gi18/gi47, 16 s di scena dopo la risoluzione) zero uscite, mentre
+       il gioco chiama gia' handleContinue quando la finestra d'esito e l'attesa della scena (7.461) sono finite. Le sonde aspettavano
+       un'uscita che non arriva e finivano sul loro tetto. Qui si segna quel momento: scena (hlIdx), orologio di scena `ck`, fase, se il 3D
+       era ancora occupato. Solo push sotto banco: nessun effetto sul gioco. Le sonde lo leggono con `fineScena698` (lib/harness.mjs).
+       Rosso __CPM_NO_G698 (nessuna fine segnata: le sonde tornano al tetto). */
+    if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)&&!window.__CPM_NO_G698){try{const _c698=cineBusyRef.current;const _F698=(window.__CPM_FINE698=window.__CPM_FINE698||[]);if(_F698.length>=200)_F698.splice(0,100);_F698.push({n:(window.__CPM_FINE698N=(window.__CPM_FINE698N|0)+1),hl:hlIdxRef.current,ph:phaseRef.current||null,ck:(_c698&&typeof _c698.ck==='number')?+_c698.ck.toFixed(3):null,busy:!!(_c698&&_c698.on&&(_c698.tl||_c698.arc||_c698.pa)),forz:!!window.__CPM_FORCED_MODE,t:Math.round(performance.now())});}catch(_e698){}}
     if(typeof window!=='undefined'&&window.__CPM_FORCED_MODE&&!(window.__CPM_REVIEW&&pendingChainSitRef.current))return;/* [7.227.0 #44] in REVISIONE la CATENA si gioca: con un secondo tempo pendente il wizard può avanzarci dentro (il ramo catena ritorna prima di ogni fine-partita; _goEndOrCeremony resta comunque guardato dal force-mode) */
     // [6.76.0 LMV-L7] guardia anti-rientro: auto-timer + Enter/tap nello stesso burst chiamavano handleContinue
     //   due volte — la 1ª consumava la CATENA (pendingChainSitRef→null), la 2ª cadeva nel ramo else e poteva

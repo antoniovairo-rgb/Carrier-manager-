@@ -475,3 +475,12 @@ export function stateSig(s) {
 }
 export const sigStr = sig => (sig ? JSON.stringify(sig) : 'null');
 export const sigEq = (a, b) => sigStr(a) === sigStr(b);
+
+/* [giro 698 PO-868] LA FINE VERA DI UNA SCENA FORZATA. Sotto forzatura hl_result non si chiude mai (6.78: campione statico), quindi
+   «aspettare l'uscita da hl_result» vuol dire aspettare sempre il proprio tetto. Il gioco pero' sa quando la scena e' finita: e' quando
+   l'auto-avanzamento chiama handleContinue (finestra d'esito + attesa della scena 7.461, con __CPM_CINE). src/15 lo segna in
+   window.__CPM_FINE698 (solo banco; rosso __CPM_NO_G698). Uso: `const n0 = await fineScena698(page)` PRIMA di __CPM_RESOLVE, poi
+   `await fineScena698(page) > n0` (o `fineScena698Dopo(page, n0)` per il record) dice se la scena e' finita. Se la pagina naviga il
+   contatore riparte da zero. */
+export async function fineScena698(page) { return page.evaluate(() => window.__CPM_FINE698N | 0).catch(() => 0); }
+export async function fineScena698Dopo(page, n0) { return page.evaluate((n) => (window.__CPM_FINE698 || []).find(r => r.n > n) || null, n0).catch(() => null); }
