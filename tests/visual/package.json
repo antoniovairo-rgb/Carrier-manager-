@@ -493,6 +493,8 @@
     "riquadro-euro-105": "node riquadro-euro-105-test.mjs",
     "avversario-106": "node avversario-106-test.mjs",
     "rinvio-coppe-107": "node rinvio-coppe-107-test.mjs",
+    "recupero-coppa-718": "node recupero-coppa-718.mjs",
+    "recupero-coppa-718:rosso": "CPM_RED=1 node recupero-coppa-718.mjs",
     "etichette-108": "node etichette-108-test.mjs",
     "titolo-110": "node titolo-110-test.mjs",
     "pre-188": "node pre-188-test.mjs",
