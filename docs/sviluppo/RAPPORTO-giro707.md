@@ -50,9 +50,19 @@ gancio di prova `apriPartita` (sceglie un club di lega), non dal gioco; la parti
 - Non girati in questo giro: gate `validate-situations`, `partita-vera`, `design-system`, `bambini-236` (che sa già passare senza
   convocazione: la cerca e, se non c'è, prosegue), il resto della riga `src/18-`. Il motore non è toccato.
 
+## Seconda parte — «Simula la partita» tolto dalla pre-partita della Nazionale (tua scelta 07/12 17:24: «Toglierla dalla Nazionale»)
+La sonda aveva misurato che la pre-partita della Nazionale (amichevole, Coppa delle Nazioni, Europeo/Mondiale) aveva «Simula la
+partita» e quella del club no. Ora non ce l'ha più (src/15, prop `onSimulate` della pre-partita): una volta entrato, la partita si
+gioca, come nel club. Si può ancora simulare **prima**, dove si simula anche il club: «Simula e avanza la settimana» nella finestra
+della settimana e «⏩ Simula» nelle lobby dei tornei. Rosso `__CPM_NO_G707B`.
+Misura dopo: tasti della pre-partita della Nazionale = quelli del club (Gioca la partita · Gioca solo i momenti salienti · Analisi
+dell'avversario · Salta formazioni e ingresso · Torna alla home). Il guardiano `avvio-707` ora controlla anche questo (verde: nessun
+«Simula la partita» in pre-partita né per il club né per la Nazionale; rosso con `__CPM_NO_G707`+`__CPM_NO_G707B`: torna) → verde
+PASSA, rosso CADE. La foto `707-prima-dopo.jpg` è rifatta con la pre-partita nuova.
+I guardiani che cercano «Simula partita» (momento-165/165b/185, salta-163, rinnovo-238) lo cercano nella finestra della settimana,
+non nella pre-partita: non toccati e non rigirati.
+
 ## Cosa resta aperto
-- Nella pre-partita della Nazionale c'è «Simula la partita», in quella del club no (misurato nella stessa sonda). Non l'ho toccato:
-  non era nella tua richiesta. Voce nuova: «pre-partita della Nazionale: tasto "Simula la partita" che il club non ha — uniformare?»
 - L'avviso della prima convocazione non l'ho fotografato (la foto della pre-partita è presa quasi un secondo dopo il tocco, a
   avviso già passato): non posso confermarlo a schermo.
 - Il giro 703 (attesa all'avvio, ramo `sviluppo/giro703-avvio-partita`) tocca src/12 e src/15 e la riga MAPPA `src/15-`; questo giro
