@@ -2422,3 +2422,7 @@ Antonio: «cerchiamo adesso, eccetto bug / difetti di smaltire la coda in ordine
 
 Scelta di Antonio sulla scheda, 07/12 13:13, alla domanda «Una gara di coppa saltata dopo la settimana 37 come la chiudiamo?»: «Recupero giocabile prima della fine». La gara si sposta in una settimana libera prima della fine stagione e l'eroe la gioca dal vivo come le altre; niente risultato simulato, niente gara annullata.
 
+### 07/12 13:13 (ora di Roma) — Dopo «Continua» la scena aspetta sempre la ripresa (PO-854)
+
+Scelta di Antonio sulla scheda, 07/12 13:13, alla domanda «Dopo "Continua", la scena successiva deve aspettare sempre che il gioco riprenda?»: «Sì, aspetta sempre la ripresa». La scena nuova parte solo quando il pallone è ripartito, in ogni caso, anche senza deviazione.
+
