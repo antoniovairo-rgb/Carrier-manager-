@@ -242,6 +242,7 @@
     "playedmd-registry": "node playedmd-registry-test.mjs",
     "impulsi-contesto": "node impulsi-contesto-test.mjs",
     "eta-352": "CPM_PROVA_ROSSO=1 node eta-352.mjs",
+    "chiamanti-709": "CPM_PROVA_ROSSO=1 node chiamanti-709.mjs",
     "storia-355": "CPM_PROVA_ROSSO=1 node storia-355.mjs",
     "giudizi-372": "CPM_PROVA_ROSSO=1 node giudizi-372.mjs",
     "storia-362": "CPM_PROVA_ROSSO=1 node storia-362.mjs",
