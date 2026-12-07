@@ -23,7 +23,7 @@ const guasti = [], righe = [];
 async function maglie(flags, foto) {
   const club = { id: 'liv', n: 'FC Merseyside', a: 'MER', p: 96, c: '#dc2626', c2: '#f5f5f5', nat: '🏴', lg: 'Premier Division' };
   const p = await b.newPage({ viewport: { width: 375, height: 812 } }); await installCdnRoutes(p);
-  await p.addInitScript(f => { for (const [k, v] of f) window[k] = v; }, flags);
+  await p.addInitScript(f => { window.__CPM_NO_G705 = 1;/* [giro 705] la misura del colore dei kit si fa sul pullman di prima: il parapetto del giro 705 copre gambe e calzettoni e la regia nuova cambia inquadratura (il colore del kit il giro 705 non lo tocca) */ for (const [k, v] of f) window[k] = v; }, flags);
   await p.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'domcontentloaded', timeout: 90000 });
   await p.waitForFunction(() => typeof window.__CPM_PARATA198_C === 'function', null, { timeout: 60000 });
   await p.evaluate(c => { document.body.innerHTML = '<div id="parata" style="position:fixed;inset:0"></div>';
