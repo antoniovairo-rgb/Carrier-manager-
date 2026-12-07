@@ -46,11 +46,33 @@ async function apri(save, opts = {}) {
   return page;
 }
 const guasti = [];
+/* [giro 693 PO-895] a settimana 1 il tasto che apre il wizard si chiama «🏁 Avvia Stagione» (7.999.232, testo
+   `startSeason` in src/17), non piu' «Vivi la Settimana»; e il gala si salta con «Salta il galà» (giro 551).
+   La sonda cercava i testi vecchi: niente wizard in (A), niente fine stagione in (C)/(H) — rosso dello
+   strumento, non del gioco. Accetta entrambi i nomi e DICHIARA quale ha premuto (cieca = guasto). */
+/* ROSSO DELLO STRUMENTO: CPM_NO_G693=1 rimette i tre testi vecchi (solo «Vivi la Settimana», «Salta il gala»
+   senza accento, nessun passo «Vai al bilancio») e la sonda deve tornare rossa su (A) (C) (H) come su main. */
+const NO693 = process.env.CPM_NO_G693 === '1';
+const RE_AVVIA = NO693 ? 'Vivi la Settimana' : 'Avvia Stagione|Vivi la Settimana';
+const RE_GALA = NO693 ? /Salta il gala/i : /Salta il gal[aà]/i;
+const RE_AVANTI = NO693 ? /Continua alla Fine Stagione|Riepilogo/i : /Continua alla Fine Stagione|Riepilogo|Vai al bilancio della stagione|Prossimo premio|Gli altri premi/i;
+if (NO693) console.log('braccio ROSSO (CPM_NO_G693=1): testi vecchi della sonda');
+async function avvia(page) {
+  const lab = await page.evaluate((re) => {
+    /* in ordine di preferenza: il tasto «Simula» porta il sottotitolo «prima vivi la settimana» */
+    const bs = Array.from(document.querySelectorAll('button'));
+    let b2 = null;
+    for (const r of re.split('|')) { b2 = bs.find(x => new RegExp('^\\W*' + r, 'i').test((x.textContent || '').trim())); if (b2) break; }
+    if (b2) { b2.click(); return (b2.textContent || '').trim().slice(0, 20); } return null;
+  }, RE_AVVIA);
+  if (!lab) guasti.push('apertura: nessun tasto «Avvia Stagione»/«Vivi la Settimana» — sonda cieca');
+  return lab;
+}
 
 /* (A) 35 anni → card «ultima stagione» nel wizard; annuncio → flag persistito */
 {
   const page = await apri(mkSave(35));
-  try { await page.getByText('Vivi la Settimana', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {}
+  await avvia(page);
   await sleep(1600);
   /* attraversa le card del wizard che la migrazione del save sintetico puo' riarmare */
   for (let i = 0; i < 8; i++) {
@@ -82,7 +104,7 @@ const guasti = [];
 /* (B) 28 anni → nessuna card ritiro */
 {
   const page = await apri(mkSave(28));
-  try { await page.getByText('Vivi la Settimana', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {}
+  await avvia(page);
   await sleep(1600);
   const card = await page.evaluate(() => /ultima stagione\?|ultima danza/i.test(document.body.innerText || ''));
   if (card) guasti.push('(B) a 28 anni viene proposto il ritiro');
@@ -105,11 +127,11 @@ const guasti = [];
   for (let i = 0; i < 6; i++) {
     const done = await page.evaluate(() => Array.from(document.querySelectorAll('button')).some(x => /giorno dell'addio|Inizia Stagione/i.test(x.textContent || '')));
     if (done) break;
-    const hit = await page.evaluate(() => {
+    const hit = await page.evaluate(([g, a]) => {
       const bs = Array.from(document.querySelectorAll('button'));
-      const b2 = bs.find(x => /Salta il gala/i.test(x.textContent || '')) || bs.find(x => /Continua alla Fine Stagione|Riepilogo/i.test(x.textContent || '')) || bs.find(x => /^Continua/.test((x.textContent || '').trim()));
+      const b2 = bs.find(x => new RegExp(g, 'i').test(x.textContent || '')) || bs.find(x => new RegExp(a, 'i').test(x.textContent || '')) || bs.find(x => /^Continua/.test((x.textContent || '').trim()));
       if (b2) { b2.click(); return (b2.textContent || '').trim().slice(0, 24); } return null;
-    });
+    }, [RE_GALA.source, RE_AVANTI.source]);
     if (!hit) break;
     await sleep(2200);
   }
@@ -230,11 +252,11 @@ const guasti = [];
     for (let i = 0; i < 6; i++) {
       const arrivato = await page.evaluate(() => /Il Presidente/i.test(document.body.innerText || ''));
       if (arrivato) break;
-      const hit = await page.evaluate(() => {
+      const hit = await page.evaluate(([g, a]) => {
         const bs = Array.from(document.querySelectorAll('button'));
-        const b2 = bs.find(x => /Salta il gala/i.test(x.textContent || '')) || bs.find(x => /Continua alla Fine Stagione|Riepilogo/i.test(x.textContent || '')) || bs.find(x => /^Continua/.test((x.textContent || '').trim()));
+        const b2 = bs.find(x => new RegExp(g, 'i').test(x.textContent || '')) || bs.find(x => new RegExp(a, 'i').test(x.textContent || '')) || bs.find(x => /^Continua/.test((x.textContent || '').trim()));
         if (b2) { b2.click(); return true; } return false;
-      });
+      }, [RE_GALA.source, RE_AVANTI.source]);
       if (!hit) break;
       await sleep(2200);
     }
