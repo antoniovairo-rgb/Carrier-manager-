@@ -1104,7 +1104,13 @@ function careerPhase(p){try{
    `next:` incatena un seguito a ~2 settimane (poche catene, speciali). `txt` puo' essere
    funzione di p per i testi contestuali. Vincoli PO rispettati: niente VAR/replay/autogol/
    allenamento, nessuna meccanica calcistica nuova. */
-const _vitaAgName=(p)=>((p&&p.agent&&(p.agent.name||p.agent.n))||"Il tuo procuratore");
+/* [giro 709 PO-918 «c'e' gente che chiama l'eroe ma non ho idea di chi siano, mai sentiti prima»] il procuratore
+   compariva col SOLO nome («📞 Marco Bianchi, di sera: ...») in una finestra intitolata «Questa settimana»: nessuna
+   parola diceva chi fosse. Ora il nome porta sempre il ruolo («Marco Bianchi, il tuo procuratore»); `fine` e' la
+   punteggiatura che chiude l'inciso quando la frase continua col verbo. Rosso: window.__CPM_NO_G709. */
+const _no709=()=>(typeof window!=="undefined"&&!!window.__CPM_NO_G709);
+const chiamante709=(nome,ruolo,fine)=>(_no709()?nome:`${nome}, ${ruolo}${fine||""}`);
+const _vitaAgName=(p,fine)=>{const n=p&&p.agent&&(p.agent.name||p.agent.n);return n?chiamante709(n,"il tuo procuratore",fine):"Il tuo procuratore";};
 const VITA_EVENTS=[
   // ---- SPOGLIATOIO E COMPAGNI ----
   {id:"vita_sfotto_gol",cat:"squadra",r:"c",cond:p=>{const mh=p.matchHistory||[];const lm=mh[mh.length-1];return !!(lm&&(lm.goals||0)>=1);}/* [7.438.0 collaudo PO «la partita precedente l'eroe non ha segnato! ci deve essere un filo conduttore»] lo sfotto' sul «bel gol» esce solo se il gol c'e' stato DAVVERO nell'ultima partita */,txt:"💬 Gruppo squadra: «Bel gol. Però ammettilo: volevi crossare 😂». Rispondi con la foto della tua esultanza e la scritta \"tutto voluto\". Pioggia di risate.",ef:{morale:5}},
@@ -1136,7 +1142,7 @@ const VITA_EVENTS=[
   {id:"vita_sosia",cat:"assurdo",r:"r",cond:p=>(p.popularity||20)>=45,txt:"👯 Un sosia firma autografi a tuo nome al centro commerciale. Il club, invece di denunciarlo, gli regala un abbonamento: «Porta bene».",ef:{popularity:4,morale:3},mem:"Il sosia dell'ipermercato"},
   {id:"vita_gps_buffet",cat:"assurdo",r:"u",cond:p=>(p.goals||0)>=5,txt:"📡 Riunione dati: il preparatore proietta la tua velocità massima stagionale. L'ha registrata il GPS... durante la corsa al buffet del ritiro. Applauso liberatorio.",ef:{morale:6},mem:"Il record del buffet"},
   // ---- PROCURATORE / CONFIDENTE ----
-  {id:"vita_agente_cena",cat:"agente",r:"c",cond:p=>!!p.agent,txt:p=>`🍝 ${_vitaAgName(p)} ti porta a cena. Niente contratti stavolta: si parla di calcio visto, di viaggi, del suo primo assistito. «Questa la offro io. Succede una volta ogni mai.»`,ef:{morale:5}},
+  {id:"vita_agente_cena",cat:"agente",r:"c",cond:p=>!!p.agent,txt:p=>`🍝 ${_vitaAgName(p,",")} ti porta a cena. Niente contratti stavolta: si parla di calcio visto, di viaggi, del suo primo assistito. «Questa la offro io. Succede una volta ogni mai.»`,ef:{morale:5}},
   {id:"vita_agente_sponsor",cat:"agente",r:"r",cond:p=>no289()?(!!p.agent&&(p.popularity||20)>=50):uffOk289(p,"sponsor")/* [PO-289] solo se il Procuratore ha davvero un'offerta in corso e non hai ancora sponsor */,txt:p=>{if(!no289()){const sp=sponsorView(p);if(sp)return `📦 ${_vitaAgName(p)}: «${sp.brand} ha chiesto di te: ${sp.label}, ${sp.weekly.toLocaleString("it-IT")}€ a settimana. Ho detto che ci pensavi — cioè che accettavi.» Il contratto lo trovi dal Procuratore.`;}return `📦 ${_vitaAgName(p)}: «Uno sponsor di scarpini ha chiesto di te. Piccolo, ma serio. Ho detto che ci pensavi — cioè che accettavi.»`;},get ef(){return no289()?{bank:15000,popularity:3}:{popularity:3,uff289:"sponsor"};},next:"vita_agente_shooting",mem:"Il primo sponsor"},
   {id:"vita_agente_shooting",cat:"agente",r:"r",cond:()=>false/* solo via catena */,txt:"📸 Il servizio fotografico dello sponsor: il fotografo ti fa ripetere QUARANTA volte «guarda l'orizzonte con fame». Non sai più dove sia l'orizzonte, né la fame. Le foto, però, spaccano.",ef:{morale:4,popularity:4}},
   {id:"vita_agente_curva",cat:"agente",r:"c",cond:p=>!!p.agent&&(p.form||70)<55,txt:p=>`📞 ${_vitaAgName(p)}, di sera: «Le carriere non sono rette, sono curve. Chi ti giudica su tre partite non ha mai giocato. Dormici su.» Funziona.`,ef:{morale:6}},

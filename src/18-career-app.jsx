@@ -2041,6 +2041,7 @@ const getThisWeekMatchday=()=>{
   //   handler veri del gioco. Registrato a ogni render → closure sempre fresche.
   useEffect(()=>{if(_CPM_TEST&&typeof window!=='undefined'){
     window.__CPM_CAREER={
+      worldTouch709:(q)=>{try{return worldTouch(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 709 PO-918] il «mondo fuori» VERO su un eroe qualsiasi (guardiano chiamanti-709) */
       bond659:(q)=>{try{return bondEvent(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 659] episodio dello spogliatoio VERO su un eroe qualsiasi */
       curva659:(q)=>{try{return curvaView(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 659] legame con la curva VERO */
       persGoals646:(q)=>{try{return persGoals(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 646] gli obiettivi personali VERI su un eroe qualsiasi (guardiano obiettivo-646) */
@@ -3418,7 +3419,7 @@ const getThisWeekMatchday=()=>{
           `In conferenza tirano fuori i numeri: ${_mt} a ${_rt}. Alza le mani: «Ho smesso di contarli, porta bene a lui e malissimo a me. Però a padel lo distruggo, e questo nei vostri articoli non lo scrivete mai.»`][_fi430]
         :[`Gli chiedono se ti teme. «${_rt} a ${_mt}, con tutto il rispetto: temo di più il traffico dell'ora di punta.» Il giorno dopo la frase è ovunque — e tu la stampi in bacheca come benzina.`,
           `In conferenza sorride largo: «${_rt} a ${_mt}. Non è una sfida, è beneficenza. Scherzo, eh — ma neanche tanto.» Ti arriva il ritaglio da tre chat diverse.`][_fi430];
-      out.push({k:"rivalTalk",e:"🎙️",t:`${R.name} parla di te`,
+      out.push({k:"rivalTalk",e:"🎙️",t:(typeof chiamante709==="function")?`${chiamante709(R.name,"il tuo rivale",",")} parla di te`:`${R.name} parla di te`/* [giro 709 PO-918] */,
         d:_stag
           ?(avanti?`Gli chiedono di te in conferenza e non si nasconde: «Fa una stagione da ${mg} gol, è davanti a me e lo merita. Ma è lunga, e io non mi sono mai accontentato.» Il messaggio è arrivato.`
             :`In conferenza gli chiedono chi sia il migliore. Risponde con un mezzo sorriso: «Quest'anno i numeri dicono ${rg} a ${mg}. Poi ognuno racconti la stagione come preferisce.»`)
@@ -3433,7 +3434,7 @@ const getThisWeekMatchday=()=>{
        carriera resta (la pagina celebrativa lo mostra gia': type addio). */
     if(p.retireAnnounced===sn&&p.rival&&p.rival.name&&seen.indexOf("addioRivale")<0&&wk>=6){
       const _rn=p.rival.name;
-      out.push({k:"addioRivale",e:"🤝",t:`${_rn} rompe il silenzio`,
+      out.push({k:"addioRivale",e:"🤝",t:(typeof chiamante709==="function")?`${chiamante709(_rn,"il tuo rivale",",")} rompe il silenzio`:`${_rn} rompe il silenzio`/* [giro 709 PO-918] */,
         d:`«Ho passato una carriera a studiarlo per fermarlo. Non ci sono mai riuscito del tutto — e ora che smette posso dirlo: giocargli contro è stato l'onore più grande. Detto questo: l'ultima che ci incontriamo, vinco io.» Firmato, incorniciato, sui giornali.`,
         fx:(q)=>({morale:clamp((q.morale||70)+4,0,100),diary:capDiary([...(q.diary||[]),{season:sn,week:q.week||1,type:"addio",e:"🤝",headline:`L'attestato di ${_rn}`,body:`«Giocargli contro è stato l'onore più grande.» — il rivale di una vita · S.${sn}`,color:"#92400e"}])})});
     }
@@ -3501,7 +3502,7 @@ const getThisWeekMatchday=()=>{
       ];
       const _pool430=(_ya430>=6)?_EXV:_EXM;
       const _exi=Math.abs(hashStr((h.clubId||"x")+"|exm|"+sn+"|"+(nm||"")))%_pool430.length;
-        out.push({k:"exMate",e:"📞",t:`Ti chiama ${nm}`,d:_pool430[_exi](nm,h.club,_ya430),
+        out.push({k:"exMate",e:"📞",t:(typeof chiamante709==="function")?`Ti chiama ${chiamante709(nm,"tuo ex compagno")}`:`Ti chiama ${nm}`/* [giro 709 PO-918] chi chiama dice chi e' */,d:_pool430[_exi](nm,h.club,_ya430),
         fx:(q)=>({morale:clamp((q.morale||70)+((_pool430===_EXM&&_exi===3)?1:3),0,100)})});}
     }
     /* — il club dove sei cresciuto vive la SUA stagione (classifica vera, se è nella tua lega) — */
@@ -9337,7 +9338,7 @@ const getThisWeekMatchday=()=>{
         const _ask377=agentCheckinAsk(player,player.agent);
         const _chiudi377=()=>{
                 setPlayer(p=>({...p,...agentCheckinApply(p,_ci377Sel),agentCheckin:{due:false,s:p.season||1,w:p.week||1},
-                  log:[`🤵 Confronto con ${_nm377}.`,...(p.log||[])].slice(0,60)}));
+                  log:[`🤵 Confronto con ${(typeof chiamante709==="function")?chiamante709(_nm377,"il tuo procuratore"):_nm377}.`/* [giro 709 PO-918] */,...(p.log||[])].slice(0,60)}));
                 setCi377Sel(null);
               };
         /* [giro 24 PO-253, foto PO 15/10 «cornice del procuratore non standard»] IL CONFRONTO NELLA CORNICE STANDARD (ModalPannello,
