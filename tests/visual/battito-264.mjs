@@ -33,7 +33,7 @@ function provoca(per) { const si = window.setInterval, ci = window.clearInterval
   window.setInterval = function (fn, ms, ...a) { if (ms !== per || typeof fn !== 'function') return si.call(window, fn, ms, ...a);
     const id = si.call(window, function () { fn(); if (!spenti.has(id)) { window.__P264.doppi++; fn(); } }, ms); return id; }; }
 async function una(modo, rosso, prov) {
-  const A = await apriCarriera166({ nome: 'Collaudo Salienti', init: rosso ? { __CPM_NO_G264: true } : {} });
+  const A = await apriCarriera166({ nome: 'Collaudo Salienti', init: rosso ? { __CPM_NO_G264: true, __CPM_NO_G712: true } : {} });
   /* la provocazione si arma a carriera aperta, prima del prompt: tocca solo gli intervalli nati da qui in poi (il metronomo) */
   if (prov && modo === 'intera') await A.page.evaluate(`(${provoca.toString()})(${PER})`);
   await A.page.evaluate(() => { window.__CPM_RND14 = {}; window.__T264 = { tick: 0, scene: [] };

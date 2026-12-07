@@ -2660,7 +2660,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     else{el.style.overflowY="hidden";el.style.paddingBottom="0px";if(wr){wr.style.overflow="hidden";wr.style.flex="1";}}
     return()=>{el.style.zoom="1.12";el.style.background="";el.style.overflowY="";el.style.paddingBottom="";if(wr){wr.style.overflow="";wr.style.flex="";}};},[phase,_zoomDom184]);
   const stagedRef45=useRef(false);/* [7.999.45 taccuino PO SIT #3 «001, eroe >= 43,3 u»] la scena ha messo in posizione l'eroe: finche' non si torna a 'playing' il motore non lo riscrive. Rosso __CPM_NO_STACCO45 */
-  useEffect(()=>{phaseRef.current=phase;try{window.__CPM_FASE496=phase;}catch(_e){}/* [giro 496] la cottura delle teste (src/16, _cotto496) rallenta negli highlight */if(phase==='playing')stagedRef45.current=false;return ()=>{try{if(window.__CPM_FASE496===phase)window.__CPM_FASE496='';}catch(_e){}};/* [giro 508] fuori dalla partita nessuna fase vecchia: le teste delle altre scene non aspettano */},[phase]);
+  useEffect(()=>{phaseRef.current=phase;if(phase!=='playing')fuori712Ref.current=null;/* [giro 712] la fase della scena e' resa: si chiude la guardia dei battiti fuori ordine */try{window.__CPM_FASE496=phase;}catch(_e){}/* [giro 496] la cottura delle teste (src/16, _cotto496) rallenta negli highlight */if(phase==='playing')stagedRef45.current=false;return ()=>{try{if(window.__CPM_FASE496===phase)window.__CPM_FASE496='';}catch(_e){}};/* [giro 508] fuori dalla partita nessuna fase vecchia: le teste delle altre scene non aspettano */},[phase]);
   // [7.150.0 direttiva PO «riprendere anche DENTRO la partita»] SNAPSHOT per la ripresa dopo background: su
   //   visibilitychange(hidden)/pagehide salvo clock+punteggio+momentum della partita in corso → se la WebView si
   //   ricarica (background mobile) si rientra in campo allo stesso minuto/punteggio (vedi CareerApp). SOLO contesti di
@@ -3835,6 +3835,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   const ballTargetRef=useRef({x:50,y:50});
   const ultimaFase964Ref=useRef('');/* [7.962 A14] l'ultima fase vista: la scena si chiede una volta sola, sul PASSAGGIO */
   const passi966Ref=useRef(0);/* [7.962 A14] quanti passi di fisica ha gia' ricevuto il minuto in corso */
+  const fuori712Ref=useRef(null);/* [giro 712 PO-935] la scena aperta da un battito che React non ha ancora reso: i battiti in mezzo non arrivano al motore */
   const scenaPend964Ref=useRef(0);/* [7.962 A14] la scena chiesta, in attesa del BATTITO DEL MINUTO */
   const ballRngRef=useRef(0);/* [7.511.0 R1] flusso seedato DEDICATO al moto di possesso: usare _rndM qui avrebbe spostato tutti i sorteggi della cronaca e rotto il replay */
   /* ⚠️ [7.960.0 A14 · LE POSIZIONI SEEDATE SONO STATE RIGIUDICATE SULLA MISURA PULITA, E REVOCATE DI
@@ -5746,6 +5747,21 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
         if(!_st175.scena&&_st175.poss.stato!=="volo")setBallPos(b=>({x:clamp(_st175.palla.x,0,100),y:clamp(_st175.palla.y,0,100)}));}}catch(_e175){}};
     const _per115=Math.max(40,Math.round(MATCH_TICK_MS/_SUB898/((typeof window!=='undefined'&&window.__CPM_NO484)?1:((context==="trial"&&primoProvino&&(hlIdx|0)===0&&!(typeof window!=='undefined'&&window.__CPM_NO_G115_22))?Math.max(2,matchSpeed||1):(matchSpeed||1)))));/* [giro 115] il periodo del battito, calcolato una volta (prima stava in coda al setInterval) */
     const _batt166=()=>{/* [giro 166] il battito ha un nome: lo chiama l'intervallo (partita intera) o il lotto (soli highlight) */
+      /* [giro 712 PO-935 — UN BATTITO FUORI ORDINE NON ARRIVA AL MOTORE. Rosso __CPM_NO_G712]
+         MISURATO (sonda-712, «Collaudo Salienti» seme 7300, partita intera con battute doppie, braccio rosso di battito-264): il battito
+         che apre la scena chiede `hl_intro`, ma `phaseRef` si aggiorna in un effetto. Il sotto-passo che arriva prima del rendering trova
+         il motore SENZA scena dichiarata (la dichiarazione si consuma al battito del minuto dopo, A14 7.962): consuma 51 estrazioni e un
+         tick in piu'. Anche quando il motore si era gia' fermato da se' (cross dell'eroe, 7.999.138) il passo fa S.tick++, che entra
+         nell'hash del tiro (_h310): le estrazioni si separano qualche minuto dopo. Dichiarare prima la scena al motore non basta, quindi
+         il battito che arriva fra l'apertura e il rendering non si gioca: e' cio' che accade col verde di battito-264 (flushSync).
+         Stessa cosa, MISURATA al 14' dello stesso seme, per il battito del minuto: il suo lavoro (passo del minuto, uscita dalla scena
+         con riprendi, ingresso con scenaPend964, apertura) sta in un aggiornamento di React; un sotto-passo che arriva prima che React lo
+         applichi gira PRIMA di lui (un passo a vuoto nella scena del motore invece che uno vero dopo). Quindi anche il battito del minuto
+         chiesto e non ancora applicato ferma i battiti successivi. Un battito saltato non e' perso: k898 non avanza, lo rifa' il giro dopo.
+         Rete: dopo 25 battiti saltati la guardia si apre da sola (si gioca come prima). */
+      if(fuori712Ref.current&&phaseRef.current==="playing"){const _f712=fuori712Ref.current;_f712.salt=(_f712.salt|0)+1;
+        if(_CPM_TEST&&typeof window!=='undefined'){try{const _w=(window.__CPM_FUORI712=window.__CPM_FUORI712||{saltati:0,rete:0});_w.saltati++;if(_f712.salt>25)_w.rete++;else(_w[_f712.k||"?"]=(_w[_f712.k||"?"]|0)+1);}catch(_e){}}
+        if(_f712.salt<=25)return;fuori712Ref.current=null;try{cpmEv("fuori712",{min:_f712.min|0,rete:1});}catch(_e){}}
       if(_CPM_TEST&&phaseRef.current==="playing"){try{window.__CPM_SCENA115=(window.__CPM_SCENA115||0)+_per115;}catch(_e){}}/* [giro 115] tempo di SCENA del gioco fluido (ms di battiti), letto da flussi-115 */
       // Sprint 34 — tactic moments + sub events (checked via clockRef, outside setClock)
       const ck=clockRef.current;
@@ -5916,7 +5932,9 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
         }
       }
       if(_CPM_TEST)batt187Ref.current=(clockRef.current|0)+1;/* [giro 187] testimone: il minuto che questo battito apre, scritto PRIMA di setClock */
+      if(!(typeof window!=='undefined'&&window.__CPM_NO_G712))fuori712Ref.current={min:(clockRef.current|0)+1,salt:0,k:"minuto"};/* [giro 712] il battito del minuto e' chiesto: finche' React non lo applica, nessun altro battito */
       setClock(c=>{
+        if(fuori712Ref.current&&fuori712Ref.current.k==="minuto")fuori712Ref.current=null;/* [giro 712] il battito del minuto e' applicato */
         const nx=c+1;
         minBattito161Ref.current=nx;/* [7.999.161 SEME-a C3b] il minuto dell'ultimo battito: lo leggono i sotto-tick (clockRef si aggiorna solo dopo il render) */
         /* [7.489.0 direttiva PO «le tre velocita' devono essere la stessa partita»] IL GENERATORE DELLA
@@ -6263,6 +6281,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
             }
             setBgAction(null);{const _o7=occEroe879Ref.current;if(!(_o7&&_o7.origine&&_o7.origine.kind==="rigore"))occ28Ref.current.ap7=(occ28Ref.current.ap7|0)+1;if(_o7&&_o7.tipo==="punizione"&&!(typeof window!=="undefined"&&window.__CPM_NO_PZTOT221))occ28Ref.current.punz221=(occ28Ref.current.punz221|0)+1;/* [7.999.159] la punizione aperta da una scena normale conta nel tetto «1 a partita» (seme 740: punizione a giro al 35' da finestra, poi «Palla in area» al 39') */}try{cpmEv("scena",{min:nx|0,src:(occEroe879Ref.current?"motore-occasione":"calendario-tick"),evento:occEroe879Ref.current?{min:occEroe879Ref.current.min,hl:hlIdx}:null,tipo:(occEroe879Ref.current&&occEroe879Ref.current.tipo)||null,/* [7.958 · rilievo PO «le interazioni dell eroe sono molto ripetitive»] IL REGISTRO DICE ANCHE QUALE SCENA E QUANTE CANDIDATE C ERANO. Il catalogo ha 185 schede e 573 azioni: se il giocatore ne vede sempre le stesse, il difetto non e la poverta del catalogo ma la SELEZIONE, e i due vogliono rimedi opposti. MISURATO con la sonda varieta-scene, 3 partite con seed diversi: 6 scene giocate, 2 schede distinte, ognuna ripetuta 3 volte. */sk:(()=>{try{const _s=(situationsRef.current||[])[hlIdxRef.current];return _s?String(_s.text||"").slice(0,60):null;}catch(_e2){return null;}})()});}catch(_e){}
             castBrainRef.current=(occEroe879Ref.current&&occEroe879Ref.current.cast)?{...occEroe879Ref.current.cast,min:nx|0,hl:hlIdx,/* [giro 31 PO-220] distanza eroe-portatore dichiarata dal motore all'apertura: il 3D la mette in scena (src/12, _pt31). Solo lettura: niente entra nella simulazione */tipo31:occEroe879Ref.current.tipo||null,dEroe31:(function(){try{const _o=occEroe879Ref.current,_p=_o.cast.portatore;return (_p&&_p.x!=null&&_o.x!=null)?Math.hypot(_p.x-_o.x,_p.y-_o.y):null;}catch(_e){return null;}})()}:null;try{if(typeof window!=='undefined'&&window.__CPM_REC&&castBrainRef.current){const _c=castBrainRef.current;const _pk=(w)=>w?{i:w.i,nome:w.nome,x:w.x,y:w.y}:null;(window.__CPM_CAST219=window.__CPM_CAST219||[]).push({hl:hlIdx,min:nx|0,tipo:(occEroe879Ref.current&&occEroe879Ref.current.tipo)||null,prel:(function(){try{const P=(occEroe879Ref.current&&occEroe879Ref.current.preludio)||[];const u=P[P.length-1],v=P.length>1?P[P.length-2]:null;if(!u||!u.a||!u.a.eroe||!u.da||u.da.eroe)return [];const _mpW=matchPlayersRef.current||[];const _g=(i)=>!!(_mpW[i]&&_mpW[i].gk);const r=[{i:u.da.i,nome:u.da.nome,gk:_g(u.da.i)}];if(v&&v.a&&v.a.i===u.da.i&&v.da&&!v.da.eroe)r.push({i:v.da.i,nome:v.da.nome,gk:_g(v.da.i)});return r;/* gk: il portiere che apre dal fondo resta in porta per regola — contato a parte */}catch(_){return [];}})(),/* i compagni NOMINATI dal testo della manovra, letti dal preludio e non dal cast: stessi uomini in entrambi i bracci */ric:_pk(_c.ricevente),dif:_pk(_c.difensore),port:_pk(_c.portatore),eroe:occEroe879Ref.current?{x:occEroe879Ref.current.x,y:occEroe879Ref.current.y}:null});}}catch(_e219){}/* [PO-219 testimone, solo sonde] il cast dichiarato all'apertura della scena *//* [23/09 POC B4] il cast del motore accompagna la scena che si apre */try{if(motoreRef.current)motoreRef.current.chiedi.scenaEroe(false);}catch(_e879b){}chiestaScena879Ref.current=null;occPos137Ref.current=(occEroe879Ref.current&&occEroe879Ref.current.x!=null)?{x:occEroe879Ref.current.x,y:occEroe879Ref.current.y,hl:hlIdx,orig:(occEroe879Ref.current.origine&&occEroe879Ref.current.origine.kind)||null}:null;occEroe879Ref.current=null;
+            if(!(typeof window!=='undefined'&&window.__CPM_NO_G712))fuori712Ref.current={min:nx|0,salt:0,k:"scena"};/* [giro 712] fino al rendering di hl_intro nessun battito arriva al motore */
             setPhase("hl_intro");// COERENZA: spegni la cronaca BG (testo+arco) entrando nell'highlight
           }
           return nx;
