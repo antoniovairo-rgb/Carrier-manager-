@@ -2450,3 +2450,6 @@ Alla sua domanda delle 17:42 «Ma mettere più nazioni che partecipano al mondia
 
 ### 07/12 21:00 (ora di Roma) — gol del compagno dopo assist: resta al 33% (PO-922, giro 710)
 Antonio ha scelto sulla scheda del giro 710 («Vuoi che il compagno segni più spesso dopo il tuo assist riuscito?») l'opzione «Lascia com'è (33%)»: «Resta la taratura che hai deciso col giro 93: un gol ogni 3 assist riusciti, dentro i valori del calcio vero.» Nessuna modifica al motore; il giro 710 rende visibile la parata.
+
+### 07/12 21:01 (ora di Roma) — trofei vinti in prestito: nel palmarès, non al club (PO-951, giro 717)
+Alla domanda «Coppa e titolo europeo vinti col club del prestito: al rientro restano nel tuo palmarès?» Antonio ha scelto sulla scheda in chat di progetto «Nel palmarès, non al club»: «Le vittorie restano nella tua carriera, ma il club madre non risulta campione né difende la coppa.»
