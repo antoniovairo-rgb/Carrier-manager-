@@ -126,7 +126,7 @@
     "camera-cut-mask": "node camera-cut-mask-test.mjs",
     "coppa-nazioni": "node coppa-nazioni-686.mjs",
     "cup-final-replay": "node cup-final-replay-test.mjs",
-    "pass-forward": "node pass-forward-test.mjs",
+    "pass-forward": "node pass-forward-test.mjs && { CPM_NO_G732=1 node pass-forward-test.mjs; test $? -eq 1; }",
     "outcome-not-goal": "node outcome-not-goal-test.mjs",
     "ball-jump-census": "node ball-jump-census.mjs",
     "salti-691": "CPM_SCENES=4 CPM_DT691=1 CPM_SALTO691=1 CPM_CPU691=3 node ball-jump-census.mjs",
