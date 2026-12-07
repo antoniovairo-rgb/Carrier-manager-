@@ -7118,7 +7118,25 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
             if(_gk95&&_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_G145GEO){try{const _o145=(+window.__CPM_G145GEO>1)?+window.__CPM_G145GEO:20;
               if(sr.current._g145z==null||hlPostArcT<(sr.current._g145t||0)){sr.current._g145z=clamp(ball.position.z+(ball.position.z>=0?-1:1)*_o145,-24,24);const _W=(window.__CPM_G145W=window.__CPM_G145W||{n:0,scene:0});_W.scene++;}
               sr.current._g145t=hlPostArcT;_gk95.position.z=sr.current._g145z;window.__CPM_G145W.n++;}catch(_e145){}}
-            if(_gk95){const _kz103=(typeof window!=='undefined'&&window.__CPM_NO_G103D)?2.2:3.2;ball.position.x+=((Math.min(_gk95.position.x-1.1,AWAY_GOAL_X-1.5))-ball.position.x)*aDt*3.2;ball.position.z+=(_gk95.position.z-ball.position.z)*aDt*_kz103;}
+            /* [giro 710 PO-922 «il piu' delle volte la parata del portiere non e' evidente», rosso __CPM_NO_G710, guardiano parata-710]
+               MISURATO (misura-710, 6 partite vere su main, 16 tiri del compagno parati, testimone __CPM_W710 sul fotogramma disegnato): il
+               tiro convergeva SUL portiere (z del pallone verso la sua z) e il tuffo partiva a u 0,72 verso il 55% della distanza dal
+               pallone, cioe' verso se stesso: spostamento del portiere mediano 0,03 u, tuffo armato prima del contatto solo 5 volte su 16.
+               Una parata da fermo, a palla addosso, che a schermo non si legge. Ora il tiro del compagno va A LATO del portiere (2,4 u,
+               dalla parte del pallone, dentro i pali; se il palo non lascia spazio, dall'altra parte), il portiere parte appena il pallone
+               lascia il piede (u 0,25, la reazione) verso quel punto e ci arriva disteso al contatto (durata 0,80 s sul volo di 0,80 s); la
+               respinta parte dalle sue mani verso l'esterno. Esito, chiave e riquadro non cambiano: cambia solo DOVE va il tiro parato. */
+            /* Il punto: 2,4 u di lato dalla parte del pallone se sta dentro i pali (|z| <= 2,9), altrimenti dall'altra parte; se il portiere e'
+               fuori dai pali e nessuno dei due ci sta, il lato piu' vicino al centro (il pallone arriva comunque alle sue mani). Sotto la
+               geometria di prova del giro 145 (portiere spostato di 20 u, solo sonde) vale il percorso di prima, che e' quello che contatto-103 giudica. */
+            const _on710=!!(_gk95&&!(typeof window!=='undefined'&&(window.__CPM_NO_G710||(_CPM_TEST&&window.__CPM_G145GEO))));
+            if(_on710&&(!sr.current._z710||sr.current._z710.k!==sr.current._actSitKey403)){const _gz=_gk95.position.z;let _sd=(ball.position.z>=_gz?1:-1);let _zt=_gz+_sd*2.4;
+              if(Math.abs(_zt)>2.9){const _z2=_gz-_sd*2.4;if(Math.abs(_z2)<=2.9||Math.abs(_z2)<Math.abs(_zt)){_sd=-_sd;_zt=_z2;}}sr.current._z710={k:sr.current._actSitKey403,z:_zt,s:_sd,arm:false};
+              if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{const _W=(window.__CPM_Z710=window.__CPM_Z710||[]);if(_W.length<200)_W.push({k:sr.current._actSitKey403,gz:+_gz.toFixed(2),zt:+_zt.toFixed(2)});}catch(_e){}}}
+            if(_on710){const _Z=sr.current._z710;ball.position.x+=((Math.min(_gk95.position.x-0.6,AWAY_GOAL_X-1.5))-ball.position.x)*aDt*3.2;ball.position.z+=(_Z.z-ball.position.z)*aDt*3.2;
+              if(!_Z.arm&&_u3>=0.25&&awayGkMesh){_Z.arm=true;oppActType="gk_dive";oppActT=0;oppMesh=awayGkMesh;sr.current._dive603=0;/* il tuffo vero della scena: un gesto del portiere rimasto dalla consegna non lo cancella (filtro 7.603) */
+                oppDiveDir=_Z.s;oppMesh._divePz=oppMesh.position.z;oppMesh._diveYaw=oppMesh.rotation.y;oppMesh._diveToZ=_Z.z;oppMesh._diveDur=0.80;oppMesh._diveBallY=0.9;}}
+            else if(_gk95){const _kz103=(typeof window!=='undefined'&&window.__CPM_NO_G103D)?2.2:3.2;ball.position.x+=((Math.min(_gk95.position.x-1.1,AWAY_GOAL_X-1.5))-ball.position.x)*aDt*3.2;ball.position.z+=(_gk95.position.z-ball.position.z)*aDt*_kz103;}
             else ball.position.x+=((AWAY_GOAL_X-(_isCh93?7:2))-ball.position.x)*aDt*3.2;}if(!_m298&&!(_isCh93&&awayGkMesh&&!(typeof window!=='undefined'&&window.__CPM_NO_G95D3)))ball.position.z*=(1-aDt*1.6);
           /* [giro 103 — scena3d-96 D11 nel verde di consegna-103: pc-gi18 3,1u in 0,05 s, scrittore esito:assist_shot dopo ricevente-pass] il
              tiro del compagno insegue il bersaglio con 3,2 x distanza: da 15u fa ~50 u/s piu' la salita dell'arco, oltre la velocita' da
@@ -7134,8 +7152,9 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
                portiere in x a 3,2/s ma in z a 2,2/s e la respinta partiva a u 0,72 dovunque fosse: col portiere spostato di lato restavano 5-6
                unita'. Ora la z converge come la x e la respinta aspetta il contatto (entro 2,5 dal portiere) o la fine del volo (u 1); il
                tuffo parte a 0,72 come prima. Rosso __CPM_NO_G103D. */
-            if((typeof window!=='undefined'&&window.__CPM_NO_G103D)||!awayGkMesh||_u3>=1||Math.hypot(awayGkMesh.position.x-ball.position.x,awayGkMesh.position.z-ball.position.z)<2.5){
-            hlPostArcType="deflect";hlPostVY=6;hlPostVZ=(Math.random()-0.5)*8;hlPostArcT=0;contactFlashT=0;if(_CPM_TEST)sr.current._g145z=null;/* [giro 145] fine del volo: la geometria di prova si libera */}}
+            const _Z710=(sr.current._z710&&sr.current._z710.k===sr.current._actSitKey403&&sr.current._z710.arm)?sr.current._z710:null;/* [giro 710] contatto alle mani del portiere disteso, non a 2,5 u dal suo punto di partenza */
+            if((typeof window!=='undefined'&&window.__CPM_NO_G103D)||!awayGkMesh||_u3>=1||Math.hypot(awayGkMesh.position.x-ball.position.x,awayGkMesh.position.z-ball.position.z)<(_Z710?1.2:2.5)){
+            hlPostArcType="deflect";hlPostVY=6;hlPostVZ=_Z710?_Z710.s*(5+3*((Math.abs(hashStr(String(sr.current._actSitKey403)))%100)/100)):(Math.random()-0.5)*8;hlPostArcT=0;contactFlashT=0;if(_CPM_TEST)sr.current._g145z=null;/* [giro 145] fine del volo: la geometria di prova si libera */}}
           else{
             /* [7.407.0 collaudo PO gi118 «il portiere non tenta mai la parata» su assist] IL GOL DEL
                COMPAGNO MERITA UN TUFFO. Il tuffo era armato solo dal ramo CHANCE (la respinta lo esige);
@@ -16338,6 +16357,15 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
       sr.current._sc548r=null;
       if(sr.current._cut204!=null&&now-sr.current._cut204<300)renderer.clear();/* [giro 204] lo stacco della premiazione: 0,3 s di nero (il colore di sfondo e' quasi nero) */
       else if(!(typeof window!=='undefined'&&window.__CPM_ATT196===true&&!window.__CPM_NO_G196)){if(sr.current._noDis219)sr.current._noDis219=0;else if(!_pend219()){renderer.render(scene,camera);_vp469.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_vpOk469=true;/* [giro 469] la camera DISEGNATA, per il ritmo del mixer */}/* [giro 219] un tocco in coda passa prima del disegno */}/* [giro 196 PO-449] durante l'attesa dei corpi non si disegna: nessun fotogramma con corpi di riserva o in T-pose, nemmeno prima che la schermata opaca arrivi a schermo */
+      /* [giro 710 PO-922, solo sonde: window.__CPM_REC710] TESTIMONE DELLA PARATA SUL TIRO DEL COMPAGNO. Sul fotogramma DISEGNATO (dopo
+         il render, prima di togliere la scossa) annota, dall'istante in cui parte il tiro del compagno (post-arco assist_shot) fino a 8 s di parete (il banco gira a pochi fotogrammi al secondo)
+         dopo: tempo di scena, tipo e avanzamento del post-arco, gesto del portiere avversario e suo tempo, distanza pallone-portiere,
+         portiere nel quadro (ndc) e sua altezza apparente (frazione dell'altezza dell'immagine). Fuori dalle sonde non esiste. */
+      if(typeof window!=='undefined'&&window.__CPM_REC710&&awayGkMesh){try{const _k710=sr.current._actSitKey403;
+        if(hlPostArcType==="assist_shot"&&sr.current._k710!==_k710){sr.current._k710=_k710;sr.current._t710=now;const _L=(window.__CPM_W710=window.__CPM_W710||[]);if(_L.length<80)_L.push({k:_k710,ok:propsRef.current&&propsRef.current.hlOutcomeKind,m298:propsRef.current&&propsRef.current.hlMate298,f:[]});}
+        if(sr.current._k710===_k710&&sr.current._t710!=null&&now-sr.current._t710<8000){const _L=window.__CPM_W710,_S=_L[_L.length-1];if(_S&&_S.f.length<400){camera.updateMatrixWorld(true);
+          const _p=awayGkMesh.position,_a=new THREE.Vector3(_p.x,0,_p.z).project(camera),_b=new THREE.Vector3(_p.x,1.8,_p.z).project(camera);
+          _S.f.push([Math.round(now-sr.current._t710),hlPostArcType||'',+(hlPostArcT||0).toFixed(2),oppMesh===awayGkMesh?(oppActType||''):'',+(oppActT||0).toFixed(2),+Math.hypot(_p.x-ball.position.x,_p.z-ball.position.z).toFixed(2),+_a.x.toFixed(3),+_a.y.toFixed(3),+(Math.abs(_b.y-_a.y)/2).toFixed(3),+ball.position.x.toFixed(2),+ball.position.z.toFixed(2),+_p.x.toFixed(2),+_p.z.toFixed(2)]);}}}catch(_e710){}}
       if(_ap548&&camera){camera.position.x-=_ap548[0];camera.position.z-=_ap548[1];camera.updateMatrixWorld();}/* [giro 548] la scossa vale solo per il fotogramma disegnato */
       sr.current._ap261f=0;sr.current._snapF261=null;if(sr.current._sosp261&&/^hl_/.test(P.matchPhase||'')&&!sr.current._sceneCut&&!sr.current._cutSnap)sr.current._sosp261=0;/* [giro 40 PO-261] la scena e' a schermo: da qui un salto torna visibile */
       if(sr.current._w232p){const _p232=sr.current._w232p;sr.current._w232p=null;_w232(_p232);}/* [7.999.162 PO-232] */

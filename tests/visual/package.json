@@ -729,6 +729,8 @@
     "assist-nome-98": "node assist-nome-98.mjs",
     "chiusura-99": "node chiusura-99.mjs",
     "parata-100": "node parata-100.mjs",
+    "parata-710": "node parata-710.mjs",
+    "misura-710": "node misura-710.mjs",
     "riserva-103": "node riserva-103.mjs",
     "riserva-104": "node riserva-104.mjs",
     "consegna-103": "node consegna-103.mjs",
