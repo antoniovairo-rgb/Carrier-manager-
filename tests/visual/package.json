@@ -107,6 +107,7 @@
     "volo-482": "node volo-482.mjs",
     "scossa-548": "node scossa-548.mjs",
     "tiri-367": "node tiri-367.mjs",
+    "portiere-688": "node portiere-688.mjs && CPM_NO_G688=1 node portiere-688.mjs",
     "festa-537": "node festa-537.mjs",
     "big-match-684": "node big-match-684.mjs",
     "cronaca-testo-533": "node cronaca-testo-533.mjs && CPM_ROSSO533=1 node cronaca-testo-533.mjs",
