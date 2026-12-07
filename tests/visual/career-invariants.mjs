@@ -118,10 +118,11 @@ const R = await page.evaluate(()=>{
     }
   }catch(e){fails.push('INV-MIG threw: '+e.message);}
 
-  // ---- 6) NAZIONALE: schedule pura coerente coi trigger (settimana 20; %4->Euro/Mondiale; else pari->Coppa) ----
+  // ---- 6) NAZIONALE: schedule pura coerente coi trigger (settimana 20; giro 706: %4===0 Mondiale, %4===2 Europeo, dispari Coppa) ----
   try{
-    const typeFor=(s)=> s%4===0?(s%8===0?'Mondiale':'Europeo'):(s%2===0?'Coppa delle Nazioni':null);
-    F(typeFor(8)==='Mondiale' && typeFor(12)==='Europeo' && typeFor(16)==='Mondiale' && typeFor(10)==='Coppa delle Nazioni' && typeFor(14)==='Coppa delle Nazioni' && typeFor(11)===null,
+    // [giro 706 · PO-915] cadenza reale (europea): Mondiale %4===0, Europeo %4===2, Coppa delle Nazioni stagioni dispari
+    const typeFor=(s)=> s%4===0?'Mondiale':(s%4===2?'Europeo':'Coppa delle Nazioni');
+    F(typeFor(8)==='Mondiale' && typeFor(12)==='Mondiale' && typeFor(10)==='Europeo' && typeFor(14)==='Europeo' && typeFor(11)==='Coppa delle Nazioni' && typeFor(9)==='Coppa delle Nazioni',
       `INV-NAT: schedule nazionale non coerente coi trigger`);
   }catch(e){fails.push('INV-NAT threw: '+e.message);}
 
