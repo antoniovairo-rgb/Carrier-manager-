@@ -14,6 +14,7 @@
  * Uso: CPM_CHROME=/opt/pw-browsers/chromium node squalifica-222.mjs   (CPM_JSON=1 stampa i numeri grezzi)
  */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 
 const ROSSO = process.env.CPM_ROSSO === '1';
 const srv = await startServer(); const port = srv.address().port;
@@ -73,13 +74,15 @@ if (!W) { console.log('✗ nessuna settimana di lega con partita: misura cieca')
 
 async function braccio(id, extra, via, sett) {
   const { ctx, page, errori } = await apri(baseSave({ week: sett === 'coppa' ? WE : (sett || W), weekLived: false, ...extra }));
+  let n0 = null;
   if (sett === 'coppa') {
+    n0 = await contaSalvataggi543(page);
     await page.evaluate((w) => { const C = window.__CPM_CAREER, p = C.snapshot();
       C.patch({ week: w, weekLived: false, cup: { active: true, round: 1, results: [], bracket: [], eliminated: false },
         calendar: [...(p.calendar || []), { matchday: 991, week: w, opponentId: 'b07', opponentName: 'SV Rheinau', isHome: true, played: false, result: null,
           type: 'cup', competition: 'Coppa Nazionale', cupRound: 1, cupRoundName: 'Ottavi di Finale' }] }); }, WE);
-    await sleep(600);
   }
+  await attendiSalvataggio543(page, { dopo: n0, motivo: id + ': salvataggio prima della settimana' });/* [giro 689] era sleep(600), solo sulla coppa */
   const prima = await stato(page);
   const suspVivo = await page.evaluate(() => !!(window.__CPM_CAREER.snapshot() || {}).isSuspended);
   // «Vivi la settimana»

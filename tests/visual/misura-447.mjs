@@ -5,6 +5,7 @@
    (CPM_ROSSO447=1 arma __CPM_NO_G447; misura(casi, '<bandiera>') arma una bandiera qualsiasi). Stampa una riga JSON per caso. */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 const leggi = f => { const j = JSON.parse(fs.readFileSync(new URL('./fixtures/' + f, import.meta.url))); let v = j['cpm-v3'] || j; if (typeof v === 'string') v = JSON.parse(v); return v.player ? v : { phase: 'career', player: v }; };
 /* inizio stagione: lo stesso salvataggio riportato alla settimana 1 (classifica a zero, calendario non giocato) */
 const aInizio = s => { const c = JSON.parse(JSON.stringify(s)); const p = c.player; p.week = 1;
@@ -46,8 +47,9 @@ export async function misura(casi, rosso) {
     await sleep(1500);
     const ante = await page.evaluate(() => window.__CPM_ANTE212 || null);
     let cliccato = true;
+    const n0 = await contaSalvataggi543(page);
     try { await page.getByRole('button', { name: 'Accetta', exact: true }).first().click({ timeout: 10000 }); } catch (e) { cliccato = false; }
-    await sleep(3000);
+    if (cliccato) await attendiSalvataggio543(page, { dopo: n0, motivo: 'firma accettata' });/* [giro 689] era sleep(3000) */
     const dopo = await page.evaluate((id) => { const g = JSON.parse(localStorage.getItem('cpm-v3')).player; const st = (g.standings || []); const i = st.findIndex(r => r.id === id);
       const md = (g.calendar || []).filter(m => !m.type && m.played && m.result); const cal = { g: md.length, v: md.filter(m => m.result.won).length, n: md.filter(m => m.result.drew).length };
       const riga = i >= 0 ? { g: st[i].played | 0, v: st[i].wins | 0, n: st[i].draws | 0 } : null;

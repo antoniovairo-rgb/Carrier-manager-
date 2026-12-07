@@ -4,6 +4,7 @@
    e con CPM_PELLE=1 stampa la tabella figurina ↔ viso reso (testimone misuraPelle240) per la taratura di RESA240['ritiro-<ora>'].
    CPM_ORE=day,dusk · CPM_VP=telefono,pc · CPM_FOTO=1 scrive docs/collaudo-po/489-*.png · CPM_RESA=r,g,b (solo taratura). */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 import fs from 'node:fs';
 const DOVE = '../../docs/collaudo-po/';
 const ORE = (process.env.CPM_ORE || 'day,dusk').split(','), VPS = (process.env.CPM_VP || 'telefono').split(','), FOTO = !!process.env.CPM_FOTO, PELLE = !!process.env.CPM_PELLE;
@@ -59,7 +60,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const pg = await ctx.newPage(); await pg.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'domcontentloaded' }).catch(() => {}); await pg.setContent(html); await sleep(2500); await pg.screenshot({ path: `${DOVE}489-confronto-figurine-${ora}.png`, fullPage: true }); await pg.close(); console.log('  confronto', C.length); }
     await clicca(page, 'Scatta'); await sleep(2500); if (FOTO) await page.screenshot({ path: `${DOVE}489-cartolina-${ora}-${vn}.png` });
     for (let k = 0; k < 4; k++) { if (!(await clicca(page, '^Avanti →$'))) break; await sleep(700); }
-    await clicca(page, 'Testa bassa'); await sleep(1500);
+    const n0 = await contaSalvataggi543(page);
+    if (await clicca(page, 'Testa bassa')) await attendiSalvataggio543(page, { dopo: n0, motivo: 'scelta «Testa bassa»' });/* [giro 689] era sleep(1500) */
     const d = await page.evaluate(() => { try { const p = JSON.parse(localStorage.getItem('cpm-v3')).player; return (p.diary || []).slice(-2); } catch (e) { return null; } });
     console.log('  diario', JSON.stringify(d)); console.log('  errori', JSON.stringify(err));
     await ctx.close(); }

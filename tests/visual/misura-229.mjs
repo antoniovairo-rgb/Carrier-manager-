@@ -7,6 +7,7 @@
    Uso: CPM_CHROME=/opt/pw-browsers/chromium node misura-229.mjs [casi separati da virgola]   ·   CPM_M229_JSON=<file> scrive il dettaglio */
 import fs from 'node:fs';
 import { apriCarriera166, apriPrompt166, gioca166, seq166, chiudi166, sleep } from './lib/partita-166.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH) process.env.PLAYWRIGHT_BROWSERS_PATH = '/opt/pw-browsers';
 const SEME = +(process.env.CPM_M229_SEME || 7300), NOME = process.env.CPM_M229_NOME || 'Collaudo Coppe';
@@ -41,7 +42,8 @@ async function gioca(caso, modo) {
     const pr = await apriPrompt166(A.page, inj.tipo); out.bottoni = pr.bottoni; out.tastoSolo = pr.solo; out.nota = pr.nota;
     const r = await gioca166(A.page, modo === 'solo' && pr.solo ? 'solo' : 'intera', { seme: SEME, forzaSolo: modo === 'solo' && !pr.solo, rigoriAllaScena: /rigori/.test(caso) ? 1 : 0 });
     Object.assign(out, { fasi: r.fasi, finita: r.finita, score: r.score, minMax: r.minMax, scene: r.scene, tPartita: r.tPartita, lm: r.lm, velo: r.velo, rigori: !!r.rigori, rigoriForzati: r.rigoriForzati || null, finale: r.finale, seq: seq166(r.ev || []), note: r.note });
-    if (r.finita) { out.c = await chiudi166(A.page); await sleep(1500); }
+    if (r.finita) {/* [giro 689] contatore armato PRIMA di chiudere: dopo la rassegna la copia delle finestre (scelte201) cambia il giocatore ~0,3 s dopo e scrive a ~0,9 s; armato dopo, il salvataggio sembrava fermo da sempre e la lettura arrivava prima */
+      const nC = await contaSalvataggi543(A.page); out.c = await chiudi166(A.page); await attendiSalvataggio543(A.page, { dopo: nC, motivo: caso + ': salvataggio a partita chiusa' }); }
     out.stato = await A.page.evaluate(() => (JSON.parse(localStorage.getItem('cpm-v3') || '{}').player) || null);
     out.errs = A.errs.slice(0, 4);
   } catch (e) { out.err = String(e.message).slice(0, 200); out.errs = A.errs.slice(0, 4); }

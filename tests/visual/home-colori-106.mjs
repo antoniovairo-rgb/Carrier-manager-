@@ -18,6 +18,7 @@
    i colori vivi per B). Uso: CPM_CHROME=/opt/pw-browsers/chromium node home-colori-106.mjs  ·  CPM_FOTO=<dir> salva le foto. */
 import fs from 'node:fs'; import path from 'node:path';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { attendiEvento543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 import { SAVE, INIT } from './lib/banco-g0.mjs';
 if (!process.env.CPM_CHROME) process.env.CPM_CHROME = '/opt/pw-browsers/chromium';
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH) process.env.PLAYWRIGHT_BROWSERS_PATH = '/opt/pw-browsers';
@@ -110,7 +111,9 @@ for (const id of CLUB) {
   await page.addInitScript(() => { try { const v = sessionStorage.getItem('h106'); if (v) localStorage.setItem('cpm-v3', v); } catch (e) {} });
   await page.addInitScript(() => { const s = document.createElement('style'); s.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s)); });
   const pronta = () => page.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 90000 });
-  await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 120000 }); await pronta(); await sleep(800);
+  await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 120000 }); await pronta();
+  /* [giro 689 PO-749] era sleep(800): qui si e' sulla schermata d'avvio (nessuna carriera montata), si aspetta che script e salvataggio di prova ci siano */
+  await attendiEvento543(page, () => typeof generateSeasonCalendar === 'function' && typeof CLUBS !== 'undefined' && !!localStorage.getItem('cpm-v3'), { tetto: 30000, motivo: id + ': script e salvataggio di prova' });
   /* il club cambia maglia: calendario della sua lega, giornata servita, classifica col giocatore 7° e l'avversario ultimo */
   const info = await page.evaluate((id) => { const s = JSON.parse(localStorage.getItem('cpm-v3')); const p = s.player; const c = CLUBS.find(x => x.id === id); if (!c) return null;
     p.club = { ...c }; const lc = CLUBS.filter(x => x.lg === c.lg);

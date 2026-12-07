@@ -92,6 +92,24 @@ export async function attendiSalvataggio543(page, o = {}) {
   return { ok: false, ms: Date.now() - t0, motivo: m, visto };
 }
 
+/**
+ * [giro 689 PO-749] Attende un evento che NON e' il salvataggio allineato (schermata d'avvio senza carriera, cerimonia in scena, bridge
+ * nativo finto che scrive fuori da localStorage): `cond` e' una funzione valutata nella pagina (come page.waitForFunction, con `arg`).
+ * Stesse regole di attendiSalvataggio543: il tetto serve a non appendersi; se scade la lettura e' «non giudicato» (codice 1, motivo per ultimo).
+ * → { ok, ms, motivo }
+ */
+export async function attendiEvento543(page, cond, o = {}) {
+  aggancia();
+  const { arg, tetto = 15000, motivo = 'evento' } = o;
+  const t0 = Date.now();
+  const ok = await page.waitForFunction(cond, arg, { timeout: tetto, polling: 100 }).then(() => true).catch(() => false);
+  const ms = Date.now() - t0;
+  if (ok) { TEMPI_543.push({ ms, motivo }); return { ok, ms, motivo }; }
+  const m = `${motivo}: tetto ${tetto} ms scaduto (evento non arrivato)`;
+  NON_GIUDICATI_543.push(m); console.log('⚠️ non giudicato: ' + m);
+  return { ok, ms, motivo: m };
+}
+
 /* ---------------------------------------------------------------------------------------------------------------------------
    RILEVATORE STATICO (censimento e guardiano attese-543). Una «attesa fissa prima di una lettura del salvataggio» e':
      - una riga che legge 'cpm-v3' (localStorage.getItem) o chiama un aiutante del file che lo legge (definito con const/let/function
@@ -138,7 +156,7 @@ export function censisciAttese543(testo) {
     for (let k = 0; k <= 2; k++) {
       const s = k ? L[i - k] : r.slice(0, pos);
       if (s == null) break;
-      if (k && /waitForFunction|attendiSalvataggio543\(|\b(?:for|while)\s*\(/.test(s)) break;/* un'attesa dell'evento in mezzo chiude la ricerca */
+      if (k && /waitForFunction|attendiSalvataggio543\(|attendiEvento543\(|\b(?:for|while)\s*\(/.test(s)) break;/* un'attesa dell'evento in mezzo chiude la ricerca */
       const m = s.match(ATTESA_543);
       if (m && (/\b(?:break|continue)\b/.test(s) || /\b(?:for|while)\s*\(/.test(s))) break;
       if (m) { out.push({ riga_attesa: i + 1 - k, riga_lettura: i + 1, attesa: m[0], testo: r.trim().slice(0, 160) }); break; }

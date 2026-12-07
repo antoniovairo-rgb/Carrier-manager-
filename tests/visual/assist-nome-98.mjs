@@ -18,6 +18,7 @@
    Uso: CPM_CHROME=/opt/pw-browsers/chromium PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node assist-nome-98.mjs */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.json', import.meta.url)));
 const lista = (v, d) => (v || d).split(',').filter(x => /^[0-9]+$/.test(x)).map(Number);
 /* semi per braccio: «assist» = partita normale con la politica assist (D1) · «protegge» = politica re «Proteggi palla» (D3, solo verde:
@@ -144,7 +145,7 @@ async function parteB(arm) {
     const { ctx, page } = await nuovaPagina(s, rosso);
     await page.evaluate(() => window.__CPM_CAREER.goTab('agente')); await sleep(600);
     try { const bt = page.getByText('Negozia rinnovo', { exact: false }).first(); await bt.scrollIntoViewIfNeeded({ timeout: 5000 }); await bt.click({ timeout: 5000 }); await sleep(500);
-      await page.getByText("Accetta l'offerta del club", { exact: false }).first().click({ timeout: 5000 }); await sleep(900); } catch (e) { out.errori.push('D8: percorso del rinnovo non trovato'); }
+      const n8 = await contaSalvataggi543(page); await page.getByText("Accetta l'offerta del club", { exact: false }).first().click({ timeout: 5000 }); await attendiSalvataggio543(page, { dopo: n8, motivo: 'D8 rinnovo accettato' }); } catch (e) { out.errori.push('D8: percorso del rinnovo non trovato'); }
     out.d8 = await page.evaluate(() => { const p = (JSON.parse(localStorage.getItem('cpm-v3') || '{}').player) || {}; return { listed: !!p.transferListed, dur: p.contract && p.contract.duration }; });
     await page.evaluate(() => window.__CPM_CAREER.goTab('dashboard')); await sleep(700);
     out.d8.home = await page.evaluate(() => /Sei in lista cessioni/.test(document.body.innerText || ''));

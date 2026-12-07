@@ -17,6 +17,7 @@
  *   5 nessuna giornata persa: il conto delle gare di campionato non cambia per un'uscita
  */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 
 const srv = await startServer(); const port = srv.address().port;
 const b = await launchBrowser();
@@ -124,9 +125,11 @@ const stato = (page) => page.evaluate(() => {
 /* ─────────── 4+5: partita realmente giocata → il commit continua a funzionare ─────────── */
 {
   const page = await apri();
+  await attendiSalvataggio543(page, { motivo: '4+5: prima della settimana' });
   const prima = await stato(page);
+  const n0 = await contaSalvataggi543(page);
   const r = await page.evaluate(() => window.__CPM_CAREER.step());  // simula/gioca la settimana col path reale
-  await sleep(3500);
+  await attendiSalvataggio543(page, { dopo: r === 'simulated' ? n0 : null, motivo: '4+5: settimana risolta (' + r + ')' });/* [giro 689] era sleep(3500) */
   const dopo = await stato(page);
   await page.close();
   console.log(`\n4+5) settimana risolta col percorso reale (${r}): presenze ${prima.matches} → ${dopo.matches} · gare di campionato giocate ${prima.cal && prima.cal.giocate} → ${dopo.cal && dopo.cal.giocate} · riferimento residuo ${dopo.mdRef ? 'SI ✗' : 'no ✓'}`);

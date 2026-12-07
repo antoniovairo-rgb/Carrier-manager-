@@ -18,6 +18,7 @@
  *   F) reload dopo salvataggio → si rilegge davvero l'ultimo stato
  */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543, attendiEvento543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 
 const srv = await startServer(); const port = srv.address().port;
 const b = await launchBrowser();
@@ -52,7 +53,8 @@ async function apri({ nativo = true, rompi = false } = {}) {
           window.__RACE.prossimoRitardo = 0;
           let et = '?'; try { et = String(JSON.parse(v).player.bankBalance); } catch (e) {}
           window.__RACE.log.push('inizio(' + et + ') ritardo=' + d);
-          return new Promise(res => setTimeout(() => { disco[k] = v; window.__RACE.log.push('FINE(' + et + ')'); res(); }, d));
+          window.__RACE.inVolo = (window.__RACE.inVolo || 0) + 1; window.__RACE.avviate = (window.__RACE.avviate || 0) + 1; window.__RACE.ultimaAvviata = et;/* [giro 689] l'evento «tutte le scritture finite» */
+          return new Promise(res => setTimeout(() => { disco[k] = v; window.__RACE.log.push('FINE(' + et + ')'); window.__RACE.inVolo--; window.__RACE.tFine = performance.now(); res(); }, d));
         },
         get: (k) => Promise.resolve({ value: disco[k] }),
         delete: (k) => { delete disco[k]; return Promise.resolve(); },
@@ -70,17 +72,26 @@ async function apri({ nativo = true, rompi = false } = {}) {
   await sleep(2500);
   return page;
 }
+/* [giro 689 PO-749] le letture del disco aspettavano 2,5-6 s fissi. Ora si aspetta l'evento: almeno una scrittura di 'cpm-v3' avviata
+   dopo l'azione (`dopo` = __RACE.avviate prima), l'ULTIMA avviata porta lo stato vivo (il nuovo e' partito davvero), nessuna in volo,
+   ferme da 700 ms (debounce 600 dell'autosave + margine: un salvataggio ancora in coda non viene perso). Il lento di A/E finisce, poi si legge.
+   Ramo browser (D, F): il salvataggio allineato di lib/attese-543.mjs. Tetto scaduto = «non giudicato» = rosso. */
+const avviate = (page) => page.evaluate(() => (window.__RACE && window.__RACE.avviate) || 0);
+const attendiDisco = (page, dopo, motivo) => attendiEvento543(page, (n) => { const R = window.__RACE; if (!R || (R.avviate || 0) <= n || R.inVolo) return false;
+  let viva = null; try { viva = String(window.__CPM_CAREER.get().bank); } catch (e) {}
+  return R.ultimaAvviata === viva && performance.now() - (R.tFine || 0) >= 700; }, { arg: dopo, motivo });
 const disco = (page) => page.evaluate(() => window.__RACE ? window.__RACE.disco() : (function () { try { return JSON.parse(localStorage.getItem('cpm-v3')).player.bankBalance; } catch (e) { return null; } })());
 
 /* ── PROVA DEL ROSSO: con le scritture concorrenti il difetto DEVE riprodursi ── */
 {
   const page = await apri({ rompi: true });
+  const n0 = await avviate(page);
   await page.evaluate(() => { window.__RACE.attivo = true; window.__RACE.prossimoRitardo = 2500; window.__CPM_CAREER.patch({ bankBalance: 1111 }); });
   await sleep(900);
   await page.evaluate(() => { window.__CPM_CAREER.patch({ bankBalance: 2222 }); });
   await sleep(120);
   await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); });
-  await sleep(4500);
+  await attendiDisco(page, n0, 'ROSSO: tutte le scritture finite');
   const d = await disco(page);
   await page.close();
   console.log(`ROSSO) con __CPM_NO_P0_2 (scritture concorrenti): disco ${d} ${d === 1111 ? '— il vecchio ha sovrascritto il nuovo, difetto riprodotto ✓' : ''}`);
@@ -90,12 +101,13 @@ const disco = (page) => page.evaluate(() => window.__RACE ? window.__RACE.disco(
 /* ── A + E: il vecchio lento non deve vincere sul nuovo veloce (ramo nativo/Android) ── */
 {
   const page = await apri();
+  const n0 = await avviate(page);
   await page.evaluate(() => { window.__RACE.attivo = true; window.__RACE.prossimoRitardo = 2500; window.__CPM_CAREER.patch({ bankBalance: 1111 }); });
   await sleep(900);                                            // l'autosave di A e' partito, lento
   await page.evaluate(() => { window.__CPM_CAREER.patch({ bankBalance: 2222 }); });
   await sleep(120);
   await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); });  // il flush salva B, veloce
-  await sleep(4500);                                           // lascia completare il lento
+  await attendiDisco(page, n0, 'A/E: il lento ha finito');     // lascia completare il lento (era sleep(4500))
   const d = await disco(page);
   const mem = await page.evaluate(() => window.__CPM_CAREER.get().bank);
   const log = await page.evaluate(() => window.__RACE.log.slice(-6));
@@ -110,12 +122,13 @@ const disco = (page) => page.evaluate(() => window.__RACE ? window.__RACE.disco(
 {
   const page = await apri();
   await page.evaluate(() => { window.__RACE.attivo = true; });
+  const n0 = await avviate(page);
   await page.evaluate(() => { window.__RACE.prossimoRitardo = 3000; window.__CPM_CAREER.patch({ bankBalance: 111 }); });
   await sleep(800);
   await page.evaluate(() => { window.__RACE.prossimoRitardo = 1500; window.__CPM_CAREER.patch({ bankBalance: 222 }); });
   await sleep(800);
   await page.evaluate(() => { window.__RACE.prossimoRitardo = 10; window.__CPM_CAREER.patch({ bankBalance: 333 }); });
-  await sleep(6000);
+  await attendiDisco(page, n0, 'B: tre scritture finite');      // era sleep(6000)
   const d = await disco(page);
   await page.close();
   console.log(`B) A→B→C con latenze decrescenti → disco ${d} (atteso 333)`);
@@ -125,8 +138,9 @@ const disco = (page) => page.evaluate(() => window.__RACE ? window.__RACE.disco(
 /* ── C: salvataggio normale, nessuna concorrenza → il fix non deve bloccare nulla ── */
 {
   const page = await apri();
+  const n0 = await avviate(page);
   await page.evaluate(() => { window.__CPM_CAREER.patch({ bankBalance: 4242 }); });
-  await sleep(2500);
+  await attendiDisco(page, n0, 'C: salvataggio normale');       // era sleep(2500)
   const d = await disco(page);
   await page.close();
   console.log(`C) salvataggio normale → disco ${d} (atteso 4242)`);
@@ -136,8 +150,9 @@ const disco = (page) => page.evaluate(() => window.__RACE ? window.__RACE.disco(
 /* ── D: ramo browser (localStorage sincrono) → invariato ── */
 {
   const page = await apri({ nativo: false });
+  const n0 = await contaSalvataggi543(page);
   await page.evaluate(() => { window.__CPM_CAREER.patch({ bankBalance: 777 }); });
-  await sleep(2500);
+  await attendiSalvataggio543(page, { dopo: n0, motivo: 'D: ramo browser' });   // era sleep(2500)
   const d = await disco(page);
   await page.close();
   console.log(`D) ramo browser (localStorage) → disco ${d} (atteso 777)`);
@@ -159,11 +174,12 @@ const disco = (page) => page.evaluate(() => window.__RACE ? window.__RACE.disco(
     await sleep(1500);
     try { await p.getByText('CONTINUA', { exact: false }).first().click({ timeout: 8000 }); } catch (e) {}
     await p.waitForFunction(() => !!window.__CPM_CAREER, { timeout: 25000 });
-    await sleep(1500);
+    await attendiSalvataggio543(p, { motivo: 'F: carriera montata e salvataggio fermo' });   // [giro 689] era sleep(1500)
   };
   const p1 = await ctx.newPage(); await prep(p1);
+  const n0 = await contaSalvataggi543(p1);
   await p1.evaluate(() => { window.__CPM_CAREER.patch({ bankBalance: 9090 }); });
-  await sleep(2500);
+  await attendiSalvataggio543(p1, { dopo: n0, motivo: 'F: salvataggio prima della chiusura' });   // era sleep(2500)
   await p1.close();                                   // l'app si chiude
   const p2 = await ctx.newPage(); await prep(p2);      // e viene riaperta
   const dopo = await p2.evaluate(() => window.__CPM_CAREER.get().bank);

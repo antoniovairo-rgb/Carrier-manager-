@@ -4,6 +4,7 @@
    → fotografia dello stato dopo il montaggio. Differenze per percorso (cup, playedMd, teammates in evidenza). Non tocca src/. */
 import fs from 'node:fs'; import path from 'node:path';
 import { startServer, launchBrowser, apriPagina, entraInCarriera, sleep, SAVE } from './c178-graf-lib.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 const ROOT = new URL('../../', import.meta.url).pathname; const TEL = { k: 'tel', w: 412, h: 915, touch: true };
 const FINO = +(process.env.C140_FINO || 39);
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); const errs = []; const R = { passi: [] };
@@ -16,10 +17,10 @@ const diff = (a, c, p = '', out = []) => { if (out.length > 60) return out;
 const A = await apriPagina(b, port, TEL, { save: SAVE }, '?cpmtest=1', errs);
 let vivo = null, salvato = null;
 if (await entraInCarriera(A.page, errs)) {
-  await A.page.evaluate(() => { window.__CPM_SIM_NAT = 1; });
+  await A.page.evaluate(() => { window.__CPM_SIM_NAT = 1; }); await contaSalvataggi543(A.page);/* [giro 689] contatore armato prima delle settimane */
   for (let i = 0; i < 120; i++) { const st = await A.page.evaluate(() => { try { window.__CPM_CAREER.dismiss(); } catch (e) {} const r = window.__CPM_CAREER.step(); const g = window.__CPM_CAREER.get(); return { r, w: g.week, s: g.season, sc: g.screen }; });
     R.passi.push(st.r); await sleep(350); if (st.w >= FINO || /seasonEnd|error|blocked/.test(String(st.r))) { R.fermo = st; break; } }
-  await sleep(1800);
+  await attendiSalvataggio543(A.page, { motivo: 'A: salvataggio dopo l\'ultima settimana' });
   vivo = await A.page.evaluate(() => window.__CPM_CAREER.snapshot());
   salvato = await A.page.evaluate(() => { try { return JSON.parse(localStorage.getItem('cpm-v3')); } catch (e) { return null; } });
 }

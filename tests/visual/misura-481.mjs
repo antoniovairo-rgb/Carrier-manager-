@@ -4,6 +4,7 @@
    CPM_481=bozza → accende window.__CPM_RITIRO481 e fotografa le due bozze 3D (corpi accesi), di giorno e di sera.
    Le foto vanno in docs/collaudo-po/481-*.png. */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 import fs from 'node:fs';
 const MODO = process.env.CPM_481 || 'oggi';
 const DOVE = '../../docs/collaudo-po/';
@@ -51,8 +52,10 @@ if (MODO === 'oggi') {
     await foto(page, `481-oggi-${n++}-battuta${k + 1}.png`);
     if (!(await clicca(page, '^Avanti →$'))) break; await sleep(700);
   }
+  await attendiSalvataggio543(page, { motivo: 'prima di «Testa bassa»' });
   const prima = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('cpm-v3')).player; } catch (e) { return null; } });
-  await clicca(page, 'Testa bassa'); await sleep(1500);
+  const n0 = await contaSalvataggi543(page);
+  if (await clicca(page, 'Testa bassa')) await attendiSalvataggio543(page, { dopo: n0, motivo: 'scelta «Testa bassa»' });/* [giro 689] era sleep(1500) */
   const dopo = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('cpm-v3')).player; } catch (e) { return null; } });
   const K = ['form', 'morale', 'fatigue', 'coachTrust', 'teamChemistry', 'campDone'];
   console.log('EFFETTI (scelta «Testa bassa»):', K.map(k => `${k} ${prima && prima[k]}→${dopo && dopo[k]}`).join(' · '));

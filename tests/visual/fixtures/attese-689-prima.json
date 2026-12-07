@@ -1,0 +1,372 @@
+{
+ "_": "giro 689 (PO-749): righe dei sedici file riparati come erano su main alla base indicata, solo gli intorni delle attese fisse prima di una lettura del salvataggio e le definizioni degli aiutanti che lo leggono (le altre righe vuote). Serve al braccio rosso CPM_NO_G689 e al controllo «rilevatore non cieco» di attese-543.",
+ "base": "ee6e6ed0",
+ "file": {
+  "assist-nome-98.mjs": {
+   "righe_totali": 217,
+   "attese": [
+    "147->148 sleep(900)"
+   ],
+   "righe": {
+    "145": "    await page.evaluate(() => window.__CPM_CAREER.goTab('agente')); await sleep(600);",
+    "146": "    try { const bt = page.getByText('Negozia rinnovo', { exact: false }).first(); await bt.scrollIntoViewIfNeeded({ timeout: 5000 }); await bt.click({ timeout: 5000 }); await sleep(500);",
+    "147": "      await page.getByText(\"Accetta l'offerta del club\", { exact: false }).first().click({ timeout: 5000 }); await sleep(900); } catch (e) { out.errori.push('D8: percorso del rinnovo non trovato'); }",
+    "148": "    out.d8 = await page.evaluate(() => { const p = (JSON.parse(localStorage.getItem('cpm-v3') || '{}').player) || {}; return { listed: !!p.transferListed, dur: p.contract && p.contract.duration }; });",
+    "149": "    await page.evaluate(() => window.__CPM_CAREER.goTab('dashboard')); await sleep(700);",
+    "150": "    out.d8.home = await page.evaluate(() => /Sei in lista cessioni/.test(document.body.innerText || ''));",
+    "151": "    await ctx.close(); }"
+   }
+  },
+  "c140-ricarica.mjs": {
+   "righe_totali": 42,
+   "attese": [
+    "22->24 sleep(1800)"
+   ],
+   "righe": {
+    "20": "  for (let i = 0; i < 120; i++) { const st = await A.page.evaluate(() => { try { window.__CPM_CAREER.dismiss(); } catch (e) {} const r = window.__CPM_CAREER.step(); const g = window.__CPM_CAREER.get(); return { r, w: g.week, s: g.season, sc: g.screen }; });",
+    "21": "    R.passi.push(st.r); await sleep(350); if (st.w >= FINO || /seasonEnd|error|blocked/.test(String(st.r))) { R.fermo = st; break; } }",
+    "22": "  await sleep(1800);",
+    "23": "  vivo = await A.page.evaluate(() => window.__CPM_CAREER.snapshot());",
+    "24": "  salvato = await A.page.evaluate(() => { try { return JSON.parse(localStorage.getItem('cpm-v3')); } catch (e) { return null; } });"
+   }
+  },
+  "double-tap-test.mjs": {
+   "righe_totali": 169,
+   "attese": [
+    "127->128 sleep(1200)",
+    "137->138 sleep(2500)"
+   ],
+   "righe": {
+    "114": "async function evento(rompi) {",
+    "115": "  const page = await apri(mkSave({ weekLived: false }), rompi);",
+    "116": "  const leggi = () => page.evaluate(() => { try { const p = JSON.parse(localStorage.getItem('cpm-v3')).player; return { fatigue: p.fatigue, pop: p.popularity, trust: p.coachTrust, morale: p.morale }; } catch (e) { return null; } });",
+    "117": "  await page.evaluate(() => { const b2 = Array.from(document.querySelectorAll('button')).find(x => /Vivi la Settimana/i.test(x.textContent || '')); if (b2) b2.click(); });",
+    "118": "  await page.waitForFunction(() => /IMPULSO|SPOGLIATOIO|SETTIMANA \\d+ —/i.test(document.body.innerText || ''), { timeout: 30000 }).catch(() => {});",
+    "119": "  /* [CI 28/08] IL RUNNER E' LENTO E LA SONDA ERA CIECA: sul runner GitHub (2 vCPU) il modal della",
+    "120": "     cascata arriva DOPO lo sleep secco — tre run rossi con «scelta non trovata» mentre in locale",
+    "121": "     e' verde. Si aspetta il BOTTONE di scelta (poll fino a 12s), non un numero di millisecondi:",
+    "122": "     l'invariante misurato (numero di applicazioni) non cambia di una virgola. */",
+    "125": "    return Array.from(document.querySelectorAll('button')).some(x => { const t = (x.textContent || '').trim(); return t.length > 6 && t.length < 90 && inModal(x) && !/Home|Stagione|Club|Carriera|Agente|Opzioni|Salva|Sostieni|Idee|Gioca vs|Vivi la/i.test(t); });",
+    "126": "  }, { timeout: 12000 }).catch(() => {});",
+    "127": "  await sleep(1200);",
+    "128": "  const pre = await leggi();",
+    "135": "    return (c[0].textContent || '').trim().slice(0, 40);",
+    "136": "  });",
+    "137": "  await sleep(2500);",
+    "138": "  const post = await leggi();"
+   }
+  },
+  "home-colori-106.mjs": {
+   "righe_totali": 155,
+   "attese": [
+    "113->115 sleep(800)"
+   ],
+   "righe": {
+    "111": "  await page.addInitScript(() => { const s = document.createElement('style'); s.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s)); });",
+    "112": "  const pronta = () => page.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 90000 });",
+    "113": "  await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 120000 }); await pronta(); await sleep(800);",
+    "114": "  /* il club cambia maglia: calendario della sua lega, giornata servita, classifica col giocatore 7° e l'avversario ultimo */",
+    "115": "  const info = await page.evaluate((id) => { const s = JSON.parse(localStorage.getItem('cpm-v3')); const p = s.player; const c = CLUBS.find(x => x.id === id); if (!c) return null;",
+    "116": "    p.club = { ...c }; const lc = CLUBS.filter(x => x.lg === c.lg);",
+    "117": "    p.calendar = generateSeasonCalendar(p.club, lc, p.season * 777 + hashStr(p.club.id)); const m = p.calendar.find(x => x.week > p.week && x.opponentId); p.week = m.week;",
+    "118": "    p.calendar.forEach(x => { if (x.week < m.week) { x.played = true; x.result = x.result || { homeScore: 1, awayScore: 0, won: true, drew: false }; } });"
+   }
+  },
+  "ingresso-294.mjs": {
+   "righe_totali": 156,
+   "attese": [
+    "93->93 sleep(900)",
+    "98->99 sleep(900)",
+    "103->103 sleep(900)"
+   ],
+   "righe": {
+    "79": "const impronta = page => page.evaluate(() => { const f = document.querySelector('[data-cpm=\"formazioni23\"]'); const pulisci = s => { try { const o = JSON.parse(s); delete o.savedAt; return JSON.stringify(o); } catch (e) { return s; } };",
+    "80": "  let h = 0; const sv = pulisci(localStorage.getItem('cpm-v3') || ''); for (let i = 0; i < sv.length; i++) h = (h * 31 + sv.charCodeAt(i)) | 0;",
+    "81": "  return { formazioni: f ? f.innerText.replace(/\\s+/g, ' ').replace(/← Indietro ?/, '').trim() : null, numHL: window.__CPM_NUMHL ? window.__CPM_NUMHL() : null, salvato: h, lung: sv.length }; });",
+    "82": "async function cronaca(page) { /* dalle Formazioni: salta l'ingresso e gioca fino al primo highlight (il minuto e' fermo negli highlight) */",
+    "83": "  await premi(page, \"Salta l'ingresso\"); const t0 = Date.now(); let f = null;",
+    "91": "  try {",
+    "92": "    out.formazioni = await fino(page, 'formations', 'Vedi le formazioni|Diplomatico|Siamo pronti|Continua', 'Salta|Ingresso');",
+    "93": "    await sleep(900); out.tasto = await visibile(page, '[data-cpm=\"indietro294\"]'); const A = await impronta(page);",
+    "96": "      out.rientro = await fino(page, 'formations', 'Vedi le formazioni|Diplomatico|Siamo pronti|Continua', 'Salta|Ingresso'); await sleep(900);",
+    "97": "      await page.keyboard.press('Escape'); await sleep(700); out.dopoEsc = await ph(page);",
+    "98": "      out.rientro2 = await fino(page, 'formations', 'Vedi le formazioni|Diplomatico|Siamo pronti|Continua', 'Salta|Ingresso'); await sleep(900);",
+    "99": "      const B = await impronta(page); out.uguali = { formazioni: A.formazioni === B.formazioni && !!A.formazioni, numHL: A.numHL === B.numHL, salvato: A.salvato === B.salvato && A.lung === B.lung };",
+    "101": "      if (quadro.partita) { out.conIndietro = await cronaca(page);",
+    "102": "        const k = await apri({ rosso, glb: false, ...quadro });",
+    "103": "        try { await fino(k.page, 'formations', 'Vedi le formazioni|Diplomatico|Siamo pronti|Continua', 'Salta|Ingresso'); await sleep(900); const K = await impronta(k.page);"
+   }
+  },
+  "misura-205.mjs": {
+   "righe_totali": 96,
+   "attese": [
+    "67->67 sleep(2500)",
+    "76->77 sleep(2500)",
+    "76->78 sleep(2500)",
+    "80->80 sleep(2000)"
+   ],
+   "righe": {
+    "16": "export const leggiStato = (pg) => pg.evaluate(() => { const q = s => document.querySelector(s); const P = JSON.parse(localStorage.getItem('cpm-v3') || '{}').player || {};",
+    "17": "  const v2 = q('[data-cpm=\"vista2d\"]'); const c = q('canvas');",
+    "18": "  return { ph: window.__CPM_PHASE ? window.__CPM_PHASE() : null, d2: !!window.__CPM_2D196, vista2d: !!v2, so: window.__CPM_SO_STATE ? window.__CPM_SO_STATE() : null,",
+    "19": "    rass: !!q('[data-cpm=\"rassegna200\"]'), cer2d: !!q('[data-cpm=\"cerimonia2d205\"]'), so2d: !!q('[data-cpm=\"rigori2d205\"]'), salta: !!q('[data-cpm=\"salta\"]'), att: !!q('[data-cpm=\"attesa196\"]'),",
+    "65": "  const mh0 = (await leggiStato(pg)).mh; let passi = [];",
+    "66": "  if (fEnd) passi = await chiudiRassegna(pg, foto, `${tag}-${schermo}`);",
+    "67": "  await sleep(2500); const sF = await leggiStato(pg); await shot('e-carriera');",
+    "74": "  for (const k of [{ kind: 'cup', name: 'COPPA NAZIONALE' }, { kind: 'league', name: 'CAMPIONI DI LEGA B' }, { kind: 'cup', name: 'COPPA', light: true, festa: { titolo: 'Vittoria', punteggio: '2-1', avversario: 'FC Internazionale', casa: true, voci: [{ n: '7.5', et: 'voto', oro: true }] } }]) {",
+    "75": "    const { pg, errs } = await apri(browser, port, schermo, opz); const nm = k.light ? 'festa' : k.kind;",
+    "76": "    await pg.evaluate(o => window.__CPM_FORCE_CEREMONY(o), k); await sleep(2500);",
+    "77": "    const s0 = await leggiStato(pg); if (foto) await pg.screenshot({ path: `${foto}/${tag}-${schermo}-cer-${nm}.png` });",
+    "78": "    let s = s0; const t0 = Date.now(); while (Date.now() - t0 < 40000) { s = await leggiStato(pg); if (s.ph === 'ended') break; await sleep(400); }",
+    "79": "    const durata = ((Date.now() - t0) / 1000 + 2.5).toFixed(1);",
+    "80": "    const passi = s.ph === 'ended' ? await chiudiRassegna(pg, null, '') : []; await sleep(2000); const sF = await leggiStato(pg);"
+   }
+  },
+  "misura-229.mjs": {
+   "righe_totali": 85,
+   "attese": [
+    "44->45 sleep(1500)"
+   ],
+   "righe": {
+    "42": "    const r = await gioca166(A.page, modo === 'solo' && pr.solo ? 'solo' : 'intera', { seme: SEME, forzaSolo: modo === 'solo' && !pr.solo, rigoriAllaScena: /rigori/.test(caso) ? 1 : 0 });",
+    "43": "    Object.assign(out, { fasi: r.fasi, finita: r.finita, score: r.score, minMax: r.minMax, scene: r.scene, tPartita: r.tPartita, lm: r.lm, velo: r.velo, rigori: !!r.rigori, rigoriForzati: r.rigoriForzati || null, finale: r.finale, seq: seq166(r.ev || []), note: r.note });",
+    "44": "    if (r.finita) { out.c = await chiudi166(A.page); await sleep(1500); }",
+    "45": "    out.stato = await A.page.evaluate(() => (JSON.parse(localStorage.getItem('cpm-v3') || '{}').player) || null);"
+   }
+  },
+  "misura-447.mjs": {
+   "righe_totali": 67,
+   "attese": [
+    "50->51 sleep(3000)"
+   ],
+   "righe": {
+    "36": "    const club = await page.evaluate(({ lega, tipo }) => {",
+    "37": "      const g = JSON.parse(localStorage.getItem('cpm-v3')).player; const ov = g.leagueOverrides || {}; const L = c => ov[c.id] || c.lg;",
+    "38": "      const mio = (g.standings || []).map(r => r.id); const lgMio = L(g.club);",
+    "39": "      const c = lega === 'stessa'",
+    "40": "        ? CLUBS.find(x => !x.isU18 && mio.includes(x.id) && x.id !== g.club.id && L(x) === lgMio)",
+    "48": "    let cliccato = true;",
+    "49": "    try { await page.getByRole('button', { name: 'Accetta', exact: true }).first().click({ timeout: 10000 }); } catch (e) { cliccato = false; }",
+    "50": "    await sleep(3000);",
+    "51": "    const dopo = await page.evaluate((id) => { const g = JSON.parse(localStorage.getItem('cpm-v3')).player; const st = (g.standings || []); const i = st.findIndex(r => r.id === id);",
+    "52": "      const md = (g.calendar || []).filter(m => !m.type && m.played && m.result); const cal = { g: md.length, v: md.filter(m => m.result.won).length, n: md.filter(m => m.result.drew).length };",
+    "53": "      const riga = i >= 0 ? { g: st[i].played | 0, v: st[i].wins | 0, n: st[i].draws | 0 } : null;",
+    "54": "      return { cal, riga, club: g.club && g.club.id, pos: i + 1, pts: i >= 0 ? st[i].pts : null, n: st.length, tab: st.map(t => (t.id || t.n) + ':' + (t.pts | 0) + ':' + (t.played | 0)).join(',') }; }, club.id);"
+   }
+  },
+  "misura-481.mjs": {
+   "righe_totali": 81,
+   "attese": [
+    "55->56 sleep(1500)"
+   ],
+   "righe": {
+    "53": "  }",
+    "54": "  const prima = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('cpm-v3')).player; } catch (e) { return null; } });",
+    "55": "  await clicca(page, 'Testa bassa'); await sleep(1500);",
+    "56": "  const dopo = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('cpm-v3')).player; } catch (e) { return null; } });",
+    "57": "  const K = ['form', 'morale', 'fatigue', 'coachTrust', 'teamChemistry', 'campDone'];",
+    "58": "  console.log('EFFETTI (scelta «Testa bassa»):', K.map(k => `${k} ${prima && prima[k]}→${dopo && dopo[k]}`).join(' · '));",
+    "59": "  await foto(page, `481-oggi-${n}-dopo.png`);"
+   }
+  },
+  "misura-489.mjs": {
+   "righe_totali": 68,
+   "attese": [
+    "62->63 sleep(1500)"
+   ],
+   "righe": {
+    "60": "    await clicca(page, 'Scatta'); await sleep(2500); if (FOTO) await page.screenshot({ path: `${DOVE}489-cartolina-${ora}-${vn}.png` });",
+    "61": "    for (let k = 0; k < 4; k++) { if (!(await clicca(page, '^Avanti →$'))) break; await sleep(700); }",
+    "62": "    await clicca(page, 'Testa bassa'); await sleep(1500);",
+    "63": "    const d = await page.evaluate(() => { try { const p = JSON.parse(localStorage.getItem('cpm-v3')).player; return (p.diary || []).slice(-2); } catch (e) { return null; } });",
+    "64": "    console.log('  diario', JSON.stringify(d)); console.log('  errori', JSON.stringify(err));",
+    "65": "    await ctx.close(); }",
+    "66": "  await b.close(); srv.close();"
+   }
+  },
+  "pending-mr-durable-test.mjs": {
+   "righe_totali": 139,
+   "attese": [
+    "103->105 sleep(5000)"
+   ],
+   "righe": {
+    "66": "  const r0 = await page.evaluate(() => {",
+    "67": "    const m = window.__CPM_CAREER.thisWeekMd(); if (!m) return null;",
+    "68": "    try { const d = JSON.parse(localStorage.getItem('cpm-v3')); const e = (d.player.calendar || []).find(x => x.matchday === m.matchday); return { md: e ? { ...m, oid: e.opponentId, isHome: !!e.isHome } : m, save: d }; } catch (e2) { return { md: m, save: null }; }",
+    "69": "  });",
+    "70": "  md0 = r0 && r0.md; SAVE_HYDRATED = r0 && r0.save;",
+    "71": "  await page.close();",
+    "87": "  const r = await page.evaluate(() => ({",
+    "88": "    sidecar: !!localStorage.getItem('cpm-pending-mr'),",
+    "89": "    served: window.__CPM_CAREER ? window.__CPM_CAREER.thisWeekMd() : 'no-harness',",
+    "90": "    saved: (function () { try { const d = JSON.parse(localStorage.getItem('cpm-v3')); return { week: d.player.week, played: (d.player.calendar || []).filter(m => m.played).length }; } catch (e) { return null; } })()",
+    "91": "  }));",
+    "92": "  console.log(`A1 (persistenza rotta): sidecar vivo=${r.sidecar} · selettore=${r.served ? JSON.stringify(r.served) : 'niente'} · save su disco: ${JSON.stringify(r.saved)}`);",
+    "93": "  if (!r.sidecar) issues.push('A1: la prova (sidecar) e\\' stata DISTRUTTA col commit non ancora persistito — e\\' la finestra della 9ª ricorrenza');",
+    "101": "  const ls = {}; if (lsAfterCrash && lsAfterCrash.mr) ls['cpm-pending-mr'] = lsAfterCrash.mr;",
+    "102": "  const page = await apri({ ls, save: SAVE_HYDRATED }); // save = quello PRE-partita (il crash ha impedito la persistenza)",
+    "103": "  await sleep(5000); // recovery + autosave sano",
+    "104": "  const r = await page.evaluate((mdN) => {",
+    "105": "    const saved = (function () { try { return JSON.parse(localStorage.getItem('cpm-v3')).player; } catch (e) { return null; } })();",
+    "106": "    const cal = (saved && saved.calendar) || [];",
+    "107": "    const entry = cal.find(m => m.matchday === mdN);",
+    "108": "    return {"
+   }
+  },
+  "playing-mdref-test.mjs": {
+   "righe_totali": 141,
+   "attese": [
+    "129->130 sleep(3500)"
+   ],
+   "righe": {
+    "69": "const stato = (page) => page.evaluate(() => {",
+    "70": "  const C = window.__CPM_CAREER; const g = C.get();",
+    "71": "  let cal = null;",
+    "72": "  try { const p = JSON.parse(localStorage.getItem('cpm-v3')).player;",
+    "73": "    cal = { giocate: (p.calendar || []).filter(m => !m.type && m.played).length, tot: (p.calendar || []).filter(m => !m.type).length }; } catch (e) {}",
+    "74": "  return { mdRef: C.mdRef(), week: g.week, matches: g.matches, screen: g.screen, cal };",
+    "75": "});",
+    "127": "  const prima = await stato(page);",
+    "128": "  const r = await page.evaluate(() => window.__CPM_CAREER.step());  // simula/gioca la settimana col path reale",
+    "129": "  await sleep(3500);",
+    "130": "  const dopo = await stato(page);"
+   }
+  },
+  "probe-squalifica-273.mjs": {
+   "righe_totali": 161,
+   "attese": [
+    "81->83 sleep(600)"
+   ],
+   "righe": {
+    "53": "const stato = (page) => page.evaluate(() => {",
+    "54": "  const p = (JSON.parse(localStorage.getItem('cpm-v3') || '{}').player) || {};",
+    "55": "  const h = p.matchHistory || []; const u = h[h.length - 1] || null;",
+    "56": "  return { week: p.week, matches: p.matches || 0, totalMatches: p.totalMatches || 0, goals: p.goals || 0, assists: p.assists || 0,",
+    "57": "    histN: h.length, susp: !!p.isSuspended,",
+    "79": "        calendar: [...(p.calendar || []), { matchday: 991, week: w, opponentId: 'b07', opponentName: 'SV Rheinau', isHome: true, played: false, result: null,",
+    "80": "          type: 'cup', competition: 'Coppa Nazionale', cupRound: 1, cupRoundName: 'Ottavi di Finale' }] }); }, WE);",
+    "81": "    await sleep(600);",
+    "82": "  }",
+    "83": "  const prima = await stato(page);",
+    "102": "  const t0x = Date.now();",
+    "103": "  const traccia = await page.evaluate(async () => { const out = []; let prev = window.__CPM_CAREER.snapshot() || {}; const t0 = performance.now();",
+    "104": "    let prevLs = localStorage.getItem('cpm-v3');",
+    "105": "    while (performance.now() - t0 < 1500) { await new Promise(r => setTimeout(r, 15)); const cur = window.__CPM_CAREER.snapshot() || {};",
+    "106": "      { const ks = [...new Set([...Object.keys(cur), ...Object.keys(prev)])].filter(k => JSON.stringify(cur[k]) !== JSON.stringify(prev[k])); if (ks.length) out.push(Math.round(performance.now() - t0) + ':' + ks.join(',') + (ks.includes('scelte201') ? '=' + JSON.stringify(cur.scelte201 && cur.scelte201.m ? Object.keys(cur.scelte201.m) : cur.scelte201) : '')); prev = cur; }",
+    "107": "      const ls = localStorage.getItem('cpm-v3'); if (ls !== prevLs) { out.push(Math.round(performance.now() - t0) + ':SALVA'); prevLs = ls; } }",
+    "108": "    return out; });",
+    "109": "  console.log('TRACCIA273 ' + id + ' ' + traccia.join(' | ').slice(0, 900));",
+    "110": "  const f273 = () => page.evaluate(() => { const p = window.__CPM_CAREER.snapshot() || {}; const l = (JSON.parse(localStorage.getItem('cpm-v3') || '{}').player) || {};",
+    "111": "    const f = x => JSON.stringify([x.week, !!x.isSuspended, x.matches || 0, (x.matchHistory || []).length, JSON.stringify((x.matchHistory || []).slice(-1))]); return { al: f(p) === f(l), v: f(p), l: f(l) }; });",
+    "112": "  let tAl = -1, a900 = { al: true };",
+    "113": "  for (; Date.now() - t0x < 10000;) { const a = await f273(); if (a.al) { tAl = Date.now() - t0x; break; } await sleep(25); }"
+   }
+  },
+  "recovery-competition-test.mjs": {
+   "righe_totali": 296,
+   "attese": [
+    "182->184 sleep(6000)",
+    "273->275 sleep(3000)"
+   ],
+   "righe": {
+    "79": "const letturaSave = (page) => page.evaluate(() => {",
+    "80": "  try {",
+    "81": "    const p = JSON.parse(localStorage.getItem('cpm-v3')).player;",
+    "82": "    const v = (md) => { const e = (p.calendar || []).find(x => x.matchday === md); return e ? { played: !!e.played, type: e.type || 'league', week: e.week } : null; };",
+    "83": "    const mia = (p.standings || []).find(r => (r.id || r.clubId) === 'mad');",
+    "84": "    return { lega: v(18), coppa: v(990), cupRound: p.cup && p.cup.round, miaPlayed: mia && (mia.played ?? mia.p),",
+    "180": "  try { await page.getByText('CONTINUA', { exact: false }).first().click({ timeout: 8000 }); } catch (e) {}",
+    "181": "  await page.waitForFunction(() => !!window.__CPM_CAREER, { timeout: 20000 });",
+    "182": "  await sleep(6000);   // recovery + commit + autosave (debounce 600ms) + _mrCleanup",
+    "183": "  const r = await page.evaluate(() => {",
+    "184": "    let coppa = null; try { const p = JSON.parse(localStorage.getItem('cpm-v3')).player; const e = (p.calendar || []).find(x => x.matchday === 990); coppa = e ? !!e.played : null; } catch (er) {}",
+    "185": "    return { sidecar: !!localStorage.getItem('cpm-pending-mr'), coppa, md: window.__CPM_CAREER.thisWeekMd() };",
+    "186": "  });",
+    "187": "  await page.close(); return r;",
+    "271": "    const dopo = await page.evaluate(m => { localStorage.setItem('cpm-pending-mr', JSON.stringify(m)); return window.__CPM_CAREER.thisWeekMd(); }, mr);",
+    "272": "    await page.evaluate(() => window.__CPM_CAREER.patch({ morale: 61 }));   // tocca il player → autosave → _mrCleanup",
+    "273": "    await sleep(3000);",
+    "274": "    const r = await page.evaluate(() => {",
+    "275": "      let andata = null; try { const p = JSON.parse(localStorage.getItem('cpm-v3')).player; const e = (p.calendar || []).find(x => x.matchday === 3); andata = e ? !!e.played : null; } catch (er) {}",
+    "276": "      return { sidecar: !!localStorage.getItem('cpm-pending-mr'), andata };",
+    "277": "    });",
+    "278": "    await page.close(); return { ...r, prima, md: dopo };"
+   }
+  },
+  "retire-announce-test.mjs": {
+   "righe_totali": 279,
+   "attese": [
+    "74->75 sleep(1500)",
+    "129->130 sleep(2500)"
+   ],
+   "righe": {
+    "72": "      if (b2) { b2.click(); return true; } return false;",
+    "73": "    });",
+    "74": "    await sleep(1500);",
+    "75": "    const flag = await page.evaluate(() => { try { const sv = JSON.parse(localStorage.getItem('cpm-v3') || '{}'); return sv.player && sv.player.retireAnnounced; } catch (e) { return null; } });",
+    "76": "    if (!hit) guasti.push('(A) bottone dell\\'annuncio non trovato');",
+    "77": "    else if (flag !== 5) guasti.push(`(A) l'annuncio non persiste il flag (retireAnnounced=${flag})`);",
+    "78": "    console.log(`(A) card presente · annuncio cliccato ${hit} · flag persistito ${flag}`);",
+    "127": "    else {",
+    "128": "      await page.evaluate(() => { const b2 = Array.from(document.querySelectorAll('button')).find(x => /giorno dell'addio/i.test(x.textContent || '')); if (b2) b2.click(); });",
+    "129": "      await sleep(2500);",
+    "130": "      const fine = await page.evaluate(() => { try { const sv = JSON.parse(localStorage.getItem('cpm-v3') || '{}'); return !!(sv.player && sv.player.retired); } catch (e) { return false; } });",
+    "131": "      if (!fine) guasti.push('(C) il giorno dell\\'addio non porta al ritiro persistito');",
+    "132": "      console.log(`(C) ritiro persistito dopo l'addio: ${fine}`);",
+    "133": "    }"
+   }
+  },
+  "save-monotonic-test.mjs": {
+   "righe_totali": 179,
+   "attese": [
+    "83->84 sleep(4500)",
+    "98->99 sleep(4500)",
+    "118->119 sleep(6000)",
+    "129->130 sleep(2500)",
+    "140->141 sleep(2500)",
+    "162->164 sleep(1500)",
+    "166->168 sleep(2500)"
+   ],
+   "righe": {
+    "73": "const disco = (page) => page.evaluate(() => window.__RACE ? window.__RACE.disco() : (function () { try { return JSON.parse(localStorage.getItem('cpm-v3')).player.bankBalance; } catch (e) { return null; } })());",
+    "74": "",
+    "75": "/* ── PROVA DEL ROSSO: con le scritture concorrenti il difetto DEVE riprodursi ── */",
+    "76": "{",
+    "81": "  await sleep(120);",
+    "82": "  await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); });",
+    "83": "  await sleep(4500);",
+    "84": "  const d = await disco(page);",
+    "96": "  await sleep(120);",
+    "97": "  await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); });  // il flush salva B, veloce",
+    "98": "  await sleep(4500);                                           // lascia completare il lento",
+    "99": "  const d = await disco(page);",
+    "116": "  await sleep(800);",
+    "117": "  await page.evaluate(() => { window.__RACE.prossimoRitardo = 10; window.__CPM_CAREER.patch({ bankBalance: 333 }); });",
+    "118": "  await sleep(6000);",
+    "119": "  const d = await disco(page);",
+    "127": "  const page = await apri();",
+    "128": "  await page.evaluate(() => { window.__CPM_CAREER.patch({ bankBalance: 4242 }); });",
+    "129": "  await sleep(2500);",
+    "130": "  const d = await disco(page);",
+    "138": "  const page = await apri({ nativo: false });",
+    "139": "  await page.evaluate(() => { window.__CPM_CAREER.patch({ bankBalance: 777 }); });",
+    "140": "  await sleep(2500);",
+    "141": "  const d = await disco(page);",
+    "153": "  const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });",
+    "154": "  const prep = async (p) => {",
+    "155": "    await installCdnRoutes(p);",
+    "156": "    await p.addInitScript(sv => { window.__CPM_GLB = false; if (!localStorage.getItem('cpm-v3')) localStorage.setItem('cpm-v3', JSON.stringify(sv)); }, SAVE);",
+    "157": "    await p.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 40000 });",
+    "160": "    try { await p.getByText('CONTINUA', { exact: false }).first().click({ timeout: 8000 }); } catch (e) {}",
+    "161": "    await p.waitForFunction(() => !!window.__CPM_CAREER, { timeout: 25000 });",
+    "162": "    await sleep(1500);",
+    "163": "  };",
+    "164": "  const p1 = await ctx.newPage(); await prep(p1);",
+    "165": "  await p1.evaluate(() => { window.__CPM_CAREER.patch({ bankBalance: 9090 }); });",
+    "166": "  await sleep(2500);",
+    "167": "  await p1.close();                                   // l'app si chiude",
+    "168": "  const p2 = await ctx.newPage(); await prep(p2);      // e viene riaperta"
+   }
+  }
+ }
+}

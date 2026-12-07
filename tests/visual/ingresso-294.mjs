@@ -12,6 +12,7 @@
    «Non giudicato» = rosso. Uso: node ingresso-294.mjs   (CPM_SOLO=A|B|C per un braccio) */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/save-190-s12-ovr93.json', import.meta.url)));
 const SOLO = process.env.CPM_SOLO || '';
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
@@ -87,20 +88,22 @@ async function cronaca(page) { /* dalle Formazioni: salta l'ingresso e gioca fin
   return { fase: f, ev, minuto: o.own ? o.own.c : null, score: JSON.stringify(o.score), numHL: o.numHL }; }
 async function braccioC(rosso, quadro) {
   const out = { rosso, quadro: quadro.w + 'x' + quadro.h };
-  const { page, errs } = await apri({ rosso, glb: false, ...quadro });
+  const { page, errs } = await apri({ rosso, glb: false, ...quadro }); await contaSalvataggi543(page);/* [giro 689] contatore armato all'apertura */
   try {
     out.formazioni = await fino(page, 'formations', 'Vedi le formazioni|Diplomatico|Siamo pronti|Continua', 'Salta|Ingresso');
-    await sleep(900); out.tasto = await visibile(page, '[data-cpm="indietro294"]'); const A = await impronta(page);
+    /* [giro 689] era sleep(900): si aspetta il tasto (se manca e' il difetto che si giudica, non un «non giudicato») e il salvataggio fermo */
+    await page.waitForSelector('[data-cpm="indietro294"]', { state: 'visible', timeout: 5000 }).catch(() => {}); await attendiSalvataggio543(page, { motivo: 'formazioni A' });
+    out.tasto = await visibile(page, '[data-cpm="indietro294"]'); const A = await impronta(page);
     if (out.tasto) {
       await page.click('[data-cpm="indietro294"]'); await sleep(700); out.dopoIndietro = await ph(page);
-      out.rientro = await fino(page, 'formations', 'Vedi le formazioni|Diplomatico|Siamo pronti|Continua', 'Salta|Ingresso'); await sleep(900);
+      out.rientro = await fino(page, 'formations', 'Vedi le formazioni|Diplomatico|Siamo pronti|Continua', 'Salta|Ingresso'); await attendiSalvataggio543(page, { motivo: 'rientro dopo Indietro' });
       await page.keyboard.press('Escape'); await sleep(700); out.dopoEsc = await ph(page);
-      out.rientro2 = await fino(page, 'formations', 'Vedi le formazioni|Diplomatico|Siamo pronti|Continua', 'Salta|Ingresso'); await sleep(900);
+      out.rientro2 = await fino(page, 'formations', 'Vedi le formazioni|Diplomatico|Siamo pronti|Continua', 'Salta|Ingresso'); await attendiSalvataggio543(page, { motivo: 'rientro dopo Esc' });
       const B = await impronta(page); out.uguali = { formazioni: A.formazioni === B.formazioni && !!A.formazioni, numHL: A.numHL === B.numHL, salvato: A.salvato === B.salvato && A.lung === B.lung };
       await page.screenshot({ path: new URL('./out/ingresso-294-C-' + quadro.w + '.png', import.meta.url).pathname }).catch(() => {});
       if (quadro.partita) { out.conIndietro = await cronaca(page);
-        const k = await apri({ rosso, glb: false, ...quadro });
-        try { await fino(k.page, 'formations', 'Vedi le formazioni|Diplomatico|Siamo pronti|Continua', 'Salta|Ingresso'); await sleep(900); const K = await impronta(k.page);
+        const k = await apri({ rosso, glb: false, ...quadro }); await contaSalvataggi543(k.page);
+        try { await fino(k.page, 'formations', 'Vedi le formazioni|Diplomatico|Siamo pronti|Continua', 'Salta|Ingresso'); await attendiSalvataggio543(k.page, { motivo: 'formazioni di controllo' }); const K = await impronta(k.page);
           out.uguali.formazioniControllo = K.formazioni === B.formazioni; out.senzaIndietro = await cronaca(k.page); } finally { await k.page.close(); }
         const a = out.conIndietro, c = out.senzaIndietro;
         out.partita = { eventi: a.ev.length, eventiControllo: c.ev.length, identica: a.ev.length > 0 && a.ev.length === c.ev.length && a.ev.every((x, i) => x === c.ev[i]), minuto: [a.minuto, c.minuto], fase: [a.fase, c.fase], score: a.score === c.score, numHL: a.numHL === c.numHL };
