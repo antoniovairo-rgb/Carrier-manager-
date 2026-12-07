@@ -3557,7 +3557,13 @@ function getPresidentOpeningQuote(player){
   const ct=player.coachTrust||50;
   const pop=player.popularity||0;
   const isFirstSeason=s<=1;
-  const wasChamp=(player.trophies||[]).some(t=>t.season===(s-1));
+  /* [giro 721 · PO-951 · decisione PO 07/12 21:01 «Nel palmarès, non al club»] la Coppa Nazionale e il titolo europeo vinti col
+     club del prestito restano nella bacheca dell'eroe (player.trophies, timbrati col club del prestito), ma il club madre non e' campione:
+     misurato, al rientro il presidente del club madre diceva «Da campioni in carica…» / «Difendere il titolo…» (2 frasi su 10 del suo
+     repertorio). Ora conta solo un trofeo di club vinto con QUESTO club (i trofei della Nazionale restano come prima). Vale anche per
+     un trofeo vinto con un club lasciato per trasferimento. Rosso __CPM_NO_G721 = com'era. Guardiano `npm run trofei-721`. */
+  const _cn721=player.club&&(player.club.n||player.club.name);
+  const wasChamp=(player.trophies||[]).some(t=>t.season===(s-1)&&((typeof window!=='undefined'&&window.__CPM_NO_G721)||t.isNational||!t.club||!_cn721||t.club===_cn721));
   const wasRelegated=false; // can't know easily without prev season data
   const isHighPrestige=(player.club?.p||60)>=80;
   const objs=player.seasonObjectives||[];
