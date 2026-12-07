@@ -101,6 +101,7 @@
     "portatore-286": "node portatore-286.mjs",
     "avvio-703": "node avvio-703.mjs",
     "avvio-714": "node avvio-714.mjs",
+    "tocco-720": "node tocco-720.mjs",
     "misura-703": "node misura-703.mjs",
     "volano-366": "node volano-366.mjs",
     "scivolate-381": "node scivolate-381.mjs",
