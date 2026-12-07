@@ -3,67 +3,7 @@
  "attivo": true,
  "rossi": [
   {
-   "guardiano": "gesti-motore-068",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "doppio-gesto-148",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "pagella-425",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "teste-470",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "assist-574",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "respiro-534",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "rassegna-224",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "privacy-542",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "portiere-525",
-   "classe": "rosso_nuovo"
-  },
-  {
    "guardiano": "teste-chiare-532",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "fallo-389",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "aspetto-412",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "tunnel-245",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "allargati-423",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "rassegna-202",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "schede-246",
    "classe": "rosso_nuovo"
   },
   {
@@ -71,11 +11,11 @@
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "gesti-copertura-96",
-   "classe": "rosso_nuovo"
+   "guardiano": "etichette-108",
+   "classe": "non_giudicato"
   },
   {
-   "guardiano": "scelte-197",
+   "guardiano": "figurine-208",
    "classe": "rosso_nuovo"
   },
   {
@@ -83,7 +23,79 @@
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "portiere-252",
+   "guardiano": "lufs-402",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "piede-cross-p1b2",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "attese-543",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "volti-difesa-520",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "trenino-317",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "scatto-638",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "etichette-95",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "ripartenza-207",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "avvio-233",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "premiazione-palco-191",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "attesa-difesa",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "scene-fuori-137",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "euro-attesa-181",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "piede-598",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "angolo-653",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "angolo-642",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "guance-627",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "lotteria-191",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "pallone-278",
    "classe": "rosso_nuovo"
   },
   {
@@ -91,37 +103,60 @@
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "ripartenza-207",
-   "classe": "rosso_nuovo"
-  },
-  {
    "guardiano": "dribbling-226",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "tempo-138",
+   "guardiano": "battito-264",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "deviazione-628",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "memoria-275",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "fallo-cercato",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "rilascio-312",
    "classe": "rosso_nuovo"
   }
  ],
  "sbloccati": [
-  "cerimonie",
-  "scene-fuori-137",
-  "crediti-254",
-  "testa-tempismo",
-  "cerimonie-192",
-  "lotteria-191",
-  "rilascio-312",
-  "trenino-317"
+  "gesti-motore-068",
+  "doppio-gesto-148",
+  "pagella-425",
+  "teste-470",
+  "assist-574",
+  "respiro-534",
+  "rassegna-224",
+  "privacy-542",
+  "portiere-525",
+  "fallo-389",
+  "aspetto-412",
+  "tunnel-245",
+  "allargati-423",
+  "rassegna-202",
+  "schede-246",
+  "gesti-copertura-96",
+  "scelte-197",
+  "portiere-252",
+  "tempo-138"
  ],
- "quando": "2026-12-05T04:13:00.996Z",
- "commit": "05caafd0cf1c5d5b980932a90cacdd2d6f3621c9",
+ "quando": "2026-12-06T04:54:53.397Z",
+ "commit": "f0fd7d219a6f342f80f9c19ede6afe8d1a22a681",
  "ramo": "main",
- "corsa": "47459424024",
- "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/47459424024",
+ "corsa": "47591569662",
+ "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/47591569662",
  "treno": {
-  "guardiani": 505,
-  "verdi": 443,
-  "parti": "39/39"
+  "guardiani": 560,
+  "verdi": 493,
+  "parti": "44/44"
  },
  "storia": [
   {
@@ -253,6 +288,38 @@
     "lotteria-191",
     "rilascio-312",
     "trenino-317"
+   ]
+  },
+  {
+   "quando": "2026-12-05T04:13:00.996Z",
+   "commit": "05caafd0cf1c5d5b980932a90cacdd2d6f3621c9",
+   "corsa": "47459424024",
+   "rossi": [
+    "gesti-motore-068",
+    "doppio-gesto-148",
+    "pagella-425",
+    "teste-470",
+    "assist-574",
+    "respiro-534",
+    "rassegna-224",
+    "privacy-542",
+    "portiere-525",
+    "teste-chiare-532",
+    "fallo-389",
+    "aspetto-412",
+    "tunnel-245",
+    "allargati-423",
+    "rassegna-202",
+    "schede-246",
+    "scivolate-381",
+    "gesti-copertura-96",
+    "scelte-197",
+    "ritiro-489",
+    "portiere-252",
+    "lentezza-540",
+    "ripartenza-207",
+    "dribbling-226",
+    "tempo-138"
    ]
   }
  ]
