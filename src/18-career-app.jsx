@@ -6766,6 +6766,13 @@ const getThisWeekMatchday=()=>{
            simula il piazzamento delle ALTRE squadre nella stagione precedente, quindi il prestigio effettivo e'
            il miglior indicatore disponibile di «questo club le coppe le gioca». */
         const _estate722=!(typeof window!=='undefined'&&window.__CPM_NO_G722)&&(p.proStatus||"u18")==="pro"&&currentWeek<5&&!!p.posti722;
+        /* [giro 725 · PO-962] stessa regola del giro 722 anche a girone cominciato (mercato invernale, settimane 19-23): la coppa del club
+           nuovo e' quella del SUO posto nella stagione finita, non il prestigio. Misurato prima (europa-725, settimana 20, campagna agli
+           ottavi): FC Rennese 4° in Ligue Nationale → Coppa dei Campioni rietichettata in Conference; FC Aston 10° in Premier Division →
+           la campagna continuava in Coppa Europa; FC Wolfstadt 4° → ottavi di Conference; FC Pendik 1° della tua lega → niente Europa.
+           Il resto del 7.287 non cambia: la campagna che ti segue continua (rietichettata sulla coppa del posto), si chiude con notizia se
+           il club nuovo non si e' qualificato, e chi arriva senza campagna entra agli ottavi. Rosso __CPM_NO_G725, guardiano europa-725. */
+        const _posto725=_estate722||(!(typeof window!=='undefined'&&window.__CPM_NO_G725)&&(p.proStatus||"u18")==="pro"&&currentWeek>=5&&!!p.posti722);
         const _euTier287=(()=>{try{
           if(newClub.isU18||/^Primavera/i.test(_lgEffAT||""))return null;
           const _pr=LEAGUE_PAIRS.find(([u,l])=>u===_lgEffAT||l===_lgEffAT);
@@ -6779,7 +6786,7 @@ const getThisWeekMatchday=()=>{
              la campagna vinta col club vecchio si chiudeva SEMPRE («avventura europea chiusa dal trasferimento», 4 su 4, perche' le gare
              non trovavano settimane libere), e il club nuovo veniva giudicato dal prestigio: FC Rennese 4° in Ligue Nationale fuori,
              FC Aston 10° in Premier Division in Coppa Europa. Senza posti722 (salvataggi di prima) resta il prestigio. A girone cominciato: invariato (7.287). Rosso __CPM_NO_G722. Guardiano `npm run europa-722`. */
-          if(_estate722){const _P=p.posti722;const _nid=newClub.id||newClub.n;
+          if(_posto725){const _P=p.posti722;const _nid=newClub.id||newClub.n;
             let _lgP=null,_ids=null;
             if(_P&&_P.s===(p.season||1)&&(_P.ids||[]).includes(_nid)){_lgP=_P.lg;_ids=_P.ids;}
             else if(_P&&_P.s===(p.season||1)){const _c=CLUBS.find(c=>c.id===_nid||c.n===_nid);_lgP=_c?(((_P.ov||{})[_c.id])||_c.lg):null;
