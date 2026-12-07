@@ -5599,7 +5599,7 @@ function ThreeMatchView(props){
           const _st=w.full?w.i%w.cap:0;
           for(let _k=0;_k<w.n;_k++){const k=(_st+_k)%w.cap;const q=k*17;
             out.push({t:w.buf[q],x:w.buf[q+1],y:w.buf[q+2],z:w.buf[q+3],hx:w.buf[q+4],md:w.buf[q+5],f:w.buf[q+6],sk:w.buf[q+7],cx:w.buf[q+8],cy:w.buf[q+9],cz:w.buf[q+10],lx:w.buf[q+11],ly:w.buf[q+12],lz:w.buf[q+13],ws:w.buf[q+14],wl:w.buf[q+15],hz:w.buf[q+16]});}
-          return{samples:out,goalX:GOAL_LINE_X,homeX:-GOAL_LINE_X,now:performance.now(),span:out.length?+((out[out.length-1].t-out[0].t)/1000).toFixed(1):0,res:w.step,cont:(window.__CPM_CONT53||[]).slice()};/* [7.999.53] + il corpo al contatto */}catch(_e){return null;}};
+          return{samples:out,goalX:GOAL_LINE_X,homeX:-GOAL_LINE_X,now:performance.now(),span:out.length?+((out[out.length-1].t-out[0].t)/1000).toFixed(1):0,res:w.step,cont:(window.__CPM_NO_G676?(window.__CPM_CONT53||[]):(window.__CPM_CONT121||[]).filter(e=>e&&e.act)).slice()};/* [7.999.53] + il corpo al contatto · [giro 676 PO-689] dal CONTATTO VERO: __CPM_CONT121 (fotogramma in cui l'arco parte, come angolo-117), righe del gesto dell'eroe (act); __CPM_CONT53 scattava sul primo fotogramma d'attesa del colpo di testa (giro 419: 74-95° contro 43-63°). Rosso __CPM_NO_G676 = CONT53 */}catch(_e){return null;}};
       }catch(_e){}}
       /* [6.3.0 R0/LMQP-10] RECORDER per-frame del Live Match Validator (test-only, spento nella build store):
          con window.__CPM_REC attivo cattura {t,fase,clock,palla,eroe,22} in un ring-buffer → metriche cinematiche live. */
