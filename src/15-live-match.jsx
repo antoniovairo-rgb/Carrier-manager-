@@ -3505,10 +3505,23 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   },[phase,glbTry]);/* [giro 209] glbTry: «Riprova» riarma l'attesa da capo */
   const [att703,setAtt703]=useState(null);const [att703T,setAtt703T]=useState(0);/* [giro 703 PO-907] attesa con curiosita' fra il clic d'avvio e la scena pronta */
   const _on703=()=>{try{if(typeof window==='undefined'||window.__CPM_NO_G703)return false;if(_CPM_TEST&&!window.__CPM_COMEVERO703&&!window.__CPM_ATT703)return false;return true;}catch(_e){return false;}};
-  const _avvia703=(dest)=>{if(!_on703()){setPhase(dest);return;}let L=[];try{L=curiosita703(player,opponent,context,isMatchHome);}catch(_e){}let i0=0;try{i0=(+localStorage.getItem('cpm-curio703')|0);localStorage.setItem('cpm-curio703',String(i0+1));}catch(_e){}
+  /* [giro 714 PO-936] LA SCENA SI PREPARA MENTRE GUARDI LE FORMAZIONI. Misurato (misura-703, percorso vero): dal clic su «Ingresso in campo»
+     il filo principale restava occupato ~9 s (montaggio della scena 3D, corpi, panchina con la giacca del mister, compilazione di prova).
+     Ora la stessa scena si MONTA sulle formazioni (fuori schermo, nascosta, giro di disegno fermo: ThreeMatchView prop pre714) e al clic
+     resta montata: e' lo stesso elemento React, quindi niente secondo montaggio. Rosso __CPM_NO_G714 = montaggio al clic. */
+  const [pre714,setPre714]=useState(false);const pre714Ref=useRef(false);const avv714Ref=useRef(false);
+  const _on714=()=>{try{if(typeof window==='undefined'||window.__CPM_NO_G714)return false;if(_CPM_TEST&&!window.__CPM_COMEVERO703&&!window.__CPM_PRE714)return false;return true;}catch(_e){return false;}};
+  useEffect(()=>{avv714Ref.current=false;if(phase!=="formations"){setPre714(false);return;}if(!_on714())return;
+    const t=setTimeout(()=>{if(avv714Ref.current)return;/* clic gia' arrivato: la scena la monta il clic */setPre714(true);try{window.__CPM_PRE714V={via:performance.now()};}catch(_e){}},(typeof window!=='undefined'&&+window.__CPM_PRE714MS)||700);/* prima le formazioni si disegnano e si leggono */
+    return()=>clearTimeout(t);},[phase]);
+  const _pre714v=pre714&&phase==="formations";pre714Ref.current=_pre714v;
+  const _avvia703=(dest)=>{if(avv714Ref.current&&_on714())return;avv714Ref.current=true;/* [giro 714 PO-937] Invio arriva da due ascoltatori: un solo avvio */
+    if(pre714Ref.current&&dest==="playing"){try{window.__CPM_SKIPWALK277=true;}catch(_e){}dest="walkout";}/* [giro 714] scena gia' montata per l'ingresso: «Salta l'ingresso» passa dal salto dell'ingresso (giro 54), che porta tutti al loro posto nello stesso fotogramma */
+    if(!_on703()){setPhase(dest);return;}let L=[];try{L=curiosita703(player,opponent,context,isMatchHome);}catch(_e){}let i0=0;try{i0=(+localStorage.getItem('cpm-curio703')|0);localStorage.setItem('cpm-curio703',String(i0+1));}catch(_e){}
     setAtt703({t0:Date.now(),L,i0,dest});setAtt703T(0);try{window.__CPM_ATT703V={clic:performance.now(),dest};}catch(_e){}
     /* due fotogrammi: l'attesa deve essere DISEGNATA prima che il montaggio della scena occupi il filo principale */
     requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{const v=window.__CPM_ATT703V;if(v)v.disegnata=performance.now();}catch(_e){}setPhase(dest);},0)));};
+  const avvia714Ref=useRef(null);avvia714Ref.current=_avvia703;
   useEffect(()=>{if(!att703)return;const iv=setInterval(()=>{try{const ph=phaseRef.current;if(ph!=="walkout"&&ph!=="playing"&&ph!=="matchday"&&ph!=="formations"){setAtt703(null);return;}
       const glbExp=window.__CPM_GLB!==false&&(function(){try{return localStorage.getItem('cpm-glb')!=='0';}catch(e){return true;}})();
       const pronto=(ph==="walkout"||ph==="playing")&&(!glbExp||window.__CPM_HYPER_COMPILED74===true||!!window.__CPM_GLB_FAIL||!!document.querySelector('[data-cpm="avviso3d209"]'));
@@ -11500,7 +11513,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
       if(phase==="hl_result"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();if(Date.now()-(resultShownRef.current||0)>800)_kbContinue.current();return;}// [6.76.0 LMV-L6] anche la tastiera rispetta la guardia anti-skip-accidentale del tap (rigore: score/float a 1000ms non più scavalcati da Enter immediato)
       if(phase==="ceremony"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();skipCeremony();return;}/* [7.2.0] Enter/Space salta la premiazione → card di fine gara */
       if(phase==="ended"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();_kbEnd.current();return;}
-      if((phase==="matchday"||phase==="formations")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setPhase(p=>p==="matchday"?"formations":"walkout");return;}
+      if((phase==="matchday"||phase==="formations")&&(e.key==="Enter"||e.key===" ")){e.preventDefault();if(phase==="formations"&&!(typeof window!=='undefined'&&window.__CPM_NO_G714)){try{avvia714Ref.current("walkout");}catch(_e){}return;}/* [giro 714 PO-937] Invio passa dall'attesa come il tasto */setPhase(p=>p==="matchday"?"formations":"walkout");return;}
       if(e.key==="0"||e.key==="Numpad0"){
         e.preventDefault();
         if(phase==="hl_move")setPhase("hl_choose");
@@ -12096,8 +12109,8 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
       {phase==="matchday"&&showScout&&<ScoutReportScreen report={scoutReport} opponent={opponent?{...opponent,lg:(((player.leagueOverrides||{})[opponent.id])||opponent.lg)}:opponent}/* [7.170.0] lega avversaria override-aware (neopromosse/retrocesse) anche nell'analisi prematch */ loading={scoutLoading} onClose={()=>setShowScout(false)} mister={(()=>{try{return misterInPartita(player,context);}catch(_e){return null;}})()/* [PO-217] la voce del consiglio: il mister di QUESTA partita (CT in Nazionale) */} mine={(homeTeamObj&&opponent&&homeTeamObj.id===opponent.id)?awayTeamObj:homeTeamObj/* lo stemma che NON e' l'avversario (in Nazionale home e' sempre la tua) */}/>}
       {phase==="formations"&&<FormationView homeTeam={homeTeamObj} awayTeam={awayTeamObj} player={player} rig257={rig257?rig257.nome:null} rigLato257={isMatchHome===false?"away":"home"} homeRoster={_rosaVista112(homeRoster,!isMatchHome)} awayRoster={_rosaVista112(awayRoster,isMatchHome)} onContinue={()=>_avvia703("walkout")} onSkip={()=>_avvia703("playing")}/* [giro 703] */ onBack={_g294?_indietro294:null}/* [giro 294 PO-566] */ oppTactic={oppTactic} oppTacticLoading={oppTacticLoading} homeKitCol={scoreHomeCol} awayKitCol={scoreAwayCol} competition={(context==="euro_group"||context==="euro_ko")?(player.euro?.competition||null):null} euroRound={_roundLabel}/* [7.32.7] etichetta turno UNIFICATA (giornata campionato · turno coppa · fase euro/nazionale) — per euro produce le stesse stringhe di prima */ contextLabel={(!_leagueCtx&&context!=="euro_group"&&context!=="euro_ko")?_compLabel:null}/>}{/* [6.42.0] passa l'etichetta competizione per coppa/nazionale (euro ha già il suo path via competition) */}
 
-      {(show3D||phase==="walkout")&&(
-        <Card style={{padding:0,overflow:"hidden",display:"flex",flexDirection:"column",...isNarrow?{flex:1,minHeight:0}:{height:"calc(100vh - 80px)",minHeight:500}}} shadow>
+      {(show3D||phase==="walkout"||_pre714v)&&(
+        <Card style={{padding:0,overflow:"hidden",display:"flex",flexDirection:"column",...isNarrow?{flex:1,minHeight:0}:{height:"calc(100vh - 80px)",minHeight:500},...(_pre714v?{position:"fixed",left:-30000,top:0,width:"100vw",height:"100vh",visibility:"hidden",pointerEvents:"none"}:{})/* [giro 714] in preparazione: fuori schermo e nascosta */}} shadow>
           {/* ── Scoreboard Premium ── */}
           {/* [7.893.0 — NEL SECONDO TEMPO LA BARRA SI SPECCHIA. PO 14/09: «nella barra superiore la posizione degli scudetti e delle relative statistiche devono essere invertite tra il primo ed il secondo tempo». Le squadre cambiano campo al 45': scudetti, nomi, punteggio, barra del possesso e momentum si specchiano dal 46'. Rosso __CPM_NO893 = barra fissa. */}
           {_no901?(
@@ -12415,7 +12428,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                 </div>);})()}
               <ThreeMatchView key={"tmv"+glbTry} heroFoot={player.foot||"R"}/* [7.264.0] «Riprova» rimonta la scena 3D → il caricatore del CH38 riparte da zero senza perdere la partita */ playerX={pPos.x} playerY={pPos.y} zone={zone}
                 homeCol={homeKitCol} oppCol={awayKitCol}
-                opponents={opponents.current} matchPhase={matchPhase3D} matchClock={clock} avatarId={player.avatarId||0}
+                opponents={opponents.current} matchPhase={_pre714v?"walkout":matchPhase3D} pre714={_pre714v}/* [giro 714] */ matchClock={clock} avatarId={player.avatarId||0}
                 allPlayers={matchPlayers} brain={brainEvRef} castBrain={castBrainRef} homeClub={homeTeamObj} competitionLabel={_compLabel} competitionColor={_compCol} matchImportance={mw} isFinal={_isNeutralFinal} seasonPresentation={_presNight} heroNum={player.jerseyNum||10} heroName={player.name} misterNome553={(()=>{try{return (misterInPartita(player,context)||{}).name||null;}catch(_e){return null;}})()}/* [giro 553] il mister in panchina e' quello della sua figurina */ subEntry={subEntryKey} subEntryVar={subEntryVar} subExit={subExitKey} subExitVar={subExitVar}
                 heroStandHome={isMatchHome!==false}/* [7.278.0] lato-TRIBUNA: serve alla premiazione per festeggiare sotto la PROPRIA curva */ scoreHome={isMatchHome?score.home:score.away} scoreAway={isMatchHome?score.away:score.home} homeAbbr={(homeTeamObj?.a||homeTeamObj?.n||"HOM").slice(0,3).toUpperCase()} awayAbbr={(awayTeamObj?.a||awayTeamObj?.n||"AWA").slice(0,3).toUpperCase()}
                 heroKitCol={heroKitCol} heroKitCol2={heroKitCol2} heroClub={_heroClubObj} oppClub={_oppClubObj} adSeed={(Math.abs(hashStr((player.club?.id||"x")+"|ads|"+(player.season||1)+"|"+((homeTeamObj&&homeTeamObj.nat)||player.nation||""))))>>>0}/* [7.44.0] pubblicità seedate per club+stagione+nazione */
