@@ -6925,8 +6925,13 @@
         "opponentId": "psg",
         "opponentName": "FC Paris",
         "isHome": true,
-        "played": false,
-        "result": null,
+        "played": true,
+        "result": {
+          "homeScore": 1,
+          "awayScore": 2,
+          "won": false,
+          "drew": false
+        },
         "type": "euro",
         "competition": "UCL",
         "euroPhase": "r16",
@@ -6940,7 +6945,8 @@
           "c2": "#dc2626",
           "nat": "🇫🇷",
           "lg": "Ligue Nationale"
-        }
+        },
+        "simulated": true
       },
       {
         "matchday": 993,
@@ -8262,6 +8268,7 @@
         28,
         29,
         21,
+        995,
         22,
         30,
         23,
@@ -9080,7 +9087,7 @@
     "euro": {
       "active": true,
       "competition": "UCL",
-      "phase": "r16",
+      "phase": "eliminated",
       "groupOpponents": [
         {
           "id": "mon",
@@ -9172,9 +9179,19 @@
       ],
       "qualified": true,
       "champion": false,
-      "eliminated": false,
-      "koResults": [],
-      "koRound": 0
+      "eliminated": true,
+      "koResults": [
+        {
+          "phase": "r16",
+          "name": "Ottavi di Finale",
+          "oppId": "psg",
+          "opp": "FC Paris",
+          "homeScore": 1,
+          "awayScore": 2,
+          "won": false
+        }
+      ],
+      "koRound": 1
     },
     "nationsCupQueue": {
       "active": false,
