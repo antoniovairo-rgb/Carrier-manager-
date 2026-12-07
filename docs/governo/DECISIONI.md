@@ -2453,3 +2453,6 @@ Antonio ha scelto sulla scheda del giro 710 («Vuoi che il compagno segni più s
 
 ### 07/12 21:01 (ora di Roma) — trofei vinti in prestito: nel palmarès, non al club (PO-951, giro 717)
 Alla domanda «Coppa e titolo europeo vinti col club del prestito: al rientro restano nel tuo palmarès?» Antonio ha scelto sulla scheda in chat di progetto «Nel palmarès, non al club»: «Le vittorie restano nella tua carriera, ma il club madre non risulta campione né difende la coppa.»
+
+### 07/12 21:10 (ora di Roma) — questionario nuove idee: tre in coda, quattro scartate (PO-954, PO-955, PO-956)
+Sulle sette schede del questionario «nuove idee» Antonio ha toccato: «Il figlio d'arte» → «Sì, in coda» (21:07, PO-954); «La tua estate» → «Sì, ma più piccola» (21:08: quattro scelte, tournée senza amichevoli giocabili, PO-955); «I tuoi seguaci sui social» → «Sì, in coda» (21:10, PO-956). Scartate con «No», da non riproporre: galleria dei gol rivedibili in 3D, cambio di ruolo dopo i 29 anni, mappa dei gol nel profilo, sessione di punizioni facoltativa.
