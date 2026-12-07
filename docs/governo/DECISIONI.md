@@ -2456,3 +2456,6 @@ Alla domanda «Coppa e titolo europeo vinti col club del prestito: al rientro re
 
 ### 07/12 21:10 (ora di Roma) — questionario nuove idee: tre in coda, quattro scartate (PO-954, PO-955, PO-956)
 Sulle sette schede del questionario «nuove idee» Antonio ha toccato: «Il figlio d'arte» → «Sì, in coda» (21:07, PO-954); «La tua estate» → «Sì, ma più piccola» (21:08: quattro scelte, tournée senza amichevoli giocabili, PO-955); «I tuoi seguaci sui social» → «Sì, in coda» (21:10, PO-956). Scartate con «No», da non riproporre: galleria dei gol rivedibili in 3D, cambio di ruolo dopo i 29 anni, mappa dei gol nel profilo, sessione di punizioni facoltativa.
+
+### 07/12 22:06 (ora di Roma) — recupero di coppa vinto a W.38/39: turni restanti subito (PO-953, giro 718)
+Alla domanda «Se vinci una gara di coppa recuperata alla settimana 38 o 39, come si gioca il turno dopo?» Antonio ha scelto sulla scheda in chat di progetto (cmsg_018jYW7dJssW9JejXsAZLwoCMxGbes45j6oTya2Yyakq3A, tocco 21:06 UTC) «Turni restanti subito»: «I turni che mancano si giocano a fila prima di chiudere la stagione: la coppa arriva sempre alla finale.» Scartate: «Simulati in automatico», «Resta com'è».
