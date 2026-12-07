@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* [7.999.107 GUARDIANO — rete di sicurezza per le coppe] Carriera alla W.25 con un turno di Coppa (quarti, W.20) rimasto NON giocato e la
    coppa ancora viva (lo stato della KCC del salvataggio S.12 dopo il salto 21→28). Al caricamento la gara va rinviata alla settimana
-   corrente e il passo di carriera la deve giocare: risultato del turno in cup.results. Controlli: (1) a W.38 non si rinvia nulla (decisione
-   PO-186); (2) coppa gia' eliminata → nessun rinvio. CPM_RED=1 → __CPM_NO107: la gara resta indietro per sempre → deve FALLIRE. */
+   corrente e il passo di carriera la deve giocare: risultato del turno in cup.results. Controlli: (1) a W.38 si rinvia anche (decisione
+   PO 07/12, giro 718 PO-863; prima PO-186 diceva di no); (2) coppa gia' eliminata → nessun rinvio. CPM_RED=1 → __CPM_NO107: la gara resta indietro per sempre → deve FALLIRE. */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 const RED = process.env.CPM_RED === '1';
 const srv = await startServer(); const port = srv.address().port; const browser = await launchBrowser();
@@ -38,7 +38,7 @@ const V = await giro(SAVES.viva, 4), T = await giro(SAVES.tardi, 0), M = await g
 await browser.close(); srv.close();
 console.log(`viva  (W25): ${JSON.stringify(V)}`); console.log(`tardi (W38): ${JSON.stringify(T)}`); console.log(`morta (W25): ${JSON.stringify(M)}`);
 const okV = V.voce && V.voce.rinv && V.voce.played && V.turni.includes(2);
-const okC = T.voce && !T.voce.rinv && T.voce.week === 20 && (!M.voce || !M.voce.rinv);/* coppa chiusa: la voce la toglie gia la pulizia delle coppe zombie (6.79) */
+const okC = T.voce && T.voce.rinv && T.voce.week === 38 && (!M.voce || !M.voce.rinv);/* [giro 718 PO-863] decisione PO 07/12 «Recupero giocabile prima della fine»: a W.38 si rinvia (prima, PO-186: no). Il recupero oltre la W.37 lo giudica recupero-coppa-718 *//* coppa chiusa: la voce la toglie gia la pulizia delle coppe zombie (6.79) */
 console.log(`viva ${okV ? 'ok' : 'NO'} · controlli ${okC ? 'ok' : 'NO'}`);
-if (RED) { const r = !okV && okC; console.log(r ? '✅ ROSSO come atteso: la gara resta indietro' : '❌ il rosso non riproduce'); process.exit(r ? 0 : 1); }
+if (RED) { const r = !okV && !(T.voce && T.voce.rinv) && (!M.voce || !M.voce.rinv);/* [giro 718] col rosso la rete e' spenta del tutto: niente rinvio nemmeno a W.38 */ console.log(r ? '✅ ROSSO come atteso: la gara resta indietro' : '❌ il rosso non riproduce'); process.exit(r ? 0 : 1); }
 console.log(okV && okC ? '✅ PASS rinvio-coppe-107' : '❌ FAIL rinvio-coppe-107'); process.exit(okV && okC ? 0 : 1);

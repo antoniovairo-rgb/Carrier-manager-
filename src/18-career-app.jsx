@@ -485,20 +485,29 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
      nazionale o europea rimasta indietro (settimana gia' passata, non giocata, competizione ancora viva: e' la KCC del salvataggio S.12,
      ottavi della W.23 mai giocati nel salto 21→28) restava li' per sempre e la competizione si congelava. Qui la si RINVIA alla settimana
      corrente, cosi' la si gioca (o simula) con la logica normale e il torneo avanza; due gare nella stessa settimana le gestisce gia' il
-     ramo «pending». Solo fino alla W.37 (oltre non c'e' calendario per i turni dopo: decisione PO 02/10 su PO-186). Mai con un risultato al
+     ramo «pending». Fino alla W.39 dal giro 718 (era W.37, PO-186: i turni DOPO il recupero non trovano piu' settimana). Mai con un risultato al
      fischio in attesa. Rosso __CPM_NO107. */
   useEffect(()=>{try{
     if(typeof window!=='undefined'&&window.__CPM_NO107)return;
     try{if(localStorage.getItem('cpm-pending-mr'))return;}catch(_e3){}
     const _viva=(p,m)=>m.type==="cup"?!!(p.cup&&p.cup.active&&!p.cup.eliminated&&!p.cup.champion)
       :(m.type==="euro"||m.type==="euro_group")?!!(p.euro&&p.euro.active&&!p.euro.eliminated&&!p.euro.champion):false;
-    const _rinv=p=>{const wk=p.week||1;if(wk>37)return[];return(p.calendar||[]).filter(m=>m&&(m.type==="cup"||m.type==="euro"||m.type==="euro_group")&&!m.played&&(m.week||0)<wk&&_viva(p,m)&&!_isStaleMd(p,m));};
+    const _rinv=p=>{const wk=p.week||1;if(wk>(typeof window!=='undefined'&&window.__CPM_NO_G718?37:39))return[];/* [giro 718 PO-863, decisione PO 07/12 13:13 «Recupero giocabile prima della fine»] il tetto W.37 (PO-186) lasciava una gara saltata «in programma» per sempre: ora si rinvia anche alla W.38 e alla settimana di chiusura (W.39, prima del «Chiudi la stagione», che il CTA mostra solo senza gara della settimana). Rosso __CPM_NO_G718 */return(p.calendar||[]).filter(m=>m&&(m.type==="cup"||m.type==="euro"||m.type==="euro_group")&&!m.played&&(m.week||0)<wk&&_viva(p,m)&&!_isStaleMd(p,m));};
     if(!_rinv(player).length)return;
     setPlayer(p=>{const r=_rinv(p);if(!r.length)return p;const wk=p.week||1;const ids=new Set(r.map(m=>m.type+"|"+m.matchday+"|"+m.week));
       try{window.__CPM_RINVIO107={n:r.length,voci:r.map(m=>m.type+":"+m.matchday+"@"+m.week)};}catch(_e){}
       const _lbl=r.map(m=>`${m.type==="cup"?"Coppa":"Europa"} vs ${m.opponentName||"?"} (sett. ${m.week})`).join(" · ");
       return{...p,calendar:(p.calendar||[]).map(m=>m&&ids.has(m.type+"|"+m.matchday+"|"+m.week)?{...m,weekOrig107:m.week,week:wk,rinviata107:true}:m),
         log:[`📅 Gara rinviata a questa settimana: ${_lbl}.`,...(p.log||[])].slice(0,60)};});
+  }catch(_e){}},[player]);// eslint-disable-line
+  /* [giro 718 PO-863] il recupero giocato nella settimana di chiusura (W.39) passa per le strade normali di fine gara, che avanzano la
+     settimana: senza questo si arrivava a una «W.40» con un «Vivi la Settimana» in piu' prima di «Chiudi la stagione». Si torna alla W.39
+     gia' vissuta. Tocca SOLO una carriera oltre la W.39 con un recupero 107 della W.39 giocato. Rosso __CPM_NO_G718. */
+  useEffect(()=>{try{
+    if(typeof window!=='undefined'&&window.__CPM_NO_G718)return;
+    const _r40=p=>(p.week||1)>39&&(p.calendar||[]).some(m=>m&&m.rinviata107&&m.week===39&&m.played);
+    if(!_r40(player))return;
+    setPlayer(p=>_r40(p)?{...p,week:39,weekLived:true}:p);
   }catch(_e){}},[player]);// eslint-disable-line
   /* [7.999.104 PO-181] IL GIRONE DELL'EUROPEO/MONDIALE SI APRE DALLO STATO, NON DA UNA STRADA. La transizione qualificazioni→girone
      stava solo in doAdvanceWeek (weekVal===24): se la W.24 si attraversava giocando o simulando la gara di club (simulateAndAdvance,
