@@ -2430,3 +2430,7 @@ Scelta di Antonio sulla scheda, 07/12 13:13, alla domanda «Dopo "Continua", la 
 
 Scelta di Antonio sulla scheda, 07/12 13:14, alla domanda «Sul fallo il difensore con una scivolata vola sopra le gambe dell'eroe: che facciamo?»: «Togliere quella scivolata dal fallo». mx-soccer-tackle-3 esce dal sorteggio della scivolata sul fallo e resta per gli interventi puliti.
 
+### 07/12 13:15 (ora di Roma) — Il mister parla solo nella scelta (PO-877)
+
+Scelta di Antonio sulla scheda, 07/12 13:15, alla domanda «Durante il gioco le grida del mister oggi non si vedono: come le mostriamo?»: «Solo nella scelta». Il mister parla solo nel pop-up della scelta; in gioco fluido resta zitto, come oggi. Nessun lavoro.
+
