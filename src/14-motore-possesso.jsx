@@ -120,7 +120,7 @@ const INT259={
     /* [giro 423 PO-642 — rosso __CPM_NO_G423] la scheda «il mister ti indica di allargarti» viveva solo nel sistema 226 (SCHEDE226), spento
        quando il 259 e' acceso: misurato (misura-423, 8 partite vere) nessuna scheda eroe_marcato. Ora e' un fatto del 259, l'ultimo per
        precedenza, nella prima ora (25'-65', cosi' le schede del finale restano possibili) e solo con la partita in bilico (|scarto| <= 1). */
-    {id:'eroe_marcato',quando:c=>!INT259.no423()&&!c.panchina&&c.mn>=25&&c.mn<=65&&(c.duelliP|0)>=2&&Math.abs(c.diff)<=1}],
+    {id:'eroe_marcato',quando:c=>!INT259.no423()&&!c.panchina&&c.mn>=25&&c.mn<=65&&(c.duelliP|0)>=2&&(Math.abs(c.diff)<=1||!!(typeof window!=='undefined'&&window&&window.__CPM_NO_G692))}],/* [giro 692 PO-840] __CPM_NO_G692 = solo prova del rosso di allargati-423 (la scheda esce anche a partita chiusa: il guardiano deve vederlo) */
   no423(){return !!(typeof window!=='undefined'&&window&&window.__CPM_NO_G423);},
   /* c = {mn, diff (noi meno loro), energia, caloMin (minuto in cui l'energia e' scesa sotto CALO), panchina, ingresso, fatte:[id], ultima, espNoi/espNoiMin, espLoro/espLoroMin, rigContro/rigControMin} */
   scegli(c){if(!c||!INT259.attivo())return null;const F=c.fatte||[];if(F.length>=INT259.TETTO||c.mn>INT259.ULTIMO)return null;

@@ -37,9 +37,10 @@ export async function partita423(b, port, i, o = {}) {
     const t1 = Date.now();
     while (Date.now() - t1 < TETTO) { await sleep(200);
       const d = await page.evaluate(() => { const M = window.__CPM_MOTORE_OBJ && window.__CPM_MOTORE_OBJ(); const H = M && M._g && M._g[M.HERO];
-        return { ph: window.__CPM_PHASE && window.__CPM_PHASE(), ck: window.__CPM_CLOCK && window.__CPM_CLOCK(), hx: H ? +H.x : null, hy: H ? +H.y : null,
+        return { sc: window.__CPM_SCORE && window.__CPM_SCORE(), ph: window.__CPM_PHASE && window.__CPM_PHASE(), ck: window.__CPM_CLOCK && window.__CPM_CLOCK(), hx: H ? +H.x : null, hy: H ? +H.y : null,
           ruolo: M && M._S ? (M._S.poss.padrone === M.HERO ? 'P' : M._S.inseguitore === M.HERO ? 'I' : M._S.poss.ricevente === M.HERO ? 'R' : M._S.poss.stato === 'fermo' ? 'F' : M._S.poss.lato === 'home' ? 'n' : 'l') : null }; });
       if (d.ck != null && d.hy != null && d.ph === 'playing') { const a = out.pos[d.ck] || (out.pos[d.ck] = []); a.push(Math.round(Math.abs(d.hy - 50) * 10) / 10); const r = out.ruoli || (out.ruoli = {}); (r[d.ck] = r[d.ck] || []).push(d.ruolo + Math.round(Math.abs(d.hy - 50))); }
+      if (d.ck != null && d.sc && !(out.punti || (out.punti = {}))[d.ck]) out.punti[d.ck] = [d.sc.home | 0, d.sc.away | 0];/* [giro 692 PO-840] punteggio per minuto: la scheda eroe_marcato esce solo con |scarto| <= 1 */
       if (o.foto && d.ck != null) { for (const f of o.foto) if (!f.fatta && d.ck >= f.min && (f.ph ? true : d.ph === 'playing')) { f.fatta = true; try { await page.screenshot({ path: f.path }); f.hy = d.hy; f.ck = d.ck; f.fase = d.ph; } catch (e) {} } }/* [giro 423] foto di collaudo a minuti dati */
       if (d.ph === 'ended' || d.ph === 'ceremony') { out.finita = true; break; }
       if (o.fino && d.ck != null && d.ck >= o.fino) break; }
