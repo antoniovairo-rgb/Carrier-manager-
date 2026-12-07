@@ -33,6 +33,7 @@ async function gioca(sd, flag) {
   const t0 = Date.now(); let ph = '';
   while (Date.now() - t0 < TETTO) { ph = await page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()).catch(() => 'x'); if (ph === 'ended' || ph === 'ceremony' || ph === 'x') break; await sleep(1000); }
   const [L, A, T, g525] = await page.evaluate(() => [window.__V410 || [], window.__V410A || [], window.__V410T || [], window.__CPM_G525 | 0]).catch(() => [[], [], [], 0]);
+  if (process.env.CPM_G702LOG) { const g = await page.evaluate(() => window.__CPM_G702 || []).catch(() => []); console.log(`  [seme ${sd}] G702 ${JSON.stringify(g)}`); } /* [giro 702] decisioni sul gol */
   await ctx.close(); return { L, A, T, g525, ph, sec: Math.round((Date.now() - t0) / 1000) };
 }
 function analizza(L, A, T) {
@@ -57,6 +58,9 @@ await Promise.all(Array.from({ length: PAR }, async () => { while (coda.length) 
 const P = tutte.filter(o => (o.kind === 'saved' || o.kind === 'save') && !o.nc);
 const LT = o => (o.lat != null ? o.lat : o.latG); const cen = P.filter(o => LT(o) < 2), lat = P.filter(o => LT(o) >= 2); /* [giro 525] lato nullo (decisione non agganciata) -> lato misurato sui corpi */
 console.log(`\nRIEPILOGO parate con contatto: ${P.length} · centrali (lato < 2) ${cen.length}: tuffi ${cen.filter(o => o.act === 'gk_dive').length}, pallone oltre 1 u dal bacino ${cen.filter(o => o.vis > 1).length} · laterali ${lat.length}: a terra al contatto ${lat.filter(o => o.terra).length}, pallone oltre 1,6 u dal bacino ${lat.filter(o => o.vis > 1.6).length}`);
+const G702 = tutte.filter(o => !o.nc && o.kind == null && o.ht && o.vis != null && (o.by == null || o.by < 2.0)); /* [giro 702 PO-906] reazioni del portiere sui GOL: dove passa il pallone rispetto al corpo visibile */
+console.log(`RIEPILOGO702 gol con reazione e contatto: ${G702.length} · pallone entro 0,9 u dal bacino visibile ${G702.filter(o => o.vis != null && o.vis < 0.9).length}`);
+console.log('JSON702 ' + JSON.stringify({ gol: G702.map(o => ({ sd: o.sd, hk: o.hk, ht: o.ht, act: o.act, cur: o.cur, ct: o.ct, vis: o.vis, vy: o.vy, by: o.by, lato: (o.lat != null ? o.lat : o.latG) })), tutte: tutte.filter(o => !o.nc).map(o => ({ sd: o.sd, hk: o.hk, ht: o.ht, k: o.kind, act: o.act, vis: o.vis, lato: (o.lat != null ? o.lat : o.latG), ct: o.ct })), partite: SEMI.length }));
 if (process.env.CPM_DUMP) fs.writeFileSync(process.env.CPM_DUMP, JSON.stringify(P)); /* [giro 525] fotogrammi delle parate */
 console.log('JSON525 ' + JSON.stringify({ parate: P.map(o => ({ sd: o.sd, hk: o.hk, ht: o.ht, act: o.act, cur: o.cur, ct: o.ct, terra: !!o.terra, vis: o.vis, vy: o.vy, by: o.by, lato: (o.lat != null ? o.lat : o.latG), pre: o.preTuffo || 0 })), partite: SEMI.length, g525: g525tot })); /* [giro 525] riga per il guardiano portiere-525 */
 await b.close(); srv.close(); process.exit(0);
