@@ -187,6 +187,8 @@
     "test:logic": "node --test test/logic/*.test.mjs",
     "test:logic:update-baseline": "CPM_UPDATE_BASELINE=1 node --test test/logic/*.test.mjs",
     "save-compat": "node run-save-compat.mjs",
+    "fixture-727": "node fixture-pulita-727.mjs",
+    "fixture-727:rosso": "CPM_NO_G727=1 node fixture-pulita-727.mjs",
     "bassi-155": "node bassi-155-test.mjs",
     "seguiti-159": "node seguiti-159-test.mjs",
     "seguiti-159b": "node seguiti-159b-test.mjs",
