@@ -919,6 +919,7 @@
     "avviso-290": "node avviso-290.mjs",
     "testi-318": "node testi-318.mjs",
     "ingresso-294": "node ingresso-294.mjs",
+    "npd-699": "node npd-699.mjs",
     "salienti-253": "node salienti-253.mjs",
     "prepartita-287": "node prepartita-287.mjs",
     "partita-336": "node partita-336.mjs",
