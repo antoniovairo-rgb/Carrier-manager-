@@ -2474,3 +2474,6 @@ Sulla scheda «Una gara di coppa saltata, come la chiudiamo adesso?» (cmsg_018j
 
 ### 07/12 22:55 (ora di Roma) — turni di Coppa Nazionale fuori dalle soste della Nazionale (PO-964)
 Alla domanda «I turni di Coppa Nazionale cadono nelle soste della Nazionale (W.9, 19, 28, 35): li spostiamo?» Antonio ha scelto sulla scheda in chat di progetto (cmsg_018jYW7dJssW9JejXsAZLwoC8RQSVUmX4B1ofoDiMUFFNW) «Spostarli fuori dalle soste»: «La coppa va nelle settimane libere vicine: mai due partite nella stessa settimana.» Scartate: «Simulare la qualificazione», «Lasciare com'è».
+
+### 07/12 23:49 (ora di Roma) — secondo questionario idee 3D: quattro in coda, due scartate (PO-975, PO-976, PO-977, PO-978)
+Sulle schede del secondo questionario (idee 3D, risponde a PO-921) Antonio ha toccato: «Lo spogliatoio prima della partita» → «Sì, in coda» (22:15, PO-975); «L'ufficio del mister» → «Sì, ma più piccola» (22:19: solo colloqui importanti, una posa, PO-976); «Gli impegni fuori dal campo diventano scene» → «Sì, in coda» (22:20, PO-977); «Il campo porta i segni della partita» → «Sì, in coda» (23:49, PO-978). Scartate con «No», da non riproporre: replay del gol al rallentatore (22:18), esultanza firma (22:22). Ritirata perché esiste già: festa col pullman scoperto (giro 705). Resta da proporre l'idea 7 (scambio di maglia).
