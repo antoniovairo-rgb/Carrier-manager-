@@ -2418,3 +2418,7 @@ Scelta di Antonio sulla scheda, 06/12 09:35, alla domanda «Quando rientri dal p
 
 Antonio: «cerchiamo adesso, eccetto bug / difetti di smaltire la coda in ordine cronologico dal meno recente al più recente (stanno invecchiando alcune richieste!), non dare priorità sempre alle nuove richieste!». Vale per la scelta dei giri: prima i difetti, poi tutto il resto dalla voce più vecchia. Coincide con l'ordine di `tools/coda-backlog.py` (fasce, poi per arrivo).
 
+### 07/12 13:13 (ora di Roma) — Gara di coppa saltata dopo la settimana 37: recupero giocabile (PO-863)
+
+Scelta di Antonio sulla scheda, 07/12 13:13, alla domanda «Una gara di coppa saltata dopo la settimana 37 come la chiudiamo?»: «Recupero giocabile prima della fine». La gara si sposta in una settimana libera prima della fine stagione e l'eroe la gioca dal vivo come le altre; niente risultato simulato, niente gara annullata.
+
