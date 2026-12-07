@@ -101,6 +101,7 @@
     "portiere-702": "node portiere-702.mjs",
     "portatore-286": "node portatore-286.mjs",
     "avvio-703": "node avvio-703.mjs",
+    "avvio-714": "node avvio-714.mjs",
     "misura-703": "node misura-703.mjs",
     "volano-366": "node volano-366.mjs",
     "piede-700": "node piede-700.mjs && { CPM_NO_G700=1 node piede-700.mjs; test $? -eq 1; }",
