@@ -2441,3 +2441,9 @@ Scelta di Antonio sulla scheda, 07/12 13:15, alla domanda «Mentre leggi la scel
 
 ### 07/12 17:21 (ora di Roma) — Coppa delle Nazioni negli anni dispari (PO-915, giro 706)
 Antonio ha scelto sulla scheda del giro 706 («Dove metto la Coppa delle Nazioni ora che Mondiale ed Europeo sono ogni 4 anni?») l'opzione «Negli anni dispari»: «Come la Nations League: Europeo, Coppa, Mondiale, Coppa... Per le europee un torneo di nazionale ogni stagione.» Mondiale ogni 4 stagioni per tutte le nazionali, Europeo ogni 4 stagioni sfalsato di due.
+
+### 07/12 18:24 (ora di Roma) — «Simula la partita» tolta dalla Nazionale (PO-939, giro 707)
+Antonio ha scelto sulla scheda in chat di progetto («"Simula la partita" c'è prima della partita della Nazionale ma non prima di quella del club: come la uniformiamo?») l'opzione «Toglierla dalla Nazionale»: «Tutte le partite si giocano sempre, esperienza uguale ovunque.»
+
+### 07/12 18:24 (ora di Roma) — Mondiale a 32 nazioni, le nuove solo come avversarie (PO-943)
+Alla sua domanda delle 17:42 «Ma mettere più nazioni che partecipano al mondiale?» Antonio ha scelto sulla scheda in chat di progetto («Quante nazioni al Mondiale?») l'opzione «32, solo avversarie»: «Mondiale vero con avversari diversi ogni volta; circa un giro.» Le nuove nazioni non sono sceglibili come nazionale dell'eroe (si potrà aggiungere dopo).
