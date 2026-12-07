@@ -40,7 +40,8 @@ quindi lo stesso comportamento: un ramo lavoro/ creato su un commit gia' spinto 
 ## Controlli
 - `secondo-push-730`: verde (6/6) · rosso con `CPM_NO_G730=1` (4 caduti, esce 1).
 - `giro-671` verde · `deploy-326` verde · `mappa-unica` verde.
-- Rami di prova `sviluppo/prova730-a/b/c/d` cancellati a fine giro.
+- Rami di prova `sviluppo/prova730-a/b/c/d` NON cancellati: `git push origin --delete` rifiutato dal proxy della sessione
+  («RPC failed; HTTP 403 curl 22 The requested URL returned error: 403»). Da cancellare (madre o `pulizia-rami.yml`).
 
 ## Aperto
 - Voce nuova: un ramo `lavoro/` creato su un commit gia' spinto non fa partire il trenino del treno (stesso filtro). Oggi le unioni
