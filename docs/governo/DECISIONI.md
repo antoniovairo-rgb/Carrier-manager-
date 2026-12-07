@@ -2459,3 +2459,6 @@ Sulle sette schede del questionario «nuove idee» Antonio ha toccato: «Il figl
 
 ### 07/12 22:06 (ora di Roma) — recupero di coppa vinto a W.38/39: turni restanti subito (PO-953, giro 718)
 Alla domanda «Se vinci una gara di coppa recuperata alla settimana 38 o 39, come si gioca il turno dopo?» Antonio ha scelto sulla scheda in chat di progetto (cmsg_018jYW7dJssW9JejXsAZLwoCMxGbes45j6oTya2Yyakq3A, tocco 21:06 UTC) «Turni restanti subito»: «I turni che mancano si giocano a fila prima di chiudere la stagione: la coppa arriva sempre alla finale.» Scartate: «Simulati in automatico», «Resta com'è».
+
+### 07/12 22:07 (ora di Roma) — coppe e calendario da rivedere insieme; PO-953 sospeso (PO-961)
+Antonio in chat di progetto: «La questione coppe è da rivedere, non voglio che si affolla il calendario anziché simulare le partite se gioco europeo o mondiale. Tra l'altro europei e mondiali andrebbero giocati a fine stagione. Fermiamoci a ragionare insieme». La scelta «Turni restanti subito» delle 22:06 (PO-953) è sospesa finché non si decide di nuovo.
