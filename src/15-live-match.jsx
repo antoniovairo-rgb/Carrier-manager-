@@ -2932,7 +2932,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   const [vis204Rev,setVis204Rev]=useState(false);
   useEffect(()=>{if(!vis204){setVis204Rev(false);return;}setVis204Rev(false);
     const t1=setTimeout(()=>setVis204Rev(true),VIS204_ESITO_MS);
-    const t2=setTimeout(()=>{try{setCutFx({key:Date.now(),dur:520});}catch(_e){}vis204Ref.current=null;setVis204(null);},VIS204_MS);
+    const t2=setTimeout(()=>{try{chiediStacco811(520);}catch(_e){}vis204Ref.current=null;setVis204(null);},VIS204_MS);
     return()=>{clearTimeout(t1);clearTimeout(t2);};},[vis204]);// eslint-disable-line
   useEffect(()=>{if(vis204&&phase!=="playing"){vis204Ref.current=null;setVis204(null);}},[phase]);// eslint-disable-line
   useEffect(()=>{if(!_CPM_TEST||typeof window==='undefined')return;window.__CPM_VIS204_FORCE=(e)=>{try{const _e=e||'saved';const _v={key:1000+(vis204N.current++)*10,side:"H",dir:1,high:false,scored:_e==="goal",wide:_e==="wide"||_e==="post",post:_e==="post",nome:"PROVA",esito:_e,min:clockRef.current|0,eroe:false,t0:Date.now()};vis204Ref.current=_v;setVis204(_v);return true;}catch(_x){return false;}};},[]);// eslint-disable-line -- [giro 204] solo collaudo (?cpmtest=1): apre la scena di sola visione con un esito dato, per foto e sonde
@@ -3091,6 +3091,15 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     let c=cfg&&cfg.col;try{if(c){const _m=c.match(/rgba?\(([^)]+)\)/);if(_m){const _p=_m[1].split(",").map(s=>s.trim());if(_p.length>=4){const _a=Math.min(parseFloat(_p[3])||0,0.42);c=`rgba(${_p[0]},${_p[1]},${_p[2]},${_a})`;}}}}catch(_e){}
     setScreenFlash({...cfg,col:c});};
   const [cutFx,setCutFx]=useState(null);// stacco nero di transizione sull'esito positivo
+  const cutMont811Ref=useRef(null);/* [giro 811] lo stacco gia' montato (effetto corso): solo uno stacco NON ancora montato si fonde */
+  /* [giro 811 PO-1056 «due stacchi nello stesso fotogramma: vince il piu' lungo»] MISURATO (giro 807, gi6, CPU 4x): alla prima scena il
+     ri-taglio del giro 758 chiede 1200 ms (fotogrammi lenti) e 8 ms dopo l'apertura del giro 261 ne chiede 340: le due richieste cadono
+     prima che React disegni, e `setCutFx({key,dur})` tiene l'ULTIMA, cosi' lo stacco lungo diventa corto e il nero pieno (18-52% della
+     durata) dura un terzo. Ora ogni richiesta passa da qui: se c'e' uno stacco chiesto e non ancora montato, vince il piu' lungo (a pari
+     durata resta il primo). Uno stacco gia' montato non si tocca: una richiesta nuova ne apre uno nuovo, come prima.
+     Rosso __CPM_NO_G811B = vince l'ultima (7.471). */
+  function chiediStacco811(dur){const D=dur>0?dur:340,k=Date.now();const W=(typeof window!=='undefined')&&window.__CPM_CUT807;const no=(typeof window!=='undefined'&&window.__CPM_NO_G811B);
+    setCutFx(c=>{if(c&&c!==cutMont811Ref.current&&!no){if((c.dur||0)>=D){if(W&&W.length<400)W.push({e:'fuso',t:Math.round(performance.now()),k:c.key,d:c.dur,scarta:D});return c;}if(W&&W.length<400)W.push({e:'fuso',t:Math.round(performance.now()),k,d:D,scarta:c.dur||0});}return {key:k,dur:D};});}
   const cutOff807Ref=useRef(null);/* [giro 807] lo spegnimento dello stacco vivo, solo per la provocazione della sonda (__CPM_PROV807) */
   const [floatGoal,setFloatGoal]=useState(null);
   const [goalCinema,setGoalCinema]=useState(null); // Sprint 95: {text,col,key,shakeKey}
@@ -5736,6 +5745,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     if(!cutFx)return;
     try{_CUT471.at=performance.now();_CUT471.dur=cutFx.dur||360;}catch(_e471){}/* [7.471.0] il nero e' vivo: il render-loop lo legge per non chiederne un secondo sopra a questo */
     const _W807=(typeof window!=='undefined')&&window.__CPM_CUT807;/* [giro 807] testimone solo-sonde: richiesta, montaggio, spegnimento */
+    cutMont811Ref.current=cutFx;/* [giro 811] montato: non si fonde piu' */
     if(_W807&&_W807.length<400)_W807.push({e:'com',t:Math.round(performance.now()),k:cutFx.key,d:cutFx.dur});
     /* [giro 807 PO-1041 «la richiesta di stacco che non arriva a schermo»] MISURATO (misura-807, gi6 su pagina nuova, CPU 4x): il
        timer che spegne lo stacco A scadeva DOPO che React aveva gia' montato lo stacco B chiesto dal render-loop ma PRIMA del suo
@@ -6247,7 +6257,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
                 const _n204=(vis204N.current|0);vis204N.current=_n204+1;
                 const _v={key:1000+_n204*10+(_u.eroe?8:0),/* src/12 sceglie il battitore dall'indice: floor(key/2)%5===4 -> eroe, altrimenti un compagno */side:"H",dir:_ty<48.5?-1:(_ty>51.5?1:0),high:false,
                   scored:_e==="goal",wide:_e==="wide"||_e==="post",post:_e==="post",nome:_u.nome||null,esito:_e,min:_u.min|0,eroe:!!_u.eroe,t0:Date.now()};
-                vis204Ref.current=_v;setVis204(_v);setCutFx({key:Date.now(),dur:520});
+                vis204Ref.current=_v;setVis204(_v);chiediStacco811(520);
                 cpmEv("visione204",{min:nx|0,esito:_e,nome:_v.nome,eroe:_v.eroe});
                 if(typeof window!=='undefined'&&(window.__CPM_REC||_CPM_TEST))(window.__CPM_VIS204=window.__CPM_VIS204||[]).push({min:nx|0,clock:clockRef.current|0,ult:{..._u},kick:{dir:_v.dir,scored:_v.scored,wide:_v.wide,post:_v.post}});}catch(_e204){}}
               try{cpmEv("piazzato191",{min:nx|0,stato:"calciato",ult:_s191.ult});if(typeof window!=='undefined'&&window.__CPM_REC)(window.__CPM_PEN94=window.__CPM_PEN94||[]).push({min:nx|0,t:'scena_negata191',ult:_s191.ult});}catch(_e){}}}}catch(_e191){}}
@@ -6520,7 +6530,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
              «tra il primo e secondo tempo non c'e' uno stacco di camera». Il duplice fischio aveva
              fischio audio, riga e discorso del mister, ma la CAMERA continuava come se nulla fosse —
              in TV l'intervallo e' una cesura. Stesso stacco della catena (7.620), tenuto piu' a lungo. */
-          if(!(typeof window!=='undefined'&&window.__CPM_NO637)){setCutFx({key:Date.now(),dur:700});
+          if(!(typeof window!=='undefined'&&window.__CPM_NO637)){chiediStacco811(700);
             if(typeof window!=='undefined'&&window.__CPM_REC){try{window.__CPM_HT637=(window.__CPM_HT637||0)+1;}catch(_e){}}}
           /* [7.828.0 — IL DUPLICE FISCHIO FERMA LE MACCHINE. Rosso __CPM_NO828] Playtest n°6 (Z): Conti 44'-46' apertura,
              duplice fischio, tiro, parata — l'occasione proseguiva sopra l'intervallo. Il fischio chiude l'occasione aperta
@@ -7220,7 +7230,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
             if(_t249){const _e=String(_t249.esito||""),_ty=(_t249.to&&_t249.to.y!=null)?+_t249.to.y:50;const _n=(vis204N.current|0);vis204N.current=_n+1;
               const _v={key:1000+_n*10/* src/12: floor(key/2)%5!==4 -> il battitore e' un compagno */,side:"H",dir:_ty<48.5?-1:(_ty>51.5?1:0),high:false,scored:_e==="goal",wide:_e==="wide"||_e==="post",post:_e==="post",
                 nome:(_t249.chi.nome||null),esito:_e,min:(_t249.min!=null?_t249.min:nx)|0,eroe:false,compagno249:true,t0:Date.now()};
-              vis204Ref.current=_v;setVis204(_v);setCutFx({key:Date.now(),dur:520});
+              vis204Ref.current=_v;setVis204(_v);chiediStacco811(520);
               cpmEv("rigore249",{min:nx|0,esito:_e,nome:_v.nome});
               if(typeof window!=='undefined'&&(window.__CPM_REC||_CPM_TEST))(window.__CPM_RIG249=window.__CPM_RIG249||[]).push({min:nx|0,nome:_v.nome,esito:_e,eroe:false});}}catch(_e249){}}
           _specchi898(_stM870,_evM870);/* [7.898] gli specchi del motore: la stessa funzione dei sotto-tick */
@@ -11002,7 +11012,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
       //   USA pPosRef.current (valore LIVE): pPos dalla closure è stale (la dep list di handleAction ha pPos.x, non .y).
       {const _fy=(pPosRef.current&&pPosRef.current.y)!=null?pPosRef.current.y:pPos.y;const _bf=_mm.byFlank||(_mm.byFlank={L:0,C:0,R:0});if(_fy<33)_bf.L++;else if(_fy>67)_bf.R++;else _bf.C++;}}
     setAiCommentary(null);
-    if(ok)setCutFx({key:Date.now(),dur:key==="goal"?560:360});// stacco nero di transizione su azione riuscita / gol
+    if(ok)chiediStacco811(key==="goal"?560:360);// stacco nero di transizione su azione riuscita / gol
     // Visual feedback
     if(ok&&(key==="goal"||key==="assist")){
       // 5.43.8 — l'esultanza (GOL + eventuale DOMINIO) parte quando la palla ENTRA in rete (onGoalInNet),
@@ -11247,7 +11257,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
       golScena235Ref.current=1;cpmEv("goal",{min:clockRef.current,side:"home",src:"setpiece"});/* [7.496.0 F1b] il gol dell'EROE su palla ferma: e' l'UNICO che non passa da `handleContinue` (nota 7.392), quindi va registrato qui */
       scoreRef.current={home:(scoreRef.current.home||0)+1,away:scoreRef.current.away||0};/* [7.113.0 audit massivo · fix C1] il gol da set-piece incrementa il punteggio LOGICO (scoreRef) SUBITO, non solo col setScore differito a 1450ms: prima, se la punizione/rigore era l'ULTIMO HL di un KO in parità e si toccava «Continua» nella finestra 800-1450ms, `_goEndOrCeremony` leggeva ancora il pari → RIGORI FASULLI o risultato registrato incoerente (goals:1 ma homeScore:0/pari). Il setScore resta a 1450 per la sincronia visiva col pallone in rete */
       setResultReveal(false);fxTimeout(()=>setResultReveal(true),1450);
-      fxTimeout(()=>{try{AudioMgr.event({type:'GoalTeam'});}catch(_a){}/* [7.62.0 AUDIO] boato sul gol da rigore (non passa da fireGoalCeleb) */addCom(txt,"#16a34a",clock);flashScreen({col:"rgba(255,255,255,0.42)",dur:500});setCutFx({key:Date.now(),dur:560});setFloatGoal({text:"⚽ GOL!",col:"#f59e0b",key:Date.now()});setScore(sc=>({...sc,home:sc.home+1}));},1450);
+      fxTimeout(()=>{try{AudioMgr.event({type:'GoalTeam'});}catch(_a){}/* [7.62.0 AUDIO] boato sul gol da rigore (non passa da fireGoalCeleb) */addCom(txt,"#16a34a",clock);flashScreen({col:"rgba(255,255,255,0.42)",dur:500});chiediStacco811(560);setFloatGoal({text:"⚽ GOL!",col:"#f59e0b",key:Date.now()});setScore(sc=>({...sc,home:sc.home+1}));},1450);
       pushMatchEvent(clockRef.current,"player_goal",em=>momentoPiazzato224(_kickWordLow,em));/* [giro 224] accordo: «Tuo gol su punizione» */
       if(typeof window!=='undefined'&&window.__CPM_REC){try{(window.__CPM_PEN94=window.__CPM_PEN94||[]).push({min:clockRef.current|0,t:'scena_gol',kind:_spKind373});}catch(_e94s){}}
       setMStats(st=>({...st,goals:st.goals+1,rb:st.rb+5}));
@@ -11373,7 +11383,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
          scatta sulla nuova situation): corpi e camera saltavano a vista. Il tempo del PO combacia: un
          cross riuscito innesca sponda/mischia/second_ball proprio da qui. Uno stacco corto (300 ms)
          maschera il ri-staging senza rompere il ritmo della catena — il float «CATENA!» resta. */
-      if(!(typeof window!=='undefined'&&window.__CPM_NO620))setCutFx({key:Date.now(),dur:300});
+      if(!(typeof window!=='undefined'&&window.__CPM_NO620))chiediStacco811(300);
       setFloatGoal({text:"⚡ CATENA!",col:"#f59e0b",key:Date.now()});
       try{const _cb=castBrainRef.current;/* [23/09 POC — B0: LA CATENA E' LA STESSA AZIONE DEL MOTORE. Rosso __CPM_NO_B0CAT] il seguito eredita l'evento del motore che ha aperto l'azione (id = minuto+scena d'origine) e il suo cast; senza evento d'origine resta una catena «sola». */const _eredita=!!_cb&&!(typeof window!=='undefined'&&window.__CPM_NO_B0CAT);if(_eredita)castBrainRef.current={..._cb,hl:nx,catena:true};cpmEv("scena",{min:clockRef.current|0,src:_eredita?"catena-motore":"catena",evento:_eredita?{min:_cb.min,hl:_cb.hl}:null});}catch(_e){}setPhase("hl_intro");
       return;
@@ -11412,7 +11422,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
         //   Riusa drift+lerp palla (sistemi già testati) anziché una nuova fase → zero rischio state-machine.
         ballTargetRef.current={x:50,y:50};setBallPos({x:50,y:50});
         driftTargetsRef.current=DRIFT_PRESETS.midfield;
-        setCutFx({key:Date.now(),dur:420});/* [6.74.0 3D-16] stacco di regia anche sul GOL: prima la mesh palla LERPAVA in piena vista ~48u dalla rete al cerchio di centrocampo (rotolamento surreale); il path "montaggio" lo mascherava già col cut */
+        chiediStacco811(420);/* [6.74.0 3D-16] stacco di regia anche sul GOL: prima la mesh palla LERPAVA in piena vista ~48u dalla rete al cerchio di centrocampo (rotolamento surreale); il path "montaggio" lo mascherava già col cut */
         setFloatGoal({text:"⚽ Si riparte dal centro",col:"#ffffff",key:Date.now()});
         setPhase("playing");
       }else if(didSucceed&&!_esaur500/* [7.500.0] esauriti gli highlight non c'e' una scena successiva da incatenare: la catena manderebbe `hl_intro` su una situation inesistente */&&(typeof window!=='undefined'&&window.__CPM_NO_B0SC)/* [23/09 POC — B0: LA SCENA NASCE DAL MOTORE. Direttiva PO «il motore unico guida anche gli highlights». Rosso __CPM_NO_B0SC] «Si continua» apriva SUBITO la scena successiva ripescando una scheda dal catalogo, senza chiedere niente al motore: misurato, 2 aperture su 7 in due partite intere. Ora si torna al gioco (ramo montaggio) e la scena successiva si apre dalla porta normale, sull'evento `occasione_eroe` del motore. */&&seededRng((Math.abs(hashStr("catena|"+nx+_sm819()+"|"+clockRef.current+"|"+scoreRef.current.home+"-"+scoreRef.current.away))>>>0)||1)()<0.25){
@@ -11436,7 +11446,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
            (b) mancava lo STACCO: il ramo «montaggio» qui sotto snappa palla+formazione con un `setCutFx` (regia TV),
                questo ramo saltava dritto in `hl_intro` → il salto alla nuova azione si vedeva tutto. Ora lo stesso
                cut copre anche la ripresa d'attacco, come in una regia vera. */
-        setCutFx({key:Date.now(),dur:380});
+        chiediStacco811(380);
         setFloatGoal({text:"⚡ SI CONTINUA!",col:"#f59e0b",key:Date.now()});
         try{cpmEv("scena",{min:clockRef.current|0,src:"si-continua"});}catch(_e){}setPhase("hl_intro");
       }else{
@@ -11484,7 +11494,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
           const _t616=(_ok==="save"||_ok==="recovery"||_ok==="intercept"||_ok==="assist"||_ok==="through")?1:(_ok==="wide"||_ok==="miss"||_ok==="post")?-1:0;
           if(_t616)setTurn616(_t616,"esito-scena-"+_ok);
         }
-        setCutFx({key:Date.now(),dur:360});// stacco cinematografico che maschera il riposizionamento
+        chiediStacco811(360);// stacco cinematografico che maschera il riposizionamento
         setPhase("playing");
       }
     }
@@ -12549,7 +12559,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                     ?["🏆 È LA FINALE. Novanta minuti per la storia — lo stadio è una bolgia.","🏆 Notte da leggenda: le due squadre si giocano tutto. Che finale sia!","🏆 L'attesa è finita: la finale comincia ORA. Brividi sugli spalti."]
                     :["🔥 Big match! L'atmosfera è elettrica, lo stadio spinge dal primo secondo.","🔥 Partita da dentro o fuori: intensità altissima già dal fischio d'inizio.","🔥 Sfida al vertice: ogni pallone peserà come un macigno."];
                     addCom(_bmPool[Math.abs(hashStr("bm88|"+(player.season||1)+"|"+(player.week||1)))%_bmPool.length],"#f59e0b",0);}
-                  setPhase("playing");}} celebPlan={celebPlan} onGoalInNet={()=>{const _f62=spNet62Ref.current;if(_f62){spNet62Ref.current=null;try{if(typeof window!=='undefined')window.__CPM_FK62=(window.__CPM_FK62||0)+1;}catch(_e){}_f62();}fireGoalCeleb('net');}} onOutcomeShown={fireOutcomeReveal} onCutNeeded={(d)=>{try{const _W807=(typeof window!=='undefined')&&window.__CPM_CUT807;if(_W807&&_W807.length<400)_W807.push({e:'req',t:Math.round(performance.now()),d:(d>0?d:340)});setCutFx({key:Date.now(),dur:(d>0?d:340)});if(typeof window!=='undefined'&&window.__CPM_PROV807&&cutOff807Ref.current){/* [giro 807] PROVOCAZIONE solo sonda: lo stacco vivo scade adesso, fra la richiesta e il suo effetto (sul telefono capita quando la richiesta arriva in coda a uno stacco) */const _f=cutOff807Ref.current;cutOff807Ref.current=null;if(_W807&&_W807.length<400)_W807.push({e:'prov',t:Math.round(performance.now())});_f();}}catch(_e){}}}/* [giro 758] il renderer puo' chiedere uno stacco piu' lungo (fotogrammi lenti) *//* [7.471.0 codice 007] IL RENDERER PUO' CHIEDERE LO STACCO. Il taglio nero e' uno stato React di LiveMatch, ma chi SA che la camera sta per teletrasportarsi e' il render-loop: senza questo filo poteva solo subirlo. */ />
+                  setPhase("playing");}} celebPlan={celebPlan} onGoalInNet={()=>{const _f62=spNet62Ref.current;if(_f62){spNet62Ref.current=null;try{if(typeof window!=='undefined')window.__CPM_FK62=(window.__CPM_FK62||0)+1;}catch(_e){}_f62();}fireGoalCeleb('net');}} onOutcomeShown={fireOutcomeReveal} onCutNeeded={(d)=>{try{const _W807=(typeof window!=='undefined')&&window.__CPM_CUT807;if(typeof window!=='undefined'&&window.__CPM_PERDI811>performance.now()){if(_W807&&_W807.length<400)_W807.push({e:'prov811a',t:Math.round(performance.now()),d:d});return;}/* [giro 811] provocazione solo sonda: richiesta persa */if(_W807&&_W807.length<400)_W807.push({e:'req',t:Math.round(performance.now()),d:(d>0?d:340)});chiediStacco811((d>0?d:340));if(typeof window!=='undefined'&&window.__CPM_PROV811){/* [giro 811] PROVOCAZIONE solo sonda: una seconda richiesta, piu' corta, nello stesso fotogramma (come l'apertura del giro 261 dopo il ri-taglio 758) */const _d2=Math.max(200,Math.round((d>0?d:340)/2));if(_W807&&_W807.length<400)_W807.push({e:'req',t:Math.round(performance.now()),d:_d2,prov811:1});chiediStacco811(_d2);}if(typeof window!=='undefined'&&window.__CPM_PROV807&&cutOff807Ref.current){/* [giro 807] PROVOCAZIONE solo sonda: lo stacco vivo scade adesso, fra la richiesta e il suo effetto (sul telefono capita quando la richiesta arriva in coda a uno stacco) */const _f=cutOff807Ref.current;cutOff807Ref.current=null;if(_W807&&_W807.length<400)_W807.push({e:'prov',t:Math.round(performance.now())});_f();}}catch(_e){}}}/* [giro 758] il renderer puo' chiedere uno stacco piu' lungo (fotogrammi lenti) *//* [7.471.0 codice 007] IL RENDERER PUO' CHIEDERE LO STACCO. Il taglio nero e' uno stato React di LiveMatch, ma chi SA che la camera sta per teletrasportarsi e' il render-loop: senza questo filo poteva solo subirlo. */ />
               {/* [7.65.0 Phase 4 · POST-PROCESSING] VIGNETTE cinematografica sul 3D — bordi scuri morbidi (look da broadcast) + micro-grana ai bordi. Overlay DOM (pointer-events off) → zero recolor del 3D, zero costo GPU, invisibile al gate (che cattura il canvas). */}
               <div style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:3,background:"radial-gradient(ellipse 118% 96% at 50% 44%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.14) 82%, rgba(0,0,0,0.30) 100%)"}}/>
                {/* [7.661.0 - LA CRONACA IN PRIMO PIANO, GRANDE E CENTRALE. Richiesta PO in collaudo: «il testo della cronaca quando non ci sono azioni deve essere piu grande e centrale e carino, deve emozionare». Con la cronaca visuale spenta (7.660) lo stadio e il palcoscenico e il TESTO e lo spettacolo: l ultima riga appare grande al centro, col suo colore, ombra da broadcast e ingresso morbido (remount su key). Il feed sotto resta la storia completa. Rosso __CPM_NO661. */}
