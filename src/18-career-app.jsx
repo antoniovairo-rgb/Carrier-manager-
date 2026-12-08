@@ -12742,7 +12742,7 @@ const getThisWeekMatchday=()=>{
                     <div data-cpm="accademia24" data-stato="assente" style={{display:"flex",alignItems:"center",gap:8,padding:"8px 0 2px",borderTop:"1px solid "+TH.cardBorder}}>
                       <span style={{fontSize:FS.bodyLg}}>🏫</span>
                       <div style={{flex:1,minWidth:0}}>
-                        <div style={{fontSize:FS.caption,fontWeight:700,color:TH.text}}>{academyName24(player)}</div>
+                        <div style={{fontSize:FS.caption,fontWeight:700,color:TH.text}}>{academyName24(player)}{!no816()&&<span data-cpm="accademia816-livello" style={{fontWeight:600,color:TH.muted}}> · livello 1/3</span>}</div>
                         <div style={{fontSize:FS.caption,color:TH.muted}}>Un vivaio col tuo nome: a fine stagione esce un ragazzo, la piazza apprezza (popolarità). Costo d'apertura {k(co.found)} · gestione {k(co.week)} a settimana{!okF&&<span data-cpm="manca528" style={{display:"block",color:TH.warning}}>{"Servono "+k(co.found-(player.bankBalance||0))+" in più sul conto"}</span>}</div>
                       </div>
                       <button className="cpm-t40" data-cpm="accademia24-fonda" disabled={!okF} aria-disabled={!okF} onClick={function(){if((player.bankBalance||0)<co.found){notify("💸 Fondi insufficienti: fondare l'accademia costa "+k(co.found),TH.danger);return;}
@@ -12755,11 +12755,21 @@ const getThisWeekMatchday=()=>{
                       <div style={{display:"flex",alignItems:"center",gap:8}}>
                         <span style={{fontSize:FS.bodyLg}}>🏫</span>
                         <div style={{flex:1,minWidth:0}}>
-                          <div style={{fontSize:FS.caption,fontWeight:700,color:TH.text}}>{ac.name||academyName24(player)} <span style={{fontWeight:600,color:TH.muted}}>· dalla stagione {ac.founded}</span></div>
+                          <div style={{fontSize:FS.caption,fontWeight:700,color:TH.text}}>{ac.name||academyName24(player)} <span style={{fontWeight:600,color:TH.muted}}>· dalla stagione {ac.founded}</span>{!no816()&&<span data-cpm="accademia816-livello" data-liv816={academyLv816(player)} style={{fontWeight:600,color:TH.muted}}>{(academyLv816(player)>1?" · "+ACADEMY_LV816[academyLv816(player)-1].l.toLowerCase():"")+" · livello "+academyLv816(player)+"/3"}</span>}</div>
                           <div style={{fontSize:FS.caption,color:TH.muted}}>{ac.paused?"In pausa: nessun ragazzo a fine stagione, nessun costo":("Attiva · "+k(co.week)+" a settimana · "+(ac.tot|0)+" ragazzi usciti")}</div>
                         </div>
                         <button className="cpm-t40" data-cpm="accademia24-pausa" onClick={function(){var np=!ac.paused;setPlayer(function(p){return p.academy24?{...p,academy24:{...p.academy24,paused:np}}:p;});notify(np?"⏸️ Accademia in pausa":"▶️ Accademia riaperta",np?TH.muted:TH.success);}} style={bs}>{ac.paused?"RIAPRI":"PAUSA"}</button>
                       </div>
+                      {(function(){/* [giro 816 · PO-1018] il prossimo livello dell'accademia, in ordine e a prezzo fisso (rosso __CPM_NO_G816) */var nx=academyNext816(player);if(!nx)return null;var okU=(player.bankBalance||0)>=nx.c;
+                        return(<div data-cpm="accademia816-prossimo" data-liv816={nx.lv} style={{display:"flex",alignItems:"center",gap:8,marginTop:6,paddingLeft:30}}>
+                          <div style={{flex:1,minWidth:0}}>
+                            <div style={{fontSize:FS.caption,fontWeight:700,color:TH.text}}>{nx.l} <span style={{fontWeight:600,color:TH.muted}}>· livello {nx.lv}/3</span></div>
+                            <div style={{fontSize:FS.caption,color:TH.muted}}>{(nx.n>1?"Due ragazzi a fine stagione":"Ragazzi più forti (+"+nx.bon+" di voto)")+" · "+k(nx.c)+" · gestione "+k(nx.week)+" a settimana"}{!okU&&<span style={{display:"block",color:TH.warning}}>{"Servono "+k(nx.c-(player.bankBalance||0))+" in più sul conto"}</span>}</div>
+                          </div>
+                          <button className="cpm-t40" data-cpm="accademia816-potenzia" disabled={!okU} aria-disabled={!okU} onClick={function(){if((player.bankBalance||0)<nx.c){notify("💸 Fondi insufficienti: il "+nx.l.toLowerCase()+" costa "+k(nx.c),TH.danger);return;}
+                            setPlayer(function(p){var n2=academyNext816(p);if(!n2||n2.lv!==nx.lv||(p.bankBalance||0)<n2.c)return p;return{...p,bankBalance:Math.round((p.bankBalance||0)-n2.c),academy24:{...p.academy24,lv:n2.lv},log:["🏫 "+(p.academy24.name||academyName24(p))+": apre il "+n2.l.toLowerCase()+" (livello "+n2.lv+"/3)",...(p.log||[])].slice(0,60)};});
+                            notify("🏫 "+nx.l+" aperto: livello "+nx.lv+"/3",TH.success);}} style={okU?bs:{...bs,border:"1px solid "+TH.cardBorder,color:TH.muted,cursor:"default",opacity:0.45}}>COMPRA</button>
+                        </div>);})()}
                       {last.length>0&&(ac.tot|0)>last.length&&<div style={{fontSize:FS.caption,color:TH.faint,marginTop:6,paddingLeft:30}}>Gli ultimi {last.length} di {ac.tot|0}</div>}{last.length>0&&<div style={{display:"flex",flexDirection:"column",gap:2,marginTop:6,paddingLeft:30,maxHeight:150,overflowY:"auto"}}>{last.map(function(g,i){return <div key={i} style={{display:"flex",gap:8,fontSize:FS.caption,color:TH.text}}><span className="cpm-num" style={{color:TH.muted,minWidth:34}}>S.{g.s}</span><span style={{flex:1}}>{g.n}</span><span style={{color:TH.muted}}>{g.pos}</span><b className="cpm-num" style={{color:g.r>=70?TH.success:TH.text,minWidth:22,textAlign:"right"}}>{g.r}</b></div>;})}</div>}
                     </div>);
                 })()}
