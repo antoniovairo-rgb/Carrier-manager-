@@ -14,7 +14,8 @@
  *   5 il gioco resta usabile dopo l'operazione
  */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
-import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
+import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';
+import { attendiDopoScelta762 } from './scelta-762.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
 
 const srv = await startServer(); const port = srv.address().port;
 const b = await launchBrowser();
@@ -136,7 +137,7 @@ async function evento(rompi) {
     c[0].click(); c[0].click();           // DOPPIO tap nello stesso tick
     return (c[0].textContent || '').trim().slice(0, 40);
   });
-  await attendiSalvataggio543(page, { dopo: n4, motivo: 'scelta d\'evento applicata' });
+  await attendiDopoScelta762(page, n4, info);/* [giro 762 PO-959/1002] riepilogo «Capito» o nessun bottone: il gioco non salva, non si pretende una scrittura nuova */
   const post = await leggi();
   const n = await page.evaluate(() => (window.__CPM_TAP449 || {}).evt);
   await page.close();
