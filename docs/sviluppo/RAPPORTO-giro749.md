@@ -71,6 +71,13 @@ GAME_VERSION, main, docs/governo.
 | `npm run mappa-unica` | ✅ verde col verde, rosso con la mappa vecchia |
 | catena grafica / completa | non girate: non ho toccato `src/` né il file di gioco, solo una sonda e la MAPPA |
 
+**Con la soglia vecchia del quasi nero (12%), richiesta della madre prima dell'unione (decisione registrata come PO-996):**
+stessa sonda riparata, sola soglia del quasi nero a 12 (copia temporanea, poi cancellata). Verde **❌ rosso**: luce 67,6 (passa 64)
+ma quasi nero mediana 16,0% > 12 → esce 1. Rosso (luci al 50%): 48,9 · 22,7% → visto (cade su entrambe le soglie).
+Con il 12 il guardiano boccia la scena così com'è dal giro 705, e anche quella di prima del 705 (15,8% nella mia misura): il
+cielo notturno da solo supera il 12. Quindi: soglia 12 = guardiano rosso fisso sulla parata attuale; soglia 25 = verde oggi,
+rosso sulla scena buia del collaudo (42%) e con le luci al 50%. La scelta è tua (PO-996); il ramo resta con 25 finché non decidi.
+
 Margine: il verde sta 2,8-3,5 sopra la soglia 64. Se un giorno la regia o la luce scendono di poco, il guardiano diventa
 rosso: è il suo lavoro, ma va saputo.
 
