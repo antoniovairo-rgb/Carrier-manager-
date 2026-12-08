@@ -11,6 +11,13 @@ import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harne
 const srv = await startServer(); const port = srv.address().port;
 const b = await launchBrowser();
 const guasti = [];
+/* [giro 747 PO-897] i testi dei tasti erano rimasti indietro (come retire-announce al giro 693): il gala si salta con «Salta il galà»
+   (accento, giro 551) e dopo c'e' «Vai al bilancio della stagione →»; «Continua alla Fine Stagione» non esiste piu' nel gioco.
+   ROSSO DELLO STRUMENTO: CPM_NO_G747=1 rimette i testi vecchi e la sonda deve tornare rossa su (A) come su main prima del giro. */
+const NO747 = process.env.CPM_NO_G747 === '1';
+const RE_GALA = NO747 ? /^$^/ : /Salta il gal[aà]/i;
+const RE_AVANTI = NO747 ? /Continua alla Fine Stagione|Riepilogo/i : /Continua alla Fine Stagione|Riepilogo|Vai al bilancio della stagione|Prossimo premio|Gli altri premi/i;
+if (NO747) console.log('braccio ROSSO (CPM_NO_G747=1): testi vecchi della sonda');
 for (const champ of [true, false]) {
   const page = await b.newPage({ viewport: { width: 412, height: 915 } });
   await installCdnRoutes(page);
@@ -40,12 +47,15 @@ for (const champ of [true, false]) {
     await sleep(400);
   }
   await sleep(2500);
-  try { await page.getByText('Salta il gala', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {}
-  await sleep(3000);
-  for (let i = 0; i < 4; i++) {
-    const hit = await page.evaluate(() => { const bs = Array.from(document.querySelectorAll('button')); const b2 = bs.find(x => /Continua alla Fine Stagione|Riepilogo/i.test(x.textContent || '')); if (b2) { b2.click(); return true; } return false; });
-    if (!hit) break; await sleep(2500);
+  if (NO747) { try { await page.getByText('Salta il gala', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {} await sleep(3000); }
+  /* [giro 747 PO-897] traversata gala → premi → bilancio coi testi di oggi; si ferma appena la parata e' a schermo */
+  const passi = [];
+  for (let i = 0; i < 8; i++) {
+    if (await page.evaluate(() => /LA PARATA/.test(document.body.innerText || ''))) break;
+    const hit = await page.evaluate(([g, a]) => { const bs = Array.from(document.querySelectorAll('button')).filter(x => x.offsetParent !== null); const b2 = bs.find(x => new RegExp(g, 'i').test(x.textContent || '')) || bs.find(x => new RegExp(a, 'i').test(x.textContent || '')); if (b2) { b2.click(); return (b2.textContent || '').trim().slice(0, 30); } return null; }, [RE_GALA.source, RE_AVANTI.source]);
+    if (!hit) break; passi.push(hit); await sleep(2500);
   }
+  if (process.env.CPM_DEBUG) console.log('passi:', JSON.stringify(passi), 'bottoni:', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent).map(b => (b.textContent || '').trim().slice(0, 30)))));
   await sleep(3000);
   const info = await page.evaluate(() => ({ par: window.__CPM_PARATA || null, txt: /LA PARATA/.test(document.body.innerText || '') }));
   if (champ) {
@@ -59,6 +69,9 @@ for (const champ of [true, false]) {
     console.log(`(A) campione: parata ${info.txt ? 'APERTA' : 'assente'} · uomini ${info.par ? info.par.men : '—'} · chiusa e resoconto ${after.fine}`);
   } else {
     if (info.txt) guasti.push('(B) la parata e\' apparsa a un SETTIMO in classifica: non celebra niente');
+    /* [giro 747] il (B) vale solo se la traversata e' arrivata in fondo: senza, «parata assente» e' una sonda cieca */
+    const fondo = await page.evaluate(() => /Inizia Stagione/i.test(document.body.innerText || ''));
+    if (!fondo && !info.txt) guasti.push('(B) sonda cieca: la traversata non e\' arrivata alla Fine Stagione (passi ' + JSON.stringify(passi) + ')');
     console.log(`(B) non campione: parata ${info.txt ? 'APPARSA (guasto)' : 'assente (giusto)'}`);
   }
   await page.close();
