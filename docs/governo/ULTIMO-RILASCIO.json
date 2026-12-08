@@ -1,29 +1,25 @@
 {
- "versione": "7.999.275",
- "precedente": "7.999.274",
- "quando": "2026-12-08T12:10:00Z",
+ "versione": "7.999.276",
+ "precedente": "7.999.275",
+ "quando": "2026-12-08T13:45:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro768-nazionale-estate-giocata in main (7.999.275)",
-  "Unione sviluppo/giro771-tocco670-rosso in main (7.999.275)",
-  "Unione sviluppo/giro772-procuratore-scadenza in main (7.999.275)",
-  "Unione sviluppo/giro773-spinte-scadenza in main (7.999.275)",
-  "Unione sviluppo/giro776-teste470-senza-scipy in main (7.999.275)",
-  "Unione sviluppo/giro777-filtro-treno-lavoro in main (7.999.275)",
-  "Unione sviluppo/giro778-pass-forward in main (7.999.275)",
-  "Unione sviluppo/giro780-target-closed in main (7.999.275)"
+  "Unione sviluppo/giro775-impulsi-meteo-infortuni in main (7.999.276)",
+  "Unione sviluppo/giro779-tuffo719-rosso in main (7.999.276)",
+  "Unione sviluppo/giro781-piede598-verde607 in main (7.999.276)",
+  "Unione claude/project-thread-7k745i (giro 782, punizioni guadagnate) in main (7.999.276)"
  ],
- "nota": "Il procuratore legge la scadenza vera del contratto e lo nomina quando sei all'ultima stagione (772); le sue spinte non scattano più su un biennale appena firmato (773); controlli: Nazionale giocata in estate (768), braccio rosso di tocco-670 (771), teste-470 senza scipy (776), filtro del treno su lavoro/ (777), pass-forward (778), memoria delle pagine del banco (780). Rilascio a mano.",
+ "nota": "Le punizioni si guadagnano come i rigori: in rosa si vede chi è il punizionista (PU e riquadro Tiratori) e l'eroe le calcia solo col premio o in Nazionale/provino (782); impulsi con una logica: pioggia solo con pioggia vera, niente «gioca da infortunato» senza infortunio, il vice-capitano infortunato (775); controlli: braccio rosso di tuffo-719 (779), verde di piede-598 (781). Rilascio a mano.",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 22,
-  "verdi": 22,
-  "dettaglio": "22/22 a coppie."
+  "guardiani": 25,
+  "verdi": 24,
+  "dettaglio": "24/25 a coppie; piazzato-204 rosso, già in ROSSI-DICHIARATI dalla 7.999.200."
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-08T12:10:00Z"
+ "data": "2026-12-08T13:45:00Z"
 }
