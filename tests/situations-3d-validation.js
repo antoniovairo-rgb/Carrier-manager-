@@ -100,6 +100,11 @@ function computeArc(t,variant,playerY,rnd,playerX=50){
   const fn=`(function(t,P,AWAY_GOAL_X,RND){
     var ballArcH=0,ballArcDur=0,ballArcTgtX=0,ballArcTgtZ=0,ballArcT=0,ballArcActive=false,ballArcTgtY=0.22;/* [7.215.0] altezza d'arrivo dell'arco · [7.794.0] quota di terra del pallone: 0,65 -> 0,22, il pallone poggia sull'erba */
     var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};/* F4/F5: l'arco reale usa clamp (traiettoria=conseguenza della DECISIONE) → va fornito nello scope eval */
+    /* [giro 799, PO-1044] il blocco-arco dal giro 738 (PO-886) legge _CPM_TEST nel ramo del rigore (gancio del banco
+       __CPM_RZ738): nel sandbox non esisteva e computeArc lanciava «_CPM_TEST is not defined» su gi5 e gi58 (10 combinazioni),
+       rosso nel quick-gate E nel gate completo (stesso check). Il gioco definisce _CPM_TEST in cima al sorgente, il modello no:
+       qui il banco e' SPENTO (il modello valuta il percorso di gioco vero, con _rz). Rosso di prova: CPM_NO_G799=1. */
+    ${process.env.CPM_NO_G799?'':'var _CPM_TEST=false,_SIT_TEST=false;'}
     ${gestiBlock}
     (function(Math){
       ${arcBlock}
