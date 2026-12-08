@@ -58,8 +58,8 @@ entra nella MAPPA: oggi e' rossa (sotto) e porterebbe un rosso nuovo nel treno.
 - `c178-graf-schermate2` (tel) → mancanti da 3 a 1 (`fin-nazionale-torneo → "no-em"`: e' un hook, non un tasto; non toccato).
 - `npm run tasti-747` → ✅ verde + rosso. `npm run mappa-unica` → ✅.
 - `npm run trenino-317`: prima del commit 3 rossi — due uguali su main (storia di lavoro/201 assente nel clone, braccio 697),
-  il terzo («D … riga di src/16») perche' la prova legge la MAPPA del commit e non quella sul disco; esito dopo il commit
-  in fondo.
+  il terzo («D … riga di src/16») perche' la prova legge la MAPPA del commit e non quella sul disco. **Dopo il commit:
+  restano solo i 2 rossi uguali a main** (stessi testi con o senza le mie modifiche).
 - Guardiani carriera e catena completa: **non girati**, il gioco non e' toccato.
 
 ## Note
