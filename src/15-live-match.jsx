@@ -10756,6 +10756,12 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
        d'esito «miss»: nessuna regola cambia; il tiro fuori cerca gia' da solo un bersaglio lontano dal portiere, giro 223).
        Chokepoint M1: 3D, riquadro e cronaca leggono _outKind. */
     if(!ok&&esitoPalo241(_outKind,action.label)!==_outKind){_outKind=esitoPalo241(_outKind,action.label);_wood=null;}
+    /* [giro 817 PO-1061, SOLO COLLAUDO ?cpmtest=1, rosso __CPM_NO_G817] IL TIPO FORZATO DAL BANCO SI FORZA DAVVERO, NON SOLO L'ETICHETTA. Il gancio
+       __CPM_FORCE_KIND (7.349) scriveva il tipo piu' sotto, DOPO che riquadro, cronaca (hlOverlay) e motore avevano gia' letto quello deciso dal gioco:
+       MISURATO (giro 814/817, gi22 con kind=wide): la scena diceva «La difesa mura la conclusione» mentre il tiro finiva deviato e fuori, e il
+       «parato» usciva in angolo. Qui il tipo forzato entra nello stesso punto in cui lo decide il gioco (_outKind), cosi' testo, overlay, 3D e motore
+       raccontano lo stesso tiro. Fuori da ?cpmtest=1 (e senza il gancio) nulla cambia: la guardia e' la stessa del blocco piu' sotto. */
+    if(!ok&&(_SIT_TEST||_CPM_TEST)&&typeof window!=='undefined'&&window.__CPM_FORCE_KIND&&!window.__CPM_NO_G817){_outKind=esitoPalo241(String(window.__CPM_FORCE_KIND),action.label);_wood=_outKind==='post'?(_wood||'post'):null;}
     /* [giro 93 PO-298, PO giocando: «un buon 90/95% degli assist dell'eroe falliscono!», rosso __CPM_NO_ASSIST298] L'ASSIST ERA GIUDICATO
        SUL GOL DEL COMPAGNO. giocaScena decide due fatti: il passaggio (intercettato o arrivato) e il tiro del compagno. Qui contava solo
        il secondo: passaggio arrivato e tiro parato/fuori diventavano la chiave di fallimento dell'assist, e riquadro, 3D e motore

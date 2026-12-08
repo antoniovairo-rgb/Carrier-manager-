@@ -20,9 +20,16 @@ const NO672 = !!process.env.CPM_NO_G672; /* [giro 672 PO-866] attese della scena
 const SCENE = (process.env.CPM_SCENE || '22,145,22,145,62,2').split(',').map(Number), RIP = +(process.env.CPM_RIP || 6);
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); let esito = 0; const righe = [];
 for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; const rosso = nome === 'rosso'; const motivi = [];
-  const R = await scene642(b, port, { flags: rosso ? '__CPM_NO_G642' : '', scene: SCENE, esiti: ['fail'], ripeti: RIP, nome: 'Ang642' + nome, tempoScena: !NO672, /* [giro 814 PO-1051] le scene dove il 628 arriva (gi22 e gi145; gi2 e gi62 finiscono spesso «lontano» per il 628) vengono per prime, e i giri massimi sono 6 (36 scene, tetto: il guardiano si ferma appena ha i casi). Provato e scartato: forzare il tipo d'esito con __CPM_FORCE_KIND (l'etichetta cambia, il tiro no) */
+  const passo = (kind, basta) => scene642(b, port, { kind, flags: rosso ? '__CPM_NO_G642' : '', scene: SCENE, esiti: ['fail'], ripeti: RIP, nome: 'Ang642' + nome, tempoScena: !NO672, /* [giro 814 PO-1051] le scene dove il 628 arriva (gi22 e gi145; gi2 e gi62 finiscono spesso «lontano» per il 628) vengono per prime, e i giri massimi sono 6 (36 scene, tetto: il guardiano si ferma appena ha i casi). Dal giro 817 il tipo d'esito si forza davvero con __CPM_FORCE_KIND (passi wide/saved sotto) */
     /* la deviazione dipende da dove stanno i corpi: si gioca finche' ci sono 2 tiri deviati e usciti (+1 deviato non uscito nel verde), al massimo RIP giri */
-    basta: (out) => { let f = 0, a = 0; for (const o of out) { const d = (o.dev || []).find(x => !x.no && x.fd != null); if (!d) continue; if (!(o.a642 || []).length) continue; /* ripresa non scritta (la partita e' entrata in un altro highlight): non conta */ if (/^(wide|fuori|miss|out)$/.test(d.kind)) f++; else a++; } return f >= 2 && (rosso || a >= 1); } });
+    basta });
+  /* [giro 817 PO-1061] LA PROVOCAZIONE E' PIENA: __CPM_FORCE_KIND ora forza anche il tiro (src/15, rosso __CPM_NO_G817). Primo passo kind «wide»: il tiro
+     esce, quindi se un difensore lo tocca e' angolo; secondo passo (solo verde) kind «saved»: il tiro e' parato, quindi se lo tocca e' «deviato e non uscito».
+     La deviazione resta del gioco (dipende da dove stanno i corpi): non si forza. */
+  const conta = (out) => { let f = 0, a = 0; for (const o of out) { const d = (o.dev || []).find(x => !x.no && x.fd != null); if (!d) continue; if (!(o.a642 || []).length) continue; /* ripresa non scritta (la partita e' entrata in un altro highlight): non conta */ if (/^(wide|fuori|miss|out)$/.test(d.kind)) f++; else a++; } return { f, a }; };
+  const R1 = await passo('wide', (out) => conta(out).f >= 2);
+  const R2 = rosso ? { out: [], tetti: [], attese: [] } : await passo('saved', (out) => conta(out).a >= 1);
+  const R = { ...R1, out: [...R1.out, ...R2.out], tetti: [...(R1.tetti || []), ...(R2.tetti || [])], attese: [...(R1.attese || []), ...(R2.attese || [])], errori: [...R1.errori, ...(R2.errori || [])] };
   const fu = [], al = [], nd = [], ns = [];
   console.log(`\n[${nome}] corpi accesi ${R.glb} · errori ${R.errori.length}`);
   for (const o of R.out) { const d = (o.dev || []).find(x => !x.no && x.fd != null); const a = (o.a642 || [])[0] || null;
