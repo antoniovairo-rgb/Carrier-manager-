@@ -916,6 +916,7 @@
     "rinnovo-238": "node rinnovo-238.mjs",
     "rigorista-249": "node rigorista-249.mjs",
     "rigorista-257": "node rigorista-257.mjs",
+    "punizioni-pun": "node punizioni-pun.mjs",
     "formazioni-262": "node formazioni-262.mjs",
     "formazioni-339": "node formazioni-339.mjs",
     "offerta-249": "node offerta-249.mjs",

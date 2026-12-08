@@ -247,6 +247,22 @@ function rigorista257(player,context,xi){if(no257()||!player)return null;
   try{const pr=(typeof premiMotore238==="function")?premiMotore238(player,context):null;if(pr&&pr.rig)return {eroe:true,nome:player.name||""};}catch(_e){}
   const k=rigoristaXI257(xi);return k>=0?{eroe:false,i:k,nome:String(xi[k].name||"")}:null;}
 if(typeof window!=='undefined')window.__CPM_RIG257={rigorista:rigorista257,xi:rigoristaXI257,att:attitudine257};
+/* [giro PUN, richiesta PO 08/12 «anche calciare le punizioni deve essere guadagnato come per i rigori ed in rosa deve essere chiaro chi
+   e' il tiratore» — rosso window.__CPM_NO_GPUN] IL PUNIZIONISTA, con la stessa regola del rigorista (giro 257). Prima l'eroe batteva SEMPRE
+   le punizioni tirabili dal limite (_H27, 7.999.27), premio o no: il premio «i piazzati li batti tu» del patto non cambiava niente su quelle.
+   Ora: in Nazionale e nel provino tira l'eroe (come i rigori); nel club tira l'eroe SOLO col premio «piaz» del patto; altrimenti il
+   punizionista e' il compagno titolare (fuori portiere e difensori, se possibile) con l'attitudine alle punizioni piu' alta, fissa e
+   ricavata dal nome (seme diverso da quello del dischetto: puo' essere un altro giocatore). Nessun campo nel salvataggio. */
+function noPun(){return typeof window!=='undefined'&&!!window.__CPM_NO_GPUN;}
+function attitudinePun(nome){return attitudine257(String(nome||"")+"|punizioni");}
+function punizionistaXI(xi){let best=-1,bs=-1e9;(xi||[]).slice(0,10).forEach((p,i)=>{if(!p||!p.name)return;const r=String(p.role||"");if(/portiere|^(GK|POR)$/i.test(r))return;
+  const sc=(/difensore|terzino|centrale|^DF$/i.test(r)?0:10)+attitudinePun(p.name);if(sc>bs){bs=sc;best=i;}});return best;}
+/* -> {eroe:true} oppure {eroe:false,i,nome} oppure null (rosso o dati mancanti: torna la regola di prima, l'eroe dal limite) */
+function punizionista(player,context,xi){if(noPun()||!player)return null;
+  if(rigoristaEroe257(context))return {eroe:true,nome:player.name||""};
+  try{const pr=(typeof premiMotore238==="function")?premiMotore238(player,context):null;if(pr&&pr.piaz)return {eroe:true,nome:player.name||""};}catch(_e){}
+  const k=punizionistaXI(xi);return k>=0?{eroe:false,i:k,nome:String(xi[k].name||"")}:null;}
+if(typeof window!=='undefined')window.__CPM_PUN={punizionista,xi:punizionistaXI,att:attitudinePun};
 /* [giro 343 PO-611 — rosso __CPM_NO_G343] LA PUNIZIONE SI BATTE FUORI DALL'AREA. PO (foto 200-punizione-in-area): «punizione in area!».
    L'area DISEGNATA dal 3D (src/12: linea di porta 48,6, profondita' 16,5, mezza larghezza 20,16 di mondo) in unita' di gioco e'
    avanzamento >= 82,1 e |y-50| <= 29,65; la regola del rigore del motore (fallo()) e' piu' stretta: avanzamento >= 84 e |y-50| <= 20.
@@ -351,6 +367,15 @@ function creaMotorePossesso(cfg){
      regola del 249). Rosso window.__CPM_NO_G257. */
   const _R257=(!no257()&&cfg.eroe&&cfg.eroe.rig257)?cfg.eroe.rig257:null;
   const _senzaEroe257=(l)=>_g249()&&!_pr238("rig")&&!(_R257&&_R257.eroe)&&l===HOME;/* il rigore di questa squadra NON e' dell'eroe */
+  /* [giro PUN] il punizionista dal live (punizionista, sopra): {eroe:true} -> l'eroe dal limite come prima; {i,cog} -> quel compagno se e'
+     in campo con lo stesso nome, altrimenti il compagno in campo con l'attitudine piu' alta. Solo la squadra dell'eroe, solo le punizioni
+     vicino all'area (avanzamento >= 70, la zona del premio «piaz»: dal limite e laterali). Nessun sorteggio in piu'. */
+  const _P_PUN=(!noPun()&&cfg.eroe&&cfg.eroe.pun)?cfg.eroe.pun:null;
+  const _tirPun=(x,y,l)=>advDi(x,l)>=70;/* la stessa zona del premio «piaz» (giro 238): le punizioni vicino all'area, tirabili e laterali */
+  const _battPun=(x,y,l)=>{if(!_P_PUN||_P_PUN.eroe||_pr238("piaz")||l!==HOME||!_tirPun(x,y,l))return null;
+    let D=g.find(q=>q&&q.i===(_P_PUN.i|0)&&mio(q,l)&&!q.gk&&!q.eroe&&attivo(q)&&String(q.name||"")===String(_P_PUN.cog||""));
+    if(!D){let bs=-1e9;for(const q of g){if(!q||!mio(q,l)||q.gk||q.eroe||!attivo(q))continue;const sc=(q.rl==="DF"?0:10)+attitudinePun(q.name);if(sc>bs){bs=sc;D=q;}}}
+    return D||null;};
   const _des257=(q)=>!!(_R257&&!_R257.eroe&&q.i===(_R257.i|0)&&String(q.name||"")===String(_R257.cog||""));
   const _pr238=(k)=>!!(cfg.eroe&&cfg.eroe.premi&&cfg.eroe.premi[k])&&!(typeof window!=='undefined'&&window&&window.__CPM_NO_G238);
   const BONUS_EROE=(()=>{const e=cfg.eroe||{};if(e.fiducia==null&&e.forma==null)return 2;const fi=clamp(+(e.fiducia!=null?e.fiducia:60),0,100),fo=clamp(+(e.forma!=null?e.forma:70),0,100);return clamp(2+5*(fi-50)/50+3*(fo-60)/40,-2,9);})();
@@ -559,6 +584,7 @@ function creaMotorePossesso(cfg){
     const _advF=(kind==="foul")?(lato===HOME?clamp(x,0,100):100-clamp(x,0,100)):0;
     const tot=kind==="corner"?3:kind==="pen"?3:(kind==="throw"||kind==="goal_kick")?1:(kind==="foul"&&_advF<70)?1:2;S.fermo={kind,lato,x:clamp(x,0,100),y:clamp(y,0,100),t:0,tot,batt:null};S.cond=null;
     {let B=null;if(kind==="goal_kick")B=portiereDi(lato);else if(kind==="pen"){let bs=-1e9;const _c249=_senzaEroe257(lato);/* solo la squadra dell'eroe: gli avversari scelgono come prima */for(const q of g){if(!mio(q,lato)||q.gk)continue;const _r=rnd()*4;/* [giro 249] il sorteggio si consuma comunque: stesso flusso di sorteggi in entrambi i bracci */const sc=_c249?((q.eroe?-1000:0)+(attivo(q)?0:-500)/* in campo: un espulso non calcia */+(q.rl==="AT"?10:0)+_att249(q)+(_des257(q)?50:0)/* [giro 257] il rigorista segnato nella Rosa */):(q.rl==="AT"?10:0)+(q.eroe?6+(_pr238("rig")?100:0):0)+_r;if(sc>bs){bs=sc;B=q;}}if(_c249&&B&&!B.eroe)S.conta.rig249=(S.conta.rig249|0)+1;}else{const T=piuVicino(S.fermo.x,S.fermo.y,lato,{noGk:true});B=T?T.p:null;
+        if(kind==="foul"){const _dP=_battPun(S.fermo.x,S.fermo.y,lato);if(_dP)B=_dP;}/* [giro PUN] il punizionista va sul punto: il tempo per arrivarci lo da' il 7.938 qui sotto */
         if(kind==="foul"&&advDi(S.fermo.x,lato)>=70&&_pr238("piaz")&&mio(g[HERO],lato)&&eroeAttivo)B=g[HERO];}S.fermo.batt=B?B.i:null;/* [giro 238 PO-496] il battitore designato dal patto (nessun sorteggio in piu': il numero e il seme dei piazzati non cambiano) */
       /* [7.938] e se il battitore e' lontano, gli si da' il TEMPO di arrivarci invece di teletrasportarlo:
          un battito copre al massimo 11 unita'. Nel calcio vero e' cosi' — una punizione a meta' campo si
@@ -1328,8 +1354,8 @@ function creaMotorePossesso(cfg){
     if(f.kind==="corner"){const T=(B0&&attivo(B0))?{p:B0}:piuVicino(f.x,f.y,l,{noGk:true});if(!T){libero(f.x,f.y);return;}T.p.x=f.x;T.p.y=f.y;S.fermo=null;S.palla.x=f.x;S.palla.y=f.y;let R=null,bs=-1e9;for(const q of g){if(!mio(q,l)||q.i===T.p.i||q.gk)continue;const sc=advDi(q.x,l)-Math.abs(q.y-50)*0.5+(q.eroe?3:0)+_bonusCross26(q,l)+rnd()*5;if(sc>bs){bs=sc;R=q;}}ev("battuta",{kind:"corner",chi:chi(T.p)});cross(T.p,R,{corner:true});return;}
     if(f.kind==="pen"){const T=(B0&&attivo(B0))?B0:null;if(!T){libero(f.x,f.y);return;}if(T.eroe&&S.noPiaz94!=null&&(S.min|0)<S.noPiaz94&&!(typeof window!=="undefined"&&window&&window.__CPM_NO_C3D2)){S.fermo=null;const K94=portiereDi(altro(l));if(K94){S.palla.x=K94.x;S.palla.y=K94.y;tenuta(K94,null);}return;}/* [giro 94 D2] niente secondo rigore dell'eroe dopo quello giocato in scena */if(_piaz27(f,T,"rigore"))return;if(T.eroe&&_g154()){const _c154=piuVicino(f.x,f.y,l,{noGk:true,escl:T.i});if(_c154){S.conta.g154=(S.conta.g154|0)+1;return _rig154(f,_c154.p,l);}}/* [giro 154] fuori scena il rigore lo batte un compagno */T.x=f.x-dirDi(l)*1.5;T.y=f.y;S.fermo=null;S.palla.x=f.x;S.palla.y=f.y;ev("battuta",{kind:"pen",chi:chi(T)});tira(T,{intent:"penalty"});return;}
     /* punizione */
-    const _tir27=advDi(f.x,l)>=78&&Math.abs(f.y-50)<=18;const _H27=_tir27&&S.richieste.piazzati&&!(typeof window!=='undefined'&&window&&window.__CPM_NO_PIAZ27)?g.find(q=>q.eroe&&q.team===l&&attivo(q)):null;/* [7.999.27] dal limite, tirabile: la batte l'eroe */
-    const T=(_H27?{p:_H27}:null)||((B0&&attivo(B0))?{p:B0}:piuVicino(f.x,f.y,l,{noGk:true}));if(!T){libero(f.x,f.y);return;}if(_tir27&&_piaz27(f,T.p,"punizione"))return;if(_tir27&&T.p.eroe&&_g154()){const _c154=piuVicino(f.x,f.y,l,{noGk:true,escl:T.p.i});if(_c154){S.conta.g154=(S.conta.g154|0)+1;T.p=_c154.p;}}/* [giro 154] fuori scena la punizione dal limite la batte un compagno */T.p.x=f.x-dirDi(l)*1.2;T.p.y=f.y;S.fermo=null;S.palla.x=f.x;S.palla.y=f.y;
+    const _tir27=advDi(f.x,l)>=78&&Math.abs(f.y-50)<=18;const _dPun=_battPun(f.x,f.y,l);if(_dPun)S.conta.pun=(S.conta.pun|0)+1;/* [giro PUN] senza il premio la punizione vicino all'area la batte il punizionista */const _H27=_tir27&&!_dPun&&S.richieste.piazzati&&!(typeof window!=='undefined'&&window&&window.__CPM_NO_PIAZ27)?g.find(q=>q.eroe&&q.team===l&&attivo(q)):null;/* [7.999.27] dal limite, tirabile: la batte l'eroe */
+    const T=(_dPun?{p:_dPun}:null)||(_H27?{p:_H27}:null)||((B0&&attivo(B0))?{p:B0}:piuVicino(f.x,f.y,l,{noGk:true}));if(!T){libero(f.x,f.y);return;}if(_tir27&&_piaz27(f,T.p,"punizione"))return;if(_tir27&&T.p.eroe&&_g154()){const _c154=piuVicino(f.x,f.y,l,{noGk:true,escl:T.p.i});if(_c154){S.conta.g154=(S.conta.g154|0)+1;T.p=_c154.p;}}/* [giro 154] fuori scena la punizione dal limite la batte un compagno */T.p.x=f.x-dirDi(l)*1.2;T.p.y=f.y;S.fermo=null;S.palla.x=f.x;S.palla.y=f.y;
     const adv=advDi(f.x,l);ev("battuta",{kind:"foul",chi:chi(T.p),adv:+adv.toFixed(0)});
     /* [24/09 POC — BRAIN] LA PUNIZIONE DAL LIMITE NON E' SEMPRE UN TIRO. Banco 10 partite: 87 tiri su 236 (37 %) erano punizioni
        dirette, perche' ogni fallo oltre 72 di avanzamento e centrale diventava tiro al 70 %. Ora il tiro diretto si prova solo da
