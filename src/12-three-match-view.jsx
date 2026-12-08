@@ -10060,12 +10060,19 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
          const _an758=(()=>{if(!sr.current._pend758&&!_stgNew456)return null;try{const e=document.querySelector('[data-cut758]');if(!e)return null;const A=e.getAnimations?e.getAnimations():null;if(!A)return {t:_n758-_CUT471.at,d:_CUT471.dur||0};const a=A[0];if(!a||a.currentTime==null)return {t:-1,d:_CUT471.dur||0};return {t:+a.currentTime,d:+(a.effect&&a.effect.getTiming().duration)||(_CUT471.dur||0)};}catch(_e){return null;}})();
          const _ag758=_an758?_an758.t:-1,_d758=_an758?_an758.d:0,_com758=_CUT471.at>=(sr.current._cutAt471||-1e9);
          const _pieno758=!!_an758&&_d758>0&&_ag758>=0.18*_d758&&_ag758+1.5*_fd758<=0.52*_d758;/* il pallone scatta in testa al fotogramma DOPO (r.~5885): anche quello va dipinto a nero pieno */
-         const _chiedi758=()=>{const D=Math.round(Math.min(1200,Math.max(340,8*_fd758)));try{if(P.onCutNeeded)P.onCutNeeded(D);sr.current._cutAt471=_n758;}catch(_e){}};
+         const _chiedi758=()=>{const D=Math.round(Math.min(1200,Math.max(340,8*_fd758)));try{/* [giro 811] PROVOCAZIONE solo sonda (__CPM_PROV811A): dalla prima richiesta del ri-taglio di ogni scena, per 300 ms ogni richiesta del render-loop si perde (chiesta, mai arrivata a React: il caso del giro 807) */if(typeof window!=='undefined'&&window.__CPM_PROV811A&&sr.current._prov811a!==P.hlSitKey){sr.current._prov811a=P.hlSitKey;window.__CPM_PERDI811=performance.now()+300;}if(P.onCutNeeded)P.onCutNeeded(D);sr.current._cutAt471=_n758;}catch(_e){}};
          const _pd758=sr.current._pend758;
          if(_pd758&&(_pd758.k!==P.hlSitKey||!/^hl_/.test(_curPh||"")||P.ceremony||P.shootout)){sr.current._pend758=null;}
          else if(_pd758){
            if(_pieno758||_n758-_pd758.t0>2500){_due758=true;sr.current._pend758=null;}/* tetto: un nero che non arriva mai non tiene ferma la scena */
            else if(_com758&&(!_an758||(_d758>0&&_ag758+1.5*_fd758>0.52*_d758))){if(_pd758.r<2){_pd758.r++;_chiedi758();}else{_due758=true;sr.current._pend758=null;}}
+           /* [giro 811 PO-1055 «la rete della richiesta persa anche sul ri-taglio»] La macchina del giro 792 ha la rete «richiesta persa»
+              (nessun nero montato dopo la richiesta entro max(400 ms, 4 fotogrammi): si richiede); questo ri-taglio no: misurato al
+              giro 807 (stacco chiesto e mai montato, provocato 4 corse su 4) aspettava il tetto di 2,5 s e scattava a VISTA. Ora stessa rete,
+              stesso conto delle richieste (al piu' 2, poi scatta). Rosso __CPM_NO_G811A = senza rete (aspetta il tetto). */
+           else if(!_com758&&!(typeof window!=='undefined'&&window.__CPM_NO_G811A)&&_n758-Math.max(_pd758.t0,(sr.current._cutAt471||-1e9))>Math.max(400,4*_fd758)){
+             try{const _W807=(typeof window!=='undefined')&&window.__CPM_CUT807;if(_W807&&_W807.length<400)_W807.push({e:'persa758',t:Math.round(_n758),k:P.hlSitKey,tq:Math.round(sr.current._cutAt471||-1),at:Math.round(_CUT471.at),r:_pd758.r});}catch(_e){}
+             if(_pd758.r<2){_pd758.r++;_chiedi758();}else{_due758=true;sr.current._pend758=null;}}
            if(_due758&&typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{(window.__CPM_P758=window.__CPM_P758||[]).push({k:P.hlSitKey,att:Math.round(_n758-_pd758.t0),r:_pd758.r,ag:Math.round(_ag758),d:_d758,fd:Math.round(_fd758),pieno:_pieno758?1:0});}catch(_e){}}}
          if(_stgNew456&&!_hlSnap&&_asIfPlay&&!P.ceremony&&!P.shootout&&/^hl_/.test(_curPh||"")
            &&sr.current._reSnap401!==P.hlSitKey&&P.hlSitKey!=null){
