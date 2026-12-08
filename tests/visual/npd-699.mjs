@@ -10,9 +10,16 @@
    Le due pagine di ogni braccio girano in parallelo (stessa macchina contesa: la differenza di tempi fra pagine e' voluta). */
 import { apriCarriera166, apriPrompt166, gioca166 } from './lib/partita-166.mjs';
 const MIN = +(process.env.CPM_MIN699 || 20);
+/* [giro 766 · PO-957] PROVOCAZIONE DALLA SONDA. Dalla 7.999.267 sul banco lo specchio non e' MAI avanti (0 righe su 13): l'aggiornamento
+   delle posizioni parte «subito» solo quando React trova ferma la finestra del componente, e col disegno quieto non succede piu'
+   (misurato: 0 righe su 9-14 in 6 giri, anche con CPU rallentata x6/x20 e compiti di React ritardati 30-900 ms). Un doppio tocco
+   sulla pausa ogni P ms (due clic nello stesso istante: il clock non si ferma) fa rifare disegni alla finestra fra un battito e l'altro:
+   gli aggiornamenti «subito» salgono da ~1 su 10 a ~1 su 5 e lo specchio e' avanti su 2-4 righe su 14 (P 120-450 ms). Il gioco non si tocca. */
+const P766 = +(process.env.CPM_P699 || 120);
+async function provoca766(page) { if (P766 > 0) await page.evaluate((P) => { setInterval(() => { const b = document.querySelector('[data-cpm=pausa475]'); if (b) { b.click(); b.click(); } }, P); }, P766); }
 async function pagina(rosso) {
   const o = await apriCarriera166({ init: rosso ? { __CPM_NPD699: 1, __CPM_NO_G699: 1, __CPM_NO_G756: 1 } : { __CPM_NPD699: 1, __CPM_NO_G756: 1 } });/* [giro 756] questo guardiano giudica lo strato del 699 (confermate contro specchio): dal 756 npd viene dal motore, quindi qui il 756 si spegne in entrambi i bracci; il 756 ha il suo guardiano (npd-756) */
-  try { await apriPrompt166(o.page, null, 'starter'); const g = await gioca166(o.page, 'intera', { fermaAlMinuto: MIN, tetto: 300000 });
+  try { await apriPrompt166(o.page, null, 'starter'); await provoca766(o.page); const g = await gioca166(o.page, 'intera', { fermaAlMinuto: MIN, tetto: 300000 });
     return { righe: g.ev.filter(e => e && e.ev === 'chronicle').map(e => ({ min: e.min, txt: String(e.txt || '').slice(0, 40), npd: e.npd, npdC: e.npdC, same: e.same, hC: e.hC })), minMax: g.minMax, errs: o.errs.length };
   } finally { await o.b.close().catch(() => {}); o.srv.close(); }
 }
