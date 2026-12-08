@@ -2489,3 +2489,6 @@ Schede toccate da Antonio nel thread «Proporre nuove idee per il gioco», una p
 
 ### 08/12 07:07-07:08 (ora di Roma) — acquisti in Ufficio più lunghi (PO-919, PO-904)
 Antonio ha scritto in chat di progetto alle 07:07 (cmsg_018jYW7dJssW9JejXsAZLwoCPURbbftwnMUh5grsnq6VrW) «Più livelli ed aggiunta 4-5 beni»; poi, sulle schede del thread «Rendere più difficili gli acquisti in Ufficio»: prezzi «Fissi in euro, a scalini» (07:07, come lo staff PO-557) e ultimo acquisto del giocatore medio «Verso i 31-32 anni» (07:08). Il giro 759 lo implementa: 4 beni su 3 livelli + 5 beni nuovi, catalogo da 32,3 milioni.
+
+### 08/12 08:57 (ora di Roma) — risparmio di crediti: Sonnet sui controlli, al massimo 4 giri insieme
+Sulla scheda del coordinatore in chat di progetto (riportata dal coordinatore) Antonio ha scelto «Sonnet sui controlli, max 4»: i giri che toccano solo controlli, test o workflow partono con Sonnet; quelli sul gioco, sul 3D o sulla fisica con Opus. Non girano mai più di 4 giri insieme (treno escluso). Il treno, proponendo la voce successiva, dice se è sui controlli o sul gioco.
