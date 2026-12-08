@@ -1,6 +1,9 @@
 # [giro 839, PO-644] Misura SOLO a mano (workflow_dispatch): gol per partita della partita VISSUTA (partita-vera-guardian, flusso vero
 # con autoplay), 8 pezzi da 5 partite con semi diversi = 40 partite. Nessuna scrittura nel repo. Il verdetto dei guardiani qui non conta (continue-on-error): conta la riga G839.
 on:
+  push:
+    branches: ['sviluppo/giro839-gol-vissuta-40']
+    paths: ['.github/workflows/misura-gol-839.yml']
   workflow_dispatch:
     inputs:
       pezzi: {description: 'numero di pezzi (matrice fissa a 8)', default: '8'}
