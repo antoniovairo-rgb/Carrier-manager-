@@ -1,27 +1,30 @@
 {
- "versione": "7.999.268",
- "precedente": "7.999.267",
- "quando": "2026-12-07T22:35:00Z",
+ "versione": "7.999.269",
+ "precedente": "7.999.268",
+ "quando": "2026-12-08T00:30:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro710-parate-assist in main (7.999.268)",
-  "Unione sviluppo/giro711-fine-arco in main (7.999.268)",
-  "Unione sviluppo/giro714-prepara-formazioni in main (7.999.268)",
-  "Unione sviluppo/giro716-scena-aspetta-ripresa in main (7.999.268)",
-  "Unione sviluppo/giro717-europa-rientro-prestito in main (7.999.268)",
-  "Unione sviluppo/giro718-recupero-coppa in main (7.999.268)"
+  "Unione sviluppo/giro719-tuffo-lato in main (7.999.269)",
+  "Unione sviluppo/giro721-trofei-prestito in main (7.999.269)",
+  "Unione sviluppo/giro724-campioni-in-carica in main (7.999.269)",
+  "Unione sviluppo/giro722-europa-trasferimento in main (7.999.269)",
+  "Unione sviluppo/giro725-europa-gennaio in main (7.999.269)",
+  "Unione sviluppo/giro723-tornei-estate in main (7.999.269)",
+  "Unione sviluppo/giro727-salvataggio-prova-pulito in main (7.999.269)",
+  "Unione sviluppo/giro729-figurine-senza-scipy in main (7.999.269)",
+  "Unione sviluppo/giro730-trenino-secondo-push in main (7.999.269)"
  ],
- "nota": "La parata sul tiro del compagno dopo l'assist si vede (710); niente salti del pallone a fine arco (711); la scena si prepara durante le formazioni e il tasto risponde (714); dopo Continua la scena successiva aspetta la ripresa (716); al rientro dal prestito l'Europa la decide il club madre (717); gara di coppa saltata recuperata dopo la W.37 (718, già rivista dalla decisione «Tutto simulato» del 07/12 22:12, giro 723 in arrivo). Rilascio a mano (PO 04/12 «rilasci senza sosta»).",
+ "nota": "Tornei della Nazionale in estate dopo il campionato, qualificazioni nelle soste, coppa saltata simulata (723, decisioni PO 07/12 22:10-22:12); trofei vinti in prestito nel palmarès ma non al club (721); niente «campioni in carica» dopo un trofeo della sola Nazionale (724); posto europeo del club nuovo dopo trasferimento d'estate e di gennaio (722, 725); tuffo del portiere dal lato giusto (719); salvataggio di prova ripulito (727); figurine senza scipy (729); trenino sul secondo push (730). Giro 715 tolto (replay rosso su gi0), riparato per la 270. Rilascio a mano.",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 27,
-  "verdi": 27,
-  "dettaglio": "27/27: portiere-702 instabile (verde alla 2ª prova)."
+  "guardiani": 35,
+  "verdi": 35,
+  "dettaglio": "Prima catena 34/35 con il 715 (replay rosso su gi0); 715 tolto e catena dei toccati rifatta 20/20 verde (replay, tuffo-719, parata-710, portiere-702 e sentinelle)."
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-07T22:35:00Z"
+ "data": "2026-12-08T00:30:00Z"
 }
