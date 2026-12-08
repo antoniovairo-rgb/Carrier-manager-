@@ -19,6 +19,12 @@ on:
   push:
     branches: ['lavoro/**', 'prova/**']
     paths-ignore: ['docs/**', '**/*.md']
+    # [giro 777, PO-972] Il filtro dei percorsi vale anche qui, come per il trenino del giro (giro 730): un lavoro/<n> o prova/<n> creato
+    #   su un commit GIA' spinto (la punta di main: «i lavoro/<n> nascono dalla punta di main») non apre una corsa, perche' non c'e'
+    #   niente da giudicare. COMPORTAMENTO VOLUTO, non cambiato: le unioni dei giri sono commit NUOVI, quindi partono; il rilascio
+    #   chiede comunque almeno un'unione dopo main. Togliere il filtro farebbe girare il treno su ogni push di soli docs/.md.
+    #   Se serve una corsa su un commit gia' spinto: avvio a mano (workflow_dispatch, tipo=trenino o mappa).
+    #   Guardiano: npm run secondo-push-730 (sezione lavoro, rosso CPM_NO_G730=1).
   # [giro 330, PO-626 a] niente piu' schedule qui: il cron delle 01:07 sta in treno-notte-330.yml (custode della coda), che avvia
   # questo workflow con tipo=notte quando il posto in attesa della concorrenza e' libero e si rimette in coda se viene scalzato.
   workflow_dispatch:
