@@ -1,0 +1,11 @@
+corsa  1 · richieste 4 · ritardo massimo 646 ms · PERSE 0 · «persa» del 792 0 · scatti 5 · scoperti 0 · forzati 0
+corsa  2 · richieste 5 · ritardo massimo 623 ms · PERSE 0 · «persa» del 792 0 · scatti 6 · scoperti 0 · forzati 0
+corsa  3 · richieste 4 · ritardo massimo 700 ms · PERSE 0 · «persa» del 792 0 · scatti 5 · scoperti 0 · forzati 0
+corsa  4 · richieste 6 · ritardo massimo 738 ms · PERSE 0 · «persa» del 792 0 · scatti 6 · scoperti 0 · forzati 0
+corsa  5 · richieste 5 · ritardo massimo 667 ms · PERSE 0 · «persa» del 792 0 · scatti 5 · scoperti 0 · forzati 0
+corsa  6 · richieste 4 · ritardo massimo 660 ms · PERSE 0 · «persa» del 792 0 · scatti 5 · scoperti 0 · forzati 0
+corsa  7 · richieste 6 · ritardo massimo 550 ms · PERSE 0 · «persa» del 792 0 · scatti 7 · scoperti 0 · forzati 0
+
+ritardo richiesta->montaggio: mediana 193 · massimo 738 ms
+
+corse 7 · richieste 34 · PERSE 0 · «persa» del 792 0 · scatti dopo attesa 39 · scoperti 0 · forzati 0 · errori 0

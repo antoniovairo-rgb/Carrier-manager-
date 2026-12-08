@@ -14146,7 +14146,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
           const ag=A?A.t:-1,dd=A?A.d:0,pieno=!!A&&com&&dd>0&&ag>=0.18*dd&&ag+_fd792<=0.52*dd;
           if(pieno||_nowMs471-At.t0>2500){_snap792=true;if(sr.current._held792)sr.current._held792.r=At.r;sr.current._att792=null;}
           else if(com&&(!A||(dd>0&&ag+_fd792>0.52*dd))){if(At.r<2){At.r++;At.tq=_nowMs471;_chiedi792();_h792=true;}else{_snap792=true;if(sr.current._held792){sr.current._held792.r=At.r;sr.current._held792.forz=1;}sr.current._att792=null;}}
-          else if(!com&&_nowMs471-At.tq>Math.max(400,4*_fd792)){/* richiesta persa (misurato una volta: nessun nero in 2,5 s): si richiede */if(At.r<2){At.r++;At.tq=_nowMs471;_chiedi792();_h792=true;}else{_snap792=true;if(sr.current._held792){sr.current._held792.r=At.r;sr.current._held792.forz=1;}sr.current._att792=null;}}
+          else if(!com&&_nowMs471-At.tq>Math.max(400,4*_fd792)){/* richiesta persa (misurato una volta: nessun nero in 2,5 s): si richiede */try{const _W807=(typeof window!=='undefined')&&window.__CPM_CUT807;if(_W807&&_W807.length<400)_W807.push({e:'persa',t:Math.round(_nowMs471),k:P.hlSitKey,tq:Math.round(At.tq),at:Math.round(_CUT471.at),r:At.r});}catch(_e){}if(At.r<2){At.r++;At.tq=_nowMs471;_chiedi792();_h792=true;}else{_snap792=true;if(sr.current._held792){sr.current._held792.r=At.r;sr.current._held792.forz=1;}sr.current._att792=null;}}
           else _h792=true;
           if(_h792)sr.current._snapT471=_nowMs471+1e5;}
         else _h792=sr.current._snapT471>_nowMs471;

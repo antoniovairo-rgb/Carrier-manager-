@@ -1,0 +1,8 @@
+corsa  1 · richieste 6 · ritardo massimo 776 ms · PERSE 0 · «persa» del 792 0 · scatti 7 · scoperti 0 · forzati 0 · provocazioni 3
+corsa  2 · richieste 5 · ritardo massimo 882 ms · PERSE 0 · «persa» del 792 0 · scatti 6 · scoperti 0 · forzati 0 · provocazioni 1
+corsa  3 · richieste 6 · ritardo massimo 645 ms · PERSE 0 · «persa» del 792 0 · scatti 6 · scoperti 0 · forzati 0 · provocazioni 3
+corsa  4 · richieste 7 · ritardo massimo 822 ms · PERSE 0 · «persa» del 792 0 · scatti 7 · scoperti 0 · forzati 0 · provocazioni 3
+
+ritardo richiesta->montaggio: mediana 187 · massimo 882 ms
+
+corse 4 · richieste 24 · PERSE 0 · «persa» del 792 0 · scatti dopo attesa 26 · scoperti 0 · forzati 0 · PROVOCATO (10 provocazioni) · errori 0

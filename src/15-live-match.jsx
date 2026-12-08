@@ -3091,6 +3091,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     let c=cfg&&cfg.col;try{if(c){const _m=c.match(/rgba?\(([^)]+)\)/);if(_m){const _p=_m[1].split(",").map(s=>s.trim());if(_p.length>=4){const _a=Math.min(parseFloat(_p[3])||0,0.42);c=`rgba(${_p[0]},${_p[1]},${_p[2]},${_a})`;}}}}catch(_e){}
     setScreenFlash({...cfg,col:c});};
   const [cutFx,setCutFx]=useState(null);// stacco nero di transizione sull'esito positivo
+  const cutOff807Ref=useRef(null);/* [giro 807] lo spegnimento dello stacco vivo, solo per la provocazione della sonda (__CPM_PROV807) */
   const [floatGoal,setFloatGoal]=useState(null);
   const [goalCinema,setGoalCinema]=useState(null); // Sprint 95: {text,col,key,shakeKey}
   // 5.43.4 — REGOLA GENERALE: l'esultanza ("GOL"+grafica+coriandoli+boato) parte SOLO quando la palla ENTRA in
@@ -5734,8 +5735,18 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   useEffect(()=>{
     if(!cutFx)return;
     try{_CUT471.at=performance.now();_CUT471.dur=cutFx.dur||360;}catch(_e471){}/* [7.471.0] il nero e' vivo: il render-loop lo legge per non chiederne un secondo sopra a questo */
-    const t=setTimeout(()=>setCutFx(null),cutFx.dur+80);
-    return()=>clearTimeout(t);
+    const _W807=(typeof window!=='undefined')&&window.__CPM_CUT807;/* [giro 807] testimone solo-sonde: richiesta, montaggio, spegnimento */
+    if(_W807&&_W807.length<400)_W807.push({e:'com',t:Math.round(performance.now()),k:cutFx.key,d:cutFx.dur});
+    /* [giro 807 PO-1041 «la richiesta di stacco che non arriva a schermo»] MISURATO (misura-807, gi6 su pagina nuova, CPU 4x): il
+       timer che spegne lo stacco A scadeva DOPO che React aveva gia' montato lo stacco B chiesto dal render-loop ma PRIMA del suo
+       effetto (la pulizia che lo cancella corre li'): `setCutFx(null)` spegneva B, cioe' il nero appena chiesto. Senza la rete del
+       giro 792 la camera aspettava 2,5 s un nero che non c'era piu' e poi scattava a vista. Lo spegnimento ora tocca SOLO lo stacco
+       che l'ha armato: se nel frattempo ne e' arrivato un altro, resta. Rosso __CPM_NO_G807 = spegnimento cieco (7.471). */
+    const _mio807=cutFx,_no807=(typeof window!=='undefined'&&window.__CPM_NO_G807);
+    const _off807=()=>{if(_W807&&_W807.length<400)_W807.push({e:'null',t:Math.round(performance.now()),k:_mio807.key});setCutFx(c=>{if(c&&c!==_mio807&&_W807&&_W807.length<400)_W807.push({e:_no807?'uccide':'salva',t:Math.round(performance.now()),k:c.key});return (_no807||c===_mio807)?null:c;});};
+    cutOff807Ref.current=_off807;
+    const t=setTimeout(()=>{if(cutOff807Ref.current===_off807)cutOff807Ref.current=null;_off807();},cutFx.dur+80);
+    return()=>{clearTimeout(t);if(cutOff807Ref.current===_off807)cutOff807Ref.current=null;};
   },[cutFx]);
 
   // Float label cleanup
@@ -12538,7 +12549,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                     ?["🏆 È LA FINALE. Novanta minuti per la storia — lo stadio è una bolgia.","🏆 Notte da leggenda: le due squadre si giocano tutto. Che finale sia!","🏆 L'attesa è finita: la finale comincia ORA. Brividi sugli spalti."]
                     :["🔥 Big match! L'atmosfera è elettrica, lo stadio spinge dal primo secondo.","🔥 Partita da dentro o fuori: intensità altissima già dal fischio d'inizio.","🔥 Sfida al vertice: ogni pallone peserà come un macigno."];
                     addCom(_bmPool[Math.abs(hashStr("bm88|"+(player.season||1)+"|"+(player.week||1)))%_bmPool.length],"#f59e0b",0);}
-                  setPhase("playing");}} celebPlan={celebPlan} onGoalInNet={()=>{const _f62=spNet62Ref.current;if(_f62){spNet62Ref.current=null;try{if(typeof window!=='undefined')window.__CPM_FK62=(window.__CPM_FK62||0)+1;}catch(_e){}_f62();}fireGoalCeleb('net');}} onOutcomeShown={fireOutcomeReveal} onCutNeeded={(d)=>{try{setCutFx({key:Date.now(),dur:(d>0?d:340)});}catch(_e){}}}/* [giro 758] il renderer puo' chiedere uno stacco piu' lungo (fotogrammi lenti) *//* [7.471.0 codice 007] IL RENDERER PUO' CHIEDERE LO STACCO. Il taglio nero e' uno stato React di LiveMatch, ma chi SA che la camera sta per teletrasportarsi e' il render-loop: senza questo filo poteva solo subirlo. */ />
+                  setPhase("playing");}} celebPlan={celebPlan} onGoalInNet={()=>{const _f62=spNet62Ref.current;if(_f62){spNet62Ref.current=null;try{if(typeof window!=='undefined')window.__CPM_FK62=(window.__CPM_FK62||0)+1;}catch(_e){}_f62();}fireGoalCeleb('net');}} onOutcomeShown={fireOutcomeReveal} onCutNeeded={(d)=>{try{const _W807=(typeof window!=='undefined')&&window.__CPM_CUT807;if(_W807&&_W807.length<400)_W807.push({e:'req',t:Math.round(performance.now()),d:(d>0?d:340)});setCutFx({key:Date.now(),dur:(d>0?d:340)});if(typeof window!=='undefined'&&window.__CPM_PROV807&&cutOff807Ref.current){/* [giro 807] PROVOCAZIONE solo sonda: lo stacco vivo scade adesso, fra la richiesta e il suo effetto (sul telefono capita quando la richiesta arriva in coda a uno stacco) */const _f=cutOff807Ref.current;cutOff807Ref.current=null;if(_W807&&_W807.length<400)_W807.push({e:'prov',t:Math.round(performance.now())});_f();}}catch(_e){}}}/* [giro 758] il renderer puo' chiedere uno stacco piu' lungo (fotogrammi lenti) *//* [7.471.0 codice 007] IL RENDERER PUO' CHIEDERE LO STACCO. Il taglio nero e' uno stato React di LiveMatch, ma chi SA che la camera sta per teletrasportarsi e' il render-loop: senza questo filo poteva solo subirlo. */ />
               {/* [7.65.0 Phase 4 · POST-PROCESSING] VIGNETTE cinematografica sul 3D — bordi scuri morbidi (look da broadcast) + micro-grana ai bordi. Overlay DOM (pointer-events off) → zero recolor del 3D, zero costo GPU, invisibile al gate (che cattura il canvas). */}
               <div style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:3,background:"radial-gradient(ellipse 118% 96% at 50% 44%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.14) 82%, rgba(0,0,0,0.30) 100%)"}}/>
                {/* [7.661.0 - LA CRONACA IN PRIMO PIANO, GRANDE E CENTRALE. Richiesta PO in collaudo: «il testo della cronaca quando non ci sono azioni deve essere piu grande e centrale e carino, deve emozionare». Con la cronaca visuale spenta (7.660) lo stadio e il palcoscenico e il TESTO e lo spettacolo: l ultima riga appare grande al centro, col suo colore, ombra da broadcast e ingresso morbido (remount su key). Il feed sotto resta la storia completa. Rosso __CPM_NO661. */}
