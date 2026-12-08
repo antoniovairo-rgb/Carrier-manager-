@@ -79,15 +79,24 @@ await b.close(); srv.close();
 
 console.log(`diagnostica: forzature fallite ${forzFallite} · risolte ${risolte} · risolte senza arco di passaggio ${vuote}`);
 if (!righe.length) { console.log('❌ nessun passaggio osservato: il guardiano e\' cieco, non verde'); process.exit(2); }
-const giudicate = righe.filter(r => r.fx != null), nonGiud = righe.length - giudicate.length;
+/* [giro 778 PO-982] SI GIUDICA SOLO DOVE LA SONDA CONTROLLA LA SCENA. Una riga e' giudicata se (a) ha il volo vero (fx),
+   (b) il pallone nasce dall'eroe (|origine - eroe| <= 1,5 u: se no e' ancora in viaggio dalla scena prima, caso gi179 del
+   giro 732) e (c) un uomo e' stato trovato a cui mirare. Le altre sono FUORI CONTROLLO: stampate con la causa, mai verdi
+   per inerzia e mai rosse per colpa della pagina. Nessuna soglia cambia (fd <= 0 resta rosso). */
+const ORIGINE_MAX = 1.5;
+const senzaVolo = righe.filter(r => r.fx == null);
+const fuori = righe.filter(r => r.fx != null && (r.hx == null || Math.abs(r.ox - r.hx) > ORIGINE_MAX || !r.uomo));
+const giudicate = righe.filter(r => r.fx != null && r.hx != null && Math.abs(r.ox - r.hx) <= ORIGINE_MAX && r.uomo);
+const nonGiud = senzaVolo.length;
 const indietro = giudicate.filter(r => r.fd <= 0);
-const ricDietro = righe.filter(r => r.d <= 0).length;/* informativo: ricevente alle spalle entro la tolleranza del ciclo (-3 u) */
+const ricDietro = giudicate.filter(r => r.d <= 0).length;/* informativo: ricevente alle spalle entro la tolleranza del ciclo (-3 u) */
 const riuscite = new Set(giudicate.filter(r => r.modo === 'success').map(r => r.gi)).size;
 const senzaUomo = righe.filter(r => !r.uomo);
 console.log(`\n=== ${righe.length} passaggi misurati su ${SCENE.length} scene (riusciti + falliti) ===`);
 if (VERB) for (const r of righe) console.log(`  gi${r.gi} ${r.modo.padEnd(7)} · origine x=${r.ox} · ricevente al lancio x=${r.tx} (${r.d > 0 ? '+' : ''}${r.d}) · VOLO x=${r.fx} (${r.fd > 0 ? '+' : ''}${r.fd}) · uomo=${r.uomo} ri=${r.ri} eroe x=${r.hx}`);
 console.log(`VOLI all'INDIETRO: ${indietro.length}/${giudicate.length} · righe senza volo (non giudicate): ${nonGiud} · scene riuscite giudicate: ${riuscite}/${SCENE.length}`);
-console.log(`(informativo) ricevente alle spalle al lancio, entro i 3 u del ciclo: ${ricDietro}/${righe.length} · senza un uomo a cui mirare: ${senzaUomo.length}/${righe.length}`);
+console.log(`fuori controllo (non giudicate): ${fuori.length} [pallone non all'eroe: ${fuori.filter(r => r.hx != null && Math.abs(r.ox - r.hx) > ORIGINE_MAX).length} · senza uomo: ${fuori.filter(r => !r.uomo).length}]`);
+console.log(`(informativo, solo righe giudicate) ricevente alle spalle al lancio, entro i 3 u del ciclo: ${ricDietro}/${giudicate.length} · senza un uomo a cui mirare: ${senzaUomo.length}/${righe.length}`);
 for (const e of errs.slice(0, 3)) console.log('  ⚠ pageerror: ' + e);
 if (nonGiud || riuscite < Math.max(3, Math.ceil(SCENE.length / 2))) {
   console.log(`\n❌ NON GIUDICATO — ${nonGiud} righe senza volo, ${riuscite} scene riuscite giudicate (servono ${Math.max(3, Math.ceil(SCENE.length / 2))}) [braccio ${ROSSO ? 'rosso' : 'verde'}]`);
