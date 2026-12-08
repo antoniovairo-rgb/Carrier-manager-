@@ -64552,10 +64552,21 @@ const getThisWeekMatchday=()=>{
          compagno ATTUALE (i pool di nomi collidono fra club); (2) con piu' stint nello stesso club
          gli anni si contano dall'ULTIMA stagione insieme, non dalla prima pescata. */
       const _hLast438=hs.filter(x=>x&&x.clubId===h.clubId).reduce((a,b)=>(((b&&b.season)||0)>((a&&a.season)||0)?b:a),h);
-      let nm=null;try{const rr=oc?generateTeamRoster(oc,(_hLast438.season||h.season||sn)):null;
+      /* [giro ex-compagni · collaudo PO 08/12 «Mai avuto un compagno con questo nome» — «Ti chiama Olcan Yuksel, tuo ex
+         compagno: al FC Alanya…»] MISURATO: il nome si pescava fra i 23 della rosa intera (slot 19, centravanti di riserva
+         dell'Alanya delle stagioni 1-3), cioe' uno che il giocatore non ha mai visto nominare. Il «compagno vero» e' uno dei
+         tre dello SPOGLIATOIO di quella stagione — gli stessi nomi che la carriera gli ha messo davanti per tutto l'anno
+         (syncTeammateNames: rosa di club+stagione, stesso rimescolamento) — ricostruiti dalla rosa dell'ultima stagione
+         insieme, senza nessun campo nuovo nel salvataggio. Mai un compagno attuale ne' l'eroe; se non resta nessuno, la
+         telefonata non parte (prima ripiegava sulla rosa intera). Rosso __CPM_NO_GEXC = pesca di prima. */
+      const _noExc=(typeof window!=='undefined'&&window.__CPM_NO_GEXC);
+      let nm=null;try{const _sExc=(_hLast438.season||h.season||sn);const rr=oc?generateTeamRoster(oc,_sExc):null;
         if(rr&&rr.length){const _curN=new Set((p.teammates||[]).map(t=>t&&t.name).filter(Boolean));
-          const _cand=rr.filter(x=>x&&x.name&&!_curN.has(x.name));const _pool=_cand.length?_cand:rr;
-          nm=(_pool[Math.abs(hashStr(h.clubId+"|m|"+sn))%_pool.length]||{}).name;}}catch(_e){}
+          if(_noExc){const _cand=rr.filter(x=>x&&x.name&&!_curN.has(x.name));const _pool=_cand.length?_cand:rr;
+            nm=(_pool[Math.abs(hashStr(h.clubId+"|m|"+sn))%_pool.length]||{}).name;}
+          else{const _spo=seededShuffle(rr.slice(1),hashStr(oc.id||oc.n||"u18")^0xDEADBEEF).slice(0,3);
+            const _pool=_spo.filter(x=>x&&x.name&&!_curN.has(x.name)&&x.name!==p.name);
+            if(_pool.length)nm=_pool[Math.abs(hashStr(h.clubId+"|m|"+sn))%_pool.length].name;}}}catch(_e){}
       /* [7.307.0 collaudo PO «il mondo fuori, la frase è ripetitiva»] la telefonata dell'ex compagno aveva
          UN SOLO testo: cambiava il nome, non una parola. Con più club nella storia e più stagioni tornava
          identica. Ora cinque telefonate diverse — nostalgia, sfottò, consiglio, richiesta, rimpianto —
