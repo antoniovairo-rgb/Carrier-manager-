@@ -509,6 +509,7 @@
     "impulsi-289": "CPM_PROVA_ROSSO=1 node impulsi-289.mjs",
     "impulsi-377": "node impulsi-377.mjs",
     "impulsi-769": "CPM_PROVA_ROSSO=1 node impulsi-769.mjs",
+    "impulsi-775": "CPM_PROVA_ROSSO=1 node impulsi-775.mjs",
     "procuratore-772": "CPM_PROVA_ROSSO=1 node procuratore-772.mjs",
     "spinte-773": "CPM_PROVA_ROSSO=1 node spinte-773.mjs",
     "piccoli-85": "CPM_PROVA_ROSSO=1 node piccoli-85.mjs",

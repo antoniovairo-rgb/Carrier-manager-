@@ -797,7 +797,7 @@ const WEEKLY_IMPULSES=[
     {txt:"👶 Vado — è un gesto che vale",ef:{popularity:9,morale:11,value:0.05}},
     {txt:"😐 Non è il momento giusto per me",ef:{morale:2}},
   ]},
-  {id:"wi_campo_bagnato",cond:_cx154(p=>(p.week||1)>=8&&(p.week||1)<=30/* la stagione delle piogge */),cat:"scelta",txt:"Il campo è fradicio di pioggia. Al coperto (tecnica) o in campo aperto (fisico)?",choices:[
+  {id:"wi_campo_bagnato",cond:_cx154(p=>no775()?((p.week||1)>=8&&(p.week||1)<=30):pioveSettimana775(p,false)/* [giro 775 · PO-1024] solo se questa settimana e' piovuto davvero sopra il campo del club (era: settimane 8-30) */),cat:"scelta",txt:"Il campo è fradicio di pioggia. Al coperto (tecnica) o in campo aperto (fisico)?",choices:[
     {txt:"⛈️ All'aperto — il vero campo si gioca in tutte le condizioni",ef:{fisico:1,fatigue:13,form:5}},
     {txt:"🏋️ Al coperto — tecnica e tattica senza rischi",ef:{tecnica:1,fatigue:7,form:3}},
   ]},
@@ -843,7 +843,7 @@ const WEEKLY_IMPULSES=[
     {txt:"✈️ Li porto in tribuna d'onore",ef:{bank:-6000,morale:9}},
     {txt:"📞 Li sento al telefono, ora no",ef:{morale:2,fatigue:-2}},
   ]},
-  {id:"wi_infortunato_posto",cat:"tensione",cond:p=>(p.coachTrust||60)>=60/* [7.472.0] si chiede una parola a chi UNA PAROLA CE L'HA: se il mister non ti ascolta, questa richiesta non arriverebbe mai a te */,txt:"Un compagno sta rientrando da un infortunio e teme di non ritrovare il posto. Ti chiede di spendere una parola per lui col mister.",choices:[
+  {id:"wi_infortunato_posto",cat:"tensione",seg:{da:"wi_vice_infortunato",c:0,min:3,max:10,spo:1}/* [giro 775 · PO-1025] il compagno che rientra e' il vice-capitano che si era fatto male («Il vice-capitano si fa male»), quando al suo posto hai preso tu le responsabilita' (scelta 0: e' per questo che teme di non ritrovare il posto): esce 3-10 settimane dopo, una volta per infortunio, nello stesso club. Prima bastava la fiducia del mister: nessun compagno infortunato dietro. Rosso __CPM_NO_G775 = condizione di prima */,cond:p=>(no775()||segOk154("wi_infortunato_posto",p))&&(p.coachTrust||60)>=60/* [7.472.0] si chiede una parola a chi UNA PAROLA CE L'HA: se il mister non ti ascolta, questa richiesta non arriverebbe mai a te */,txt:"Il vice-capitano sta rientrando dall'infortunio e teme di non ritrovare il posto. Ti chiede di spendere una parola per lui col mister.",choices:[
     {txt:"🤝 Parlo col mister: se lo merita",ef:{chem:6,coachTrust:-2}},
     {txt:"😤 Il posto se lo riprende in campo",ef:{coachTrust:4,chem:-5}},
   ]},/* [7.472.0 collaudo PO «strana richiesta»] LA PREMESSA ERA STRANA, NON IL MOMENTO. Un compagno che
@@ -904,7 +904,7 @@ const WEEKLY_IMPULSES=[
     {txt:"🤝 Lo aiuto, senza dirlo a nessuno",ef:{bank:-15000,chem:9,morale:4}},
     {txt:"💬 Gli trovo un consulente serio",ef:{chem:3}},
   ]},
-  {id:"wi_pioggia_scelta",cond:_cx154(p=>(p.week||1)>=8&&(p.week||1)<=30),cat:"scelta",txt:"Diluvia. Il mister lascia scegliere: campo fangoso o palestra al coperto?",choices:[
+  {id:"wi_pioggia_scelta",cond:_cx154(p=>no775()?((p.week||1)>=8&&(p.week||1)<=30):pioveSettimana775(p,true)/* [giro 775 · PO-1024] «Diluvia» solo con pioggia forte vera questa settimana */),cat:"scelta",txt:"Diluvia. Il mister lascia scegliere: campo fangoso o palestra al coperto?",choices:[
     {txt:"🌧 Esco a lavorare duro",ef:{form:5,fatigue:6,coachTrust:4}},
     {txt:"🏋️ Palestra, niente rischi",ef:{fatigue:2,form:2}},
   ]},

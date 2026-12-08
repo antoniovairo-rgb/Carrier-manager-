@@ -2311,11 +2311,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   const [timeOfDay]=useState(()=>{
     if(typeof window!=='undefined'&&!window.__CPM_STORE_BUILD){const _ft=window.__CPM_TOD||(/[?&]cpmtod=(day|dusk|night)/.exec(window.location.search||"")||[])[1];if(_ft==="day"||_ft==="dusk"||_ft==="night")return _ft;}/* [7.278.0] hook di COLLAUDO dell'orario (?cpmtod=night o window.__CPM_TOD) — gemello di ?cpmwx=, spento nella store build: senza, la sonda di luminosita' misurerebbe solo i provini, che sono sempre diurni */
     if(context==="trial")return "day";// CROWD 2.0 §8: i provini si svolgono SEMPRE di giorno
-    const wk=player.week||1,ss=player.season||1;
-    const h=Math.abs(hashStr("koh_"+(wk*37+ss*7+wk)));
-    const hours=[12,14,15,15,15,17,18,20,20,21,21];
-    const hr=hours[h%hours.length];
-    return hr<19?"day":hr<21?"dusk":"night";
+    return oraSettimana775(player.week||1,player.season||1);/* [giro 775] stessa formula, ora condivisa col meteo della settimana */
   });
   const [kickoffHour]=useState(()=>{
     if(context==="trial")return 11;// §8: seduta di osservazione mattutina
@@ -2331,18 +2327,11 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
       const _tw=WEATHER_TYPES.filter(w=>w.id==="sunny"||w.id==="partly");
       return _tw[Math.abs(hashStr("tw_"+wk+"_"+(player.season||1)))%_tw.length]||WEATHER_TYPES[0];
     }
-    const seed=hashStr((player.club?.id||"x")+wk+(player.season||1));
     // [7.0.0 collaudo PO] il meteo rispetta il CLIMA della sede (padrone di casa reale; nazionali neutre)
     const _venue70=(isMatchHome===false)?(opponent||player.club):(player.club||opponent);
-    const _clim70=(/^(national|nationsCup|euroMondiale)/.test(context||""))?{}:climateWeights(_venue70);
-    // [7.147.0] STAGIONALITÀ vera al posto del vecchio isWinter invertito (wk<=10||wk>=33 ×3 precipitazioni
-    //   = pioggia/neve a fine agosto e alla 38ª di maggio): peso = base × stagione × clima sede.
-    const _seas47=seasonalWeights(wk);
-    const pool=WEATHER_TYPES
-      .filter(wt=>!wt.tod||(Array.isArray(wt.tod)?wt.tod.includes(timeOfDay):wt.tod===timeOfDay))
-      .map(wt=>({...wt,w:wt.w*(_seas47[wt.id]!=null?_seas47[wt.id]:1)*(_clim70[wt.id]!=null?_clim70[wt.id]:1)}));
-    let tot=pool.reduce((s,e)=>s+e.w,0);let r=(seed%10000)/10000*tot;
-    for(const wt of pool){r-=wt.w;if(r<=0)return wt;}return pool[0];
+    // [7.147.0] STAGIONALITÀ vera (peso = base × stagione × clima sede) · [giro 775] il calcolo vive in src/08
+    //   (meteoSede775), lo stesso che legge gli impulsi della settimana: argomenti e risultato invariati.
+    return meteoSede775(player.club,_venue70,wk,(player.season||1),timeOfDay,/^(national|nationsCup|euroMondiale)/.test(context||""));
   });
   // Sprint 159: include opponent+context in seed so consecutive national matches never share situations
   // [7.117.0] qui (dopo weather/oppRedRef) → il set iniziale gata su meteo (is_wet) e uomo in più (is_opp_red, false al fischio d'inizio)

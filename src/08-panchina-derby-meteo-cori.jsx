@@ -706,6 +706,29 @@ function seasonalWeights(wk){
   if(wk<=31) return{sunny:1.25,partly:1.2,rain:0.8,drizzle:0.8,snow:0.02,hail:0.2,fog:0.5,mist:0.7,cold:0.5,heat:0.8};                                   // primavera (mar-apr)
   return{sunny:1.6,heat:1.3,partly:1.25,rain:0.35,drizzle:0.4,storm:0.6,thunder:0.7,snow:0,hail:0.1,fog:0.2,mist:0.35,cold:0.15};                        // tarda primavera (mag)
 }
+/* [giro 775 · PO-1024 «Tutti gli impulsi devono avere una logica»] UNA SOLA SORGENTE DEL METEO. «Il campo e' fradicio» e
+   «Diluvia» uscivano fra la settimana 8 e la 30 senza guardare il cielo. Il meteo della partita era scritto dentro LiveMatch
+   (seme club+settimana+stagione, clima della sede, stagione dell'anno, ora del calcio d'inizio): ora quel calcolo vive qui,
+   la partita lo chiama con gli stessi argomenti (stesso risultato, nessun sorteggio nuovo) e gli impulsi chiedono il meteo
+   della settimana nella citta' del club. Con la partita in casa le due cose coincidono per costruzione; in trasferta la
+   partita si gioca sotto il cielo dell'altra citta', come prima. Guardiano impulsi-775, rosso __CPM_NO_G775. */
+function oraSettimana775(wk,ss){const h=Math.abs(hashStr("koh_"+(wk*37+ss*7+wk)));const hr=[12,14,15,15,15,17,18,20,20,21,21][h%11];return hr<19?"day":hr<21?"dusk":"night";}
+function meteoSede775(seedClub,venue,wk,ss,tod,neutro){
+  const seed=hashStr(((seedClub&&seedClub.id)||"x")+wk+ss);
+  const _clim=neutro?{}:climateWeights(venue);
+  const _seas=seasonalWeights(wk);
+  const pool=WEATHER_TYPES
+    .filter(wt=>!wt.tod||(Array.isArray(wt.tod)?wt.tod.includes(tod):wt.tod===tod))
+    .map(wt=>({...wt,w:wt.w*(_seas[wt.id]!=null?_seas[wt.id]:1)*(_clim[wt.id]!=null?_clim[wt.id]:1)}));
+  let tot=pool.reduce((s,e)=>s+e.w,0);let r=(seed%10000)/10000*tot;
+  for(const wt of pool){r-=wt.w;if(r<=0)return wt;}return pool[0];
+}
+/* il cielo della settimana sopra il campo d'allenamento del club (null senza club) */
+function meteoSettimana775(p){try{if(!p||!p.club)return null;const wk=p.week||1,ss=p.season||1;return meteoSede775(p.club,p.club,wk,ss,oraSettimana775(wk,ss),false);}catch(_e){return null;}}
+/* «fradicio»: e' piovuto davvero (anche l'arcobaleno viene dopo la pioggia) · «diluvia»: piove adesso, forte */
+const BAGNATO775=["rain","storm","thunder","rainbow"],DILUVIO775=["rain","storm","thunder"];
+const no775=()=>{try{return typeof window!=="undefined"&&!!window.__CPM_NO_G775;}catch(_e){return false;}};
+function pioveSettimana775(p,forte){const w=meteoSettimana775(p);return !!w&&(forte?DILUVIO775:BAGNATO775).indexOf(w.id)>=0;}
 // Sprint 16 — Crowd chants (expanded Sprint 22)
 const CROWD_CHANTS={
   goal:["GOOOOOL! 🎉","SÌ SÌ SÌ!!","FANTASTICO!","CHE GOL!!! ⭐","INCREDIBILEEE!","GOL! GOL! GOL! 🎉","MAGNIFICO! 🌟","CHE GOL! 🔥","EUROGOL! ⚡","FENOMENALE! 🔥","CHE BELLO! 😍","GOLAZO! 💥","UNO A ZERO! ✊","RETE! RETEEEE!!! 🥅","CHE BOLIDE! 💣","SIGNORI, IL GOL! 🎺","MAGICOOO! ✨","CAPOLAVORO! 🖼️","BOMBAAA! 💥","SPETTACOLO PURO! 🌟"],
