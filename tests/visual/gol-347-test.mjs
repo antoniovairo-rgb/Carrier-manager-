@@ -35,7 +35,7 @@ console.log(`B · stesso seme stessa partita: ${R.det} · fattore 1 = rosso bit 
 console.log(`C · rosso (taratura di oggi): gol ${f2(R.r.gol)} · pareggi ${R.r.pari.toFixed(1)}% · forte ${f2(R.r.pf)} contro ${f2(R.r.pd)}`);
 const src = fs.readFileSync('../../src/14-motore-possesso.jsx', 'utf8'); const acc = (src.match(/gol347:true/g) || []).length;
 /* [giro 844 PO-644] la partita vissuta riceve il fattore in UN punto di src/15 (la creazione del suo motore), spento da __CPM_NO_G844 */
-const vis844 = (fs.readFileSync('../../src/15-live-match.jsx', 'utf8').match(/gol347:!\(typeof window!=='undefined'&&window\.__CPM_NO_G844\)/g) || []).length;
+const vis844 = (fs.readFileSync('../../src/15-live-match.jsx', 'utf8').match(/gol347:\(\(typeof window!=='undefined'&&window\.__CPM_NO_G844\)\?false:GOL844_K\)/g) || []).length;
 console.log(`D2 · giro 844: fattore acceso nella partita vissuta in ${vis844} punto/i di src/15 (atteso 1)`);
 if (vis844 !== 1) { console.log('❌ D2: la partita vissuta non riceve il fattore in un punto solo'); }
 const altrove = fs.readdirSync('../../src').filter(f => f !== '14-motore-possesso.jsx' && !(f === '15-live-match.jsx' && vis844 === 1 && (fs.readFileSync('../../src/' + f, 'utf8').match(/gol347/g) || []).length === 1) && /gol347/.test(fs.readFileSync('../../src/' + f, 'utf8')));

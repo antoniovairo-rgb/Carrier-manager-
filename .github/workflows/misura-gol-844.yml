@@ -18,7 +18,7 @@ jobs:
       max-parallel: 8
       matrix:
         pezzo: [0,1,2,3,4,5,6,7]
-        braccio: [base, g844]
+        braccio: [g844]  # la base (__CPM_NO_G844) e' misurata nella corsa 48177617504: 91 gol su 40 partite
         include:
           - {pezzo: 0, seme: 1}
           - {pezzo: 1, seme: 5013}
