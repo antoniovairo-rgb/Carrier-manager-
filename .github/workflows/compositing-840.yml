@@ -1,0 +1,64 @@
+name: Compositing spento sul runner (giro 840)
+# [giro 840, PO-1076] Misura SOLO a mano (workflow_dispatch, mai sui push). Seguito del giro 832: due bracci, senza e con
+# --disable-gpu-compositing, sugli stessi tre guardiani (lentezza-540, portiere-525, bordo-752), ognuno su un runner suo
+# (ubuntu-latest, la macchina del treno). Il braccio «con» NON cambia il banco: CPM_CHROME punta a un involucro che aggiunge
+# l'opzione al Chromium vero (stesso binario, stessa versione nei due bracci). Nessuna scrittura nel repo.
+on:
+  workflow_dispatch:
+    inputs:
+      guardiani:
+        description: 'guardiani da giocare (separati da spazio)'
+        default: 'lentezza-540 portiere-525 bordo-752'
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        braccio: [senza, con]
+        giro: [1, 2]
+    name: ${{ matrix.braccio }} #${{ matrix.giro }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dipendenze di tests/visual
+        working-directory: tests/visual
+        run: npm install --no-audit --no-fund
+      - name: Chromium (e involucro per il braccio «con»)
+        working-directory: tests/visual
+        run: |
+          npx playwright install --with-deps chromium
+          chrome=$(node -e "import('playwright').then(m=>console.log(m.chromium.executablePath()))")
+          test -x "$chrome"
+          if [ "${{ matrix.braccio }}" = "con" ]; then
+            printf '#!/bin/sh\nexec "%s" --disable-gpu-compositing "$@"\n' "$chrome" > "$RUNNER_TEMP/chrome-840.sh"
+            chmod +x "$RUNNER_TEMP/chrome-840.sh"
+            echo "CPM_CHROME=$RUNNER_TEMP/chrome-840.sh" >> "$GITHUB_ENV"
+          else
+            echo "CPM_CHROME=$chrome" >> "$GITHUB_ENV"
+          fi
+          nproc; free -m
+      - name: Guardiani (uno dopo l'altro, mai in parallelo)
+        working-directory: tests/visual
+        run: |
+          : > ../../m840.txt
+          for g in ${{ inputs.guardiani }}; do
+            t0=$(date +%s)
+            set +e; npm run "$g" > "../../out-$g.txt" 2>&1; rc=$?; set -e
+            t1=$(date +%s)
+            echo "M840 braccio=${{ matrix.braccio }} giro=${{ matrix.giro }} guardiano=$g esito=$rc secondi=$((t1-t0))" | tee -a ../../m840.txt
+            grep -E "✓|✗|✅|❌|VERDE|ROSSO|NON GIUDICATO" "../../out-$g.txt" | tail -12 | cut -c1-400 | sed "s/^/   [$g] /" | tee -a ../../m840.txt
+          done
+          { echo '### ${{ matrix.braccio }} #${{ matrix.giro }}'; echo '```'; cat ../../m840.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m840-${{ matrix.braccio }}-${{ matrix.giro }}
+          path: |
+            m840.txt
+            out-*.txt
