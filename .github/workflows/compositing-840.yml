@@ -4,9 +4,6 @@ name: Compositing spento sul runner (giro 840)
 # (ubuntu-latest, la macchina del treno). Il braccio «con» NON cambia il banco: CPM_CHROME punta a un involucro che aggiunge
 # l'opzione al Chromium vero (stesso binario, stessa versione nei due bracci). Nessuna scrittura nel repo.
 on:
-  push:
-    branches: ['sviluppo/giro840-runner-compositing']
-    paths: ['.github/workflows/compositing-840.yml']
   workflow_dispatch:
     inputs:
       guardiani:
