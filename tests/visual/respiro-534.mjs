@@ -21,7 +21,7 @@ import { launchBrowser } from './lib/harness.mjs'; import { lentezzaMacchina, cp
 const M690 = await (async () => { const b = await launchBrowser(); try { return await lentezzaMacchina(b); } finally { await b.close(); } })();
 const CPU690 = process.env.CPM_CPU ? +process.env.CPM_CPU : process.env.CPM_NO_G690 ? 4 : cpuPerTelefono(4, M690.fattore);
 const LENTA690 = !process.env.CPM_CPU && !process.env.CPM_NO_G690 && M690.fattore > 4;
-console.log(`macchina: lavoro di riferimento ${M690.ms} ms contro ${M690.rif} del banco (x${M690.fattore}) → CPU rallentata x${CPU690}${LENTA690 ? ' — MACCHINA PIU\' LENTA DEL TELEFONO DI RIFERIMENTO' : ''}`);
+console.log(`macchina: lavoro di riferimento ${M690.ms} ms contro ${M690.rif} del banco (x${M690.fattore}, ${M690.metodo}: prove ${M690.prove && M690.prove.join(' ')}) → CPU rallentata x${CPU690}${LENTA690 ? ' — MACCHINA PIU\' LENTA DEL TELEFONO DI RIFERIMENTO' : ''}`);
 const S = JSON.parse(fs.readFileSync(new URL('./respiro-534-soglie.json', import.meta.url)));
 const braccio = no => { const f = `out/g534/misura-cpu${CPU690}-att20-disco${no ? '-no534' : ''}-guardiano.json`; try { fs.unlinkSync(f); } catch (e) {}
   try { execFileSync('node', ['misura-534.mjs'], { env: { ...process.env, CPM_CPU: String(CPU690), CPM_ATTESA: '20', CPM_BRACCI: 'verde', CPM_DISCO: '1', CPM_GIRI: '1', CPM_DUR: '3', CPM_NO534: no ? '1' : '0', CPM_NOPRE: '', CPM_TAG: '-guardiano' }, stdio: ['ignore', 'ignore', 'inherit'], timeout: 900000 }); } catch (e) {}
