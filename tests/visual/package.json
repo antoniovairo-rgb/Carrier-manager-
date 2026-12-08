@@ -520,6 +520,8 @@
     "recupero-coppa-718": "node recupero-coppa-718.mjs",
     "recupero-coppa-718:rosso": "CPM_RED=723 node recupero-coppa-718.mjs",
     "estate-723": "node estate-723.mjs",
+    "nazionale-giocata-768": "node nazionale-giocata-768.mjs",
+    "nazionale-giocata-768:rosso": "CPM_RED=1 node nazionale-giocata-768.mjs",
     "estate-723:rosso": "CPM_RED=1 node estate-723.mjs",
     "coppa-soste-728": "node coppa-soste-728.mjs",
     "coppa-soste-728:rosso": "CPM_RED=1 node coppa-soste-728.mjs",
