@@ -27,7 +27,7 @@ for (let g = 0; g < PARTITE_G; g++) {
      scagionato un imputato che non era nemmeno stato interrogato. */
   await page.addInitScript((rosso) => { window.__CPM_GLB = false; window.__CPM_TURN616 = {}; window.__CPM_NPD = []; window.__CPM_REC = true; window.__CPM_CARRIER641 = []; if (rosso) String(rosso).split(',').forEach(r => { window[r.trim()] = 1; }); }, process.env.CPM_ROSSO || null);/* [7.684.0] accetta piu' rossi separati da virgola: la banda «manovra-viva» copre due sistemi e per farla fallire vanno spenti entrambi *//* [7.643] +REC e +CARRIER641 */
   await openMatch(page, port, { skipLoadAll: true, name: 'Pv' });
-  await page.evaluate((s2) => window.__CPM_AUTOPLAY(true, { seed: s2, policy: 'seeded', tickMs: 300 }), 7300 + g * 911);
+  await page.evaluate((s2) => window.__CPM_AUTOPLAY(true, { seed: s2, policy: 'seeded', tickMs: 300 }), 7300 + g * 911 + (+(process.env.CPM_PV_SEED0 || 0)));
   /* [giro 145 PO-344] SI ATTENDE LA FINE DELLA PARTITA, non 240 s fissi. Misurato (giro 145): con l'autoplay a 300 ms la partita
      arriva a `ended` in ~170-180 s; il libro mastro si svuota a blocchi (al piu' 20 s l'uno, come prima, per non far traboccare
      l'anello) finche' __CPM_PHASE dice `ended`, con un tetto di 30 blocchi. Una partita che non finisce entro il tetto non entra nel
@@ -101,6 +101,8 @@ if (process.env.CPM_PV_ROSSO_TAB === '1') { const i = all.findIndex(e => e.ev ==
 const goalsT = all.filter(e => e.ev === 'goal');
 const _golH = goalsT.filter(g => g.side === 'home').length, _golA = goalsT.filter(g => g.side !== 'home').length;
 const _scH = SCORE.reduce((a, s) => a + s.h, 0), _scA = SCORE.reduce((a, s) => a + s.a, 0);
+/* [giro 839 PO-644] riga di misura per il workflow misura-gol-839: gol per partita finita, nessun giudizio */
+console.log(`G839 partite=${SCORE.length} gol=${_scH + _scA} casa=${_scH} ospite=${_scA} punteggi=${SCORE.map(x => x.h + '-' + x.a).join(',')}`);
 const checks = [
   ['turno-causale', `scritture causali ${causali}% (orologio ${orologio}/${totT})`, totT >= 8 ? causali >= 85 : null],
   /* ⚠️ [7.684.0 — QUESTA BANDA AVEVA CONSUMATO TUTTO IL SUO MARGINE, e me ne sono accorto solo quando
