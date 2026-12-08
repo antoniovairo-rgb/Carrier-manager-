@@ -165,6 +165,7 @@
     "ball-attended": "node ball-attended-test.mjs",
     "gesture-window": "node gesture-window-test.mjs",
     "passaggio-795": "node passaggio-795-test.mjs",
+    "tiro-801": "node tiro-801-test.mjs",
     "frozen-mate": "node frozen-mate-test.mjs",
     "aim-latch": "node aim-latch-test.mjs",
     "loco-directional": "node loco-directional-test.mjs",
