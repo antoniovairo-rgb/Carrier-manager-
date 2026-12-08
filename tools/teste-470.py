@@ -20,18 +20,16 @@ anatomica ATT_AZ/ATT_Y qui sotto, scritta anche in figurine.json perche' il gioc
 
 Uso:  python3 tools/teste-470.py            (rigenera tutto, deterministico)
       python3 tools/teste-470.py --controlla (rigenera in memoria e confronta coi file su disco: esce 1 se differiscono)
-Dipendenze: numpy, scipy, Pillow.
+Dipendenze: numpy, Pillow (scipy se c'e'; senza, tools/scipy_lite776.py — giro 776). Cartella di uscita alternativa: CPM_FUORI_470.
 """
 import io, json, os, struct, sys, hashlib
 import numpy as np
 from PIL import Image
-from scipy import ndimage as ndi
-from scipy.spatial import cKDTree
-from scipy.sparse import coo_matrix, csr_matrix
-from scipy.sparse.csgraph import dijkstra
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scipy_lite776 import ndi, cKDTree, coo_matrix, csr_matrix, dijkstra, connected_components   # [giro 776] scipy se c'e', altrimenti il ripiego numpy
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FUORI = os.path.join(BASE, 'assets', 'teste470')
+FUORI = os.environ.get('CPM_FUORI_470') or os.path.join(BASE, 'assets', 'teste470')
 SORG = {l: os.path.join(BASE, 'assets', 'cgtrader-review-%s-kit-adapter.glb' % l) for l in ('lod0', 'lod1', 'lod2')}
 TRAME = {c: os.path.join(BASE, 'assets', 'hair-colors', 'source-textures', 'HEAD_hair_%s.png' % c) for c in ('black', 'blond', 'brown')}
 C = np.array([0.003, 1.662, -0.004])          # centro del cranio nello spazio della maglia (metri; misurato nel giro 467)
@@ -489,7 +487,7 @@ def deriva(lod, H, cranio=None, pagina=None):
         for segno in (-1, 1):
             cr = np.zeros(len(P), bool); np.logical_or.at(cr, rep, cand & (np.sign(P[:, 0] - C[0]) == segno)); idx = np.where(cr)[0]
             if not len(idx): continue
-            sub = A[idx][:, idx]; from scipy.sparse.csgraph import connected_components
+            sub = A[idx][:, idx]
             nc, lab = connected_components(sub, directed=False); grande = np.argmax(np.bincount(lab)); ok = np.zeros(len(P), bool); ok[idx[lab == grande]] = True
             orecchio[ok[rep] & (np.sign(P[:, 0] - C[0]) == segno)] = 1.0
         print('   orecchio lod0: candidati', int(cand.sum()), '→ tenuti', int(orecchio.sum()), '· quota massima', round(float(P[orecchio > 0, 1].max()), 4))
