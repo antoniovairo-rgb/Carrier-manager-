@@ -35,6 +35,7 @@ if (!process.env.BORDO752_BRACCIO) {
        rapporti. La partita rallenta un poco da sola col passare dei minuti (misurato: 20 -> 23-26 ms negli ultimi tratti, anche senza bordo):
        confrontare due mediane globali mescola quella deriva con l'effetto del bordo. */
     const T = d.tratti, cop = []; for (let i = 1; i < T.length; i++) { const a = T[i - 1], c = T[i]; if (a.mom === 50 && c.mom === 95 && a.n >= 20 && c.n >= 20) cop.push(c.fmed / a.fmed); }
+    console.log(`  [${rosso ? 'rosso' : 'verde'}] strozza ${d.strozza || 1} · fotogramma per tratto (ms): ${d.tratti.map(t => (t.mom === 95 ? '▲' : '·') + t.fmed).join(' ')}`);
     const f0 = med(senza), f1 = med(con), rap = cop.length >= 3 ? +med(cop).toFixed(2) : null;
     if (rap == null) { ok = false; console.log(`✗ ${rosso ? 'rosso' : 'verde'}: NON GIUDICATO — coppie giudicabili ${cop.length} (servono 3)`); continue; }
     if (!rosso) {
@@ -57,6 +58,11 @@ const rosso = process.env.BORDO752_BRACCIO === 'rosso';
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/save-194-primavera-w38.json', import.meta.url)));
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
 const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const page = await ctx.newPage(); await installCdnRoutes(page);
+/* [giro 847] PRESA DI FIATO PER IL COMPOSITING SPENTO: con --disable-gpu-compositing il fotogramma sul runner sta al tetto di rAF (17 ms) e il costo del velo
+   sparisce (giro 840: x0,98 / x1 col velo, braccio rosso x1,37 e x1,15 contro la soglia 1,3). BORDO752_STROZZA=<n> rallenta il processo principale
+   n volte (CDP Emulation.setCPUThrottlingRate) cosi' il fotogramma torna sopra i 16,7 ms in entrambi i modi. Senza la variabile il guardiano e' quello di prima. */
+const strozza847 = Math.max(1, Number(process.env.BORDO752_STROZZA) || 1);
+if (strozza847 > 1) { const cdp847 = await ctx.newCDPSession(page); await cdp847.send('Emulation.setCPUThrottlingRate', { rate: strozza847 }); }
 const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 160)));
 await page.addInitScript(([s, rosso]) => { window.__CPM_GLB = false; localStorage.setItem('cpm-match-speed', '1'); localStorage.setItem('cpm-v3', JSON.stringify(s)); if (rosso) window.__CPM_NO_G752 = true; window.__CPM_B752 = true; }, [save, rosso]);
 const fine = (o) => { fs.writeFileSync(process.env.OUT, JSON.stringify({ rosso, errs, ...o })); };
@@ -88,6 +94,6 @@ try {
     tratti.push({ mom, ph, n: s.n, fmed: s.fmed }); console.log(`${rosso ? 'rosso' : 'verde'} tratto ${i} momentum ${mom}: ${s.fmed} ms su ${s.n} fotogrammi (${ph})`);
   }
   let rossa = null; for (let k = 0; k < 40 && rossa !== 'rgba(239,68,68,0.16)'; k++) { await sleep(500); rossa = await page.evaluate(() => { window.__CPM_SET_MOM752(5); return window.__CPM_B752 && window.__CPM_B752.col || null; }); }/* fino a 20 s: durante un highlight la tela non disegna */
-  fine({ tratti, veloSopra, tela: { cresce: tela1 != null && tela1 > (tela0 || 0), n: tela1, col }, rossa });
+  fine({ strozza: strozza847, tratti, veloSopra, tela: { cresce: tela1 != null && tela1 > (tela0 || 0), n: tela1, col }, rossa });
 } catch (e) { fine({ ng: 'errore: ' + String(e.message).slice(0, 200), tratti: [] }); }
 await b.close(); srv.close(); process.exit(0);
