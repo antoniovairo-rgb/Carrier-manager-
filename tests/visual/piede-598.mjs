@@ -53,6 +53,9 @@
    che scartava i toccati, e' rimasta con 2 archi su 8: i tocchi vanno da 2 a 6 su 10 secondo la corsa). ROSSO626: il massimo si giudica sugli
    archi SENZA tocco (almeno 3), cosi' non passa per un arco toccato. CPM_NO_G736=1 = il giudizio 626 dentro il
    braccio verde, su tutti gli archi (il comportamento di prima).
+   [giro 781 — PO-988] verde607/rosso607 RIFANNO LA PAGINA se manca un intercetto (fino a 3 tentativi): non e' mai stato misurato un intercetto che
+   manchi davvero (19 corse a carico normale e con 8 processi a vuoto: sempre 2/2, 19-32 fotogrammi, fps 3,5-5,5), quindi il «1 su 2» del giro 736 era
+   una pagina sfortunata (il bersaglio del passaggio fallito e' sorteggiato) e non un difetto del piede. CPM_NO_G781=1 = un solo tentativo.
    Uso: node piede-598.mjs · CPM_SOLO=verde|rosso|verde607|rosso607|verde626|rosso626|verde640|rosso640 · CPM_SCENE=18,47,... */
 import { startServer, launchBrowser } from './lib/harness.mjs';
 import { scene598, interventi598 } from './misura-598.mjs';
@@ -60,7 +63,7 @@ import { intercetti607 } from './misura-607.mjs';
 import { sequenza640 } from './misura-640.mjs';
 const SOLO = process.env.CPM_SOLO || '';
 const NO736 = !!process.env.CPM_NO_G736; /* [giro 736] */
-const NO663 = !!process.env.CPM_NO_G663; const TS = NO663 ? {} : { tempoScena: true }; /* [giro 663] */
+const NO781 = !!process.env.CPM_NO_G781; /* [giro 781] un solo tentativo (il comportamento di prima) */ const NO663 = !!process.env.CPM_NO_G663; const TS = NO663 ? {} : { tempoScena: true }; /* [giro 663] */
 const tetti = R => (R.tetti || []).length ? `scene senza i loro secondi di scena: ${R.tetti.join(' ')} (non giudicato)` : null;
 const SCENE = (process.env.CPM_SCENE || '18,47,111,158,30,150,53').split(',').map(Number);
 const COPERTE = /^(intercetto|passfail|persa|muro|fallo)$/;
@@ -100,7 +103,11 @@ for (const nome of [...(NO736 ? [] : ['verde626']), 'rosso626']) { if (SOLO && S
   righe.push(motivi.length ? `✗ braccio ${nome}: ${motivi.join(' · ')}` : !r626 ? `✓ braccio ${nome}: l'arco dell'intercetto si chiude sul piede (${tutti.length} archi: ${toccati.length} toccati dal piede, ${sc.length} senza tocco col massimo ${sc.length ? f(Math.max(...sc)) : '—'} u)` : `✓ braccio ${nome}: senza la riparazione l'arco dell'intercetto si chiude prima del piede (massimo ${f(Math.max(...sc))} u, mediana ${f(med(sc))} u)`);
   if (motivi.length) esito = 1; }
 for (const nome of ['verde607', 'rosso607']) { if (SOLO && SOLO !== nome) continue; const rosso = nome === 'rosso607'; const motivi = [];
-  const R = await intercetti607(b, port, { flags: rosso ? '__CPM_NO_G607' : '', scene: [158], clip: ['mx-soccer-tackle-3'], ...TS });
+  /* [giro 781 PO-988] un intercetto che manca si PROVOCA: la pagina nuova rifa' le due scene (fino a 3 tentativi in tutto) finche' gli intercetti
+     giudicabili (n >= 5 fotogrammi a peso >= 0,5) sono 2; soglie invariate, e se dopo 3 pagine ne mancano ancora resta NON GIUDICATO col conto. */
+  let R = null; const tent607 = []; for (let t = 0; t < (NO781 ? 1 : 3); t++) { R = await intercetti607(b, port, { flags: rosso ? '__CPM_NO_G607' : '', scene: [158], clip: ['mx-soccer-tackle-3'], ...TS });
+    const nI = R.righe.filter(x => x.clip === 'mx-soccer-tackle-3').length, nA = (R.arrivi || []).length; tent607.push(`${nI} intercetti/${nA} archi`); if (nI >= 2 && (!rosso || nA >= 2 || NO663)) break; }
+  if (tent607.length > 1) console.log(`[${nome}] tentativi (giro 781): ${tent607.join(' · ')}`);
   const A = (R.arrivi || []).map(x => x.fd), pegA = A.length ? Math.max(...A) : null; /* [giro 663] piede-bersaglio all'arrivo del pallone */
   const L = R.righe.filter(x => x.clip === 'mx-soccer-tackle-3'); const peg = L.length ? Math.max(...L.map(x => x.min)) : null;
   console.log(`\n[${nome}] gi158 con mx-soccer-tackle-3 imposta: ${L.map(x => x.g + ' ' + f(x.min) + ' u').join(' · ') || '—'} · all'arrivo del pallone ${A.map(x => f(x) + ' u').join(' · ') || '—'} · errori ${R.errori.length}`);
