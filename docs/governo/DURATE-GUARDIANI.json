@@ -5217,6 +5217,17 @@
     ]
    }
   },
+  "aperture-748": {
+   "s": 105,
+   "fonte": "rapporti",
+   "rapporti": {
+    "mediana": 105,
+    "n": 1,
+    "da": [
+     "RAPPORTO-giro748.md"
+    ]
+   }
+  },
   "salti-691": {
    "s": 140,
    "fonte": "rapporti",
