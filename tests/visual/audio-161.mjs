@@ -13,7 +13,7 @@
       4. dopo il primo gesto i tre file nuovi sono decodificati;
       5. GoalAgainst → fischi DA FILE (crowd.boo) e contatore dell'AudioMgr;
       6. palo / tiro fuori → «ohh» DA FILE (crowd.ohh);
-      7. musica: nessuna fuori dalle cerimonie (home, carriera), il brano giusto dentro ciascuna, e si spegne all'uscita.
+      7. musica: nessuna in carriera, il brano A in home (scelta del giro 430, PO-692), il brano giusto dentro ciascuna cerimonia, e si spegne all'uscita. [giro 788, PO-998: il controllo pretendeva niente musica in home]
    C. PARTITA VERA (?cpmtest, autoplay seedato, stessa partita nei due bracci)
       8. ogni gol subito del libro mastro (`cpmEv goal side:away`) ha la sua emissione (testimone __CPM_GA161), e ce n'e' almeno uno
          (zero gol subiti = NON GIUDICATO = rosso);
@@ -88,7 +88,7 @@ async function sito(rosso) {
     a = P('crowd.ohh'); AudioMgr.event({ type: 'CoherenceCheck', outKind: 'post' }); AudioMgr.event({ type: 'CoherenceCheck', outKind: 'wide' }); o.ohh = P('crowd.ohh') - a;
     const mus = []; const passo = async (cosa, fn) => { fn(); await new Promise(z => setTimeout(z, 300)); mus.push([cosa, A().musica]); };
     const pm = P('music.premiazioni'), pc = P('music.cerimonia'), pp = P('music.presentazione');
-    await passo('home', () => AudioMgr.scene('home')); await passo('carriera', () => AudioMgr.scene('career'));
+    await passo('home', () => AudioMgr.scene('home')); for (let i = 0; i < 12 && A().musica == null; i++) { await new Promise(z => setTimeout(z, 500)); mus[mus.length - 1][1] = A().musica; } /* [giro 788] il brano della home (A, giro 430) si decodifica dopo il primo gesto: si attende fino a 6 s */ await passo('carriera', () => AudioMgr.scene('career'));
     await passo('premiazioni', () => AudioMgr.ceremony('premiazioni')); await passo('fine', () => AudioMgr.ceremony(null));
     await passo('finestagione', () => AudioMgr.ceremony('finestagione')); await passo('presentazione', () => AudioMgr.ceremony('presentazione'));
     await passo('fine2', () => AudioMgr.ceremony(null)); await passo('carriera2', () => AudioMgr.scene('career'));
@@ -98,8 +98,8 @@ async function sito(rosso) {
   passi.push({ nome: '5 gol subito → fischi della curva da file', ok: r.sonda && r.fischi === 1 && r.golSubiti === 1, info: `sonda=${r.sonda} · fischi da file ${r.fischi} · contatore ${r.golSubiti}` });
   passi.push({ nome: '6 palo e tiro fuori → «ohh» registrato da file', ok: r.sonda && r.ohh === 2, info: `ohh da file ${r.ohh}` });
   const M = Object.fromEntries((r.mus || []).map(([k, v]) => [k, v]));
-  const musOk = r.sonda && M.home == null && M.carriera == null && M.premiazioni === 'cer:premiazioni' && M.fine == null && M.finestagione === 'cer:finestagione' && M.presentazione === 'cer:presentazione' && M.fine2 == null && M.carriera2 == null && r.brani && r.brani.premiazioni === 1 && r.brani.cerimonia + r.brani.presentazione === 2;
-  passi.push({ nome: '7 musica SOLO nelle cerimonie, il brano giusto, spenta all\'uscita', ok: musOk, info: `${JSON.stringify(r.mus || [])} · brani avviati ${JSON.stringify(r.brani || {})}` });
+  const musOk = r.sonda && M.home === 'home' && M.carriera == null && M.premiazioni === 'cer:premiazioni' && M.fine == null && M.finestagione === 'cer:finestagione' && M.presentazione === 'cer:presentazione' && M.fine2 == null && M.carriera2 == null && r.brani && r.brani.premiazioni === 1 && r.brani.cerimonia + r.brani.presentazione === 2;
+  passi.push({ nome: '7 musica: A in home, nessuna in carriera, il brano giusto nelle cerimonie, spenta all\'uscita', ok: musOk, info: `${JSON.stringify(r.mus || [])} · brani avviati ${JSON.stringify(r.brani || {})}` });
   passi.push({ nome: '  errori di pagina (sito)', ok: errs.length === 0, info: JSON.stringify(errs.slice(0, 3)) });
   await b.close(); return passi;
 }
