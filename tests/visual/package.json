@@ -1018,7 +1018,8 @@
     "gol-cross-601": "node gol-cross-601.mjs",
     "gol-cronaca-608": "node gol-cronaca-608.mjs",
     "righe-cronaca-618": "node righe-cronaca-618.mjs",
-    "fuori-712": "node fuori-712.mjs"
+    "fuori-712": "node fuori-712.mjs",
+    "punizione-746": "node punizione-746.mjs"
   },
   "dependencies": {
     "playwright": "^1.48.0",

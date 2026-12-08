@@ -7692,7 +7692,14 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
              ballArcTgtY=(_vf==="freekick_cross_high")?clamp(1.80+_q*0.30,1.65,2.15)
                :(_vf==="freekick_cross_low")?clamp(0.55+(1-_q)*0.30,0.50,0.90)
                :(_vf==="freekick_short")?0.55
-               :clamp(0.85+_q*1.25,0.70,2.10);/* [7.215.0] il tiro diretto scavalca la barriera e SCENDE sotto la traversa */}}
+               :clamp(0.85+_q*1.25,0.70,2.10);/* [7.215.0] il tiro diretto scavalca la barriera e SCENDE sotto la traversa */
+             /* [giro 746 PO-991] LA PUNIZIONE FUORI ESCE FUORI DAI PALI (come il rigore del giro 393). MISURATO (misura-367, gi13/78/81 forzate
+                «wide», 9 corse, corpi accesi): il bersaglio era _rz*7 scalato per q, cioe' dentro i pali (|z| 0,25-2,66), l'arco moriva a x 41,8-44,3
+                davanti alla porta e il post-arco era la respinta 7.514 (riflessione + spazzata della mano del portiere che non ha toccato niente):
+                il pallone scivolava di lato 1,5-4,5 u fino oltre il palo, su gi81 da +0,6 a -3,8 attraversando lo specchio. Ora il fuori mira
+                oltre il palo dal suo lato, 0,6-1,2 m (q alta = piu' vicino), l'arco arriva sulla linea e il post-arco e' il ramo 367 (nessuna
+                spinta, finisce sul punto deciso). Le consegne (cross alto/basso, corta) restano com'erano. Rosso __CPM_NO_G746. */
+             if(_vf!=="freekick_cross_high"&&_vf!=="freekick_cross_low"&&_vf!=="freekick_short"&&(P.hlOutcomeKind==="wide"||P.hlOutcomeKind==="out")&&!(typeof window!=='undefined'&&window.__CPM_NO_G746)){ballArcTgtZ=(_rz<0?-1:1)*(3.66+0.6+0.6*(1-clamp(_q,0,1)));ballArcTgtX=Math.max(ballArcTgtX,48.0);}}}
           /* [7.197.0 S4 · direttiva PO «esiti onesti»] IL TIRO MURATO SI FERMA SUL MURO. Con l'overlay «Murato
              dalla difesa» e la cronaca «la difesa mura la conclusione», il pallone attraversava indisturbato tutta
              la difesa, arrivava sullo specchio e faceva pure tuffare il portiere: quello che il motore aveva deciso
