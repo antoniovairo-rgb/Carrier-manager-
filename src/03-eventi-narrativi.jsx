@@ -428,6 +428,44 @@ const MSG377={wi_procuratore:{a:(c)=>`📞 Il procuratore aveva ragione: ${c} pr
   wi_dirigente_idolo:{a:(c)=>`📞 Il progetto del tuo vecchio idolo diventa un'offerta vera: ${c}.`,s:"📞 Il progetto del tuo vecchio idolo è sfumato: hanno scelto un altro."},
   wi_prestito_inverno:{a:(c)=>`📩 ${c} formalizza la richiesta di prestito.`,s:"📩 Il prestito è saltato: il club ha preso un altro giocatore."}};
 
+/* [giro 769 · PO-1023, foto PO 08/12 sett. 20 FC Partenope: «3 secondi prima gli avevo detto che stavo bene qui. L'impulso non ha
+   alcun senso, deve avere una logica. Tutti gli impulsi devono avere una logica, altrimenti sono inutili.»] L'IMPULSO NON SMENTISCE
+   CIO' CHE HAI APPENA DETTO. Misurato: al procuratore che chiede «sei felice qui?» rispondi «Sto benissimo qui» (lui: «non ho fretta di
+   muovermi»), e nella stessa settimana lo stesso procuratore «vuole forzare» col tuo nome sui giornali. La condizione di
+   wi_procuratore_push era «hai un agente e non sei appena arrivato»: nessuna ragione per forzare, nessuna memoria di cio' che avevi
+   detto. Qui la VOLONTA' DICHIARATA sul club: l'ultima risposta che il gioco ha registrato (al procuratore, agent.memory; agli impulsi,
+   impMem; al mister e al rifiuto di un'offerta, dich769 — campo additivo, assente = nessuna dichiarazione), valida FIN769 settimane.
+   Valori: restare · ruolo (sto bene ma voglio contare di piu') · esplora (guardiamoci intorno, con discrezione) · partire · frena
+   («Fermalo — non e' il momento»). Rosso window.__CPM_NO_G769 = condizioni di prima. Guardiano impulsi-769. */
+const no769=()=>_off154("__CPM_NO_G769");
+const FIN769=12;
+/* le risposte degli impulsi che dicono cosa vuoi fare col club (indice della scelta → volonta') */
+const IMP_VOL769={wi_ex_club:{0:"restare"},wi_dirigente_idolo:{0:"esplora",1:"restare"},wi_seg_idolo:{0:"restare",1:"esplora"},
+  wi_giornalista_mercato:{0:"restare",1:"esplora"},wi_procuratore:{0:"esplora",1:"partire"},wi_procuratore_push:{0:"ruolo",1:"frena"},
+  wi_prestito_inverno:{1:"restare"}};
+function volonta769(p){try{if(!p)return null;const now=absW154(p);let b=null;
+  const metti=(v,a,f)=>{if(!v||!a||a>now)return;if(!b||a>=b.a)b={v,a,f};};
+  const note=(p.agent&&p.agent.memory&&Array.isArray(p.agent.memory.note))?p.agent.memory.note:[];
+  note.forEach(n=>{if(n&&n.k==="decisione"&&n.s&&n.w)metti(n.v,((n.s-1)*38)+n.w,"procuratore");});
+  const m=p.impMem||{};for(const id in IMP_VOL769){const o=m[id];if(o&&o.c!=null&&o.c>=0&&IMP_VOL769[id][o.c])metti(IMP_VOL769[id][o.c],o.a,id);}
+  const d=p.dich769;if(d&&d.v&&d.a)metti(d.v,d.a,d.f||"dichiarazione");
+  if(!b||now-b.a>FIN769)return null;return b;}catch(_e){return null;}}
+/* la ragione per cui un procuratore forza: il contratto scade, sei sottopagato, sei in lista, o gli hai chiesto tu di farti contare */
+function anni769(p){const c=(p&&p.contract)||{};if(c.expiresAtSeason!=null)return c.expiresAtSeason-((p.season)||1);return c.years!=null?+c.years:9;}
+function spinta769(p){try{const v=volonta769(p);
+  if(v&&(v.v==="restare"||v.v==="esplora"||v.v==="frena"))return false;/* esplora: «giro il tuo nome con discrezione, senza forzare» */
+  if(v&&(v.v==="ruolo"||v.v==="partire"))return true;
+  if(p.transferListed)return true;
+  if(anni769(p)<=1)return true;
+  const wage=(p.contract&&+p.contract.wage)||0;
+  return typeof _sottopagato378==="function"&&_sottopagato378(+p.value||0,wage);}catch(_e){return false;}}
+const restare769=(p)=>{const v=volonta769(p);return !!(v&&v.v==="restare");};
+/* la sosta per le nazionali e' una settimana di sosta vera, non una settimana qualunque senza partita */
+const sosta769=(p)=>{try{const S=(typeof SOSTE723!=="undefined")?SOSTE723:[9,19,28,35];return S.indexOf(p.week||1)>=0;}catch(_e){return false;}};
+/* il compleanno e' quello della carriera (stessa formula dell'evento di vita vita_compleanno) */
+const bday769=(p)=>((p.week||1)%38)===(((typeof hashStr==="function"?Math.abs(hashStr((p.name||"eroe")+"_bday")):7)%30)+3);
+if(typeof window!=="undefined"){window.__CPM_VOL769=(p)=>({vol:volonta769(p),spinta:spinta769(p),restare:restare769(p)});}
+
 /* ========================================
    SPRINT 24 — B: OGNI SETTIMANA CONTA (IMPULSI)
 ======================================== */
@@ -499,7 +537,7 @@ const WEEKLY_IMPULSES=[
     {txt:"❤️ Lo pago io",ef:{bank:-25000,popularity:12,morale:8}},
     {txt:"🤝 Partecipo solo all'evento",ef:{popularity:4}},
   ]},
-  {id:"wi_procuratore_push",cat:"tensione",cond:p=>!!p.hasAgent&&_mktOk(p)/* [7.161.0 M1] «il tuo agente» solo se ce l'hai · [collaudo PO «assurdo a poche settimane dal ritiro»] mai a chi ha annunciato l'addio */,txt:"Il tuo agente vuole forzare: «Faccio uscire il tuo nome sui giornali, il club capirà che vali di più».",choices:[
+  {id:"wi_procuratore_push",cat:"tensione",cond:p=>!!p.hasAgent&&_mktOk(p)&&(no769()||spinta769(p))/* [giro 769] forza solo se c'e' una ragione e mai dopo che gli hai detto che stai bene qui */ /* [7.161.0 M1] «il tuo agente» solo se ce l'hai · [collaudo PO «assurdo a poche settimane dal ritiro»] mai a chi ha annunciato l'addio */,txt:"Il tuo agente vuole forzare: «Faccio uscire il tuo nome sui giornali, il club capirà che vali di più».",choices:[
     {txt:"📰 Dagli il via libera",ef:{value:0.25,popularity:6,coachTrust:-8}},
     {txt:"✋ Fermalo — non è il momento",ef:{coachTrust:4}},
   ]},
@@ -637,7 +675,7 @@ const WEEKLY_IMPULSES=[
     {txt:"🙏 «Scusi, farò meglio»",ef:{popularity:6,morale:-3}},
     {txt:"🚶 Vai avanti senza rispondere",ef:{morale:2}},
   ]},
-  {id:"wi_procuratore",cat:"conseguenza",cond:p=>!!p.hasAgent&&!p.transferListed&&(no377()||(_pro154(p)&&!p.loan&&_mktOk(p)&&vicino377(p)))/* [giro 377] il club interessato arriva alla prossima finestra (attesa377): l'impulso esce solo quando e' vicina, mai a chi e' in prestito o ha annunciato il ritiro */ /* [7.161.0 M1] · [7.430.0 collaudo PO «e' compatibile con la nuova funzionalita' del procuratore o e' un refuso sganciato?»] ERA SGANCIATO: prometteva un club interessato e la scelta non produceva alcun fatto. Ora esce solo se il mercato NON si sta gia' muovendo (transferListed) e «voglio muovermi ora» METTE IN LISTA davvero — lo stesso flag che il mercato legge (4142) e che alza le offerte vere */,get txt(){return no377()?"Il tuo procuratore ti dice che c'è un club interessato, ma serve pazienza.":"Il tuo procuratore ti dice che c'è un club interessato, ma serve pazienza: se ne riparla alla prossima finestra di mercato.";},choices:[
+  {id:"wi_procuratore",cat:"conseguenza",cond:p=>!!p.hasAgent&&!p.transferListed&&(no769()||!restare769(p))/* [giro 769] niente «club interessato» dal procuratore a cui hai detto che resti */&&(no377()||(_pro154(p)&&!p.loan&&_mktOk(p)&&vicino377(p)))/* [giro 377] il club interessato arriva alla prossima finestra (attesa377): l'impulso esce solo quando e' vicina, mai a chi e' in prestito o ha annunciato il ritiro */ /* [7.161.0 M1] · [7.430.0 collaudo PO «e' compatibile con la nuova funzionalita' del procuratore o e' un refuso sganciato?»] ERA SGANCIATO: prometteva un club interessato e la scelta non produceva alcun fatto. Ora esce solo se il mercato NON si sta gia' muovendo (transferListed) e «voglio muovermi ora» METTE IN LISTA davvero — lo stesso flag che il mercato legge (4142) e che alza le offerte vere */,get txt(){return no377()?"Il tuo procuratore ti dice che c'è un club interessato, ma serve pazienza.":"Il tuo procuratore ti dice che c'è un club interessato, ma serve pazienza: se ne riparla alla prossima finestra di mercato.";},choices:[
     {txt:"⏳ Aspettiamo — la pazienza paga",ef:{morale:4}},
     {txt:"📢 No, voglio muovermi ora — mettimi in lista",ef:{popularity:4,coachTrust:-5,morale:-4,transferListed:true}},
   ]},
@@ -874,7 +912,7 @@ const WEEKLY_IMPULSES=[
     {txt:"🔟 La prendo — me la merito",ef:{morale:6,popularity:5,form:-1,jerseyNum:10}},/* [giro 377] prenderla vuol dire indossarla: il numero cambia davvero (campo jerseyNum esistente) */
     {txt:"🙅 Tengo il mio numero",ef:{morale:2}},
   ]},
-  {id:"wi_sosta_nazionali",cat:"scelta",cond:p=>!((p.calendar||[]).some(m=>m&&m.week===(p.week||1)&&!m.played)),txt:"Sosta per le nazionali: puoi staccare la spina o allenarti extra col preparatore.",choices:[
+  {id:"wi_sosta_nazionali",cat:"scelta",cond:p=>!((p.calendar||[]).some(m=>m&&m.week===(p.week||1)&&!m.played))&&(no769()||sosta769(p))/* [giro 769] solo nelle settimane di sosta vera (9/19/28/35), non in ogni settimana senza partita */,txt:"Sosta per le nazionali: puoi staccare la spina o allenarti extra col preparatore.",choices:[
     {txt:"😴 Stacco e ricarico",ef:{fatigue:-10,form:-1}},
     {txt:"🏃 Lavoro sui dettagli",ef:{form:5,fatigue:4}},
   ]},
@@ -886,7 +924,7 @@ const WEEKLY_IMPULSES=[
     {txt:"👂 Ascolto la proposta",ef:{value:0.2,coachTrust:-4,morale:3}},
     {txt:"🔒 Sono concentrato qui",ef:{coachTrust:5}},
   ]},
-  {id:"wi_compleanno_tifosi",cat:"scelta",cond:p=>(p.popularity||20)>=40,txt:"È il tuo compleanno: i tifosi organizzano una festa a sorpresa fuori dallo stadio.",choices:[
+  {id:"wi_compleanno_tifosi",cat:"scelta",cond:p=>(p.popularity||20)>=40&&(no769()||bday769(p))/* [giro 769] «e' il tuo compleanno» solo nella settimana del compleanno (la stessa dell'evento di vita) */,txt:"È il tuo compleanno: i tifosi organizzano una festa a sorpresa fuori dallo stadio.",choices:[
     {txt:"🎂 Esco a salutarli tutti",ef:{popularity:7,morale:6,fatigue:3}},
     {txt:"🏠 Festeggio in famiglia",ef:{morale:5,fatigue:-3}},
   ]},

@@ -6831,6 +6831,7 @@ const getThisWeekMatchday=()=>{
       setPlayer(p=>({...p,salto323:p.salto323?{...p.salto323,aperta:_c[0]||null,coda:_c.slice(1),rifiutate:[...(p.salto323.rifiutate||[]),o.salto323.tipo]}:p.salto323}));
     }
     const ec=(typeof refuseEcho==="function")?refuseEcho(player,o):null;
+    if(!(typeof window!=="undefined"&&window.__CPM_NO_G769)&&!o.salto323)setPlayer(p=>({...p,dich769:{v:"restare",a:absW154(p),f:"offerta"}}));/* [giro 769] hai detto no a un'offerta: per qualche settimana il procuratore non ti spinge via */
     setPlayer(p=>{
       if(!ec)return p;
       const fx=ec.fx||{};
@@ -8101,6 +8102,7 @@ const getThisWeekMatchday=()=>{
                     form:clamp((p.form||70)+(ef.form||0),30,95),
                     value:Math.max(0.5,(p.value||0.8)+(ef.value||0)),
                     stats:{...p.stats,...(ef.tiro?{tiro:clamp(p.stats.tiro+(ef.tiro||0),1,99)}:{}),...(ef.mentalità?{mentalità:clamp(p.stats.mentalità+(ef.mentalità||0),1,99)}:{})},
+                    ...((!(typeof window!=="undefined"&&window.__CPM_NO_G769)&&/altre offerte di mercato/.test(coachModal.dialogue.q||"")&&opt.key!=="neu")?{dich769:{v:opt.key==="pos"?"restare":"esplora",a:absW154(p),f:"mister"}}:{})/* [giro 769] «Sono felice qui, mister» resta detto: gli impulsi non lo smentiscono */
                   }));
                   setCoachModal(m=>({...m,chosen:opt.key}));
                   setTimeout(()=>setCoachModal(null),1800);
