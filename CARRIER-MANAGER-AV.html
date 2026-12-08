@@ -24152,7 +24152,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           const _rz=(Math.random()-.5),_side=(P.playerY||50)<50?-1:1;ballArcTgtY=0.22;ballArcProf=null;/* [7.534.0 MP-1] il profilo si azzera alla testa del dispatcher: solo le famiglie che lo dichiarano (tabella GESTI) lo impostano nei rami *//* [7.215.0] default rasoterra: ogni famiglia che ha un bersaglio in altezza lo sovrascrive qui sotto */// _side: lato attaccante — usato da cross, shot_curled, header_far_post
           if(t==="penalty"){// Panenka/cucchiaio → arco molto alto; rigore normale → arco standard
             if(P.hlVariant==="penalty_panenka"){ballArcH=3.6;ballArcDur=1.10;}else{ballArcH=1.15;ballArcDur=0.62;}/* [7.213.0 revisione PO «sembra sempre un pallonetto»] apici in METRI: la traversa sta a 2.44 — un rigore che picchiava a 4.2 passava sopra la porta a metà volo. Il cucchiaio resta alto, ma 9m era una parabola da rinvio */
-            ballArcT=0;ballArcActive=true;ballArcTgtX=AWAY_GOAL_X-3+Math.random()*3;ballArcTgtZ=_rz*7;
+            ballArcT=0;ballArcActive=true;ballArcTgtX=AWAY_GOAL_X-3+Math.random()*3;ballArcTgtZ=((_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_RZ738!=null)?+window.__CPM_RZ738:_rz)*7;/* [giro 738 PO-886, solo banco] il punto del rigore lo puo' fissare la sonda (frazione di _rz, -0,5..0,5): il gioco lo sorteggia con Math.random, e senza la correzione 393 lo scarto dal palo dipende da quel sorteggio (vedi tiri-367) */
             ballArcProf=(gestoDi('penalty',P.hlVariant)||{}).prof||null;/* [7.534.0 MP-1] rigore teso, panenka a campana */
             // F6 (traiettoria del RIGORE = conseguenza della DECISIONE): q (tiro/mentalità, seedata) plasma
             //   pace+precisione. q bassa → più centrale/lento (parabile); q alta → angolato/teso. Panenka esclusa dall'altezza.
@@ -48651,7 +48651,14 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
        leggi non e' una scelta»). Ora 16/12/9: il difensore arriva ancora, ma dopo che hai letto. */
     const baseDelay0=_no221?(defDistRef.current>60?16000:defDistRef.current>35?12000:9000):_durEsit221();/* [giro 221] la stessa durata delle barre */
     const baseDelay=_no229?baseDelay0:Math.max(300,baseDelay0-Math.max(0,Date.now()-(t0Scelta210Ref.current||Date.now())));/* [giro 229] il tempo che RESTA della scelta (dopo una pausa); all'ingresso e' tutto */
+    const _seq738=_forceSeqRef.current||0;/* [giro 738 PO-886] la scena per cui il timer e' armato: vedi sotto */
     const t=setTimeout(()=>{
+      /* [giro 738 PO-886] UN TIMER DI SCELTA RISOLVE SOLO LA SUA SCENA. Misurato (tiri-367, rigore gi5 forzato su partita in corso, 3 corse
+         su 9 sotto carico): il timer della scena naturale precedente scadeva nel varco fra `__CPM_FORCE_SIT` (che rimette a falso
+         _hlActionFiredRef) e il commit di React che lo cancella, e risolveva la scena FORZATA con l'azione peggiore della scena vecchia
+         (esito «intercepted», variante cucchiaio): il rigore partiva senza la correzione 393 e usciva a 0,03-0,21 m dal palo, e la scelta
+         della sonda arrivava dopo. Solo la forzatura incrementa _forceSeqRef, quindi nel gioco non cambia nulla. Rosso __CPM_NO_G738. */
+      if((_forceSeqRef.current||0)!==_seq738&&!(typeof window!=='undefined'&&window.__CPM_NO_G738))return;
       // Find worst action (lowest success) and fail it — defender tackles
       const actions=sit.actions||[];
       if(!actions.length)return;

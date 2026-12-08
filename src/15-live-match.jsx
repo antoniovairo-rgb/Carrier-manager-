@@ -11712,7 +11712,14 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
        leggi non e' una scelta»). Ora 16/12/9: il difensore arriva ancora, ma dopo che hai letto. */
     const baseDelay0=_no221?(defDistRef.current>60?16000:defDistRef.current>35?12000:9000):_durEsit221();/* [giro 221] la stessa durata delle barre */
     const baseDelay=_no229?baseDelay0:Math.max(300,baseDelay0-Math.max(0,Date.now()-(t0Scelta210Ref.current||Date.now())));/* [giro 229] il tempo che RESTA della scelta (dopo una pausa); all'ingresso e' tutto */
+    const _seq738=_forceSeqRef.current||0;/* [giro 738 PO-886] la scena per cui il timer e' armato: vedi sotto */
     const t=setTimeout(()=>{
+      /* [giro 738 PO-886] UN TIMER DI SCELTA RISOLVE SOLO LA SUA SCENA. Misurato (tiri-367, rigore gi5 forzato su partita in corso, 3 corse
+         su 9 sotto carico): il timer della scena naturale precedente scadeva nel varco fra `__CPM_FORCE_SIT` (che rimette a falso
+         _hlActionFiredRef) e il commit di React che lo cancella, e risolveva la scena FORZATA con l'azione peggiore della scena vecchia
+         (esito «intercepted», variante cucchiaio): il rigore partiva senza la correzione 393 e usciva a 0,03-0,21 m dal palo, e la scelta
+         della sonda arrivava dopo. Solo la forzatura incrementa _forceSeqRef, quindi nel gioco non cambia nulla. Rosso __CPM_NO_G738. */
+      if((_forceSeqRef.current||0)!==_seq738&&!(typeof window!=='undefined'&&window.__CPM_NO_G738))return;
       // Find worst action (lowest success) and fail it — defender tackles
       const actions=sit.actions||[];
       if(!actions.length)return;

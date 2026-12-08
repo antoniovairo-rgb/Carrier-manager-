@@ -114,6 +114,7 @@
     "braccia-704": "node braccia-704.mjs",
     "scossa-548": "node scossa-548.mjs",
     "tiri-367": "node tiri-367.mjs",
+    "timer-738": "node timer-738.mjs",
     "portiere-688": "node portiere-688.mjs && CPM_NO_G688=1 node portiere-688.mjs",
     "festa-537": "node festa-537.mjs",
     "big-match-684": "node big-match-684.mjs",
