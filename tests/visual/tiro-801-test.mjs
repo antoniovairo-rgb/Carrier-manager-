@@ -16,6 +16,10 @@
    almeno meta' delle sue scene diverse. Il CONTRASTO e' dichiarato senza prova del rosso: nelle scene del catalogo e' sempre difensivo,
    e li' il bersaglio e' gia' deterministico (punto dell'eroe, poi resolveDefensiveOutcome); il ramo offensivo seminato non ha scene.
    Con CPM_FAM=tiri gira solo il campione del giro 801.
+   [giro 805, PO-1052] BRACCIO COSTRUZIONE: anche il ramo `build` (lato e profondita' dell'appoggio) usa lo stesso generatore, sale
+   «|build|lato805», rosso __CPM_NO_G805. Scene: gi118/2, gi140/0, gi60/2 (le sole del catalogo che armano l'arco di costruzione sul
+   banco; la costruzione-gol diventa «chance» e la consegna allo smarcato gi158/gi37 non arma l'arco di costruzione: seminate ma non
+   giudicabili qui). CPM_FAM=costruzione gira solo questo braccio; CPM_B805=g:a,... cambia il campione.
      CPM_CHROME=/opt/pw-browsers/chromium node tiro-801-test.mjs   [CPM_ROSSO=1]   [CPM_ESITO=success|fail]   [CPM_PAR=3]   [CPM_FAM=tiri] */
 import { startServer, launchBrowser, installCdnRoutes, openMatch, forceSituation, sleep, waitBallSettle } from './lib/harness.mjs';
 const ROSSO = !!process.env.CPM_ROSSO, ESITO = process.env.CPM_ESITO || 'success', PAR = +(process.env.CPM_PAR || 3);
@@ -23,15 +27,16 @@ const TIRI = [[8, 0, 'da fuori'], [3, 1, 'potenza'], [62, 1, 'di prima'], [0, 0,
 const FAM802 = [[5, 0, 'rigore', 'rigore'], [58, 2, 'rigore 2', 'rigore'], [13, 0, 'punizione diretta', 'punizione'], [14, 1, 'punizione cross alto', 'punizione'], [14, 2, 'punizione corta', 'punizione'], [15, 0, 'punizione cross basso', 'punizione'],
   [63, 2, 'cross secondo palo', 'cross'], [16, 1, 'cross arretrato', 'cross'], [16, 0, 'cross teso', 'cross'], [46, 0, 'cross primo palo', 'cross'],
   [31, 0, 'contrasto', 'contrasto'], [54, 1, 'contrasto 2', 'contrasto'], [30, 0, 'dribbling', 'dribbling'], [174, 2, 'dribbling 2', 'dribbling']];
+const FAM805 = (process.env.CPM_B805 || '118:2,140:0,60:2').split(',').map((x, i) => { const [g, a] = x.split(':').map(Number); return [g, a, 'costruzione ' + g + '/' + a, 'costruzione']; });
 // col dribbling perso il gioco non arma nessun arco (src/12 «salta l'arco di tiro»): nessun sorteggio da seminare, la famiglia non si gioca con CPM_ESITO=fail
-const SCENE = process.env.CPM_FAM === 'tiri' ? TIRI : [...TIRI, ...FAM802.filter(x => !(ESITO === 'fail' && x[3] === 'dribbling'))];
+const SCENE = process.env.CPM_FAM === 'tiri' ? TIRI : process.env.CPM_FAM === 'costruzione' ? FAM805 : [...TIRI, ...FAM802.filter(x => !(ESITO === 'fail' && x[3] === 'dribbling')), ...FAM805];
 const srv = await startServer(); const port = srv.address().port;
 const b = await launchBrowser();
 async function una([gi, ai]) {
   const page = await b.newPage({ viewport: { width: 412, height: 915 } });
   try {
     await installCdnRoutes(page);
-    await page.addInitScript(r => { window.__CPM_GLB = false; if (r) { window.__CPM_NO_G801 = 1; window.__CPM_NO_G802 = 1; } }, ROSSO);
+    await page.addInitScript(r => { window.__CPM_GLB = false; if (r) { window.__CPM_NO_G801 = 1; window.__CPM_NO_G802 = 1; window.__CPM_NO_G805 = 1; } }, ROSSO);
     await openMatch(page, port); await sleep(600);
     await forceSituation(page, gi, { settle: 400, choose: true });
     await waitBallSettle(page, { maxMs: 6000, quietMs: 600, minMs: 0, pollMs: 110 });
@@ -68,7 +73,7 @@ for (const fam in F) {
   if (!rOk) rossoOk = false;
   console.log(`${fam}: uguali ${f.u}/${giud} · diversi ${f.d} · non giudicate ${f.ciechi}${ce ? ' · CIECA' : ''}${ROSSO ? (fam === 'contrasto' ? ' · rosso non richiesto (dichiarato)' : ` · rosso ${rOk ? 'visto' : 'NON visto'} (serve >= ${soglia})`) : ''}`);
 }
-console.log(`esito ${ESITO} · braccio ${ROSSO ? 'ROSSO (__CPM_NO_G801 + __CPM_NO_G802)' : 'verde'} · scene non giudicate ${ciechi}`);
+console.log(`esito ${ESITO} · braccio ${ROSSO ? 'ROSSO (__CPM_NO_G801 + __CPM_NO_G802 + __CPM_NO_G805)' : 'verde'} · scene non giudicate ${ciechi}`);
 if (cieco) { console.log('❌ NON GIUDICATO: una famiglia senza abbastanza archi letti'); process.exit(2); }
 if (ROSSO) {
   if (rossoOk) { console.log('✅ prova del rosso riuscita: col sorteggio lato e bersaglio cambiano fra due corse della stessa scena, famiglia per famiglia'); process.exit(0); }
