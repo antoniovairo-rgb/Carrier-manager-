@@ -4873,14 +4873,14 @@ function SeasonAwardsScreen({awards,player,season,club,onContinue}){
         {/* Giovane dell'Anno + Squadra dell'Anno */}
         <div style={{display:"flex",gap:8,borderTop:"1px solid "+TH.cardBorder,paddingTop:10}}>
           {(leagueYoung||youngPlayer)?.isYoungEligible&&(
-            <div style={{flex:1,background:(leagueYoung||youngPlayer)?.playerWins?"#ede9fe":"#f8fafc",borderRadius:RAD.sm,padding:"8px 10px",border:"1px solid "+((leagueYoung||youngPlayer)?.playerWins?"#c4b5fd":TH.cardBorder)}}>
+            <div style={{flex:1,background:(leagueYoung||youngPlayer)?.playerWins?TH.bgPurple:TH.surface2,borderRadius:RAD.sm,padding:"8px 10px",border:"1px solid "+((leagueYoung||youngPlayer)?.playerWins?TH.bdPurple:TH.cardBorder)}} data-cpm="giovane-anno-scheda">
               <div style={{fontSize:FS.caption,color:TH.muted,marginBottom:2}}>💎 GIOVANE DELL'ANNO</div>
-              <div style={{fontSize:FS.caption,fontWeight:700,color:(leagueYoung||youngPlayer)?.playerWins?"#5b21b6":TH.text}}>{(leagueYoung||youngPlayer)?.winner?.name||"–"}</div>
+              <div style={{fontSize:FS.caption,fontWeight:700,color:(leagueYoung||youngPlayer)?.playerWins?TH.txPurple:TH.text}}>{(leagueYoung||youngPlayer)?.winner?.name||"–"}</div>
               <div style={{fontSize:FS.caption,color:TH.muted}}>{(leagueYoung||youngPlayer)?.winner?.goals||0}⚽ {(leagueYoung||youngPlayer)?.winner?.assists||0}🎯</div>
             </div>
           )}
           {leagueTeamOfYear&&(
-            <div style={{flex:1,background:TH.bgBlue,borderRadius:RAD.sm,padding:"8px 10px",border:"1px solid #bae6fd"}}>
+            <div style={{flex:1,background:TH.bgBlue,borderRadius:RAD.sm,padding:"8px 10px",border:"1px solid "+TH.bdBlue}}>
               <div style={{fontSize:FS.caption,color:TH.muted,marginBottom:2}}>📋 SQUADRA DELL'ANNO</div>
               <div style={{fontSize:FS.caption,fontWeight:700,color:TH.txBlue}}>Selezionato!</div>
               <div style={{fontSize:FS.caption,color:TH.muted}}>{player.name} nell'XI ideale</div>
