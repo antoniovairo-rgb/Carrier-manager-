@@ -23,7 +23,7 @@ export const PREPARA = () => {
 };
 
 /* arma la misura sul tasto trovato da `trova` (corpo di funzione che ritorna l'elemento) */
-export const ARMA = ({ trova, effetto, finestra }) => {
+export const ARMA = ({ trova, effetto, finestra, noG743 }) => {
   const T = window.__T213; let el = (new Function(trova))(); if (!el) return null;
   const vis = () => { const c = getComputedStyle(el); return [c.transform, c.filter, c.boxShadow, c.backgroundColor, c.opacity, c.outlineStyle + c.outlineColor, c.scale || ''].join('|'); };
   const lay = () => [el.offsetWidth, el.offsetHeight, el.offsetLeft, el.offsetTop].join(',');
@@ -34,9 +34,16 @@ export const ARMA = ({ trova, effetto, finestra }) => {
     .filter(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && (h === el || el.contains(h)); });
   const colpisce = () => P.map(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && (h === el || el.contains(h)); });
   /* prova d'area sintetica (non clicca): pointerdown → i punti di riposo colpiscono ancora il tasto? → pointercancel */
+  /* [giro 743 · PO-989] la prova sintetica NON deve far partire l'azione: il pad del movimento agisce su onPointerDown (React, dalla
+     radice in risalita), e il pointerdown finto consumava la mossa (misurato: pad smontato 14 ms dopo l'armo, fase hl_move → hl_choose,
+     il tocco vero cadeva sulle scelte: «tel pad (freccia)» tutto nullo). Un ascoltatore sul tasto ferma la risalita: lo strato tocco213
+     (cattura sul documento) vede la pressione, React no. Rosso CPM_NO_G743=1 / window.__CPM_NO_G743: la prova di prima. */
+  const ferma743 = e => e.stopPropagation(); const no743 = !!(window.__CPM_NO_G743 || noG743);
+  if (!no743) { el.addEventListener('pointerdown', ferma743); el.addEventListener('pointercancel', ferma743); }
   let areaSint = null; try { el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, isPrimary: true, pointerType: 'touch' }));
     areaSint = { premuto: el.getAttribute('data-premuto213'), punti: colpisce() }; el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));
     el.removeAttribute('data-premuto213'); el.removeAttribute('data-pos213'); } catch (e) {}
+  el.removeEventListener('pointerdown', ferma743); el.removeEventListener('pointercancel', ferma743);
   Object.assign(T, { el, durFot: null, tFot: null, fotEff: null, traccia: [], sostituito: 0, t0: null, tce: null, tg: null, fg: 0, fotRisc: null, dopoGestore: null, tc: null, giu: 0, click: 0, ev: [], riscontro: null, rotella: null, effetto: null, layoutMosso: false, rr: null, area: null, fot: 0,
     riposo: riposo0, lay0: lay00, punti: P.length, areaSint, layPremuto: null, par0: pr(), rect0: { l: r0.left, t: r0.top, r: r0.right, b: r0.bottom, w: r0.width, h: r0.height }, fine: false, premuto: null, txt0: document.body.innerText });
   const eff = new Function('el', effetto || 'return false');
@@ -82,7 +89,7 @@ export async function tocca(page, cdp, mobile, x, y, { tieni = 80, doppio = fals
 /* misura completa di un tasto: arma, tocca, aspetta la finestra (o l'effetto + margine), legge */
 export async function misura(page, cdp, mobile, { trova, effetto, finestra = 3500, tieni = 80, doppio = false, pausa = 90, dopo = 600 }) {
   await page.evaluate(PREPARA);
-  const info = await page.evaluate(ARMA, { trova, effetto, finestra });
+  const info = await page.evaluate(ARMA, { trova, effetto, finestra, noG743: process.env.CPM_NO_G743 === '1' });
   if (!info) return null;
   await sleep(450);/* la prova d'area sintetica ha appena premuto e rilasciato: si lascia finire la transizione di ritorno */
   await tocca(page, cdp, mobile, info.x, info.y, { tieni, doppio, pausa });
