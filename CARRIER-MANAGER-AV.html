@@ -13381,6 +13381,10 @@ function _no182nomi(){return typeof window!=='undefined'&&!!window.__CPM_NO_G182
    ADATTA203_MIN px (il minimo della scala tipografica FS) invece di farsi tagliare. Usata solo dalla barra della partita.
    Rosso __CPM_NO_G203 = come prima (sigla ritagliata). */
 const ADATTA203_MIN=12;
+/* [giro 783 · PO-1016] «NRZ NRZ»: il nome corto «Nerazzurri» (10 lettere) a 12 px entrava per 1 px di meno (54,4 contro 53,4 px a 375): la
+   spaziatura fra le lettere (0,5 px × 10) e' l'eccesso. Quando il nome corto si stringe al minimo, la spaziatura va a 0 prima di cedere alla sigla.
+   Rosso __CPM_NO_G783 = come prima. */
+function _no783(){return typeof window!=='undefined'&&!!window.__CPM_NO_G783;}
 function _no203(){return typeof window!=='undefined'&&!!window.__CPM_NO_G203;}
 /* [giro 254 · rapporto 248 dubbio 6] «FC Lyon» usciva di 0,7 px dalla casella a 360 px: la casella e' larga 40,70 px, ma
    clientWidth e scrollWidth sono INTERI e arrotondano entrambi a 41 → il controllo «scrollWidth>clientWidth+0.5» non vedeva il
@@ -13432,7 +13436,7 @@ function NomeSquadra182({team,fb,testo,style={},as="div",cpm,adatta,...rest}){
   const T=as;
   return(<T ref={ref} data-cpm={cpm||"nome-squadra-182"} data-nome182={L} data-intero182={cand[0]} data-cand182={key} data-corto296={cand.corto296>=0?cand[cand.corto296]:undefined} title={cand[0]} {...rest}
     data-corpo203={ad203&&fs203?fs203:undefined}
-    style={{...style,...(ad203&&fs203?{fontSize:fs203}:{}),overflow:"hidden",whiteSpace:"nowrap",textOverflow:rosso?"ellipsis":"clip",minWidth:0}}>{rosso?cand[0]:cand[L]}</T>);
+    style={{...style,...(ad203&&fs203?{fontSize:fs203}:{}),...(ad203&&fs203&&cand.corto296>=0&&L===cand.corto296&&!_no783()?{letterSpacing:0}:{}),overflow:"hidden",whiteSpace:"nowrap",textOverflow:rosso?"ellipsis":"clip",minWidth:0}}>{rosso?cand[0]:cand[L]}</T>);
 }
 if(typeof window!=='undefined'){window.__CPM_NOMI182={abbrevia:abbreviaSquadra182,candidati:candidatiSquadra182};}
 /* [giro 190 · PO-380a · G181-01 «consiglio tagliato coi puntini: Nessun taglio in profondita':…»] UN TESTO DI FRASI INTERE.
