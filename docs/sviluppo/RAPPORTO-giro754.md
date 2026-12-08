@@ -44,6 +44,18 @@ Prima stesura scartata, misurata: chiudere appena il post-arco e' cominciato las
 | `mappa-unica` | ✅ |
 | build-src + check-src | ✅ |
 | trenino del giro su GitHub (corsa 47988866184) | **non giocato**: 0 posti, 18 macchine su 18 al treno di notte. Ritentato col push del rapporto (vedi sotto) |
+| **trenino del giro su GitHub (corsa 47991424222, rilanciata a mano, commit 1a5fc2a1)** | portiere-525 ✅ 1925 s, ma **le partite restano TUTTE fermate dal tetto**: verde 8 su 8 (minuto mediano 38, hl_result mediana 386 s), rosso 4 su 4 (minuto 40, 401 s). Verde 0 difetti su 3 parate, rosso tuffo prima del tiro in 1 |
+
+## Esito sul runner: NON basta
+Sul banco la chiusura porta la partita al 90' in ~400-460 s; sul runner, con la stessa chiusura accesa, in 540 s si arriva al minuto
+**38-40**. Il runner gioca circa 4-5 volte piu' piano del banco (anche il gioco fluido: una partita intera sul banco tiene ~120 s di
+`playing`). La parte d'attesa che ho tolto e' reale ma piccola rispetto a questo divario: il difetto vero e' la velocita' della scena
+sul runner con quattro pagine GLB accese, la stessa famiglia del giro 752 (braccio PC di lentezza-540 ×2,64 su GitHub).
+Il guardiano resta giudicabile (3 parate nel verde, rosso visto), ma gioca un terzo di partita.
+
+Strade per il giro dopo (non provate, stime): (1) sul runner `CPM_PAR=2` (due pagine per macchina): se il collo e' il disegno senza
+scheda grafica le partite si allungano meno, ma il guardiano raddoppia i gruppi; (2) aspettare l'esito del 752 sulla causa comune;
+(3) dichiarare il tetto in minuti di gioco invece che in secondi (decisione tua: alzerebbe la durata del guardiano sul treno).
 
 ## Cosa NON posso confermare
 - Che sul runner tutte le partite stiano sotto 540 s: il banco con lo stesso carico dice si' (460 s contro un taglio a 541), ma il runner
