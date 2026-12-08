@@ -87,7 +87,7 @@ let fonti = [], visti = 0, partite = 1;
 const raccogli = async () => {
   try {
     const d = await page.evaluate(() => ({ f: (window.__CPM_BJ478 || []).slice(), n: window.__CPM_BJN478 || 0 }));
-    fonti = fonti.concat(d.f); visti += d.n;
+    fonti = fonti.concat(d.f); vPag = vPag.concat(d.f); visti += d.n;
   } catch (_e) {}
 };
 /* [giro 691 PO-831] L'ANELLO SI LEGGE SCENA PER SCENA, NON «LA CHIAVE PIU' ALTA». Misurato (traccia delle finestre lette): gli
@@ -98,9 +98,14 @@ const raccogli = async () => {
    Le coppie si abbinano al varco qui in node: il varco si svuota a ogni lettura (tetto di 300 voci per pagina) e le sue voci
    restano in `vPag` finche' la pagina non si riapre (il tempo `t` riparte da zero a ogni navigazione). */
 let lastK = -1, vPag = [];
+const NO_G748 = process.env.CPM_NO_G748 === '1';
+const buchi748 = [], piccoli748 = [], orfani748 = [];
+/* [giro 748 PO-898] ogni voce del varco che nessuna coppia dell'anello ha preso e' un «orfano»: lo si dice con la sua scena e il
+   suo motivo, invece di lasciare la differenza fra i due conti senza spiegazione (giro 691: 30 contro 25). */
+const orfani = () => { for (const v of vPag) if (!v._ab748 && !v._or748) { v._or748 = 1; orfani748.push({ partita: partite, sk: v.sk, t: v.t, d: v.d, src: v.src, ph: v.ph, mask: !!v.mask, nascosto: !!v.nascosto, piccola: piccoli748.some(p => p.partita === partite && p.k === v.sk) }); } };
 const leggiAnello = async (finale) => {
   let r = null;
-  try { r = await page.evaluate(([SOGLIA, GAP, lastK, finale]) => {
+  try { r = await page.evaluate(([SOGLIA, GAP, lastK, finale, NO748]) => {
     const vv = (window.__CPM_BJ478 || []).splice(0);
     const snap = window.__CPM_WATCH_SNAP && window.__CPM_WATCH_SNAP();
     if (!snap || !snap.samples || !snap.samples.length) return { vv, gruppi: [] };
@@ -113,19 +118,26 @@ const leggiAnello = async (finale) => {
       for (let i = 1; i < W.length; i++) {
         const a = W[i - 1], b2 = W[i], dt = (b2.t - a.t) / 1000;
         /* ⚠️ IL PALLONE NELL'ANELLO SI CHIAMA `x,y,z` — NON `bx,bz` (lezione della prima stesura: zero salti finti). */
-        if (dt <= 0 || dt > GAP || a.x == null || b2.x == null) continue;/* [giro 691] GAP 0,5 s; 2 s col rallentamento: un fotogramma lungo non e' un buco della registrazione */
+        if (dt <= 0 || a.x == null || b2.x == null) continue;
         const d = Math.hypot(b2.x - a.x, (b2.z - a.z) || 0);
-        if (d >= SOGLIA) out.push({ d: +d.toFixed(1), dt: Math.round(dt * 1000), ta: a.t, tb: b2.t, x: +b2.x.toFixed(1), z: +(b2.z || 0).toFixed(1), fa: a.f | 0, fb: b2.f | 0, hx: +(b2.hx || 0).toFixed(1), ws: b2.ws | 0 });
+        /* [giro 748 PO-898] IL PRIMO FOTOGRAMMA 3D DELLA PARTITA DURA PIU' DI MEZZO SECONDO. La coppia oltre GAP (0,5 s; 2 s col
+           rallentamento) veniva scartata come «buco della registrazione»; ma il primo fotogramma della prima scena di ogni partita
+           (shader e corpi da preparare) dura 0,6-1,5 s di parete, e la consegna d'apertura sta proprio li': il varco la contava,
+           l'anello no (5 su 5 partite al giro 691, una per partita). Ora la coppia lunga si porta in node marcata `oltre` e li' si
+           tiene solo se il varco ha una voce dentro la sua finestra (= e' un fotogramma solo, giudicato come gli altri); senza voce
+           resta un buco, contato e stampato. Rosso `CPM_NO_G748=1` = scarto di prima. */
+        if (dt > GAP && (NO748 || d < SOGLIA)) continue;
+        if (d >= SOGLIA) out.push({ oltre: dt > GAP ? 1 : 0, d: +d.toFixed(1), dt: Math.round(dt * 1000), ta: a.t, tb: b2.t, x: +b2.x.toFixed(1), z: +(b2.z || 0).toFixed(1), fa: a.f | 0, fb: b2.f | 0, hx: +(b2.hx || 0).toFixed(1), ws: b2.ws | 0 });
       }
       gruppi.push({ k, n: W.length, t0: Math.round(W[0].t), t1: Math.round(W[W.length - 1].t), out });
     }
     return { vv, gruppi };
-  }, [SOGLIA, DT691 ? 2 : 0.5, lastK, finale]); } catch (_e) { return; }
+  }, [SOGLIA, DT691 ? 2 : 0.5, lastK, finale, NO_G748]); } catch (_e) { return; }
   if (!r) return;
   fonti = fonti.concat(r.vv); vPag = vPag.concat(r.vv);
   for (const g of r.gruppi) {
-    lastK = Math.max(lastK, g.k); letture.push({ k: g.k, n: g.n, t0: g.t0, t1: g.t1, finale });
-    if (g.n < 8) continue;
+    lastK = Math.max(lastK, g.k); letture.push({ k: g.k, n: g.n, t0: g.t0, t1: g.t1, finale, partita: partite });
+    if (g.n < 8) { piccoli748.push({ k: g.k, n: g.n, partita: partite }); continue; }
     for (const c of g.out) {
       /* [giro 691 PO-831] IL TEMPO NELLA COPPIA. L'anello scrive il pallone in TESTA al fotogramma (prima degli scrittori), il varco
          lo giudica in CODA allo stesso fotogramma: la coppia a→b e' il moto del fotogramma che inizia in a, e il varco di quel
@@ -133,12 +145,14 @@ const leggiAnello = async (finale) => {
          di scena, non su quello di parete), lo scrittore e lo stato dell'arco (lunghezza `al`, durata `ad`). */
       const V = vPag.filter(v => v.t >= c.ta - 1 && v.t < c.tb && (v.sk == null || v.sk === g.k));
       const v = V.length ? V[V.length - 1] : null;
+      if (c.oltre && !v) { buchi748.push({ scena: g.k, partita: partite, d: c.d, dt: c.dt }); continue; }
+      for (const x of V) x._ab748 = 1;
       salti.push({ scena: g.k, partita: partite, ...c, ta: Math.round(c.ta), tb: Math.round(c.tb), nv: V.length,
         v: v ? { d: v.d, t: v.t, src: v.src, tutti: v.tutti, dts: v.dt, ar: v.ar, al: v.al, ad: v.ad, aT: v.aT, aT0: v.aT0, mask: !!v.mask, nascosto: !!v.nascosto, ph: v.ph, prima: v.prima || null } : null });
     }
   }
 };
-const riapri = async () => { await leggiAnello(true); await raccogli(); await openMatch(page, port, { skipLoadAll: true }); await sleep(700); partite++; lastK = -1; vPag = []; };
+const riapri = async () => { await leggiAnello(true); await raccogli(); orfani(); await openMatch(page, port, { skipLoadAll: true }); await sleep(700); partite++; lastK = -1; vPag = []; };
 
 let secchi = 0, scene = 0, tasti = 0, attese = 0;
 const NO_G446 = process.env.CPM_NO_G446 === '1';
@@ -196,9 +210,10 @@ while (scene < TARGET && Date.now() - t0run < BUDGET_MS) {
    riassegnazione secca del pallone e letto a fine fotogramma, con lo stato dello stacco nero. */
 await leggiAnello(true);
 await raccogli();/* ultima raccolta: quella della partita in corso, che nessuna riapertura ha svuotato */
+orfani();
 await b.close(); srv.close();
 
-if (process.env.CPM_DUMP691) { const fs = await import('node:fs'); fs.writeFileSync(process.env.CPM_DUMP691, JSON.stringify({ salti, fonti, letture }, null, 1)); }
+if (process.env.CPM_DUMP691) { const fs = await import('node:fs'); fs.writeFileSync(process.env.CPM_DUMP691, JSON.stringify({ salti, fonti, letture, orfani: orfani748, buchi: buchi748, piccoli: piccoli748 }, null, 1)); }
 const bit = f => [(f & 1) ? 'arco' : '', (f & 2) ? 'post-arco' : '', (f & 4) ? 'build-up' : '', (f & 8) ? 'in-scena' : '', (f & 16) ? 'STACCO' : ''].filter(Boolean).join('+') || '—';/* [giro 691] il bit 16 (maschera di taglio, 7.528) non veniva stampato: l'elenco diceva «in-scena» anche per i salti dentro lo stacco */
 /* [giro 691 PO-831] SALTO VERO O VELOCITA' × INTERVALLO. Ogni coppia dell'anello porta il suo tempo di parete (ta→tb) e, dal varco
    dello stesso fotogramma, il tempo di SCENA (`dts`, quello con cui il gioco muove il pallone) e lo scrittore. Il passo che lo
@@ -270,8 +285,16 @@ console.log(`\ncopertura: ${scene}/${TARGET} scene giocate su ${partite} partite
   if (estranei.length) motivi.push(`${estranei.length} salti veri SCOPERTI (${estranei.slice(0, 4).map(s => `${s.d}u ${s.v ? s.v.src : '?'}`).join(', ')})`);
   if (ng.length) motivi.push(`${ng.length} coppie senza il varco del loro fotogramma (non giudicate)`);
   if (SALTO691 && !prove) motivi.push('salto provocato non visto');
+  /* [giro 748 PO-898] anello e varco devono contare gli stessi salti: un orfano >=6 u (fuori dalle prove) e' un salto che la
+     separazione non ha giudicato. */
+  const orf = orfani748.filter(o => o.d >= 6 && !(SALTO691 && /prova274/.test(o.src || '')));
+  console.log(`\n=== anello e varco [giro 748]: ${fonti.length} voci del varco · ${fonti.length - orfani748.length} prese da una coppia dell'anello · orfani ${orfani748.length} (>=6 u fuori dalle prove: ${orf.length}) · coppie lunghe tenute perche' il varco le copre ${salti.filter(x => x.oltre).length} · buchi senza varco ${buchi748.length} · scene sotto 8 campioni ${piccoli748.length}${NO_G748 ? ' · BRACCIO ROSSO CPM_NO_G748 (scarto di prima)' : ''} ===`);
+  for (const o of orfani748.slice(0, 10)) console.log(`  orfano: partita ${o.partita} · scena ${o.sk} · ${o.d}u ${o.src} · ${o.ph} · t ${o.t} · ${o.piccola ? 'scena sotto 8 campioni' : 'nessuna coppia nella sua finestra'}${o.mask || o.nascosto ? ' · dentro lo stacco' : ' · SCOPERTO'}`);
+  if (orf.length) motivi.push(`${orf.length} voci del varco senza coppia dell'anello (orfani, giro 748)`);
+  /* guardiano `aperture-748`: il caso deve essersi presentato (almeno un primo fotogramma lungo coperto dal varco), o il verde non dice niente */
+  if (process.env.CPM_G748 === '1' && !NO_G748 && !salti.some(x => x.oltre)) motivi.push('nessuna coppia lunga coperta dal varco: il caso del giro 748 non si e\' presentato (non giudicato)');
   if (DT691 && vel < 5) motivi.push('tempo di scena reale con meno di 5 coppie di velocita\' × intervallo (' + vel + '): la provocazione non ha provocato');
-  if (motivi.length) { console.log(`\ncopertura: ${scene}/${TARGET} scene · ${visti} fotogrammi visti`); console.log(`❌ SEPARAZIONE [giro 691]: ${motivi.join(' · ')}${NO_G691 ? ' · BRACCIO ROSSO CPM_NO_G691' : ''}`); process.exit(1); }
+  if (motivi.length) { console.log(`\ncopertura: ${scene}/${TARGET} scene · ${visti} fotogrammi visti`); console.log(`❌ SEPARAZIONE [giro 691]: ${motivi.join(' · ')}${NO_G691 ? ' · BRACCIO ROSSO CPM_NO_G691' : ''}${NO_G748 ? ' · BRACCIO ROSSO CPM_NO_G748' : ''}`); process.exit(1); }
   console.log(`separazione [giro 691] ✅ salti veri scoperti fuori dalle prove: 0 · non giudicate: 0${SALTO691 ? ` · prove viste ${prove}` : ''}${DT691 ? ` · coppie di velocita' × intervallo ${vel}` : ''}`); }
 if (!visti) { console.log('❌ CIECO: il varco non ha guardato nessun fotogramma — la misura non esiste, non e\' un «nessun salto»'); process.exit(2); }
 if (scene < MIN_SCENE) { console.log(`❌ COPERTURA INSUFFICIENTE: ${scene} scene su un minimo di ${MIN_SCENE} — «nessun salto» su cosi' poco non e' un risultato`); process.exit(2); }
