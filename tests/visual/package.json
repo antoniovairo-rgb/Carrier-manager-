@@ -756,6 +756,8 @@
     "parata-710": "node parata-710.mjs",
     "tuffo-719": "node tuffo-719.mjs",
     "misura-710": "node misura-710.mjs",
+    "tiri-726": "node tiri-726.mjs",
+    "misura-726": "node misura-726.mjs",
     "riserva-103": "node riserva-103.mjs",
     "riserva-104": "node riserva-104.mjs",
     "consegna-103": "node consegna-103.mjs",
