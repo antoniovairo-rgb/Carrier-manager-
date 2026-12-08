@@ -36,6 +36,12 @@ const OSSERVA = () => {
   const cl = () => (window.__CPM_CLOCK ? window.__CPM_CLOCK() : (window.__CPM_BALL3 ? ((window.__CPM_BALL3() || {}).c | 0) : null));
   const sc = () => { const x = window.__CPM_SCORE && window.__CPM_SCORE(); return x ? [x.home | 0, x.away | 0] : null; };
   let ult = '', fP = null, sceneDopo10 = 0, sceneDopo50 = 0;
+  /* [giro 789 · PO-999] il tratto 3 e' il tempo fra il tocco 3 e il tocco 4. Misurato su main (seme 7300, banco): tocco 3 al 50', scena d'apertura dinamica
+     (_finestra879, non quella del calendario __CPM_HLTIMES) gia' al 51' → tocco 4 un minuto dopo, ~3 s di parete di cui quasi nessun campione in «playing»
+     (in salienti un minuto dura ~30 ms): «velo - campo -». Non e' il gioco: la sonda ASPETTAVA un tratto lungo invece di provocarlo. Ora il tocco 4 aspetta
+     la prima scelta con almeno 6 minuti di gioco fluido in salienti dopo il tocco 3 (pl789 = minuti distinti campionati in «playing»); le scene
+     intermedie passano da sole, come fra i tocchi 1 e 2. */
+  let pl789 = 0, mUlt789 = null;
   const tocca = (n) => { const b = document.querySelector('[data-cpm="salienti476"]'); const f = window.__CPM_PHASE ? window.__CPM_PHASE() : null;
     if (!b) { O.err.push('pulsante assente al tocco ' + n + ' (fase ' + f + ')'); return false; }
     const r = b.getBoundingClientRect(); const pr = { n, f, min: cl(), score: sc(), modoPrima: b.getAttribute('data-modo'), etichetta: (b.getAttribute('aria-label') || ''), area: [Math.round(r.width), Math.round(r.height)], t: performance.now() };
@@ -46,11 +52,12 @@ const OSSERVA = () => {
     const f = window.__CPM_PHASE ? window.__CPM_PHASE() : null, m = cl(), s = sc();
     const k = f + '|' + m + '|' + (s ? s.join('-') : '');
     if (k !== ult) { ult = k; O.serie.push([performance.now() | 0, f, m, s ? s[0] : null, s ? s[1] : null, !!document.querySelector('[data-cpm="solo-166-velo"]'), !!document.querySelector('[data-cpm="campo2d"]')]); }
+    if (O.piano === 3 && f === 'playing' && m != null && m !== mUlt789) { mUlt789 = m; pl789++; }
     if (f !== fP) { if (f === 'hl_intro' && m > 10) sceneDopo10++; if (f === 'hl_intro' && m > 50) sceneDopo50++; fP = f; }
     if (O.piano === 0 && f === 'playing' && m >= 10) { if (tocca(1)) O.piano = 1; else O.piano = 9; }
     else if (O.piano === 1 && f === 'hl_intro' && sceneDopo10 >= 1) { if (tocca(2)) O.piano = 2; else O.piano = 9; }
     else if (O.piano === 2 && f === 'playing' && m >= 50) { if (tocca(3)) O.piano = 3; else O.piano = 9; }
-    else if (O.piano === 3 && f === 'hl_choose' && sceneDopo50 >= 1) { if (tocca(4)) O.piano = 4; else O.piano = 9; }
+    else if (O.piano === 3 && f === 'hl_choose' && sceneDopo50 >= 1 && pl789 >= 6) { if (tocca(4)) O.piano = 4; else O.piano = 9; }
     if (f === 'ended') clearInterval(iv);
   } catch (e) { O.err.push(String(e && e.message || e).slice(0, 120)); } }, 5);
 };
@@ -67,7 +74,7 @@ async function partita({ rosso = false, tocchi = false, foto = false } = {}) {
       F.push({ nome: '2d', file: path.join(FOTO, '476-2d-pulsante.png'), quando: s => s.f === 'playing' && !s.v && s.m >= 8 && s.m < 10 });
       F.push({ nome: 'hl', file: path.join(FOTO, '476-dopo-tocco-highlight.png'), quando: s => { if (s.f === 'hl_choose' && s.m > 10 && s.m < 50) { fotoS = s.m; return true; } return false; } });
       F.push({ nome: 'ritorno', file: path.join(FOTO, '476-ritorno-2d.png'), quando: s => fotoS != null && s.f === 'playing' && !s.v && s.m >= fotoS + 3 && s.m < 50 }); }
-    r = await gioca166(A.page, 'intera', { seme: SEME, tetto: +(process.env.CPM_G476_TETTO || 1500000), fermaAlMinuto: rosso ? 20 : 0, foto: F.length ? F : null });
+    r = await gioca166(A.page, 'intera', { seme: SEME, tetto: +(process.env.CPM_G476_TETTO || 1500000), fermaAlMinuto: rosso ? 20 : (+process.env.CPM_G476_MISURA || 0), foto: F.length ? F : null });
     if (tocchi) O = await A.page.evaluate(() => window.__O476 || null).catch(() => null);
     if (!rosso) r.area = O && O.tocchi.length ? O.tocchi[0].area : null;
   } finally { try { await A.b.close(); } catch (e) {} try { A.srv.close(); } catch (e) {} }
@@ -121,6 +128,11 @@ function giudica(R, P, rosso) {
 
 const t0 = Date.now();
 console.log(`Giro 476 · passaggio 2D <-> salienti · partita «${NOME}» seme ${SEME} · 390x844 tocco · GLB acceso`);
+/* [giro 789] CPM_G476_MISURA=<minuto>: SOLO la passata con i quattro tocchi, fermata a quel minuto; stampa i tocchi e i campioni «playing» di ogni tratto, senza giudicare */
+if (process.env.CPM_G476_MISURA) { const M = await partita({ tocchi: true }); const O = M.O || { tocchi: [], serie: [] }, T = O.tocchi || [];
+  console.log('MISURA tocchi', JSON.stringify(T.map((t, i) => { const t1 = T[i + 1] ? T[i + 1].t : Infinity; const seg = O.serie.filter(x => x[0] > t.t && x[0] <= t1 && x[1] === 'playing'); return { n: t.n, f: t.f, min: t.min, dopo: t.dopo && t.dopo.f, playing: seg.length, minuti: seg.length ? [seg[0][2], seg[seg.length - 1][2]] : null, passo: passo(O.serie, t.t + 1, t1) }; })));
+  { const q = []; let u = ''; for (const x of O.serie) if (x[0] > (T[2] ? T[2].t : 1e12) && x[1] !== u) { u = x[1]; q.push(x[1] + '@' + x[2]); } console.log('MISURA fasi dopo il tocco 3', q.join(' ')); }
+  console.log('MISURA fine', O.serie.length, 'campioni · minuto max', M.r.minMax, (M.r.note || []).join('|')); process.exit(0); }
 const R = await partita({}); console.log(`  riferimento: finita ${R.r.finita} · ${R.r.ev.length} voci · ${JSON.stringify(R.r.score)} · ${Math.round((R.r.tPartita || 0) / 1000)} s ${(R.r.note || []).join(' | ')}`);
 const P = await partita({ tocchi: true, foto: true }); console.log(`  con i passaggi: finita ${P.r.finita} · ${P.r.ev.length} voci · ${JSON.stringify(P.r.score)} · ${Math.round((P.r.tPartita || 0) / 1000)} s ${(P.r.note || []).join(' | ')}`);
 const Q = await partita({ rosso: true, tocchi: true }); console.log(`  rosso: fermata al ${Q.r.minMax}' ${(Q.r.note || []).join(' | ')}`);
