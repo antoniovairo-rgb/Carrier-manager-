@@ -1,0 +1,48 @@
+name: Lentezza del runner (giro 832)
+# [giro 832, PO-1074] Misura SOLO a mano (workflow_dispatch, mai sui push): cosa costa il runner ubuntu-latest (la macchina del treno).
+# Lancia tests/visual/misura-832.mjs (host · micro-prove di pagina · partita vera · rete). Nessuna scrittura nel repo.
+on:
+  workflow_dispatch:
+    inputs:
+      durata_s:
+        description: 'secondi di gioco misurato'
+        default: '40'
+      cpu:
+        description: 'CPU a cui legare il browser con taskset (vuoto = tutte)'
+        default: ''
+permissions:
+  contents: read
+jobs:
+  misura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dipendenze di tests/visual
+        working-directory: tests/visual
+        run: npm install --no-audit --no-fund
+      - name: Chromium
+        working-directory: tests/visual
+        run: |
+          npx playwright install --with-deps chromium
+          chrome=$(node -e "import('playwright').then(m=>console.log(m.chromium.executablePath()))")
+          test -x "$chrome"
+          echo "CPM_CHROME=$chrome" >> "$GITHUB_ENV"
+      - name: Misura (tre giri, per vedere la variazione fra una corsa e l'altra)
+        working-directory: tests/visual
+        run: |
+          pre=""; if [ -n "${{ inputs.cpu }}" ]; then pre="taskset -c ${{ inputs.cpu }}"; fi
+          for g in 1 2 3; do
+            echo "=== giro $g ==="
+            blocchi="micro,gioco"; if [ "$g" = 1 ]; then blocchi="host,micro,gioco"; fi
+            $pre node misura-832.mjs "${{ inputs.durata_s }}" "$blocchi" | tee -a ../../m832.txt || true
+          done
+          grep '^M832' ../../m832.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m832
+          path: m832.txt
