@@ -1,0 +1,16 @@
+  gi5 sk 20005 · hl_result · esito · salto  11.9 u · nero 0 · animazione -1/0 ms · attesa 150 ms · richieste 1 · fotogramma 75 ms · SCOPERTO
+  gi6 sk 30006 · hl_choose · scena · salto  19.8 u · nero 0 · animazione 0/340 ms · attesa 156 ms · richieste 1 · fotogramma 80 ms · SCOPERTO
+  gi6 sk 30006 · hl_result · esito · salto  21.8 u · nero 0 · animazione 0/340 ms · attesa 163 ms · richieste 1 · fotogramma 85 ms · SCOPERTO
+  gi7 sk 40007 · hl_result · esito · salto   8.7 u · nero 0 · animazione 0/340 ms · attesa 125 ms · richieste 1 · fotogramma 59 ms · SCOPERTO
+  gi9 sk 50009 · hl_result · esito · salto     9 u · nero 0 · animazione 0/340 ms · attesa 124 ms · richieste 1 · fotogramma 57 ms · SCOPERTO
+  gi12 sk 70012 · hl_result · esito · salto  11.2 u · nero 0 · animazione -1/0 ms · attesa 192 ms · richieste 1 · fotogramma 89 ms · SCOPERTO
+  gi14 sk 90014 · hl_choose · scena · salto  28.6 u · nero 0 · animazione 0/340 ms · attesa 158 ms · richieste 1 · fotogramma 70 ms · SCOPERTO
+  gi14 sk 90014 · hl_result · esito · salto  17.1 u · nero 0 · animazione 0/340 ms · attesa 132 ms · richieste 1 · fotogramma 58 ms · SCOPERTO
+  gi15 sk 100015 · hl_result · esito · salto   7.8 u · nero 0 · animazione 0/340 ms · attesa 162 ms · richieste 1 · fotogramma 75 ms · SCOPERTO
+  gi5 sk 130005 · hl_result · esito · salto  11.9 u · nero 0 · animazione 0/340 ms · attesa 133 ms · richieste 1 · fotogramma 62 ms · SCOPERTO
+  gi6 sk 140006 · hl_result · esito · salto    23 u · nero 0 · animazione -1/0 ms · attesa 164 ms · richieste 1 · fotogramma 51 ms · SCOPERTO
+  gi7 sk 150007 · hl_choose · scena · salto  12.7 u · nero 0 · animazione 0/340 ms · attesa 149 ms · richieste 1 · fotogramma 68 ms · SCOPERTO
+  gi11 sk 170011 · hl_result · esito · salto  11.6 u · nero 0 · animazione 0/340 ms · attesa 161 ms · richieste 1 · fotogramma 70 ms · SCOPERTO
+  gi14 sk 200014 · hl_result · esito · salto  17.1 u · nero 0 · animazione 0/340 ms · attesa 160 ms · richieste 1 · fotogramma 70 ms · SCOPERTO
+
+scatti dopo attesa 14 · SCOPERTI 14 · scene 22 · partite 1 · BRACCIO ROSSO (120 ms di parete) · errori 0

@@ -1,0 +1,11 @@
+
+=== 14 snap di camera su 8 scene (soglia 6u, CPU 4x) ===
+  scena  · 14 snap · 12 oltre soglia · 3 immediati · 0 SCOPERTI al nero vero (0 dei quali «coperti» per la maschera di parete) · salto max 62.5u
+  attese (792/797) · 1 scatti dopo attesa · 1 oltre soglia · 0 SCOPERTI · sotto la maschera 1
+   sc1 · 30.8u · scena · hl_move/— · maschera=true · nero 1 · animazione 250/932 ms · fotogramma 145 ms
+   sc2 · 27.6u · scena · hl_move/— · maschera=true · nero 1 · animazione 217/1085 ms · fotogramma 114 ms
+   sc3 · 32.7u · scena · hl_move/— · maschera=true · nero 1 · animazione 200/887 ms · fotogramma 100 ms
+   sc5 attesa (sotto maschera) · 43u · nero 1 · animazione 333/1200 · attesa 699 ms · richieste 2
+
+✅ PASS — 4 salti oltre soglia giudicati (3 immediati, 1 dopo attesa), tutti sotto il nero vero (>= 0,9).
+EXIT 0
