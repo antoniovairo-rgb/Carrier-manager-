@@ -137,7 +137,7 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-1045 | 08/12 14:50 | dal giro 799 (voce nuova): un controllo che segnali subito gli identificatori non definiti nei blocchi estratti dal sorgente (come _CPM_TEST nel sandbox di data-coherence) | controlli (gate) | IN CODA · n° 17 | in coda | — | — | RAPPORTO-giro799 |
 | PO-1046 | 08/12 15:06 | dal giro 798 (voce nuova): in gi38, con le scene forzate una dopo l'altra, cambia il punto stesso del compagno (succedeva già prima del 798) | difetto (partita, determinismo) | IN CODA · n° 2 | in coda | — | — | RAPPORTO-giro798 |
 | PO-1047 | 08/12 15:23 | dal giro 801 (voce nuova): rigore, punizione, cross, contrasto e dribbling prendono ancora il lato da un Math.random non seminato | difetto (partita, determinismo) | IN CORSO · giro 802 | in coda | — | — | RAPPORTO-giro801 |
-| PO-1048 | 08/12 15:30 | dalla madre (banco della 7.999.277): assist-nome-98 coi semi di default ha il verde D1 sotto il pavimento (3 assist con ricevente nominato, pavimento 4) e 8 assist accreditati al compagno sbagliato su «Servi X libero» / «Uno-due» / «Proteggi e scarica» | controlli (sonda) + da verificare nel gioco | IN CODA · n° 18 | in coda | — | — | banco della madre 08/12 |
+| PO-1048 | 08/12 15:30 | dalla madre (banco della 7.999.277): assist-nome-98 coi semi di default ha il verde D1 sotto il pavimento (3 assist con ricevente nominato, pavimento 4); il braccio rosso boccia come deve | controlli (sonda) | IN CODA · n° 18 | in coda | — | — | banco della madre 08/12 |
 
 ## Idee da riprendere (30)
 
