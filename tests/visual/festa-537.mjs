@@ -29,6 +29,7 @@
    e al fischio >= 7 e avversario quello dello scenario. COPERTURA del verde: anche un big match VINTO con la festa a schermo.
    SECONDO ROSSO (CPM_ROSSO=733 → window.__CPM_NO_G733=1, solo ?cpmtest=1): la festa ignora il peso della partita; si gioca SOLO sui «b:N»
    finche' un big match vinto senza prestazione super resta senza festa — il guardiano deve vederlo.
+   [giro 815 PO-1059] Dopo la 7.999.278 i semi b:1-8 non davano piu' alcun big match vinto (bracci «big» non giudicati): misurati b:9-15, vinti b:9 (2-1, voto 6,2, gol 0: il caso del rosso big) e b:14 (2-0, gol 1 assist 1); messi in testa ai due elenchi, i vecchi restano in coda. Se una versione futura li sposta, si rimisura con CPM_CERCA=1 CPM_SEMI=b:N,...
    Uso: CPM_SOLO=verde|rosso|rosso733; CPM_SEMI_BIG=b:1,b:2 per i semi del secondo rosso. */
 import fs from 'node:fs';
 import { derivaBigMatch } from './big-match-deriva.mjs';
@@ -37,11 +38,11 @@ import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep, apriPar
 /* salvataggio del PO a meta' stagione (giro 337: professionista, stagione 5, giornata 20, attaccante OVR 74, FC Frankfurt p79): nessun titolo in palio.
    Il salvataggio S12 (giornata 38) NON va: e' l'ultima giornata, la premiazione del titolo scatta anche sulla sconfitta (titleStakes.late, misurato 0-1). */
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/save-c177-s5w20.json', import.meta.url)));
-const SEMI = (process.env.CPM_SEMI || 'b:1,c:2,c:1,b:2,p:3,c:3,b:3,p:2,c:4,b:4,p:1,c:5,b:5,c:6,c:7,b:6,p:4,p:5').split(',').map(s => s.trim()).filter(Boolean);
+const SEMI = (process.env.CPM_SEMI || 'b:9,c:2,c:1,b:1,p:3,c:3,b:14,p:2,c:4,b:2,p:1,c:5,b:3,c:6,c:7,b:4,p:4,p:5').split(',').map(s => s.trim()).filter(Boolean);
 const CERCA = !!process.env.CPM_CERCA;
 const PAR = Math.max(1, Math.min(3, +(process.env.CPM_PAR || 3)));
 const MAXP = Math.max(1, +(process.env.CPM_MAXP || 18));
-const SEMI_BIG = (process.env.CPM_SEMI_BIG || 'b:1,b:2,b:3,b:4,b:5,b:6,b:7,b:8').split(',').map(s => s.trim()).filter(Boolean);
+const SEMI_BIG = (process.env.CPM_SEMI_BIG || 'b:9,b:14,b:1,b:2,b:3,b:4,b:5,b:6,b:7,b:8').split(',').map(s => s.trim()).filter(Boolean);
 
 async function gioca(b, port, seme, rosso) {
   const [tipo, nS] = seme.split(':'); const n = +nS | 0; const rec = { seme, err: null, big: tipo === 'b' };
