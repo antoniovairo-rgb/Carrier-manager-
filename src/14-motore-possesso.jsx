@@ -1744,7 +1744,13 @@ for(let a=0;a<g.length;a++){const p=g[a];if(!attivo(p)||p.gk)continue;for(let b=
       case 'gol': A.gol++;break;
       case 'assist': A.assist++;break;
       case 'passaggio': A.passaggi++;if(d.ok!==false)A.passOk++;break;
-      case 'fallo': if(!e.daFuorigioco||(typeof window!=='undefined'&&window&&window.__CPM_NO_FALLOFG23))A.falli++;break;/* [24/09 POC] la punizione per fuorigioco non e' un fallo (1,55 a squadra al banco). Rosso __CPM_NO_FALLOFG23 */
+      case 'fallo': {/* [giro 818 PO-1062] qui l'evento si chiama `d`, non `e`: la riga del 24/09 copiata da `_conta914` leggeva
+           `e.daFuorigioco`, `e` non esiste in questo ponte, il ReferenceError lo raccoglieva il try di `registra` e il fallo
+           dell'eroe arrivava nella pagella ma MAI nel tabellino di squadra (`registra` rendeva false). Rosso __CPM_NO_G818. */
+        const _no818=typeof window!=='undefined'&&window&&window.__CPM_NO_G818;if(_no818)return false;/* come prima del giro 818 */
+        const _fg818=!!d.daFuorigioco&&!(typeof window!=='undefined'&&window&&window.__CPM_NO_FALLOFG23);if(!_fg818)A.falli++;
+        try{if(typeof window!=='undefined'&&window&&Array.isArray(window.__CPM_FALLI818))window.__CPM_FALLI818.push({lato,fg:!!d.daFuorigioco,contato:!_fg818,falli:A.falli});}catch(_e818){}/* testimone, solo sonda */
+        break;}
       case 'falloSubito': if(B)B.falli++;break;
       case 'corner': A.corner++;break;
       case 'ammonizione': A.ammonizioni++;break;
