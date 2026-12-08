@@ -40,9 +40,20 @@ jobs:
             node misura-780.mjs "$n" "${{ inputs.tenuta_s }}" | tee -a ../../m780.txt || true
           done
           grep '^M780' ../../m780.txt
+      - name: Lentezza (giro 832, solo su questo ramo: il workflow nuovo non e' ancora su main e non si puo' avviare)
+        working-directory: tests/visual
+        run: |
+          for g in 1 2 3; do
+            echo "=== 832 giro $g ==="
+            b="micro,gioco"; if [ "$g" = 1 ]; then b="host,micro,gioco"; fi
+            node misura-832.mjs 40 "$b" | tee -a ../../m832.txt || true
+          done
+          grep '^M832' ../../m832.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: m780
-          path: m780.txt
+          path: |
+            m780.txt
+            m832.txt
 # registrazione
