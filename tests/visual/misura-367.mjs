@@ -19,7 +19,7 @@ const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length 
 export const stat = a => ({ n: a.length, med: pct(a, 0.5), p90: pct(a, 0.9), max: a.length ? Math.max(...a) : null });
 const f = (x, n = 2) => x == null ? '—' : (+x).toFixed(n);
 
-export async function tiro(b, port, sc, { rosso = false, kind = 'wide', foto = null, pz = null, no393 = false, tempoScena = false, prima = 0.3, giri = 0, no688 = false } = {}) {
+export async function tiro(b, port, sc, { rosso = false, kind = 'wide', foto = null, pz = null, no393 = false, tempoScena = false, prima = 0.3, giri = 0, no688 = false, rz = null } = {}) {
   /* un browser per tiro: con piu' pagine GLB nello stesso browser la scheda grafica software cade (misurato: «Failed to open a new tab») */
   const mio = !b; let ctx = null; const errs = [];
   try {
@@ -27,7 +27,7 @@ export async function tiro(b, port, sc, { rosso = false, kind = 'wide', foto = n
     ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: foto ? 2 : 1 });
     const page = await ctx.newPage(); await installCdnRoutes(page);
     page.on('pageerror', e => errs.push(String(e.message).slice(0, 140)));
-    await page.addInitScript(([r, z, pr, n393, n688]) => { if (n393) window.__CPM_NO_G393 = 1; window.__CPM_GLB = true; window.__CPM_REC = true; window.__CPM_CINE = 1; window.__CPM_TOD = 'day'; if (r) window.__CPM_NO_G367 = 1; if (z != null) window.__CPM_PZ367 = z; if (pr) window.__CPM_PRESENT = 1; if (n688) window.__CPM_NO_G688 = 1; /* [giro 688] rosso del tetto dei portieri */ }, [rosso, pz, !!process.env.CPM_PRESENT, no393 || !!process.env.CPM_NO393, no688]);
+    await page.addInitScript(([r, z, pr, n393, n688, rz738]) => { if (n393) window.__CPM_NO_G393 = 1; window.__CPM_GLB = true; window.__CPM_REC = true; window.__CPM_CINE = 1; window.__CPM_TOD = 'day'; if (r) window.__CPM_NO_G367 = 1; if (z != null) window.__CPM_PZ367 = z; if (pr) window.__CPM_PRESENT = 1; if (n688) window.__CPM_NO_G688 = 1; /* [giro 688] rosso del tetto dei portieri */ if (rz738 != null) window.__CPM_RZ738 = rz738; /* [giro 738] punto del rigore fissato (frazione -0,5..0,5 del sorteggio del gioco) */ }, [rosso, pz, !!process.env.CPM_PRESENT, no393 || !!process.env.CPM_NO393, no688, rz]);
     await openMatch(page, port, { name: 'Tiri367' });
     await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
     const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
@@ -114,7 +114,7 @@ export function misura(o) {
   const out = { tipi, post, inRete, GLX, HW, H, fondo: P.fondo, kx: k0.bx, kz: k0.bz, dist: +Math.hypot(GLX - k0.bx, k0.bz).toFixed(1), atx: k0.atx, atz: k0.atz, xMax, zMax, yMax, fx: L.bx, fz: L.bz, fy: L.by, n: T.length, ax: A ? A.bx : null, az: A ? A.bz : null, ay: A ? A.by : null, durArco: A ? +(A.ck - k0.ck).toFixed(2) : null, riposoLato: +Math.max(0, Math.abs(L.bz) - HW).toFixed(2), dopoLato: zMax == null ? null : +Math.max(0, zMax - HW).toFixed(2) };
   if (!cross) return { ...out, nonLinea: true, lato: null, sopra: null, scarto: null };
   const lato = Math.max(0, Math.abs(cross.z) - HW), sopra = Math.max(0, cross.y - H);
-  return { ...out, cz: +cross.z.toFixed(2), cy: +cross.y.toFixed(2), lato: +lato.toFixed(2), sopra: +sopra.toFixed(2), scarto: +Math.hypot(lato, sopra).toFixed(2), nelloSpecchio: lato === 0 && sopra === 0, daBersaglio: +Math.abs(cross.z - k0.atz).toFixed(2) /* quanto l'arrivo sul fondo dista dal bersaglio dell'arco al calcio */ };
+  return { ...out, cz: +cross.z.toFixed(2), cy: +cross.y.toFixed(2), lato: +lato.toFixed(2), sopra: +sopra.toFixed(2), scarto: +Math.hypot(lato, sopra).toFixed(2), nelloSpecchio: lato === 0 && sopra === 0, daBersaglio: +Math.abs(cross.z - k0.atz).toFixed(2) /* quanto l'arrivo sul fondo dista dal bersaglio dell'arco al calcio */, spinta: +Math.max(...D.map(r => Math.abs(r.bz - k0.atz))).toFixed(2) /* [giro 738] quanto il pallone si allontana dal bersaglio dell'arco dall'arrivo sul fondo in poi (non solo nel fotogramma d'arrivo) */ };
 }
 
 if (import.meta.url === 'file://' + process.argv[1]) {
