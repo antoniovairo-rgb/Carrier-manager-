@@ -8505,6 +8505,39 @@ const BENI24=[
   {k:"auto",e:"🏎️",l:"Auto sportiva",c:150000,st:"vistoso",pop:3,trust:-2,mor:0,fx:"Popolarità +3, fiducia del mister −2",tif:"I tifosi la fotografano fuori dal campo di allenamento.",mis:"Il mister storce il naso: «Meno motori, più allenamento.»"},
   {k:"barca",e:"⛵",l:"Barca",c:700000,st:"vistoso",pop:4,trust:-3,mor:0.5,fx:"Popolarità +4, fiducia del mister −3, morale +0,5 a settimana",tif:"Le foto sulla barca fanno il giro dei social.",mis:"Il mister ti ricorda che le vacanze finiscono a luglio."},
   {k:"fondazione",e:"🤝",l:"Fondazione benefica",c:300000,st:"sobrio",pop:6,trust:2,mor:0,fx:"Popolarità +6, fiducia del mister +2, conta per l'eredità di carriera (valutazione finale)",tif:"La curva espone uno striscione di ringraziamento.",mis:"Il mister in conferenza: «Un esempio per i ragazzi.»"}];
+/* [giro 759 · PO-919/PO-904] GLI ACQUISTI SONO UN TRAGUARDO DI CARRIERA. Misurato prima (misura-759.mjs, 14 stagioni sugli handler
+   veri, nessuna spesa): beni e accademia tutti alla portata a 25 anni (debole) / 23 (medio) / 22 (forte), il bene piu' caro 700 mila,
+   mentre il conto a 32 anni arriva a 20 / 36 / 58 milioni. Scelte PO 08/12 («Più livelli ed aggiunta 4-5 beni» · prezzi «Fissi in euro,
+   a scalini» · ultimo acquisto «Verso i 31-32 anni» per il medio): i quattro beni diventano il livello 1 di una LINEA a tre livelli
+   (si compra in ordine) e arrivano cinque beni nuovi. Catalogo completo 32,3 milioni. Prezzi fissi: uguali in ogni lega e non si spostano
+   col rinnovo. Gli effetti si danno all'acquisto (popolarita'/fiducia, una volta); il morale settimanale resta quello dei livelli 1.
+   Salvataggi: nessun campo nuovo (le chiavi nuove vanno in beni24 come le vecchie). Rosso window.__CPM_NO_G759 = solo i quattro beni. */
+function no759(){return typeof window!=="undefined"&&!!window.__CPM_NO_G759;}
+function fx759(d){return ["Popolarità "+(d.pop>=0?"+":"")+d.pop,d.trust?("fiducia del mister "+(d.trust>0?"+":"−")+Math.abs(d.trust)):""].filter(Boolean).join(", ");}
+const BENI759=[
+  {k:"casa2",base:"casa",lv:2,req:"casa",e:"🏡",l:"Villa con giardino",c:1200000,st:"sobrio",pop:1,trust:1,mor:0,tif:"«Ha preso casa sulle colline sopra lo stadio: resta qui.»",mis:"Il mister: «Una famiglia tranquilla fa un giocatore tranquillo.»"},
+  {k:"casa3",base:"casa",lv:3,req:"casa2",e:"🏡",l:"Tenuta in collina",c:3000000,st:"sobrio",pop:2,trust:1,mor:0,tif:"La tenuta col vigneto diventa meta delle gite dei tifosi.",mis:"Il mister ti chiede una cassa del tuo vino per la cena di squadra."},
+  {k:"auto2",base:"auto",lv:2,req:"auto",e:"🏎️",l:"Supercar",c:500000,st:"vistoso",pop:2,trust:-1,mor:0,tif:"Il video della supercar al semaforo fa il giro della città.",mis:"Il mister: «Spero corra anche in campo come in tangenziale.»"},
+  {k:"auto3",base:"auto",lv:3,req:"auto2",e:"🏎️",l:"Collezione di auto d'epoca",c:1500000,st:"vistoso",pop:3,trust:-2,mor:0,tif:"Una rivista di motori ti dedica la copertina.",mis:"Il mister sbuffa: «Un garage da museo, la testa dove ce l'ha?»"},
+  {k:"barca2",base:"barca",lv:2,req:"barca",e:"⛵",l:"Yacht",c:2000000,st:"vistoso",pop:3,trust:-2,mor:0,tif:"Lo yacht in porto attira i fotografi per tutta l'estate.",mis:"Il mister ricorda a tutti che il ritiro comincia a luglio."},
+  {k:"barca3",base:"barca",lv:3,req:"barca2",e:"⛵",l:"Megayacht",c:4000000,st:"vistoso",pop:4,trust:-3,mor:0,tif:"Il megayacht finisce sui giornali di mezza Europa.",mis:"Il mister, gelido: «Ne parliamo quando torni a correre.»"},
+  {k:"fondazione2",base:"fondazione",lv:2,req:"fondazione",e:"🤝",l:"Centro sportivo per ragazzi",c:900000,st:"sobrio",pop:3,trust:1,mor:0,tif:"Il centro sportivo della tua fondazione apre nel quartiere.",mis:"Il mister porta la squadra all'inaugurazione."},
+  {k:"fondazione3",base:"fondazione",lv:3,req:"fondazione2",e:"🤝",l:"Fondazione internazionale",c:2500000,st:"sobrio",pop:5,trust:2,mor:0,tif:"La tua fondazione apre scuole calcio in tre paesi.",mis:"Il mister in conferenza: «Un campione anche fuori dal campo.»"},
+  {k:"ristorante",e:"🍝",l:"Ristorante col tuo nome",c:800000,st:"sobrio",pop:2,trust:1,mor:0,tif:"Al tuo ristorante la sera si mangia sotto le tue maglie incorniciate.",mis:"Il mister prenota per la cena di fine girone."},
+  {k:"arte",e:"🎨",l:"Collezione d'arte",c:2000000,st:"sobrio",pop:2,trust:0,mor:0,tif:"Presti due quadri al museo della città: la piazza apprezza.",mis:"Il mister non commenta: «Basta che non li appenda nello spogliatoio.»"},
+  {k:"quotaclub",e:"🏟️",l:"Quota del club della tua città",c:3500000,st:"sobrio",pop:5,trust:2,mor:0,tif:"Compri una quota del club dove hai tirato i primi calci: festa in paese.",mis:"Il mister: «Pensa già al dopo, ma con la testa giusta.»"},
+  {k:"hotel",e:"🏨",l:"Hotel sul lungomare",c:4000000,st:"sobrio",pop:3,trust:0,mor:0,tif:"Il tuo hotel ospita il ritiro della squadra giovanile.",mis:"Il mister ti chiede lo sconto per le famiglie dei ragazzi."},
+  {k:"jet",e:"🛩️",l:"Jet privato",c:5000000,st:"vistoso",pop:4,trust:-3,mor:0,tif:"Il jet privato atterra in città: lo vede tutto il paese.",mis:"Il mister: «Con la squadra si viaggia in pullman.»"}].map(function(d){return {...d,fx:fx759(d)};});
+const BENI_LINEE759=["casa","auto","barca","fondazione"];
+function beniCatalogo759(){return no759()?BENI24:BENI24.concat(BENI759);}
+function bene759(k){const C=beniCatalogo759();for(let i=0;i<C.length;i++)if(C[i].k===k)return C[i];return null;}
+/* righe dell'Ufficio: per ogni linea il livello piu' alto posseduto («✓ TUO») e il prossimo da comprare; poi i beni nuovi, in ordine di prezzo */
+function beniRighe759(p){const b=(p&&p.beni24)||[],C=beniCatalogo759(),own=function(k){return b.indexOf(k)>=0;},out=[];
+  BENI_LINEE759.forEach(function(ln){const L=C.filter(function(d){return d.k===ln||d.base===ln;}).sort(function(x,y){return (x.lv||1)-(y.lv||1);});
+    let top=0;L.forEach(function(d,i){if(own(d.k))top=i+1;});if(top)out.push({d:L[top-1],own:true,liv:top,n:L.length});if(L[top])out.push({d:L[top],own:false,liv:top+1,n:L.length});});
+  BENI759.filter(function(d){return !d.base&&!no759();}).sort(function(x,y){return x.c-y.c;}).forEach(function(d){out.push({d,own:own(d.k),liv:own(d.k)?1:0,n:1});});
+  return out;}
+function beneComprabile759(p,d){const b=(p&&p.beni24)||[];return !!d&&b.indexOf(d.k)<0&&(!d.req||b.indexOf(d.req)>=0)&&((p&&p.bankBalance)||0)>=d.c;}
 function beniMorale24(p){if(typeof window!=="undefined"&&window.__CPM_NO_BENI24)return 0;const b=(p&&p.beni24)||[];return BENI24.reduce(function(a,d){return a+(b.indexOf(d.k)>=0?d.mor:0);},0);}
   const _SPON_TIERS=[
   {k:"globale",min:86,e:"🌍",n:"testimonial globale",brands:["Aurea Sportswear","Nexon Worldwide","Vela Group"],wk:8000},
@@ -8575,7 +8608,7 @@ function impScelte289(ch,p){if(no289()||!ch||!ch.some(function(c){return c&&c.v2
     if(v.uff289){const co=uffCosto289(p,v.uff289),sw=uffSett289(p,v.uff289);out.ef={...(v.ef||{})};if(co>0)out.ef.bank=-co;
       out.txt=String(v.txt||c.txt).replace("{COSTO}",_eur49(co)).replace("{SETT}",_eur49(sw)+" a settimana");}
     return out;});}
-function patrimonioNetto24(p){const b=(p&&p.beni24)||[];return Math.round(((p&&p.bankBalance)||0)+((p&&p.invest24&&p.invest24.amt)||0)+BENI24.reduce(function(a,d){return a+(b.indexOf(d.k)>=0?d.c*0.5:0);},0));}
+function patrimonioNetto24(p){const b=(p&&p.beni24)||[];return Math.round(((p&&p.bankBalance)||0)+((p&&p.invest24&&p.invest24.amt)||0)+beniCatalogo759().reduce(function(a,d){return a+(b.indexOf(d.k)>=0?d.c*0.5:0);},0));}
 /* [PO-281 · giro 70] 5) I BENI VIVONO NEL TEMPO. Prima: popolarita'/fiducia una volta all'acquisto e basta. Ora, circa una
    settimana su sei (hash di nome+stagione+settimana: deterministico), uno dei beni posseduti fa parlare qualcuno — stampa,
    tifosi, compagni o mister — e il tono dipende dallo STILE del bene e dall'ultima partita: un bene vistoso dopo una sconfitta
@@ -8589,7 +8622,7 @@ const BENI_REAZ281={
   fondazione:{w:["stampa","La tua fondazione inaugura un campetto: servizio al telegiornale locale.",{pop:2}],l:["compagni","Nella settimana storta i compagni vengono con te all'evento della fondazione.",{chem:2}]}};
 function beniReazione281(p){if(_no281("BENI"))return null;const b=(p&&p.beni24)||[];if(!b.length||(p.proStatus||"u18")==="u18")return null;
   const h=_h281((p.name||"x")+"|"+(p.season||1)+"|"+(p.week||1)+"|beni281");if(h%6!==0)return null;
-  const k=b[(h>>>4)%b.length],R=BENI_REAZ281[k],d=BENI24.find(function(x){return x.k===k;});if(!R||!d)return null;
+  const k=b[(h>>>4)%b.length],d=bene759(k),R=d&&BENI_REAZ281[d.base||k];/* [giro 759] i livelli 2-3 parlano con la voce della loro linea */if(!R||!d)return null;
   const mh=p.matchHistory||[],l=mh[mh.length-1],perso=!!l&&!l.won&&!l.drew;const r=perso?R.l:R.w,fx=r[2];
   return {k,chi:r[0],txt:r[1],dPop:fx.pop||0,dTrust:fx.trust||0,dChem:fx.chem||0,
     voce:{season:p.season||1,week:p.week||1,type:"stampa",e:d.e,headline:d.l+": "+{stampa:"parla la stampa",tifosi:"parlano i tifosi",compagni:"parla lo spogliatoio",mister:"parla il mister"}[r[0]],
@@ -58899,7 +58932,7 @@ function CareerEndScreen({retData,onNewGame,onNewGamePlus}){
             <div style={{display:"flex",justifyContent:"space-between"}}><span>Patrimonio netto</span><b className="cpm-num">{k(lp.netto)} · +{lp.ric}</b></div>
             {ac&&<div style={{display:"flex",justifyContent:"space-between"}}><span>{ac.name||"Accademia"}: {ac.tot|0} ragazzi usciti</span><b className="cpm-num">+{lp.rag}</b></div>}
             {bn.indexOf("fondazione")>=0&&<div style={{display:"flex",justifyContent:"space-between"}}><span>🤝 Fondazione benefica</span><b className="cpm-num">+{lp.fond}</b></div>}
-            {bn.length>0&&<div style={{fontSize:FS.caption,color:TH.muted}}>Beni: {BENI24.filter(function(d){return bn.indexOf(d.k)>=0;}).map(function(d){return d.e+" "+d.l;}).join(" · ")}</div>}
+            {bn.length>0&&<div style={{fontSize:FS.caption,color:TH.muted}}>Beni: {beniCatalogo759().filter(function(d){return bn.indexOf(d.k)>=0;}).map(function(d){return d.e+" "+d.l;}).join(" · ")}</div>}
           </div></div></Card>);})()}
 
       {/* Sprint 58: Premi vinti */}
@@ -73438,16 +73471,16 @@ const getThisWeekMatchday=()=>{
                 {/* [7.992.0 Patrimonio F4] beni e stile di vita: acquisto una tantum, la piazza e il mister reagiscono */}
                 <div data-cpm="beni24" style={{padding:"8px 0 2px",borderTop:"1px solid "+TH.cardBorder}}>{/* [7.999.49 parte A] effetti letti su scala 100 */}
                   <div style={{fontSize:FS.caption,color:TH.muted,marginBottom:4}}>Beni e stile di vita <span style={{color:TH.faint}}>· morale e fiducia del mister su 100</span></div>
-                  {BENI24.map(function(d){var own=(player.beni24||[]).indexOf(d.k)>=0,b=player.bankBalance||0,kk=_eur49(d.c),okB=(typeof window!=='undefined'&&window.__CPM_NO_G528)||b>=d.c;/* [giro 528 · PO-721] COMPRA spento finche' il conto non basta */
-                    return(<div key={d.k} data-cpm={"bene24-"+d.k} data-own={own?1:0} style={{display:"flex",alignItems:"center",gap:8,padding:"5px 0"}}>
+                  {beniRighe759(player).map(function(R){var d=R.d,own=R.own,b=player.bankBalance||0,kk=_eur49(d.c),okB=(typeof window!=='undefined'&&window.__CPM_NO_G528)||b>=d.c;/* [giro 528 · PO-721] COMPRA spento finche' il conto non basta · [giro 759] righe dal catalogo a livelli */
+                    return(<div key={d.k} data-cpm={"bene24-"+d.k} data-own={own?1:0} data-liv759={R.n>1?R.liv:undefined} style={{display:"flex",alignItems:"center",gap:8,padding:"5px 0"}}>
                       <span style={{fontSize:FS.bodyLg}}>{d.e}</span>
                       <div style={{flex:1,minWidth:0}}>
-                        <div style={{fontSize:FS.caption,fontWeight:700,color:TH.text}}>{d.l} <span style={{fontWeight:600,color:d.st==="vistoso"?TH.txAmber:TH.txGreen}}>· {d.st}</span></div>
+                        <div style={{fontSize:FS.caption,fontWeight:700,color:TH.text}}>{d.l} <span style={{fontWeight:600,color:d.st==="vistoso"?TH.txAmber:TH.txGreen}}>· {d.st}</span>{R.n>1&&<span data-cpm="bene759-livello" style={{fontWeight:600,color:TH.muted}}>{" · livello "+R.liv+"/"+R.n}</span>}</div>
                         <div style={{fontSize:FS.caption,color:TH.muted}}>{d.fx}{own?"":" · "+kk}{!own&&!okB&&<span data-cpm="manca528" style={{display:"block",color:TH.warning}}>{"Servono "+_eur49(d.c-b)+" in più sul conto"}</span>}</div>
                       </div>
                       {own?<span style={{fontSize:FS.caption,fontWeight:800,color:TH.success,minWidth:78,textAlign:"center"}}>✓ TUO</span>:
                       <button className="cpm-t40" data-cpm={"bene24-compra-"+d.k} disabled={!okB} aria-disabled={!okB} onClick={function(){if(b<d.c){notify("💸 Fondi insufficienti: "+d.l+" costa "+kk,TH.danger);return;}
-                        setPlayer(function(p){if((p.bankBalance||0)<d.c||(p.beni24||[]).indexOf(d.k)>=0)return p;return{...p,bankBalance:Math.round((p.bankBalance||0)-d.c),beni24:[...(p.beni24||[]),d.k],popularity:clamp((p.popularity||20)+d.pop,0,100),coachTrust:clamp((p.coachTrust||60)+d.trust,0,100),log:[d.e+" "+d.l+": "+d.tif+" "+d.mis,...(p.log||[])].slice(0,60)};});
+                        setPlayer(function(p){if((p.bankBalance||0)<d.c||(p.beni24||[]).indexOf(d.k)>=0||(d.req&&(p.beni24||[]).indexOf(d.req)<0))return p;return{...p,bankBalance:Math.round((p.bankBalance||0)-d.c),beni24:[...(p.beni24||[]),d.k],popularity:clamp((p.popularity||20)+d.pop,0,100),coachTrust:clamp((p.coachTrust||60)+d.trust,0,100),log:[d.e+" "+d.l+": "+d.tif+" "+d.mis,...(p.log||[])].slice(0,60)};});
                         notify(d.e+" "+d.tif,d.st==="vistoso"?TH.warning:TH.success);setTimeout(function(){notify("🧑‍💼 "+d.mis,TH.muted);},1400);}}
                         style={{padding:"6px 12px",borderRadius:RAD.sm,border:"1px solid "+(okB?(_no108("22")?TH.primary:TINTE.oro):TH.cardBorder),background:"transparent",color:okB?TH.brandText:TH.muted,fontSize:FS.caption,fontWeight:800,cursor:okB?"pointer":"default",fontFamily:"inherit",minWidth:78,textAlign:"center",opacity:okB?1:0.45}}>COMPRA</button>}
                     </div>);})}
