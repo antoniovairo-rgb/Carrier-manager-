@@ -1064,6 +1064,7 @@
     "fuori-712": "node fuori-712.mjs",
     "passi-764": "node passi-764.mjs",
     "clic-737": "node guardia-737.mjs",
+    "memoria-780": "node guardia-780.mjs",
     "punizione-746": "node punizione-746.mjs",
     "arrivo-750": "node arrivo-750.mjs"
   },
