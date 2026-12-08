@@ -1,26 +1,31 @@
 {
- "versione": "7.999.273",
- "precedente": "7.999.272",
- "quando": "2026-12-08T08:40:00Z",
+ "versione": "7.999.274",
+ "precedente": "7.999.273",
+ "quando": "2026-12-08T10:30:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro731-trenino-rimandati in main (7.999.273)",
-  "Unione sviluppo/giro745-misura229-stabile in main (7.999.273)",
-  "Unione sviluppo/giro754-portiere525-tempi in main (7.999.273)",
-  "Unione sviluppo/giro756-npd-confronto-pieno in main (7.999.273)",
-  "Unione sviluppo/giro760-calendario-nazionale in main (7.999.273)"
+  "Unione sviluppo/giro757-deviazione628-carico in main (7.999.274)",
+  "Unione sviluppo/giro758-salto-scena-intro in main (7.999.274)",
+  "Unione sviluppo/giro759-acquisti-ufficio in main (7.999.274)",
+  "Unione sviluppo/giro762-attese-543 in main (7.999.274)",
+  "Unione sviluppo/giro763-tackle3-fuori-dal-fallo in main (7.999.274)",
+  "Unione sviluppo/giro764-passi-per-minuto in main (7.999.274)",
+  "Unione sviluppo/giro766-npd699-rosso in main (7.999.274)",
+  "Unione sviluppo/giro767-angolo653-rosso in main (7.999.274)",
+  "Unione sviluppo/giro769-impulsi-logica in main (7.999.274)",
+  "Unione sviluppo/giro770-mappa-fixture727 in main (7.999.274)"
  ],
- "nota": "Sorteggi seminati per giornalista dell'intervista, indiscrezione di mercato e fatica: due sessioni uguali danno lo stesso salvataggio (745); npd letto dalle posizioni del motore e di nuovo nel confronto dei guardiani (756); controlli: seconda corsa sullo stesso commit coi guardiani rimandati dal trenino (731, decisione PO 08/12 07:44), portiere-525 nei tempi sul banco (754), calendario-nazionale riparato e tolto dai rossi dichiarati (760). Rilascio a mano.",
+ "nota": "Gli impulsi hanno una logica: il gioco ricorda per 12 settimane le tue scelte, il procuratore forza solo con un motivo, sosta e compleanno escono nelle settimane giuste (769, richiesta PO 08/12); acquisti in Ufficio a 3 livelli più 5 beni nuovi, prezzi fissi a scalini, ultimo acquisto verso i 31-32 anni (759, decisioni PO 08/12); sul fallo niente più scivolata tackle-3 sopra le gambe (763); la scena si riposiziona solo a nero pieno (758); deviazione-628 corretta (757); controlli: double-tap stabile (762), passi per minuto (764), bracci rossi di npd-699 e angolo-653 (766, 767), fixture-727 nella MAPPA (770). Rilascio a mano.",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 23,
-  "verdi": 22,
-  "dettaglio": "22/23: npd-699 rosso perché il braccio rosso non vede più lo specchio (PO-957, noto dalla 7.999.267, giro 766); trenino-317 girato sul clone completo."
+  "guardiani": 26,
+  "verdi": 26,
+  "dettaglio": "26/26: angolo-653 «non giudicato» in coppia (1 tiro deviato su 2), rifatto da solo."
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-08T08:40:00Z"
+ "data": "2026-12-08T10:30:00Z"
 }
