@@ -1,25 +1,30 @@
 {
- "versione": "7.999.276",
- "precedente": "7.999.275",
- "quando": "2026-12-08T13:45:00Z",
+ "versione": "7.999.277",
+ "precedente": "7.999.276",
+ "quando": "2026-12-08T15:45:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro775-impulsi-meteo-infortuni in main (7.999.276)",
-  "Unione sviluppo/giro779-tuffo719-rosso in main (7.999.276)",
-  "Unione sviluppo/giro781-piede598-verde607 in main (7.999.276)",
-  "Unione claude/project-thread-7k745i (giro 782, punizioni guadagnate) in main (7.999.276)"
+  "Unione sviluppo/giro765-censimento-patch in main (7.999.277)",
+  "Unione sviluppo/giro774-agent-lifecycle in main (7.999.277)",
+  "Unione sviluppo/giro783-sigla-doppia in main (7.999.277)",
+  "Unione sviluppo/giro786-calendario-caso-a in main (7.999.277)",
+  "Unione sviluppo/giro787-assist-nome98-d4 in main (7.999.277)",
+  "Unione sviluppo/giro788-audio161-brano in main (7.999.277)",
+  "Unione sviluppo/giro789-passaggio476-tratto3 in main (7.999.277)",
+  "Unione sviluppo/giro791-gesture-window-pass in main (7.999.277)",
+  "Unione sviluppo/giro800-memoria-runner in main (7.999.277)"
  ],
- "nota": "Le punizioni si guadagnano come i rigori: in rosa si vede chi è il punizionista (PU e riquadro Tiratori) e l'eroe le calcia solo col premio o in Nazionale/provino (782); impulsi con una logica: pioggia solo con pioggia vera, niente «gioca da infortunato» senza infortunio, il vice-capitano infortunato (775); controlli: braccio rosso di tuffo-719 (779), verde di piede-598 (781). Rilascio a mano.",
+ "nota": "Nella striscia stretta (375 px) il nome corto del club non ha più le lettere sovrapposte (783). Controlli: censimento dei salti con la patch 711 (765), agent-lifecycle riparato (774), calendario-nazionale caso A alla W.39 (786), braccio rosso D4 di assist-nome-98 (787), audio-161 controllo 7 (788), tratto 3 di passaggio-476 (789), gesture-window sul passaggio corto (791); workflow a mano per misurare la memoria sul runner (800). Il giro 785 è stato tolto (pad-743). Rilascio a mano.",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 25,
-  "verdi": 24,
-  "dettaglio": "24/25 a coppie; piazzato-204 rosso, già in ROSSI-DICHIARATI dalla 7.999.200."
+  "guardiani": 18,
+  "verdi": 16,
+  "dettaglio": "16/18; tocco-213 verde rigirato da solo; pad-743 rosso con il 785, verde dopo averlo tolto; assist-nome-98 rosso per il verde D1 sotto il pavimento (dichiarato, PO-1048). ball-jump-census non girato (censimento lungo, al trenino)."
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-08T13:45:00Z"
+ "data": "2026-12-08T15:45:00Z"
 }
