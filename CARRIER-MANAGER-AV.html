@@ -8681,10 +8681,20 @@ const BENI_REAZ281={
   casa:{w:["tifosi","«Lo vediamo al mercato la domenica: uno di noi.»",{pop:1}],l:["tifosi","Dopo la sconfitta, al bar sotto casa nessuno lo contesta: «Vive qui, ci tiene.»",{pop:1}]},
   auto:{w:["stampa","Un settimanale fotografa la tua auto sportiva: «Vince e se la gode.»",{pop:1}],l:["mister","Dopo la sconfitta il mister nota l'auto nel parcheggio: «Prima il campo.»",{trust:-2}]},
   barca:{w:["compagni","I compagni ti prendono in giro per le foto sulla barca: lo spogliatoio ride.",{chem:1}],l:["stampa","«In barca mentre la squadra perde»: un quotidiano pubblica le foto.",{pop:-2,trust:-1}]},
-  fondazione:{w:["stampa","La tua fondazione inaugura un campetto: servizio al telegiornale locale.",{pop:2}],l:["compagni","Nella settimana storta i compagni vengono con te all'evento della fondazione.",{chem:2}]}};
-function beniReazione281(p){if(_no281("BENI"))return null;const b=(p&&p.beni24)||[];if(!b.length||(p.proStatus||"u18")==="u18")return null;
+  fondazione:{w:["stampa","La tua fondazione inaugura un campetto: servizio al telegiornale locale.",{pop:2}],l:["compagni","Nella settimana storta i compagni vengono con te all'evento della fondazione.",{chem:2}]},
+  /* [giro 827 · PO-1019/PO-1069] i cinque beni nuovi del 759 parlano come le quattro linee: sobri difesi dai tifosi, vistosi costano fiducia dopo una sconfitta */
+  ristorante:{w:["tifosi","I tifosi riempiono il tuo ristorante dopo la partita: «Si mangia bene e si vince.»",{pop:1}],l:["compagni","Dopo la sconfitta la squadra cena al tuo ristorante: lo spogliatoio si ricompatta.",{chem:1}]},
+  arte:{w:["stampa","Un critico d'arte elogia la tua collezione: «Un calciatore con occhio.»",{pop:1}],l:["stampa","«Pensa ai quadri, non al campo»: un editoriale ti rimprovera dopo la sconfitta.",{pop:-1}]},
+  quotaclub:{w:["tifosi","Nel club della tua città ti applaudono come un presidente onorario.",{pop:2}],l:["tifosi","Dopo la sconfitta la piazza ti difende: «Ha messo i suoi soldi nel club, non è un mercenario.»",{pop:1}]},
+  hotel:{w:["stampa","Il tuo hotel sul lungomare finisce sulle guide: «L'investimento del bomber.»",{pop:1}],l:["compagni","Dopo la sconfitta i compagni ti scrivono: «Offri tu all'hotel?» Lo spogliatoio sorride.",{chem:1}]},
+  jet:{w:["stampa","Il tuo jet privato fa discutere i rotocalchi: «Vince e vola.»",{pop:1}],l:["mister","Dopo la sconfitta il mister vede il jet in hangar: «Prima il campo, poi il cielo.»",{trust:-2}]},
+  /* l'accademia ha un tono per livello (150k · Centro tecnico · Convitto): chi la possiede e' una voce in piu' nell'estrazione */
+  accademia1:{w:["tifosi","I ragazzini della tua accademia vengono a vederti: i tifosi applaudono l'idea.",{pop:1}],l:["tifosi","Dopo la sconfitta i tifosi ti difendono: «Guarda cosa fa per i giovani del quartiere.»",{pop:1}]},
+  accademia2:{w:["stampa","Il Centro tecnico della tua accademia finisce sul giornale: «Vivaio da prendere ad esempio.»",{pop:2}],l:["compagni","Dopo la sconfitta i compagni vengono al Centro tecnico a provare i tuoi schemi.",{chem:1}]},
+  accademia3:{w:["stampa","Il Convitto della tua accademia fa notizia: due ragazzi in più ogni stagione, servizio in tv.",{pop:2}],l:["mister","Dopo la sconfitta il mister dice ai ragazzi del Convitto: «Imparate da come si reagisce.»",{trust:1}]}};
+function beniReazione281(p){if(_no281("BENI"))return null;let b=(p&&p.beni24)||[];const lvA=(typeof window!=="undefined"&&window.__CPM_NO_G827)?0:academyLv816(p);if(lvA)b=b.concat(["accademia"+lvA]);/* [giro 827] l'accademia fondata parla col tono del suo livello */if(!b.length||(p.proStatus||"u18")==="u18")return null;
   const h=_h281((p.name||"x")+"|"+(p.season||1)+"|"+(p.week||1)+"|beni281");if(h%6!==0)return null;
-  const k=b[(h>>>4)%b.length],d=bene759(k),R=d&&BENI_REAZ281[d.base||k];/* [giro 759] i livelli 2-3 parlano con la voce della loro linea */if(!R||!d)return null;
+  const k=b[(h>>>4)%b.length],d=/^accademia\d$/.test(k)?{e:"🏫",l:"Accademia"}:bene759(k),R=d&&BENI_REAZ281[d.base||k];/* [giro 759] i livelli 2-3 parlano con la voce della loro linea */if(!R||!d)return null;
   const mh=p.matchHistory||[],l=mh[mh.length-1],perso=!!l&&!l.won&&!l.drew;const r=perso?R.l:R.w,fx=r[2];
   return {k,chi:r[0],txt:r[1],dPop:fx.pop||0,dTrust:fx.trust||0,dChem:fx.chem||0,
     voce:{season:p.season||1,week:p.week||1,type:"stampa",e:d.e,headline:d.l+": "+{stampa:"parla la stampa",tifosi:"parlano i tifosi",compagni:"parla lo spogliatoio",mister:"parla il mister"}[r[0]],
@@ -73723,7 +73733,7 @@ const getThisWeekMatchday=()=>{
                         notify(d.e+" "+d.tif,d.st==="vistoso"?TH.warning:TH.success);setTimeout(function(){notify("🧑‍💼 "+d.mis,TH.muted);},1400);}}
                         style={{padding:"6px 12px",borderRadius:RAD.sm,border:"1px solid "+(okB?(_no108("22")?TH.primary:TINTE.oro):TH.cardBorder),background:"transparent",color:okB?TH.brandText:TH.muted,fontSize:FS.caption,fontWeight:800,cursor:okB?"pointer":"default",fontFamily:"inherit",minWidth:78,textAlign:"center",opacity:okB?1:0.45}}>COMPRA</button>}
                     </div>);})}
-                  {(player.beni24||[]).length>0&&(player.stampa281||[]).length>0&&<div data-cpm="beni281-reazioni" style={{marginTop:4,display:"flex",flexDirection:"column",gap:3}}>{/* [PO-281] le reazioni nel tempo, le ultime tre */}
+                  {((player.beni24||[]).length>0||!!player.academy24)&&(player.stampa281||[]).length>0&&<div data-cpm="beni281-reazioni" style={{marginTop:4,display:"flex",flexDirection:"column",gap:3}}>{/* [PO-281] le reazioni nel tempo, le ultime tre */}
                     <div style={{fontSize:FS.caption,color:TH.faint}}>Ultime voci sul tuo stile di vita e sui tuoi affari</div>
                     {(player.stampa281||[]).slice(-3).reverse().map(function(v,i){return <div key={i} style={{fontSize:FS.caption,color:TH.muted}}>{v.e} <b style={{color:TH.text}}>{v.headline}</b> · {v.body} <span style={{color:TH.faint}}>(S.{v.season} sett. {v.week})</span></div>;})}
                   </div>}
