@@ -17,10 +17,10 @@ import { startServer, launchBrowser } from './lib/harness.mjs';
 import { scene642 } from './misura-642.mjs';
 const SOLO = process.env.CPM_SOLO || '';
 const NO672 = !!process.env.CPM_NO_G672; /* [giro 672 PO-866] attese della scena in secondi di scena (misura-642) */
-const SCENE = (process.env.CPM_SCENE || '22,2,62,145').split(',').map(Number), RIP = +(process.env.CPM_RIP || 5);
+const SCENE = (process.env.CPM_SCENE || '22,145,22,145,62,2').split(',').map(Number), RIP = +(process.env.CPM_RIP || 6);
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser(); let esito = 0; const righe = [];
 for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; const rosso = nome === 'rosso'; const motivi = [];
-  const R = await scene642(b, port, { flags: rosso ? '__CPM_NO_G642' : '', scene: SCENE, esiti: ['fail'], ripeti: RIP, nome: 'Ang642' + nome, tempoScena: !NO672,
+  const R = await scene642(b, port, { flags: rosso ? '__CPM_NO_G642' : '', scene: SCENE, esiti: ['fail'], ripeti: RIP, nome: 'Ang642' + nome, tempoScena: !NO672, /* [giro 814 PO-1051] le scene dove il 628 arriva (gi22 e gi145; gi2 e gi62 finiscono spesso «lontano» per il 628) vengono per prime, e i giri massimi sono 6 (36 scene, tetto: il guardiano si ferma appena ha i casi). Provato e scartato: forzare il tipo d'esito con __CPM_FORCE_KIND (l'etichetta cambia, il tiro no) */
     /* la deviazione dipende da dove stanno i corpi: si gioca finche' ci sono 2 tiri deviati e usciti (+1 deviato non uscito nel verde), al massimo RIP giri */
     basta: (out) => { let f = 0, a = 0; for (const o of out) { const d = (o.dev || []).find(x => !x.no && x.fd != null); if (!d) continue; if (!(o.a642 || []).length) continue; /* ripresa non scritta (la partita e' entrata in un altro highlight): non conta */ if (/^(wide|fuori|miss|out)$/.test(d.kind)) f++; else a++; } return f >= 2 && (rosso || a >= 1); } });
   const fu = [], al = [], nd = [], ns = [];
