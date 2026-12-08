@@ -18,9 +18,15 @@ import { spawnSync } from 'node:child_process';
    verde hanno dato parate. Soglie invariate. CPM_SEMI=... gioca solo quei semi (comportamento di prima). */
 const VIVAIO = (process.env.CPM_SEMI || '13,2021,101,404,7,31,55,77,909,1234,3131,4242,5150,6060,7070,8080').split(',').map(Number);
 const FERMA = !process.env.CPM_SEMI, GRUPPO = +(process.env.CPM_PAR || 4);
+/* [giro 754 PO-924] NEI TEMPI SUL RUNNER. Due terzi della parete di ogni partita stavano in hl_result ad aspettare, in tempo DI SCENA, il
+   post-arco e la finestra di lettura (a ~1/10 del reale con quattro pagine GLB accese): sul runner tutte le partite arrivavano al tetto di
+   540 s prima del fischio. Ora la sonda tocca «Continua» (lo skip manuale) quando la scena ha finito cio' che il guardiano misura: 0,6 s di
+   scena dopo l'inizio del post-arco, contatto col portiere gia' registrato, clip di parata finita (vedi misura-410-vere.mjs). Soglie e
+   tetto invariati. __CPM_NO_G754=1 = la sonda aspetta come prima (braccio rosso: partite piu' lunghe, sul runner fermate dal tetto). */
+const NO754 = !!(process.env.__CPM_NO_G754 || process.env.CPM_NO_G754);
 function gruppo(flag, semi) {
   const r = spawnSync(process.execPath, ['misura-410-vere.mjs'], { cwd: new URL('.', import.meta.url).pathname, encoding: 'utf8', maxBuffer: 64 << 20,
-    env: { ...process.env, CPM_SEMI: semi.join(','), CPM_PAR: String(GRUPPO), CPM_FLAG: flag } });
+    env: { ...process.env, CPM_SEMI: semi.join(','), CPM_PAR: String(GRUPPO), CPM_FLAG: flag, ...(NO754 ? { CPM_SALTA754: '0' } : {}) } });
   const riga = (r.stdout || '').split('\n').find(l => l.startsWith('JSON525 '));
   if (!riga) { console.log((r.stdout || '').slice(-2000), (r.stderr || '').slice(-2000)); return null; }
   return JSON.parse(riga.slice(8));
@@ -39,6 +45,8 @@ function braccio(flag, ordine, basta) {
      scene, e sul treno lento e' la ragione per cui un braccio arriva a meno di 3 parate. Si stampa per sapere, sul runner, se il vivaio
      basta o se le partite vengono tagliate. */
   const tagliate = partite.filter(x => x.ph !== 'ended' && x.ph !== 'ceremony');
+  const hlr = partite.map(x => x.fasi && x.fasi.hl_result).filter(x => x != null).sort((a, b) => a - b); /* [giro 754] la parete spesa in hl_result */
+  console.log(`    (giro 754: chiusura da utente della finestra d'esito ${NO754 ? 'SPENTA (__CPM_NO_G754)' : 'accesa'} · parete in hl_result mediana ${hlr.length ? Math.round(hlr[Math.floor(hlr.length / 2)]) : '—'} s · minuto mediano raggiunto ${partite.length ? partite.map(x => x.mi | 0).sort((a, b) => a - b)[Math.floor(partite.length / 2)] : '—'})`);
   console.log(`    (partite: ${partite.length} · durata mediana ${partite.length ? partite.map(x => x.sec).sort((a, b) => a - b)[Math.floor(partite.length / 2)] : '—'} s · fermate dal tetto di parete prima del fischio: ${tagliate.length}${tagliate.length ? ' (' + tagliate.map(x => x.sd + ':' + x.ph + '@' + x.sec + 's').join(' ') + ')' : ''})`);
   const difetti = parate.map(o => { const d = [];
     if (o.pre > 0) d.push(`il portiere si butta PRIMA del tiro (${o.pre} fotogrammi di clip di parata nella scena prima della reazione)`);
