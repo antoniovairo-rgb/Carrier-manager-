@@ -62,7 +62,7 @@ const guasti = [];
 const A = await servita(mk({ active: true, round: 5, champion: true, eliminated: false, results: RES4, bracket: BR, winnerId: 'sal' }, CAL(true)));
 const B = await servita(mk({ active: true, round: 4, champion: false, eliminated: false, results: RES4, bracket: BR }, CAL(true)));
 const C = await servita(mk({ active: true, round: 4, champion: false, eliminated: false, results: RES3, bracket: BR },
-  [...CAL(false), { matchday: 994, week: 35, opponentId: 'x4', opponentName: 'FC Avversario 4', isHome: true, played: false, result: null, type: 'cup', competition: 'Coppa Nazionale', cupRound: 4, cupRoundName: 'FINALE' }], 35));
+  [...CAL(false), { matchday: 994, week: 36, opponentId: 'x4', opponentName: 'FC Avversario 4', isHome: true, played: false, result: null, type: 'cup', competition: 'Coppa Nazionale', cupRound: 4, cupRoundName: 'FINALE' }], 36));/* [giro 728 PO-964] la finale si gioca alla W.36, fuori dalla sosta 35 (alla 35 un salvataggio di prima la sposta alla 36 al caricamento) */
 await b.close(); srv.close();
 
 const eCoppa = (r) => !!(r.md && r.md.type === 'cup');

@@ -1618,13 +1618,13 @@ function rassegnaComp232(player,ctx,es){
   const out={tipo:"campionato",comp:"Campionato",tabella:null,io:-1,percorso:null,prossima:null,motivo:null};
   if(ctx==="career"||!ctx){const m=_cal(x=>!x.type);out.prossima=_dalCal(m);if(!m)out.motivo="Campionato finito: non ci sono altre giornate in calendario.";return out;}
   if(ctx==="cup"){
-    const CRN=["","Ottavi di Finale","Quarti di Finale","Semifinale","Finale"],CRW=[0,9,19,28,35];const c=p.cup||{};const rd=c.round||1;
+    const CRN=["","Ottavi di Finale","Quarti di Finale","Semifinale","Finale"],CRW=coppaW728();const c=p.cup||{};const rd=c.round||1;
     out.tipo="tabellone";out.comp="Coppa Nazionale";
     out.percorso=[...(c.results||[]).map(r=>_r(r.name||CRN[r.round]||("Turno "+r.round),r.opponent,r.homeScore,r.awayScore,r.won,r.penalties)),_r(CRN[rd]||("Turno "+rd),e.avv,mg,og,e.vinta,e.rig,true)];
     if(!e.vinta){out.motivo="Eliminati "+(rd>=4?"in finale":("agli "+CRN[rd]).replace("agli Quarti","ai Quarti").replace("agli Semifinale","in semifinale"))+".";return out;}
     if(rd>=4){out.motivo="Coppa vinta: la competizione e' finita.";return out;}
     const m=_cal(x=>x.type==="cup");if(m){out.prossima=_dalCal(m);return out;}
-    const w=Math.max(CRW[rd+1],wk+1);out.prossima={riga:CRN[rd+1]+" · sorteggio in attesa",sett:w<=37?w:null,avv:null};return out;}
+    const _s728=settCoppa728(p.calendar,rd+1,wk+1);/* [giro 728] la stessa scelta del turno vero (fuori dalle soste) */const w=_s728!==undefined?(_s728==null?99:_s728):Math.max(CRW[rd+1],wk+1);out.prossima={riga:CRN[rd+1]+" · sorteggio in attesa",sett:w<=37?w:null,avv:null};return out;}
   if(ctx==="euro_group"||ctx==="euro_ko"){
     const eu=p.euro||{};const sig=(typeof euroSig==="function"?euroSig(eu.competition):eu.competition)||"Coppa europea";out.comp=sig;
     const gr=eu.groupResults||[];

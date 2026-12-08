@@ -568,6 +568,27 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
     }
     return{p:q,righe};
   };
+  /* [giro 728 · PO-964] un salvataggio con turni di Coppa gia' fissati in una sosta (dalla settimana corrente in poi, non rinviati) li
+     sposta nella settimana che sceglie settCoppa728; cup.nextWeek segue. Testimone __CPM_COPPA728. Rosso __CPM_NO_G728. */
+  const spostaCoppa728=(p)=>{
+    if(!_g728()||(p.proStatus||"u18")==="u18")return null;
+    const c=p.cup;if(!(c&&c.active&&!c.eliminated&&!c.champion))return null;
+    const wk=p.week||1;
+    const vv=(p.calendar||[]).filter(m=>m&&m.type==="cup"&&!m.played&&!m.rinviata107&&SOSTE723.indexOf(m.week)>=0&&(m.week||0)>=wk);
+    if(!vv.length)return null;
+    let cal=p.calendar;const mosse=[];
+    for(const m of vv){const w=settCoppa728(cal.filter(x=>x!==m),m.cupRound||c.round||1,wk);if(w==null||w===m.week)continue;
+      cal=cal.map(x=>x===m?{...x,week:w,weekOrig728:m.week}:x);mosse.push({r:m.cupRound||c.round||1,da:m.week,a:w});}
+    if(!mosse.length)return null;
+    return{p:{...p,calendar:cal,cup:{...c,nextWeek:mosse[mosse.length-1].a}},mosse};
+  };
+  useEffect(()=>{try{
+    try{if(localStorage.getItem('cpm-pending-mr'))return;}catch(_e3){}
+    if(!spostaCoppa728(player))return;
+    setPlayer(p=>{const r=spostaCoppa728(p);if(!r)return p;
+      try{window.__CPM_COPPA728={mosse:r.mosse,week:p.week||1};}catch(_e){}
+      return{...r.p,log:[`📅 Coppa Nazionale fuori dalla sosta della Nazionale: ${r.mosse.map(x=>`turno dalla settimana ${x.da} alla ${x.a}`).join(" · ")}.`,...(p.log||[])].slice(0,60)};});
+  }catch(_e){}},[player]);// eslint-disable-line
   useEffect(()=>{try{
     if(!_g723())return;
     try{if(localStorage.getItem('cpm-pending-mr'))return;}catch(_e3){}
@@ -4312,7 +4333,7 @@ const getThisWeekMatchday=()=>{
       // e p.cup non avanzava mai (coppa zombie; al reload la repair S41 riproponeva lo stesso turno → «stessa partita»).
       // Ora replica il ramo cup di doAdvanceWeek: niente standings, koShootoutWin sul pari, bracket+round avanzati.
       if(md2.type==="cup"){
-        const _CRW=[0,9,19,28,35];const _CRN=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
+        const _CRW=coppaW728();const _CRN=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
         const cupRound=p.cup?.round||1;
         const cupWon=sim.won||(sim.drew&&koShootoutWin(p,"cupko2|"+(p.season||1)+"|"+cupRound));
         const cpPen=!sim.won&&sim.drew&&cupWon;
@@ -4323,7 +4344,7 @@ const getThisWeekMatchday=()=>{
         const newBMC={...(p.cup?.cupBracketMatches||{}),[_cmC.roundKey]:_cmC.bracketMatches};
         let calAfterCup=newCal;
         if(cupWon&&cupRound<4){
-          const nextRound=cupRound+1;const nextWeek=(function(){const w=Math.max(_CRW[nextRound],(p.week||1)+1);return w<=37?w:null;})();
+          const nextRound=cupRound+1;const nextWeek=(function(){const _s728=settCoppa728(p.calendar,nextRound,(p.week||1)+1);if(_s728!==undefined)return _s728;/* [giro 728] */const w=Math.max(_CRW[nextRound],(p.week||1)+1);return w<=37?w:null;})();
           const _survC=_cmC.nextSurvivors.filter(id=>id!==_pIdC);
           const nxtOppId=pick(_survC)||null;
           const nxtOpp=nxtOppId?(CLUBS.find(c=>c.id===nxtOppId||c.n===nxtOppId)||{id:nxtOppId,n:nxtOppId}):null;
@@ -4880,7 +4901,7 @@ const getThisWeekMatchday=()=>{
       const clubId=p.club?.id||p.club?.n;
       const newStandings=_isCup?(p.standings||[]):updateStandings(p.standings||initStandings(getLeagueClubs(p)),clubId,result,p.clubPrestigeShifts||{},{opponentId:(((typeof window!=='undefined'&&window.__CPM_NO_CL194)?null:(_endedLeague705&&_endedOppId705))||result.opponentId||result.opponent),seed:standingsSeed(clubId,p.season,p.week)}/* [7.999.162 CL194] la partita dal vivo non porta l'id dell'avversario (src/15 _buildEndResult: opponent = NOME «FC X Primavera») e il nome non coincide con la riga di classifica («FC X»): l'avversario non riceveva il risultato speculare e finiva nel riposo contro nessuno (somma GF≠GS). Ora si usa l'id della giornata servita (_playingMdRef). Rosso __CPM_NO_CL194, guardiano classifica-194 */);
       // S41: build cup state update + next-round calendar entry
-      const _CRW=[0,9,19,28,35];const _CRN=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
+      const _CRW=coppaW728();const _CRN=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
       let cupUpdate2={};let extraCupCal=[];
       if(_isCup){
         const cupRound=p.cup?.round||1;
@@ -4895,7 +4916,7 @@ const getThisWeekMatchday=()=>{
         if(!isCupWon){const _rem74=_simCupRemainder(_cupNew74);_cupNew74={..._cupNew74,cupBracketMatches:_rem74.cupBracketMatches,winnerId:_rem74.winnerId};}/* [6.74.0 QA-23] eliminato → completa il tabellone fino alla finale */
         cupUpdate2={cup:_cupNew74,trophies:newTrophies};
         if(isCupWon&&cupRound<4){
-          const nextRound=cupRound+1;const nextWeek=(function(){const w=Math.max(_CRW[nextRound],(p.week||1)+1);return w<=37?w:null;})();// [5.93.0 BIL-7] coppa rischedulata post-trasferimento: mai nel passato, mai oltre W37
+          const nextRound=cupRound+1;const nextWeek=(function(){const _s728=settCoppa728(p.calendar,nextRound,(p.week||1)+1);if(_s728!==undefined)return _s728;/* [giro 728] */const w=Math.max(_CRW[nextRound],(p.week||1)+1);return w<=37?w:null;})();// [5.93.0 BIL-7] coppa rischedulata post-trasferimento: mai nel passato, mai oltre W37
           // Sprint 52: pick next opp from survivors (not from full bracket)
           const _surv52=_cm52.nextSurvivors.filter(id=>id!==_pId);
           const nxtOppId=pick(_surv52)||null;
@@ -5669,7 +5690,7 @@ const getThisWeekMatchday=()=>{
             if(euroWon)setTimeout(()=>notify(`🏆🏆 HAI VINTO LA ${euroSig(md.competition)}! STRAORDINARIO!`,"#f59e0b"),2800);
           } else if(isCupMd){
             // S41: cup auto-sim — no standings update; resolve draws by penalties (55%)
-            const _CRW=[0,9,19,28,35];const _CRN=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
+            const _CRW=coppaW728();const _CRN=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
             const cupRound=p.cup?.round||1;
             const cupWon=sim.won||(sim.drew&&koShootoutWin(p,"cupko2|"+(p.season||1)+"|"+(p.cup?.round||1)));// [5.97.0 CP-6]
             const cpPen=!sim.won&&sim.drew&&cupWon;
@@ -5681,7 +5702,7 @@ const getThisWeekMatchday=()=>{
             const newBM52={...(p.cup.cupBracketMatches||{}),[_cm52s.roundKey]:_cm52s.bracketMatches};
             let newCal=(p.calendar||[]).map(m=>m.week===(p.week||1)&&m.type==="cup"&&!m.played?{...m,played:true,result:{homeScore:sim.homeScore,awayScore:sim.awayScore,won:cupWon,drew:sim.drew},simulated:true}:m);
             if(cupWon&&cupRound<4){
-              const nextRound=cupRound+1;const nextWeek=(function(){const w=Math.max(_CRW[nextRound],(p.week||1)+1);return w<=37?w:null;})();// [5.93.0 BIL-7] coppa rischedulata post-trasferimento: mai nel passato, mai oltre W37
+              const nextRound=cupRound+1;const nextWeek=(function(){const _s728=settCoppa728(p.calendar,nextRound,(p.week||1)+1);if(_s728!==undefined)return _s728;/* [giro 728] */const w=Math.max(_CRW[nextRound],(p.week||1)+1);return w<=37?w:null;})();// [5.93.0 BIL-7] coppa rischedulata post-trasferimento: mai nel passato, mai oltre W37
               const _surv52s=_cm52s.nextSurvivors.filter(id=>id!==_pId52);
               const nxtOppId=pick(_surv52s)||null;
               const nxtOpp=nxtOppId?(CLUBS.find(c=>c.id===nxtOppId||c.n===nxtOppId)||{id:nxtOppId,n:nxtOppId}):null;
@@ -6393,7 +6414,7 @@ const getThisWeekMatchday=()=>{
       const phenomNames=["E. Santos","K. Müller","A. Diallo","T. Nakamura","R. Alvarez","M. Okafor","F. Dupont","L. Costa"];
       const isPhenomSeason=(newSeason%8===0||newSeason%8===1)&&Math.random()<0.45;
       // S41: initialize Coppa Nazionale for pro players — R16 added to calendar at rest week 9
-      const CUP_ROUND_WEEKS=[0,9,19,28,35]; // week per round: [unused,R16,Quarti,Semi,Finale]
+      const CUP_ROUND_WEEKS=coppaW728(); // week per round: [unused,R16,Quarti,Semi,Finale]
       const CUP_ROUND_NAMES=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
       let newCup=null;
       if((p.proStatus||"u18")==="pro"&&p.club){
@@ -6402,7 +6423,7 @@ const getThisWeekMatchday=()=>{
         const cupTeams=shuffle([...lcAll]).slice(0,Math.min(16,lcAll.length));
         if(!cupTeams.some(t=>t.id===_cupClub74?.id||t.n===_cupClub74?.n))cupTeams[0]=_cupClub74;
         const _s52cupBracket=cupTeams.map(t=>t.id||t.n);
-        newCup={active:true,round:1,nextWeek:9,eliminated:false,champion:false,results:[],bracket:_s52cupBracket,cupSurvivors:_s52cupBracket,cupBracketMatches:{},season:newSeason,...(_g155("D17")?{}:{club:_cupClub74?.id})/* [giro 155 D17] il cammino nasce timbrato col club che lo gioca (prima lo timbrava solo il caricamento) */};/* [6.74.0 QA-21] +season: il seed dei match "altri" del tabellone usava cup.season inesistente → sempre 0 (stessi punteggi ogni stagione) */
+        newCup={active:true,round:1,nextWeek:coppaW728()[1],eliminated:false,champion:false,results:[],bracket:_s52cupBracket,cupSurvivors:_s52cupBracket,cupBracketMatches:{},season:newSeason,...(_g155("D17")?{}:{club:_cupClub74?.id})/* [giro 155 D17] il cammino nasce timbrato col club che lo gioca (prima lo timbrava solo il caricamento) */};/* [6.74.0 QA-21] +season: il seed dei match "altri" del tabellone usava cup.season inesistente → sempre 0 (stessi punteggi ogni stagione) */
         const r16Opp=pick(cupTeams.filter(t=>t.id!==_cupClub74?.id&&t.n!==_cupClub74?.n))||cupTeams[0];
         if(r16Opp)newCalendar=[...newCalendar,{matchday:990,week:CUP_ROUND_WEEKS[1],opponentId:r16Opp.id,opponentName:r16Opp.n||r16Opp.name,isHome:true,played:false,result:null,type:"cup",competition:"Coppa Nazionale",cupRound:1,cupRoundName:CUP_ROUND_NAMES[1]}];
       }
@@ -6618,8 +6639,8 @@ const getThisWeekMatchday=()=>{
         const _oppPool=_teams.filter(t=>t.id!==offer.club?.id);
         const _opp=_oppPool.length?_oppPool[Math.abs(hashStr((offer.club?.id||"x")+"procup"+newSeason))%_oppPool.length]:null;
         if(_opp){
-          _cupPro={active:true,round:1,nextWeek:9,eliminated:false,champion:false,results:[],bracket:_br,cupSurvivors:_br,cupBracketMatches:{},season:newSeason,...(_g155("D17")?{}:{club:offer.club?.id})/* [giro 155 D17] */};/* [6.74.0 QA-21] +season per il seed del tabellone */
-          _calPro=[...newCalendar,{matchday:990,week:9,opponentId:_opp.id,opponentName:_opp.n,isHome:true,played:false,result:null,type:"cup",competition:"Coppa Nazionale",cupRound:1,cupRoundName:"R16"}];
+          _cupPro={active:true,round:1,nextWeek:coppaW728()[1],eliminated:false,champion:false,results:[],bracket:_br,cupSurvivors:_br,cupBracketMatches:{},season:newSeason,...(_g155("D17")?{}:{club:offer.club?.id})/* [giro 155 D17] */};/* [6.74.0 QA-21] +season per il seed del tabellone */
+          _calPro=[...newCalendar,{matchday:990,week:coppaW728()[1],opponentId:_opp.id,opponentName:_opp.n,isHome:true,played:false,result:null,type:"cup",competition:"Coppa Nazionale",cupRound:1,cupRoundName:"R16"}];
         }
       }catch(_e){}
       // [6.37.0 STAB-15] passando dall'U18 al club PRO rigenera COMPAGNI e ALLENATORE: prima restavano quelli
@@ -6893,6 +6914,8 @@ const getThisWeekMatchday=()=>{
         let _scan7=currentWeek;
         const _freeWk7=()=>{do{_scan7++;}while(_scan7<=37&&_usedWk7.has(_scan7));if(_scan7<=37){_usedWk7.add(_scan7);return _scan7;}return null;};
         const _place7=(m)=>{if(m.week>currentWeek&&!_usedWk7.has(m.week)){_usedWk7.add(m.week);_keptComp7.push(m);return true;}const w=_freeWk7();if(w!=null){_keptComp7.push({...m,week:w});return true;}return false;};
+        /* [giro 728] la Coppa non cerca una settimana «libera» (in una lega a 18 sono solo le soste): settCoppa728 */
+        const _placeC728=(m)=>{if(!_g728()||(typeof window!=='undefined'&&window.__CPM_NO_COPPA_PRESTITO)/* il rosso del giro 245 rimette la ricerca della settimana libera */)return _place7(m);const w=settCoppa728([...newCalendar,..._keptComp7],m.cupRound||1,currentWeek+1);if(w==null)return false;_usedWk7.add(w);_keptComp7.push({...m,week:w});return true;};
         /* [7.287.0 collaudo PO «quando cambio squadra le coppe, in particolare quelle europee, sono giocabili?
            ho un dubbio, credo di no e sarebbe assolutamente sbagliato!»] Il dubbio era fondato, e il buco era
            SIMMETRICO: il 5.93.0 aveva insegnato alla campagna europea a SEGUIRTI, ma nessuno guardava se il club
@@ -7020,12 +7043,12 @@ const getThisWeekMatchday=()=>{
         }
         if(_updCup7&&_updCup7.active&&!_updCup7.eliminated&&!_updCup7.champion){
           const _cu7=(p.calendar||[]).filter(m=>!m.played&&m.type==="cup").sort((x,y)=>(x.week||0)-(y.week||0)).slice(0,1);
-          const _CRW7=[0,9,19,28,35],_CRN7=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
+          const _CRW7=coppaW728(),_CRN7=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
           const _rd7=Math.min(_updCup7.round||1,4);
-          const _base7=_cu7[0]||{matchday:990+_rd7,isHome:true,played:false,result:null,type:"cup",competition:"Coppa Nazionale",cupRound:_rd7,cupRoundName:_CRN7[_rd7],week:_CRW7[_rd7]||9};
+          const _base7=_cu7[0]||{matchday:990+_rd7,isHome:true,played:false,result:null,type:"cup",competition:"Coppa Nazionale",cupRound:_rd7,cupRoundName:_CRN7[_rd7],week:_CRW7[_rd7]||coppaW728()[1]};
           const _poolC7=lcs.filter(c=>c.id!==newClub.id&&c.n!==newClub.n);
           const _opp7=_poolC7.length?_poolC7[Math.abs(hashStr(String(newClub.id||newClub.n)+"cup7"+(p.season||1)+_rd7))%_poolC7.length]:null;
-          if(_opp7&&_place7({..._base7,opponentId:_opp7.id,opponentName:_opp7.n})){
+          if(_opp7&&_placeC728({..._base7,opponentId:_opp7.id,opponentName:_opp7.n})){
             const _nbr7=[newClub.id,..._poolC7.slice(0,15).map(c=>c.id)];
             _updCup7={..._updCup7,bracket:_nbr7,cupSurvivors:_nbr7.slice(0,Math.max(2,16>>(_rd7-1))),nextWeek:_keptComp7[_keptComp7.length-1].week};
             _compLog7.push(`🏆 Coppa Nazionale: il cammino continua col nuovo club (${_CRN7[_rd7]})`);
@@ -7055,11 +7078,11 @@ const getThisWeekMatchday=()=>{
              per giunta in un'altra nazione. Se c'e' ancora spazio a calendario la Coppa RIPARTE col club nuovo
              dal turno che ci sta; altrimenti il cammino resta agli atti ma TIMBRATO col club che l'ha fatto,
              cosi' il pannello puo' dirlo invece di spacciarlo per tuo. */
-          const _CRW91=[0,9,19,28,35],_CRN91=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
+          const _CRW91=coppaW728(),_CRN91=["","Ottavi di Finale","Quarti di Finale","Semifinale","FINALE"];
           let _rd91=0;for(let r=1;r<=4;r++){if(_CRW91[r]>currentWeek){_rd91=r;break;}}
           const _pool91=lcs.filter(c=>c.id!==newClub.id&&c.n!==newClub.n);
           const _opp91=(_rd91&&_pool91.length)?_pool91[Math.abs(hashStr(String(newClub.id||newClub.n)+"cupNew91"+(p.season||1)+_rd91))%_pool91.length]:null;
-          if(_opp91&&_place7({matchday:990+_rd91,week:_CRW91[_rd91],isHome:(Math.abs(hashStr(String(newClub.id||"x")+"cupH91"+(p.season||1)))>>>2)%2===0,played:false,result:null,type:"cup",competition:"Coppa Nazionale",cupRound:_rd91,cupRoundName:_CRN91[_rd91],opponentId:_opp91.id,opponentName:_opp91.n})){
+          if(_opp91&&_placeC728({matchday:990+_rd91,week:_CRW91[_rd91],isHome:(Math.abs(hashStr(String(newClub.id||"x")+"cupH91"+(p.season||1)))>>>2)%2===0,played:false,result:null,type:"cup",competition:"Coppa Nazionale",cupRound:_rd91,cupRoundName:_CRN91[_rd91],opponentId:_opp91.id,opponentName:_opp91.n})){
             const _br91=[newClub.id,..._pool91.slice(0,15).map(c=>c.id)];
             _updCup7={active:true,round:_rd91,champion:false,eliminated:false,results:[],bracket:_br91,cupSurvivors:_br91.slice(0,Math.max(2,16>>(_rd91-1))),nextWeek:_keptComp7[_keptComp7.length-1].week,club:newClub.id};
             _compLog7.push(`🏆 Coppa Nazionale: col nuovo club riparti dai ${_CRN91[_rd91]}`);
