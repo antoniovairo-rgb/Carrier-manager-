@@ -11773,16 +11773,37 @@ function generateSeasonAwards(player, finalStandings){
      l'eroe: prima ogni candidato fittizio incassava un +18 FISSO mentre il protagonista lo prendeva solo da
      campione — un confronto truccato in entrambe le direzioni. */
   const _EU_TROF=[{b:0,t:null},{b:0,t:null},{b:8,t:"coppa nazionale"},{b:18,t:"campione"},{b:26,t:"doppietta"}];
+  /* [giro trofeo-oro, scelta PO 08/12 «1»: «ai rivali contano solo i trofei vinti davvero dal loro club, e i gol pesano di più»]
+     LA BACHECA DEI RIVALI E' QUELLA VERA. Prima ogni rivale pescava a sorte una bacheca (0/0/8/18/26) senza legame coi trofei della
+     stagione: due «campioni» della stessa lega, trofei a club che avevano chiuso a meta' classifica. Ora la bacheca si legge dalle
+     STESSE sorgenti dell'Albo d'oro (fotoLeghe340/fotoCoppe340): titolo = primo della classifica vera (la tua per la tua lega,
+     calcWorldStandings a fine stagione per le altre), coppa nazionale = tabellone vero (solo nella tua lega: delle altre il gioco
+     non ha il dato e il bonus non c'e'), Europa = vincitore dell'Albo (vincitoreEuro340). E un gol pesa 3 invece di 1,1 per tutti,
+     eroe compreso: il titolo (+18) vale 6 gol invece di ~16 (misurato a 2 e 2,5: l'eroe campione batteva ancora nell'11-22% delle
+     vittorie un rivale con 8+ gol e piu' gol+assist; a 3 il 5,6%). Rosso __CPM_NO_GORO = bacheca a sorte e gol a 1,1. Guardiano trofeo-oro. */
+  const _gOro=!(typeof window!=="undefined"&&window.__CPM_NO_GORO);
+  const _kGol=_gOro?3:1.1,_kAss=0.75;
+  const _ovOro=player.leagueOverrides||{},_campOro={};
+  const _campioneDi=(lgx)=>{if(lgx in _campOro)return _campOro[lgx];let w=null;try{
+      if(lgx===lg){const t=finalStandings&&finalStandings[0];w=t?(t.id||t.n||null):null;}
+      else if(typeof calcWorldStandings==="function"){const t=(calcWorldStandings(lgx,season,39,_ovOro)||[])[0];w=t?(t.id||t.n||null):null;}
+    }catch(_e){w=null;}return(_campOro[lgx]=w);};
+  const _euW={};try{["UCL","UEL","UECL"].forEach(ec=>{_euW[ec]=(player.euro&&player.euro.competition===ec&&player.euro.champion)?(player.club?.n||null):((typeof vincitoreEuro340==="function")?vincitoreEuro340(ec,season):null);});}catch(_e){}
+  const _bachecaVera=(c)=>{const cl=CLUBS.find(x=>x&&!x.isU18&&(x.n===c.club||x.a===c.club||x.id===c.club));if(!cl)return{b:0,t:null};
+    const lgx=_ovOro[cl.id]||cl.lg,camp=_campioneDi(lgx),tit=!!camp&&(camp===cl.id||camp===cl.n);
+    const cupW=(lgx===lg&&player.cup&&!player.cup.champion)?player.cup.winnerId:null,cup=!!cupW&&(cupW===cl.id||cupW===cl.n);
+    const eu=Object.values(_euW).some(n=>n&&n===cl.n);
+    return{b:(tit?18:0)+(cup?8:0)+(eu?10:0),t:[tit?"campione":null,cup?"coppa nazionale":null,eu?"Europa":null].filter(Boolean).join(" · ")||null};};
   const euPalCands=allEuScorers.filter(c=>!c.isPlayer).map((c,i)=>{
     const cOvr=clamp(84+Math.round((_h(i*23+11)%10)-2),82,97);
     const cAssists=Math.round(_h(i*9+6)%8)+3;
-    const _tr=_EU_TROF[_h(i*29+13)%_EU_TROF.length];
-    return{name:c.name,club:c.club,league:c.league,ovr:cOvr,goals:c.goals,assists:cAssists,trofei:_tr.t,score:cOvr*0.38+c.goals*1.1+cAssists*0.75+_tr.b};
+    const _tr=_gOro?_bachecaVera(c):_EU_TROF[_h(i*29+13)%_EU_TROF.length];
+    return{name:c.name,club:c.club,league:c.league,ovr:cOvr,goals:c.goals,assists:cAssists,trofei:_tr.t,score:cOvr*0.38+c.goals*_kGol+cAssists*_kAss+_tr.b};
   });
   const _myTrofei=(isChampion?18:0)+(player.cup?.champion?8:0)+(player.euro?.champion?10:0);
   const _myTrLbl=[isChampion?"campione":null,player.cup?.champion?"coppa nazionale":null,player.euro?.champion?"Europa":null].filter(Boolean).join(" · ")||null;
   const myEuAssists=(typeof euroSeasonAssistsOf==="function")?euroSeasonAssistsOf(player):myAssists;
-  const playerPalScore=myOvr*0.38+myEuGoals*1.1+myEuAssists*0.75+_myTrofei;/* [7.538.0] il Trofeo d'Oro gioca nello STESSO campo del Re dei Bomber (invariante 7.289): se li' contano i gol di tutta la stagione europea, qui non possono contarne meno */
+  const playerPalScore=myOvr*0.38+myEuGoals*_kGol+myEuAssists*_kAss+_myTrofei;/* [7.538.0] il Trofeo d'Oro gioca nello STESSO campo del Re dei Bomber (invariante 7.289): se li' contano i gol di tutta la stagione europea, qui non possono contarne meno */
   const allEuPal=[...euPalCands,...(_topFl?[{name:player.name,club:player.club?.n,league:lg,ovr:myOvr,goals:myEuGoals,assists:myEuAssists,trofei:_myTrLbl,score:playerPalScore,isPlayer:true}]:[])]/* [7.336.0] il Trofeo d'Oro non si vince (né si compare nel podio) da una 2ª divisione */
     .sort((a,b)=>b.score-a.score);
   const _euPalTop5=allEuPal.slice(0,5).some(c=>c.isPlayer);
