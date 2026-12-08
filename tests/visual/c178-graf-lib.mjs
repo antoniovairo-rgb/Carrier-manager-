@@ -32,7 +32,7 @@ export async function apriPagina(b, port, f, init, query, errs) {
   await page.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 90000 });
   return { ctx, page };
 }
-export const premi = (page, rx) => page.evaluate(s => { const r = new RegExp(s); const x = [...document.querySelectorAll('button')].find(y => r.test((y.textContent || '').trim())); if (x) { x.click(); return true; } return false; }, rx);
+export const premi = (page, rx) => page.evaluate(s => { const r = new RegExp(s); const x = [...document.querySelectorAll('button')].find(y => r.test((y.textContent || '').trim()) || r.test(y.getAttribute('aria-label') || ''));/* [giro 747] anche i tasti-icona */ if (x) { x.click(); return true; } return false; }, rx);
 export async function ferma(page, maxMs = 6000) { let prev = null, uguali = 0; const t0 = Date.now(); await sleep(450);
   while (Date.now() - t0 < maxMs) { let t = null; try { t = await page.evaluate(() => (document.body.textContent || '').replace(/\d{1,2}:\d{2}/g, '·').length + '|' + ROOT.querySelectorAll('*').length); } catch (e) {}
     if (t != null && t === prev) { if (++uguali >= 2) return; } else { uguali = 0; prev = t; } await sleep(250); } }

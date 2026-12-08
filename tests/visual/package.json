@@ -219,6 +219,7 @@
     "auto-review": "node auto-review.mjs",
     "stale-matchday": "node stale-matchday-test.mjs",
     "parata": "node parata-test.mjs",
+    "tasti-747": "node tasti-747.mjs",
     "cerimonie": "node cerimonie-test.mjs",
     "ingresso-276": "node ingresso-276.mjs",
     "stadi-064": "node stadi-064.mjs",

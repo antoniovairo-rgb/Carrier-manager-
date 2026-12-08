@@ -13,8 +13,10 @@ const HOOK = [
   ['fin-gala', () => window.__CPM_CAREER.apriGala()], ['fin-festa-nazione', () => window.__CPM_CAREER.festa251('nation')], ['fin-festa-lega', () => window.__CPM_CAREER.festa251('league')], ['fin-notifica', () => window.__CPM_CAREER.notify247('💪 +3 ⚡+14 ⭐+12')],
   ['fin-intervista-pareggio', () => window.__CPM_CAREER.forceInterview('draw')], ['fin-nazionale-torneo', () => window.__CPM_CAREER.apriNaz55()],
 ];
-const CLIC = [['agente', 'agente', 'Richiedi cessione'], ['agente', 'agente', 'Licenzia il procuratore'], ['agente', 'agente', 'Cambia procuratore'], ['ufficio', 'ufficio', 'FONDA'], ['club', 'club', 'Contratto:'], ['dashboard', 'home', 'Vivi la Settimana'], ['dashboard', 'home', 'Il gruppo prima di tutto'],
-  ['profile', 'profilo', 'Contratto'], ['club', 'club', 'Allenatore'], ['dashboard', 'home', 'Salva ·']];
+const CLIC = [['agente', 'agente', 'Richiedi cessione'], ['agente', 'agente', 'Licenzia il procuratore'], ['agente', 'agente', 'Cambia procuratore'], ['ufficio', 'ufficio', 'FONDA'], ['dashboard', 'home', 'Vivi la Settimana'], ['dashboard', 'home', 'Il gruppo prima di tutto'],
+  ['profile', 'profilo', 'Contratto'], ['club', 'club', 'Allenatore'], ['dashboard', 'home', '^Salva carriera']];
+/* [giro 747 PO-897] testi dei tasti aggiornati: la riga «Contratto:» della scheda Club non c'e' piu' (giro 337: il contratto vive in Agente;
+   resta la voce del Profilo) e «Salva · ora» e' diventato un'icona con aria-label «Salva carriera» (premi guarda anche l'aria-label). */
 for (const f of scelti()) {
   console.log('\n=== ' + f.nome);
   for (const [id, fn] of HOOK) { const { ctx, page } = await apriPagina(b, port, f, { save: SAVE }, '?cpmtest=1', errs);

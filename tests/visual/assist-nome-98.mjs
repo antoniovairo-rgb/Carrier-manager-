@@ -118,7 +118,10 @@ async function parteB(arm) {
   { const { ctx, page } = await nuovaPagina(base('Collaudo Lega B', '', { id: 'b04', n: 'FC Werkstadt', a: 'WRK', p: 74, c: '#dc2626', c2: '#111111', nat: '🇩🇪', lg: 'Deutsche Liga' }), rosso);
     const club = await page.evaluate(() => { const c = CLUBS.filter(x => !x.isU18 && x.lg === 'Lega B'); return { pool: c.length, club: c[0] }; });
     await ctx.close();
-    const s2 = base('Collaudo Lega B', 'Lega B', club.club, { week: 39 }); const P = await nuovaPagina(s2, rosso);
+    /* [giro 747 PO-897] col contratto in scadenza (base: expiresAtSeason 4 a stagione 3) il gioco di oggi mette davanti l'«ultimo richiamo»
+       del presidente e «Prima rispondi al rinnovo»: «Chiudi la stagione» non compare e la D7 era cieca («non raggiunto», fine false).
+       Il D7 giudica la retrocessione, non il rinnovo: contratto lungo. Rosso dello strumento: CPM_NO_G747=1 = contratto di prima. */
+    const s2 = base('Collaudo Lega B', 'Lega B', club.club, process.env.CPM_NO_G747 === '1' ? { week: 39 } : { week: 39, contract: { duration: 3, wage: 6000, expiresAtSeason: 6 } }); const P = await nuovaPagina(s2, rosso);
     await P.page.evaluate(() => { const cl = CLUBS.filter(x => !x.isU18 && x.lg === 'Lega B').slice(0, 18); const me = window.__CPM_CAREER.get ? null : null;
       const st = cl.map((c, i) => ({ id: c.id, n: c.n, a: c.a, p: c.p, pts: i === 0 ? 10 : 60 - i, gd: 0, gf: 30, ga: 30, w: 0, d: 0, l: 0, played: 38 }));
       window.__CPM_CAREER.patch({ standings: st, week: 39 }); });
