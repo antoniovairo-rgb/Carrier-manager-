@@ -18,6 +18,13 @@ const AW = (vince) => ({ palloneOro: { playerWins: false, top3: [{ name: 'L. Mor
 const lum = (c) => { const v = c.slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
 const rap = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const out = []; let rosso = 0;
+/* PARTE STATICA (stesse schede in profilo src/17 e obiettivi src/18): niente viola chiaro scritto a mano sul tema scuro. CPM_ROSSO=1 legge i
+   sorgenti di prima di questo giro (git show 0b8071b) e deve uscire rosso. */
+{ const { execSync } = await import('node:child_process'); const rd = (f) => process.env.CPM_ROSSO ? execSync(`git show 0b8071b:src/${f}`, { cwd: '../..', maxBuffer: 1e8 }).toString() : fs.readFileSync(`../../src/${f}`, 'utf8');
+  const bad = [];
+  for (const f of ['17-menu-creazione-pannelli.jsx', '18-career-app.jsx', '16-scene-3d-cerimonie.jsx']) {
+    rd(f).split('\n').forEach((r, i) => { if (/Giovane dell'Anno|GIOVANE DELL'ANNO/.test(r) && /#ede9fe|#5b21b6|#4c1d95|#c4b5fd"\)|#f8fafc/.test(r)) bad.push(f + ':' + (i + 1)); }); }
+  out.push({ statico: bad.length ? bad : 'ok' }); if (bad.length) rosso++; }
 for (const vince of [true, false]) {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } }); await installCdnRoutes(ctx); const page = await ctx.newPage();
   await page.addInitScript((r) => { if (r) window.__CPM_TEMA_PROVA = { th: { bgPurple: '#ede9fe', txPurple: '#c4b5fd', surface2: '#f8fafc', bdPurple: '#c4b5fd' } };
