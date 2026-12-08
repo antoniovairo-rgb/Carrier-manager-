@@ -139,12 +139,13 @@ export async function gioca166(page, modo, { seme = 7300, tetto = 420000, foto =
   return out;
 }
 
-/* La sequenza del libro mastro senza i campi di strumentazione (come il giro 161: ts/t = orologio da polso, npd = distanza letta
-   da matchPlayers, non seedata). */
+/* La sequenza del libro mastro senza i campi di strumentazione (come il giro 161: ts/t = orologio da polso).
+   [giro 756 PO-928] `npd` e' tornato nel confronto: dal giro 699 si legge dalle posizioni CONFERMATE (_mpC699), uguali su ogni
+   pagina (npd-699 3/3). Il rosso a caso «npd diverso» non era un sorteggio ma l'istante di lettura dello specchio. */
 /* [giro 503] fuori anche «corpi232»: e' l'attesa dei corpi 3D al calcio d'inizio, misurata in ms di PARETE (attesaMs) e scritta solo se
    al primo controllo i corpi non erano pronti — quindi presenza e valore dipendono dalla velocita' della macchina (passaggio-476 su
    GitHub: «prima differenza alla voce 0: attesaMs 990 | 1009»). Non e' un fatto della partita. */
-export function seq166(ev) { return ev.filter(e => e && e.ev !== 'corpi232').map(e => { const o = {}; for (const k of Object.keys(e).sort()) if (k !== 'ts' && k !== 't' && k !== 'npd') o[k] = e[k]; return o; }); }
+export function seq166(ev) { return ev.filter(e => e && e.ev !== 'corpi232').map(e => { const o = {}; for (const k of Object.keys(e).sort()) if (k !== 'ts' && k !== 't') o[k] = e[k]; return o; }); }
 
 /* Dalla schermata finale alla carriera: chiude giornale/intervista e legge la voce di matchHistory. */
 export async function chiudi166(page, { tetto = 60000 } = {}) {

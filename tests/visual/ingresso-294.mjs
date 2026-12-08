@@ -19,7 +19,7 @@
        gioca col nome dell'eroe cambiato, quindi con un altro seme di partita: il confronto DEVE vederla diversa. (Prima prova con
        __CPM_NO489 scartata: oggi la cronaca fino al primo highlight non lo legge, la partita restava identica.)
    «Non giudicato» = rosso. Uso: node ingresso-294.mjs   (CPM_SOLO=A|B|C per un braccio) */
-const CAMPI_TESTIMONE_694 = ['npd'];
+const CAMPI_TESTIMONE_694 = [];/* [giro 756 PO-928] npd di nuovo nel confronto: dal giro 699 si legge dalle posizioni confermate, uguali su ogni pagina */
 import fs from 'node:fs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 import { contaSalvataggi543, attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 689 PO-749] si aspetta il salvataggio, mai un tempo fisso */
