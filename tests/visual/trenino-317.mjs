@@ -220,13 +220,27 @@ try {
      (dopo un commit di governo o del bot del treno grande) e sui rami di sviluppo. Ora: commit del rilascio finto «V: …» (V dal file del
      banco) → commit di soli docs/governo (interruttore + blocco) → lavoro/317 nasce dalla punta di main, come fa la madre. */
   for (const [r, s] of [['main', HEAD], ['lavoro/317', HEAD]]) g(REM, 'update-ref', `refs/heads/${r}`, s);
-  const V697 = (() => { try { return JSON.parse(g(ROOT, 'show', 'HEAD:' + T.FILE_ULTIMO_546)).versione; } catch { return null; } })();
+  /* [giro 751, PO-901] LA VERSIONE DEL RILASCIO FINTO NON DIPENDE DAL BANCO. Prima V veniva da ULTIMO-RILASCIO.json del banco
+     (HEAD): senza quel file V era null, niente commit «V: …», e «D scelta» e il braccio rosso 697 erano rossi dichiarati. Ora V e' la
+     versione del gioco da cui il guardiano calcola V1 (la piu' alta fra ramo e origin/main, _vBase: sempre presente), e lo scenario
+     scrive il SUO ULTIMO-RILASCIO.json nel commit di governo del main finto (come il blocco del giro 435), con o senza file sul banco.
+     Col clone corto (shallow) il main finto eredita il confine del banco in .git/shallow, cosi' `git log` di ultimoRilascio() trova
+     il commit «V: …» invece di fallire sui genitori mancanti (prima: «nessun commit di main la porta», braccio rosso 697 rosso).
+     Misura: CPM_SENZA_ULTIMO_751=1 = banco senza il file. Rosso del giro: CPM_NO_G751=1 (V dal file del banco, nessun file dello
+     scenario, nessun confine shallow: come prima). */
+  const NO751 = process.env.CPM_NO_G751 === '1', SENZA751 = process.env.CPM_SENZA_ULTIMO_751 === '1';
+  const V751 = _vBase.filter(Boolean).reduce((a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? a : b; } return a; });
+  const V697 = !NO751 ? V751 : SENZA751 ? null : (() => { try { return JSON.parse(g(ROOT, 'show', 'HEAD:' + T.FILE_ULTIMO_546)).versione; } catch { return null; } })();
   g(TMP, 'clone', '-q', '--shared', REM, W);
+  if (!NO751 && fs.existsSync(path.join(ROOT, '.git/shallow'))) fs.copyFileSync(path.join(ROOT, '.git/shallow'), path.join(W, '.git/shallow'));
   const rami0 = g(REM, 'for-each-ref', '--format=%(refname)', 'refs/heads');
   g(W, 'checkout', '-q', '-B', 'm', 'origin/main');
   if (V697) g(W, ...chi, 'commit', '-q', '--allow-empty', '-m', `${V697}: rilascio finto (prova 317, giro 697)`);
   const RIL697 = g(W, 'rev-parse', 'HEAD');
   fs.writeFileSync(path.join(W, R.FILE_INTERRUTTORE), JSON.stringify({ attivo: true }) + '\n');
+  /* [giro 751] il SUO ultimo rilascio (o, nel rosso con CPM_SENZA_ULTIMO_751=1, il banco senza il file) */
+  if (!NO751) fs.writeFileSync(path.join(W, T.FILE_ULTIMO_546), JSON.stringify({ _: 'ultimo rilascio finto dello scenario trenino-317 (giro 751)', versione: V697, modo: 'prova' }, null, 1) + '\n');
+  else if (SENZA751) fs.rmSync(path.join(W, T.FILE_ULTIMO_546), { force: true });
   if (!NO435) fs.writeFileSync(path.join(W, T.FILE_BLOCCO), JSON.stringify({ _: 'blocco finto dello scenario trenino-317 (giro 435)', attivo: false, rossi: [], sbloccati: [], storia: [] }, null, 1) + '\n');
   g(W, 'add', '-A'); g(W, ...chi, 'commit', '-q', '-m', 'Governo: interruttore acceso (prova 317)'); g(W, 'push', '-q', 'origin', 'HEAD:refs/heads/main');
   const GOV697 = g(W, 'rev-parse', 'HEAD');
@@ -307,5 +321,5 @@ try {
 } catch (err) { ok(false, 'percorso D interrotto: ' + (err.stderr || err.message).toString().slice(-600)); }
 finally { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch {} }
 
-console.log(`\n${fall ? `❌ ROSSO: ${fall} controlli falliti` : '✅ VERDE'}${NO ? ' (CPM_NO_G317=1: atteso ROSSO)' : ''}${process.env.CPM_NO_G328 === '1' ? ' (CPM_NO_G328=1: atteso ROSSO)' : ''}${process.env.CPM_NO_G329 === '1' ? ' (CPM_NO_G329=1: atteso ROSSO)' : ''}${process.env.CPM_NO_G360 === '1' ? ' (CPM_NO_G360=1: atteso ROSSO)' : ''}`);
+console.log(`\n${fall ? `❌ ROSSO: ${fall} controlli falliti` : '✅ VERDE'}${NO ? ' (CPM_NO_G317=1: atteso ROSSO)' : ''}${process.env.CPM_NO_G328 === '1' ? ' (CPM_NO_G328=1: atteso ROSSO)' : ''}${process.env.CPM_NO_G329 === '1' ? ' (CPM_NO_G329=1: atteso ROSSO)' : ''}${process.env.CPM_NO_G360 === '1' ? ' (CPM_NO_G360=1: atteso ROSSO)' : ''}${process.env.CPM_NO_G751 === '1' && process.env.CPM_SENZA_ULTIMO_751 === '1' ? ' (CPM_NO_G751=1 senza ULTIMO-RILASCIO: atteso ROSSO)' : ''}`);
 process.exit(fall ? 1 : 0);
