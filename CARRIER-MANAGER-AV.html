@@ -30860,12 +30860,37 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
            di partenza non e' mai stata a schermo. Alla ripresa dalla sospensione lo snap e' quindi immediato, senza stacco ne' attesa:
            il primo fotogramma della scena e' gia' quello giusto. Il testimone 7.471 lo marca `nascosto` (non e' un salto scoperto). */
         const _nasc261=!!sr.current._sosp261&&!(typeof window!=='undefined'&&window.__CPM_NO_APERTURA261);
+        /* [giro 792 PO-1021 «la camera aspetta il nero vero»] L'attesa di 120 ms qui sotto contava sull'orologio di parete dalla
+           RICHIESTA dello stacco; ma sui fotogrammi lenti l'animazione CSS (`blackCut`) parte quando il browser ricalcola gli stili,
+           100-250 ms dopo il commit (giro 758): lo scatto cadeva prima del nero pieno. Ora l'attesa finisce nel primo fotogramma in
+           cui il nero VERO (tempo dell'animazione sullo stacco `data-cut758`) e' opaco fino al dipinto di quel fotogramma; lo stacco
+           chiesto contiene almeno due fotogrammi del dispositivo (340-1200 ms: a 30-60 fps resta 340, come prima). Nero mancato:
+           si richiede (al piu' 2 volte), poi si scatta; tetto 2,5 s. Rosso __CPM_NO_G792 = attesa di 120 ms di parete (7.471). */
+        const _no792=(typeof window!=='undefined'&&window.__CPM_NO_G792);
+        const _fd792=Math.min(900,Math.max(16,((typeof _raw708!=='undefined')?_raw708:0.05)*1000));
+        const _an792=()=>{try{const e=document.querySelector('[data-cut758]');if(!e)return null;const A=e.getAnimations?e.getAnimations():null;if(!A)return {t:_nowMs471-_CUT471.at,d:_CUT471.dur||0,op:null};const a=A[0];const op=+(+getComputedStyle(e).opacity).toFixed(2);if(!a||a.currentTime==null)return {t:-1,d:_CUT471.dur||0,op};return {t:+a.currentTime,d:+(a.effect&&a.effect.getTiming().duration)||(_CUT471.dur||0),op};}catch(_e){return null;}};
+        const _chiedi792=()=>{const D=Math.round(Math.min(1200,Math.max(340,8*_fd792)));try{if(P.onCutNeeded)P.onCutNeeded(D);sr.current._cutAt471=_nowMs471;}catch(_e){}};
+        const _tm792=(forz)=>{const H=sr.current._held792;sr.current._held792=null;if(!H||typeof window==='undefined'||!(_CPM_TEST||_SIT_TEST))return;try{const A=_an792()||{};let op=A.op;if(op==null){const e=document.querySelector('[data-cut758]');op=e?+(+getComputedStyle(e).opacity).toFixed(2):0;}const W=(window.__CPM_CAM792=window.__CPM_CAM792||[]);if(W.length<200)W.push({k:P.hlSitKey,ph:P.matchPhase||null,src:H.src,d:+_dSnap.toFixed(1),op,ag:Math.round(A.t!=null?A.t:-1),dur:A.d||0,att:Math.round(_nowMs471-H.t0),r:H.r||0,fd:Math.round(_fd792),forz:forz?1:0,rosso:_no792?1:0});}catch(_e){}};
+        if(sr.current._held792&&sr.current._held792.k!==P.hlSitKey){sr.current._held792=null;sr.current._att792=null;}
+        let _h792=false,_snap792=false;
+        if(!_no792&&sr.current._att792){const At=sr.current._att792;const A=_an792();const com=_CUT471.at>=At.tq;
+          const ag=A?A.t:-1,dd=A?A.d:0,pieno=!!A&&com&&dd>0&&ag>=0.18*dd&&ag+_fd792<=0.52*dd;
+          if(pieno||_nowMs471-At.t0>2500){_snap792=true;if(sr.current._held792)sr.current._held792.r=At.r;sr.current._att792=null;}
+          else if(com&&(!A||(dd>0&&ag+_fd792>0.52*dd))){if(At.r<2){At.r++;At.tq=_nowMs471;_chiedi792();_h792=true;}else{_snap792=true;if(sr.current._held792){sr.current._held792.r=At.r;sr.current._held792.forz=1;}sr.current._att792=null;}}
+          else if(!com&&_nowMs471-At.tq>Math.max(400,4*_fd792)){/* richiesta persa (misurato una volta: nessun nero in 2,5 s): si richiede */if(At.r<2){At.r++;At.tq=_nowMs471;_chiedi792();_h792=true;}else{_snap792=true;if(sr.current._held792){sr.current._held792.r=At.r;sr.current._held792.forz=1;}sr.current._att792=null;}}
+          else _h792=true;
+          if(_h792)sr.current._snapT471=_nowMs471+1e5;}
+        else _h792=sr.current._snapT471>_nowMs471;
         if(_nasc261){
           sr.current._cutSnap=false;sr.current._sceneCut=false;sr.current._snapT471=0;sr.current._sosp261=0;sr.current._ap261f=1;sr.current._snapF261={x:tLx,z:tLz};
           try{camera.position.set(tPx,tPy,tPz);camLook.set(tLx,tLy,tLz);}catch(_e){}
           try{if(P.onCutNeeded)P.onCutNeeded();sr.current._cutAt471=_nowMs471;}catch(_e471){}/* lo stacco resta: copre i riallineamenti del pallone dei primi 300 ms (avvicinamento), ma sopra un'immagine gia' giusta */
           if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_AP261=(window.__CPM_AP261||0)+1;const _c4=window.__CPM_CAM471;if(_c4&&_c4.length)_c4[_c4.length-1].nascosto=true;}catch(_e){}}
-        }else if(sr.current._snapT471>_nowMs471){
+        }else if(_snap792){
+          const _fz=!!(sr.current._held792&&sr.current._held792.forz);_tm792(_fz);
+          sr.current._cutSnap=false;sr.current._sceneCut=false;sr.current._snapT471=0;sr.current._snapF261={x:tLx,z:tLz};
+          try{camera.position.set(tPx,tPy,tPz);camLook.set(tLx,tLy,tLz);}catch(_e){}
+        }else if(_h792){
           /* ⚠️ DUE TRAPPOLE, tutte e due misurate e non indovinate:
              (1) l'attesa va CONSUMATA QUI DENTRO, non in un blocco a valle: la prima stesura armava lo
                  stacco e il fotogramma dopo trovava `_mask` vero — l'aveva appena acceso lei — e cadeva
@@ -30879,7 +30904,9 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
         }else if(!_no471&&!_mask&&_dSnap>6){
           /* 120ms: lo stacco (`blackCut`) e' pieno nero fra il 18% e il 52% della sua durata, cioe'
              61-177ms su 340, meno il commit React. Si salta a meta' di quella finestra. */
-          sr.current._snapT471=_nowMs471+120;try{if(P.onCutNeeded)P.onCutNeeded();sr.current._cutAt471=_nowMs471;}catch(_e471){}
+          sr.current._held792={k:P.hlSitKey,t0:_nowMs471,src:(sr.current._cutSnap?(sr.current._sceneCut?"both":"esito"):"scena"),r:0};
+          if(_no792){sr.current._snapT471=_nowMs471+120;try{if(P.onCutNeeded)P.onCutNeeded();sr.current._cutAt471=_nowMs471;}catch(_e471){}}
+          else{sr.current._att792={t0:_nowMs471,tq:_nowMs471,r:0};sr.current._snapT471=_nowMs471+1e5;_chiedi792();}
           kp=0;kl=0;
         }else if(!(typeof window!=='undefined'&&window.__CPM_NO_SNAP252)&&!_mask&&sr.current._cutSnap&&!sr.current._sceneCut&&isResult&&_dSnap>1.5){
           /* [PO-252/9 giro 42 — LO STACCO D'ESITO CORTO NON SALTA SCOPERTO. Rosso __CPM_NO_SNAP252, guardiano camera-252]
@@ -30890,6 +30917,8 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
              (_sceneCut) resta com'era, e con lei la firma golden. */
           sr.current._cutSnap=false;sr.current._snapT471=0;
         }else{
+          if(sr.current._held792)_tm792(false);/* [giro 792] testimone: lo scatto che segue un'attesa (anche nel braccio rosso) */
+          sr.current._att792=null;
           sr.current._cutSnap=false;sr.current._sceneCut=false;sr.current._snapT471=0;sr.current._snapF261={x:tLx,z:tLz};
           try{camera.position.set(tPx,tPy,tPz);camLook.set(tLx,tLy,tLz);}catch(_e){}
         }
