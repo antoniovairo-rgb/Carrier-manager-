@@ -21,7 +21,7 @@ export const DIST670 = (process.env.CPM_DIST || '4,5,6').split(',').map(Number);
 export async function tocchi670(b, port, { rosso = false, dist = DIST670 } = {}) {
   const out = [], errori = []; let glb = true;
   for (const d of dist) {
-    const R = await scene598(b, port, { flags: '__CPM_DT60' + (rosso ? ',__CPM_NO_G670' : ''), scene: [150], esiti: ['success'], nome: 'Tocco670', forza: { tackle: 'mx-soccer-tackle-3' }, attesa: 25000, valori: { __CPM_D670: d } });
+    const R = await scene598(b, port, { flags: '__CPM_DT60' + (rosso ? ',__CPM_NO_G670' + (process.env.CPM_NO_T771 ? '' : ',__CPM_T771') : ''), scene: [150], esiti: ['success'], nome: 'Tocco670', forza: { tackle: 'mx-soccer-tackle-3' }, attesa: 25000, valori: { __CPM_D670: d } });
     glb = glb && R.glb; errori.push(...R.errori);
     const L = R.righe.filter(r => !r.e && !r.gk && r.src === 'fallo' && r.w >= 0.5 && r.clip === 'mx-soccer-tackle-3');
     const T = (R.g631 || []).filter(x => !x.caduta)[0] || null;
