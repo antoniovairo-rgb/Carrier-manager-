@@ -9,7 +9,10 @@ const S18 = fs.readFileSync(new URL('../../src/18-career-app.jsx', import.meta.u
 const a = S7.indexOf('const INTERVIEW_QS=['), b = S7.indexOf('\n];', a);
 const corpo = S7.slice(a + 'const INTERVIEW_QS='.length, b + 3).replace(/;$/, '');
 const nomi = [...new Set([...corpo.matchAll(/cond:([A-Za-z_$][\w$]*)/g)].map(x => x[1]))];/* le condizioni nominate stanno in altri file: qui basta che esistano */
-const QS = new Function(...nomi, 'return ' + corpo)(...nomi.map(() => () => false));
+/* [giro 809, estratti-809] le `cond` scritte in riga leggono nomi che vivono in cima al sorgente del gioco (CLUBS, LEAGUE_PAIRS, _primaCasa77, gradimentoOk409, ordinaClassifica259):
+   la Function di prima non li aveva, e il filtro della sonda non chiama quelle `cond`, quindi nessuno se ne accorgeva. Ora esistono (vuoti: la sonda misura l'elenco, non le condizioni). */
+const STUB809 = { CLUBS: [], LEAGUE_PAIRS: [], _primaCasa77: () => false, gradimentoOk409: () => false, ordinaClassifica259: a => a };
+const QS = new Function(...nomi, ...Object.keys(STUB809), 'return ' + corpo)(...nomi.map(() => () => false), ...Object.values(STUB809));
 const m = S18.match(/const _no192=([^;]+);\s*const _pool=INTERVIEW_QS\.filter\((q=>.+?)\);\n/);
 if (!m) { console.log('❌ conferenza-192: filtro non trovato in src/18'); process.exit(1); }
 const pool = (rosso, player, derby) => { const window = rosso ? { __CPM_NO_DERBY192: 1 } : {};

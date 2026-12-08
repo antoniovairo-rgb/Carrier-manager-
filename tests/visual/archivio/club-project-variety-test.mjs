@@ -17,7 +17,7 @@ const LEAGUE_PAIRS = [['Lega A', 'Lega B'], ['Premier Division', 'Championship']
 const i = src.indexOf('const clubProject=(p)=>{try{');
 if (i < 0) { console.log('❌ FAIL — clubProject non trovata'); process.exit(1); }
 const j = src.indexOf('}catch(_e){return null;}};', i) + '}catch(_e){return null;}};'.length;
-const clubProject = new Function('hashStr', 'LEAGUE_PAIRS', 'return ' + src.slice(i + 'const clubProject='.length, j - 1))(hashStr, LEAGUE_PAIRS);
+const clubProject = new Function('hashStr', 'LEAGUE_PAIRS', 'confronto530', 'ordinaClassifica259', 'return ' + src.slice(i + 'const clubProject='.length, j - 1))(hashStr, LEAGUE_PAIRS, () => null, a => a); /* [giro 809] confronto530/ordinaClassifica259: nomi del gioco che il corpo legge dentro try/catch (un nome assente dava null in silenzio) */
 
 // popolazione REALISTICA: prestigio del club variabile, posizione correlata al valore della rosa,
 // evoluzione pluriennale rara (serve un biennio ai vertici o in fondo), shift di prestigio piccoli.

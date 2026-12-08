@@ -17,7 +17,9 @@ const isDerby = (a, b) => DERBY[a + '-' + b] || DERBY[b + '-' + a] || null;
 const s9 = fs.readFileSync(path.resolve(path.dirname(SRC), '09-audio-scout-anagrafiche.jsx'), 'utf8');
 const j0 = s9.indexOf('function _no259('), j1 = s9.indexOf('\n', s9.indexOf('return a.sort((x,y)=>((y.pts', j0));
 assert.ok(j0 > 0 && j1 > j0, 'ordinaClassifica259 trovata nel sorgente');
-const { indicePrimavera, partitaChiave163 } = new Function('CLUBS', 'isDerby', s9.slice(j0, j1) + '\n' + s.slice(i0, i2) + '\nreturn {indicePrimavera,partitaChiave163};')(CLUBS, isDerby);
+/* [giro 809, estratti-809] il testo estratto legge anche _ovrToWageWeekly133, hashStr e seededRng (rami che questa prova non percorre): ora esistono, cosi' un ramo nuovo non lancia «X is not defined» */
+const STUB809 = { _ovrToWageWeekly133: () => 0, hashStr: (x) => { let h = 5381; for (let i = 0; i < x.length; i++) { h = ((h << 5) + h) ^ x.charCodeAt(i); h = h >>> 0; } return h; }, seededRng: (seed) => { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; } };
+const { indicePrimavera, partitaChiave163 } = new Function('CLUBS', 'isDerby', '_ovrToWageWeekly133', 'hashStr', 'seededRng', s9.slice(j0, j1) + '\n' + s.slice(i0, i2) + '\nreturn {indicePrimavera,partitaChiave163};')(CLUBS, isDerby, STUB809._ovrToWageWeekly133, STUB809.hashStr, STUB809.seededRng);
 const mk = (n, o = {}) => Array.from({ length: n }, (_, i) => ({ season: 1, week: i + 2, goals: 0, assists: 0, rating: 6.5, ...o }));
 const P = (o = {}) => ({ proStatus: 'u18', season: 1, position: 'Attaccante', form: 70, coachTrust: 60, ovr: 66, club: { id: 'milan', p: 78 }, matchHistory: mk(8), ...o });
 
