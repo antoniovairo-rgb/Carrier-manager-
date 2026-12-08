@@ -2032,7 +2032,7 @@ const getThisWeekMatchday=()=>{
   const _storia165b=(wl)=>{try{/* null = scelta di routine; altrimenti il tipo di storia */
     const id=String((wl&&wl.impId)||""),tx=String((wl&&wl.event&&wl.event.txt)||"");
     const im=id?WEEKLY_IMPULSES.find(x=>x.id===id):null;
-    if(im&&im.seg)return "seguito";
+    if(im&&im.seg&&MISTER173.indexOf(id)<0)return "seguito";/* [giro 775] «il vice-capitano rientra» e' un seguito ma resta una scelta «mister» (giro 173 punto 5) */
     if(im&&im.mile&&wl.cat!=="esordio")return "momento di carriera";
     if(["primopro","addio"].indexOf(wl&&wl.cat)>=0)return "momento di carriera";
     if(/procurator/i.test(id+" "+tx))return "procuratore";
