@@ -41,13 +41,43 @@ Tempo vero di una parte da «~60 min» di banco: 41-79 min di runner (fattore 0,
    funzione toccata (`tools/mappa-stretta-328.mjs`): meno scelti, meno rimandati. E' un giro a se'.
 
 ## Decisione
-La scelta cambia il modo di rilasciare: NON la applico. Va ad Antonio come questionario a schede, dopo le 7 ora di Roma.
+Questionario delle 7: Antonio ha scelto «Seconda corsa sullo stesso commit» (scheda, 8/12 07:44 Roma). Implementata qui sotto.
+
+## Cosa cambia (seconda parte del giro)
+- `tools/giro-671.mjs`: fase `rimandati` del piano (`--fase rimandati --ondata N --sha S`): stessa scelta della prima corsa, meno i
+  guardiani gia' giudicati sul commit (`giudicati731`: stati `giro/<g>` verde, rosso nuovo o rosso noto; i «NON GIUDICATO» si
+  rigiocano), su `posti731` = min(14, 18 − occupate) macchine (14 = 18 − 4: un trenino di giro trova sempre posto). La seconda corsa ha
+  il run-name «Trenino del giro: rimandati …» e le altre corse la contano 14 (`occupate671`). Commit superato (il ramo ha una punta
+  nuova) o stati non leggibili → non gioca e non scrive niente.
+- Stati: `giro/rimandati-al-treno-grande` diventa success quando un'ondata li chiude; il riassunto `trenino-giro` della seconda corsa
+  conta TUTTI gli stati del commit (prima corsa + ondata): un rosso nuovo della prima corsa resta rosso.
+- `prossima731`: la prima corsa con rimandati avvia l'ondata 1; un'ondata che ha giudicato qualcosa e ne lascia avvia la successiva;
+  senza progresso o dopo 4 ondate si ferma e lo scrive nel riepilogo (rilancio a mano con «Run workflow», fase rimandati).
+- `.github/workflows/trenino-giro-671.yml`: input fase/ondata/sha, gruppo di concorrenza per ramo E fase (la seconda corsa non annulla
+  la prima), run-name, `actions: write` solo nel job d'esito, passo «Seconda corsa coi rimandati» = `gh api … dispatches` (un
+  workflow_dispatch avviato col GITHUB_TOKEN fa partire la corsa: e' la stessa strada del deploy del rilascio).
+- Guardiano `npm run giro-731` (statico, ~2 s), riga della MAPPA del 671. Simulazione su src/12 (mappa vera, durate di
+  DURATE-GUARDIANI): 196 scelti → prima corsa 77 giocati, 119 rimandati → ondata 1 su 14 macchine 108, ondata 2 gli ultimi 11.
+  Rosso `CPM_NO_G731=1` (= solo il 671): 18 controlli caduti.
+
+## Controlli
+| controllo | esito |
+|---|---|
+| giro-731 verde / rosso CPM_NO_G731=1 | ✅ 0 caduti / ❌ 18 caduti (atteso) |
+| giro-671 verde / rosso CPM_NO_G671=1 | ✅ / ❌ 13 caduti (atteso) |
+| deploy-326 | ✅ |
+| secondo-push-730 | ✅ |
+| mappa-unica | ✅ |
+| piano fase rimandati senza rete | 0 posti, 0 guardiani, nessuno stato scritto (dichiarato) |
+Non girati: nessun file di gioco toccato, la catena del gioco non serve. La prova vera su GitHub (seconda corsa che parte da sola su un
+giro che rimanda) si vede al primo giro sul 3D dopo l'unione: non posso confermarla da qui.
 
 ## Cosa NON cambia
-Nessun file di gioco, nessun GAME_VERSION, niente docs/governo, nessun workflow. Controlli: nessuno da girare (solo una sonda nuova
-in tools/, letta dal piano come neutra).
+Nessun file di gioco, nessun GAME_VERSION, niente docs/governo. La prima corsa e' identica (scelta, 4 macchine, capacita' 60 min);
+il treno (verifica-guardiani.yml) non cambia.
 
 ## Aperto
-- La scelta fra le strade (questionario).
+- Restringere la riga di src/12 (strada 5) resta un giro a parte.
+- Il treno (verifica-guardiani) non conta le corse dei giri, come gia' prima col 671: se parte mentre gira una seconda corsa da 14, GitHub mette in coda i job oltre le 20 macchine (niente rossi, solo attesa; deploy compreso). Da valutare in un giro sul treno.
 - 42 guardiani della riga di src/12 senza durata misurata in DURATE-GUARDIANI.json.
 - Le corse del 7/12 hanno anche 1-5 «rossi nuovi» per giro sui giudicati: altra questione, non misurata qui.
