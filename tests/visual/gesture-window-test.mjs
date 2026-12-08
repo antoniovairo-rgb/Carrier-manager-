@@ -9,7 +9,7 @@
    non discriminavano il rosso dal verde; la vita del gesto si legge dove il numero muore, testimone
    __CPM_VITA512):
      (A) vita del gesto header ~1,15s (rosso __CPM_NO467: ~0,75);
-     (B) passaggio CORTO con durata dalla distanza, dur < 0,40s (rosso __CPM_NO512: costante ~0,58).
+     (B) la durata del passaggio scala con la distanza: max >= 1,20 e max/min >= 3 su 8 scene (rosso __CPM_NO512: max <= 1,10).
    Il ramo clip-portiere su _diveDur (stesso 7.512) non e' giudicabile headless (gli attori CH38 non
    producono tuffi in headless, nota 7.465): regressione coperta da `npm run gk-dive-sync`, verdetto
    finale al taccuino PO (codici 111/112). */
@@ -26,21 +26,24 @@ await sleep(600);
 
 async function scena(gi) {
   await forceSituation(page, gi, { settle: 400, choose: true });
-  await page.evaluate(() => { window.__CPM_FORCE_OUTCOME = 'success'; window.__CPM_RESOLVE(0); });
+  await page.evaluate(() => { window.__CPM_ARC = null; window.__CPM_FORCE_OUTCOME = 'success'; window.__CPM_RESOLVE(0); });
+  /* [giro 791] il PRIMO arco armato dopo la scelta: dopo 2,6 s `__CPM_ARC` e' gia' quello del post-arco / della scena dopo (0,39 s in verde e 0,40 in rosso: non era il passaggio) */
+  let primo = null; for (let k = 0; k < 20 && !primo; k++) { await sleep(100); primo = await page.evaluate(() => { const a = window.__CPM_ARC; return a && a.on && a.t ? { t: a.t, dur: a.dur } : null; }); }
   /* [7.999.38] attesa a sondaggio (lezione 7.460): dalla 7.999.33 lo stacco di testa e' legato all'arrivo del cross e il gesto
      muore piu' tardi — con 2,6 s fissi gi44 e gi86 non chiudevano mai il colpo di testa (sonda cieca). Minimo 2,6 s come prima. */
   await sleep(2600);
   for (let k = 0; k < 16; k++) { const n = await page.evaluate(() => (window.__CPM_VITA512 || []).length); if (n > 0) break; await sleep(400); }
   return await page.evaluate(() => {
     const v = window.__CPM_VITA512 || []; window.__CPM_VITA512 = [];
-    return { vite: v, arc: window.__CPM_ARC || null };
-  });
+    return { vite: v, arc: null };
+  }).then(r => { r.arc = primo; return r; });
 }
 
 const vite = [];
 for (const gi of [44, 6, 86]) { const r = await scena(gi); for (const v of r.vite) if (v.g === 'header') vite.push(v.v); }
 const passDur = [];
-for (const gi of [111, 174]) { const r = await scena(gi); if (r.arc && (r.arc.t === 'pass' || r.arc.t === 'build')) passDur.push(r.arc.dur); }
+/* [giro 791, PO-1015] LA SONDA ERA IL DIFETTO, NON IL GIOCO. Misurato (scansione delle 191 scene, 3 corse): il gioco scala — da 0,24 s (clamp, bersaglio a 5-7 u) a 1,55 s (clamp, oltre ~26 u). Ma il BERSAGLIO del passaggio cambia da corsa a corsa (ricevente scelto a caso): lo stesso gi121 e' durato 0,24 · 0,27 · 0,32 · 0,39 · 0,73 · 0,93; e gi111, che la sonda usava come «corto», sta a ~9 u (0,41-0,62). Due scene e un `min < 0,40` giudicavano il sorteggio. Ora 6 scene corte + 2 lunghe e si giudica l'ESCURSIONE sul PRIMO arco armato (a 2,6 s `__CPM_ARC` e' gia' un altro). Misurato: le corte stanno a 6-9 u e durano 0,39-0,42 sia in verde che in rosso (0,38-0,40) — NON discriminano, quindi non si giudicano; discriminano le lunghe: verde 1,21-1,55 (clamp), rosso __CPM_NO512 0,86-0,98 (durata autorata). Verde: max >= 1,20 e max/min >= 3; rosso: max <= 1,10. */
+for (const gi of [121, 186, 152, 27, 38, 180, 174, 18]) { const r = await scena(gi); if (r.arc && (r.arc.t === 'pass' || r.arc.t === 'build')) passDur.push(r.arc.dur); }
 await scena(42);/* [7.513.0] un cross per la misura del caricamento */
 const pre = await page.evaluate(() => window.__CPM_PRE513 || []);
 /* [7.514.0 R2/3] quarta misura: la RESPINTA della parata. Si forza un tiro parato (gi12, fail) e si
@@ -60,13 +63,13 @@ const prePass = pre.filter(x => x.t === 'pass').map(x => x.pre);
 console.log(`caricamenti: cross ${preCross.join('/') || '—'} · pass ${prePass.join('/') || '—'}`);
 console.log(`respinta parata: ${resp.map(r => 'vx' + r.vx + '/vz' + r.vz).join(' · ') || '—'}`);
 
-const minPass = passDur.length ? Math.min(...passDur) : null;
+const minPass = passDur.length ? Math.min(...passDur) : null, maxPass = passDur.length ? Math.max(...passDur) : null;
 console.log(`vite header: ${vite.map(v => v.toFixed(2)).join(' · ') || '—'}`);
-console.log(`durate pass: ${passDur.map(v => v.toFixed(2)).join(' · ') || '—'} (min ${minPass})`);
-if (vite.length < 2 || passDur.length < 1) { console.log('❌ SONDA CIECA: misure insufficienti'); process.exit(2); }
+console.log(`durate pass: ${passDur.map(v => v.toFixed(2)).join(' · ') || '—'} (min ${minPass} · max ${maxPass})`);
+if (vite.length < 2 || passDur.length < 6) { console.log('❌ SONDA CIECA: misure insufficienti'); process.exit(2); }
 
 if (ROSSO) {
-  const okA = vite.every(v => v <= 0.85), okB = minPass >= 0.5;
+  const okA = vite.every(v => v <= 0.85), okB = maxPass <= 1.10;
   const okC = preCross.concat(prePass).every(v => v === 0);
   const okD = resp.length >= 1 && resp.every(r => r.vx === 0);
   if (!okD) { console.log(`❌ PROVA DEL ROSSO (respinta): attesa vx=0, misurato ${JSON.stringify(resp)}`); process.exit(2); }
@@ -75,7 +78,7 @@ if (ROSSO) {
 }
 let ko = false;
 if (!vite.every(v => v >= 1.05 && v <= 1.35)) { console.log('❌ la vita del gesto header non e\' ~1,15s'); ko = true; }
-if (minPass >= 0.40) { console.log(`❌ il passaggio corto non scala con la distanza (min ${minPass})`); ko = true; }
+if (maxPass < 1.20 || maxPass / minPass < 3) { console.log(`❌ la durata del passaggio non scala con la distanza (min ${minPass} · max ${maxPass}: atteso max >= 1,20 e max/min >= 3)`); ko = true; }
 if (!(preCross.length && preCross.every(v => v >= 0.30))) { console.log('❌ il cross non carica prima del contatto'); ko = true; }
 if (!(prePass.length && prePass.every(v => v >= 0.25))) { console.log('❌ il passaggio non carica prima del contatto'); ko = true; }
 if (!(resp.length >= 1 && resp.every(r => r.vx < 0))) { console.log('❌ la respinta della parata non rientra in campo (vx>=0 o nessuna misura)'); ko = true; }
