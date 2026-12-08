@@ -17,6 +17,15 @@ jobs:
       fail-fast: false
       matrix:
         pezzo: [0,1,2,3,4,5,6,7]
+        include:
+          - {pezzo: 0, seme: 0}
+          - {pezzo: 1, seme: 5013}
+          - {pezzo: 2, seme: 10013}
+          - {pezzo: 3, seme: 15013}
+          - {pezzo: 4, seme: 20013}
+          - {pezzo: 5, seme: 25013}
+          - {pezzo: 6, seme: 30013}
+          - {pezzo: 7, seme: 35013}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,7 +45,7 @@ jobs:
         continue-on-error: true
         env:
           CPM_PARTITE_G: '5'
-          CPM_PV_SEED0: ${{ matrix.pezzo == 0 && 0 || matrix.pezzo * 5000 + 13 }}
+          CPM_PV_SEED0: ${{ matrix.seme }}
         run: node partita-vera-guardian.mjs 2>&1 | tee ../../pv-${{ matrix.pezzo }}.txt
       - run: grep -h '^G839' pv-${{ matrix.pezzo }}.txt | tee -a "$GITHUB_STEP_SUMMARY"
         continue-on-error: true
