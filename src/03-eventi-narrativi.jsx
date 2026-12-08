@@ -452,11 +452,15 @@ function volonta769(p){try{if(!p)return null;const now=absW154(p);let b=null;
   if(!b||now-b.a>FIN769)return null;return b;}catch(_e){return null;}}
 /* la ragione per cui un procuratore forza: il contratto scade, sei sottopagato, sei in lista, o gli hai chiesto tu di farti contare */
 function anni769(p){const c=(p&&p.contract)||{};if(c.expiresAtSeason!=null)return c.expiresAtSeason-((p.season)||1);return c.years!=null?+c.years:9;}
+/* [giro 773 PO-1027] «in scadenza» = ultima stagione del contratto (o gia' scaduto): un biennale appena firmato non e' una ragione per forzare.
+   Con expiresAtSeason l'ultima stagione e' anni769=0; col solo `years` (salvataggi sintetici) e' years<=1. Rosso __CPM_NO_G773 = soglia di prima (<=1). */
+function scad773(p){const c=(p&&p.contract)||{};let no=false;try{no=typeof window!=="undefined"&&!!window.__CPM_NO_G773;}catch(_e){}
+  if(no||c.expiresAtSeason==null)return anni769(p)<=1;return anni769(p)<=0;}
 function spinta769(p){try{const v=volonta769(p);
   if(v&&(v.v==="restare"||v.v==="esplora"||v.v==="frena"))return false;/* esplora: «giro il tuo nome con discrezione, senza forzare» */
   if(v&&(v.v==="ruolo"||v.v==="partire"))return true;
   if(p.transferListed)return true;
-  if(anni769(p)<=1)return true;
+  if(scad773(p))return true;/* [giro 773 PO-1027] scadenza = ultima stagione, come il procuratore (giro 772) */
   const wage=(p.contract&&+p.contract.wage)||0;
   return typeof _sottopagato378==="function"&&_sottopagato378(+p.value||0,wage);}catch(_e){return false;}}
 const restare769=(p)=>{const v=volonta769(p);return !!(v&&v.v==="restare");};

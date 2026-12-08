@@ -510,6 +510,7 @@
     "impulsi-377": "node impulsi-377.mjs",
     "impulsi-769": "CPM_PROVA_ROSSO=1 node impulsi-769.mjs",
     "procuratore-772": "CPM_PROVA_ROSSO=1 node procuratore-772.mjs",
+    "spinte-773": "CPM_PROVA_ROSSO=1 node spinte-773.mjs",
     "piccoli-85": "CPM_PROVA_ROSSO=1 node piccoli-85.mjs",
     "migrazione-194:rosso": "CPM_RED=1 node migrazione-194.mjs",
     "recupero-103": "node recupero-103-test.mjs",
