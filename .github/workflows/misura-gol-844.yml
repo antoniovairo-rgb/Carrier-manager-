@@ -1,4 +1,4 @@
-# [giro 844, PO-644] Misura SOLO dal push del ramo del giro o a mano: gol per partita della partita VISSUTA su 40 partite DISTINTE
+# [giro 844, PO-644] Misura SOLO dal push del ramo del giro o a mano: gol per partita della partita VISSUTA su 40 partite DISTINTE 
 # (il nome del giocatore porta il seme: col nome fisso il giro 839 misurava la stessa partita 40 volte), due bracci sulle STESSE 40:
 # «base» = __CPM_NO_G844 (fattore 1,25 solo nella simulazione rapida, come prima) · «g844» = fattore anche nella vissuta.
 # Nessuna scrittura nel repo; il verdetto del guardiano qui non conta (continue-on-error): conta la riga G839.
