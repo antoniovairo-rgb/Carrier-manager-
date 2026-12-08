@@ -11,6 +11,7 @@
      R3 layout invariato sul fotogramma premuto e area di tocco invariata (i punti a 2 px dai bordi che a riposo colpiscono il tasto);
      R4 rotellina presente per i tasti a lavoro sincrono misurato (data-pesante213) e per ogni azione che parte oltre 400 ms dal clic;
      R5 doppio tocco rapido su Simula: UNA sola partita salvata (non-regressione dello strato: il differimento non deve raddoppiare).
+     R6 [giro 785] il pad del movimento si misura con almeno DUE mosse (scena a una mossa = non giudicato).
    Braccio rosso: window.__CPM_NO_G213 (strato spento, vecchio :active) → DEVE essere bocciato. «Non giudicato» (tasto non trovato,
    misura mancante) = rosso. Verde e rosso stampati per ultimi.
    Uso: cd tests/visual && CPM_CHROME=/opt/pw-browsers/chromium node tocco-213.mjs */
@@ -49,6 +50,7 @@ function giudica(r, { ridotto = false } = {}) {
   if (risc) { const p = String(r.premuto || '');
     if (!/brightness/.test(p)) ko.push('R2 nessuna luce'); 
     if (ridotto ? /0\.96/.test(p) : (!/0\.96/.test(p) && (r.areaSint || {}).premuto !== 'n')) ko.push(ridotto ? 'R2 scala col moto ridotto' : 'R2 nessuna scala'); }
+  if (r.nome === 'pad (freccia)' && !(r.mosse >= 2)) ko.push(`R6 pad misurato con ${r.mosse == null ? 'nessuna mossa dichiarata' : r.mosse + ' mossa'} (servono almeno 2: non giudicato)`);
   if (r.layoutMosso) ko.push('R3 layout mosso');
   const area = r.area || (r.areaSint && r.areaSint.punti);
   if (!area || !area.length) ko.push('R3 area non misurata'); else if (area.some(x => !x)) ko.push('R3 area ristretta ' + JSON.stringify(area));
