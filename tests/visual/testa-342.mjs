@@ -36,7 +36,7 @@
      scivolo <= 0,60 u      (un piede a terra non pattina per piu' di mezzo metro nell'azione)
    «non giudicato» (testimone vuoto, contatto non trovato) = ROSSO. */
 import fs from 'node:fs'; import path from 'node:path';
-import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep, __dirname } from './lib/harness.mjs';
+import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep, __dirname, apriPartita780 } from './lib/harness.mjs';
 
 const ARG = k => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : null; };
 const HAS = k => process.argv.includes('--' + k);
@@ -133,21 +133,23 @@ export function giudica(r) {
 }
 
 export async function scena(b, port, gi, k, esito, opt = {}) {
-  const page = await b.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: opt.foto ? 2 : 1 }); await installCdnRoutes(page);
+  let page = null;/* [giro 794] apertura con la ripresa del giro 780 (apriPartita780): la pagina nasce li' */
   /* [giro 501] LA LENTEZZA VALE PER LA SCENA, NON PER L'APERTURA. MISURATO (treno 46511616657 tentativo 1, parte 11, braccio LENTO): 7 aperture
      su 12 morte in openMatch («page.waitForFunction: Timeout 30000ms exceeded», fase «?»: la partita non si era nemmeno aperta), gi108 PROVA
      tre volte di fila = non giudicata. CPU x4 e zavorra erano armate dal primo byte della pagina e l'apertura (provino + caricamento) ha un
      tetto d'orologio fisso. Qui CPU e zavorra si armano DOPO l'apertura e il caricamento delle clip, prima di forzare la scena: la scena che
      si giudica e' lenta come prima, l'apertura no. */
-  const lento501 = async () => {
-    if (+process.env.CPM_CPU442 > 1) { try { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPM_CPU442 }); } catch (e) {} }/* [giro 442] sonda: CPU rallentata via CDP (CPM_CPU442=4), solo misura */
-    if (+process.env.CPM_ZAVORRA452 > 0) await page.evaluate(ms => { window.__CPM_ZAV501 = ms; }, +process.env.CPM_ZAVORRA452); };
-  if (+process.env.CPM_ZAVORRA452 > 0) await page.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => raf(t => { const ms = window.__CPM_ZAV501 || 0; if (ms > 0) { const t0 = performance.now(); while (performance.now() - t0 < ms) {} } cb(t); }); });/* [giro 452] sonda: zavorra fissa a fotogramma (ms di lavoro in piu' prima del disegno), per un fotogramma lungo come sul runner. Solo misura: il gioco non sa niente. [giro 501] spenta finche' lento501() non la arma */
-  await page.addInitScript(([rosso, passo, extra]) => { window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; window.__CPM_GLB = true; window.__CPM_G342_REC = 1; if (passo === 'reale') window.__CPM_DTREAL = 1; else if (passo !== 'nativo') window.__CPM_DT60 = 1; if (rosso) rosso.split(',').forEach(x => { if (x) window[x] = 1; }); (extra || []).forEach(x => { window[x] = 1; }); }, [ROSSO, PASSO, opt.extra || []]);
+  const lento501 = async (pg = page) => {
+    if (+process.env.CPM_CPU442 > 1) { try { const cdp = await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPM_CPU442 }); } catch (e) {} }/* [giro 442] sonda: CPU rallentata via CDP (CPM_CPU442=4), solo misura */
+    if (+process.env.CPM_ZAVORRA452 > 0) await pg.evaluate(ms => { window.__CPM_ZAV501 = ms; }, +process.env.CPM_ZAVORRA452); };
+  const prepara = async p => {
+  if (+process.env.CPM_ZAVORRA452 > 0) await p.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => raf(t => { const ms = window.__CPM_ZAV501 || 0; if (ms > 0) { const t0 = performance.now(); while (performance.now() - t0 < ms) {} } cb(t); }); });/* [giro 452] sonda: zavorra fissa a fotogramma (ms di lavoro in piu' prima del disegno), per un fotogramma lungo come sul runner. Solo misura: il gioco non sa niente. [giro 501] spenta finche' lento501() non la arma */
+  await p.addInitScript(([rosso, passo, extra]) => { window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; window.__CPM_GLB = true; window.__CPM_G342_REC = 1; if (passo === 'reale') window.__CPM_DTREAL = 1; else if (passo !== 'nativo') window.__CPM_DT60 = 1; if (rosso) rosso.split(',').forEach(x => { if (x) window[x] = 1; }); (extra || []).forEach(x => { window[x] = 1; }); }, [ROSSO, PASSO, opt.extra || []]);
+    if (+process.env.CPM_APERTURA501) { await lento501(p); await p.addInitScript(ms => { window.__CPM_ZAV501 = ms; }, +process.env.CPM_ZAVORRA452 || 0); }/* [giro 501] solo misura: rifa' il comportamento di prima (lentezza dall'apertura) per mostrare la causa */
+  };
   let W = null, diag = null; const foto = [];
   try {
-    if (+process.env.CPM_APERTURA501) { await lento501(); await page.addInitScript(ms => { window.__CPM_ZAV501 = ms; }, +process.env.CPM_ZAVORRA452 || 0); }/* [giro 501] solo misura: rifa' il comportamento di prima (lentezza dall'apertura) per mostrare la causa */
-    const tA501 = Date.now(); await openMatch(page, port, { skipLoadAll: true, name: 'Testa 342' }); if (opt.apertura) opt.apertura.v = Date.now() - tA501; await sleep(1200);
+    const tA501 = Date.now(); page = (await apriPartita780(b, port, { skipLoadAll: true, name: 'Testa 342' }, { pagina: { viewport: { width: 412, height: 915 }, deviceScaleFactor: opt.foto ? 2 : 1 }, prepara })).page; if (opt.apertura) opt.apertura.v = Date.now() - tA501; await sleep(1200);
     await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 120000 }).catch(() => {});
     await lento501();
     await page.evaluate(g => { window.__CPM_G342W = null; window.__CPM_FORCE_SIT(g, false); window.__CPM_FROZEN = false; }, gi);
@@ -168,7 +170,7 @@ export async function scena(b, port, gi, k, esito, opt = {}) {
     if (opt.y473) opt.y473.v = await page.evaluate(() => ({ y: window.__CPM_Y473 || null, scenet: window.__CPM_SCENET || null, ph: window.__CPM_PHASE && window.__CPM_PHASE() }));/* [giro 473] sonda misura-473.mjs: chi scrive la quota dell'eroe */
     if (opt.w422) opt.w422.v = await page.evaluate(() => window.__CPM_W422 || null);
     if (opt.cattura) opt.cattura.v = await page.evaluate(() => ({ t274: window.__CPM_TESTA274 || null, t146: (window.__CPM_TESTA146 || []).slice(-40), fps: window.__CPM_FPS708 || null, pv473: window.__CPM_PV473 || 0 }));/* [giro 452] sonda misura-452.mjs: volo 274 e attesa 146 della scena *//* [giro 422] testimone del pre-stacco nell'attesa (prestacco-422.mjs) */
-  } catch (e) { W = W || { err: String(e && e.message || e).slice(0, 120) }; } finally { await page.close().catch(() => {}); }
+  } catch (e) { W = W || { err: String(e && e.message || e).slice(0, 120) }; } finally { if (page) await page.close().catch(() => {}); }
   const r = (W && W.err && !W.f) ? { err: W.err } : analizza(W);
   if (r.err && diag) r.diag = diag;/* [giro 473] testimone vuoto: fase e tempo di scena dichiarati */
   if (opt.foto && W && W.f && !r.err) { /* fotogrammi piu' vicini a -0,30 -0,15 0 +0,15 +0,35 s di scena dal contatto */
