@@ -22,30 +22,40 @@
    Uso: node festa-537.mjs                  (verde poi rosso)
         CPM_SOLO=verde|rosso node festa-537.mjs
         CPM_CERCA=1 CPM_SEMI=p:1,p:2,c:3 node festa-537.mjs   (solo misura: esito per partita, nessun giudizio)
-   Seme «p:N» = provino (nome Festa537-N, seme autoplay N); «c:N» = partita di campionato dal salvataggio c177-s5w20 (nome + ' F<N>', seme autoplay N). */
+   Seme «p:N» = provino (nome Festa537-N, seme autoplay N); «c:N» = partita di campionato dal salvataggio c177-s5w20 (nome + ' F<N>', seme autoplay N).
+   [giro 733 PO-881] Seme «b:N» = BIG MATCH: lo stesso salvataggio derivato in memoria come big-match-684 scenario A (giornata 37, seconda a
+   2 punti dalla vetta → mw 7, partita importante; big-match-deriva.mjs, nome + ' B<N>', seme autoplay N). Le partite «p»/«c» hanno mw 1:
+   da sole non vedono MAI il ramo «partita importante» della festa. Il big match si giudica in piu': peso al calcio d'inizio (__CPM_MW684)
+   e al fischio >= 7 e avversario quello dello scenario. COPERTURA del verde: anche un big match VINTO con la festa a schermo.
+   SECONDO ROSSO (CPM_ROSSO=733 → window.__CPM_NO_G733=1, solo ?cpmtest=1): la festa ignora il peso della partita; si gioca SOLO sui «b:N»
+   finche' un big match vinto senza prestazione super resta senza festa — il guardiano deve vederlo.
+   Uso: CPM_SOLO=verde|rosso|rosso733; CPM_SEMI_BIG=b:1,b:2 per i semi del secondo rosso. */
 import fs from 'node:fs';
+import { derivaBigMatch } from './big-match-deriva.mjs';
 import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep } from './lib/harness.mjs';
 
 /* salvataggio del PO a meta' stagione (giro 337: professionista, stagione 5, giornata 20, attaccante OVR 74, FC Frankfurt p79): nessun titolo in palio.
    Il salvataggio S12 (giornata 38) NON va: e' l'ultima giornata, la premiazione del titolo scatta anche sulla sconfitta (titleStakes.late, misurato 0-1). */
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/save-c177-s5w20.json', import.meta.url)));
-const SEMI = (process.env.CPM_SEMI || 'c:2,c:1,p:3,c:3,p:2,c:4,p:1,c:5,c:6,c:7,p:4,p:5').split(',').map(s => s.trim()).filter(Boolean);
+const SEMI = (process.env.CPM_SEMI || 'b:1,c:2,c:1,b:2,p:3,c:3,b:3,p:2,c:4,b:4,p:1,c:5,b:5,c:6,c:7,b:6,p:4,p:5').split(',').map(s => s.trim()).filter(Boolean);
 const CERCA = !!process.env.CPM_CERCA;
 const PAR = Math.max(1, Math.min(3, +(process.env.CPM_PAR || 3)));
-const MAXP = Math.max(1, +(process.env.CPM_MAXP || 12));
+const MAXP = Math.max(1, +(process.env.CPM_MAXP || 18));
+const SEMI_BIG = (process.env.CPM_SEMI_BIG || 'b:1,b:2,b:3,b:4,b:5,b:6,b:7,b:8').split(',').map(s => s.trim()).filter(Boolean);
 
 async function gioca(b, port, seme, rosso) {
-  const [tipo, nS] = seme.split(':'); const n = +nS | 0; const rec = { seme, err: null };
+  const [tipo, nS] = seme.split(':'); const n = +nS | 0; const rec = { seme, err: null, big: tipo === 'b' };
+  const big = tipo === 'b' ? derivaBigMatch('A', n) : null; if (big) rec.oppAtteso = big.opp;
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 } }); const page = await ctx.newPage(); await installCdnRoutes(page);
   const t0 = Date.now();
   try {
     await page.addInitScript(([s, r, car]) => {
       window.__CPM_GLB = false; window.__CPM_REC = true;
-      if (r) window.__CPM_NO_G537 = 1;
+      if (r === 537) window.__CPM_NO_G537 = 1; if (r === 733) window.__CPM_NO_G733 = 1;
       localStorage.setItem('cpm-match-speed', '2');
       if (car) { for (const k of Object.keys(s)) { try { localStorage.setItem(k, s[k]); } catch (e) {} } try { localStorage.removeItem('cpm-match-resume'); } catch (e) {} localStorage.setItem('cpm-match-speed', '2'); }
-    }, [tipo === 'c' ? (() => { const S = JSON.parse(JSON.stringify(save)); const v = JSON.parse(S['cpm-v3']); const pl = v.player || v; pl.name = pl.name + ' F' + n; S['cpm-v3'] = JSON.stringify(v); return S; })() : null, !!rosso, tipo === 'c']);
-    if (tipo === 'c') {
+    }, [big ? big.S : tipo === 'c' ? (() => { const S = JSON.parse(JSON.stringify(save)); const v = JSON.parse(S['cpm-v3']); const pl = v.player || v; pl.name = pl.name + ' F' + n; S['cpm-v3'] = JSON.stringify(v); return S; })() : null, rosso || 0, tipo === 'c' || tipo === 'b']);
+    if (tipo === 'c' || tipo === 'b') {
       await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => !!document.getElementById('root').children.length, null, { timeout: 60000 }); await sleep(1200);
       try { await page.getByText('Continua', { exact: false }).first().click({ timeout: 5000 }); } catch (e) {}
@@ -56,6 +66,7 @@ async function gioca(b, port, seme, rosso) {
       await openMatch(page, port, { skipLoadAll: true, name: 'Festa537-' + n });
     }
     await page.waitForFunction(() => window.__CPM_PHASE && ['matchday', 'formations', 'walkout', 'playing'].includes(window.__CPM_PHASE()), null, { timeout: 60000 });
+    if (big) rec.inizio = await page.evaluate(() => window.__CPM_MW684 || null).catch(() => null);
     await page.evaluate(s => window.__CPM_AUTOPLAY(true, { seed: s, policy: 'seeded', tickMs: 300 }), n || 1);
     let ph = '', festa = null, vistaCer = false, fineVista = false; const tp = Date.now();
     while (Date.now() - tp < 540000) {
@@ -77,9 +88,14 @@ async function gioca(b, port, seme, rosso) {
 
 function giudica(r) {
   if (r.err || !r.vistoFischio || !r.score || !r.f537) return { esito: 'non giudicata', perche: r.err || (!r.vistoFischio ? 'fischio non visto' : !r.score ? 'tabellone assente' : 'testimone __CPM_FESTA537 assente (il fischio non e\' passato da _goEndOrCeremony?)') };
+  if (r.big) {
+    if (!r.inizio) return { esito: 'non giudicata', perche: 'big match: testimone __CPM_MW684 assente (la partita non e\' partita dal salvataggio?)' };
+    if (r.inizio.opp !== r.oppAtteso) return { esito: 'non giudicata', perche: `big match: partita aperta contro ${r.inizio.opp}, lo scenario vuole ${r.oppAtteso} (giornata ${r.inizio.week})` };
+    if (r.inizio.mw < 7 || (r.f537.mw | 0) < 7) return { esito: 'rosso', perche: `big match senza peso: mw ${r.inizio.mw} al calcio d'inizio, ${r.f537.mw} al fischio (atteso >= 7)` };
+  }
   const vinta = r.score.home > r.score.away; const pari = r.score.home === r.score.away;
   const risultato = vinta ? 'vinta' : pari ? 'pari' : 'persa'; const ramo = r.f537.ramo;
-  const out = { risultato, ramo, vista: r.festa };
+  const out = { risultato, ramo, vista: r.festa, big: !!r.big };
   if (r.f537.home !== r.score.home || r.f537.away !== r.score.away) return { ...out, esito: 'rosso', perche: `il fischio ha deciso su ${r.f537.home}-${r.f537.away}, il tabellone dice ${r.score.home}-${r.score.away}` };
   if (r.f537.late) return { ...out, esito: 'non giudicata', perche: 'titolo gia\' deciso (titleStakes.late): la premiazione non dipende dal risultato' };
   if (ramo === 'titolo' || ramo === 'bigwin') {
@@ -102,14 +118,15 @@ function giudica(r) {
 
 async function braccio(rosso) {
   const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
-  const recs = []; let i = 0; const coda = SEMI.slice(0, MAXP);
-  const copertura = () => { const g = recs.map(giudica); return { vf: g.some(x => x.esito !== 'non giudicata' && x.risultato === 'vinta' && x.vista), nv: g.some(x => x.esito !== 'non giudicata' && x.risultato !== 'vinta') }; };
+  const recs = []; let i = 0; const coda = (rosso === 733 ? SEMI_BIG : SEMI).slice(0, MAXP);
+  const copertura = () => { const g = recs.map(giudica); return { vf: g.some(x => x.esito !== 'non giudicata' && x.risultato === 'vinta' && x.vista), nv: g.some(x => x.esito !== 'non giudicata' && x.risultato !== 'vinta'),
+    bv: g.some(x => x.esito !== 'non giudicata' && x.big && x.risultato === 'vinta' && x.vista) }; };
   const rossoVisto = () => recs.some(r => giudica(r).esito === 'rosso');
   async function lavoratore() {
     while (i < coda.length) {
-      if (!CERCA) { const c = copertura(); if (c.vf && c.nv && !rosso) return; if (rosso && rossoVisto()) return; }
+      if (!CERCA) { const c = copertura(); if (c.vf && c.nv && c.bv && !rosso) return; if (rosso && rossoVisto()) return; }
       const s = coda[i++]; const r = await gioca(b, port, s, rosso); recs.push(r); const g = giudica(r);
-      console.log(`  [${rosso ? 'rosso' : 'verde'}] ${s}: ${r.score ? r.score.home + '-' + r.score.away : '?'} (${g.risultato || '?'}) · ramo ${r.f537 ? r.f537.ramo : '?'} mw ${r.f537 ? r.f537.mw : '?'} · festa ${r.festa ? 'SI «' + (r.schermo && r.schermo.punteggio) + '»' : 'no'} · gol ${r.d ? r.d.gol : '?'} assist ${r.d ? r.d.assist : '?'} voto ${r.d ? r.d.voto : '?'} mw ${r.d ? r.d.mw : '?'} casa ${r.d ? r.d.casa : '?'} · fischio ${JSON.stringify(r.fischio || [])} · ${r.s} s → ${g.esito}${g.perche ? ' (' + g.perche + ')' : ''}`);
+      console.log(`  [${rosso ? 'rosso' + rosso : 'verde'}] ${s}: ${r.score ? r.score.home + '-' + r.score.away : '?'} (${g.risultato || '?'}) · ramo ${r.f537 ? r.f537.ramo : '?'} mw ${r.f537 ? r.f537.mw : '?'} · ${r.big ? 'mw inizio ' + (r.inizio ? r.inizio.mw : '?') + ' · ' : ''}festa ${r.festa ? 'SI «' + (r.schermo && r.schermo.punteggio) + '»' : 'no'} · gol ${r.d ? r.d.gol : '?'} assist ${r.d ? r.d.assist : '?'} voto ${r.d ? r.d.voto : '?'} mw ${r.d ? r.d.mw : '?'} casa ${r.d ? r.d.casa : '?'} · fischio ${JSON.stringify(r.fischio || [])} · ${r.s} s → ${g.esito}${g.perche ? ' (' + g.perche + ')' : ''}`);
     }
   }
   await Promise.all(Array.from({ length: PAR }, lavoratore));
@@ -119,21 +136,29 @@ async function braccio(rosso) {
 
 const solo = process.env.CPM_SOLO || '';
 let ok = true;
-if (CERCA) { await braccio(!!process.env.CPM_ROSSO); process.exit(0); }
+if (CERCA) { await braccio(process.env.CPM_ROSSO === '733' ? 733 : process.env.CPM_ROSSO ? 537 : 0); process.exit(0); }
 if (solo !== 'rosso') {
   console.log('VERDE (gioco com\'e\')');
   const recs = await braccio(false); const g = recs.map(giudica);
   const rossi = g.filter(x => x.esito === 'rosso'); const vf = g.filter(x => x.esito === 'verde' && x.risultato === 'vinta' && x.vista).length;
   const nv = g.filter(x => x.esito === 'verde' && x.risultato !== 'vinta').length; const ng = g.filter(x => x.esito === 'non giudicata').length;
-  console.log(`VERDE: partite ${recs.length} · vinte con festa ${vf} · non vinte senza festa ${nv} · difetti ${rossi.length} · non giudicate ${ng}`);
-  if (rossi.length || !vf || !nv) { ok = false; console.log('VERDE ROSSO: ' + (rossi.length ? rossi.map(x => x.perche).join(' | ') : 'copertura mancante (serve una vinta con festa e una non vinta, giocate) = non giudicato')); }
+  const bv = g.filter(x => x.esito === 'verde' && x.big && x.risultato === 'vinta' && x.vista).length; const bg = g.filter(x => x.esito !== 'non giudicata' && x.big).length;
+  console.log(`VERDE: partite ${recs.length} · vinte con festa ${vf} (big match ${bv}) · non vinte senza festa ${nv} · big match giudicati ${bg} · difetti ${rossi.length} · non giudicate ${ng}`);
+  if (rossi.length || !vf || !nv || !bv) { ok = false; console.log('VERDE ROSSO: ' + (rossi.length ? rossi.map(x => x.perche).join(' | ') : 'copertura mancante (serve una vinta con festa, una non vinta e un big match vinto con festa, giocati) = non giudicato')); }
 }
-if (solo !== 'verde') {
+if (solo !== 'verde' && solo !== 'rosso733') {
   console.log('ROSSO (CPM_ROSSO: __CPM_NO_G537=1, festa anche da non vinta + punteggio rovesciato)');
-  const recs = await braccio(true); const g = recs.map(giudica);
+  const recs = await braccio(537); const g = recs.map(giudica);
   const visto = g.filter(x => x.esito === 'rosso');
   console.log(`ROSSO: partite ${recs.length} · difetti visti ${visto.length}${visto.length ? ' → ' + visto.map(x => x.perche).join(' | ') : ''}`);
   if (!visto.length) { ok = false; console.log('ROSSO NON VISTO: il guardiano e\' cieco al difetto provocato'); }
+}
+if (solo !== 'verde' && solo !== 'rosso') {
+  console.log('ROSSO BIG (__CPM_NO_G733=1: la festa ignora il peso del big match) — solo semi «b:N»');
+  const recs = await braccio(733); const g = recs.map(giudica);
+  const visto = g.filter(x => x.esito === 'rosso');
+  console.log(`ROSSO BIG: partite ${recs.length} · difetti visti ${visto.length}${visto.length ? ' → ' + visto.map(x => x.perche).join(' | ') : ''}`);
+  if (!visto.length) { ok = false; console.log('ROSSO BIG NON VISTO: nessun big match vinto senza prestazione super nei semi ' + SEMI_BIG.join(',') + ' (o guardiano cieco)'); }
 }
 console.log(ok ? 'FESTA-537 VERDE' : 'FESTA-537 ROSSO');
 process.exit(ok ? 0 : 1);

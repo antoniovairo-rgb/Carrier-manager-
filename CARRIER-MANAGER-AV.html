@@ -39804,7 +39804,8 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
            super»] Prima bastava UN gol (anche in una sconfitta), un 7,5 o una vittoria fuori casa: compariva quasi sempre. Ora serve la
            VITTORIA e in piu' una partita importante (big match/derby mw>=7, coppa o eliminazione diretta) oppure una prestazione
            super (voto >= 8, almeno 2 gol, oppure gol+assist >= 3). Rosso __CPM_NO_FESTA23 (la regola vecchia). */
-        const _imp23=mw>=7||["cup","euro_ko","euroMondiale_ko","nationsCup"].includes(context);
+        /* [giro 733 PO-881] DIFETTO PROVOCATO, solo banco (?cpmtest=1): __CPM_NO_G733 fa ignorare alla festa il peso della partita (big match/derby mw>=7). Serve al braccio rosso «big» di festa-537: le partite col peso 1 non lo possono vedere per costruzione; per i giocatori _CPM_TEST e' falso e il gancio non esiste */const _n733=_CPM_TEST&&typeof window!=='undefined'&&!!window.__CPM_NO_G733;
+        const _imp23=(mw>=7&&!_n733)||["cup","euro_ko","euroMondiale_ko","nationsCup"].includes(context);
         const _super23=_voto>=8||(_ms.goals|0)>=2||((_ms.goals|0)+(_ms.assists|0))>=3;
         const _vecchia23=(typeof window!=='undefined'&&window.__CPM_NO_FESTA23);
         try{if(typeof window!=='undefined'&&window.__CPM_FESTA942)Object.assign(window.__CPM_FESTA942,{importante:_imp23,super:_super23,voto:+(+_voto).toFixed(2)});}catch(_e){}
