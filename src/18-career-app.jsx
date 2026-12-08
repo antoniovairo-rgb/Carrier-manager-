@@ -9101,12 +9101,17 @@ const getThisWeekMatchday=()=>{
           const _h2h=(player.matchHistory||[]).filter(m=>m&&m.opponent===(opp.n||md.opponentName));
           const _inf=[];if(_fo!=null)_inf.push(`Forza ${_fo}/99${_giu?" · "+_giu:""}`);if(_h2h.length)_inf.push(`Precedenti ${_h2h.filter(m=>m.won).length}V ${_h2h.filter(m=>m.drew).length}N ${_h2h.filter(m=>!m.won&&!m.drew).length}P`);
           const _io=(t)=>t===me;
+          /* [giro 834 · PO-727] la forma dell'avversario: le ultime (fino a 5) di campionato VERE salvate nella sua riga di classifica (f239, src/09); null se il salvataggio non le copre */
+          const _g834=!(typeof window!=="undefined"&&window.__CPM_NO_G834);
+          const _f834=(_g834&&!_naz35&&!_nz131&&oppPos>=0&&typeof forma239==="function")?(()=>{const f=forma239(st[oppPos]);return f?f.map(x=>({won:x==="W",drew:x==="D"})):null;})():null;
+          const _h834=_g834&&(!!_f834||(!md._g131&&!_am133&&(player.matchHistory||[]).length>0));
           const squadra=(t,pos)=>(<div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,minWidth:0}}>
             <div style={{width:64,height:64,borderRadius:RAD.lg,background:TINTE.testo,display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 8px 20px rgba(0,0,0,0.25)"}}><TeamBadge team={t} size={46}/></div>
             {(()=>{const _tn=t.n||t.name||"";const _pl=Math.max(0,..._tn.split(/\s+/).map(w=>w.length));const _no=typeof window!=="undefined"&&!!window.__CPM_NO_G106A;
               /* [giro 106 A] «FC WOLVERHAMPTO / N»: overflowWrap anywhere spezzava la parola a 360 px. Va a capo solo fra parole; la parola piu' lunga decide il gradino (>=13 lettere 13 px, >=11 15 px) */
               return <span data-cpm="squadra-nome106" style={{...fsTV(_no?FS.subhead:(_pl>=13?FS.body:_pl>=11?FS.bodyLg:FS.subhead),FW.bold),textTransform:"uppercase",letterSpacing:"0.04em",textAlign:"center",overflowWrap:_no?"anywhere":"normal",maxWidth:"100%"}}>{_tn}</span>;})()}
-            {_io(t)&&!md._g131&&!_am133?<FormaV2 lista={player.matchHistory}/>:null}{/* [giro 131] la forma e' quella del CLUB: sotto la Nazionale non va */}
+            {_g834?<div data-cpm="forma834" data-chi834={_io(t)?"mia":"avv"} style={{minHeight:_h834?18:0,display:"flex",alignItems:"center",justifyContent:"center"}}>{_io(t)?(!md._g131&&!_am133?<FormaV2 lista={player.matchHistory}/>:null):(_f834?<FormaV2 lista={_f834}/>:null)}</div>
+            :(_io(t)&&!md._g131&&!_am133?<FormaV2 lista={player.matchHistory}/>:null)}{/* [giro 131] la forma e' quella del CLUB: sotto la Nazionale non va · [giro 834 · PO-727] l'avversario ha la sua (forma239 della classifica) in un posto di altezza fissa, cosi' le due «ª in classifica» stanno alla stessa altezza; rosso __CPM_NO_G834 */}
             {pos>=0&&<span className="cpm-num" style={{fontSize:FS.caption,fontWeight:FW.semibold,color:_v(0.85)}}>{pos+1}ª in classifica</span>}
           </div>);
           /* [giro 200 · PO-448, rilievo del giro 198] da svincolato la partita del calendario e' del CLUB, non tua: la card lo dice in testa e
