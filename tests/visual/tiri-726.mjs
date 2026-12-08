@@ -5,11 +5,12 @@
    pagina nuova per partita; braccio verde (gioco) e rosso (__CPM_NO_G726: l'esito non arriva alla scena, come prima del giro) in parallelo.
      verde: almeno 5 sprechi in scena e almeno uno per esito · tutti con l'esito arrivato alla scena · mostrati come deciso >= 85%;
      rosso: nessun esito arrivato alla scena e nessuno spreco mostrato come deciso (il difetto deve vedersi).
+   [giro 741 PO-981] verde: anche TUTTI i pali sul legno (fotogramma del contatto) · rosso741 (__CPM_NO_G741, solo pali): nessun palo sul legno.
    Misurato (giro 726): vedi docs/sviluppo/RAPPORTO-giro726.md.   Uso: node tiri-726.mjs [CPM_ARMI=verde,rosso] */
 import { spawn } from 'node:child_process';
-const ARMI = (process.env.CPM_ARMI || 'verde,rosso').split(',');
+const ARMI = (process.env.CPM_ARMI || 'verde,rosso,rosso741').split(',');
 const corri = (arm) => new Promise((res) => {
-  const env = { ...process.env, CPM_ESITO: 'giro', CPM_SEMI: process.env.CPM_SEMI || '1234,99', CPM_FLAG: arm === 'rosso' ? '__CPM_NO_G726' : '' };
+  const env = { ...process.env, CPM_ESITO: arm === 'rosso741' ? 'post' : 'giro', CPM_SEMI: process.env.CPM_SEMI || '1234,99', CPM_FLAG: arm === 'rosso' ? '__CPM_NO_G726' : arm === 'rosso741' ? '__CPM_NO_G741' : '' };
   const p = spawn(process.execPath, [new URL('./misura-726.mjs', import.meta.url).pathname], { env }); let out = '', err = '';
   p.stdout.on('data', d => out += d); p.stderr.on('data', d => err += d); p.on('close', (c) => res({ arm, c, out, err }));
 });
@@ -24,7 +25,11 @@ for (const r of await Promise.all(ARMI.map(corri))) {
     else {
       if (R.nessunEsito > 0) g.push('verde: ' + R.nessunEsito + ' tiri del compagno senza esito in scena');
       if (R.sprechiVisti / R.sprechiInScena < 0.85) g.push('verde: mostrati come deciso ' + R.sprechiVisti + ' su ' + R.sprechiInScena + ' (pavimento 85%)');
+      if (pe.post.visti < pe.post.n) g.push('verde: pali sul legno ' + pe.post.visti + ' su ' + pe.post.n + ' (giro 741: tutti)');
     }
+  } else if (r.arm === 'rosso741') {/* [giro 741] col pallone che si avvicina col freno di prima il rimbalzo parte davanti alla linea: nessun palo sul legno */
+    if (pe.post.n < 3) g.push('rosso741: solo ' + pe.post.n + ' pali in scena: non giudicato');
+    else if (pe.post.visti > 0) g.push('rosso741: il difetto non si vede (' + pe.post.visti + ' pali sul legno su ' + pe.post.n + ')');
   } else {
     if (R.tiriInScena < 3) g.push('rosso: solo ' + R.tiriInScena + ' tiri del compagno in scena: non giudicato');
     else if (R.sprechiVisti > 0 || R.nessunEsito < R.tiriInScena) g.push('rosso: il difetto non si vede (esiti arrivati ' + (R.tiriInScena - R.nessunEsito) + ', mostrati ' + R.sprechiVisti + ')');

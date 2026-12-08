@@ -5,7 +5,7 @@
    __CPM_W710 sul fotogramma disegnato: post-arco, gesto del portiere, pallone e portiere in scena).
    Lettura della scena (coordinate di scena: linea di porta x 48,6, pali |z| 3,35):
      fuori  = il pallone passa la linea di fondo (x >= 48,3) fuori dai pali (|z| > 3,6) e il portiere non lo respinge;
-     palo   = il pallone arriva sulla linea (x >= 47,6) con |z| fra 2,9 e 3,8 e da li' rimbalza (deflect);
+     palo   = al primo fotogramma del rimbalzo (deflect) il pallone e' sul legno: x >= 48,2 e |z| fra 3,1 e 3,6 (giro 741; era x >= 47,6 e 2,9-3,8 al fotogramma prima);
      murato = il pallone rimbalza addosso a un difensore (<= 2 u, testimone __CPM_W726) senza tuffo del portiere, o prima di x 43 lontano dal portiere;
      parata = il pallone rimbalza vicino al portiere (<= 2,5 u) dopo un tuffo;
      altro  = nessuna delle quattro.
@@ -27,11 +27,18 @@ function leggi(f, w) {
   const pre = iD > 0 ? f[iD - 1] : null;
   let v = 'altro';
   if (maxX >= 48.3 && Math.abs(zAt) > 3.6 && iD < 0) v = 'fuori';
-  else if (pre && pre[9] >= 47.6 && Math.abs(pre[10]) >= 2.9 && Math.abs(pre[10]) <= 3.8 && pre[5] > 1.2) v = 'palo';
+  else if (iD >= 0 && (process.env.CPM_PALO_VECCHIO === '1'
+      ? (pre && pre[9] >= 47.6 && Math.abs(pre[10]) >= 2.9 && Math.abs(pre[10]) <= 3.8 && pre[5] > 1.2)
+      : (f[iD][9] >= 48.2 && Math.abs(f[iD][10]) >= 3.1 && Math.abs(f[iD][10]) <= 3.6 && f[iD][5] > 1.2))) v = 'palo';
+  /* [giro 741 PO-981] il palo si legge nel fotogramma del CONTATTO (il primo «deflect», arco a 0: il pallone e' dove ha toccato), non in
+     quello prima, e stretto sul legno: x >= 48,2 (palo a 48,6, pallone sul piano 48,4) e |z| 3,1-3,6 (palo a 3,35). La lettura del giro 726
+     (fotogramma prima del rimbalzo, x >= 47,6, |z| 2,9-3,8) dava «palo» anche a un pallone che rimbalzava 1 u davanti alla linea:
+     misurato prima del giro 741 il contatto stava a x 47,4-48,1 in 11 pali su 11. CPM_PALO_VECCHIO=1 rimette la lettura del 726. */
   else if (w && w.dDif <= 2 && !/^gk_/.test(w.gk)) v = 'murato';/* il rimbalzo addosso a un difensore (testimone __CPM_W726) */
   else if (pre && pre[9] < 43 && pre[5] > 4) v = 'murato';
   else if (pre && pre[5] <= 2.5 && gkDive) v = 'parata';
-  return { v, gkDive, muro: w || null, maxX: +maxX.toFixed(2), zAt: +zAt.toFixed(2), defl: pre ? { x: pre[9], z: pre[10], dGk: pre[5] } : null, nf: f.length };
+  const c = iD >= 0 ? f[iD] : null;
+  return { v, gkDive, muro: w || null, maxX: +maxX.toFixed(2), zAt: +zAt.toFixed(2), defl: pre ? { x: pre[9], z: pre[10], dGk: pre[5] } : null, cont: c ? { x: c[9], z: c[10], dGk: c[5], t: c[2] } : null, nf: f.length };
 }
 async function gioca(sd) {
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 } }); const page = await ctx.newPage(); await installCdnRoutes(page);
