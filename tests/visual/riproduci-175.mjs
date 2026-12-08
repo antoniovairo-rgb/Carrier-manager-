@@ -47,7 +47,7 @@ ok('A2 ventidue, eroe e possesso al calcio d\'inizio passano dal generatore', /_
 const es = (s15.match(/\{const _re175=_rnd175\("esito\|"[\s\S]*?\n    \}\n    \/\/ \[7\.91\.0/) || [''])[0];
 ok('A3 l\'assestamento del pallone dopo l\'esito usa solo il generatore della scena', es.length > 800 && /const rng=\(a,b\)=>_rng175\(_re175,a,b\);/.test(es) && !/Math\.random/.test(es) && /settle175Ref\.current=\{x:ballTargetRef\.current\.x/.test(es),
   `blocco ${es.length} car. · sorteggi ${(es.match(/rng\(/g) || []).length}`);
-ok('A4 la scena incatenata nasce dal punto deciso (non dal pallone reso)', /const _pv=\(_g175&&_isChain&&settle175Ref\.current\)\?settle175Ref\.current:\(ballTargetRef\.current/.test(s15), '');
+ok('A4 la scena incatenata nasce dal punto deciso (non dal pallone reso)', /const _pv=(?:_mot784\|\|\()?\(_g175&&_isChain&&settle175Ref\.current\)\?settle175Ref\.current:\(ballTargetRef\.current/.test(s15), '');/* [giro 796] il giro 784 mette davanti il punto del motore (scene non incatenate): la regola delle incatenate resta la stessa */
 ok('A5 il pilota automatico sceglie sul battito della scena', /window\.__CPM_AP175=\(!_g175\|\|\(opts&&opts\.pilota==="orologio"\)\)\?null:/.test(s15) && /window\.__CPM_AP175&&\(\+\+apPassi175Ref\.current\)>=\(window\.__CPM_AP175\.k\|0\)\)\{clearInterval\(iv\);setPhase\("hl_choose"\);\}/.test(s15) && /if\(window\.__CPM_AP175&&_s175&&!_s175\.lockMovement&&_s175\.maxMoves!==0\)return;/.test(s15), '');
 
 /* ---------------- B/C. partite ---------------- */

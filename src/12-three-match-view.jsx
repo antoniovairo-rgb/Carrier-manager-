@@ -5229,6 +5229,10 @@ function ThreeMatchView(props){
       const rec=(o)=>{if(W!==undefined&&W.length<400)try{W.push(Object.assign({k:String(P.hlSitKey),kind:P.hlOutcomeKind||null,t},o));}catch(_e){}};
       if(typeof window!=='undefined'&&window.__CPM_NO_G628){rec({no:'rosso'});return;}
       if(t!=="shot"||!ballArcActive||P.hlDef||P.hlOutcomeKind==="blocked"||P.hlOutcomeKind==="wall_blocked"||!m){rec({no:'caso',arc:!!ballArcActive});return;}
+      /* [giro 796 PO-1039] col motore che decide (hlDev796, src/15 da tiroEroe di src/14): nessuna deviazione se il motore non l'ha decisa;
+         se l'ha decisa, scivola il SUO uomo (stessi indici di matchPlayers e del motore). Rosso __CPM_NO_G796 = decide il 3D come prima. */
+      const M796=(P.hlDev796&&!(typeof window!=='undefined'&&window.__CPM_NO_G796))?P.hlDev796:null;let mot796=null;
+      if(M796){if(M796.ii==null){rec({no:'motore'});return;}const pp796=sr.current.players[M796.ii];if(pp796&&pp796.mesh){m=pp796.mesh;mot796=M796.ii;}}
       let av=null;for(const a of (glbAvatars||[]))if(a&&a.proc===m){av=a;break;}
       if(!av||!av.root||!(av._footL||av._ballL||av._footR||av._ballR)){rec({no:'corpo',av:!!av});return;}/* solo coi corpi accesi: a corpi spenti (banco del gate) non cambia niente */
       const sx=(_arcSrcX!=null?_arcSrcX:ball.position.x),sz=(_arcSrcZ!=null?_arcSrcZ:ball.position.z),lx=ballArcTgtX-sx,lz=ballArcTgtZ-sz,L=Math.hypot(lx,lz);
@@ -5238,12 +5242,12 @@ function ThreeMatchView(props){
         const off=0.8*(dp>=0?1:-1),/* il punto sta 0,8 u fuori dalla corda, dal lato del difensore: la deviazione si vede anche quando lui e' gia' sulla linea (misurato con min(0,8,|dp|): 4 gradi) */dx=sx+lx*uP+px*off,dz=sz+lz*uP+pz*off,tP=uP*ballArcDur,dist=Math.hypot(mm.position.x-dx,mm.position.z-dz);
         /* [giro 757 PO-929] IL PIEDE DEVE POTER ARRIVARE. Misurato (deviazione-628 accanto a un altro guardiano, e provocato con __CPM_DEV642_LARGO): la regola sopra guarda la RADICE (2,2 u di gamba + 10 u/s), ma la corsa qui sotto porta il PIEDE sul punto a 15 u/s al massimo; quando il piede del difensore scelto sta oltre quella corsa il tocco arriva col piede a 2,3-2,9 u dal punto e il pallone viene fermato a 1,2 u (piede-pallone 0,61-1,11 u). Ora chi devia deve avere il piede entro 1,2 u (quanto il pallone si sposta verso il piede) + 13,5 u/s nel tempo del pallone (15 u/s meno un fotogramma di margine). La regola si aggiunge alla prima: nessun difensore in piu', solo meno. Rosso __CPM_NO_G757. */let pd757=null;{let a757=null;for(const a of (glbAvatars||[]))if(a&&a.proc===mm){a757=a;break;}if(a757){const f757=_piede628(a757,dx,dz,null);if(f757)pd757=Math.hypot(f757[0]-dx,f757[2]-dz);}}const no757=typeof window!=='undefined'&&!!window.__CPM_NO_G757;return {mm,s,dp,uP,dx,dz,tP,dist,pd757,ok:!(s<0.05||s>0.75||(dist>2.2+10*tP&&!(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_DEV642_LARGO))||(!no757&&pd757!=null&&pd757>1.2+13.5*tP))};};/* [giro 642, solo collaudo] __CPM_DEV642_LARGO: chi sta sulla linea arriva comunque, per provocare la deviazione nel guardiano angolo-642 */
       /* chi devia: quello scelto dalla reazione 519 se puo' arrivare sulla linea; se no, l'avversario di movimento che ci arriva piu' facilmente (il piu' vicino alla 519 e' spesso ALLE SPALLE di chi tira: misurato s -0,11/-0,27 su gi72) */
-      let V=valuta(m);if(!V.ok){let best=null;sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(!src||src.team!=='away'||src.gk||!pp.mesh||pp.mesh===oppMesh)return;const v=valuta(pp.mesh);if(v.ok&&(!best||v.dist<best.dist))best=v;});
+      let V=valuta(m);const altro796=!!(mot796!=null&&!V.ok);if(!V.ok){let best=null;sr.current.players.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(!src||src.team!=='away'||src.gk||!pp.mesh||pp.mesh===oppMesh)return;const v=valuta(pp.mesh);if(v.ok&&(!best||v.dist<best.dist))best=v;});
         if(!best){rec({no:'lontano',s:+V.s.toFixed(2),dp:+V.dp.toFixed(1),dist:+V.dist.toFixed(1),tP:+V.tP.toFixed(2),pd757:V.pd757!=null?+V.pd757.toFixed(2):null});return;}V=best;m=V.mm;av=null;for(const a of (glbAvatars||[]))if(a&&a.proc===m){av=a;break;}
         if(!av||!av.root){rec({no:'corpo2'});return;}}
       const {s,dp,uP,dx,dz,tP,dist}=V;
       const r={k:String(P.hlSitKey),kind:P.hlOutcomeKind||null,uP:+uP.toFixed(2),s:+s.toFixed(2),dp:+dp.toFixed(1),dist:+dist.toFixed(1),tP:+tP.toFixed(2),pd757:V.pd757!=null?+V.pd757.toFixed(2):null,fd:null,ang:null,fine:null};
-      S._dev628={k:P.hlSitKey,m,av,uP,dx,dz,sx,sz,ii:(()=>{try{return sr.current.players.findIndex(pp=>pp&&pp.mesh===m);}catch(_e){return -1;}})()/* [giro 642] chi devia, per la cronaca */,tocco:false,cx:0,cz:0,cy:0,uC:0,fd:1e9,r:W!==undefined?r:null};if(W!==undefined&&W.length<400)W.push(r);m._src598=["519",P.hlSitKey];return m;
+      S._dev628={k:P.hlSitKey,m,av,uP,dx,dz,sx,sz,ii:(()=>{try{return sr.current.players.findIndex(pp=>pp&&pp.mesh===m);}catch(_e){return -1;}})()/* [giro 642] chi devia, per la cronaca */,tocco:false,cx:0,cz:0,cy:0,uC:0,fd:1e9,r:W!==undefined?r:null,mot796,altro796};if(r){r.mot796=mot796;r.altro796=altro796;}if(W!==undefined&&W.length<400)W.push(r);m._src598=["519",P.hlSitKey];return m;
     }catch(_e628){}return null;};
     /* [giro 675 PO-871] il piede si sceglie in TRE dimensioni contro un pallone a terra (quota 0,25): misurato (deviazione-628, 5 corse, 40 tocchi)
        tutti i tocchi oltre 0,55 u avevano il piede scelto ALZATO dalla scivolata (quota 0,89-1,25 u) e vicino in pianta al punto (0,08-0,14 u),
@@ -6528,7 +6532,7 @@ function ThreeMatchView(props){
             if(v>=1){D.tocco=true;D.cx=ball.position.x;D.cz=ball.position.z;D.cy=ball.position.y;D.uC=Math.max(u,0);
               /* [giro 642 PO-825/826] il tocco e' avvenuto: il live lo sa (cronaca «deviato» e, se il tiro esce, calcio d'angolo). Il lato del fondo
                  dal bersaglio del motore (z di scena -> y logica, inverso di toThree). Rosso __CPM_NO_G642 nel live. */
-              if(typeof P.onDev642==='function'){try{P.onDev642({k:P.hlSitKey,ii:D.ii,nf:(D.m&&(D.m._name||D.m._nf))||null/* il nome che il 3D scrive sopra di lui */,kind:P.hlOutcomeKind||null,y:Math.round((ballArcTgtZ+30)/60*100)});}catch(_e642){}}
+              if(typeof P.onDev642==='function'&&!(P.hlDev796&&!(typeof window!=='undefined'&&window.__CPM_NO_G796))){try{P.onDev642({k:P.hlSitKey,ii:D.ii,nf:(D.m&&(D.m._name||D.m._nf))||null/* il nome che il 3D scrive sopra di lui */,kind:P.hlOutcomeKind||null,y:Math.round((ballArcTgtZ+30)/60*100)});}catch(_e642){}}
               if(D.r){const a1=Math.atan2(D.cz-D.sz,D.cx-D.sx),a2=Math.atan2(ballArcTgtZ-D.cz,ballArcTgtX-D.cx);let da=Math.abs(a1-a2)%(2*Math.PI);if(da>Math.PI)da=2*Math.PI-da;D.r.ang=Math.round(da*180/Math.PI);D.r.fd=+(+D.fd).toFixed(2);D.r.dd=D._dd!=null?+D._dd.toFixed(2):null;D.r.fy=D._fy!=null?+D._fy.toFixed(2):null;D.r.uT=+(+D.uC).toFixed(2);D.r.cy=+(+D.cy).toFixed(2);try{const f2=_piede628(D.av,D.cx,D.cz,null);D.r.fy2=f2?+f2[1].toFixed(2):null;}catch(_e2){}/* [giro 757 PO-1017] quota del piede che sceglierebbe la regola in pianta (prima del giro 675): sopra 0,75 u il tocco e' «col piede alzato vicino» *//* [giro 675] quota del pallone al tocco: col piede alzato e il pallone a terra la differenza si vede */}}}
           else{const u2=Math.min(Math.max((u-D.uC)/Math.max(1e-3,1-D.uC),0),1),H2=Math.min(1.6,Math.max(0.5,ballArcH*0.6));
             ball.position.x=D.cx+(ballArcTgtX-D.cx)*u2;ball.position.z=D.cz+(ballArcTgtZ-D.cz)*u2;ball.position.y=0.22+Math.sin(u2*Math.PI)*H2+(D.cy-0.22)*(1-u2)+(ballArcTgtY-0.22)*u2;
@@ -8227,6 +8231,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
              sul CROSS il difensore piu' vicino al punto d'atterraggio attacca di testa. Slot _mateFx a uso
              SEQUENZIALE: sul cross il finalizzatore (14039) lo riprende dopo, com'e' giusto. Tetto 9u:
              nessun gesto teletrasportato. __CPM_NO519 = rosso; testimone __CPM_REA519. */
+          if(P.hlDev796&&typeof window!=='undefined'&&window.__CPM_ARM796!==undefined){try{if(window.__CPM_ARM796.length<80)window.__CPM_ARM796.push({k:String(P.hlSitKey),t,arc:!!ballArcActive,def:!!P.hlDef,ii:P.hlDev796.ii,dt:P.hlDev796.t,h:hero?[+hero.position.x.toFixed(1),+hero.position.z.toFixed(1)]:null,tg:[+(+ballArcTgtX).toFixed(1),+(+ballArcTgtZ).toFixed(1)],m:(()=>{try{const q=sr.current.players[P.hlDev796.ii];return q&&q.mesh?[+q.mesh.position.x.toFixed(1),+q.mesh.position.z.toFixed(1)]:null;}catch(_e){return null;}})()});}catch(_e){}}/* [giro 796] testimone: all'armo dell'arco, cosa sa il 3D della decisione del motore */
           if(ballArcActive&&!P.hlDef&&!(typeof window!=='undefined'&&window.__CPM_NO519)){
             const _fam519=(t==="shot"||t==="penalty"||t==="freekick")?"tiro":(t==="header")?"testa":(t==="cross")?"cross":null;
             if(_fam519){
@@ -8246,8 +8251,11 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
                 if(_d<_bd519){_bd519=_d;_bm519=_m;}});
               {const _c519=_castDif23(_bm519,_px519,_pz519,9);if(_c519&&_c519!==_bm519){_bm519=_c519;_bd519=Math.hypot(_c519.position.x-_px519,_c519.position.z-_pz519);}}/* [23/09 POC] chi reagisce e' il difensore del brain, se e' li' */
               if(!(_bm519&&_bd519<9)&&typeof window!=='undefined'&&window.__CPM_REA42N!==undefined){try{window.__CPM_REA42N.push({f:_fam519,d:_bm519?+_bd519.toFixed(1):null,k:P.hlOutcomeKind||null});}catch(_e){}}/* [giro 42 testimone] perche' nessun gesto */
-              if(_bm519&&_bd519<9){
-                _bm519._src598=["519",P.hlSitKey];_dif343(P,"519",t,()=>{const _m628=_fam519==="tiro"?_arma628(P,t,_bm519):null;/* [giro 628] il tiro si puo' deviare: scivola chi ci arriva */return (sr.current._mateFx={mesh:_m628||_bm519,name:_fam519==="tiro"?"tackle":"header",t:_fam519==="tiro"?0.9:0.8});});/* [giro 343] al contatto, non all'armo */
+              /* [giro 796 PO-1039] il motore ha deciso la deviazione di questo tiro: il 3D la deve mostrare anche se il piu' vicino all'eroe sta
+                 oltre i 9 u (prima la scivolata nasceva solo da questa reazione). Il gesto resta col tetto: oltre i 9 u lo fa solo chi devia davvero. */
+              const _dev796ok=_fam519==="tiro"&&t==="shot"&&!!(P.hlDev796&&P.hlDev796.ii!=null)&&!(typeof window!=='undefined'&&window.__CPM_NO_G796);
+              if(_bm519&&(_bd519<9||_dev796ok)){
+                _bm519._src598=["519",P.hlSitKey];_dif343(P,"519",t,()=>{const _m628=_fam519==="tiro"?_arma628(P,t,_bm519):null;/* [giro 628] il tiro si puo' deviare: scivola chi ci arriva */if(!_m628&&!(_bd519<9))return null;/* [giro 796] nessun gesto teletrasportato */return (sr.current._mateFx={mesh:_m628||_bm519,name:_fam519==="tiro"?"tackle":"header",t:_fam519==="tiro"?0.9:0.8});});/* [giro 343] al contatto, non all'armo */
                 if(typeof window!=='undefined'&&window.__CPM_REA519!==undefined){try{window.__CPM_REA519.push({f:_fam519,d:+_bd519.toFixed(1)});}catch(_e){}}
               }
               /* [PO-252/8 giro 42 — OLTRE I 9u IL DIFENSORE SI MUOVE, NON GESTICOLA. Rosso __CPM_NO_REAZ252, guardiano reazione-252]
