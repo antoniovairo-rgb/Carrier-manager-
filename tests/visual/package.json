@@ -219,6 +219,8 @@
     "stab-nat-trigger": "node stab-nat-trigger-test.mjs",
     "mondiale-706": "node mondiale-706-test.mjs && CPM_ROSSO=1 node mondiale-706-test.mjs",
     "mondiale-713": "node mondiale-713.mjs",
+    "mondiale-ko-849": "node mondiale-ko-849.mjs",
+    "mondiale-ko-849:rosso": "CPM_ROSSO849=1 node mondiale-ko-849.mjs",
     "engine-sweep": "node engine-mass-sweep.mjs",
     "def-sweep": "node def-mass-sweep.mjs",
     "tripath-chokepoint": "node tripath-chokepoint-test.mjs",
