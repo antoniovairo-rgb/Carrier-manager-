@@ -84,3 +84,24 @@ Testimone dei pezzi: `window.__CPM_W720={n:0,log:[],pz:[]}` (pezzi per catena, d
   sulle formazioni (deve rispondere) e tocco dopo 6-8 s (quanto aspetti la scena).
 - Voce nuova: restano due blocchi indivisibili sul banco: il montaggio della scena (effetto di `ThreeMatchView`, 0,5-0,8 s: stadio,
   folla, campo) e il primo corpo della formazione (0,8-0,9 s: le clip si misurano al primo corpo, `_mkGestures`/`_aTerra381`).
+
+## Seguito 720b: il tocco si vede subito anche quando arriva presto (PO-950)
+
+Antonio, sulla 7.999.268 (che ha il 714 ma non il 720): «Quando premi il pulsante ingresso in campo ora non riesco a capire se ho premuto davvero».
+
+**Riprodotto.** Guardiano `tocco-720`, braccio rosso (= comportamento della 268): tocco a 1,2 · 2,5 · 5 s dalle formazioni, attesa «Si entra in campo» a schermo dopo **2,7 · 1,6-2,0 · 2,7 s**. Il ramo 720 lo risolveva per il tocco a 2,5-5 s (attesa a schermo in 0,06-0,16 s), **non per il tocco presto**: a 1,2 s l'attesa arrivava dopo **1,0-1,3 s**.
+
+**Causa misurata** (sonda con testimone dei pezzi e dei compiti lunghi): il clic era gestito in 0,14-0,25 s, poi partiva subito il primo pezzo della preparazione (il primo corpo della formazione, 0,6-0,8 s che non si spezza) prima del disegno dell'attesa. Il generatore a pezzi (`_drena720a`) faceva il primo giro senza passare dal controllo del 714 («un dito appena sceso o un'attesa da disegnare: prima il fotogramma»).
+
+**Rimedio** (src/12, `_vuoi720b`): ogni giro del generatore, compreso il primo, cede il fotogramma se c'è un dito giù o un'attesa chiesta e non ancora a schermo (al massimo 40 fotogrammi di fila). Rosso `__CPM_NO_G720B` (solo questo) o `__CPM_NO_G720` (tutto il 720).
+
+| Tocco a 1,2 s dalle formazioni | prima (720) | dopo (720b) |
+|---|---|---|
+| attesa a schermo dopo il dito | 1,02-1,56 s | **0,29-0,47 s** |
+| scena pronta dopo il dito | 12,0-13,2 s | 12,0-12,2 s (uguale) |
+
+**Guardiano.** `tocco-720` ha un terzo caso, PRESTO (tocco a 1,2 s, attesa a schermo entro 700 ms), e un terzo braccio, rosso B (`__CPM_NO_G720B`): verde 466 ms, rosso B 1558 ms (bocciato), rosso 720 sempre bocciato. Esito: TOCCO-720 VERDE.
+
+**Controlli dopo il 720b:** tocco-720 verde · avvio-703 verde · mappa-unica verde · avvio-714 verde (al primo giro intero P3 rosso: l'ingresso è finito oltre i 110 s della sonda; rifatto ING da solo verde a 108,7 s. Sulla base 714 senza questo giro lo stesso caso finisce a 103,9 s: il margine di P3 sul banco è stretto già prima, la durata dell'ingresso non dipende da questo giro). Non rigirata la catena intera del ci-runner.
+
+**Da collaudare sul telefono:** tocco su «Ingresso in campo» appena arrivato sulle formazioni: «Si entra in campo» deve comparire subito. Resta un piccolo ritardo (0,2-0,4 s) se il dito cade proprio durante il montaggio della scena, che non si spezza (voce nuova già scritta sopra).
