@@ -40,7 +40,7 @@ const PIAZZATI = [{ gi: '13', ai: '0', fam: 'punizione' }, { gi: '5', ai: '0', f
    (testa) usciva a 5-8 m dal palo. Ora: GIRI680 giri contati (testimone __CPM_PRESS959, in sola lettura) e almeno 0,3 s di scena; misurato
    gi62 12/12 a 2,18-2,21 m e gi86 8/8 a 0,70-1,99 m, con e senza 4 processi a vuoto. Una scena scelta a un numero di giri diverso e' NON
    GIUDICATA (= rosso). CPM_NO_G680=1 rimette le attese di parete (prova del rosso: tutte le scene non giudicate). */
-const NO680 = !!process.env.CPM_NO_G680, GIRI680 = 4, PRIMA680 = 0.3, RIP680 = true;
+const NO680 = !!process.env.CPM_NO_G680, GIRI680 = 4, PRIMA680 = 0.3, RIP680 = true, RZ738 = 0.02;
 const TETTO = d => Math.min(4.0, Math.max(1.5, 1.0 + 0.10 * d));
 const f = (x, n = 2) => x == null ? '—' : (+x).toFixed(n);
 
@@ -53,19 +53,27 @@ async function braccio(port, nome) {
      1,39 · 1,44 · 0 · 0 · 0 · 0 m dal bersaglio). Le soglie e i conteggi (3 larghi, 4 spinti su 8 scene) non cambiano. */
   if (rosso && !NO680 && RIP680) FAM.forEach((sc, i) => lavori.push({ sc, pz: i % 2 ? -11 : 11, rip: 1 }));
   /* [giro 393] rosso del rigore fuori: senza la correzione (__CPM_NO_G393) il pallone si ferma a 0,02-0,29 m dal palo (12 corse su 12 sotto 0,5) */
-  if (rosso) for (let k = 0; k < 3; k++) lavori.push({ sc: PIAZZATI[1], pz: null, no393: true });
+  /* [giro 738 PO-886] RIGORE PROVOCATO. Senza la correzione lo scarto dipendeva dal punto sorteggiato con Math.random (frazione _rz, -0,5..0,5,
+     non seminata) e dalla spazzata della finta respinta 7.514 (±4,2 u/s per il verso del tuffo): misurato su 15 rigori 3 oltre 0,5 m (0,71 ·
+     0,82 · 1,43), quando il pallone a fine volo stava vicino al palo e la spazzata lo portava oltre prima della scivolata 7.533. In piu' il
+     timer di scelta della scena precedente risolveva a volte la scena forzata (3 su 9: rigore «intercepted» senza 393, guardiano timer-738).
+     Ora il punto lo fissa la sonda (__CPM_RZ738 = 0,02, bersaglio a 0,12 m dal centro: e' un punto che il gioco sorteggia da solo): rosso
+     12 su 12 sotto 0,5 m (0,10-0,24) con due processi a vuoto, e nel verde lo stesso rigore provocato passa a 0,76 m. Conteggio e soglia
+     del rosso (2 su 3 sotto 0,5) non cambiano. */
+  if (rosso) for (let k = 0; k < 3; k++) lavori.push({ sc: PIAZZATI[1], pz: null, no393: true, rz: RZ738 });
+  if (!rosso) lavori.push({ sc: PIAZZATI[1], pz: null, rz: RZ738 });
   const ris = []; let nx = 0;
   await Promise.all(Array.from({ length: PAR }, async () => { while (nx < lavori.length) { const L = lavori[nx++];
-    const op = { rosso: rosso && !L.no393, pz: L.pz, foto: L.foto, no393: !!L.no393, tempoScena: !NO680, prima: PRIMA680, giri: L.no393 ? 0 : GIRI680 }; /* il rosso 393 (rigore: portiere fisso sul bersaglio 98;50, il ciclo non lo muove) sceglie a 0,3 s di scena: misurato al 4° giro 1,07 · 0,26 · 0,51 m (uno solo sotto 0,5), a 0,3 s 12 rigori su 12 sotto 0,5 tranne uno (2,20) in quattro corse */
+    const op = { rosso: rosso && !L.no393, pz: L.pz, foto: L.foto, no393: !!L.no393, tempoScena: !NO680, prima: PRIMA680, giri: L.no393 ? 0 : GIRI680, rz: L.rz ?? null }; /* il rosso 393 (rigore: portiere fisso sul bersaglio 98;50, il ciclo non lo muove) sceglie a 0,3 s di scena: misurato al 4° giro 1,07 · 0,26 · 0,51 m (uno solo sotto 0,5), a 0,3 s 12 rigori su 12 sotto 0,5 tranne uno (2,20) in quattro corse */
     let o = await tiro(null, port, L.sc, op); if (o.skip && /^errore/.test(o.skip)) o = await tiro(null, port, L.sc, op); /* un guasto del browser si riprova una volta */
     const m = misura(o); if (!m.nonGiud && !(o.sc680 && (L.no393 ? o.sc680.s >= PRIMA680 - 0.001 : o.sc680.giri === GIRI680))) m.nonGiud = `scelta dopo ${o.sc680 ? o.sc680.giri : '?'} giri del pressing di scena (servono ${GIRI680}: e' il portiere logico a decidere il lato)`; ris.push({ ...L, o, m });
-    console.log(`  [${nome}] gi${L.sc.gi} ${L.sc.fam.padEnd(14)} ${L.pz == null ? 'naturale ' : 'provocato'} ` + (m.nonGiud ? 'NON GIUDICATO: ' + m.nonGiud : m.nonLinea ? `non arriva alla linea (x max ${f(m.xMax, 1)})` : `da ${f(m.dist, 0)} m · esce a ${f(m.lato)} m dal palo (tetto ${f(TETTO(m.dist))}) · a ${f(m.daBersaglio)} m dal bersaglio dell'arco · dopo l'uscita fino a ${f(m.dopoLato)} · esito ${m.tipi.join('/')} · post-arco ${m.post.join('/') || '—'}${m.inRete ? ' · IN RETE' : ''}${o.foto ? ' · foto' : ''}`)); } }));
+    console.log(`  [${nome}] gi${L.sc.gi} ${L.sc.fam.padEnd(14)} ${L.pz == null ? (L.rz != null ? 'provocato' : 'naturale ') : 'provocato'} ` + (m.nonGiud ? 'NON GIUDICATO: ' + m.nonGiud : m.nonLinea ? `non arriva alla linea (x max ${f(m.xMax, 1)})` : `da ${f(m.dist, 0)} m · esce a ${f(m.lato)} m dal palo (tetto ${f(TETTO(m.dist))}) · a ${f(m.daBersaglio)} m dal bersaglio dell'arco · dopo l'uscita fino a ${f(m.dopoLato)} · esito ${m.tipi.join('/')} · post-arco ${m.post.join('/') || '—'}${m.inRete ? ' · IN RETE' : ''}${o.foto ? ' · foto' : ''}`)); } }));
   return ris;
 }
 
 function giudica(nome, ris) {
   const motivi = []; const prov = ris.filter(r => r.pz != null);
-  for (const r of ris) { const m = r.m, chi = `gi${r.sc.gi} ${r.sc.fam}${r.pz == null ? '' : ' provocato'}`;
+  for (const r of ris) { const m = r.m, chi = `gi${r.sc.gi} ${r.sc.fam}${r.pz == null && r.rz == null ? '' : ' provocato'}`;
     if (m.nonGiud) { motivi.push(`${chi}: non giudicato (${m.nonGiud})`); continue; }
     if (m.nonLinea) { motivi.push(`${chi}: non giudicato (il pallone non arriva alla linea di fondo, x max ${f(m.xMax, 1)})`); continue; }
     if (r.o.errs && r.o.errs.length) motivi.push(`${chi}: errore di pagina ${r.o.errs[0]}`);
@@ -85,12 +93,17 @@ function giudica(nome, ris) {
     console.log(`[rosso] rigore fuori senza la correzione 393 (m dal palo): ${r393.map(r => r.m.lato == null ? 'non giudicato' : f(r.m.lato)).join(' · ')}`);
     if (s393 < 2) motivi.push(`il rosso 393 non riproduce: ${s393} rigori fuori su ${r393.length} a meno di 0,5 m dal palo o nello specchio (servono 2)`); }
   if (nome === 'rosso') { const per = {}; for (const r of prov.filter(r => r.m.lato != null)) { const k = r.sc.gi + ':' + r.sc.fam, q = per[k];
-      if (!q) per[k] = { ...r, m: { ...r.m } }; else { q.m.lato = Math.max(q.m.lato, r.m.lato); q.m.daBersaglio = Math.max(q.m.daBersaglio, r.m.daBersaglio); q.m.dopoLato = Math.max(q.m.dopoLato ?? 0, r.m.dopoLato ?? 0); } }
+      if (!q) per[k] = { ...r, m: { ...r.m } }; else { q.m.lato = Math.max(q.m.lato, r.m.lato); q.m.daBersaglio = Math.max(q.m.daBersaglio, r.m.daBersaglio); q.m.spinta = Math.max(q.m.spinta, r.m.spinta); q.m.dopoLato = Math.max(q.m.dopoLato ?? 0, r.m.dopoLato ?? 0); } }
     const g = Object.values(per), larghi = g.filter(r => r.m.lato > 4.35).length, sciv = Math.max(0, ...g.map(r => r.m.dopoLato - r.m.lato));
     if (larghi < 3) motivi.push(`il rosso non riproduce: ${larghi} tiri provocati su ${g.length} oltre 4,35 m dal palo (servono 3)`);
-    const spinti = g.filter(r => r.m.daBersaglio > 0.35).length;
-    console.log(`[rosso] arrivo sul fondo lontano dal bersaglio dell'arco (m): ${g.map(r => f(r.m.daBersaglio)).join(' · ')} · scivolata massima ${f(sciv)}`);
-    if (spinti < 4) motivi.push(`il rosso non riproduce: ${spinti} tiri provocati su ${g.length} arrivano a piu' di 0,35 m dal bersaglio dell'arco (servono 4)`); }
+    /* [giro 738 PO-886] LA SPINTA SI MISURA DALL'ARRIVO IN POI, non nel solo fotogramma d'arrivo. Misurato (gi62 provocato, rosso, 6 corse): la finta
+       respinta da' sempre 3,6-5,2 u/s di lato (spostamento 1,1-1,6 m), ma l'arco si chiude a x 48,31-48,38, a un passo dal piano d'arrivo
+       (48,45): nel fotogramma d'arrivo il pallone si era mosso di lato 0,00 m in 5 corse su 6 e 1,41 nell'unica in cui l'arco si era chiuso a
+       48,06. Il conteggio dipendeva da dove cade l'ultimo fotogramma dell'arco (passo × fotogrammi al secondo): 3, 5, 5 spinti su 8 in tre
+       corse. Soglia (0,35 m) e conteggio (4 su 8) non cambiano; nel verde la scivolata dopo l'uscita resta 0,05 m al massimo. */
+    const spinti = g.filter(r => Math.max(r.m.daBersaglio, r.m.spinta ?? 0) > 0.35).length;
+    console.log(`[rosso] lontano dal bersaglio dell'arco all'arrivo · dall'arrivo in poi (m): ${g.map(r => f(r.m.daBersaglio) + '·' + f(r.m.spinta)).join('  ')} · scivolata massima ${f(sciv)}`);
+    if (spinti < 4) motivi.push(`il rosso non riproduce: ${spinti} tiri provocati su ${g.length} arrivano o finiscono a piu' di 0,35 m dal bersaglio dell'arco (servono 4)`); }
   const v = ris.filter(r => r.m.lato != null).map(r => r.m.lato).sort((a, b) => a - b);
   console.log(`[${nome}] ${v.length} tiri giudicati su ${ris.length} · scarto dal palo all'uscita: mediana ${f(v[Math.floor(v.length / 2)])} m · massimo ${f(v[v.length - 1])} m · scivolata massima dopo l'uscita ${f(Math.max(...ris.filter(r => r.m.dopoLato != null).map(r => r.m.dopoLato - r.m.lato)))} m`);
   return motivi;

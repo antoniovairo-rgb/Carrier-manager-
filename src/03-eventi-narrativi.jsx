@@ -1566,7 +1566,19 @@ function getPresidentOpeningQuote(player){
   const ct=player.coachTrust||50;
   const pop=player.popularity||0;
   const isFirstSeason=s<=1;
-  const wasChamp=(player.trophies||[]).some(t=>t.season===(s-1));
+  /* [giro 721 · PO-951 · decisione PO 07/12 21:01 «Nel palmarès, non al club»] la Coppa Nazionale e il titolo europeo vinti col
+     club del prestito restano nella bacheca dell'eroe (player.trophies, timbrati col club del prestito), ma il club madre non e' campione:
+     misurato, al rientro il presidente del club madre diceva «Da campioni in carica…» / «Difendere il titolo…» (2 frasi su 10 del suo
+     repertorio). Ora conta solo un trofeo di club vinto con QUESTO club (i trofei della Nazionale restano come prima). Vale anche per
+     un trofeo vinto con un club lasciato per trasferimento. Rosso __CPM_NO_G721 = com'era. Guardiano `npm run trofei-721`. */
+  const _cn721=player.club&&(player.club.n||player.club.name);
+  /* [giro 724 · PO-960] un trofeo vinto SOLO con la Nazionale (Europeo/Mondiale type:"int", Coppa delle Nazioni isNational senza type)
+     non fa del club «campione in carica»: misurato sul salvataggio save-c177-s5w20 con un Europeo vinto e nessun titolo di club,
+     il presidente del club diceva «Da campioni in carica…» / «Difendere il titolo…» (2 frasi su 10 del suo repertorio). Ora la frase
+     guarda solo i trofei di club del club attuale. Rosso __CPM_NO_G724 = com'era dopo il giro 721 (la Nazionale conta). Guardiano `npm run presidente-724`. */
+  const _naz724=t=>!!(t&&(t.isNational||t.type==="int"));
+  const _no724=typeof window!=='undefined'&&window.__CPM_NO_G724;
+  const wasChamp=(player.trophies||[]).some(t=>t.season===(s-1)&&((typeof window!=='undefined'&&window.__CPM_NO_G721)||(_no724&&_naz724(t))||(!_naz724(t)&&(!t.club||!_cn721||t.club===_cn721))));
   const wasRelegated=false; // can't know easily without prev season data
   const isHighPrestige=(player.club?.p||60)>=80;
   const objs=player.seasonObjectives||[];

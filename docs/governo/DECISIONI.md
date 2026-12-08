@@ -2456,3 +2456,27 @@ Alla domanda «Coppa e titolo europeo vinti col club del prestito: al rientro re
 
 ### 07/12 21:10 (ora di Roma) — questionario nuove idee: tre in coda, quattro scartate (PO-954, PO-955, PO-956)
 Sulle sette schede del questionario «nuove idee» Antonio ha toccato: «Il figlio d'arte» → «Sì, in coda» (21:07, PO-954); «La tua estate» → «Sì, ma più piccola» (21:08: quattro scelte, tournée senza amichevoli giocabili, PO-955); «I tuoi seguaci sui social» → «Sì, in coda» (21:10, PO-956). Scartate con «No», da non riproporre: galleria dei gol rivedibili in 3D, cambio di ruolo dopo i 29 anni, mappa dei gol nel profilo, sessione di punizioni facoltativa.
+
+### 07/12 22:06 (ora di Roma) — recupero di coppa vinto a W.38/39: turni restanti subito (PO-953, giro 718)
+Alla domanda «Se vinci una gara di coppa recuperata alla settimana 38 o 39, come si gioca il turno dopo?» Antonio ha scelto sulla scheda in chat di progetto (cmsg_018jYW7dJssW9JejXsAZLwoCMxGbes45j6oTya2Yyakq3A, tocco 21:06 UTC) «Turni restanti subito»: «I turni che mancano si giocano a fila prima di chiudere la stagione: la coppa arriva sempre alla finale.» Scartate: «Simulati in automatico», «Resta com'è».
+
+### 07/12 22:07 (ora di Roma) — coppe e calendario da rivedere insieme; PO-953 sospeso (PO-961)
+Antonio in chat di progetto: «La questione coppe è da rivedere, non voglio che si affolla il calendario anziché simulare le partite se gioco europeo o mondiale. Tra l'altro europei e mondiali andrebbero giocati a fine stagione. Fermiamoci a ragionare insieme». La scelta «Turni restanti subito» delle 22:06 (PO-953) è sospesa finché non si decide di nuovo.
+
+### 07/12 22:10 (ora di Roma) — tornei della Nazionale in estate, dopo il campionato (PO-961)
+Sulla scheda «Quando si giocano Europeo, Mondiale e Coppa delle Nazioni?» (chat di progetto, cmsg_018jYW7dJssW9JejXsAZLwoCHxRTMeMF9x6FVRoLSHGwmc) Antonio ha scelto «In estate, dopo il campionato»: Europeo, Mondiale e Coppa delle Nazioni si giocano in una finestra estiva dopo l'ultima giornata, solo il torneo della Nazionale; club e Nazionale mai nella stessa settimana.
+
+### 07/12 22:11 (ora di Roma) — qualificazioni nelle soste della Nazionale (PO-961)
+Sulla scheda «E le qualificazioni al torneo, quando le giochi?» (cmsg_018jYW7dJssW9JejXsAZLwoCAVYUsdX6oTkBzfEFNNBLVu) Antonio ha scelto «Nelle soste della Nazionale»: una gara di qualificazione per sosta (W.9, 19, 28, 35); in estate solo la fase finale.
+
+### 07/12 22:12 (ora di Roma) — gara di coppa saltata: tutto simulato (PO-961, rivede PO-863, chiude PO-953)
+Sulla scheda «Una gara di coppa saltata, come la chiudiamo adesso?» (cmsg_018jYW7dJssW9JejXsAZLwoCCepBK1JqE1tPzPYA8kWN4r) Antonio ha scelto «Tutto simulato»: la gara saltata si simula subito, nessun recupero. Rivede la decisione del 07/12 13:13 (PO-863, recupero giocabile prima della fine) e chiude PO-953. Il recupero del giro 718, uscito con la 7.999.268, va tolto dal giro del calendario.
+
+### 07/12 22:55 (ora di Roma) — turni di Coppa Nazionale fuori dalle soste della Nazionale (PO-964)
+Alla domanda «I turni di Coppa Nazionale cadono nelle soste della Nazionale (W.9, 19, 28, 35): li spostiamo?» Antonio ha scelto sulla scheda in chat di progetto (cmsg_018jYW7dJssW9JejXsAZLwoC8RQSVUmX4B1ofoDiMUFFNW) «Spostarli fuori dalle soste»: «La coppa va nelle settimane libere vicine: mai due partite nella stessa settimana.» Scartate: «Simulare la qualificazione», «Lasciare com'è».
+
+### 07/12 23:49 (ora di Roma) — secondo questionario idee 3D: quattro in coda, due scartate (PO-975, PO-976, PO-977, PO-978)
+Sulle schede del secondo questionario (idee 3D, risponde a PO-921) Antonio ha toccato: «Lo spogliatoio prima della partita» → «Sì, in coda» (22:15, PO-975); «L'ufficio del mister» → «Sì, ma più piccola» (22:19: solo colloqui importanti, una posa, PO-976); «Gli impegni fuori dal campo diventano scene» → «Sì, in coda» (22:20, PO-977); «Il campo porta i segni della partita» → «Sì, in coda» (23:49, PO-978). Scartate con «No», da non riproporre: replay del gol al rallentatore (22:18), esultanza firma (22:22). Ritirata perché esiste già: festa col pullman scoperto (giro 705). Resta da proporre l'idea 7 (scambio di maglia).
+
+### 08/12 01:08 (ora di Roma) — niente replay per i giocatori, si cancella il codice dormiente (PO-984)
+Antonio ha scritto alle 01:07 «i replay nel gioco non devono esserci» e alle 01:08 «se è uno strumento di collaudo ok, ma nel gioco non deve esserci per i player». Alla domanda «Replay: cosa togliamo?» ha scelto sulla scheda in chat di progetto (cmsg_018jYW7dJssW9JejXsAZLwoC11iiEqfCkwSoEaAF3gBe4h, riportata dal coordinatore) «Cancella il codice dormiente»: si toglie dal codice il vecchio replay 3D a fine azione (spento dal 6.38), senza cambiamenti visibili; «Rivedi l'intro» resta; il controllo «replay» del banco resta perché è uno strumento di collaudo.

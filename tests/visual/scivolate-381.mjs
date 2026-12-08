@@ -40,7 +40,13 @@ for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; co
      riga), a CPU x4 sul banco 1 scivolata (20 righe) → «non giudicato» per il sorteggio, non per il gioco. Ora ogni giro impone la clip
      dell'intervento (__CPM_VAR23_FORZA, vale per chiunque scivoli), alternando `tackle` e `slide-tackle`; il secondo giro inverte l'alternanza.
      CPM_NO_G690=1 = sorteggio di prima. Le varianti le guarda (E). */
-  const piano690 = (k) => process.env.CPM_NO_G690 ? null : SCENE.flatMap((gi, i) => ['success', 'fail'].map((es, j) => [gi, es, ((i * 2 + j + k) % 2) ? 'slide-tackle' : 'tackle']));
+  /* [giro 734 PO-882] gi18/gi19 sono dribbling («Terzino sul lato sinistro/destro», giro 682): sull'esito RIUSCITO nessuno scivola.
+     Misurato: 0 righe su 40 giri (36 della sonda misura-734: 3 ripetizioni x 2 scene x clip tackle/slide-tackle/sorteggio, verde e
+     rosso, ogni scena vissuta 3 s di gioco dopo la scelta; + 4 del guardiano). Costavano ~13 s di parete l'uno senza misurare niente:
+     si tolgono dal piano, le stesse scene FALLITE restano (lì scivola l'avversario, 24-28 righe) e gli altri giri tengono la loro clip.
+     CPM_NO_G734=1 = piano di prima. */
+  const VUOTI734 = process.env.CPM_NO_G734 ? [] : ['18/success', '19/success'];
+  const piano690 = (k) => process.env.CPM_NO_G690 ? null : SCENE.flatMap((gi, i) => ['success', 'fail'].map((es, j) => [gi, es, ((i * 2 + j + k) % 2) ? 'slide-tackle' : 'tackle'])).filter(([gi, es]) => !VUOTI734.includes(gi + '/' + es));
   let S = await scene381(b, port, { flags: rosso ? '__CPM_NO_G381A' : '', scene: SCENE, piano: piano690(0) }); let r = riassumi381(S);
   if (r.mid < 12 || r.corpi < 2) { const S2 = await scene381(b, port, { flags: rosso ? '__CPM_NO_G381A' : '', scene: SCENE, nome: 'Scivola381b', piano: piano690(1) }); S = { ...S, righe: S.righe.concat(S2.righe.map(x => ['b' + x[0], ...x.slice(1)])), errori: S.errori.concat(S2.errori), giri: S.giri.concat(S2.giri) }; r = riassumi381(S); }
   const T = S.t381 || {};

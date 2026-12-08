@@ -29,7 +29,7 @@ fs.mkdirSync('out', { recursive: true });
 async function leggi(k) { const ctx = await browser.newContext(); const page = await apri(ctx, { fn: ([s, r]) => { window.__CPM_GLB = false; if (r) window.__CPM_NO_RIQ105 = 1; localStorage.setItem('cpm-v3', JSON.stringify(s)); }, arg: [SAVES[k], RED] });
   try { await page.getByText('Continua', { exact: false }).first().click({ timeout: 5000 }); } catch (e) {}
   await page.waitForFunction(() => !!window.__CPM_CAREER, { timeout: 15000 }).catch(() => {}); await sleep(1500);
-  const t = await page.evaluate(() => { const els = [...document.querySelectorAll('div')].filter(d => { const x = d.textContent || ''; return /Europeo · S\.8/.test(x) && /(vs |settimana 24)/.test(x) && x.length < 400; });
+  const t = await page.evaluate(() => { const els = [...document.querySelectorAll('div')].filter(d => { const x = d.textContent || ''; return /Europeo · S\.8/.test(x) && /(vs |settimana 24|in estate)/.test(x) && x.length < 400; });
     const card = els.sort((a, b) => a.textContent.length - b.textContent.length)[0] || null;
     if (card) card.scrollIntoView({ block: 'center' }); return card ? card.textContent : null; });
   await sleep(400); await page.screenshot({ path: `out/riquadro-euro-105-${k}${RED ? '-rosso' : ''}.png` });
@@ -38,7 +38,7 @@ const tQ = await leggi('Q'), tA = await leggi('A');
 await browser.close(); srv.close();
 console.log('Q riquadro: ' + tQ.replace(/\s+/g, ' ')); console.log('A riquadro: ' + tA.replace(/\s+/g, ' '));
 const okQ = /vs Germania/.test(tQ) && /Qualificazione 2\/2/.test(tQ) && !/eliminazione diretta/.test(tQ) && !/vs \?/.test(tQ);
-const okA = /IN ATTESA/.test(tA) && /settimana 24/.test(tA) && !/PRIORIT/.test(tA) && !/vs \?/.test(tA);
+const okA = /IN ATTESA/.test(tA) && /(settimana 24|in estate, dopo la W\.38)/.test(tA)/* [giro 723 PO-961] la fase finale e' in estate: il riquadro dice quando, non piu' la W.24 */ && !/PRIORIT/.test(tA) && !/vs \?/.test(tA);
 console.log(`Q ${okQ ? 'ok' : 'NO'} · A ${okA ? 'ok' : 'NO'}`);
 if (RED) { const r = !okQ && !okA; console.log(r ? '✅ ROSSO come atteso: testo vecchio' : '❌ il rosso non riproduce'); process.exit(r ? 0 : 1); }
 console.log(okQ && okA ? '✅ PASS riquadro-euro-105' : '❌ FAIL riquadro-euro-105'); process.exit(okQ && okA ? 0 : 1);

@@ -18,16 +18,16 @@ export async function partite653(b, port, { flags = '', partite = 3, tetto = 240
     const t0 = Date.now(); let prev = '', chiusa = null, finita = false; const casi = []; let catene = 0;
     while (Date.now() - t0 < tetto) {
       await sleep(80);
-      const s = await page.evaluate(() => ({ ph: window.__CPM_PHASE && window.__CPM_PHASE(), r: (window.__CPM_RIP202 || []).length, a: (window.__CPM_A653 || []).length, m: (window.__CPM_STATE && window.__CPM_STATE().minute) | 0 })).catch(() => null);
+      const s = await page.evaluate(() => ({ ph: window.__CPM_PHASE && window.__CPM_PHASE(), r: (window.__CPM_RIP202 || []).length, rb: (window.__CPM_RIPB716 || []).length, a: (window.__CPM_A653 || []).length, m: (window.__CPM_STATE && window.__CPM_STATE().minute) | 0, src: (() => { try { const E = (window.__CPM_EV && window.__CPM_EV()) || []; for (let k = E.length - 1; k >= 0; k--) if (E[k].ev === 'scena') return (E[k].src || '?') + '@' + E[k].min; } catch (e) {} return null; })() })).catch(() => null);
       if (!s) continue;
       if (s.ph === 'ended' || s.ph === 'ceremony') { finita = true; break; }
-      if (prev === 'hl_result' && s.ph === 'playing') chiusa = { min: s.m, r0: s.r };
+      if (prev === 'hl_result' && s.ph === 'playing') chiusa = { min: s.m, r0: s.r, rb0: s.rb, src: s.src };
       if (prev === 'hl_result' && /^hl_/.test(s.ph) && s.ph !== 'hl_result') catene++;
-      if (chiusa && /^hl_(intro|move|choose)$/.test(s.ph)) { casi.push({ min: chiusa.min, apre: s.m, ripresa: s.r > chiusa.r0 }); chiusa = null; }
+      if (chiusa && /^hl_(intro|move|choose)$/.test(s.ph)) { casi.push({ min: chiusa.min, apre: s.m, ripresa: s.r > chiusa.r0, battito: s.rb > chiusa.rb0, src: s.src, chiusaSrc: chiusa.src }); chiusa = null; }
       if (chiusa && s.r > chiusa.r0) { casi.push({ min: chiusa.min, apre: null, ripresa: true }); chiusa = null; }
       prev = s.ph;
     }
-    const W = await page.evaluate(() => ({ a653: window.__CPM_A653 || [] })).catch(() => ({ a653: [] }));
+    const W = await page.evaluate(() => ({ a653: window.__CPM_A653 || [], r716: window.__CPM_R716 || [], ap716: window.__CPM_AP716 || [] })).catch(() => ({ a653: [], r716: [], ap716: [] }));
     out.push({ i, finita, casi, catene, errori, ...W });
     await page.close().catch(() => {});
   }
@@ -38,7 +38,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const R = await partite653(b, port, { flags: process.env.CPM_FLAG || '', partite: +(process.env.CPM_PARTITE || 3), tetto: +(process.env.CPM_TETTO || 240000) });
   let tot = 0, senza = 0;
   for (const p of R) { const s = p.casi.filter(c => !c.ripresa); tot += p.casi.length; senza += s.length;
-    console.log(`partita ${p.i} ${p.finita ? 'finita' : 'NON finita'} · scene chiuse in gioco ${p.casi.length} · catene ${p.catene} · scena successiva PRIMA della ripresa ${s.length} ${s.map(c => c.min + "'->" + c.apre + "'").join(' ')} · errori ${p.errori.length} · A653 ${JSON.stringify(p.a653).slice(0, 300)}`); }
+    console.log(`partita ${p.i} ${p.finita ? 'finita' : 'NON finita'} · scene chiuse in gioco ${p.casi.length} · catene ${p.catene} · scena successiva PRIMA della ripresa ${s.length} ${s.map(c => c.min + "'->" + c.apre + "'").join(' ')} · errori ${p.errori.length} · A653 ${JSON.stringify(p.a653).slice(0, 300)} · R716 ${JSON.stringify(p.r716 || []).slice(0, 400)}`); }
+  { const tutti = R.flatMap(p => p.casi); const sb = tutti.filter(c => c.battito === false).length; for (const c of tutti.filter(c => c.battito === false)) console.log(`  senza battito: scena ${c.chiusaSrc} -> ${c.src}`); console.log(`[giro 716] scene successive aperte SENZA il battito di ripresa del motore (__CPM_RIPB716): ${sb} su ${tutti.length}`); }
+  { const A = R.flatMap(p => p.ap716 || []); console.log(`[giro 716] testimone nel gioco __CPM_AP716: scene aperte dal battito ${A.length} · aperte SENZA la ripresa dopo la precedente ${A.filter(a => a.senza).length}`); }
   console.log(`TOTALE: ${senza} scene su ${tot} chiuse in gioco senza ripresa prima della successiva`);
   await Promise.race([b.close(), new Promise(r => setTimeout(r, 5000))]); srv.close(); setTimeout(() => process.exit(0), 200);
 }

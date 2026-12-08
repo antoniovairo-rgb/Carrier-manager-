@@ -2614,9 +2614,8 @@ function colorCharGLB(model,jerHex){
    Sprint 3D-8a: slow-motion cinematografico sull'esito — bullet-time sul tiro
    (0.28x) con ritorno graduale a 1x; rallentano solo le animazioni e la palla
    (aDt/ak), la camera resta in tempo reale per un movimento fluido.
-   Sprint 3D-8b: replay con riavvolgimento — ring buffer (≈2.5s) di tutti i
-   mesh, riproduzione con run-cycle ricostruito dalla velocità inter-frame,
-   camera replay alta laterale che segue la palla, letterbox "REPLAY".
+   (Sprint 3D-8b, replay con riavvolgimento: spento dal 6.38 su richiesta PO,
+   codice cancellato al giro 739 PO-984.)
 ===================================================== */
 // ATE-3: etichette azione, delay commentary (ms = metà arco), colori tipo-specifici
 const ATE3_LABEL={shot:"⚽ TIRO",cross:"↗ CROSS",save:"🧤 PARATA",tackle:"💥 CONTRASTO",pass:"→ PASSAGGIO"};

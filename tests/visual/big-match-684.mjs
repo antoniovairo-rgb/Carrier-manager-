@@ -15,42 +15,11 @@
         persa/pari → nessuna cerimonia «bigwin»/festa.
    Rosso: `__CPM_NO_G684` (solo ?cpmtest=1) fa tornare calcMatchWeight sempre 1 — il guardiano deve vederlo al punto 1.
    Uso: npm run big-match-684 (verde poi rosso). CPM_SOLO=verde|rosso per un braccio solo. */
-import fs from 'node:fs';
+import { derivaBigMatch } from './big-match-deriva.mjs';
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 
-const base = JSON.parse(fs.readFileSync(new URL('./fixtures/save-c177-s5w20.json', import.meta.url)));
-const GIORNATA = 37;
-
-/* deriva il salvataggio: tutte le giornate prima della 37 giocate (risultati simulati), classifica allineata alle partite giocate */
-function deriva(scenario, n) {
-  const S = JSON.parse(JSON.stringify(base)); const v = JSON.parse(S['cpm-v3']); const pl = v.player;
-  pl.name = pl.name + ' B' + n; pl.week = GIORNATA; pl.weekLived = false;
-  let gioc = 0;
-  for (const m of pl.calendar) {
-    if (m.week < GIORNATA && !m.played) {
-      m.played = true; const casa = !!m.isHome; const hs = casa ? 2 : 1, as = casa ? 1 : 2;
-      m.result = { won: true, drew: false, homeScore: hs, awayScore: as, simulated: true };
-    }
-    if (!m.type && m.played) gioc++;
-  }
-  /* classifica: ogni squadra a `gioc` partite, punti scalati sulle giornate (ordine invariato), poi Frankfurt a -2 dalla vetta */
-  const k = gioc / 17; const st = pl.standings;
-  for (const r of st) {
-    const pts = Math.round((r.pts || 0) * k); const w = Math.floor(pts / 3), d = pts - w * 3;
-    const l = Math.max(0, gioc - w - d);
-    Object.assign(r, { played: gioc, wins: w, draws: d, losses: l, pts: w * 3 + d, gf: Math.round((r.gf || 0) * k), ga: Math.round((r.ga || 0) * k) });
-    r.gd = r.gf - r.ga;
-  }
-  const top = st.reduce((a, r) => Math.max(a, r.pts), 0); const me = st.find(r => r.id === pl.club.id);
-  if (me) { me.pts = top - 2; me.draws = 1; me.wins = Math.floor((me.pts - 1) / 3); me.draws = me.pts - me.wins * 3; me.losses = Math.max(0, gioc - me.wins - me.draws); }
-  const prossima = pl.calendar.find(m => m.week === GIORNATA && !m.type);
-  if (scenario === 'B') {
-    const opp = st.find(r => r.id === prossima.opponentId) || { id: prossima.opponentId, n: prossima.opponentName };
-    pl.rival = { ...(pl.rival || {}), club: { n: opp.n, id: opp.id, p: opp.p, lg: pl.club.lg, c: opp.c } };
-  }
-  S['cpm-v3'] = JSON.stringify(v);
-  return { S, opp: prossima.opponentId };
-}
+/* [giro 733 PO-881] la derivazione del salvataggio vive in big-match-deriva.mjs: la usa anche festa-537 (scenario «b:N») */
+const deriva = derivaBigMatch;
 
 const SCENARI = [{ id: 'A', atteso: 7 }, { id: 'B', atteso: 9 }];
 /* semi per scenario (nome «… B<n>» + pilota automatico n): si gioca finche' esce una VITTORIA, perche' festa e big win vivono solo li'.

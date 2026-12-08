@@ -15,6 +15,17 @@ on:
   push:
     branches: ['sviluppo/**', 'claude/**']
     paths-ignore: ['docs/**', '**/*.md']
+  # [giro 730, PO-874] UNA CORSA PER COMMIT, non per ramo: COMPORTAMENTO VOLUTO, misurato il 07/12 su rami di prova.
+  #   Lo stesso commit spinto su un SECONDO ramo non apre una corsa: per un ramo nuovo GitHub confronta coi commit spinti, e se il
+  #   commit esiste gia' nel repository la lista dei file cambiati e' vuota → con un filtro dei percorsi la corsa non parte
+  #   (doc GitHub: «If there are no files changed, the workflow will not run»). Prova: stesso workflow vuoto, con paths-ignore
+  #   1b727e8f su prova730-a → corsa, su prova730-b → nessuna corsa; senza paths-ignore c2027ccc su prova730-c e prova730-d → due corse.
+  #   Non e' la concorrenza (gruppo per ramo) ne' un «gia' giudicato» di GitHub: e' questo filtro. Si tiene perche' l'esito sta negli
+  #   STATI DEL COMMIT (sha, non ramo): il secondo ramo ha gia' gli stessi stati, e una seconda corsa pagherebbe 4 macchine per la
+  #   stessa risposta. Togliere il filtro farebbe ripartire anche i push di soli rapporti, che con cancel-in-progress annullerebbero
+  #   la corsa del codice. Se il commit non ha stati (prima corsa annullata o mai partita), si rilancia a mano sul ramo:
+  #   gh api -X POST repos/<repo>/actions/workflows/trenino-giro-671.yml/dispatches -f ref=<ramo>   (provato: corsa 47932511213).
+  #   Guardiano: npm run secondo-push-730 (rosso CPM_NO_G730=1).
   workflow_dispatch:
 
 permissions:

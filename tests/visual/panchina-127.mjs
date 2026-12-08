@@ -31,8 +31,11 @@ const srv = await startServer(); const port = srv.address().port; const browser 
 async function caso(f, c, rosso) {
   const save = JSON.parse(JSON.stringify(SAVE0)); const nx = (save.player.calendar || []).find(m => !m.played && m.week === save.player.week);
   /* casa: la gara di lega della settimana e' in trasferta e quella di ritorno in casa e' gia' giocata (il gioco non la riserve); si usa la
-     gara di coppa europea in casa ancora da giocare, spostata sulla settimana corrente (solo nel salvataggio di prova) */
-  if (c.home && nx) { const eu = save.player.calendar.find(m => !m.played && m.isHome && m.type === 'euro'); if (eu) { save.player.calendar = save.player.calendar.filter(m => m !== nx); eu.week = save.player.week; } }
+     gara di coppa europea in casa, rimessa da giocare sulla settimana corrente (scena provocata dalla sonda).
+     [giro 727] il salvataggio non porta piu' gli ottavi della W.23 «passati e mai giocati» (residuo del giro 669): la gara la
+     costruisce qui, dagli ottavi giocati in casa, e riapre la Coppa a quel turno */
+  if (c.home && nx) { const eu = save.player.calendar.find(m => m.isHome && m.type === 'euro'); if (eu) { save.player.calendar = save.player.calendar.filter(m => m !== nx); Object.assign(eu, { week: save.player.week, played: false, result: null }); delete eu.simulated;
+    save.player.euro = { ...save.player.euro, phase: eu.euroPhase, eliminated: false, koResults: [], koRound: 0 }; if (save.player.playedMd) save.player.playedMd.md = save.player.playedMd.md.filter(x => x !== eu.matchday); } }
   const opt = { viewport: { width: f.w, height: f.h }, deviceScaleFactor: 1, serviceWorkers: 'block' }; if (f.touch) { opt.isMobile = true; opt.hasTouch = true; }
   const ctx = await browser.newContext(opt); await installCdnRoutes(ctx); const page = await ctx.newPage();
   const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 160)));

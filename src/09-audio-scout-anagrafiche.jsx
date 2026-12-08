@@ -1613,6 +1613,23 @@ function seededShuffle(arr,seed){
 }
 // calendar-driven match scheduling — 34 matchdays (18 clubs), 4 rest weeks spread evenly
 const _CAL_BREAKS=new Set([7,16,24,30]); // after these 0-based indices → 1 extra rest week
+/* [giro 728 · PO-964, decisione PO 07/12 22:55 «Spostarli fuori dalle soste»] I turni di Coppa Nazionale stavano nelle soste
+   (9·19·28·35), le stesse settimane delle qualificazioni della Nazionale del giro 723: qualificazione e coppa nella stessa settimana.
+   Ora la Coppa gioca nella settimana di campionato accanto alla sosta senza gare europee (8·18·27·36: turno infrasettimanale, come le
+   gare europee del girone): MAI in una sosta, mai nella settimana di un'altra gara di coppa/Europa/Nazionale. In una lega a 18 squadre
+   non esistono settimane senza campionato fuori dalle soste (34 giornate + 4 soste = 38). settCoppa728 e' l'UNICO posto che sceglie la
+   settimana di un turno (creazione, turno dopo, trasferimento, bonifiche); i salvataggi con turni gia' fissati in una sosta si spostano
+   al caricamento (spostaCoppa728, src/18). Sta qui, in cima al file, perche' la leggono anche src/15 e le sonde da fuori. Testimone window.__CPM_COPPA728. Rosso __CPM_NO_G728 = soste come prima. */
+function _g728(){return !(typeof window!=='undefined'&&window.__CPM_NO_G728);}
+function coppaW728(){return _g728()?[0,8,18,27,36]:[0,9,19,28,35];}
+function settCoppa728(cal,round,minW){/* prima settimana utile (>= minW, <= 37) per il turno `round`; undefined col rosso */
+  if(!_g728())return undefined;
+  const base=coppaW728()[Math.min(Math.max(round||1,1),4)];
+  const occ=new Set((cal||[]).filter(m=>m&&!m.played&&m.type).map(m=>m.week));
+  const ok=w=>w>=minW&&w<=37&&[9,19,28,35].indexOf(w)<0/* le soste del calendario (_CAL_BREAKS) = SOSTE723 di src/18 */&&!occ.has(w);
+  for(let w=Math.max(base,minW);w<=37;w++)if(ok(w))return w;
+  for(let w=minW;w<=37;w++)if(ok(w))return w;
+  return null;}
 function generateSeasonCalendar(playerClub,leagueClubs,seed){
   if(!playerClub||!leagueClubs?.length)return[];
   const opps=leagueClubs.filter(c=>c.id!==playerClub.id&&c.n!==playerClub.n);
