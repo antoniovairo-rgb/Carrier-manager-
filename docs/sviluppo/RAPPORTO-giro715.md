@@ -98,3 +98,18 @@ guardiano instabile due volte si ripara. Il registro `docs/governo/STABILITA.jso
 - `tests/visual/portiere-715.mjs` (guardiano), `tests/visual/misura-715.mjs` (sonda e foto, `CPM_FOTO=<cartella>`),
   `tests/visual/package.json`, `tests/visual/ci-runner.mjs` (MAPPA e `LENTI`).
 - `docs/sviluppo/RAPPORTO-giro715.md`, `docs/sviluppo/giro715/715-incornata-portiere-prima-dopo.jpg`.
+
+## 8. Riparazione dopo il treno (08/12): replay rosso su gi0
+
+Il treno aveva tolto il 715 dalla 7.999.269: `replay` rosso 8 su 8 su gi0 («esito non registrato»), main verde 4 su 5.
+- **Misura:** da solo `replay` è verde 3 su 3 sia sul ramo sia sul ramo unito a main 7.999.268. Con 4 corse in parallelo (carico come sul
+  treno) **main 7.999.268 è rosso 4 su 4**, il ramo 715 2 su 4: il rosso non nasce dal 715.
+- **Causa:** sotto carico la prima scena (gi0) ferma la pagina circa 10 s e la scelta a tempo del gioco (9-16 s) scade prima del
+  `__CPM_RESOLVE` del controllo: nel registro «HighlightForced + ActionTimeout», nessun ActionResolved.
+- **Riparazione (solo lo strumento, `lib/replay.mjs` + riga in `run-replay.mjs`):** se la scena finisce con la scelta scaduta, si registra una
+  seconda volta (pagina calda) e lo si dichiara fra gli avvisi. Senza ActionResolved anche alla seconda resta rosso. Sotto carico: **4 su 4 verde**
+  (3 con la seconda registrazione dichiarata).
+- **Ripasso sul ramo unito a main:** `portiere-715` ✅ (verde 0 difetti su 5 scene, rosso 5 su 5) · `parata-710` ✅ (spostamento al contatto
+  mediana 2,12 contro 0,06) · `portiere-702` ✅ (verde 0 su 4 gol, rosso 2 su 4) · `tuffo-719` (il 719 non è su main, provato sull'unione
+  715+719): verde ✅; il rosso è cieco quando la macchina è carica, **anche sul ramo 719 da solo**, e torna a vedere il difetto a macchina
+  scarica (da solo 44 fotogrammi opposti, unione 40). Instabilità del 719 sotto carico, non del 715.
