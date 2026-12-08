@@ -4,7 +4,7 @@
        della piu' debole come prima (punti forte > punti debole + 0,9).
    B · stesso seme ⇒ stessa partita (determinismo) e __CPM_GOL347_K=1 ⇒ partita IDENTICA al rosso: l'unica differenza e' il fattore.
    C · rosso nella stessa pagina (window.__CPM_NO_G347 = taratura di oggi): gol < 2,5, come misurato prima (2,33).
-   D · statico: gol347 si accende in un punto solo (simulaPartitaMotore); la partita vissuta non lo riceve.
+   D · statico: gol347 si accende in un punto solo (simulaPartitaMotore) + [giro 844] uno solo nella partita vissuta (src/15, rosso __CPM_NO_G844).
    CPM_NO_G347=1 → il verde nasce spento: il guardiano DEVE uscire rosso. */
 import { startServer, launchBrowser, installCdnRoutes } from './lib/harness.mjs';
 import fs from 'node:fs';
@@ -34,7 +34,11 @@ console.log(`A · verde ${R.v.N} partite (${R.leghe} leghe): gol ${f2(R.v.gol)} 
 console.log(`B · stesso seme stessa partita: ${R.det} · fattore 1 = rosso bit per bit: ${R.k1}`);
 console.log(`C · rosso (taratura di oggi): gol ${f2(R.r.gol)} · pareggi ${R.r.pari.toFixed(1)}% · forte ${f2(R.r.pf)} contro ${f2(R.r.pd)}`);
 const src = fs.readFileSync('../../src/14-motore-possesso.jsx', 'utf8'); const acc = (src.match(/gol347:true/g) || []).length;
-const altrove = fs.readdirSync('../../src').filter(f => f !== '14-motore-possesso.jsx' && /gol347/.test(fs.readFileSync('../../src/' + f, 'utf8')));
+/* [giro 844 PO-644] la partita vissuta riceve il fattore in UN punto di src/15 (la creazione del suo motore), spento da __CPM_NO_G844 */
+const vis844 = (fs.readFileSync('../../src/15-live-match.jsx', 'utf8').match(/gol347:!\(typeof window!=='undefined'&&window\.__CPM_NO_G844\)/g) || []).length;
+console.log(`D2 · giro 844: fattore acceso nella partita vissuta in ${vis844} punto/i di src/15 (atteso 1)`);
+if (vis844 !== 1) { console.log('❌ D2: la partita vissuta non riceve il fattore in un punto solo'); }
+const altrove = fs.readdirSync('../../src').filter(f => f !== '14-motore-possesso.jsx' && !(f === '15-live-match.jsx' && vis844 === 1 && (fs.readFileSync('../../src/' + f, 'utf8').match(/gol347/g) || []).length === 1) && /gol347/.test(fs.readFileSync('../../src/' + f, 'utf8')));
 console.log(`D · gol347 acceso in ${acc} punto/i di src/14 · citato in altri frammenti: ${altrove.length ? altrove.join(',') : 'nessuno'}`);
 const fails = [];
 if (R.v.N < 800) fails.push(`A: non giudicato, solo ${R.v.N} partite`);
