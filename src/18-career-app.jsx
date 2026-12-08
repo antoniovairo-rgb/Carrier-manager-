@@ -11919,7 +11919,7 @@ const getThisWeekMatchday=()=>{
                 {_isGB&&(
                   <div style={{marginBottom:8}}>
                     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:2}}>
-                      <span style={{fontSize:FS.caption,fontWeight:700,color:"#5b21b6"}}>💎 Giovane dell'Anno</span>
+                      <span style={{fontSize:FS.caption,fontWeight:700,color:TH.txPurple}}>💎 Giovane dell'Anno</span>
                       <span style={{fontSize:FS.caption,color:TH.muted}}>{_g} gol · {_a} assist · età {_age}</span>
                     </div>
                     {_bar(_gbPct,"#7c3aed")}
