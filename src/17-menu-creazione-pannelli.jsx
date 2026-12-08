@@ -1331,7 +1331,7 @@ function CareerEndScreen({retData,onNewGame,onNewGamePlus}){
             <div style={{display:"flex",justifyContent:"space-between"}}><span>Patrimonio netto</span><b className="cpm-num">{k(lp.netto)} · +{lp.ric}</b></div>
             {ac&&<div style={{display:"flex",justifyContent:"space-between"}}><span>{ac.name||"Accademia"}: {ac.tot|0} ragazzi usciti</span><b className="cpm-num">+{lp.rag}</b></div>}
             {bn.indexOf("fondazione")>=0&&<div style={{display:"flex",justifyContent:"space-between"}}><span>🤝 Fondazione benefica</span><b className="cpm-num">+{lp.fond}</b></div>}
-            {bn.length>0&&<div style={{fontSize:FS.caption,color:TH.muted}}>Beni: {BENI24.filter(function(d){return bn.indexOf(d.k)>=0;}).map(function(d){return d.e+" "+d.l;}).join(" · ")}</div>}
+            {bn.length>0&&<div style={{fontSize:FS.caption,color:TH.muted}}>Beni: {beniCatalogo759().filter(function(d){return bn.indexOf(d.k)>=0;}).map(function(d){return d.e+" "+d.l;}).join(" · ")}</div>}
           </div></div></Card>);})()}
 
       {/* Sprint 58: Premi vinti */}
