@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { conPrivacy542 } from './privacy-542.mjs';
+import { attesaMemoria780, causaPerdita780, isPerdita780 } from './memoria-780.mjs';
 
 export const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(__dirname, '..', '..', '..');           // repo root (tests/visual/lib → repo)
@@ -235,7 +236,7 @@ export async function clickByText(page, src, timeout = 9000) {
 
 /* Apre il gioco con ?cpmtest=1, raggiunge un match (provino), carica tutte le SITUATIONS.
    Ritorna { total, consoleErrors } e lascia la pagina pronta per forceSituation(). */
-export async function openMatch(page, port, opts) {
+async function openMatchBase780(page, port, opts) {
   const _params = new URLSearchParams({ cpmtest: '1' });
   /* [giro 683 PO-880] banco forzato: il motore del possesso non nasce prima di LOAD_ALL (src/15). Misurato: sotto carico 4 pagine su 14
      lo facevano nascere nel provino, e le scene forzate partivano con le posizioni logiche ferme (difensori ~8 u piu' indietro). */
@@ -270,6 +271,47 @@ export async function openMatch(page, port, opts) {
   const total = await page.evaluate(() => window.__CPM_LOAD_ALL());
   await sleep(500);
   return { total };
+}
+
+/* [giro 780 PO-987] openMatch con il TETTO PER MEMORIA e la perdita DICHIARATA.
+   Misurato (misura-780.mjs): una partita aperta pesa ~1,9 GB la prima pagina di un browser e ~1,2 GB ogni pagina in piu' (renderer ~1 GB che
+   cresce + processo grafico software); 7-8 processi con 3 partite ciascuno superano i 16 GB della macchina, senza swap il kernel uccide
+   un processo e la pagina sparisce («Target page, context or browser has been closed») in punti diversi dell'apertura.
+   1) Prima di aprire, l'apertura attende (lib/memoria-780.mjs: prenotazioni condivise fra i processi + MemAvailable) che ci sia posto.
+   2) Se la pagina sparisce lo stesso, l'errore lo dice con i numeri (memoria disponibile, browser vivo?) e porta il marchio «perdita-780»,
+      cosi' chi chiama (apriPartita780) puo' riprovare UNA volta su una pagina nuova, dichiarandolo. Mai in silenzio.
+   Rosso CPM_NO_G780=1 = come prima (nessuna attesa, errore grezzo). Guardiano: npm run memoria-780. */
+export async function openMatch(page, port, opts) {
+  await attesaMemoria780({ etichetta: 'openMatch: ' });
+  try { return await openMatchBase780(page, port, opts); }
+  catch (e) {
+    if (!(process.env.CPM_NO_G780 === '1' || process.env.__CPM_NO_G780 === '1') && isPerdita780(e)) {
+      const c = causaPerdita780(page);
+      const err = new Error(`perdita-780: la pagina e' sparita durante l'apertura (memoria disponibile ${c.dispMB} MB, browser ${c.browserVivo === null ? 'n.d.' : (c.browserVivo ? 'vivo' : 'caduto')}, pagina ${c.paginaChiusa ? 'chiusa' : 'n.d.'}): ${String(e.message).split('\n')[0]}`);
+      err.perdita780 = c; throw err;
+    }
+    throw e;
+  }
+}
+/* [giro 780] Apre una pagina nuova e ci monta la partita; se la pagina sparisce durante l'apertura ne apre UN'altra (riprova dichiarata su
+   stderr e in `ripresa780`). `prepara(page)` (facoltativo) gira su ogni pagina nuova prima di openMatch (es. installCdnRoutes, listener).
+   Ritorna {page, total, riprese}. L'errore che non e' una perdita di pagina esce com'e'. */
+export async function apriPartita780(br, port, opts = {}, { viewport, prepara, riprove = 1 } = {}) {
+  let ultimo = null;
+  for (let k = 0; k <= riprove; k++) {
+    const page = await br.newPage(viewport ? { viewport } : undefined);
+    try {
+      await installCdnRoutes(page);
+      if (prepara) await prepara(page);
+      const r = await openMatch(page, port, opts);
+      return { page, total: r && r.total, riprese: k };
+    } catch (e) {
+      ultimo = e; try { await page.close(); } catch (e2) {}
+      if (!e.perdita780 || k >= riprove) throw e;
+      console.error(`[ripresa-780] pagina sparita all'apertura (tentativo ${k + 1}/${riprove + 1}): ${String(e.message).slice(0, 200)} — riapro`);
+    }
+  }
+  throw ultimo;
 }
 
 /* Forza la situation gi, lascia assestare la camera, opzionalmente congela il frame (dt=0).
