@@ -17312,10 +17312,19 @@ function _scegliGesto23(a,want,ai,chiave,lbl,lato){
     if(pool.length)v=pool;}
   /* testimone: la clip montata sull'eroe per ogni gesto che ha un piede, in ENTRAMBI i bracci (anche col sorteggio del rosso) */
   const _t31=act=>{try{const n=_nm(act);if(ai===0&&_PIEDE_CLIP31[n]&&typeof window!=='undefined'){const T=(window.__CPM_PIEDE31=window.__CPM_PIEDE31||{piede:null,scelte:{}});T.piede=_PIEDE31;const S=T.scelte;S[want]=S[want]||{};S[want][n]=(S[want][n]||0)+1;}}catch(_e){}return act;};
-  if(v.length===1)return _t31(_segna(v[0],(a._gVar&&a._gVar[want])?null:(a._gVar?'unica':'senza-varianti')));
+  /* [giro 763 PO-876, decisione PO 07/12 «Togliere quella scivolata dal fallo», rosso __CPM_NO_G763, guardiano fallo-763] SUL FALLO NIENTE
+     mx-soccer-tackle-3. E' un intervento IN VOLO: misurato nel giro 670 (tocco-670, scena 150, difensore a 4-6 u) i piedi del difensore
+     stanno a 1,1-1,6 u da terra per ~0,2 s sopra le gambe dell'eroe prima del tocco. Il giro 670 ha messo il tocco all'atterraggio, ma il
+     volo e' la clip e resta: sul fallo (difensore marcato _src598 'fallo' per questa scena) il sorteggio pesca fra le altre esecuzioni.
+     Le altre scivolate (palla persa, muro, cronaca) non cambiano. La forzatura delle sonde (__CPM_VAR23_FORZA) pesca ancora fra tutte:
+     tocco-670 continua a misurare tackle-3 sul fallo dal banco. Testimone __CPM_G763 (in entrambi i bracci). */
+  const _v763=v,_f763=want==='tackle'&&a.proc&&a.proc._src598&&a.proc._src598[0]==='fallo'&&a.proc._src598[1]===chiave;
+  if(_f763&&!(typeof window!=='undefined'&&window.__CPM_NO_G763)){const p=v.filter(x=>_nm(x)!=='mx-soccer-tackle-3');if(p.length)v=p;}
+  const _w763=act=>{if(_f763&&typeof window!=='undefined'){try{const W=(window.__CPM_G763=window.__CPM_G763||[]);if(W.length<200)W.push({k:chiave,pool:[...new Set(v.map(_nm))],scelta:_nm(act)});}catch(_e){}}return act;};
+  if(v.length===1)return _w763(_t31(_segna(v[0],(a._gVar&&a._gVar[want])?null:(a._gVar?'unica':'senza-varianti'))));
   a._gN23=(a._gN23||0)+1;let act=v[hashStr(String(chiave||'')+'|'+ai+'|'+want+'|'+a._gN23)%v.length]||base;
-  try{const F=window.__CPM_VAR23_FORZA;if(F&&F[want]){const f=v.find(x=>_nm(x)===F[want]);if(f)act=f;}}catch(_e){}/* solo sonde: impone un'esecuzione */
-  return _t31(_segna(act));}
+  try{const F=window.__CPM_VAR23_FORZA;if(F&&F[want]){const f=_v763.find(x=>_nm(x)===F[want]);if(f)act=f;}}catch(_e){}/* solo sonde: impone un'esecuzione */
+  return _w763(_t31(_segna(act)));}
 /* [POC 23/09 — direttiva PO «Il modello CH38 deve sparire». Rosso __CPM_NO_CGDEFAULT o ?hyperCharacter=off]
    Il corpo CGTrader (kit-adapter lod0/1/2, portiere compreso) era visibile SOLO aprendo il gioco con
    ?hyperCharacter=cgtrader-highlight-optimized: senza parametro gli highlight usavano il CH38. Ora un unico

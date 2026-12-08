@@ -16,7 +16,7 @@ export const SCIV598 = /tackle|slide|allungo582|contrasto582/;
    sola: prima la finestra era 9 s di parete, cioe' 3,2 s di scena a 7 fps e 2,1 s a 4,6 fps — l'intervento veniva tagliato sotto carico).
    Rete di 60 s / 90 s di parete: una scena che non raggiunge i suoi secondi di scena si conta in `tetti` e chi giudica la tratta come non
    giudicata. */
-export async function scene598(b, port, { flags = '', scene, esiti = ['success', 'fail'], nome = 'Piede598', forza = null, attesa = 9000, tempoScena = false, prima = 1.2, dopo = 3.5, valori = null, fine = !process.env.CPM_NO_FINE698, tetto = 20 } = {}) { /* [giro 670] valori: ganci di banco con un valore (es. { __CPM_D670: 3.5 }) */ /* [giro 654] attesa: tetto in ms reali di hl_result per scena (percorso senza tempoScena) */
+export async function scene598(b, port, { flags = '', scene, esiti = ['success', 'fail'], nome = 'Piede598', forza = null, attesa = 9000, tempoScena = false, prima = 1.2, dopo = 3.5, valori = null, fine = !process.env.CPM_NO_FINE698, tetto = 20, leggi = null } = {}) { /* [giro 670] valori: ganci di banco con un valore (es. { __CPM_D670: 3.5 }) */ /* [giro 654] attesa: tetto in ms reali di hl_result per scena (percorso senza tempoScena) */
   /* [giro 619 PO-790] il gioco riconosce solo 'success' (src/15: ok=(__CPM_FORCE_OUTCOME==='success')): 'ok' era letto come FALLITO,
      quindi tutte le scene «ok» del giro 598 erano esiti falliti. 'ok' resta accettato e tradotto. */
   esiti = esiti.map(e => e === 'ok' ? 'success' : e);
@@ -68,7 +68,8 @@ export async function scene598(b, port, { flags = '', scene, esiti = ['success',
   }
   const R = await page.evaluate(() => ({ g654: window.__CPM_G654 || [], g631: window.__CPM_G631, r638: window.__CPM_R638, int640: (window.__CPM_INT640 || []).map(({ m, ...x }) => x), fin626: window.__CPM_FIN626, dev628: window.__CPM_DEV628 || [], p598: window.__CPM_P598, fr: window.__CPM_R598.fr, righe: window.__CPM_R598.righe, err: window.__CPM_R598.err || null }));
   const sc663 = tempoScena ? await page.evaluate(() => ({ s: window.__CPM_SC663.s, fps: window.__CPM_SC663.fr / ((performance.now() - window.__CPM_SC663.w0) / 1000) })) : null;
-  await ctx.close(); return { glb, errori, giri, scene, pos683, tetti, attese, fini, fps: sc663 ? +sc663.fps.toFixed(1) : null, ...R };
+  const extra = leggi ? await page.evaluate((L) => Object.fromEntries(L.map(k => [k, window[k] == null ? null : JSON.parse(JSON.stringify(window[k]))])), leggi) : null; /* [giro 763] testimoni in piu' letti a fine pagina */
+  await ctx.close(); return { glb, errori, giri, scene, pos683, tetti, attese, fini, fps: sc663 ? +sc663.fps.toFixed(1) : null, ...R, extra };
 }
 /* un «intervento» = stesso giro, stesso corpo, stessa clip; peso >= 0,5 */
 export function interventi598(righe) {
