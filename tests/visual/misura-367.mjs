@@ -19,7 +19,7 @@ const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length 
 export const stat = a => ({ n: a.length, med: pct(a, 0.5), p90: pct(a, 0.9), max: a.length ? Math.max(...a) : null });
 const f = (x, n = 2) => x == null ? '—' : (+x).toFixed(n);
 
-export async function tiro(b, port, sc, { rosso = false, kind = 'wide', foto = null, pz = null, no393 = false, tempoScena = false, prima = 0.3, giri = 0, no688 = false, rz = null } = {}) {
+export async function tiro(b, port, sc, { rosso = false, kind = 'wide', foto = null, pz = null, no393 = false, tempoScena = false, prima = 0.3, giri = 0, no688 = false, rz = null, no628 = false, no750 = false } = {}) {
   /* un browser per tiro: con piu' pagine GLB nello stesso browser la scheda grafica software cade (misurato: «Failed to open a new tab») */
   const mio = !b; let ctx = null; const errs = [];
   try {
@@ -27,7 +27,7 @@ export async function tiro(b, port, sc, { rosso = false, kind = 'wide', foto = n
     ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: foto ? 2 : 1 });
     const page = await ctx.newPage(); await installCdnRoutes(page);
     page.on('pageerror', e => errs.push(String(e.message).slice(0, 140)));
-    await page.addInitScript(([r, z, pr, n393, n688, rz738, n746]) => { if (n393) window.__CPM_NO_G393 = 1; window.__CPM_GLB = true; window.__CPM_REC = true; window.__CPM_CINE = 1; window.__CPM_TOD = 'day'; if (r) window.__CPM_NO_G367 = 1; if (z != null) window.__CPM_PZ367 = z; if (pr) window.__CPM_PRESENT = 1; if (n688) window.__CPM_NO_G688 = 1; /* [giro 688] rosso del tetto dei portieri */ if (rz738 != null) window.__CPM_RZ738 = rz738; /* [giro 738] punto del rigore fissato (frazione -0,5..0,5 del sorteggio del gioco) */ if (n746) window.__CPM_NO_G746 = 1; /* [giro 746] rosso della punizione fuori */ }, [rosso, pz, !!process.env.CPM_PRESENT, no393 || !!process.env.CPM_NO393, no688, rz, !!process.env.CPM_NO746]);
+    await page.addInitScript(([r, z, pr, n393, n688, rz738, n746, dev, n628, n750]) => { if (n393) window.__CPM_NO_G393 = 1; window.__CPM_GLB = true; window.__CPM_REC = true; window.__CPM_CINE = 1; window.__CPM_TOD = 'day'; if (r) window.__CPM_NO_G367 = 1; if (z != null) window.__CPM_PZ367 = z; if (pr) window.__CPM_PRESENT = 1; if (n688) window.__CPM_NO_G688 = 1; /* [giro 688] rosso del tetto dei portieri */ if (rz738 != null) window.__CPM_RZ738 = rz738; /* [giro 738] punto del rigore fissato (frazione -0,5..0,5 del sorteggio del gioco) */ if (n746) window.__CPM_NO_G746 = 1; if (dev) window.__CPM_DEV628 = []; /* [giro 750] testimone del tiro deviato (sola lettura) */ if (n628) window.__CPM_NO_G628 = 1; /* [giro 750] tiro mai deviato: l'arco semplice */ if (n750) window.__CPM_NO_G750 = 1; /* [giro 750] rosso dell'arrivo sul punto */ /* [giro 746] rosso della punizione fuori */ }, [rosso, pz, !!process.env.CPM_PRESENT, no393 || !!process.env.CPM_NO393, no688, rz, !!process.env.CPM_NO746, !!process.env.CPM_DEV750, no628, no750 || !!process.env.CPM_NO750]);
     await openMatch(page, port, { name: 'Tiri367' });
     await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
     const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
@@ -81,10 +81,11 @@ export async function tiro(b, port, sc, { rosso = false, kind = 'wide', foto = n
     const R = await page.evaluate(n => (window.__CPM_GK229 || []).slice(0, n).map(r => ({ ck: r.ck, ph: r.ph, ok: r.ok, at: r.at, aT: r.aT, aD: r.aD, bx: r.bx, bz: r.bz, by: r.by, atx: r.atx, atz: r.atz, pa: r.pa, ht: r.ht, gx: r.gx, gz: r.gz, gn: r.gn, g1z: r.g1z, g2z: r.g2z, tl: r.tl, ez: r.ez, cz: r.cz })), R0);
     const porta = await page.evaluate(() => window.__CPM_PORTA367 || null);
     const w367 = await page.evaluate(() => (window.__CPM_TIRI367 || []).slice(-1)[0] || null);
+    const dev628 = await page.evaluate(() => window.__CPM_DEV628 ? window.__CPM_DEV628.slice(-3) : null);
     const esito = await page.evaluate(() => { try { const s = window.__CPM_SCORE ? window.__CPM_SCORE() : null; const tl = (window.__CPM_TIMELINE ? window.__CPM_TIMELINE() : []).filter(e => e.type === 'ActionResolved').pop() || null; return { score: JSON.stringify(s), tl: tl ? { ok: tl.ok, key: tl.key } : null }; } catch (e) { return null; } });
     if (esito) esito.score0 = punti0;
     await ctx.close(); if (mio) await b.close();
-    return { sc, label, R, porta, glb, esito, errs, w367, foto: fotoFatta, sc680 };
+    return { sc, label, R, porta, glb, esito, errs, w367, foto: fotoFatta, sc680, dev628 };
   } catch (e) { try { if (ctx) await ctx.close(); } catch (_e) {} try { if (mio && b) await b.close(); } catch (_e) {} return { sc, skip: 'errore: ' + String(e.message || e).split('\n')[0].slice(0, 100) }; }
 }
 

@@ -23131,6 +23131,17 @@ function ThreeMatchView(props){
         if(!_w123&&u>=1&&!_early74&&isResult&&!P.hlDef&&P.hlSuccess===false&&oppActType==='opp_tackle'&&oppMesh&&oppMesh._s598&&oppMesh._s598.k===P.hlSitKey&&oppMesh._s598.taglio&&!oppMesh._s598.tocco&&!(typeof window!=='undefined'&&(window.__CPM_NO_G626||window.__CPM_NO_G598))){
           const _id626=String(P.hlSitKey)+':i:'+ballArcTgtX.toFixed(3)+':'+ballArcDur.toFixed(3);
           if(sr.current._w123!==_id626&&Math.hypot(ball.position.x-ballArcTgtX,ball.position.z-ballArcTgtZ)>0.3){sr.current._w123=_id626;_w123=true;}}
+        /* [giro 750 PO-990/995 — IL TIRO FUORI ARRIVA SUL SUO PUNTO, ANCHE A POCHI FOTOGRAMMI. Rosso __CPM_NO_G750; guardiano tiri-367 (sotto carico)]
+           MISURATO (misura-750, gi17 «a giro» provocato, corpi accesi, 3 processi a vuoto): il blocco 367 sceglie SEMPRE lo stesso punto (tetto 4,00 m,
+           z 7,66) ma quando il tiro non viene deviato (628) l'arco si chiude col pallone all'u del fotogramma prima (meccanismo del giro 123):
+           48,44 · 7,80 invece di 48,5 · 7,66. Il post-arco porta la x sulla linea prima che la z arrivi sul punto deciso: uscita a 4,07 m (fino a
+           4,32 nella catena del giro 738), e su gi62 l'arrivo sul fondo a 0,41 m dal bersaglio (giro 746). A fotogrammi lunghi (aDt 0,05) lo scarto
+           c'e' sempre; dipende dalla fase di ballArcT, non dal tetto. Ora, sul tiro o colpo di testa fuori, se il pallone non e' sul bersaglio l'arco
+           dura UN fotogramma in piu' (stessa regola e stessa chiave del 123, una volta per arco): la scrittura normale (u=1) lo porta sul punto con un
+           passo dello stesso ordine dei precedenti. Nessun sorteggio. */
+        if(!_w123&&u>=1&&!_early74&&isResult&&!P.hlDef&&P.hlSuccess===false&&P.hlOutcomeKind==="wide"&&(P.hlType==="shot"||P.hlType==="header")&&_arcSrcX!=null&&!(typeof window!=='undefined'&&window.__CPM_NO_G750)){
+          const _id750=String(P.hlSitKey)+':w:'+_arcSrcX.toFixed(3)+':'+ballArcDur.toFixed(3);
+          if(sr.current._w123!==_id750&&Math.hypot(ball.position.x-ballArcTgtX,ball.position.z-ballArcTgtZ)>0.05){sr.current._w123=_id750;_w123=true;}}
         if((u>=1&&!_w123)||_early74){
           if(typeof window!=='undefined'&&window.__CPM_FIN626!==undefined&&oppActType==='opp_tackle'&&oppMesh&&oppMesh._s598&&oppMesh._s598.k===P.hlSitKey&&oppMesh._s598.taglio){try{if(window.__CPM_FIN626.length<200)window.__CPM_FIN626.push({k:P.hlSitKey,scarto:+Math.hypot(ball.position.x-ballArcTgtX,ball.position.z-ballArcTgtZ).toFixed(3),tocco:oppMesh._s598.tocco?1:0});}catch(_e626){}}/* [giro 626] testimone, solo sonde: a fine arco del taglio, quanto manca dal pallone al bersaglio (dove aspetta il piede) */
           if(ballArcIsBG&&sr.current._rcv526&&!(typeof window!=='undefined'&&window.__CPM_NO526)){sr.current._por526={mesh:sr.current._rcv526,lato:sr.current._lato526||'home'};sr.current._rcv526=null;sr.current._att556=null;/* [7.556.0 P2] la palla e' arrivata: il passatore dichiarato non e' piu' il padrone */}/* [7.523.0] la ricezione: chi ha ricevuto e' il nuovo portatore */
