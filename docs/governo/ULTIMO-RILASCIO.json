@@ -1,30 +1,31 @@
 {
- "versione": "7.999.277",
- "precedente": "7.999.276",
- "quando": "2026-12-08T15:45:00Z",
+ "versione": "7.999.278",
+ "precedente": "7.999.277",
+ "quando": "2026-12-08T17:15:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro765-censimento-patch in main (7.999.277)",
-  "Unione sviluppo/giro774-agent-lifecycle in main (7.999.277)",
-  "Unione sviluppo/giro783-sigla-doppia in main (7.999.277)",
-  "Unione sviluppo/giro786-calendario-caso-a in main (7.999.277)",
-  "Unione sviluppo/giro787-assist-nome98-d4 in main (7.999.277)",
-  "Unione sviluppo/giro788-audio161-brano in main (7.999.277)",
-  "Unione sviluppo/giro789-passaggio476-tratto3 in main (7.999.277)",
-  "Unione sviluppo/giro791-gesture-window-pass in main (7.999.277)",
-  "Unione sviluppo/giro800-memoria-runner in main (7.999.277)"
+  "Unione sviluppo/giro784-riproduci175 in main (7.999.278)",
+  "Unione sviluppo/giro785-tocco213-pad in main (7.999.278)",
+  "Unione sviluppo/giro793-nazionale-ko-dal-vivo in main (7.999.278)",
+  "Unione sviluppo/giro794-apripartita780-ovunque in main (7.999.278)",
+  "Unione sviluppo/giro795-bersaglio-passaggio-seme in main (7.999.278)",
+  "Unione sviluppo/giro797-scatto-nero-vero in main (7.999.278)",
+  "Unione sviluppo/giro798-passaggio-compagno-seme in main (7.999.278)",
+  "Unione sviluppo/giro799-quickgate-rigore in main (7.999.278)",
+  "Unione sviluppo/giro800-memoria-runner in main (7.999.278)",
+  "Unione sviluppo/giro801-lato-tiri-seme in main (7.999.278)"
  ],
- "nota": "Nella striscia stretta (375 px) il nome corto del club non ha più le lettere sovrapposte (783). Controlli: censimento dei salti con la patch 711 (765), agent-lifecycle riparato (774), calendario-nazionale caso A alla W.39 (786), braccio rosso D4 di assist-nome-98 (787), audio-161 controllo 7 (788), tratto 3 di passaggio-476 (789), gesture-window sul passaggio corto (791); workflow a mano per misurare la memoria sul runner (800). Il giro 785 è stato tolto (pad-743). Rilascio a mano.",
+ "nota": "Regia: prima dello stacco nero la camera aspetta il nero vero, non più 120 ms a orologio (792, 797: da guardare sul telefono, sul banco resta ferma 270-680 ms). La scena del 29' parte dal pallone del motore (784). Bersaglio del passaggio, punto del compagno e lato dei tiri seminati: la stessa scena si ripete uguale (795, 798, 801). Controlli: Nazionale KO dal vivo (793), apriPartita780 in otto controlli (794), quick-gate sul rigore (799), pad-743 e tocco-213 (785), memoria del runner (800). Rilascio a mano.",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 18,
-  "verdi": 16,
-  "dettaglio": "16/18; tocco-213 verde rigirato da solo; pad-743 rosso con il 785, verde dopo averlo tolto; assist-nome-98 rosso per il verde D1 sotto il pavimento (dichiarato, PO-1048). ball-jump-census non girato (censimento lungo, al trenino)."
+  "guardiani": 30,
+  "verdi": 29,
+  "dettaglio": "29/30 a coppie più pad-743 e tocco-213 da soli; gate 14/14 (fingerprint 00001505); festa-537 non giudicato (nei semi nuovi nessun big match vinto, PO-1059; verde su main 7.999.277)."
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-08T15:45:00Z"
+ "data": "2026-12-08T17:15:00Z"
 }
