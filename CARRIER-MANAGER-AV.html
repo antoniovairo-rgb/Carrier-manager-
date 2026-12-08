@@ -5496,6 +5496,13 @@ if(typeof window!=='undefined'&&!window.__CPM_STORE_BUILD&&/[?&]cpmtest=1\b/.tes
   window.__CPM_RESEED=function(n){_cpmTestRand=_mkTR((0x9e3779b9^Math.imul((n>>>0)+1,0x6D2B79F5))>>>0);};
   if(window.__CPM_RESEED_PENDING!=null){window.__CPM_RESEED(window.__CPM_RESEED_PENDING);try{delete window.__CPM_RESEED_PENDING;}catch(_e){}}
 }
+/* [giro 745 · PO-896] misura-229 confrontava lo stato salvato di due sessioni e trovava 6-12 differenze senza nessun cambio: la
+   fatica (rng, flusso di prova condiviso e consumato in quantita' diversa dai fotogrammi prima del fischio), il giornalista
+   dell'intervista e l'indiscrezione di mercato (Math.random nudo). Solo sul banco (?cpmtest=1) e solo se la sonda lo chiede
+   (window.__CPM_SEMINA745): il flusso si risemina al fischio finale (onMatchEnd) e quei sorteggi lo usano. In produzione
+   _cpmTestRand e' null: _rnd745 e' Math.random, nulla cambia. Rosso __CPM_NO_G745. */
+const _semina745On=()=>!!(_cpmTestRand&&typeof window!=='undefined'&&window.__CPM_SEMINA745&&!window.__CPM_NO_G745);
+const _rnd745=()=>_semina745On()?_cpmTestRand():Math.random();
 const rng=(a,b)=>Math.floor(_cpmRnd()*(b-a+1))+a;
 const rngF=(a,b)=>_cpmRnd()*(b-a)+a;// [7.8.28 QA] rng è un generatore di INTERI (b-a+1): chiamato con bound frazionari (jitter wage ±10%) produceva valori FUORI range — rng(-0.1,0.1)→{−0.1,+0.9}: ~17% delle offerte con stipendio ×1.9. rngF è il float uniforme corretto per i jitter frazionari.
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -62485,7 +62492,7 @@ const getThisWeekMatchday=()=>{
         const _outgrowth=Math.max(0,(p.ovr||60)-(p.club?.p||60));
         const _outB=Math.min(0.22,Math.max(0,(_outgrowth-6)*0.013));
         const offerProb=inWindow?(p.transferListed?0.28:Math.min(0.52,0.12+agentSearchBoost+_outB)):(_g635()?0:(p.transferListed?0.07:(agentSearchBoost>0?0.04:0)));/* [giro 635] a mercato chiuso nessuna offerta */
-        if(!p.loan&&!(p.transferSaga&&p.transferSaga.season===(p.season||1))&&!transferOffer&&!_offAtt201(p)&&Math.random()<offerProb){
+        if(!p.loan&&!(p.transferSaga&&p.transferSaga.season===(p.season||1))&&!transferOffer&&!_offAtt201(p)&&_rnd745()<offerProb){
           const offer=generateTransferOffer(p,p.transferRequest?.pref);
           if(offer){
             const _lateWin=(isSummerWin&&curW>=4)||(isWinterWin&&curW>=22)||!inWindow;
@@ -65115,6 +65122,7 @@ const getThisWeekMatchday=()=>{
 
   const [lastPressReport,setLastPressReport]=useState(null);
   const onMatchEnd=result=>{
+    try{if(_semina745On()){window.__CPM_RESEED(hashStr("745|"+(player.season||1)+"|"+(player.week||1)+"|"+((result&&result.opponent)||"")+"|"+((result&&result.context)||"career")));window.__CPM_SEMINA745N=(window.__CPM_SEMINA745N|0)+1;}}catch(_e745){}/* [giro 745 PO-896] seme del dopo-partita sul banco */
     /* [collaudo PO 9ª ricorrenza «di nuovo la partita gia' giocata» — G34 vs Bilbao, col titolo, su build
        7.443 con TUTTE le reti] IL SIDECAR DEVE SOPRAVVIVERE AL COMMIT, FINO ALLA PERSISTENZA. Qui il
        [7.24.3] lo rimuoveva SUBITO («commit vero») — ma il commit vive in memoria: l'autosave e' debounced
@@ -65231,7 +65239,7 @@ const getThisWeekMatchday=()=>{
       if(typeof window!=='undefined')window.__CPM_IV231=(window.__CPM_IV231|0)+1;/* testimone PO-231: interviste chieste dopo la partita */
       const iw=_d183?{q:_d183.q,paper:_d183.paper}:pickInterviewByCtx(player,result);
       if(_d183)setPlayer(p=>memIv183(p,_d183.q));
-      const pJourno=(player.journalists||[]).length>0&&Math.random()<0.55?pick(player.journalists):null;
+      const pJourno=(player.journalists||[]).length>0&&_rnd745()<0.55?pick(player.journalists):null;
       const paperInfo=pJourno?{...iw.paper,name:pJourno.name,color:pJourno.color,e:pJourno.icon,f:giornalistaDonna(pJourno)}:iw.paper;/* [7.999.99 PO-169] il segno f viaggia con l'intervista */
       const _notable=_isHattrick?"hattrick":_isBigWin?"bigwin":_isBigLoss?"bigloss":null;
       setTimeout(()=>setInterviewModal({q:iw.q,paper:paperInfo,opponent:result.opponent||null,club:(typeof window!=='undefined'&&window.__CPM_NO_TESTA209)?null:clubIntervista94(player,result.context)/* [giro 11 PO-209/211] il club con cui si e' GIOCATA la partita: un trasferimento firmato prima di guardare l'intervista non la riscrive. Rosso __CPM_NO_TESTA209 */,matchCtx:result.won?"win":result.drew?"draw":"loss",esito222:(()=>{try{return(typeof window!=='undefined'&&window.__CPM_NO_G222)?null:esitoTurno211(player,result);}catch(_e222){return null;}})()/* [giro 222 PO-479] l'esito del turno viaggia col pannello: il rilancio lo legge */,journalistId:pJourno?.id,notable:_notable,partita24:{hs:result.homeScore,as:result.awayScore,casa:typeof result.isHome==="boolean"?result.isHome:null,voto:result.rating,gol:result.goals||0}}),900);/* [7.994.0] il tabellino sul pannello */
@@ -66390,7 +66398,7 @@ const getThisWeekMatchday=()=>{
       const _outgrowth=Math.max(0,(p.ovr||60)-(p.club?.p||60));
       const _outB=Math.min(0.22,Math.max(0,(_outgrowth-6)*0.013));
       const offerProb=inWindow?(p.transferListed?0.28:Math.min(0.52,0.12+agentSearchBoost+_outB)):(_g635()?0:(p.transferListed?0.07:(agentSearchBoost>0?0.04:0)));/* [giro 635] a mercato chiuso nessuna offerta *//* [5.98.0 EC-8] fuori finestra: solo un rivolo (7% listed / 4% task) — le stelle firmano nelle finestre */
-      if(!p.loan&&!(p.transferSaga&&p.transferSaga.season===(p.season||1))&&!transferOffer&&!_offAtt201(p)&&!(_g323()&&(p.proStatus||"u18")==="u18")/* [giro 323] in Primavera il mercato lo decide il merito (saltoGennaio323), non il dado */&&Math.random()<offerProb&&p.matches>=0){const offer=generateTransferOffer(p,p.transferRequest?.pref);if(offer){/* [5.98.0 B3] niente offerte mentre sei in prestito */
+      if(!p.loan&&!(p.transferSaga&&p.transferSaga.season===(p.season||1))&&!transferOffer&&!_offAtt201(p)&&!(_g323()&&(p.proStatus||"u18")==="u18")/* [giro 323] in Primavera il mercato lo decide il merito (saltoGennaio323), non il dado */&&_rnd745()<offerProb&&p.matches>=0){const offer=generateTransferOffer(p,p.transferRequest?.pref);if(offer){/* [5.98.0 B3] niente offerte mentre sei in prestito */
         /* [7.17.0 SAGA DEL MERCATO — backlog favola] l'offerta non piomba più dal nulla: diventa una STORIA a
            3 episodi (indiscrezione → pressing dei media → offerta ufficiale), card sul dashboard derivate da
            p.transferSaga (offerta VERA conservata verbatim, consegnata dall'episodio 3). A ridosso della

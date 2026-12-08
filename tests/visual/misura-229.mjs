@@ -32,8 +32,11 @@ async function inietta(page, W, caso) {
   }, { w: W, caso });
 }
 
-async function gioca(caso, modo) {
-  const A = await apriCarriera166({ nome: NOME, reseed: +(process.env.CPM_M229_RESEED || 4242) }); const out = { caso, modo, finita: false };
+async function gioca(caso, modo, pert = 0) {
+  /* [giro 745 PO-896] seme comune del dopo-partita (__CPM_SEMINA745): senza, due sessioni identiche differivano di 6-12 campi
+     (fatica, giornalista, indiscrezione). CPM_M229_SEMINA=0 lo spegne; CPM_M229_ROSSO=1 accende il rosso del gioco (__CPM_NO_G745). */
+  const init = {}; if (process.env.CPM_M229_SEMINA !== '0') init.__CPM_SEMINA745 = true; if (process.env.CPM_M229_ROSSO === '1') init.__CPM_NO_G745 = true;
+  const A = await apriCarriera166({ nome: NOME, init, reseed: +(process.env.CPM_M229_RESEED || 4242) }); const out = { caso, modo, finita: false };
   try {
     if (!A.W) throw new Error('nessuna settimana di lega');
     const inj = await inietta(A.page, A.W, caso); await sleep(600);
@@ -43,8 +46,12 @@ async function gioca(caso, modo) {
     const r = await gioca166(A.page, modo === 'solo' && pr.solo ? 'solo' : 'intera', { seme: SEME, forzaSolo: modo === 'solo' && !pr.solo, rigoriAllaScena: /rigori/.test(caso) ? 1 : 0 });
     Object.assign(out, { fasi: r.fasi, finita: r.finita, score: r.score, minMax: r.minMax, scene: r.scene, tPartita: r.tPartita, lm: r.lm, velo: r.velo, rigori: !!r.rigori, rigoriForzati: r.rigoriForzati || null, finale: r.finale, seq: seq166(r.ev || []), note: r.note });
     if (r.finita) {/* [giro 689] contatore armato PRIMA di chiudere: dopo la rassegna la copia delle finestre (scelte201) cambia il giocatore ~0,3 s dopo e scrive a ~0,9 s; armato dopo, il salvataggio sembrava fermo da sempre e la lettura arrivava prima */
+      /* [giro 745] CPM_M229_PERTURBA=<n>: nella seconda sessione il flusso di prova si risemina a partita finita, prima del dopo-partita —
+         simula i fotogrammi che fra due sessioni consumano il flusso in quantita' diversa. Col seme del dopo-partita non deve contare. */
+      if (pert) { await A.page.evaluate((n) => window.__CPM_RESEED(n), pert); out.pert = pert; }
       const nC = await contaSalvataggi543(A.page); out.c = await chiudi166(A.page); await attendiSalvataggio543(A.page, { dopo: nC, motivo: caso + ': salvataggio a partita chiusa' }); }
     out.stato = await A.page.evaluate(() => (JSON.parse(localStorage.getItem('cpm-v3') || '{}').player) || null);
+    out.semina745 = await A.page.evaluate(() => window.__CPM_SEMINA745N | 0);
     out.errs = A.errs.slice(0, 4);
   } catch (e) { out.err = String(e.message).slice(0, 200); out.errs = A.errs.slice(0, 4); }
   await A.b.close(); A.srv.close(); return out;
@@ -64,14 +71,14 @@ function diff(a, b, pre = '', out = []) {
 const RIS = [];
 for (const caso of CASI) {
   /* CPM_M229_CONTROLLO=1: il secondo braccio e' ANCH'ESSO intero — misura quanto due partite intere differiscono gia' fra loro */
-  const I = await gioca(caso, 'intera'), S = await gioca(caso, process.env.CPM_M229_CONTROLLO === '1' ? 'intera' : 'solo');
+  const I = await gioca(caso, 'intera'), S = await gioca(caso, process.env.CPM_M229_CONTROLLO === '1' ? 'intera' : 'solo', +(process.env.CPM_M229_PERTURBA || 0));
   let div = -1; for (let i = 0; i < Math.max(I.seq?.length || 0, S.seq?.length || 0); i++) if (JSON.stringify(I.seq[i]) !== JSON.stringify(S.seq[i])) { div = i; break; }
   const d = (I.stato && S.stato) ? diff(I.stato, S.stato) : [{ k: 'stato', intera: !!I.stato, solo: !!S.stato }];
   const r = { caso, tasto: { intera: I.tastoSolo, solo: S.tastoSolo, bottoni: I.bottoni }, modoSolo: S.lm, velo: S.velo,
     finite: [I.finita, S.finita], cerimonia: [Math.round((I.fasi || {}).ceremony || 0), Math.round((S.fasi || {}).ceremony || 0)], trofei: [I.stato && I.stato.trophies, S.stato && S.stato.trophies], minuti: [I.minMax, S.minMax], scene: [I.scene, S.scene], rigori: [I.rigori, S.rigori], rigoriForzati: [I.rigoriForzati, S.rigoriForzati],
     score: [I.score, S.score], tempi: [I.tPartita, S.tPartita], ledger: { n: [I.seq?.length, S.seq?.length], primaDiff: div, voceI: div >= 0 ? JSON.stringify(I.seq[div]).slice(0, 200) : null, voceS: div >= 0 ? JSON.stringify(S.seq[div]).slice(0, 200) : null },
     finaleUguale: I.finale === S.finale, finaleLen: [I.finale?.length, S.finale?.length], iv: [I.c?.iv231 | 0, S.c?.iv231 | 0], iv183: [I.c?.iv183 || null, S.c?.iv183 || null],
-    voce: [I.c?.voce || null, S.c?.voce || null], diffStato: d, errs: [I.errs, S.errs], err: [I.err || null, S.err || null], note: [I.note, S.note] };
+    voce: [I.c?.voce || null, S.c?.voce || null], semina745: [I.semina745 | 0, S.semina745 | 0], diffStato: d, errs: [I.errs, S.errs], err: [I.err || null, S.err || null], note: [I.note, S.note] };
   RIS.push(r);
   console.log(`\n== ${caso} ==`);
   console.log(`  tasto soli salienti nel prompt: ${r.tasto.intera} · bottoni ${JSON.stringify(r.tasto.bottoni)}`);
@@ -80,6 +87,7 @@ for (const caso of CASI) {
   console.log(`  cerimonia (ms) ${r.cerimonia} · trofei ${JSON.stringify(r.trofei).slice(0, 300)}`);
   console.log(`  libro mastro ${r.ledger.n} · prima differenza ${r.ledger.primaDiff}${r.ledger.primaDiff >= 0 ? ' ' + r.ledger.voceI + ' ≠ ' + r.ledger.voceS : ''}`);
   console.log(`  schermata finale uguale ${r.finaleUguale} (${r.finaleLen}) · interviste ${r.iv} · decisione ${JSON.stringify(r.iv183).slice(0, 200)}`);
+  console.log(`  seme del dopo-partita (giro 745): ${[I.semina745 | 0, S.semina745 | 0]}`);
   console.log(`  differenze nello stato salvato: ${d.length}`); for (const x of d.slice(0, 40)) console.log(`    ${x.k}: intera ${x.intera} · solo ${x.solo}`);
   console.log(`  errori ${JSON.stringify(r.errs)} ${JSON.stringify(r.err)} · note ${JSON.stringify(r.note)}`);
 }

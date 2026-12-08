@@ -956,6 +956,7 @@
     "maglie-639": "node maglie-639.mjs",
     "barra-221": "node barra-221.mjs",
     "salienti-229": "node salienti-229.mjs",
+    "sessioni-745": "node sessioni-745.mjs",
     "salienti-243": "node salienti-243.mjs",
     "coreografie-244": "node coreografie-244.mjs && CPM_PROVA_ROSSO=1 node coreografie-244.mjs",
     "coreografie-252": "node coreografie-252.mjs && CPM_PROVA_ROSSO=1 node coreografie-252.mjs",
