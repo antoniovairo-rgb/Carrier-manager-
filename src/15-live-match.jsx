@@ -2363,7 +2363,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
        passi successivi della catena (il portatore del passo k e' avanti al pallone, e giudicare da li' e'
        l'unico modo perche' la decisione sia sua). Senza argomento resta il pallone: nessun chiamante cambia. */
     const _b=(origine&&origine.x!=null)?origine:(ballPosRef.current||{x:50,y:50});const _bx=_b.x,_by=_b.y;
-    const _pl=(matchPlayersRef&&matchPlayersRef.current)?matchPlayersRef.current:[];
+    const _pl=(_mp813('decidi715')||[]);
     let _best=null,_bs=-1e9;
     for(let _i=0;_i<_pl.length;_i++){const _q=_pl[_i];if(!_q||_q.gk||_q.team!==_att)continue;
       const _dx=(_q.x||50)-_bx,_dy=(_q.y||50)-_by,_dd=Math.hypot(_dx,_dy);if(_dd<3||_dd>45)continue;
@@ -2602,6 +2602,16 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   },[_setMPraw]);
   const _mpC699=useRef(null);
   /* [giro 756 PO-928] i ventuno del MOTORE nella forma di matchPlayers (stesso ordine: gioc[0..20] <-> matchPlayers[0..20], l'eroe resta fuori come nello specchio); null senza motore o col rosso __CPM_NO_G756 (forza=true lo ignora: misura per le sonde). Sola lettura: stato() copia. */
+  /* [giro 813 PO-1001 — I LETTORI DEL TICK LEGGONO I VENTUNO DEL MOTORE. Rosso window.__CPM_NO_G813 = lo specchio matchPlayersRef]
+     Lo specchio `matchPlayersRef` lo scrivono aggiornamenti DENTRO la funzione di setMatchPlayers (motore 870, scena 23, pressing 84):
+     React la esegue subito o al disegno dopo, e gli scrittori della scena girano a tempo reale. Quindi chi lo legge nel tick trova le
+     posizioni di un istante che dipende dalla pagina e dalla velocita' (lo stesso difetto che il giro 756 ha tolto a npd). Qui i
+     lettori della logica del tick ricevono lo specchio con x/y dei ventuno presi dal MOTORE (`_g`, stesso arrotondamento di stato()),
+     nomi/squadra/gk dallo specchio; senza motore resta lo specchio. Testimone (solo con window.__CPM_MP813ON): window.__CPM_MP813.siti
+     = per lettore chiamate (n), chiamate con specchio diverso dal motore (div), di queste quante il lettore ha USATO lo specchio (fuori:
+     solo nel rosso) e scarto massimo, in ENTRAMBI i bracci. */
+  const _tes813=(sito,R,P,no)=>{try{const W=(window.__CPM_MP813=window.__CPM_MP813||{siti:{}});const s=(W.siti[sito]=W.siti[sito]||{n:0,div:0,fuori:0,max:0,senza:0,es:[]});s.n++;if(!P){s.senza++;return;}let m=0;for(let i=0;i<Math.min(21,R.length);i++){const a=R[i],b=P[i];if(!a||!b||a.team==='ref')continue;const d=Math.hypot((a.x||0)-(b.x||0),(a.y||0)-(b.y||0));if(d>m)m=d;}if(m>0.011){s.div++;if(no)s.fuori++;if(m>s.max)s.max=+m.toFixed(2);if(s.es.length<8)s.es.push({min:clockRef.current|0,ph:String(phaseRef.current||''),d:+m.toFixed(2)});}}catch(_e){}};
+  const _mp813=(sito)=>{const R=matchPlayersRef.current||[];try{const _w=(typeof window!=='undefined')?window:null;const _M=motoreRef.current;const g=_M&&_M._g;if(!g||!R.length){if(_w&&_w.__CPM_MP813ON)_tes813(sito,R,null);return R;}const P=R.map((pl,i)=>{const q=i<21?g[i]:null;return (q&&pl&&pl.team!=='ref')?{...pl,x:+q.x.toFixed(2),y:+q.y.toFixed(2)}:pl;});const _no=!!(_w&&_w.__CPM_NO_G813);if(_w&&_w.__CPM_MP813ON)_tes813(sito,R,P,_no);return _no?R:P;}catch(_e){return R;}};
   const _npdM756=(forza)=>{try{if(!forza&&typeof window!=='undefined'&&window.__CPM_NO_G756)return null;const _M=motoreRef.current;if(!_M||typeof _M.stato!=='function')return null;const _s=_M.stato();return (_s&&_s.gioc)?_s.gioc.map(q=>({x:q.x,y:q.y,team:q.t===1?'away':'home',gk:!!q.gk})):null;}catch(_e){return null;}};/* [giro 699 PO-903] le posizioni dell'ULTIMO DISEGNO CONFERMATO: le scrive solo l'effetto qui sotto. `matchPlayersRef` invece lo scrivono anche tre aggiornamenti DENTRO la loro funzione (motore 870, scena 23, palla 84), e React quella funzione la esegue o subito (stato «a riposo») o al disegno dopo: in quale dei due casi si cade dipende da quanti disegni ha fatto la pagina, non dalla partita. Misurato (sonda-npd-699): stessa partita su due pagine nuove, al 5' una pagina leggeva le posizioni gia' avanzate e l'altra no (npd 2,0 contro 0,6); le posizioni confermate erano identiche. */
   useEffect(()=>{matchPlayersRef.current=matchPlayers;_mpC699.current=matchPlayers;},[matchPlayers]);/* [BL-07] specchio live per __CPM_MP */
 
@@ -5521,7 +5531,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
          irrilevante per decisioni a 300ms. I campi mancanti rispetto al §1 della direttiva sono
          dichiarati nel campo `manca` finche' non esistono davvero (modulo/metodologia/atteggiamento). */
       try{
-        const _pl711=(matchPlayersRef&&matchPlayersRef.current)?matchPlayersRef.current:[];
+        const _pl711=(_mp813('ms711')||[]);
         const _bx711=ball.x,_by711=ball.y,_turn711=possTurnRef.current|0;
         const _defT711=_turn711>0?"away":"home",_attT711=_turn711>0?"home":"away";
         let _nH711=0,_nA711=0,_pd711=1e9,_press711=0;
@@ -6322,7 +6332,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
                  nominano lo stesso uomo (misurato: «Uno-due con SPENCER» nel testo e «Uno-due con HAMMOND» nell'opzione). Che sia IN SCENA lo
                  garantisce il 3D allo stacco (_sw219, src/12). Cross, angoli e piazzati restano al loro battitore. Rosso __CPM_NO_CAST219. */
               try{const _o219=occEroe879Ref.current;if(_o219&&_o219.cast&&!(typeof window!=='undefined'&&window.__CPM_NO_CAST219)&&!/^(cross|angolo|punizione|rigore|difesa)$/.test(_o219.tipo||'')){
-                const _P=_o219.preludio||[];const _u=_P[_P.length-1];const _mp=matchPlayersRef.current||[];
+                const _P=_o219.preludio||[];const _u=_P[_P.length-1];const _mp=(_mp813('preludio219')||[]);
                 if(_u&&_u.a&&_u.a.eroe&&_u.da&&!_u.da.eroe&&_u.da.i!=null&&_mp[_u.da.i]&&!_mp[_u.da.i].gk){const q=_mp[_u.da.i];_o219.cast={..._o219.cast,ricevente:{i:_u.da.i,nome:String(q.name||_u.da.nome||''),eroe:false,gk:false,team:'home',x:+(+q.x).toFixed(1),y:+(+q.y).toFixed(1)}};const _v=_P.length>1?_P[_P.length-2]:null;if(_v&&_v.a&&_v.a.i===_u.da.i&&_v.da&&!_v.da.eroe&&_v.da.i!=null&&_mp[_v.da.i]&&!_mp[_v.da.i].gk){const q2=_mp[_v.da.i];_o219.cast={..._o219.cast,apre:{i:_v.da.i,nome:String(q2.name||_v.da.nome||''),team:'home'}};}/* [7.999.155 PO-219b] «A apre per B, che ti serve»: anche A e' nominato, quindi va in scena come B */}}}catch(_e219c){}
               try{const _o6=occEroe879Ref.current;const _g6=(_o6&&typeof scenaDalMotore==='function')?scenaDalMotore(_o6,player,_lzSeed):null;
                 if(_g6){_pick880=_g6;try{if(typeof window!=='undefined'&&(window.__CPM_REC||_CPM_TEST))(window.__CPM_P6=window.__CPM_P6||[]).push({min:nx|0,tipo:_g6._p6||null,pr:(_g6.tactic&&_g6.tactic.pressure)||null,text:_g6.text,az:_g6.actions.map(a=>a.label),x:_o6.x,y:_o6.y,press:_o6.press,liberi:_o6.liberi|0,ric:_o6.cast&&_o6.cast.ricevente?_o6.cast.ricevente.nome:null,sz:_g6.startZone,rq:(_g6.actions||[]).map(a=>(a.richiede||[]).join('+')).join('|'),man:_g6._p6man||null,intro:_g6.intro||'',prel:(_o6.preludio||[]).length});}catch(_ew){}}}catch(_e6){}
@@ -6631,7 +6641,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
            intero, e il palleggio nella propria meta' resta in telecronaca, dove sta bene. Il numero dei
            tempi non cambia, quindi la banda `gol-con-manovra` continua a trovare le sue righe. */
         const _pianoGol649=(_latoN)=>{
-          const _mpA=(matchPlayersRef.current||[]).map((q,i)=>({q,i})).filter(o=>o.q&&o.q.team===_latoN&&!o.q.gk);
+          const _mpA=(_mp813('mpA')||[]).map((q,i)=>({q,i})).filter(o=>o.q&&o.q.team===_latoN&&!o.q.gk);
           if(_mpA.length<4)return null;
           const _dirP=_latoN==='home'?1:-1;
           const _hp=(k)=>Math.abs(hashStr("p649|"+nx+_sm819()+"|"+k));
@@ -6680,7 +6690,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
            del microsim in fondo — il punteggio non lo tocca nessuno, e il tabellino prende un tiro, che e'
            quello che e' successo. L'ultimo tempo NOMINA il portiere e accende il tuffo. Rosso __CPM_NO695. */
         const _pianoOcc695=(_latoN)=>{
-          const _mpO=(matchPlayersRef.current||[]).map((q,i)=>({q,i})).filter(o=>o.q&&o.q.team===_latoN&&!o.q.gk);
+          const _mpO=(_mp813('mpO')||[]).map((q,i)=>({q,i})).filter(o=>o.q&&o.q.team===_latoN&&!o.q.gk);
           if(_mpO.length<3)return null;
           const _dirO=_latoN==='home'?1:-1;
           const _hpO=(k)=>Math.abs(hashStr("o695|"+nx+_sm819()+"|"+k));
@@ -6756,7 +6766,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
           let _b=_vecchio792?_mpO[_hpO("u2")%_mpO.length]:_cimaO[_hpO("u2")%_cimaO.length];
           if(_b.i===_a.i){const _alt=_vecchio792?_mpO:_cimaO;_b=_alt[(_hpO("u2")+1)%_alt.length];}
           const _na=_cgO(_a.q.name),_nb=_cgO(_b.q.name);
-          const _gkO=(matchPlayersRef.current||[]).find(q=>q&&q.team===(_latoN==='home'?'away':'home')&&q.gk);
+          const _gkO=(_mp813('gkO')||[]).find(q=>q&&q.team===(_latoN==='home'?'away':'home')&&q.gk);
           const _ngk=_cgO(_gkO&&_gkO.name,_latoN==='home'?'away':'home')||"Il portiere";
           const _fO=_hpO("fam")%3;
           if(_vecchio792)return[
@@ -6992,7 +7002,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
           return 'pass';
         };
         const _apriCatena644=(_lato551)=>{
-          const _mp551=(matchPlayersRef.current||[]);
+          const _mp551=(_mp813('cat551a')||[]);
           if(azioneRef.current||_mp551.length<11)return false;
           const _mio551=(i)=>{const q=_mp551[i];return !!q&&q.team===_lato551&&!q.gk;};
           const _cg615=(typeof window!=='undefined'&&window.__CPM_CAT615)||null;
@@ -7486,7 +7496,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
           if(typeof window!=='undefined'&&window.__CPM_REC){try{const _T=(window.__CPM_CT839T=window.__CPM_CT839T||[]);const _rq=(_ct542.runner!=null)?(matchPlayersRef.current||[])[_ct542.runner]:null;if(_T.length<200)_T.push({ev:'tick',min:nx,tk:_ct542.ticks|0,fin:!!_ct542.fin,det:_ct542.detto839|0,bx:+(((ballPosRef.current||{}).x)||0).toFixed(1),rx:_rq?+((_rq.x||0).toFixed(1)):null,out:!!outRef.current,sp:!!spRef.current,fermo:!!fermoRef.current,pg:!!pendingGoalRef.current,ko:kickoffRef.current|0,kick:kickRef.current|0,ph:phaseRef.current});}catch(_e){}}/* [7.839 traccia] */
           if(!_ct542.fin){_ct542.ticks++;
             const _t542=ballTargetRef.current;
-            const _run750=(!(typeof window!=='undefined'&&window.__CPM_NO750)&&_ct542.runner!=null)?(matchPlayersRef.current||[])[_ct542.runner]:null;
+            const _run750=(!(typeof window!=='undefined'&&window.__CPM_NO750)&&_ct542.runner!=null)?(_mp813('run750')||[])[_ct542.runner]:null;
             if(_run750){/* [7.750] il corridore ha la palla: il bersaglio sono i suoi piedi (7.642), qui non si muove il punto */}
             else if(!ballLagRef.current){_t542.x=clamp(_t542.x+_ct542.dir*5,4,96);_t542.y=clamp(_t542.y+(50-_t542.y)*0.20,6,94);}/* [7.642 v5] il bersaglio aspetta la palla */
             const _b542=_run750?{x:_run750.x||50,y:_run750.y||50}:(ballPosRef.current||{x:50,y:50});
@@ -7572,7 +7582,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
            nella propria meta', si accende quando l'azione ARRIVA. Da qui la forzatura vale solo fuori
            dalla costruzione — la rete continua ad arrivare in fondo alla sua azione, ma l'attesa prima
            resta. */
-        const _attendi847=(function(){try{if((typeof window!=='undefined'&&window.__CPM_NO847))return false;const _pg=pendingGoalRef.current;if(!_pg||!_pg.piano)return false;const _be=_pg.piano[_pg.step|0];if(!_be||!_be.attendi847||_be.chi==null)return false;const _q=(matchPlayersRef.current||[])[_be.chi];const _bp=ballPosRef.current||{x:50,y:50};if(!_q)return false;const _tg=_pg.lastTg||_bp;const _d=Math.max(Math.hypot((_q.x||50)-_tg.x,(_q.y||50)-_tg.y),Math.hypot(_bp.x-_tg.x,_bp.y-_tg.y));/* [7.848 v5] uomo E pallone sul punto d'arrivo (traccia: a d<=5 dal pallone in volo il tiro partiva a x 76 con «da due passi») */_pg.att847=(_pg.att847|0)+1;if(_d<=5||_pg.att847>3){if(typeof window!=='undefined'&&window.__CPM_REC){try{(window.__CPM_ATT847=window.__CPM_ATT847||[]).push({min:nx,d:+_d.toFixed(1),tick:_pg.att847});}catch(_e){}}return false;}return true;}catch(_e){return false;}})();/* [7.847.0] la battuta del tiro aspetta che il ricevente sia sul pallone (5u), al massimo tre tick */
+        const _attendi847=(function(){try{if((typeof window!=='undefined'&&window.__CPM_NO847))return false;const _pg=pendingGoalRef.current;if(!_pg||!_pg.piano)return false;const _be=_pg.piano[_pg.step|0];if(!_be||!_be.attendi847||_be.chi==null)return false;const _q=(_mp813('att847')||[])[_be.chi];const _bp=ballPosRef.current||{x:50,y:50};if(!_q)return false;const _tg=_pg.lastTg||_bp;const _d=Math.max(Math.hypot((_q.x||50)-_tg.x,(_q.y||50)-_tg.y),Math.hypot(_bp.x-_tg.x,_bp.y-_tg.y));/* [7.848 v5] uomo E pallone sul punto d'arrivo (traccia: a d<=5 dal pallone in volo il tiro partiva a x 76 con «da due passi») */_pg.att847=(_pg.att847|0)+1;if(_d<=5||_pg.att847>3){if(typeof window!=='undefined'&&window.__CPM_REC){try{(window.__CPM_ATT847=window.__CPM_ATT847||[]).push({min:nx,d:+_d.toFixed(1),tick:_pg.att847});}catch(_e){}}return false;}return true;}catch(_e){return false;}})();/* [7.847.0] la battuta del tiro aspetta che il ricevente sia sul pallone (5u), al massimo tre tick */
         const _forza541=(_cat559&&!_attendi847&&!!pendingGoalRef.current&&!_inHL77&&((pendingGoalRef.current.piano&&!(typeof window!=='undefined'&&window.__CPM_NO649)&&(pendingGoalRef.current.step|0)<pendingGoalRef.current.piano.length)||_advT501>=45||(!(typeof window!=='undefined'&&window.__CPM_NO644)&&(pendingGoalRef.current.righeLato|0)===0&&(pendingGoalRef.current.ticks|0)>=4)));/* [7.644.0] LA COSTRUZIONE MUTA NON RESTA MUTA: da 4 tick senza una riga del suo lato, la riga esce comunque (con la catena aperta dall'armamento e' un passo nominato). Il caso fotografato: armamento profondo + tetto-14 = gol senza NESSUNA riga del lato. *//* [7.542.0 v3] LA FINESTRA DEL RACCONTO COMINCIA A META' CAMPO, NON AL LIMITE DELL'AREA. La v2 apriva la forzatura solo fuori dalla costruzione, cioe' da avanzamento 58: ma il gol si scrive a 72, quindi l'attacco aveva solo la striscia 58-72 per farsi raccontare — due o tre tick, proprio sul filo della soglia «tre righe nei quattro minuti prima», e la misura infatti restava a 4/7. Ora la finestra si apre quando l'azione supera la meta' campo (45), che e' anche quando una telecronaca vera alza la voce. Resta fuori il palleggio nella propria meta', che e' il respiro che bg-rhythm difende. */
         const _annScena653=(!(typeof window!=='undefined'&&window.__CPM_NO653)&&!_inHL77&&direttoreRef.current&&direttoreRef.current.lib&&!direttoreRef.current.ann&&!pendingGoalRef.current&&!counterRef.current&&!outRef.current&&!spRef.current&&!ponteRef.current&&!azioneRef.current&&kickoffRef.current<=0);/* [7.653 v3: +azioneRef — le guardie della forzatura DEVONO essere le stesse del hijack, o la riga si forza e l annuncio non la prende (misurato: 1 annuncio su 5 scene) */ /* [7.653 v2] MISURATO 0 annunci su 10 scene decise: l'annuncio aspettava la lotteria delle righe con tutte le macchine libere (3-8 tick a partita). La riga della dichiarazione di scena si FORZA al primo tick buono (pattern forza541): il sorteggio resta consumato nell'ordine. */
         /* [7.666.0 — IL RITMO DELL'AZIONE. Misurato con la libreria appena innestata: l'azione
@@ -8058,7 +8068,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                piu' vicino (≥4u = «tutto solo»), portiere entro 12u («a tu per tu»). Testimone __CPM_GEO856 in
                entrambi i bracci. */
             let _txt856=_pe649.t;
-            if(_pe649.geo856&&_pe649.ms){try{const _ps856=matchPlayersRef.current||[];const _sh856=_ps856[_pe649.chi];const _dir856=_pgH649.dir>0?1:-1;
+            if(_pe649.geo856&&_pe649.ms){try{const _ps856=(_mp813('geo856')||[]);const _sh856=_ps856[_pe649.chi];const _dir856=_pgH649.dir>0?1:-1;
               if(_sh856&&_sh856.x!=null){const _av856=_dir856>0?+_sh856.x:100-(+_sh856.x);let _dOpp856=99,_dGk856=99;
                 for(let _qi=0;_qi<_ps856.length;_qi++){const q=_ps856[_qi];if(!q||q.team===_sh856.team||q.x==null)continue;const d=Math.hypot((+q.x)-(+_sh856.x),(+q.y)-(+_sh856.y));if(q.gk)_dGk856=Math.min(_dGk856,d);else _dOpp856=Math.min(_dOpp856,d);}
                 const _nb=String(_pe649.nb856||"");const _solo856=_dOpp856>=4;const _z856=_av856>=84?"area":_av856>=70?"limite":"lontano";
@@ -8113,9 +8123,9 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
             if(_ct.fin){if((typeof window!=='undefined'&&window.__CPM_NO839))counterRef.current=null;else _ct.chiuso839=1;/* [7.839 v4] la chiusura resta «viva» fino al tick dopo: catena (r.4595) e ponte guardano !counterRef e sovrascrivevano la risoluzione nello stesso tick (Galli 71'-74' «Giro palla» al posto della chiusura) */if(typeof window!=='undefined'&&window.__CPM_REC){try{(window.__CPM_CT839T=window.__CPM_CT839T||[]).push({ev:'fin-riga',min:nx,txt:String((ev&&ev.txt)||"").slice(0,60)});}catch(_e){}}
               ev=_ct.dir>0?(_rc542<0.4?{txt:"💥 La ripartenza si chiude col tiro di {H}: {GKA} devia in tuffo!",ef:null,w:1,bpos:{x:88,y:52},ms:{shots:1},at:"shot",pd:_dec499,tn617:-1}
                  :_rc542<0.7?{txt:"↗ Contropiede: cross basso di {H} — la difesa di {A} spazza in extremis.",ef:null,w:1,bpos:{x:82,y:60},at:"cross",pd:_dec499,tn617:-1}
-                 :{txt:"⚡ La ripartenza sfuma: {A} raddoppia su {H} e chiude al limite.",ef:null,w:1,bpos:(function(){const _r=(!(typeof window!=='undefined'&&window.__CPM_NO750)&&_ct.runner!=null)?(matchPlayersRef.current||[])[_ct.runner]:null;return _r?{x:_r.x||74,y:_r.y||48}:{x:74,y:48};})(),pd:_dec499,tn617:-1})
+                 :{txt:"⚡ La ripartenza sfuma: {A} raddoppia su {H} e chiude al limite.",ef:null,w:1,bpos:(function(){const _r=(!(typeof window!=='undefined'&&window.__CPM_NO750)&&_ct.runner!=null)?(_mp813('ct750a')||[])[_ct.runner]:null;return _r?{x:_r.x||74,y:_r.y||48}:{x:74,y:48};})(),pd:_dec499,tn617:-1})
                :(_rc542<0.4?{txt:"😨 Ripartenza di {A}: tiro dal limite — il nostro portiere respinge coi pugni!",ef:null,w:1,bpos:{x:10,y:48},ms:{oppShots:1},at:"shot",pd:_dec499,tn617:1}
-                 :_rc542<0.7?{txt:"🛡️ Contropiede avversario: {H} rincula e chiude in scivolata al momento giusto.",ef:null,w:1,bpos:(function(){const _r=(!(typeof window!=='undefined'&&window.__CPM_NO750)&&_ct.runner!=null)?(matchPlayersRef.current||[])[_ct.runner]:null;return _r?{x:_r.x||18,y:_r.y||52}:{x:18,y:52};})(),at:"tackle",pd:_dec499,tn617:1}
+                 :_rc542<0.7?{txt:"🛡️ Contropiede avversario: {H} rincula e chiude in scivolata al momento giusto.",ef:null,w:1,bpos:(function(){const _r=(!(typeof window!=='undefined'&&window.__CPM_NO750)&&_ct.runner!=null)?(_mp813('ct750b')||[])[_ct.runner]:null;return _r?{x:_r.x||18,y:_r.y||52}:{x:18,y:52};})(),at:"tackle",pd:_dec499,tn617:1}
                  :{txt:"😮‍💨 {A} sciupa la ripartenza: ultimo passaggio lungo, rimessa dal fondo.",ef:null,w:1,bpos:{x:14,y:40},pd:_dec499,tn617:1});}
             else{const _cv542=(recVarRef.current=(recVarRef.current+1)|0)%4;
             const _CF=_ct.dir>0?["🏃 {H} brucia il centrocampo in conduzione — campo aperto!","⚡ Ripartiamo in verticale: {H} lancia {H2} oltre la linea!","💨 Tre tocchi e via: {H} porta il contropiede oltre la metà campo.","🎯 {H2} accompagna la ripartenza: due contro due, che occasione!"]
@@ -8130,7 +8140,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                due autorita' sulla stessa palla. Ora all'armamento si elegge il CORRIDORE (il compagno del lato che riparte piu'
                vicino alla palla), lo schieramento lo manda avanti di 5u/tick verso il centro, la palla lo segue perche' e' sua, e
                le righe finali dichiarano dove sta LUI. Testimone __CPM_CT750{eletti,fin}. */
-            if(!(typeof window!=='undefined'&&window.__CPM_NO750)){try{const _mpC=matchPlayersRef.current||[];const _bC=ballPosRef.current||{x:50,y:50};const _sideC=_arm542.dir>0?"home":"away";let _ri=-1,_rd=1e9;
+            if(!(typeof window!=='undefined'&&window.__CPM_NO750)){try{const _mpC=(_mp813('ct750c')||[]);const _bC=ballPosRef.current||{x:50,y:50};const _sideC=_arm542.dir>0?"home":"away";let _ri=-1,_rd=1e9;
               for(let _i=0;_i<_mpC.length;_i++){const _q=_mpC[_i];if(!_q||_q.gk||_q.team!==_sideC)continue;const _d=Math.hypot((_q.x||50)-_bC.x,(_q.y||50)-_bC.y);if(_d<_rd){_rd=_d;_ri=_i;}}
               if(_ri>=0){counterRef.current.runner=_ri;if(!(typeof window!=='undefined'&&window.__CPM_NO641))carrierRef.current={i:_ri};if(typeof window!=='undefined'&&window.__CPM_REC){try{const _w=(window.__CPM_CT750=window.__CPM_CT750||{eletti:0,fin:0});_w.eletti++;}catch(_e){}}}
               if(_ri>=0&&!(typeof window!=='undefined'&&window.__CPM_NO839)){try{const _qN=_mpC[_ri];const _u=_surnBG((_qN&&_qN.name)||"");const _R=(_arm542.dir<0)?((isMatchHome?awayRoster:homeRoster)||awayRoster):((isMatchHome?homeRoster:awayRoster)||homeRoster);const _m=(_R||[]).find(r=>r&&r.name&&_surnBG(r.name).toUpperCase()===String(_u).toUpperCase());const _n=_m?_surnBG(_m.name):(_u?(_u.charAt(0)+_u.slice(1).toLowerCase()):"");const _abOf=(c)=>(c&&c.a)||(c&&c.id?String(c.id).slice(0,3).toUpperCase():"");const _ab=(_arm542.dir>0)===!!isMatchHome?_abOf(_homeClubObj):_abOf(_awayClubObj);if(_n)counterRef.current.nome839=_n+" ("+_ab+")";}catch(_e839){}}/* [7.839.0 — IL CONTROPIEDE E' UN'AZIONE PROMESSA (P). Rosso __CPM_NO839] Playtest n°13: «Palla persa alta! Colombo riparte» al 16', «Campo aperto per Bianchi» al 21', mai una chiusura. Il corridore eletto dal 7.750 e' UNO: il suo nome, con le maiuscole della rosa, firma tutte le righe del contropiede. */
@@ -8165,7 +8175,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
              del ricevente e il ricevente le va incontro. Deterministico: la scelta esce da hashStr su
              minuto+passo, mai da `_rndM` (invariante 7.511 sull'ordine dei sorteggi). */
           if(!(typeof window!=='undefined'&&window.__CPM_NO551)&&!/goal$/.test(String(ev.ef||""))&&!_koHij536&&kickoffRef.current<=0&&(_cat559||!pendingGoalRef.current)&&!counterRef.current&&!spRef.current&&!ponteRef.current&&(!outRef.current||(typeof window!=='undefined'&&window.__CPM_NO632))){/* [7.632.0 v4] la catena cede anche all'ARBITRO: col fischio vivo piu' a lungo rubava le sue righe (misurato: out_* 3->0, catena 3->14) — «ultima delle macchine per precedenza» ora e' vero anche per out */
-            const _mp551=(matchPlayersRef.current||[]);
+            const _mp551=(_mp813('cat551b')||[]);
             const _lato551=(possTurnRef.current<0)?"away":"home";
             const _mio551=(i)=>{const q=_mp551[i];return !!q&&q.team===_lato551&&!q.gk;};
             /* [7.537.0 v5] LA CATENA HA UN INTERVALLO. Con l'alternanza (v4) il guardiano `bg-decision`
@@ -8195,7 +8205,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
               /* [7.730.0] IL PASSO SUCCESSIVO NASCE QUI, DAI 22 VIVI: se la catena e' lazy e ha esaurito i passi
                  costruiti ma non il budget, il costruttore gira una volta su matchPlayersRef corrente (origine =
                  posizione VERA del portatore del passo). Testimone __CPM_CAT730{lazy,pass,carry,hero,stop}. */
-              if(_az&&_az.lazy&&_az.i>=_az.passi.length&&!_az.lazy.done&&_az.lazy.k<_az.lazy.n){try{const S=_az.lazy;S.mp=(matchPlayersRef.current||[]);S.ovr=null;const _r=_passoCatena730(S);
+              if(_az&&_az.lazy&&_az.i>=_az.passi.length&&!_az.lazy.done&&_az.lazy.k<_az.lazy.n){try{const S=_az.lazy;S.mp=(_mp813('lazy730')||[]);S.ovr=null;const _r=_passoCatena730(S);
                 if(typeof window!=='undefined'&&window.__CPM_REC){try{const _w=(window.__CPM_CAT730=window.__CPM_CAT730||{lazy:0,pass:0,carry:0,hero:0,stop:0,last:0});_w.lazy++;_w[_r]=(_w[_r]|0)+1;}catch(_e){}}
                 if(_r==='stop'||_r==='hero'||_r==='last')S.done=true;else S.k++;
                 if(_r==='carry'&&S.k<S.n){/* dopo una conduzione il passo dopo si decide al prossimo tick, dal portatore che nel frattempo si e' mosso */}
@@ -8754,7 +8764,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                Nessun sorteggio nuovo (invariante 7.511). La sosta e' implicita: il bersaglio agganciato
                resta sui piedi finche' la prossima riga non muove il gioco. */
             if(!(typeof window!=='undefined'&&window.__CPM_NO639)){try{
-              const _mp639=matchPlayersRef.current||[];const _lt639=(possTurnRef.current>0)?"home":"away";
+              const _mp639=(_mp813('n639')||[]);const _lt639=(possTurnRef.current>0)?"home":"away";
               let _bi639=-1,_bd639=8;
               for(let _i9=0;_i9<_mp639.length;_i9++){const _p9=_mp639[_i9];if(!_p9||_p9.team!==_lt639||_p9.gk)continue;
                 const _d9=Math.hypot((_p9.x||50)-_bt498.x,(_p9.y||50)-_bt498.y);if(_d9<_bd639){_bd639=_d9;_bi639=_i9;}}
@@ -9464,7 +9474,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
            identiche: cambia il QUANDO si guarda, non il COSA. */
         if(typeof window!=='undefined'&&window.__CPM_NPD!==undefined&&phaseRef.current==='playing'&&!fermoRef.current&&!outRef.current&&!pendingGoalRef.current&&kickRef.current<=0&&kickoffRef.current<=0){try{/* [7.649.0] +pendingGoal fra le esclusioni: il campione dichiara FASE 0 (gioco libero) e gia' esclude le macchine — la scena-gol ora e' una scena a salti DICHIARATI (lanci/aperture nel testo), non custodia libera; includerla misurava il disegno, non il difetto. La banda <=12 resta identica sul gioco libero. */
             const _bN=ballPosRef.current;const _ltN=possTurnRef.current>0?"home":"away";let _dN=null;
-            (matchPlayersRef.current||[]).forEach(q=>{if(!q||q.team!==_ltN||q.gk)return;const _dd=Math.hypot((q.x||50)-_bN.x,(q.y||50)-_bN.y);if(_dN==null||_dd<_dN)_dN=_dd;});
+            (_mp813('npdN')||[]).forEach(q=>{if(!q||q.team!==_ltN||q.gk)return;const _dd=Math.hypot((q.x||50)-_bN.x,(q.y||50)-_bN.y);if(_dN==null||_dd<_dN)_dN=_dd;});
             if(_dN!=null&&window.__CPM_NPD.length<4000)window.__CPM_NPD.push(+_dN.toFixed(1));}catch(_e){}}
         /* ⚠️ [7.850.0 v2 — L'INSEGUITORE DEL PALLONE SI MUOVE A OGNI TICK (S2 v3, lato simulazione). Rosso __CPM_NO850]
            Traccia ritardo (Vairo, 7.850 v1): col bersaglio della mesh sul punto logico il corpo del portatore rincorre a
@@ -9483,7 +9493,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
              dell'inseguitore ne' l'inversione del verso lo muovevano — quarta cattura della classe
              «campione condizionato» (7.594). Qui si campiona ogni tick di gioco vivo, ~150 campioni/run. */
           if(!(typeof window!=='undefined'&&window.__CPM_NO642)&&carrierRef.current&&carrierRef.current.i!=null){try{
-            const _qd642=(matchPlayersRef.current||[])[carrierRef.current.i];const _bt642=ballTargetRef.current;
+            const _qd642=(_mp813('qd642')||[])[carrierRef.current.i];const _bt642=ballTargetRef.current;
             if(_qd642&&_bt642&&Math.hypot((_qd642.x||50)-(_bt642.x||50),(_qd642.y||50)-(_bt642.y||50))>12)carrierRef.current=null;
             /* ⚠️ [7.851.0 — L'ETICHETTA CADE QUANDO IL PALLONE LASCIA L'UOMO (stato «in volo», S1+S2). Rosso __CPM_NO851]
                Censimento padroni sulla 7.850: col corpo ormai sul punto logico, il pallone LOGICO sta a 5-6u dal portatore LOGICO
@@ -9504,7 +9514,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
           }catch(_e){}}
           if(typeof window!=='undefined'&&window.__CPM_CARRIER641!==undefined&&phaseRef.current==='playing'&&!fermoRef.current&&!outRef.current){try{
             const _c641=carrierRef.current;const _b641=ballPosRef.current;let _d641=null;
-            if(_c641&&_c641.i!=null){const _q641=(matchPlayersRef.current||[])[_c641.i];if(_q641)_d641=+Math.hypot((_q641.x||50)-_b641.x,(_q641.y||50)-_b641.y).toFixed(1);}
+            if(_c641&&_c641.i!=null){const _q641=(_mp813('c641')||[])[_c641.i];if(_q641)_d641=+Math.hypot((_q641.x||50)-_b641.x,(_q641.y||50)-_b641.y).toFixed(1);}
             const _W641=window.__CPM_CARRIER641;if(_W641.length<4000)_W641.push({c:_c641?1:0,d:_d641});}catch(_e){}}/* [7.641.0 F1a strumento] copertura del portatore-stato e distanza dal pallone: la BASELINE prima che il motore lo usi */
           const _q553=!(typeof window!=='undefined'&&window.__CPM_NO553)&&phaseRef.current==='playing';
           const _bb553=(_q553&&ballTargetRef.current)?ballTargetRef.current:null;
@@ -9702,11 +9712,11 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
         /* [7.859 REVOCATA, 10/09] raggio d'elezione 5u a pallone arrivato: coppia sul telefono Vairo 7 % (rosso 17), Galli 20 % (rosso 12) — direzioni opposte, dentro il rumore, e in volo 50 % contro 36-42: la sosta d'arrivo con l'eletto a 5u fa viaggiare il pallone di piu'. Resta la diagnosi: il corpo piu' vicino a mediana 2,9u dal pallone atterrato. */
         let _biA=-1,_bdA=2.5;
         ballLagRef.current=Math.hypot((_bA.x||50)-(ballTargetRef.current.x||50),(_bA.y||50)-(ballTargetRef.current.y||50))>6;/* [v5] la palla e' in ritardo sul bersaglio: le marce aspettano */
-        (matchPlayersRef.current||[]).forEach((q,i)=>{if(!q||q.team!==_ltA||q.gk)return;const _d=Math.hypot((q.x||50)-_bA.x,(q.y||50)-_bA.y);if(_d<_bdA){_bdA=_d;_biA=i;}});
+        (_mp813('por_A')||[]).forEach((q,i)=>{if(!q||q.team!==_ltA||q.gk)return;const _d=Math.hypot((q.x||50)-_bA.x,(q.y||50)-_bA.y);if(_d<_bdA){_bdA=_d;_biA=i;}});
         if(typeof window!=='undefined'&&window.__CPM_ELEZ642){try{const _z=window.__CPM_ELEZ642;if(_z.md.length<300)_z.md.push(+_bdA.toFixed(1));}catch(_e){}}
         if(_biA>=0&&(!carrierRef.current||carrierRef.current.i!==_biA)){carrierRef.current={i:_biA};holdArrRef.current=pendingGoalRef.current?1:2;if(typeof window!=='undefined'&&window.__CPM_ELEZ642){try{window.__CPM_ELEZ642.elez++;}catch(_e){}}}
         if((holdArrRef.current|0)>0&&carrierRef.current&&carrierRef.current.i!=null){
-          const _qh=(matchPlayersRef.current||[])[carrierRef.current.i];
+          const _qh=(_mp813('qh')||[])[carrierRef.current.i];
           if(_qh&&!((pianoLock693.current|0)>0&&!!pendingGoalRef.current&&!(typeof window!=='undefined'&&window.__CPM_NO693)))ballTargetRef.current={x:clamp(_qh.x,2,98),y:clamp(_qh.y,2,98)};/* [7.693.0] sotto il piano del gol il bersaglio non torna sui piedi del portatore: e' li' che la costruzione moriva a centrocampo */
           holdArrRef.current--;}
         else if(!ballLagRef.current&&pendingBtRef.current&&!(typeof window!=='undefined'&&window.__CPM_NO643)){
@@ -9840,7 +9850,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
            passaggio ambientale si aggiorna a ogni tick sulla posizione attuale del ricevente (entro 12u). */
         if(!(typeof window!=='undefined'&&window.__CPM_NO863)){try{const _tr860=tramaRef.current;const _cr860=carrierRef.current;
           if(_tr860&&_tr860.rcv!=null&&_cr860&&_cr860.i===_tr860.rcv&&phaseRef.current==='playing'&&!pendingGoalRef.current&&kickRef.current<=0){
-            const _q860=(matchPlayersRef.current||[])[_tr860.rcv];
+            const _q860=(_mp813('rcv860')||[])[_tr860.rcv];
             if(_q860&&_q860.x!=null){const _dq860=Math.hypot((+_q860.x)-_t.x,(+_q860.y)-_t.y);
               if(_dq860>0.8&&_dq860<12){_t.x=clamp(+_q860.x,4,96);_t.y=clamp(+_q860.y,6,94);if(window.__CPM_REC){try{window.__CPM_TRK860=(window.__CPM_TRK860|0)+1;}catch(_e){}}}}}}catch(_e860){}}
         if(typeof window!=='undefined'&&window.__CPM_REC){try{const _A=(window.__CPM_ARR861=window.__CPM_ARR861||[]);if(_A.length<4000){const _trW=tramaRef.current;const _crW=carrierRef.current;const _rW=(_trW&&_trW.rcv!=null)?(matchPlayersRef.current||[])[_trW.rcv]:null;const _cW=(_crW&&_crW.i!=null)?(matchPlayersRef.current||[])[_crW.i]:null;_A.push({t:Date.now(),nx:clockRef.current|0,ph:String(phaseRef.current||''),bx:+(+b.x).toFixed(1),by:+(+b.y).toFixed(1),tx:+(+_t.x).toFixed(1),ty:+(+_t.y).toFixed(1),rcv:_trW?_trW.rcv:null,rx:_rW&&_rW.x!=null?+(+_rW.x).toFixed(1):null,ry:_rW&&_rW.y!=null?+(+_rW.y).toFixed(1):null,car:_crW?_crW.i:null,cx:_cW&&_cW.x!=null?+(+_cW.x).toFixed(1):null,cy:_cW&&_cW.y!=null?+(+_cW.y).toFixed(1):null,hold:_trW?(_trW.hold639|0):0,pg:pendingGoalRef.current?1:0,lag:ballLagRef.current?1:0});}}catch(_e861){}}/* [misura 861] il pallone logico, il suo bersaglio, il ricevente della trama e il padrone, tick per tick */
@@ -10025,7 +10035,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                    stessa sonda dava rettilineita' 0,90 e «l'1% gira in tondo» — cioe' NESSUN difetto. A 3
                    secondi si vede una sola gamba dello zigzag e tutto sembra dritto. La lunghezza della
                    finestra era la differenza fra «non c'e' niente» e «il difetto e' enorme». */
-                const _mp555=matchPlayersRef.current||[];const _lt555=(_dir>0)?"home":"away";
+                const _mp555=(_mp813('n555')||[]);const _lt555=(_dir>0)?"home":"away";
                 /* ⚠️ [7.542.0] PROVATO E REVOCATO CON LA SUA MISURA: pretendere che il ricevente stia
                    AVANTI (come fa la catena della cronaca dal 7.537 v7). Da solo alzava la rettilineita' del
                    pallone da 0,22 a 0,27 ma lasciava la palla su erba vuota quando davanti non c'era nessuno:
@@ -10086,7 +10096,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                marcia L'UOMO (vedi il ramo nello schieramento) e il bersaglio della palla sono i suoi
                piedi. Un'autorita' sola: questo ramo si biforca, non si duplica. Baseline da demolire:
                copertura 43%, distanza portatore-palla 16,3u. */
-            const _cw642=(!(typeof window!=='undefined'&&window.__CPM_NO642)&&carrierRef.current&&carrierRef.current.i!=null)?(matchPlayersRef.current||[])[carrierRef.current.i]:null;
+            const _cw642=(!(typeof window!=='undefined'&&window.__CPM_NO642)&&carrierRef.current&&carrierRef.current.i!=null)?(_mp813('cw642')||[])[carrierRef.current.i]:null;
             if(_cw642&&_cw642.team===((_dir>0)?"home":"away")&&!_cw642.gk){
               _t.x=clamp(_cw642.x,4,96);_t.y=clamp(_cw642.y,6,94);
             }else{
@@ -10118,7 +10128,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
            di cadenza e' giusta; se e' piatta, il generatore e' altrove. */
         if(typeof window!=='undefined'&&window.__CPM_NPDT!==undefined&&phaseRef.current==='playing'&&!fermoRef.current&&kickRef.current<=0&&kickoffRef.current<=0){try{
           const _ltT=possTurnRef.current>0?"home":"away";let _dT=null,_iT=-1;
-          (matchPlayersRef.current||[]).forEach((q,i)=>{if(!q||q.team!==_ltT||q.gk)return;const _dd=Math.hypot((q.x||50)-b.x,(q.y||50)-b.y);if(_dT==null||_dd<_dT){_dT=_dd;_iT=i;}});
+          (_mp813('por_T')||[]).forEach((q,i)=>{if(!q||q.team!==_ltT||q.gk)return;const _dd=Math.hypot((q.x||50)-b.x,(q.y||50)-b.y);if(_dT==null||_dd<_dT){_dT=_dd;_iT=i;}});
           if(_dT!=null&&window.__CPM_NPDT.length<3000)window.__CPM_NPDT.push({c:clockRef.current|0,ph:(clockRef.current|0)%3,d:+_dT.toFixed(1),i:_iT,bx:+b.x.toFixed(1),tx:+(ballTargetRef.current?ballTargetRef.current.x:0).toFixed(1)});}catch(_e){}}
         const _nx=b.x+dx*0.65,_ny=b.y+dy*0.65;
         if(typeof window!=='undefined'&&window.__CPM_NO478D)return{x:_nx,y:_ny};/* prova del rosso 7.478 */
