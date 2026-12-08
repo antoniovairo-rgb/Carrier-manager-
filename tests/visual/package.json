@@ -802,6 +802,7 @@
     "tpose-196": "node tpose-196.mjs && CPM_PROVA_ROSSO=1 CPM_SCENARI=campionato-notte node tpose-196.mjs",
     "gigante-212": "node gigante-212.mjs && CPM_PROVA_ROSSO=1 CPM_SCENARI=trasferta-tel node gigante-212.mjs",
     "tunnel-285": "node tunnel-285.mjs && CPM_PROVA_ROSSO=1 node tunnel-285.mjs",
+    "nastro-835": "node nastro-835.mjs && CPM_PROVA_ROSSO=1 node nastro-835.mjs",
     "tunnel-485": "node misura-485.mjs && CPM_PROVA_ROSSO=1 CPM_FOTO=0 CPM_SCENARI=comunale:normale:62,storico_it:derby:96,borgo:derby:62,arena:finale:80 node misura-485.mjs",
     "tunnel-411": "node tunnel-411.mjs && CPM_PROVA_ROSSO=1 CPM_FOTO=0 CPM_VISTE=tel node tunnel-411.mjs",
     "tunnel-304": "CPM_GUARDIANO=1 node misura-304.mjs && CPM_GUARDIANO=1 CPM_PROVA_ROSSO=1 node misura-304.mjs",
