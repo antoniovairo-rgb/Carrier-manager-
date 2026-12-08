@@ -16,7 +16,7 @@
        «dopo la scena»; la scelta si chiude comunque con un esito;
      D minuto e punteggio continui: campionati ogni 5 ms in tutta la partita, mai all'indietro; al tocco il minuto dopo e' >= quello prima
        e il punteggio e' lo stesso;
-     E sequenza identica: libro mastro (senza ts/t/npd, come i giri 161/166) e risultato uguali a R, partita arrivata al fischio.
+     E sequenza identica: libro mastro (senza ts/t, come i giri 161/166; npd compreso dal giro 756) e risultato uguali a R, partita arrivata al fischio.
    ROSSO (window.__CPM_NO_G476): il pulsante non c'e' -> A e B devono cadere (partita fermata al 20': basta).
    «Non giudicato» (partita non finita, pagina che non monta, zero scene) = rosso. Verde e rosso stampati per ultimi.
    CPM_FOTO_476=<cartella> salva le tre foto (2D col pulsante · primo highlight 3D dopo il tocco · ritorno al 2D). */

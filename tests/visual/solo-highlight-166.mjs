@@ -13,7 +13,7 @@
       7. il bottone apre la partita in modalita' soli highlight (testimone __CPM_LM166) e il velo copre il campo nel gioco fluido;
       8. il gioco fluido e' saltato: tempo reale di `playing` per minuto di gioco <= 400 ms (intera: ~1600) e il lotto ha battuto;
       9. la partita arriva al fischio (>= 90') con almeno una scena giocata (zero scene = NON GIUDICATO = rosso);
-     10. LIBRO MASTRO identico alla partita INTERA, voce per voce (senza ts/t/npd, come il giro 161), e risultato identico;
+     10. LIBRO MASTRO identico alla partita INTERA, voce per voce (senza ts/t, come il giro 161; npd compreso dal giro 756), e risultato identico;
      11. tabellino, pagella e statistiche identici: testo della schermata finale e voce di matchHistory uguali alla partita intera;
      12. le interviste post-partita sono UGUALI a quelle della partita intera giocata con lo stesso seme: quante (testimone
          __CPM_IV231) e quale decisione (testimone __CPM_IV183: si/no, motivo, domanda). [giro 187] Il criterio vecchio era

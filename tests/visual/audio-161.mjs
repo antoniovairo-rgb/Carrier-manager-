@@ -17,7 +17,7 @@
    C. PARTITA VERA (?cpmtest, autoplay seedato, stessa partita nei due bracci)
       8. ogni gol subito del libro mastro (`cpmEv goal side:away`) ha la sua emissione (testimone __CPM_GA161), e ce n'e' almeno uno
          (zero gol subiti = NON GIUDICATO = rosso);
-      9. la SEQUENZA della partita (libro mastro senza i timestamp e senza `npd`, misura di strumentazione non seedata) e il risultato sono IDENTICI fra verde e rosso:
+      9. la SEQUENZA della partita (libro mastro senza i timestamp; `npd` compreso dal giro 756) e il risultato sono IDENTICI fra verde e rosso:
          l'emissione non cambia la partita. Questo controllo vale per entrambi i bracci (e' il confronto fra i due).
    Bracci: VERDE deve passare; ROSSO (`__CPM_NO_G161`) deve CADERE su 4-8. Verde e rosso stampati per ultimi.
    «Non giudicato» (sonda assente, pagina che non monta, nessun gol subito, partita non finita) = rosso. */
@@ -122,7 +122,7 @@ async function partita(rosso) {
   } catch (e) { errs.push('flusso: ' + String(e.message).slice(0, 100)); }
   const ga = await page.evaluate(() => window.__CPM_GA161 || { n: 0, src: {} }).catch(() => ({ n: -1, src: {} }));
   await b.close(); s.close();
-  const seq = ev.map(e => { const o = {}; for (const k of Object.keys(e).sort()) if (k !== 'ts' && k !== 't' && k !== 'npd') o[k] = e[k]; /* npd: distanza letta da matchPlayers, che ha Math.random per costruzione — varia anche verde contro verde (misurato: 8/297 voci, solo questo campo) */ return o; });
+  const seq = ev.map(e => { const o = {}; for (const k of Object.keys(e).sort()) if (k !== 'ts' && k !== 't') o[k] = e[k]; /* [giro 756] npd di nuovo nel confronto (giro 699: posizioni confermate). Nota storica — */ /* npd: distanza letta da matchPlayers, che ha Math.random per costruzione — varia anche verde contro verde (misurato: 8/297 voci, solo questo campo) */ return o; });
   const golSub = ev.filter(e => e.ev === 'goal' && e.side === 'away').length;
   return { finita, score, ga, golSub, seq, errs };
 }

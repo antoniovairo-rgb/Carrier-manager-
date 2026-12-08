@@ -13,7 +13,7 @@
           partita, qui le ripetizioni si separano);
         · le tre partite di un nome girano INSIEME (processore conteso: l'ordine dei timer cambia).
       Per ogni nome: 1. tutte finite oltre il 90' con almeno una scena e almeno 100 voci (altrimenti NON GIUDICATO = rosso);
-                     2. libro mastro identico voce per voce (senza ts/t/npd, come i giri 161 e 166) e risultato identico.
+                     2. libro mastro identico voce per voce (senza ts/t, come i giri 161 e 166; npd compreso dal giro 756) e risultato identico.
    C. CORPI 3D (un nome): una partita coi corpi ACCESI ha lo stesso libro mastro di quelle coi corpi spenti.
    Bracci: VERDE deve passare. ROSSO (`__CPM_NO_G175`): le differenze tornano — su ogni nome rosso almeno una coppia di ripetizioni
    diversa (le partite rosse si fermano al 30' di gioco: basta, la separazione nasce al calcio d'inizio).

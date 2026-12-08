@@ -11,7 +11,7 @@
 import { apriCarriera166, apriPrompt166, gioca166 } from './lib/partita-166.mjs';
 const MIN = +(process.env.CPM_MIN699 || 20);
 async function pagina(rosso) {
-  const o = await apriCarriera166({ init: rosso ? { __CPM_NPD699: 1, __CPM_NO_G699: 1 } : { __CPM_NPD699: 1 } });
+  const o = await apriCarriera166({ init: rosso ? { __CPM_NPD699: 1, __CPM_NO_G699: 1, __CPM_NO_G756: 1 } : { __CPM_NPD699: 1, __CPM_NO_G756: 1 } });/* [giro 756] questo guardiano giudica lo strato del 699 (confermate contro specchio): dal 756 npd viene dal motore, quindi qui il 756 si spegne in entrambi i bracci; il 756 ha il suo guardiano (npd-756) */
   try { await apriPrompt166(o.page, null, 'starter'); const g = await gioca166(o.page, 'intera', { fermaAlMinuto: MIN, tetto: 300000 });
     return { righe: g.ev.filter(e => e && e.ev === 'chronicle').map(e => ({ min: e.min, txt: String(e.txt || '').slice(0, 40), npd: e.npd, npdC: e.npdC, same: e.same, hC: e.hC })), minMax: g.minMax, errs: o.errs.length };
   } finally { await o.b.close().catch(() => {}); o.srv.close(); }

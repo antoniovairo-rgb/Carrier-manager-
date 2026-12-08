@@ -9,7 +9,7 @@
    La finestra si PROVOCA (non si aspetta): __CPM_FINESTRA187=n (solo ?cpmtest) fa arrivare clockRef dopo n sotto-tick del minuto.
    A. STATICO: interruttore, minuto del passo in setTurn616 (libro mastro e memoria del Match State), aggancio di prova solo in cpmtest.
    B. Per ogni nome, due partite fermate al FERMA' (2×, in parallelo): senza finestra e con finestra n=6 (su 22 sotto-tick).
-      VERDE: libri mastri identici voce per voce fino a FERMA-3' (senza ts/t/npd); GIUDICATO solo se la finestra e' stata davvero
+      VERDE: libri mastri identici voce per voce fino a FERMA-3' (senza ts/t; npd compreso dal giro 756); GIUDICATO solo se la finestra e' stata davvero
              attraversata (testimone __CPM_W187: sotto-tick nella finestra > 0 e almeno un turno annotato nella finestra DENTRO il tratto confrontato) e le partite
              arrivano al FERMA' senza errori — altrimenti NON GIUDICATO = rosso.
       ROSSO (__CPM_NO_G187): su ogni nome i due libri mastri si separano, altrimenti il guardiano e' cieco.

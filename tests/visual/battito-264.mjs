@@ -5,7 +5,7 @@
    ricevere un passo in piu' fra il battito che apre la scena e la scena: l'intervallo del metronomo si spegneva solo quando React
    aveva reso (tempo reale). Dal 264 il battito del minuto (l'unico che cambia fase) gira dentro flushSync (src/15, _batt264), come nel lotto.
    COSA FA. Gioca la stessa partita («Collaudo Salienti», seme 7300) intera e a soli highlight fino al minuto CPM_MIN (30) e confronta:
-     a. il libro mastro voce per voce (senza ts/t/npd), sul tratto comune;
+     a. il libro mastro voce per voce (senza ts/t; npd compreso dal giro 756), sul tratto comune;
      b. per ogni scena, le estrazioni rnd gia' consumate e il minuto del motore all'ingresso in giocaScena (testimone __CPM_RND14);
      c. [giro 677, PO-873] i PASSI ricevuti dal motore minuto per minuto (testimone __CPM_PASSI959), sui minuti interi comuni.
    PERCHE' c. MISURATO (sonda-677): col rosso il passo in piu' arriva a OGNI scena (10', 16', 24' con passi 1/0), ma quasi sempre
