@@ -228,15 +228,20 @@ const VCONT691 = 34;
 /* scrittori che muovono il pallone a passi (arco, inseguimento, conduzione, avvicinamento, voli d'attesa): solo loro possono
    fare «velocita' × intervallo». Gli altri (scena, consegna, fine del build-up, ricevente, prova…) lo RIASSEGNANO. */
 const CONTINUI691 = new Set(['arco', 'inseguitore', 'portatore', 'addosso', 'raccolta90', 'avanzata773', 'portatore31', 'fermo', 'passo364', 'continuo', 'volo274', 'volo274t', 'avvicinamento', 'ricevente-cross', 'buildup-volo', 'testa']);
+/* [giro 711 PO-930] anche il vincitore del contrasto (conduzione, misurata 6-13 u/s) e i post-arco d'esito (`esito:*`: respinta, rete,
+   tiro del compagno) muovono il pallone a passi: a tempo di scena reale le loro coppie da 2-2,4 u erano velocita' (17-21 u/s, lo
+   stesso passo dell'arco del fotogramma prima), non salti. Un fotogramma in cui l'arco ha scritto insieme a un altro e' giudicato
+   col passo dell'arco. */
+const continuo711 = v => CONTINUI691.has(v.src) || v.src === 'vincitore' || /^esito:/.test(v.src || '');
 const classe = s => {
   const v = s.v;
   if (NO_G691) return 'vero-scoperto';
   if (!v) return 'non-giudicato';
-  const arco = (v.ar || v.src === 'arco') && v.al && v.ad;
+  const arco = (v.ar || v.src === 'arco' || /(^|\+)arco(\+|$)/.test(v.tutti || '')) && v.al && v.ad;
   const passo = (arco ? v.al / v.ad : VCONT691) * (v.dts || 0.05);
   s.passo = +passo.toFixed(2); s.vs = Math.round(s.d / (v.dts || 0.05));
   if (v.mask || v.nascosto || (s.fb & 16)) return 'vero-coperto';/* dentro lo stacco: il giocatore non lo vede, qualunque sia la causa */
-  if ((arco || CONTINUI691.has(v.src)) && s.d <= 1.5 * passo + 0.5) return 'velocita';
+  if ((arco || continuo711(v)) && s.d <= 1.5 * passo + 0.5) return 'velocita';
   return 'vero-scoperto';
 };
 for (const s of salti) s.cl = classe(s);
