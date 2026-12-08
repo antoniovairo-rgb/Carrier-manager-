@@ -138,16 +138,28 @@ function staffCostTot24(p){return STAFF24.reduce(function(a,d){return a+staffCos
    max(400, 2% stipendio) a settimana (sospesa in pausa; a fondi finiti va in pausa da sola). A ogni fine
    stagione esce un ragazzo: nome/ruolo/voto DETERMINISTICI (hash di nome eroe + stagione + fondazione), voto
    55-69 + 1 per stagione di vita (max +8). Popolarita' +2, +2 se il ragazzo vale 70+. Nessun Math.random. */
-function academyCost24(p){const wg=(p&&p.contract&&p.contract.wage)||0;return {found:Math.max(150000,wg*8),week:Math.max(400,Math.round(wg*0.02))};}
+/* [giro 816 · PO-1018] L'ACCADEMIA A LIVELLI, COME LE ALTRE LINEE DEGLI ACQUISTI. Prima: fondazione max(150 mila, 8 stipendi) e poi
+   nient'altro da comprare (giro 759, voce nuova). Scelte PO 08/12 07:07: «Più livelli ed aggiunta 4-5 beni» · prezzi «Fissi in euro, a scalini».
+   Tre livelli in ordine: 1 Accademia 150 mila (€600/sett.) · 2 Centro tecnico 1,2 mln (€1.500/sett., ragazzi +5 di voto, popolarita' +1 in piu')
+   · 3 Convitto 3 mln (€3.500/sett., due ragazzi a stagione). Salvataggi: campo academy24.lv facoltativo, assente = livello 1; nessun bump.
+   Rosso window.__CPM_NO_G816 = accademia di prima (costo dallo stipendio, un livello solo). */
+function no816(){return typeof window!=="undefined"&&!!window.__CPM_NO_G816;}
+const ACADEMY_LV816=[{lv:1,l:"Accademia",c:150000,week:600,bon:0,n:1,dp:0},{lv:2,l:"Centro tecnico",c:1200000,week:1500,bon:5,n:1,dp:1},{lv:3,l:"Convitto",c:3000000,week:3500,bon:5,n:2,dp:1}];
+function academyLv816(p){const a=p&&p.academy24;if(!a)return 0;if(no816())return 1;const v=a.lv|0;return v>=1&&v<=3?v:1;}
+function academyNext816(p){if(no816())return null;const v=academyLv816(p);return v>=1&&v<3?ACADEMY_LV816[v]:null;}
+function academyCost24(p){if(no816()){const wg=(p&&p.contract&&p.contract.wage)||0;return {found:Math.max(150000,wg*8),week:Math.max(400,Math.round(wg*0.02))};}
+  const L=ACADEMY_LV816[Math.max(1,academyLv816(p))-1];return {found:ACADEMY_LV816[0].c,week:L.week};}
 function academyName24(p){const nm=String((p&&p.name)||"").trim().split(/\s+/);return "Accademia "+(nm[nm.length-1]||"Campione");}
-function academyGrad24(p,season){const a=(p&&p.academy24)||{};const k=String((p&&p.name)||"x")+"|"+season+"|"+(a.founded||0);let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;h=Math.abs(h);
+function academyGrad24(p,season,i2){const a=(p&&p.academy24)||{};const k=String((p&&p.name)||"x")+"|"+season+"|"+(a.founded||0)+(i2?"|"+i2:"");let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;h=Math.abs(h);
   const F=(typeof FIRSTNAMES_IT!=="undefined"&&FIRSTNAMES_IT.length)?FIRSTNAMES_IT:["Marco"],S=(typeof SURNAMES_IT!=="undefined"&&SURNAMES_IT.length)?SURNAMES_IT:["Rossi"];
   const POS=["POR","DIF","DIF","CEN","CEN","ATT"];const bonus=Math.max(0,Math.min(8,(season||1)-(a.founded||season||1)));
-  return {n:F[h%F.length]+" "+S[(h>>>5)%S.length],pos:POS[(h>>>9)%POS.length],r:55+((h>>>13)%15)+bonus,s:season||1};}
+  const L=ACADEMY_LV816[Math.max(1,academyLv816(p))-1];/* [giro 816] livello 2-3: +5 di voto */
+  return {n:F[h%F.length]+" "+S[(h>>>5)%S.length],pos:POS[(h>>>9)%POS.length],r:55+((h>>>13)%15)+bonus+L.bon,s:season||1};}
 function academySeason24(ret,prev){try{if(typeof window!=="undefined"&&window.__CPM_NO_ACCADEMIA24)return ret;const a=prev&&prev.academy24;if(!a||a.paused)return ret;
-  const g=academyGrad24(prev,prev.season||1);const dp=2+(g.r>=70?2:0);const cur=ret.academy24||a;
-  return {...ret,academy24:{...cur,grads:[...(cur.grads||[]),g].slice(-12),tot:((cur.tot|0)+1)},popularity:Math.min(100,(ret.popularity||20)+dp),
-    log:["🏫 "+(a.name||academyName24(prev))+": esce "+g.n+" ("+g.pos+", "+g.r+")"+(g.r>=70?" — pronto per una prima squadra":"")+" · popolarità +"+dp,...(ret.log||[])].slice(0,60)};}catch(_e){return ret;}}
+  const L=ACADEMY_LV816[Math.max(1,academyLv816(prev))-1],G=[];for(let i=0;i<L.n;i++)G.push(academyGrad24(prev,prev.season||1,i));/* [giro 816] il convitto ne fa uscire due */
+  const dp=G.reduce(function(x,g){return x+2+(g.r>=70?2:0);},0)+L.dp;const cur=ret.academy24||a;
+  return {...ret,academy24:{...cur,grads:[...(cur.grads||[]),...G].slice(-12),tot:((cur.tot|0)+G.length)},popularity:Math.min(100,(ret.popularity||20)+dp),
+    log:["🏫 "+(a.name||academyName24(prev))+": "+(G.length>1?"escono ":"esce ")+G.map(function(g){return g.n+" ("+g.pos+", "+g.r+")";}).join(" e ")+(G.some(function(g){return g.r>=70;})?" — pronto per una prima squadra":"")+" · popolarità +"+dp,...(ret.log||[])].slice(0,60)};}catch(_e){return ret;}}
 /* [7.991.0 Patrimonio F3] INVESTIMENTI A FINE STAGIONE. Una somma vincolata (tolta dal saldo) con un profilo:
    prudente +2..+5% · bilanciato -4..+10% · rischioso -20..+30%. A fine stagione capitale + resa tornano sul
    saldo; la resa e' DETERMINISTICA (hash di nome eroe + stagione + profilo): stesso save, stesso esito. Ritiro
