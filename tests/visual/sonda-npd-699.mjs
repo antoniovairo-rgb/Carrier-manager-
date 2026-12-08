@@ -6,6 +6,8 @@ const giri = [];
 for (let i = 0; i < N; i++) {
   const o = await apriCarriera166({ init: INIT });
   await apriPrompt166(o.page, null, 'starter');
+  /* [giro 766] provocazione: P ms fra due doppi tocchi sulla pausa (vedi npd-699.mjs). */
+  if (process.env.P) await o.page.evaluate((P) => { setInterval(() => { const b = document.querySelector('[data-cpm=pausa475]'); if (b) { b.click(); b.click(); } }, P); }, +process.env.P);
   const g = await gioca166(o.page, 'intera', { fermaAlMinuto: MIN, tetto: 300000 });
   const ch = g.ev.filter(e => e.ev === 'chronicle' || e.type === 'chronicle' || ('npd' in e));
   giri.push(ch.map(e => ({ min: e.min, txt: (e.txt || '').slice(0, 30), npd: e.npd, npdC: e.npdC, same: e.same, hR: e.hR, hC: e.hC })));
