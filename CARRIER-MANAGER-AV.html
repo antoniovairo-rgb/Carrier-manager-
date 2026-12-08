@@ -22110,6 +22110,8 @@ function ThreeMatchView(props){
       }
       else{
         if(mesh._ctx==null){mesh._ctx=tx;mesh._ctz=tz;}
+        mesh._tx798=tx;mesh._tz798=tz;mesh._n798=sr.current._n798;if(_CPM_TEST)mesh._w798='anim';/* [giro 798] bersaglio grezzo dell'AI off-ball e fotogramma: li legge il passaggio (punto del compagno in arrivo) */
+/* [giro 798] solo banco: bersaglio grezzo dell'AI off-ball, letto dal testimone del passaggio */
         /* [7.198.0 S5 · direttiva PO «mai movimenti robotici, mai cambi di direzione istantanei»] OGNI GIOCATORE
            HA UNA MASSA. Fino a qui i 21 off-ball condividevano lo stesso identico motore: stessa velocità massima
            (8 u/s), stessa accelerazione, stessa reazione — un centrale di 190 cm partiva e frenava come un esterno,
@@ -22369,7 +22371,7 @@ function ThreeMatchView(props){
          strumento che non fa cio' che il suo commento dichiara e' peggio di nessuno strumento. Resta il
          guadagno vero del giro: il laboratorio PUO' misurare il codice 007, e il fondo si prende nel
          regime storico. */
-      const now=performance.now();const _raw708=(now-last)/1000;let _rdt=Math.min(_raw708,0.05);
+      const now=performance.now();sr.current._n798=(sr.current._n798|0)+1;/* [giro 798] numero del fotogramma: dice se il bersaglio grezzo di un corpo e' di questo giro */const _raw708=(now-last)/1000;let _rdt=Math.min(_raw708,0.05);
       /* [7.787.0 — IL METRO CON L'ARITMETICA DEL TELEFONO. Solo collaudo: __CPM_DT60]
          Il banco headless gira a 7-20 fotogrammi al secondo e il gioco riceve dt di 0,05-0,14;
          il telefono ne riceve 0,0167. La differenza non e' un dettaglio di velocita': le reti di
@@ -24617,6 +24619,22 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
             incidente di concatenazione, non una scelta: il fallback 17 di _vRef esisteva gia'). Il blocco e'
             spostato DOPO l'intera catena; questa testa resta vuota come guardia dell'else-chain. */}
           else if(t==="pass"){const _fwd=P.hlSuccess===true;ballArcH=_fwd?1.8:1.4;ballArcDur=_fwd?0.55:0.48;ballArcT=0;ballArcActive=true;
+            /* [giro 798, PO-1042] IL COMPAGNO IN ARRIVO SI SERVE SUL SUO PUNTO, NON SU DOVE LO HA LASCIATO L'ULTIMO FOTOGRAMMA.
+               Misurato (misura-798, scene in fila sulla stessa pagina come in partita, scena aperta col teatro): al lancio il
+               ricevente scelto e' ancora in corsa verso il suo bersaglio, a 0,22-0,61 u da lui (gi152 21,-4,30 · -4,34 · -4,76
+               con bersaglio 21,-4,76; gi27 19,22,-9,61 · 19,-10,2; gi186 21,61 · 21): quanto manca dipende da quanti fotogrammi
+               ha avuto il corpo per frenare (modello a velocita' con inerzia), cioe' dal ritmo dei fotogrammi, non dal seme.
+               Qui, per la sola scelta del ricevente e del punto, un compagno che sta entro 1,5 u dal SUO bersaglio grezzo
+               (aggiornato nel fotogramma prima e uguale al bersaglio commesso: non sta cambiando strada) conta come gia'
+               arrivato. Il corpo non si sposta: posizioni rimesse a fine ramo (_rst798). Rosso __CPM_NO_G798. */
+            /* [giro 798] solo banco: il guardiano PROVOCA il compagno «ancora in arrivo» (sul banco a volte arriva, a volte no): chi e' gia' sul suo bersaglio grezzo viene messo a __CPM_SPOSTA798 u di lato, come se gli mancasse l'ultimo passo */
+            try{const _sp798=_CPM_TEST&&_fwd&&typeof window!=='undefined'&&+window.__CPM_SPOSTA798;if(_sp798){const _nn=sr.current._n798|0;(sr.current.players||[]).forEach((pp,ii)=>{const m=pp&&pp.mesh,src=(P.allPlayers||[])[ii];if(m&&m!==hero&&src&&src.team==='home'&&!src.gk&&m._tx798!=null&&m._n798>=_nn-1&&Math.hypot(m.position.x-m._tx798,m.position.z-m._tz798)<0.05){m.position.z+=_sp798;window.__CPM_SPOSTATI798=(window.__CPM_SPOSTATI798|0)+1;}});}}catch(_e798){}
+            const _v798=[];const _rst798=()=>{for(const q of _v798){q[0].position.x=q[1];q[0].position.z=q[2];}_v798.length=0;};
+            if(_fwd&&!(typeof window!=='undefined'&&window.__CPM_NO_G798)){const _n798=sr.current._n798|0;(sr.current.players||[]).forEach((pp,ii)=>{const m=pp&&pp.mesh,src=(P.allPlayers||[])[ii];
+              if(!m||m===hero||!src||src.team!=='home'||src.gk||m._tx798==null||!(m._n798>=_n798-1)||m._ctx==null)return;
+              if(Math.abs(m._ctx-m._tx798)>0.05||Math.abs(m._ctz-m._tz798)>0.05)return;
+              const _d=Math.hypot(m.position.x-m._tx798,m.position.z-m._tz798);if(_d<=1e-4||_d>1.5)return;
+              _v798.push([m,m.position.x,m.position.z]);m.position.x=m._tx798;m.position.z=m._tz798;});}
             // Il passaggio va SEMPRE in avanti. Riuscito → mira un COMPAGNO avanti (riceve);
             //   fallito → mira l'AVVERSARIO avanti che INTERCETTA (mai indietro verso la propria porta).
             const _phx=(ball&&ball.position)?ball.position.x:G2X(P.playerX||50),_phz=(ball&&ball.position)?ball.position.z:G2Z(P.playerY||50),_team=_fwd?"home":"away";/* [7.414.0 gi174 «verticalizzazione all'indietro» · gi24 «zig-zag avanti/indietro» · gi79] L'ANCORA E' LA PALLA, NON LO SPOT D'APERTURA. L'arco parte dalla posizione REALE del pallone, ma il ricevente (e l'intercettore su fallito) veniva scelto «avanti» rispetto a G2X(P.playerX) — lo spot logico di INIZIO scena: dopo un build-up che ha mosso la palla, «avanti rispetto a dov'ero» puo' essere INDIETRO rispetto alla palla (misurato: verticalizzazione -5,2u su intercetto, assist filtrante -16,3u dopo la consegna). Ancorando alla palla il cancello _fwd2>-3 garantisce il volo in avanti da dove il pallone sta davvero — riuscito o intercettato. */
@@ -24889,7 +24907,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
                 non si stacca dall'erba, «lancio/parabola» e' un pallone che la scavalca. */
              if(P.hlVariant==="pass_ground"&&ballArcH>0.32)ballArcH=0.32;
              else if(P.hlVariant==="pass_lofted"&&ballArcH<1.6)ballArcH=1.6;
-             if(Math.abs(ballArcTgtZ)<4.6){const _capP=GOAL_LINE_X-5.2;if(ballArcTgtX>_capP)ballArcTgtX=_capP;}}}// la palla converge sul punto di intercetto dove il difensore scivola
+             if(Math.abs(ballArcTgtZ)<4.6){const _capP=GOAL_LINE_X-5.2;if(ballArcTgtX>_capP)ballArcTgtX=_capP;}}_rst798();}// la palla converge sul punto di intercetto dove il difensore scivola
           else if(t==="tackle"){ballArcT=0;ballArcActive=true;
             // FIX FASE DIFENSIVA (5.47.17): in un highlight DIFENSIVO (P.hlDef) la palla NON va MAI scaraventata verso la porta avversaria.
             //   Su recupero riuscito = possesso RIconquistato ai piedi dell'eroe (palla che resta lì, arco basso e corto), non un lancio in avanti.
@@ -24962,7 +24980,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
               ballArcDur=clamp((_dA/_vRef)*_shape,0.24,1.55);
             }
             /* [giro 795] TESTIMONE del bersaglio del passaggio (solo banco): origine, lato seminato, bersaglio finale, durata e ricevente */
-            if(t==="pass"&&typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{const _s795=sr.current._p795||{};const W=(window.__CPM_PASS795=window.__CPM_PASS795||[]);const _pl795=sr.current.players||[];if(W.length<200)W.push({k:P.hlSitKey,bx:+(+_s795.bx).toFixed(2),bz:+(+_s795.bz).toFixed(2),rz:+(+_s795.rz).toFixed(4),tx:+ballArcTgtX.toFixed(2),tz:+ballArcTgtZ.toFixed(2),dur:+ballArcDur.toFixed(3),ri:passTargetMesh===hero?21:_pl795.findIndex(pp=>pp&&pp.mesh===passTargetMesh),px:P.playerX,py:P.playerY,q:P.hlQuality});}catch(_e795){}}
+            if(t==="pass"&&typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{const _s795=sr.current._p795||{};const W=(window.__CPM_PASS795=window.__CPM_PASS795||[]);const _pl795=sr.current.players||[];const _c798=[];_pl795.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(pp&&pp.mesh&&src&&src.team==="home"&&!src.gk)_c798.push([ii,+pp.mesh.position.x.toFixed(2),+pp.mesh.position.z.toFixed(2),+(+pp.mesh._tx798).toFixed(2),+(+pp.mesh._tz798).toFixed(2),+(+pp.mesh._ctx).toFixed(2),+(+pp.mesh._ctz).toFixed(2),src.x,src.y,pp.mesh._frz685?+pp.mesh._frz685.x.toFixed(2):null,pp.mesh._frz685?+pp.mesh._frz685.z.toFixed(2):null,pp.mesh._b798?+pp.mesh._b798.x.toFixed(2):null,pp.mesh._b798?+pp.mesh._b798.z.toFixed(2):null,pp.mesh._w798||null]);});if(W.length<200)W.push({c798:_c798,ht:+(performance.now()).toFixed(0),k:P.hlSitKey,bx:+(+_s795.bx).toFixed(2),bz:+(+_s795.bz).toFixed(2),rz:+(+_s795.rz).toFixed(4),tx:+ballArcTgtX.toFixed(2),tz:+ballArcTgtZ.toFixed(2),dur:+ballArcDur.toFixed(3),ri:passTargetMesh===hero?21:_pl795.findIndex(pp=>pp&&pp.mesh===passTargetMesh),px:P.playerX,py:P.playerY,q:P.hlQuality});}catch(_e795){}}
             if(t==="pass"&&P.hlSuccess!==true&&sr.current._int10){const _i10=sr.current._int10;const _need=_i10.d/8+0.12;/* [7.999.10] l'intercettore ci arriva correndo, non volando */
               if(ballArcDur<_need)ballArcDur=Math.min(1.6,_need);
               if(_i10.m)_i10.m._slideSpd10={v:Math.max(2.5,_i10.d/Math.max(0.2,ballArcDur-0.05)),sk:P.hlSitKey};
@@ -26956,8 +26974,8 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           /* [giro 424] il ricevente della scena di passaggio arriva sul suo punto nello STESSO stacco nero dell'apertura che sposta l'eroe (teatro),
              non correndo per tutta la lettura: misurato al 69' (s12), 14 u di corsa a 1,5 u ogni 0,25 s, fuori dal quadro fino alla scelta. */
           if(!_doSnap&&_pt31&&_pt31.n424&&P.matchPhase==='hl_intro'&&_asIfPlay){let _nero=false;try{_nero=(performance.now()-_CUT471.at)<Math.max(300,_CUT471.dur||0);}catch(_e){}
-            const _sx=G2X(_pt31.x),_sz=G2Z(_pt31.y);if(_nero&&Math.hypot(pp.mesh.position.x-_sx,pp.mesh.position.z-_sz)>3){pp.mesh.position.x=_sx;pp.mesh.position.z=_sz;pp.mesh._ctx=_sx;pp.mesh._ctz=_sz;pp.mesh._vx=0;pp.mesh._vz=0;pp.mesh._px=_sx;pp.mesh._pz=_sz;continue;}}
-          if(_doSnap){const _sx=_pt31?G2X(_pt31.x):G2X(clamp(t.x+(t.rx||0),2,98)),_sz=_pt31?G2Z(_pt31.y):G2Z(clamp(t.y+(t.ry||0),2,98));pp.mesh.position.x=_sx;pp.mesh.position.z=_sz;pp.mesh._ctx=_sx;pp.mesh._ctz=_sz;pp.mesh._vx=0;pp.mesh._vz=0;pp.mesh._px=_sx;pp.mesh._pz=_sz;continue;}// FREEZE #2: snap in posizione all'avvio (poi fermo)
+            const _sx=G2X(_pt31.x),_sz=G2Z(_pt31.y);if(_nero&&Math.hypot(pp.mesh.position.x-_sx,pp.mesh.position.z-_sz)>3){if(_CPM_TEST)pp.mesh._w798='n424';pp.mesh.position.x=_sx;pp.mesh.position.z=_sz;pp.mesh._ctx=_sx;pp.mesh._ctz=_sz;pp.mesh._vx=0;pp.mesh._vz=0;pp.mesh._px=_sx;pp.mesh._pz=_sz;continue;}}
+          if(_doSnap){const _sx=_pt31?G2X(_pt31.x):G2X(clamp(t.x+(t.rx||0),2,98)),_sz=_pt31?G2Z(_pt31.y):G2Z(clamp(t.y+(t.ry||0),2,98));if(_CPM_TEST)pp.mesh._w798='snap';pp.mesh.position.x=_sx;pp.mesh.position.z=_sz;pp.mesh._ctx=_sx;pp.mesh._ctz=_sz;pp.mesh._vx=0;pp.mesh._vz=0;pp.mesh._px=_sx;pp.mesh._pz=_sz;continue;}// FREEZE #2: snap in posizione all'avvio (poi fermo)
           /* [7.402.0 — revocato il taglio per-uomo indiscriminato: strappava via il compagno della consegna. */
           /* [7.405.0 codice 001 — direttiva PO: «il compagno ad inizio scena deve avere il pallone TRA I
              PIEDI», niente residui] LA COLLA DEL BATTITORE, stavolta DIMOSTRATA. Il tracciante mirato (tre
@@ -26997,7 +27015,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
             if(_ss405&&_src405&&_src405._taker402&&((typeof window!=='undefined'&&window.__CPM_NO_SPOT266)||_ss405.taker===i)){/* [giro 43 PO-266] solo il battitore piazzato per questa scena (src/15) */
               const _sx5=G2X(clamp(_ss405.x,2,98)),_sz5=G2Z(clamp(_ss405.y,2,98));
               if(Math.hypot(_sx5-pp.mesh.position.x,_sz5-pp.mesh.position.z)>1.5){
-                pp.mesh.position.x=_sx5;pp.mesh.position.z=_sz5;pp.mesh._ctx=_sx5;pp.mesh._ctz=_sz5;pp.mesh._vx=0;pp.mesh._vz=0;pp.mesh._px=_sx5;pp.mesh._pz=_sz5;if(_g286)pp.mesh._frz685=null;continue;}
+                if(_CPM_TEST)pp.mesh._w798='s5';pp.mesh.position.x=_sx5;pp.mesh.position.z=_sz5;pp.mesh._ctx=_sx5;pp.mesh._ctz=_sz5;pp.mesh._vx=0;pp.mesh._vz=0;pp.mesh._px=_sx5;pp.mesh._pz=_sz5;if(_g286)pp.mesh._frz685=null;continue;}
               _tk286=true;}
             /* [giro 375 PO-637] LA BARRIERA E' SCHIERATA QUANDO SI LEGGE LA SCENA. Misurato (misura-375, teatro acceso, GLB): nelle fasi di
                lettura il congelamento tiene i corpi dove la scena li ha trovati, cioe' sulla linea difensiva (gi81: corpi a 15-30 m dal
@@ -27007,7 +27025,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
               if(!(typeof window!=='undefined'&&window.__CPM_NO_G375)&&_w375&&_w375.k===P.hlSitKey&&_t375&&_t375.mur72&&(P.hlType==="freekick"||P.hlSetPiece==="freekick")){
                 const _sx375=G2X(_w375.x),_sz375=G2Z(_w375.y);_tk286=true;
                 if(Math.hypot(_sx375-pp.mesh.position.x,_sz375-pp.mesh.position.z)>0.3){
-                  pp.mesh.position.x=_sx375;pp.mesh.position.z=_sz375;pp.mesh._ctx=_sx375;pp.mesh._ctz=_sz375;pp.mesh._vx=0;pp.mesh._vz=0;pp.mesh._px=_sx375;pp.mesh._pz=_sz375;pp.mesh._frz685=null;}}}}
+                  if(_CPM_TEST)pp.mesh._w798='s375';pp.mesh.position.x=_sx375;pp.mesh.position.z=_sz375;pp.mesh._ctx=_sx375;pp.mesh._ctz=_sz375;pp.mesh._vx=0;pp.mesh._vz=0;pp.mesh._px=_sx375;pp.mesh._pz=_sz375;pp.mesh._frz685=null;}}}}
           if(pp.mesh._mIdx==null)pp.mesh._mIdx=i;/* [7.198.0 S5] indice stabile: da qui derivano punta/spunto/prontezza del singolo giocatore */
           const _i143=(_sw219&&_sw219[i]!=null)?_sw219[i]:i;/* [giro 17 PO-123] l'indice logico dietro questa mesh (lo scambio _sw219 mette in scena il difensore nominato) */
           /* [giro 17 PO-123/PO-143 «difensori che pressano». Rosso __CPM_NO_MARCA143] MISURATO (sonda pressing-143-flusso, teatro acceso): il motore
@@ -27070,9 +27088,9 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
                    moltiplicato per _k286, chi ha il pallone resta fermo. */
                 const _f147=(now*0.0016)+_F685.ph,_sn147=Math.sin(_f147)*_k286;
                 const _cs334=(typeof window!=='undefined'&&window.__CPM_NO_G334)?0:Math.cos(_f147)*0.5*_k286*((i%2)?1:-1);
-                pp.mesh.position.x=_F685.x+_ux*1.0*_sn147-_uz*_cs334;pp.mesh.position.z=_F685.z+_uz*1.0*_sn147+_ux*_cs334;}
+                if(_CPM_TEST)pp.mesh._w798='frz147';pp.mesh.position.x=_F685.x+_ux*1.0*_sn147-_uz*_cs334;pp.mesh.position.z=_F685.z+_uz*1.0*_sn147+_ux*_cs334;}
               else{
-              pp.mesh.position.x=_F685.x+Math.sin(_t685)*0.30*_k286;
+              if(_CPM_TEST)pp.mesh._w798='frz685';pp.mesh.position.x=_F685.x+Math.sin(_t685)*0.30*_k286;
               pp.mesh.position.z=_F685.z+Math.cos(_t685*0.83)*0.22*_k286;}
             }
             /* [giro 418, riparazione del treno 7.999.218 — rosso __CPM_NO_G418] SU PUNIZIONE NESSUN AVVERSARIO FUORI DALLA BARRIERA STA PIU' VICINO
@@ -27086,9 +27104,9 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
               if(_s418.team==='away'&&!_s418.gk&&!(_w418&&_w418.k===P.hlSitKey)){
                 const _dx418=pp.mesh.position.x-bx,_dz418=pp.mesh.position.z-bz,_d418=Math.hypot(_dx418,_dz418);
                 if(_d418<10.15){const _u418=_d418>0.01?1/_d418:0;const _ex418=_d418>0.01?_dx418*_u418:1,_ez418=_d418>0.01?_dz418*_u418:0;
-                  pp.mesh.position.x=bx+_ex418*10.15;pp.mesh.position.z=bz+_ez418*10.15;}}}
+                  if(_CPM_TEST)pp.mesh._w798='418';pp.mesh.position.x=bx+_ex418*10.15;pp.mesh.position.z=bz+_ez418*10.15;}}}
             continue;}// FREEZE #2: off-ball fermi (ma rivolti alla palla) durante la fase di lettura
-          if(pp.mesh._frz685)pp.mesh._frz685=null;/* [7.685.0] fuori dalla lettura la base del respiro si butta: tenerla vorrebbe dire far ripartire la prossima attesa da un punto vecchio */
+          if(pp.mesh._frz685){if(_CPM_TEST)pp.mesh._b798={x:pp.mesh._frz685.x,z:pp.mesh._frz685.z};pp.mesh._frz685=null;}/* [7.685.0] fuori dalla lettura la base del respiro si butta: tenerla vorrebbe dire far ripartire la prossima attesa da un punto vecchio */
           {const _q850=_pt31?{x:_pt31.x,y:_pt31.y,gk:false}:(_ci850===i||_ch850===i)?(P.allPlayers||[])[i]:(_mk143?{x:_mk143.x,y:_mk143.y,gk:false}:null);/* [giro 31] il portatore della scena difensiva sul suo punto *//* [giro 17 PO-123] il marcatore del motore va sul suo punto (_mk143), come il portatore */
            if(_q850&&_q850.x!=null&&!_q850.gk){pp.mesh._port850=true;animOne(pp.mesh,G2X(clamp(+_q850.x,2,98)),G2Z(clamp(+_q850.y,2,98)),aDt,ak,bx,bz);}/* [7.850.0] il portatore: punto logico, niente offset */
            else{pp.mesh._port850=false;const _r42=(pp.mesh._rea42&&pp.mesh._rea42.k===P.hlSitKey&&isResult&&!(typeof window!=='undefined'&&window.__CPM_NO_REAZ252))?pp.mesh._rea42:null;/* [PO-252/8 giro 42] reazione di movimento */
