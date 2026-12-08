@@ -54,31 +54,63 @@ const leggi = () => page.evaluate(() => {
   } catch (e) { return { err: String(e).slice(0, 90) }; }
 });
 
+/* [giro 774] la fila delle finestre (_fila23) tiene dietro le scene del procuratore finche' c'e' un «impulso della settimana» aperto: la sonda lo congeda come il giocatore */
+const congedaImpulsi = async () => {
+  if (process.env.CPM_NO_G774) return; /* braccio ROSSO (giro 774): la sonda di prima, che non congeda le finestre davanti alle scene del procuratore */
+  /* una finestra aperta = uno strato fisso che copre quasi tutto lo schermo e contiene dei bottoni; si congeda con la risposta
+     «rimanda» se c'e', altrimenti con l'ultimo bottone (la piu' prudente). Il segnale e' la pagina stessa: «chiudi prima la finestra aperta» */
+  for (let k = 0; k < 12; k++) {
+    const chiuso = await page.evaluate(() => {
+      const W = innerWidth, H = innerHeight;
+      const strati = [...document.querySelectorAll('div')].filter(e => {
+        const cs = getComputedStyle(e); if (cs.position !== 'fixed') return false;
+        const r = e.getBoundingClientRect(); return r.width >= W * 0.8 && r.height >= H * 0.8 && e.querySelector('button') && !/Dimmi sinceramente|Il primo incontro/.test(e.innerText || ''); /* le scene del procuratore non si congedano: sono quelle che si provano */
+      });
+      if (!strati.length) return false;
+      const bs = [...strati[strati.length - 1].querySelectorAll('button')];
+      const rim = bs.find(b => /Rimanda a dopo|Più tardi|Piu' tardi|Non ora|Sto bene così|Rimandiamo/.test(b.textContent || ''));
+      (rim || bs[bs.length - 1]).click(); return true;
+    });
+    if (!chiuso) break; await sleep(500);
+  }
+};
+
 const issues = [], tappe = [];
 let s0 = await leggi();
 if (s0.err) { issues.push('lo stato del procuratore non e\' leggibile: ' + s0.err); }
 console.log(`partenza: S${s0.s} W${s0.w} · agente=${s0.hasAgent}`);
 
 let visto = { hint: null, ingaggio: null, checkin: null, init: null };
-for (let iter = 0; iter < 150; iter++) {
+for (let iter = 0; iter < (process.env.CPM_NO_G774 ? 40 : 150); iter++) {/* il braccio rosso non ha bisogno di tutta la carriera */
   const st = await leggi();
   if (st.err) break;
   /* 1) il REMINDER deve arrivare: l'Eroe puo' permetterselo e non ha nessuno */
   if (st.hint && !visto.hint) { visto.hint = `S${st.s}W${st.w} (${st.hint})`; tappe.push(`reminder → ${visto.hint}`);
     /* 2) l'INGAGGIO passa dalla scena, come nel gioco vero: si clicca */
-    const ok = await page.evaluate(() => {
-      const btn = [...document.querySelectorAll('button')].find(b => /Ingaggia/i.test(b.textContent || ''));
-      if (!btn) return 'nessun bottone Ingaggia'; btn.click(); return true;
-    });
+    /* [giro 774] la fila delle finestre del gioco (_fila23) tiene dietro la scena d'ingaggio finche' c'e' un
+       «impulso della settimana» aperto: la sonda lo congeda come farebbe il giocatore, poi ingaggia */
+    /* [giro 774] si ritenta: congeda gli impulsi, clicca «Ingaggia ·», attende la scena (un evento, non un tempo) */
+    let ok = 'nessun bottone Ingaggia';
+    for (let t = 0; t < 6; t++) {
+      await congedaImpulsi();
+      ok = await page.evaluate((rosso) => {
+        const btn = [...document.querySelectorAll('button')].find(b => (rosso ? /Ingaggia/i : /^\s*Ingaggia\s*·/).test(b.textContent || '')); /* solo il tasto del procuratore: /Ingaggia/ largo agganciava il riquadro del nutrizionista */
+        if (!btn) return 'nessun bottone Ingaggia'; btn.click(); return true;
+      }, !!process.env.CPM_NO_G774);
+      if (ok !== true) break;
+      const aperta = await page.waitForFunction(() => /Il primo incontro/.test(document.body.innerText), { timeout: 4000 }).then(() => true).catch(() => false);
+      if (aperta) break;
+    }
     if (ok !== true) issues.push('il reminder e\' comparso ma non e\' cliccabile: ' + ok);
     else {
-      await sleep(500);
+      /* [giro 774] si attende l'evento (la scena aperta), mai un tempo fisso: sul banco la finestra arriva dopo ~1 s */
+      await page.waitForFunction(() => /Il primo incontro/.test(document.body.innerText), { timeout: 8000 }).catch(() => {});
       const amb = await page.evaluate(() => {
         const bs = [...document.querySelectorAll('button')].filter(b => /vincere|giocare|guadagnare|crescere|nome|Nazionale|straniero|legato|Champions/i.test(b.textContent || ''));
         if (!bs.length) return 'nessuna ambizione proposta'; bs[0].click(); return (bs[0].textContent || '').slice(0, 30);
       });
       if (typeof amb === 'string' && amb.indexOf('nessuna') === 0) issues.push('la scena d\'ingaggio non propone ambizioni');
-      await sleep(400);
+      await page.waitForFunction(() => [...document.querySelectorAll('button')].some(x => /Firma/i.test(x.textContent || '')), { timeout: 6000 }).catch(() => {});
       const firm = await page.evaluate(() => {
         const b = [...document.querySelectorAll('button')].find(x => /Firma/i.test(x.textContent || ''));
         if (!b) return 'nessun bottone Firma'; b.click(); return true;
@@ -94,6 +126,13 @@ for (let iter = 0; iter < 150; iter++) {
   /* 3) il CONFRONTO deve arrivare, dopo mesi e non subito */
   if (st.checkin && !visto.checkin) {
     visto.checkin = `S${st.s}W${st.w}`; tappe.push(`confronto → ${visto.checkin}`);
+    /* [giro 774] davanti al confronto possono esserci altre finestre (verifica trimestrale, impulso): si congedano come farebbe il giocatore («Rimanda a dopo»), finche' la domanda del procuratore non e' a schermo */
+    for (let k = 0; k < 8; k++) {
+      await congedaImpulsi();
+      if (await page.waitForFunction(() => /Dimmi sinceramente/.test(document.body.innerText), { timeout: 2500 }).then(() => true).catch(() => false)) break;
+      await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /Rimanda a dopo/.test(x.textContent || '')); if (b) b.click(); });
+      await sleep(400);
+    }
     const r = await page.evaluate(() => {
       const b = [...document.querySelectorAll('button')].find(x => /Sto benissimo|piu' importante|più importante|guardarci intorno|cambiare completamente/i.test(x.textContent || ''));
       if (!b) return 'nessuna risposta proposta'; b.click(); return true;
