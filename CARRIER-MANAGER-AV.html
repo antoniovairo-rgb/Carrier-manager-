@@ -55398,7 +55398,14 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
            indicatore di linea «CAMPIONI» acceso sul muso, filetti di livrea.
        Rosso window.__CPM_NO_G705 = comportamento di prima. Testimone __CPM_PARATA.g705. Guardiano npm run parata-705. */
     const _g705=!(typeof window!=='undefined'&&window.__CPM_NO_G705)&&_N23;const pannelli705=[],rails705=[],tif705=[];
+    const _g838=!(typeof window!=='undefined'&&window.__CPM_NO_G838);/* [giro 838 PO-655] eroe e saluti della parata: vedi la regia (4a inquadratura) e la vita dell'eroe nel ciclo. Rosso __CPM_NO_G838 = parata di prima */
     const FESTA705=['rohr-fist-up-cheering','rohr-standing-clapping','rohr-hands-up-swaying','rohr-pointing-up-cheering','rohr-clap-twice-hand-up','rohr-clapping-hands-up','rohr-standing-selfie'];
+    /* [giro 838 PO-655 «il saluto dei giocatori ai tifosi non e' naturale»] MISURATO sulle clip (mani rispetto alla testa, 60 campioni per clip):
+       i tre «applausi» (clapping-hands-up, standing-clapping, clapping-and-agree) non battono mai le mani: restano a 16-24 cm l'una
+       dall'altra e si muovono meno di 1,5 cm, cioe' mani ferme davanti al viso o al petto per tutta la parata; il «selfie» tiene in
+       alto una mano che non regge niente (il pacchetto non ha telefono) e si muove 4 cm. Sul tetto restano solo i saluti che salgono
+       sopra la testa e si muovono davvero: braccia su che ondeggiano, pugno, indice al cielo, battuta e mano su, mani alte. */
+    const FESTA838=['rohr-fist-up-cheering','rohr-clap-twice-hand-up','rohr-hands-up-swaying','rohr-pointing-up-cheering','rohr-hands-up-looking-up'];
     const TIFO705=['rohr-standing-clapping','rohr-fist-up-cheering','rohr-hands-up-swaying','rohr-clapping-hands-up','rohr-clap-twice-hand-up','rohr-pointing-up-cheering','rohr-hands-up-looking-up','rohr-swaying-arms','rohr-standing-selfie'];
     scene.add(new THREE.AmbientLight(0xffffff,_N23?0.42:0.78));
     scene.add(new THREE.HemisphereLight(0xffd9b0,0x2a3350,_N23?0.7:0.55));
@@ -55726,7 +55733,7 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
                 for(let k=0;k<=40;k++){const tt=clip.duration*k/40;act.time=tt;mx.update(0);av.updateMatrixWorld(true);hd.getWorldPosition(va);let m=1e9;for(const h of hs){h.getWorldPosition(vb);m=Math.min(m,vb.y-va.y);}if(m>best){best=m;apice=tt;}}
                 try{if(window.__CPM_PARATA)window.__CPM_PARATA.apice23=+(apice/clip.duration).toFixed(3);}catch(_e){}}}catch(_e){}}
           av._cg23={mx,act,d:clip.duration,ph:R(i*11)*6.28,sp:1.6+R(i*5)*1.2,eroe};men.push(av);if(eroe)eroe23=av;
-          if(!eroe&&rohr705){try{const nm=FESTA705[(i-1+(((club&&club.id)||'x').length))%FESTA705.length],rc=(rohr705.animations||[]).find(c=>c&&c.name===nm);
+          if(!eroe&&rohr705){try{const _F838=_g838?FESTA838:FESTA705,nm=_F838[(i-1+(((club&&club.id)||'x').length))%_F838.length],rc=(rohr705.animations||[]).find(c=>c&&c.name===nm);
             if(rc){act.stop();ia.stop();const ra=mx.clipAction(rc);ra.play();ra.time=R(i*17)*rc.duration;ra.timeScale=0.82+R(i*23)*0.3;mx.update(0);Object.assign(av._cg23,{act:ra,d:rc.duration,loop705:true,clip705:nm});}}catch(_e){}}/* [giro 705] un'esultanza vera, che scorre */
           if(eroe){av._alt192=_alt431(i);try{av.traverse(o=>{if(!o.isBone)return;if(o.name==='head')av._testa192=o;if(o.name==='upperarm_l')av._uaL=o;if(o.name==='upperarm_r')av._uaR=o;if(o.name==='lowerarm_l')av._laL=o;if(o.name==='lowerarm_r')av._laR=o;if(o.name==='hand_l')av._hdL=o;if(o.name==='hand_r')av._hdR=o;});}catch(_e){}}
           if(eroe&&po192){try{const _vc=(po192.animations||[]).find(c=>c&&c.name==='mx-victory');if(_vc){act.stop();ia.stop();const _va=mx.clipAction(_g705?new THREE.AnimationClip(_vc.name+'-705',_vc.duration,_vc.tracks.filter(t=>!/^root\./.test(t.name))):_vc);/* [giro 705] senza le tracce root.*: legate al corpo intero, lo portavano a quota 0 dentro il pullman */_va.play();_va.paused=true;_va.time=_vc.duration*0.45;mx.update(0);av._cg23.act=_va;av._cg23.d=_vc.duration;av._cg23.vit192=_vc.duration*0.45;}}catch(_e){}}}
@@ -55824,6 +55831,8 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
          sta coi suoi margini. */
       _g705?{p:[-17.5,3.3,33],a:[1,5.0,-2]}:_N23?{p:[20.6,11,17.7],a:[-1.2,5.8,0]}:{p:[20.6,5.3,17.7],a:[-1.2,5.8,0]},/* [giro 705] dal marciapiede, in mezzo alla gente: il pullman ARRIVA (muso a +z) coi tifosi davanti alla lente (i tifosi ora sono persone) *//* [24/09 POC] dall'alto delle teste: a 5,3 la folla vicina alla lente riempiva il quadro di sagome enormi */   /* laterale dalla folla: il pullman passa, la squadra saluta sopra la spalla della gente */
       _N23?{p:[-5.5,7.4,19],a:[0,6.2,4.5]}:{p:[-6,13.5,-24],a:[0,4.8,10]},     /* [24/09 POC] bassa frontale sul tetto: l'eroe con la coppa e la squadra (la vecchia «alta da dietro» tagliava tutto) */
+      ...((_g705&&_g838)?[{p:[1.8,8.7,10.0],a:[0,7.5,5.0]}]:[]),/* [giro 838 PO-655 «l'eroe non e' naturale»] PRIMO PIANO DELL'EROE col trofeo: misurato (parata-838) nelle tre inquadrature di prima
+         l'eroe non superava 0,116 dell'altezza del quadro e su due era un omino fra gli altri; qui sta a ~0,3, il piu' grande del tetto, viso e trofeo leggibili */
     ];
     const SHOT_T=7.5,BLEND=1.6;const _v23a=new THREE.Vector3(),_v23b=new THREE.Vector3();/* vettori riusati: zero allocazioni per fotogramma */
     let raf=0,alive=true,t0=performance.now(),tPrev=t0;
@@ -55845,6 +55854,7 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
       bus.position.y=Math.sin(el2*1.7)*0.06;bus.rotation.z=Math.sin(el2*1.1)*0.008;
       wheels.forEach(w=>{w.rotation.x+=SPEED*dt/1.05;});/* [7.469.0] con l'asse ruota su x, avanzare verso +z vuol dire rotazione CRESCENTE: col segno vecchio le ruote giravano al contrario del moto — coerenti con la marcia indietro, non col rotolamento */
       if(eroe23)alzataRipristina(eroe23);/* [alzata] gli angoli d'ingresso prima della clip */
+      if(eroe23&&_g838){const _s838=Math.sin(el2*0.70);eroe23.rotation.y=0.5*Math.sign(_s838)*Math.pow(Math.abs(_s838),0.6);cup.rotation.y=eroe23.rotation.y;}/* il trofeo si volta con lui: fermo, una mano arrivava tesa e l'altra piegata (alzata-trofeo: gomiti 170/137) *//* [giro 838 PO-655] l'eroe non resta impalato verso la camera: mostra il trofeo ora a un lato della via ora all'altro (±29 gradi, sosta sui lati, periodo ~9 s). Assoluto, mai accumulato */
       men.forEach(m=>{const c=m._cg23;if(!c)return;if(c.loop705){c.mx.update(dt);try{const B=_ossa23(m);if(typeof _corrPostura23==='function')_corrPostura23(B);if(typeof _spalle146==='function')_spalle146(B);}catch(_e){}return;}const a=c.apice||c.d*0.34;c.act.time=c.eroe?a:Math.max(0,a-c.d*(0.05+0.05*Math.sin(el2*c.sp+c.ph)));c.mx.update(dt);
         try{if(typeof _corrPostura23==='function')_corrPostura23(_ossa23(m));}catch(_e){}});
       if(eroe23&&eroe23._mani23&&eroe23._mani23.length===2){try{eroe23.updateMatrixWorld(true);_v23a.set(0,0,0);eroe23._mani23[0].getWorldPosition(_v23a);eroe23._mani23[1].getWorldPosition(_v23b);_v23a.add(_v23b).multiplyScalar(0.5);bus.worldToLocal(_v23a);
