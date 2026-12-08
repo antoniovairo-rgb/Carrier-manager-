@@ -64,11 +64,13 @@ Riga nella MAPPA: src/15. Prima stesura col confronto fra due mediane globali: v
 | bordo-752 | ✓ verde ×1,06 (4 coppie) · V2 ✓ · V3 ✓ · rosso ×1,42 (5 coppie), 3 veli sopra il campo |
 | mappa-unica | ✓ |
 | giro bordo-752 + 17 sentinelle | ✓ 18/18 verdi (bordo-752 370 s, partita-vera, career-critical, save-compat, replay, battito-264, griglia-mobile, design-system, …) |
-| lentezza-540 sul banco | LENTEZZA752_ESITO |
+| lentezza-540 sul banco (4 CPU) | ✓ PC 17→17 ms ×1 · s/minuto ×1,28 · telefono ×1 · s/minuto ×1,1 · rosso cade ×3,73 (32 sfocature). Nota: a 4 CPU il fotogramma è inchiodato a 17 ms, quindi questo verde non dice nulla sul difetto del runner |
+| trenino del giro su GitHub (corsa 47990360179, commit f57c11eb) | **non giudicato**: piano 155 guardiani (bordo-752 scelto, lentezza-540 fra i rimandati al treno grande), ma «posti 0, occupate 18» → nessuna parte partita, esito «success» vuoto |
 
 ## Cosa resta aperto
-- **Il runner non l'ho ancora visto**: il push di questo ramo fa partire il trenino del giro; lì si vedrà se il braccio PC di
-  lentezza-540 torna sotto 1,5. Non posso confermarlo prima. La finestra del momentum alto non è l'unica cosa che può separare
+- **Il runner non l'ha ancora giudicato**: il trenino del giro è partito ma non aveva macchine libere (18 su 18 occupate) e in ogni caso
+  rimandava lentezza-540 al treno grande. Se il braccio PC torni sotto 1,5 sul runner lo dirà il primo treno grande dopo l'unione:
+  non posso confermarlo prima. La finestra del momentum alto non è l'unica cosa che può separare
   «primi 8» e «ultimi 8» minuti su una macchina più lenta.
 - Il velo DOM resta nelle scene 3D: lì il 3D domina il fotogramma e lentezza-540 non giudica gli highlight; se serve, stessa cura
   dentro il disegno 3D (giro a parte).
