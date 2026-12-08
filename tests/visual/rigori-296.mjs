@@ -73,7 +73,7 @@ if (PARTI.includes('A')) {
 /* ---------- B ---------- */
 const CORSE = { B1: { tel: true, tocco: true, trasferta: false }, B2: { tel: true, tocco: false, trasferta: true }, B3: { tel: false, trasferta: false }, B4: { tel: false, trasferta: true },
   B5: { tel: true, tocco: false, trasferta: true, rosso: true }, B6: { tel: false, trasferta: true, salta: true },
-  B7: { tel: true, tocco: false, trasferta: true, rosso500: true } };/* [giro 500 PO-718] B7 = B2 con __CPM_NO_G500B: la regola del giro 203 torna solo-tocco e, coi comandi della testata 475, a 375 col mouse i nomi restano con 20 px → sigla doppia (misurato: «NRZ NRZ» 12 letture su 12 sulla 7.999.221) */
+  B7: { tel: true, tocco: false, trasferta: true, rosso500: true, flag: '__CPM_NO_G500B,__CPM_NO_G783' }, B8: { tel: true, tocco: false, trasferta: true, rosso783: true, flag: '__CPM_NO_G783' } };/* [giro 783 PO-1016] B7 prova la regola 500 sulla base di prima del 783 (senza, «Nerazzurri» entra anche senza la regola 500); B8 = B2 con __CPM_NO_G783: torna «NRZ NRZ» (misurato 6 letture su 12 su main) *//* [giro 500 PO-718] B7 = B2 con __CPM_NO_G500B: la regola del giro 203 torna solo-tocco e, coi comandi della testata 475, a 375 col mouse i nomi restano con 20 px → sigla doppia (misurato: «NRZ NRZ» 12 letture su 12 sulla 7.999.221) */
 const leggiStriscia = (pg) => pg.evaluate(() => { const ph = window.__CPM_PHASE && window.__CPM_PHASE();
   const els = [...document.querySelectorAll('[data-cpm="barra"] [data-cpm="barra-nome-182"]')].filter(e => e.getBoundingClientRect().width > 0);
   return { ph, nomi: els.map(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0); const rg = document.createRange(); rg.selectNodeContents(e); const tw = rg.getBoundingClientRect().width;
@@ -82,7 +82,7 @@ const leggiStriscia = (pg) => pg.evaluate(() => { const ph = window.__CPM_PHASE 
 async function stabile(pg) { let a = await leggiStriscia(pg); for (let k = 0; k < 6; k++) { await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); const b = await leggiStriscia(pg); if (JSON.stringify(a) === JSON.stringify(b)) return b; a = b; } return null; }
 async function corsaB(id) { const c = CORSE[id]; const vp = c.tel ? { width: 375, height: 667 } : { width: 1366, height: 768 };
   const ctx = await browser.newContext({ viewport: vp, hasTouch: !!c.tocco, isMobile: !!c.tocco });
-  const pg = await apriLotteria296(ctx, port, { trasferta: c.trasferta, rosso: !!c.rosso, viewport: vp, club: PROVA.club, flag: c.rosso500 ? '__CPM_NO_G500B' : null });
+  const pg = await apriLotteria296(ctx, port, { trasferta: c.trasferta, rosso: !!c.rosso, viewport: vp, club: PROVA.club, flag: c.flag || null });
   const letture = { shootout: [], ceremony: [] }; const tS = Date.now(); let saltato = false;
   for (;;) { const ph = await pg.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE());
     if (ph !== 'shootout' && ph !== 'ceremony') break; if (Date.now() - tS > 300000) break;
@@ -116,7 +116,7 @@ function giudicaStriscia(r) { const p = [];
     if (dop.length) p.push(`striscia in ${f}: sigla doppia «${dop[0].stemma} ${dop[0].t}» in ${dop.length} letture su ${tutti.length}`); }
   return p; }
 if (PARTI.includes('B')) {
-  const corse = (process.env.CPM_CORSE296 || 'B1,B2,B3,B4,B5,B6,B7').split(',');
+  const corse = (process.env.CPM_CORSE296 || 'B1,B2,B3,B4,B5,B6,B7,B8').split(',');
   for (const id of corse) { const r = await corsaB(id); const c = CORSE[id];
     const strTxt = c.tel ? ['shootout', 'ceremony'].map(f => f + ': ' + [...new Set(r.letture[f].map(L => L.map(x => `${x.stemma}|${x.t}${x.tagliato ? ' TAGLIATO' : ''}${x.doppia ? ' DOPPIA' : ''}`).join(' · ')))].join(' / ')).join(' — ') : '';
     console.log(`${id} ${JSON.stringify({ tel: !!c.tel, tocco: !!c.tocco, trasferta: c.trasferta, rosso: !!c.rosso, salta: !!c.salta })}: durata ${r.testimone ? r.testimone.durataMs : null} ms (registro della pagina ${r.durataMs} ms), dopo ${r.dopo}, testimone ${JSON.stringify(r.testimone)}${strTxt ? ' | striscia ' + strTxt : ''}`);
@@ -128,6 +128,9 @@ if (PARTI.includes('B')) {
     else if (c.rosso500) { /* B7: senza la regola del giro 500 la sigla doppia torna (in serie o in cerimonia); la durata resta giudicata verde */
       pd.forEach(x => g.push(`${id} (rosso 500): ${x}`));
       if (!ps.some(x => /sigla doppia/.test(x))) g.push(`${id} rosso: il difetto non si vede (nessuna sigla doppia col rosso __CPM_NO_G500B) ${JSON.stringify(ps)}`); }
+    else if (c.rosso783) { /* B8: senza la correzione del giro 783 la sigla doppia torna */
+      pd.forEach(x => g.push(`${id} (rosso 783): ${x}`));
+      if (!ps.some(x => /sigla doppia/.test(x))) g.push(`${id} rosso: il difetto non si vede (nessuna sigla doppia col rosso __CPM_NO_G783) ${JSON.stringify(ps)}`); }
     else if (c.salta) { /* B6: la misura della durata deve cadere */
       if (!(r.testimone && r.testimone.durataMs != null && r.testimone.durataMs < 17000 && r.testimone.chi === 'salta' && pd.some(x => /< 17\.000/.test(x)))) g.push(`${id} rosso: la cerimonia saltata a 3 s non fa cadere la misura (durata ${r.durataMs}, chi ${r.testimone && r.testimone.chi})`); }
     else { pd.forEach(x => g.push(`${id} verde: ${x}`)); ps.forEach(x => g.push(`${id} verde: ${x}`)); }
