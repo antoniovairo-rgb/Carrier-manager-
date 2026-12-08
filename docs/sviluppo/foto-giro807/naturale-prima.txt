@@ -1,0 +1,31 @@
+corsa  1 · richieste 4 · ritardo massimo 621 ms · PERSE 0 · «persa» del 792 0 · scatti 2 · scoperti 0 · forzati 0
+corsa  2 · richieste 4 · ritardo massimo 722 ms · PERSE 0 · «persa» del 792 0 · scatti 2 · scoperti 0 · forzati 0
+corsa  3 · richieste 7 · ritardo massimo 588 ms · PERSE 0 · «persa» del 792 0 · scatti 4 · scoperti 0 · forzati 0
+corsa  4 · richieste 5 · ritardo massimo 669 ms · PERSE 0 · «persa» del 792 0 · scatti 2 · scoperti 0 · forzati 0
+corsa  5 · richieste 4 · ritardo massimo 579 ms · PERSE 0 · «persa» del 792 0 · scatti 2 · scoperti 0 · forzati 0
+corsa  6 · richieste 6 · ritardo massimo 767 ms · PERSE 1 · «persa» del 792 0 · scatti 3 · scoperti 0 · forzati 0
+      {"e":"req","t":11340,"d":1200}
+      {"e":"req","t":11348,"d":340}
+      {"e":"com","t":12115,"k":1796746809860,"d":340}
+      {"e":"req","t":12137,"d":1200}
+      {"e":"com","t":12357,"k":1796746810649,"d":1200}
+      {"e":"null","t":13676,"k":1796746810649}
+      {"e":"req","t":44592,"d":817}
+      {"e":"com","t":44742,"k":1796746843104,"d":817}
+      {"e":"req","t":45607,"d":708,"persa":"spenta"}
+      {"e":"null","t":45765,"k":1796746843104}
+      {"e":"com","t":45765,"k":1796746844118,"d":708}
+      {"e":"req","t":45782,"d":666}
+      {"e":"com","t":45944,"k":1796746844294,"d":666}
+      {"e":"null","t":46804,"k":1796746844294}
+      {"e":"req","t":47425,"d":817}
+      {"e":"com","t":47604,"k":1796746845937,"d":817}
+      {"e":"null","t":48658,"k":1796746845937}
+      cam792 {"k":20006,"ph":"hl_choose","src":"scena","so":1,"d":21.4,"op":1,"ag":167,"dur":817,"att":305,"r":0,"fd":78,"forz":0,"rosso":0}
+      cam792 {"k":20006,"ph":"hl_result","src":"esito","so":0,"d":19.1,"op":1,"ag":150,"dur":666,"att":499,"r":1,"fd":82,"forz":0,"rosso":0}
+      cam792 {"k":30006,"ph":"hl_choose","src":"scena","so":1,"d":12.2,"op":1,"ag":167,"dur":817,"att":353,"r":0,"fd":84,"forz":0,"rosso":0}
+corsa  7 · richieste 6 · ritardo massimo 589 ms · PERSE 0 · «persa» del 792 0 · scatti 4 · scoperti 0 · forzati 0
+
+ritardo richiesta->montaggio: mediana 182 · massimo 767 ms
+
+corse 7 · richieste 36 · PERSE 1 · «persa» del 792 0 · scatti dopo attesa 19 · scoperti 0 · forzati 0 · errori 0
