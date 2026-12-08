@@ -9,3 +9,8 @@
 **Verifica:** `node --check` verde sui due file. Prova completa NON girata in sessione (nessun node_modules, prove pesanti al trenino GitHub Actions): da giudicare `npm run tocco-213` e `pad-743` sul trenino.
 
 Voce nuova: nessuna.
+
+## Seguito (treno: pad-743 rosso non boccia più)
+Causa: con due mosse il tocco vero arriva sul pad anche col rosso (la prova d'area ne consuma una sola), quindi il vecchio giudizio «giu 0» non vedeva più il difetto.
+Correzione: `lib/tocco-213.mjs` registra se il pointerdown finto RISALE al documento (cioè a React): `areaSint.risale`. `pad-743` giudica: verde = ≥2 mosse + `risale false` + giu ≥1 + riscontro; rosso (`CPM_NO_G743`) = `risale true`.
+Misurato in sessione: `pad-743` verde (mosse 2, risale false, giu 1) e rosso bocciato come deve (risale true) → «✓ pad-743 VERDE». tocco-213 intero non rigirato qui (trenino).
