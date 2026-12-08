@@ -5217,6 +5217,17 @@
     ]
    }
   },
+  "npd-756": {
+   "s": 120,
+   "fonte": "rapporti",
+   "rapporti": {
+    "mediana": 120,
+    "n": 1,
+    "da": [
+     "RAPPORTO-giro756.md"
+    ]
+   }
+  },
   "aperture-748": {
    "s": 105,
    "fonte": "rapporti",
