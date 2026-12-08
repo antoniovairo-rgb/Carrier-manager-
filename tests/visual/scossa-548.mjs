@@ -12,7 +12,7 @@
    Corpi GLB accesi, __CPM_PRESENT=1, una pagina (e un browser) nuova per scena.
      CPM_CHROME=/opt/pw-browsers/chromium node scossa-548.mjs     CPM_SOLO=verde|rosso   CPM_PAR=n (default 3)   CPM_OUT=file.json */
 import fs from 'node:fs';
-import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep } from './lib/harness.mjs';
+import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep, apriPartita780 } from './lib/harness.mjs';
 
 const SOLO = process.env.CPM_SOLO || '', PAR = +(process.env.CPM_PAR || 3), SOGLIA = 0.50;
 const SCENE = [
@@ -28,11 +28,10 @@ async function scena(port, sc, rosso) {
   let b = null, ctx = null; const errs = [];
   try {
     b = await launchBrowser();
-    ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1 });
-    const page = await ctx.newPage(); await installCdnRoutes(page);
-    page.on('pageerror', e => errs.push(String(e.message).slice(0, 140)));
-    await page.addInitScript(r => { window.__CPM_GLB = true; window.__CPM_REC = true; window.__CPM_CINE = 1; window.__CPM_PRESENT = 1; window.__CPM_TOD = 'day'; if (r) window.__CPM_NO_G548 = 1; }, rosso);
-    await openMatch(page, port, { name: 'Scossa548' });
+    /* [giro 794] apertura con la ripresa del giro 780 (apriPartita780) */
+    const prepara = async p => { p.on('pageerror', e => errs.push(String(e.message).slice(0, 140))); await p.addInitScript(r => { window.__CPM_GLB = true; window.__CPM_REC = true; window.__CPM_CINE = 1; window.__CPM_PRESENT = 1; window.__CPM_TOD = 'day'; if (r) window.__CPM_NO_G548 = 1; }, rosso); };
+    const ap794 = await apriPartita780(b, port, { name: 'Scossa548' }, { pagina: { viewport: { width: 412, height: 915 }, deviceScaleFactor: 1 }, prepara });
+    const page = ap794.page; ctx = page.context();
     await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
     const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
     const ok = await page.evaluate(g => window.__CPM_FORCE_SIT(+g, true), sc.gi).catch(() => false);

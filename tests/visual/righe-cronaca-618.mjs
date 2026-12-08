@@ -13,7 +13,7 @@
    DUE BRACCI nello stesso giro: verde (0 perse) e rosso `__CPM_NO_G618` (almeno una persa). Partita non al fischio, errore di pagina,
    meno di CPM_MIN righe rifiutate in un braccio: NON GIUDICATO = rosso.
    CPM_PARTITE=6 · CPM_PAR=3 · CPM_BRACCIO=verde|rosso · CPM_GLB=1 corpi accesi (default spenti: si giudica testo). */
-import { startServer, launchBrowser, installCdnRoutes, openMatch } from './lib/harness.mjs';
+import { startServer, launchBrowser, installCdnRoutes, openMatch, apriPartita780 } from './lib/harness.mjs';
 
 const PARTITE = +(process.env.CPM_PARTITE || 6);
 const PAR = Math.max(1, +(process.env.CPM_PAR || 3));
@@ -29,14 +29,14 @@ const b = await launchBrowser();
 
 async function partita(i, rosso) {
   const t0 = Date.now();
-  const page = await b.newPage({ viewport: { width: 412, height: 915 } });
-  await installCdnRoutes(page);
-  const errs = []; page.on('pageerror', e => errs.push(String(e.message).slice(0, 110)));
-  await page.addInitScript(([r, g, ms, lib]) => { window.__CPM_GLB = g; window.__CPM_REC = 1; window.__CPM_SOLO166 = 1; window.__CPM_SCMS681 = ms; window.__CPM_RIF601 = []; window.__CPM_CRO802 = [];
-    if (!lib) { window.__CPM_SCFREEZE_TEST = 1; window.__CPM_NO_ORD18 = 1; } if (r) window.__CPM_NO_G618 = 1; }, [rosso, GLB, SCMS, LIBERO]);
+  let page = null;/* [giro 794] apertura con la ripresa del giro 780 (apriPartita780) */
+  const errs = [];
+  const prepara = async p => { p.on('pageerror', e => errs.push(String(e.message).slice(0, 110)));
+    await p.addInitScript(([r, g, ms, lib]) => { window.__CPM_GLB = g; window.__CPM_REC = 1; window.__CPM_SOLO166 = 1; window.__CPM_SCMS681 = ms; window.__CPM_RIF601 = []; window.__CPM_CRO802 = [];
+    if (!lib) { window.__CPM_SCFREEZE_TEST = 1; window.__CPM_NO_ORD18 = 1; } if (r) window.__CPM_NO_G618 = 1; }, [rosso, GLB, SCMS, LIBERO]); };
   let finita = false, d = null;
   try {
-    await openMatch(page, port, { skipLoadAll: true, name: 'Cronaca' + (i * 17 + 3) });
+    page = (await apriPartita780(b, port, { skipLoadAll: true, name: 'Cronaca' + (i * 17 + 3) }, { viewport: { width: 412, height: 915 }, prepara })).page;
     await page.evaluate(s => window.__CPM_AUTOPLAY(true, { seed: s, policy: 'seeded', tickMs: 300 }), 6080 + i * 37);
     await page.waitForFunction(() => { const p = window.__CPM_PHASE && window.__CPM_PHASE(); return p === 'ended' || p === 'ceremony'; }, null, { timeout: TETTO_MS, polling: 400 });
     finita = true; await page.waitForTimeout(2500);/* al fischio la scheda si chiude da sola (giro 44) e la coda esce */
@@ -45,7 +45,7 @@ async function partita(i, rosso) {
     d = await page.evaluate(() => ({ rif: (window.__CPM_RIF601 || []).map(r => ({ t: r.t, txt: String(r.txt), ph: r.ph, vis: r.vis })),
       cro: (window.__CPM_CRO802 || []).map(r => String(r.txt).slice(0, 90)), usc: window.__CPM_USC618 | 0 }));
   } catch (e) { errs.push('lettura: ' + String(e.message).slice(0, 90)); }
-  await page.close().catch(() => {});
+  if (page) await page.close().catch(() => {});
   return { i, finita, errs, sec: Math.round((Date.now() - t0) / 1000), ...(d || { rif: [], cro: [], usc: 0 }) };
 }
 

@@ -3,7 +3,7 @@
    bottoni presenti, schermata (data-cpm), coperture (elementFromPoint), fase.
    Uso: CPM_CHROME=/opt/pw-browsers/chromium node misura-737.mjs [pagine=3]  (lanciarne N insieme per il carico)
    Riga finale: «M737 {json}». */
-import { launchBrowser, startServer, installCdnRoutes, clickByText, openMatch, sleep } from './lib/harness.mjs';
+import { launchBrowser, startServer, installCdnRoutes, clickByText, openMatch, sleep, apriPartita780 } from './lib/harness.mjs';
 
 const N = +process.argv[2] || 3;
 const TIENI = process.env.M737_TIENI === '1'; /* tiene aperte le pagine montate (partite che girano = carico come nei guardiani) */
@@ -40,15 +40,14 @@ const stato = async page => page.evaluate(() => {
 /* M737_VERA=1: apre con l'openMatch VERO dell'harness (con CPM_NO_G737=1 = harness di prima) e conta i clic ricevuti dal tasto */
 if (process.env.M737_VERA === '1') {
   for (let i = 0; i < N; i++) {
-    const page = await br.newPage({ viewport: { width: 412, height: 915 } });
-    await installCdnRoutes(page);
-    await page.addInitScript(() => { window.__c737 = 0; document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button'); if (b && /Inizia il provino/i.test(b.textContent || '')) window.__c737++; }, true); });
-    const t0 = Date.now(); let r;
-    let crash = 0; page.on('crash', () => { crash = Date.now() - t0; });
-    try { const o = await openMatch(page, port); r = { esito: 'ok', sit: o.total, clic: await page.evaluate(() => window.__c737), ms: Date.now() - t0 }; }
+    /* [giro 794] apertura con la ripresa del giro 780 (apriPartita780): la pagina nasce li', il contatore dei clic si arma sulla pagina nuova */
+    let page = null; const t0 = Date.now(); let r;
+    let crash = 0; const prepara = async p => { p.on('crash', () => { crash = Date.now() - t0; });
+      await p.addInitScript(() => { window.__c737 = 0; document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button'); if (b && /Inizia il provino/i.test(b.textContent || '')) window.__c737++; }, true); }); };
+    try { const o = await apriPartita780(br, port, {}, { viewport: { width: 412, height: 915 }, prepara }); page = o.page; r = { esito: 'ok', sit: o.total, clic: await page.evaluate(() => window.__c737), ms: Date.now() - t0, riprese: o.riprese }; }
     catch (e) { r = { esito: 'errore:' + String(e.message).split('\n')[0].slice(0, 200), ms: Date.now() - t0, crash }; }
     out.push(r); console.log(JSON.stringify(r));
-    if (!TIENI) await page.close().catch(() => {});
+    if (!TIENI && page) await page.close().catch(() => {});
   }
   await br.close(); srv.close();
   console.log('M737 ' + JSON.stringify({ n: out.length, ko: out.filter(o => o.esito !== 'ok').length, doppi: out.filter(o => o.clic > 1).length }));
