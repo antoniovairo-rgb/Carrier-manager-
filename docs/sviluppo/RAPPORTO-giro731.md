@@ -69,8 +69,10 @@ Questionario delle 7: Antonio ha scelto «Seconda corsa sullo stesso commit» (s
 | secondo-push-730 | ✅ |
 | mappa-unica | ✅ |
 | piano fase rimandati senza rete | 0 posti, 0 guardiani, nessuno stato scritto (dichiarato) |
-Non girati: nessun file di gioco toccato, la catena del gioco non serve. La prova vera su GitHub (seconda corsa che parte da sola su un
-giro che rimanda) si vede al primo giro sul 3D dopo l'unione: non posso confermarla da qui.
+| GitHub, corsa del push 48005190835 (commit 6616530e) | ✅ 21 verdi su 4 macchine; passo «Seconda corsa» saltato (nessun rimandato) |
+| GitHub, seconda corsa avviata a mano 48008934790 (run-name «Trenino del giro: rimandati (ondata 1) …») | ✅ 0 da giocare, nessuna parte; `giro/rimandati-al-treno-grande` success «tutti giudicati dalla seconda corsa (ondata 1)»; `trenino-giro` «21 verdi · 0 rossi nuovi · 0 non giudicati (prima corsa + ondata 1)». La coda «nessun posto libero» con zero da giocare era sbagliata: corretta dopo la prova. |
+Non girati: nessun file di gioco toccato, la catena del gioco non serve. L'avvio DA SOLO della seconda corsa con rimandati veri (e le macchine prese) si vede al primo giro sul 3D dopo l'unione: non
+posso confermarlo da qui.
 
 ## Cosa NON cambia
 Nessun file di gioco, nessun GAME_VERSION, niente docs/governo. La prima corsa e' identica (scelta, 4 macchine, capacita' 60 min);

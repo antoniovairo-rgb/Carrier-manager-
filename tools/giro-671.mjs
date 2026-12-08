@@ -154,7 +154,7 @@ export function statiDaEsito(esito, scelta) {
     description: `NON GIUDICATI ${rim.length} guardiani oltre la capacita'${NO731() ? '' : seconda ? ` dopo l'ondata ${scelta.ondata || 1}` : ' (li gioca la seconda corsa)'}: ${rim.join(' ')}`.slice(0, 140) });
   else if (seconda) out.push({ context: 'giro/rimandati-al-treno-grande', state: 'success', classe: 'chiuso',
     description: `tutti giudicati dalla seconda corsa (ondata ${scelta.ondata || 1})`.slice(0, 140) });
-  const motivoPosti = scelta && scelta.posti === 0 ? ' · nessun posto libero (treno in corsa): rilanciare a mano' : '';
+  const motivoPosti = scelta && scelta.posti === 0 && (NO731() || (scelta.guardiani || []).length) ?/* [giro 731] niente da giocare non e' «nessun posto» */ ' · nessun posto libero (treno in corsa): rilanciare a mano' : '';
   let rossi = conta('rosso_nuovo'), ng = out.filter(x => x.classe === 'non_giudicato').length;
   if (seconda && Array.isArray(scelta.prima)) {/* [giro 731] il riassunto conta il commit intero: stati gia' scritti + questa ondata */
     const nuovi = new Set(out.map(x => x.context)), tutti = [...out.filter(x => x.context.startsWith('giro/')),
