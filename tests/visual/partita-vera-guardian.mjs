@@ -26,7 +26,7 @@ for (let g = 0; g < PARTITE_G; g++) {
      e due mie misure «a libreria spenta» erano in realta' a libreria accesa: ho creduto di aver
      scagionato un imputato che non era nemmeno stato interrogato. */
   await page.addInitScript((rosso) => { window.__CPM_GLB = false; window.__CPM_TURN616 = {}; window.__CPM_NPD = []; window.__CPM_REC = true; window.__CPM_CARRIER641 = []; if (rosso) String(rosso).split(',').forEach(r => { window[r.trim()] = 1; }); }, process.env.CPM_ROSSO || null);/* [7.684.0] accetta piu' rossi separati da virgola: la banda «manovra-viva» copre due sistemi e per farla fallire vanno spenti entrambi *//* [7.643] +REC e +CARRIER641 */
-  await openMatch(page, port, { skipLoadAll: true, name: 'Pv' });
+  await openMatch(page, port, { skipLoadAll: true, name: process.env.CPM_PV_SEED0 ? ('Pv' + (7300 + g * 911 + (+process.env.CPM_PV_SEED0))) : 'Pv' });/* [giro 844 PO-644] il seme della partita nasce da avversario+stagione+settimana+NOME: col nome fisso «Pv» le 40 partite del giro 839 erano la STESSA partita con scelte diverse dell'autopilota (due pezzi identici). Con CPM_PV_SEED0 il nome porta il seme; senza, il guardiano resta com'era */
   await page.evaluate((s2) => window.__CPM_AUTOPLAY(true, { seed: s2, policy: 'seeded', tickMs: 300 }), 7300 + g * 911 + (+(process.env.CPM_PV_SEED0 || 0)));
   /* [giro 145 PO-344] SI ATTENDE LA FINE DELLA PARTITA, non 240 s fissi. Misurato (giro 145): con l'autoplay a 300 ms la partita
      arriva a `ended` in ~170-180 s; il libro mastro si svuota a blocchi (al piu' 20 s l'uno, come prima, per non far traboccare

@@ -1,0 +1,61 @@
+# [giro 844, PO-644] Misura SOLO dal push del ramo del giro o a mano: gol per partita della partita VISSUTA su 40 partite DISTINTE
+# (il nome del giocatore porta il seme: col nome fisso il giro 839 misurava la stessa partita 40 volte), due bracci sulle STESSE 40:
+# «base» = __CPM_NO_G844 (fattore 1,25 solo nella simulazione rapida, come prima) · «g844» = fattore anche nella vissuta.
+# Nessuna scrittura nel repo; il verdetto del guardiano qui non conta (continue-on-error): conta la riga G839.
+on:
+  push:
+    branches: ['sviluppo/giro844-gol-vissuta-fattore']
+    paths: ['.github/workflows/misura-gol-844.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  misura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        pezzo: [0,1,2,3,4,5,6,7]
+        braccio: [base, g844]
+        include:
+          - {pezzo: 0, seme: 1}
+          - {pezzo: 1, seme: 5013}
+          - {pezzo: 2, seme: 10013}
+          - {pezzo: 3, seme: 15013}
+          - {pezzo: 4, seme: 20013}
+          - {pezzo: 5, seme: 25013}
+          - {pezzo: 6, seme: 30013}
+          - {pezzo: 7, seme: 35013}
+          - {braccio: base, rosso: '__CPM_NO_G844'}
+          - {braccio: g844, rosso: ''}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Dipendenze
+        working-directory: tests/visual
+        run: npm install --no-audit --no-fund
+      - name: Chromium
+        working-directory: tests/visual
+        run: |
+          npx playwright install --with-deps chromium
+          chrome=$(node -e "import('playwright').then(m=>console.log(m.chromium.executablePath()))")
+          test -x "$chrome"
+          echo "CPM_CHROME=$chrome" >> "$GITHUB_ENV"
+      - name: Cinque partite vere
+        working-directory: tests/visual
+        continue-on-error: true
+        env:
+          CPM_PARTITE_G: '5'
+          CPM_PV_SEED0: ${{ matrix.seme }}
+          CPM_ROSSO: ${{ matrix.rosso }}
+        run: node partita-vera-guardian.mjs 2>&1 | tee ../../pv-${{ matrix.braccio }}-${{ matrix.pezzo }}.txt
+      - run: grep -h '^G839' pv-${{ matrix.braccio }}-${{ matrix.pezzo }}.txt | sed 's/^/${{ matrix.braccio }} /' | tee -a "$GITHUB_STEP_SUMMARY"
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pv-${{ matrix.braccio }}-${{ matrix.pezzo }}
+          path: pv-${{ matrix.braccio }}-${{ matrix.pezzo }}.txt

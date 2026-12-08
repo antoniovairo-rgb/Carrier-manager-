@@ -741,7 +741,7 @@ function creaMotorePossesso(cfg){
       const _k=(typeof window!=='undefined'&&window&&window.__CPM_TAL202_K!=null)?+window.__CPM_TAL202_K:TAL202_K;const _o=+((cfg.eroe&&cfg.eroe.ovr)||70);
       xg=clamp(xg*(1+_k*Math.max(0,_o-60)/40),0.005,0.9);}
     /* [giro 347 PO-599, PO 21/11 «Tarare i gol del motore». Rosso __CPM_NO_G347 = taratura di oggi] SOLO LA SIMULAZIONE RAPIDA
-       (cfg.gol347, passato da simulaPartitaMotore): la partita vissuta non passa di qui. MISURATO prima (17.136 partite, 14 leghe, percorso
+       (cfg.gol347, passato da simulaPartitaMotore). [giro 844 PO-644] Dal giro 844 anche la partita VISSUTA (src/15, rosso __CPM_NO_G844). MISURATO prima (17.136 partite, 14 leghe, percorso
        Simula): 2,33 gol a partita contro 3,22 della Bundesliga 2023/24; bersaglio PO 2,6-2,9. Un solo fattore, uguale per le due squadre,
        su ogni tiro su azione (rigore e punizione diretta restano il loro xG): il rapporto fra le pericolosita' delle due squadre non cambia,
        e nessun sorteggio in piu' (stessa sequenza di numeri a parita' di esiti). Gestione del vantaggio e debito dell'eroe restano a valle.
