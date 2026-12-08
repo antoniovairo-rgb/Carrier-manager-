@@ -1,28 +1,30 @@
 {
- "versione": "7.999.270",
- "precedente": "7.999.269",
- "quando": "2026-12-08T02:40:00Z",
+ "versione": "7.999.271",
+ "precedente": "7.999.270",
+ "quando": "2026-12-08T05:50:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro715-portiere-incornata in main (7.999.270)",
-  "Unione sviluppo/giro720-tocco-formazioni in main (7.999.270)",
-  "Unione sviluppo/giro726-tiri-compagni in main (7.999.270)",
-  "Unione sviluppo/giro728-coppa-fuori-soste in main (7.999.270)",
-  "Unione sviluppo/giro732-passaggio-avanti in main (7.999.270)",
-  "Unione sviluppo/giro733-festa-big-match in main (7.999.270)",
-  "Unione sviluppo/giro734-scivolate-corte in main (7.999.270)"
+  "Unione sviluppo/giro735-tuffo-vecchio in main (7.999.271)",
+  "Unione sviluppo/giro736-piede-598-stabile in main (7.999.271)",
+  "Unione sviluppo/giro737-clic-provino in main (7.999.271)",
+  "Unione sviluppo/giro738-rigore-rosso-393 in main (7.999.271)",
+  "Unione sviluppo/giro739-vecchio-replay in main (7.999.271)",
+  "Unione sviluppo/giro740-tuffo-palo-fuori in main (7.999.271)",
+  "Unione sviluppo/giro741-palo-tiri-compagni in main (7.999.271)",
+  "Unione sviluppo/giro743-pad-tocco-213 in main (7.999.271)",
+  "Unione sviluppo/giro744-cella-rilievi in main (7.999.271)"
  ],
- "nota": "Portiere piazzato e in tuffo sull'incornata da cross, controllo replay riparato sotto carico (715); risposta immediata al tocco su formazioni e «Ingresso in campo» (720, segnalazione di Antonio); tiri del compagno fuori, sul palo o murati visibili in 3D (726); Coppa Nazionale fuori dalle soste, turno infrasettimanale W.8/18/27/36 (728, da confermare PO-979); sonda del passaggio in avanti riparata (732); festa del big match giocata (733); scivolate-381 più corto (734). Rilascio a mano.",
+ "nota": "Sul tiro murato del compagno il portiere non finisce un tuffo partito prima (735); sul fuori niente tuffo, sul palo il tuffo verso il palo colpito (740); il pallone arriva davvero sul palo (741); cancellato il codice del vecchio replay 3D (739, decisione PO 08/12 01:08); controlli più stabili: piede-598 (736), clic del provino (737), rigore fuori senza 393 (738), pad di tocco-213 (743), cella dei rilievi del treno (744). Rilascio a mano.",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 34,
-  "verdi": 33,
-  "dettaglio": "33/34: tocco-213 rosso anche su main 7.999.269 (sonda del pad, riparata dal giro 743 per la 271). Catena spezzata in tre da due riavvii della macchina."
+  "guardiani": 30,
+  "verdi": 30,
+  "dettaglio": "30/30: muro-735, tuffo-740 e piede-598 rossi a due a due (bracci rossi non riprodotti o campioni scarsi sotto carico), verdi rifatti da soli."
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-08T02:40:00Z"
+ "data": "2026-12-08T05:50:00Z"
 }
