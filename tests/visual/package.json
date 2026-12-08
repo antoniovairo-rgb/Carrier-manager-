@@ -210,6 +210,7 @@
     "stress": "node run-stress.mjs",
     "replay": "node run-replay.mjs",
     "replay-739": "node replay-739.mjs",
+    "estratti-808": "node estratti-808.mjs",
     "cross-validate": "node cross-validate.mjs",
     "vision-compare": "node vision-compare.mjs",
     "test": "node run-3d-validation.mjs",

@@ -52,9 +52,9 @@ const dhStart=_pdStart>=0?_pdStart:findLine(/^function deriveHL\(sit,act\)\{/);
 let dhEnd=-1;for(let i=dhStart;i>=0&&i<L.length;i++){if(/^return\{type,pattern,variant(,pre)?\};$/.test(L[i].trim())){dhEnd=i+1;break;}}
 if(dhStart>=0&&dhEnd<0)console.error('estrazione deriveHL: manca la riga di chiusura return{type,pattern,variant}; — se e\' stata riscritta, aggiorna questo marcatore');
 
-let SITUATIONS,deriveHL,hlBallState;
+let SITUATIONS,deriveHL,hlBallState,comboSrc;/* [giro 808] il testo dell'estratto, per il guardiano estratti-808 */
 try{
-  const combo=
+  const combo=comboSrc=
     diSrc+'\n'+dbsSrc+'\n'+dscSrc+'\n'+
     L.slice(sIdx,aIdx+1).join('\n').replace(/const /g,'var ')+'\n'+
     L.slice(sitStart,sitEnd+1).join('\n').replace('const SITUATIONS','var SITUATIONS')+'\n'+
@@ -94,10 +94,10 @@ if(gEnd<0){console.error('FATAL: gestoDi non trovato dopo GESTI');process.exit(1
 let gClose=-1;for(let i=gEnd;i<gEnd+8;i++){if(/return \(varn&&f\[varn\]\)\|\|f\.base\|\|null;\};/.test(L[i])){gClose=i;break;}}
 if(gClose<0){console.error('FATAL: chiusura di gestoDi non trovata');process.exit(1);}
 const gestiBlock=L.slice(gIdx,gClose+1).join('\n');
-function computeArc(t,variant,playerY,rnd,playerX=50){
+function arcFnSrc(){
   // arcBlock usa Math.random(): lo shadowiamo passandolo come parametro a una IIFE
   // (niente "var Math" nello scope esterno → evita il trap di hoisting che lo rende undefined).
-  const fn=`(function(t,P,AWAY_GOAL_X,RND){
+  return `(function(t,P,AWAY_GOAL_X,RND){
     var ballArcH=0,ballArcDur=0,ballArcTgtX=0,ballArcTgtZ=0,ballArcT=0,ballArcActive=false,ballArcTgtY=0.22;/* [7.215.0] altezza d'arrivo dell'arco · [7.794.0] quota di terra del pallone: 0,65 -> 0,22, il pallone poggia sull'erba */
     var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};/* F4/F5: l'arco reale usa clamp (traiettoria=conseguenza della DECISIONE) → va fornito nello scope eval */
     /* [giro 799, PO-1044] il blocco-arco dal giro 738 (PO-886) legge _CPM_TEST nel ramo del rigore (gancio del banco
@@ -111,6 +111,12 @@ function computeArc(t,variant,playerY,rnd,playerX=50){
     })(Object.assign(Object.create(globalThis.Math),{random:RND}));
     return {ballArcH,ballArcDur,ballArcTgtX,ballArcTgtZ,ballArcTgtY};
   })`;
+}
+/* [giro 808, PO-1045] CPM_DUMP_ESTRATTI=<file>: scrive il testo dei blocchi estratti dal sorgente (quelli che il modello valuta
+   con eval) e ferma qui, senza report: lo legge il guardiano estratti-808, che cerca gli identificatori non definiti. */
+if(process.env.CPM_DUMP_ESTRATTI){fs.writeFileSync(process.env.CPM_DUMP_ESTRATTI,JSON.stringify({combo:comboSrc,arc:arcFnSrc()}));process.exit(0);}
+function computeArc(t,variant,playerY,rnd,playerX=50){
+  const fn=arcFnSrc();
   return (0,eval)(fn)(t,{hlVariant:variant,playerY,playerX},46,rnd);
 }
 
