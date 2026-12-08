@@ -20,6 +20,7 @@
    NON riprova i rossi (un rosso e' un rosso: confronto pulito col banco). NON scrive STABILITA.json. Non tocca il gioco. */
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import os from 'node:os';
 import { spawn } from 'node:child_process';
+import { nuovoStato744, accumula744, coda744, cella744 } from './lib/coda-744.mjs';/* [giro 744, PO-891] cella dei rilievi: prima l'esito per braccio */
 const QUI = path.dirname(new URL(import.meta.url).pathname), ROOT = path.resolve(QUI, '../..');
 const cmd = process.argv[2];
 const leggiJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
@@ -53,7 +54,7 @@ export function piega358(passi) {
     const mancano = attesi.filter(k => !ps.some(q => q.pezzo === k)), ignoti = ps.filter(q => !attesi.includes(q.pezzo)).map(q => q.pezzo);
     const ok = !mancano.length && !ignoti.length && ps.every(q => q.ok);
     const esito = ok ? 'verde' : ps.some(q => q.esito === 'rosso') ? 'rosso' : mancano.length ? 'pezzo_mancante' : ignoti.length ? 'pezzo_ignoto' : (ps.find(q => !q.ok) || {}).esito || 'non_giudicato';
-    const coda = [...ps.filter(q => !q.ok).map(q => `[${q.pezzo}: ${q.esito}] ${q.coda || ''}`), ...mancano.map(k => `[${k}: mancante]`), ...ignoti.map(k => `[${k}: pezzo non previsto]`)].join(' ‖ ').slice(0, 300);
+    const coda = [...ps.filter(q => !q.ok).map(q => `[${q.pezzo}: ${q.esito}] ${q.coda || ''}`), ...mancano.map(k => `[${k}: mancante]`), ...ignoti.map(k => `[${k}: pezzo non previsto]`)].join(' ‖ ').slice(0, process.env.CPM_NO_G744 === '1' ? 300 : 900);
     return { guardiano: x.guardiano, ok, esito, uscita: ok ? 0 : null, s: ps.reduce((a, q) => a + (q.s || 0), 0), parte: [...new Set(ps.map(q => q.parte).filter(Boolean))].join(' + '),
       coda, pezzi: ps.map(q => ({ pezzo: q.pezzo, esito: q.esito, s: q.s || 0, parte: q.parte })) }; });
 }
@@ -177,14 +178,14 @@ if (cmd === 'piano') {
     const [base, pz] = n.split('@'), extra = pz ? (PEZZI_358[base] || {})[pz] : {};
     if (!extra) return res({ guardiano: n, ok: false, esito: 'rosso', uscita: null, s: 0, coda: `pezzo «${pz}» non previsto in PEZZI_358` });
     /* gruppo di processi proprio: al tetto si ferma il guardiano CON i suoi figli (browser compresi), per pid, non per nome */
-    const ch = spawn('npm', ['run', '-s', base], { cwd: QUI, env: { ...env, ...extra }, detached: true }); let coda = '', tetto = false, chiuso = false;
-    const su = d => { process.stdout.write(d); log.write(d); coda = (coda + d).slice(-4000); };
+    const ch = spawn('npm', ['run', '-s', base], { cwd: QUI, env: { ...env, ...extra }, detached: true }); let coda = '', tetto = false, chiuso = false; const st744 = nuovoStato744();
+    const su = d => { process.stdout.write(d); log.write(d); coda = (coda + d).slice(-4000); accumula744(st744, d); };
     ch.stdout.on('data', su); ch.stderr.on('data', su);
     /* [giro 358] la chiusura non aspetta solo 'close' (= tutti i descrittori dell'uscita chiusi): un nipote uscito dal gruppo che tiene
        l'uscita aperta lo rimanda per sempre. Al tetto: TERM, KILL dopo 15 s, e dopo altri 30 s il guardiano si chiude comunque come
        «tetto»; su 'exit' si concedono 10 s per svuotare l'uscita. */
     const fine = code => { if (chiuso) return; chiuso = true; clearTimeout(tm); clearTimeout(tmDuro); try { ch.stdout.destroy(); ch.stderr.destroy(); } catch {} log.end();
-      res({ guardiano: n, ok: code === 0 && !tetto, esito: tetto ? 'tetto' : code === 0 ? 'verde' : 'rosso', uscita: code, s: Math.round((Date.now() - t0) / 1000), coda: coda.trim().split('\n').slice(-3).join(' | ').slice(0, 300) }); };
+      res({ guardiano: n, ok: code === 0 && !tetto, esito: tetto ? 'tetto' : code === 0 ? 'verde' : 'rosso', uscita: code, s: Math.round((Date.now() - t0) / 1000), coda: coda744(st744) }); };
     let tmDuro = null;
     const tm = setTimeout(() => { tetto = true; su(`\n⛔ ${n}: fermato al bilancio della parte (${Math.round(maxMs / 1000)} s)\n`); try { process.kill(-ch.pid, 'SIGTERM'); } catch {}
       setTimeout(() => { try { process.kill(-ch.pid, 'SIGKILL'); } catch {} }, 15000);
@@ -208,7 +209,7 @@ if (cmd === 'piano') {
   fs.writeFileSync(path.join(OUT, 'riepilogo.json'), JSON.stringify(r, null, 1) + '\n');
   const sim = { verde: '✅ verde', rosso: '❌ rosso', tetto: '⛔ tetto', non_partito: '⏭️ non partito' };
   const md = `### ${r.parte || nomi.join(' ')}\n\nmacchina: ${r.macchina.cpu} cpu · ${r.macchina.ram_gb} GB · node ${r.macchina.node} · npm ${r.installazione_s ?? '?'} s · Chromium ${r.chromium_s ?? '?'} s · attesi ${r.attesi_s ?? '?'} s · fatti ${r.guardiani_s} s\n\n| guardiano | esito | durata | coda |\n|---|---|---|---|\n`
-    + r.passi.map(x => `| \`${x.guardiano}\` | ${sim[x.esito]} | ${x.s} s | ${x.ok ? '' : String(x.coda).replace(/\|/g, '/')} |`).join('\n') + '\n';
+    + r.passi.map(x => `| \`${x.guardiano}\` | ${sim[x.esito]} | ${x.s} s | ${x.ok ? '' : cella744(x.coda)} |`).join('\n') + '\n';
   console.log('\n' + md); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
   /* [giro 330, PO-624] lo stesso riepilogo.json anche nel LOG, a pezzi in base64 con l'impronta: se il caricamento dell'artifact cade
      (treno 45050383306, parte 03) il Riepilogo lo ricostruisce da qui. Stampato SOLO a parte finita: chi non ha girato non lo ha. */
@@ -254,7 +255,7 @@ if (cmd === 'piano') {
     + `- rossi NUOVI (${tot.rossi_nuovi.length}): ${tot.rossi_nuovi.join(', ') || '—'}\n- non giudicati (tetto, non partiti, parte mancante) (${tot.non_giudicati.length}): ${tot.non_giudicati.join(', ') || '—'}\n- rossi noti (${tot.rossi_noti.length}): ${tot.rossi_noti.join(', ') || '—'}\n- rossi noti del runner (${tot.rossi_noti_runner.length}): ${tot.rossi_noti_runner.join(', ') || '—'}\n- dichiarati rossi ma verdi qui: ${tot.noti_tornati_verdi.join(', ') || '—'}\n`
     + `- parti ricostruite dal LOG perche' l'artifact mancava (giro 330) (${dalLog.length}): ${dalLog.join(', ') || '—'}${logNonLetti.length ? `\n- log non utilizzabili: ${logNonLetti.join(' · ')}` : ''}\n\n`
     + `| parte | guardiano | esito | durata | coda |\n|---|---|---|---|---|\n`
-    + passi.map(x => `| ${x.parte}${x.fonte === 'log' ? ' (dal log)' : ''} | \`${x.guardiano}\` | ${sim[x.classe]} | ${x.s || 0} s | ${x.ok ? '' : String(x.coda || '').replace(/\|/g, '/').slice(0, 160)} |`).join('\n') + '\n';
+    + passi.map(x => `| ${x.parte}${x.fonte === 'log' ? ' (dal log)' : ''} | \`${x.guardiano}\` | ${sim[x.classe]} | ${x.s || 0} s | ${x.ok ? '' : process.env.CPM_NO_G744 === '1' ? String(x.coda || '').replace(/\|/g, '/').slice(0, 160) : cella744(x.coda)} |`).join('\n') + '\n';
   console.log(md); console.log('RIEPILOGO_JSON ' + JSON.stringify(tot));
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'riepilogo-totale.json'), JSON.stringify({ totale: tot, passi, parti: tutti }, null, 1) + '\n');

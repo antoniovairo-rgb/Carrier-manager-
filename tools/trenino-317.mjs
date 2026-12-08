@@ -54,7 +54,7 @@ const FUORI_CI = /^ci(:|$)/;
    scelto perche' era uno script nuovo di package.json, ha mangiato il bilancio della parte 06 e 15 guardiani veri sono «non partiti»).
    Elenco DICHIARATO e unico: chi aggiunge uno script di prova lo scrive qui (trenino-317 sezione H pretende che ogni script con
    «finto» nel nome o nel comando ci stia). Rosso del guardiano: CPM_NO_G360=1 = comportamento di prima (solo ci/ci:*). */
-export const PROVA_360 = ['finto-358'];
+export const PROVA_360 = ['finto-358', 'finto-744'/* [giro 744] guardiano finto di coda-744 */];
 export const fuoriTreno360 = n => FUORI_CI.test(n) || (process.env.CPM_NO_G360 !== '1' && PROVA_360.includes(n));
 const FUORI = { test: fuoriTreno360 };
 /* [giro 328] file che possono essere una sonda (vedi regola f2) */
