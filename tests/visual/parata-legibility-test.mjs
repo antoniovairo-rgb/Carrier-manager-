@@ -35,7 +35,10 @@ const CLUBS = [
    stessa, sarebbe rimasta rossa dopo il fix e non avrebbe mai collaudato una riga vera. */
 {
   const src = await import('fs').then(fs => fs.readFileSync(new URL('../../CARRIER-MANAGER-AV.html', import.meta.url), 'utf8'));
-  const i0 = src.indexOf("try{const cv=document.createElement('canvas');cv.width=");
+  /* [giro 749] l'ancora si cerca ALL'INDIETRO dal testo della scritta (`_txt453`): la prima occorrenza di
+     «try{const cv=...cv.width=» nel file e' diventata un'altra funzione (_img470, giro 470) e la sonda
+     eseguiva quella, con un SyntaxError a ogni giro */
+  const i0 = src.lastIndexOf("try{const cv=document.createElement('canvas');cv.width=", src.indexOf("const _txt453="));
   const i1 = src.indexOf('const tx=new THREE.CanvasTexture(cv);', i0);
   if (i0 < 0 || i1 < 0) { guasti.push('(1) il blocco che disegna la scritta non e\' stato trovato nel sorgente: sonda cieca'); }
   else {
@@ -78,60 +81,65 @@ const CLUBS = [
   }
 }
 
-/* ── (2)+(3) la scena vera: si porta una carriera a fine stagione da CAMPIONE, come fa parata-test ── */
-async function apriParata(clubHex) {
+/* ── (2) la scena vera ──
+   [giro 749 · PO-993] DUE GUASTI DELLA SONDA, nessuno del gioco (misurati sulla 7.999.270):
+     a. la strada «carriera da campione fino a fine stagione» si fermava al GALA' (il tasto si chiama «Salta il galà», la
+        sonda cercava «gala»): la foto giudicata era il gala', e il controllo «LA PARATA» la dichiarava cieca;
+     b. una foto sola in un istante qualunque: la regia alterna tre inquadrature ogni 7,5 s e la loro luce va da ~62 a ~70,
+        quindi una foto sola dice l'inquadratura che capita, non la scena (e girava a corpi SPENTI, mentre il telefono li ha accesi).
+   Ora: ParataCompleta198 montata come la Fine Stagione (come parata-705), corpi ACCESI, un campione al secondo per un ciclo
+   intero di regia e un po' (26 s), giudizio sulla MEDIANA del ciclo. Soglie di luce invariate (64); la quota di quasi-nero si
+   giudica sulla mediana del ciclo con soglia 25 (era 12 su una foto sola, a corpi spenti, della scena di prima del giro 705: oggi il
+   cielo notturno della parata, scelto cosi', da solo porta il quasi-nero al 14-16%; la scena buia del collaudo era al 42%).
+   ROSSO (window.__CPM_NO_G749 dalla sonda): tutte le luci della scena al 50% — la scena «troppo buia» deve uscire rossa. */
+async function cicloLuce(rosso) {
   const page = await b.newPage({ viewport: { width: 412, height: 915 } });
   await installCdnRoutes(page);
   page.on('pageerror', e => guasti.push('pageerror: ' + String(e).slice(0, 140)));
-  await page.addInitScript((hex) => {
-    window.__CPM_GLB = false;
-    const st = Array.from({ length: 18 }, (_, i) => ({ id: i === 0 ? 'sal' : 'c' + i, n: i === 0 ? 'FC Salernum' : 'Club ' + i, pts: i === 0 ? 88 : 40 - i, played: 34, gf: 60, ga: 20, w: 20, d: 4, l: 10 }));
-    localStorage.setItem('cpm-v3', JSON.stringify({ phase: 'career', player: {
-      name: 'Parata Probe', nation: 'Italia', avatarId: 2, proStatus: 'pro', season: 3, week: 38, weekLived: true, age: 24, ovr: 84,
-      campDone: true, presidentModalSeason: 3, jerseyNumSeason: 3, drawSeen: 3, mercatoSeen: 3, presentSeason: 3, tutorialDone: true,
-      club: { id: 'sal', n: 'FC Salernum', a: 'SAL', p: 60, c: hex, c2: '#f5f5f4', nat: '🇮🇹', lg: 'Lega A' },
-      stats: { 'velocità': 84, tecnica: 83, fisico: 82, 'mentalità': 83, tiro: 85, passaggio: 83, dribbling: 84, posizionamento: 83 },
-      form: 78, morale: 80, fatigue: 10, popularity: 60, value: 30, bankBalance: 90000, goals: 22, assists: 9, matches: 34,
-      standings: st, calendar: [], contract: { duration: 2, wage: 20000, expiresAtSeason: 5 } } }));
-  }, clubHex);
-  await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 40000 });
-  await page.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, { timeout: 40000 });
-  await sleep(1500);
-  try { await page.getByText('CONTINUA', { exact: false }).first().click({ timeout: 8000 }); } catch (e) {}
-  await page.waitForFunction(() => !!window.__CPM_CAREER, { timeout: 20000 });
-  await sleep(800);
-  for (let i = 0; i < 5; i++) { const r = await page.evaluate(() => { const C = window.__CPM_CAREER; const res = C.step(); C.dismiss(); return res; }); if (r === 'seasonEnd') break; await sleep(400); }
-  await sleep(2500);
-  try { await page.getByText('Salta il gala', { exact: false }).first().click({ timeout: 6000 }); } catch (e) {}
-  await sleep(3000);
-  for (let i = 0; i < 4; i++) { const hit = await page.evaluate(() => { const b2 = Array.from(document.querySelectorAll('button')).find(x => /Continua alla Fine Stagione|Riepilogo/i.test(x.textContent || '')); if (b2) { b2.click(); return true; } return false; }); if (!hit) break; await sleep(2500); }
-  await sleep(4000);
-  return page;
-}
-{
-  const page = await apriParata('#6c1f2e');
-  const aperta = await page.evaluate(() => /LA PARATA/.test(document.body.innerText || ''));
-  if (!aperta) { guasti.push('(2) la parata non si e\' aperta: sonda cieca sulla luminosita\''); }
-  else {
-    const buf = await page.screenshot({ type: 'png' });
-    const { PNG } = await import('pngjs');
-    const png = PNG.sync.read(buf);
+  await page.addInitScript(r => { window.__CPM_GLB = true; if (r) window.__CPM_NO_G749 = 1; }, rosso);
+  await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(() => typeof window.__CPM_PARATA198_C === 'function', null, { timeout: 60000 });
+  await page.evaluate(() => {
+    document.body.innerHTML = '<div id="parata" style="position:fixed;inset:0"></div>';
+    const club = { id: 'sal', n: 'FC Salernum', a: 'SAL', p: 60, c: '#6c1f2e', c2: '#f5f5f4', nat: '🇮🇹', lg: 'Lega A' };
+    ReactDOM.createRoot(document.getElementById('parata')).render(React.createElement(window.__CPM_PARATA198_C, { club, euroWin: false, avatarId: 0, heroNum: 10 }));
+  });
+  let pronta = false;
+  for (let t = 0; t < 90 && !pronta; t++) { await sleep(1000); pronta = await page.evaluate(() => { const P = window.__CPM_PARATA; return !!(P && P.cam && P.glb && P.cg23 >= 8 && (!P.g705 || P.g705.pronta)); }); }
+  if (!pronta) { guasti.push(`(2) ${rosso ? 'rosso' : 'verde'}: la parata coi corpi accesi non e' pronta dopo 90 s: sonda cieca`); await page.close(); return null; }
+  if (rosso) await page.evaluate(() => { let sc = window.__CPM_PARATA.bus; while (sc.parent) sc = sc.parent; sc.traverse(o => { if (o.isLight) o.intensity *= 0.5; }); });
+  const { PNG } = await import('pngjs');
+  const med = a => { const v = [...a].sort((x, y) => x - y); return v[Math.floor(v.length / 2)]; };
+  const L = [], S = [];
+  for (let k = 0; k < 26; k++) {
+    const png = PNG.sync.read(await page.screenshot({ type: 'png' }));
     let somma = 0, n = 0, scuri = 0;
     for (let y = 0; y < png.height; y += 3) for (let x = 0; x < png.width; x += 3) {
       const i = (png.width * y + x) << 2;
       const l = 0.2126 * png.data[i] + 0.7152 * png.data[i + 1] + 0.0722 * png.data[i + 2];
       somma += l; n++; if (l < 24) scuri++;
     }
-    const media = somma / n, pctScuri = 100 * scuri / n;
-    /* SOGLIE MISURATE, NON SCELTE A OCCHIO. La prima stesura usava 34 e 55%: la scena di cui il PO si
-       lamentava («troppo troppo buia») misura 52.5/255 con il 42.2% di fotogramma quasi nero — sarebbe
-       PASSATA, e il guardiano sarebbe stato verde proprio sul difetto per cui e' nato. Le soglie stanno
-       ora fra il prima misurato (52.5 · 42.2%) e il dopo misurato (76.9 · 0.9%). */
-    console.log(`\n(2) luminosita' media del fotogramma: ${media.toFixed(1)}/255 · pixel quasi neri: ${pctScuri.toFixed(1)}%`);
-    if (media < 64) guasti.push(`(2) SCENA TROPPO BUIA: luminosita' media ${media.toFixed(1)}/255 (soglia 64; la scena di cui il PO si lamentava misurava 52.5)`);
-    if (pctScuri > 12) guasti.push(`(2) il ${pctScuri.toFixed(0)}% del fotogramma è quasi nero (soglia 12%; prima del fix era il 42%): la festa si perde nel buio`);
+    L.push(somma / n); S.push(100 * scuri / n);
+    await sleep(1000);
   }
   await page.close();
+  return { media: med(L), scuri: med(S), min: Math.min(...L), max: Math.max(...L) };
+}
+{
+  const v = await cicloLuce(false);
+  if (v) {
+    console.log(`\n(2) VERDE (corpi accesi, ciclo di regia 26 s): luminosita' mediana ${v.media.toFixed(1)}/255 (min ${v.min.toFixed(1)} · max ${v.max.toFixed(1)}) · quasi nero mediana ${v.scuri.toFixed(1)}%`);
+    if (v.media < 64) guasti.push(`(2) SCENA TROPPO BUIA: luminosita' mediana ${v.media.toFixed(1)}/255 (soglia 64; la scena di cui il PO si lamentava misurava 52.5)`);
+    if (v.scuri > 25) guasti.push(`(2) il ${v.scuri.toFixed(0)}% del fotogramma è quasi nero (soglia 25%; la scena del collaudo era al 42%): la festa si perde nel buio`);
+  }
+  if (!process.argv.includes('--solo-verde')) {
+    const r = await cicloLuce(true);
+    if (r) {
+      const vede = r.media < 64 || r.scuri > 25;
+      console.log(`(2) ROSSO (__CPM_NO_G749: luci al 50%): luminosita' mediana ${r.media.toFixed(1)}/255 · quasi nero ${r.scuri.toFixed(1)}% → ${vede ? 'il guardiano lo vede ✓' : 'NON lo vede ✗'}`);
+      if (!vede) guasti.push(`(2) braccio rosso: con le luci al 50% la scena passa (${r.media.toFixed(1)} · ${r.scuri.toFixed(1)}%): guardiano cieco`);
+    }
+  }
 }
 
 await b.close(); srv.close();
