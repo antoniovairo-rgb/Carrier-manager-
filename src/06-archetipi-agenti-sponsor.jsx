@@ -328,6 +328,16 @@ function agentHireFee(p){return Math.max(500,Math.round((p&&p.contract&&p.contra
    contratto in scadenza, un club che si e' mosso, il primo sponsor arrivato), mai prima di dieci
    settimane e mai piu' di quattro volte in tutta la carriera. Un procuratore che te lo chiede ogni
    settimana non e' presente, e' molesto. */
+/* [giro 772 · PO-1026] IL CONTRATTO IN SCADENZA SI LEGGE DAL CONTRATTO VERO. I tre lettori del procuratore (promemoria, iniziativa,
+   consiglio) chiedevano `contract.years`, che nessun contratto del gioco scrive ({duration, wage, expiresAtSeason}): il tema
+   «scadenza» non si e' mai acceso (misurato: scheda, iniziativa e promemoria muti con il contratto all'ultima stagione). In scadenza
+   = e' l'ultima stagione del contratto (expiresAtSeason = stagione in corso, come «è l'ultima stagione» della scheda Contratto) e non
+   e' gia' scaduto; il vecchio `years` resta letto solo dove manca la scadenza. Rosso __CPM_NO_G772 (lettura di prima). */
+function _g772(){try{return typeof window!=="undefined"&&!!window.__CPM_NO_G772;}catch(_e){return false;}}
+function contrattoInScadenza772(p){const _p=p||{},c=_p.contract;if(!c)return false;
+  const y=+c.years||0;if(_g772())return y>0&&y<=1;
+  if(c.expiresAtSeason!=null)return !_p.contractExpired&&(+c.expiresAtSeason)===(+_p.season||1);
+  return y>0&&y<=1;}
 function agentHintCheck(p){
   const _p=p||{};
   if(_p.hasAgent)return{due:null,fee:0};
@@ -342,7 +352,7 @@ function agentHintCheck(p){
   if(dw<10)return{due:null,fee};
   const w=w0;
   if((w>=1&&w<=5)||(w>=19&&w<=23))return{due:"mercato",fee};
-  if(_p.contract&&(+_p.contract.years||0)>0&&(+_p.contract.years||0)<=1)return{due:"rinnovo",fee};
+  if(contrattoInScadenza772(_p))return{due:"rinnovo",fee};/* [giro 772] */
   if(_p.transferListed)return{due:"interesse",fee};/* [7.378.0] correzione: in R2 qui si leggeva `transferOffer`, che e' stato di React e NON vive in `player` — il motivo «interesse» era codice morto e non si e' mai attivato. `transferListed` e' il segnale persistito che dice davvero «il mercato si sta muovendo per te». */
   if(Array.isArray(_p.sponsors)&&_p.sponsors.length>0&&!h.spSeen)return{due:"sponsor",fee};
   return{due:null,fee};
@@ -543,7 +553,6 @@ function agentInitiative(p){
   const dw=(s0-(+st.s||0))*38+(w0-(+st.w||0));
   if(st.k&&dw<6)return null;/* §12: non si bussa due volte in un mese e mezzo */
   const inWindow=(w0>=1&&w0<=5)||(w0>=19&&w0<=23);
-  const anni=(_p.contract&&+_p.contract.years)||0;
   const wage=(_p.contract&&+_p.contract.wage)||0;
   const val=+_p.value||0,pop=+_p.popularity||0;
   const nSp=Array.isArray(_p.sponsors)?_p.sponsors.length:0;
@@ -551,7 +560,7 @@ function agentInitiative(p){
   const bias=(arch&&arch.bias)||{};
   const cand=[];
   /* CONTRATTO: scadenza vicina, oppure vali molto piu' di quanto guadagni */
-  if(anni>0&&anni<=1)cand.push({k:"contratto",why:"scadenza"});
+  if(contrattoInScadenza772(_p))cand.push({k:"contratto",why:"scadenza"});/* [giro 772] */
   else if(_sottopagato378(val,wage))cand.push({k:"contratto",why:"stipendio"});
   /* SPONSOR: la tua immagine vale e non la sta sfruttando nessuno */
   if(pop>=(30-(bias.sponsor||0)*20)&&nSp<Math.min(3,1+Math.floor(pop/30)))cand.push({k:"sponsor",why:"immagine"});
@@ -701,7 +710,6 @@ function agentAdvice(p,ag){
   const m=+_p.matches||0,g=+_p.goals||0,as=+_p.assists||0;
   const mor=+_p.morale||50,trust=+_p.coachTrust||50,pop=+_p.popularity||0;
   const wage=(_p.contract&&+_p.contract.wage)||0,val=+_p.value||0;
-  const anniRes=(_p.contract&&+_p.contract.years)||0;
   /* «gioca poco ma rende bene» (§11): il rendimento si giudica sui contributi PER PARTITA, non
      sul totale — altrimenti chi gioca poco sembra sempre scarso. */
   const rendi=m>0?((g+as*0.7)/m):0;
@@ -710,7 +718,7 @@ function agentAdvice(p,ag){
   const temi=[];
   if(poco&&bene)temi.push("spazio");            /* non e' il rendimento, e' il minutaggio */
   else if(!bene&&m>=5)temi.push("rendimento");
-  if(anniRes>0&&anniRes<=1)temi.push("scadenza");
+  if(contrattoInScadenza772(_p))temi.push("scadenza");/* [giro 772] */
   if(_sottopagato378(val,wage))temi.push("stipendio");/* [7.378.0] unita' corrette: vedi _sottopagato378 */
   if(mor<40)temi.push("morale");
   if(pop>=30&&!(Array.isArray(_p.sponsors)&&_p.sponsors.length))temi.push("sponsor");
