@@ -40,9 +40,12 @@ export const ARMA = ({ trova, effetto, finestra, noG743 }) => {
      (cattura sul documento) vede la pressione, React no. Rosso CPM_NO_G743=1 / window.__CPM_NO_G743: la prova di prima. */
   const ferma743 = e => e.stopPropagation(); const no743 = !!(window.__CPM_NO_G743 || noG743);
   if (!no743) { el.addEventListener('pointerdown', ferma743); el.addEventListener('pointercancel', ferma743); }
+  /* [giro 785] testimone: il pointerdown FINTO arriva al documento in risalita (= a React)? Verde: no (fermato sul tasto); rosso G743: si. */
+  let risale785 = false; const vede785 = () => { risale785 = true; }; document.addEventListener('pointerdown', vede785);
   let areaSint = null; try { el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, isPrimary: true, pointerType: 'touch' }));
-    areaSint = { premuto: el.getAttribute('data-premuto213'), punti: colpisce() }; el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));
+    areaSint = { premuto: el.getAttribute('data-premuto213'), punti: colpisce(), risale: risale785 }; el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));
     el.removeAttribute('data-premuto213'); el.removeAttribute('data-pos213'); } catch (e) {}
+  document.removeEventListener('pointerdown', vede785); if (areaSint) areaSint.risale = risale785;
   el.removeEventListener('pointerdown', ferma743); el.removeEventListener('pointercancel', ferma743);
   Object.assign(T, { el, durFot: null, tFot: null, fotEff: null, traccia: [], sostituito: 0, t0: null, tce: null, tg: null, fg: 0, fotRisc: null, dopoGestore: null, tc: null, giu: 0, click: 0, ev: [], riscontro: null, rotella: null, effetto: null, layoutMosso: false, rr: null, area: null, fot: 0,
     riposo: riposo0, lay0: lay00, punti: P.length, areaSint, layPremuto: null, par0: pr(), rect0: { l: r0.left, t: r0.top, r: r0.right, b: r0.bottom, w: r0.width, h: r0.height }, fine: false, premuto: null, txt0: document.body.innerText });
