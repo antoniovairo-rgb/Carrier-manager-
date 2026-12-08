@@ -126,9 +126,21 @@ ok(sent.length === 17, `sentinelle lette dalla mappa: ${sent.length} (attese 17)
 { const NO0 = process.env.CPM_NO_G360 === '1';
   console.log(`\n== H. giro 360: uno script di sola prova non e' mai scelto dal treno${NO0 ? ' (CPM_NO_G360=1: comportamento di prima, atteso ROSSO)' : ''} ==`);
   /* il caso vero: il vagone del giro 358 (db4da95) contro il package.json di prima (suo primo genitore) */
-  const pk = r => { try { return JSON.parse(execFileSync('git', ['show', r + ':tests/visual/package.json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 })); } catch { return null; } };
-  const p0 = pk('db4da95^1'), p1 = pk('db4da95');
-  if (!p0 || !p1) ok(false, 'commit db4da95 non raggiungibile: caso del treno 45550618332 NON GIUDICATO (serve la storia di lavoro/201)');
+  const pk = r => { try { return JSON.parse(execFileSync('git', ['show', r + ':tests/visual/package.json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] })); } catch { return null; } };
+  /* [giro 753, PO-997] su un clone corto (shallow) db4da95 e il suo primo genitore mancano: fetch mirato dei due commit
+     (SHA intero, profondita' 2) prima del controllo; solo se il fetch non riesce il caso e' «non giudicabile su clone corto».
+     Rosso del giro: CPM_NO_G753=1 (niente fetch: comportamento di prima). */
+  const DB4 = 'db4da95ebd4d3aedf8e1bb410304d671832d7206', NO753 = process.env.CPM_NO_G753 === '1';
+  let p0 = pk('db4da95^1'), p1 = pk('db4da95'), fetch753 = 'non servito';
+  if ((!p0 || !p1) && !NO753) {
+    const f = spawnSync('git', ['fetch', '-q', '--no-tags', '--no-write-fetch-head', '--depth=2', 'origin', DB4], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
+    fetch753 = f.status === 0 ? 'riuscito' : `fallito (${(f.stderr || f.error?.message || '').trim().split('\n').pop()})`;
+    p0 = pk(DB4 + '^1'); p1 = pk(DB4);
+    console.log(`   [giro 753] db4da95 mancante sul banco: fetch mirato ${fetch753}`);
+  }
+  let corto753 = false; try { corto753 = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: ROOT, encoding: 'utf8' }).trim() === 'true'; } catch {}
+  if ((!p0 || !p1) && !NO753 && corto753) console.log('   ⚪ NON GIUDICABILE SU CLONE CORTO: commit db4da95 non raggiungibile neanche col fetch mirato — caso del treno 45550618332 non giudicato');
+  else if (!p0 || !p1) ok(false, 'commit db4da95 non raggiungibile: caso del treno 45550618332 NON GIUDICATO (serve la storia di lavoro/201)');
   else { const s = T.scegli({ toccati: ['tests/visual/package.json'], mappa, mappaBase: mappa, pkg: p1, pkgBase: p0 });
     const l = s.perFile['tests/visual/package.json'] || [];
     ok(s.tipo === 'trenino' && l.includes('treno-tempo-358') && !l.includes('finto-358') && !s.guardiani.includes('finto-358'),
