@@ -10,7 +10,7 @@
    Casi: `seme:etichetta:kind[:x:y[:press[:liberi]]]`
      CPM_CHROME=… node misura-346.mjs   (CPM_CASI=… · CPM_PAR=3 · CPM_ROSSO=__CPM_NO_G346A · CPM_GLB=0 · CPM_JSON=file · CPM_BOZZE=1) */
 import fs from 'node:fs';
-import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep } from './lib/harness.mjs';
+import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep, apriPartita780 } from './lib/harness.mjs';
 const PAR = +(process.env.CPM_PAR || 3), GLB = process.env.CPM_GLB !== '0', ROSSO = process.env.CPM_ROSSO || '';
 export const WS = ['—', 'scena', 'arco', 'inseguitore', 'portatore', 'addosso', 'palo', 'respinta', 'ricevente-cross', 'ricevente-pass', 'consegna', 'buildup-aereo', 'buildup-fine', 'buildup-volo', 'testa', '15', 'esito'];
 export function parseCasi(s) { return s.split(',').map(q => q.trim()).filter(Boolean).map(q => { const [seme, et, k, x, y, pr, lib] = q.split(':'); return { seme: +seme || 0, cat: /^G\d+$/.test(seme) ? +seme.slice(1) : null, et: /^\d+$/.test(et) ? +et : et, k: k || 'nat', x: x != null && x !== '' ? +x : 62, y: y != null && y !== '' ? +y : 50, press: pr != null && pr !== '' ? +pr : 0.6, liberi: lib != null ? +lib : 1, id: q }; }); }
@@ -20,12 +20,12 @@ export function arretra(S) { let mx = -1e9, dd = 0, iMx = -1, iDd = -1, a = -1;
   const ws = {}; if (iDd >= 0) for (let i = iMx + 1; i <= iDd; i++) { const d = S[i - 1].x - S[i].x; if (d > 0) { const k = WS[S[i].ws | 0] || ('?' + S[i].ws); ws[k] = +((ws[k] || 0) + d).toFixed(2); } }
   return { dd: +dd.toFixed(1), da: iMx >= 0 ? { x: S[iMx].x, z: S[iMx].z, t: S[iMx].t } : null, a: iDd >= 0 ? { x: S[iDd].x, z: S[iDd].z, t: S[iDd].t } : null, ws }; }
 export async function caso(b, port, c, rosso, glb = GLB) {
-  const page = await b.newPage({ viewport: { width: 412, height: 915 } }); await installCdnRoutes(page);
-  const errs = []; page.on('pageerror', e => errs.push(e.message));
-  await page.addInitScript(([r, g]) => { window.__CPM_GLB = !!g; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; window.__CPM_G346W = []; for (const k of String(r || '').split('+')) if (k) window[k] = 1; }, [rosso, glb]);
+  let page = null;/* [giro 794] apertura con la ripresa del giro 780 (apriPartita780): la pagina nasce li' */
+  const errs = [];
+  const prepara = async p => { p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(([r, g]) => { window.__CPM_GLB = !!g; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; window.__CPM_G346W = []; for (const k of String(r || '').split('+')) if (k) window[k] = 1; }, [rosso, glb]); };
   const o = { id: c.id, k: c.k };
   try {
-    if (c.vivo) { await openMatch(page, port, { skipLoadAll: true, name: 'Giro346' }); await sleep(1500); } else { await openMatch(page, port); await sleep(800); }/* vivo: partita vera col motore acceso (la scena forzata la gioca giocaScena) */
+    if (c.vivo) { page = (await apriPartita780(b, port, { skipLoadAll: true, name: 'Giro346' }, { viewport: { width: 412, height: 915 }, prepara })).page; await sleep(1500); } else { page = (await apriPartita780(b, port, {}, { viewport: { width: 412, height: 915 }, prepara })).page; await sleep(800); }/* vivo: partita vera col motore acceso (la scena forzata la gioca giocaScena) */
     const sc = await page.evaluate(([c]) => { let s = null, seed = 0;
       if (c.cat != null) { const sit = SITUATIONS[c.cat]; if (!sit) return { err: 'scena assente' }; const k = typeof c.et === 'number' ? c.et : sit.actions.findIndex(a => String(a.label).indexOf(c.et) >= 0); const a = sit.actions[k]; if (!a) return { err: 'azione assente' };
         let h = {}; try { h = deriveHL(sit, a) || {}; } catch (e) {} return { idx: c.cat, k, seed: 0, text: sit.text, label: a.label, acts: sit.actions.map(q => q.label), ht: h.type || null, hv: h.variant || null }; }
@@ -64,7 +64,7 @@ export async function caso(b, port, c, rosso, glb = GLB) {
     o.c012 = /codice 012/.test(String(d.bozza || ''));
     const f = d.pa[d.pa.length - 1]; o.fine = f ? { bx: f.bx, bz: f.bz, dEroe: +Math.hypot(f.bx - f.hx, f.bz - f.hz).toFixed(1) } : null; o.col = d.w.some(q => q.col); o.tx = d.w.length ? d.w[d.w.length - 1].tx : null;
   } catch (e) { o.err = String(e.message || e).slice(0, 160); }
-  await page.close().catch(() => {});
+  if (page) await page.close().catch(() => {});
   return o;
 }
 export async function corri(casi, rosso, par = PAR, glb = GLB, log = true) {

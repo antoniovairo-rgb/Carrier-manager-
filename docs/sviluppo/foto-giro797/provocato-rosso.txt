@@ -1,0 +1,14 @@
+
+=== 13 snap di camera su 7 scene (soglia 6u, CPU 4x, ritardo provocato 200 ms, BRACCIO ROSSO 797: maschera di parete) ===
+  scena  · 13 snap · 13 oltre soglia · 6 immediati · 6 SCOPERTI al nero vero (6 dei quali «coperti» per la maschera di parete) · salto max 61.1u
+  attese (792/797) · 0 scatti dopo attesa · 0 oltre soglia · 0 SCOPERTI · sotto la maschera 0
+   sc0 · 23.7u · scena · hl_move/— · maschera=true · nero 0.7 · animazione 133/1200 ms · fotogramma 161 ms · SCOPERTO
+   sc1 · 27.6u · scena · hl_move/— · maschera=true · nero 0.01 · animazione 17/1200 ms · fotogramma 87 ms · SCOPERTO
+   sc3 · 28.8u · scena · hl_move/— · maschera=true · nero 0.01 · animazione 17/1200 ms · fotogramma 122 ms · SCOPERTO
+   sc4 · 30.4u · scena · hl_move/— · maschera=true · nero 0.31 · animazione 83/1200 ms · fotogramma 74 ms · SCOPERTO
+   sc5 · 27.6u · scena · hl_move/— · maschera=true · nero 0.02 · animazione 17/890 ms · fotogramma 97 ms · SCOPERTO
+   sc6 · 30.8u · scena · hl_move/— · maschera=true · nero 0.17 · animazione 50/961 ms · fotogramma 118 ms · SCOPERTO
+
+❌ FAIL — 6 teletrasporti di camera oltre 6u senza NERO VERO (opacita' < 0,9) sopra: 6 immediati, 0 dopo attesa.
+   il peggiore: 30.8u (scena, nero 0.7)
+EXIT 1
