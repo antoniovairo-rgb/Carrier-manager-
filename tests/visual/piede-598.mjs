@@ -39,12 +39,27 @@
    piu'). Ora: la sequenza due volte (~10 archi) e si giudica il MASSIMO >= 0,4 u (soglia invariata): un arco sopra 0,3 e' gia' il
    difetto. Con 9/21 sotto soglia, 10 archi tutti sotto capitano ~2 volte su 10.000 (con 5 archi e la mediana: circa una su due).
    CPM_NO_G663=1 = attese di parete, misura del giro 607, sequenza singola e mediana (il comportamento di prima).
-   Uso: node piede-598.mjs · CPM_SOLO=verde|rosso|verde607|rosso607|rosso626|verde640|rosso640 · CPM_SCENE=18,47,... */
+   [giro 736 — PO-883] IL GIUDIZIO 626 HA IL SUO CAMPIONE. MISURATO (misura-736, 5 corse del braccio verde sulle sue 7 scene ok+fallito): gli
+   archi del taglio contati erano 3 · 4 · 2 · 1 · 0 — su quelle scene solo gi18, gi47, gi111, gi158 e gi53 fanno un taglio, e se l'arco
+   arriva alla fine dipende (a) dal bersaglio dell'arco del passaggio fallito, sorteggiato (Math.random pre-esistente: gi111 43,4 o 49,2, e
+   col bersaglio corto il difensore non e' «sul taglio») e (b) dal piede che tocca il pallone PRIMA della fine dell'arco (gi158: tocco a
+   1,46 s su 1,6, l'arco si chiude senza passare dalla fine). Quindi «2 archi su 3» era il campione, non il gioco. E lo «0,30 su soglia 0,3»
+   non e' margine: la riparazione 626 aggiunge il fotogramma solo sopra 0,3 u, quindi un arco senza tocco finisce <= 0,3 per costruzione;
+   sopra 0,3 ci vanno solo gli archi GIA' TOCCATI, su cui la riparazione per scelta non agisce (sequenza del rosso626 sul codice verde, 2
+   corse: tocco=1 a 0,43 e 0,46 u — un falso rosso del braccio verde in attesa di capitare). Ora il giudizio 626 sta in un braccio suo,
+   verde626, sullo STESSO campione del rosso626 (18,47,111,158,47,47,47 due volte, solo fallito: 8-10 archi a corsa). Un arco e' «chiuso sul
+   piede» se il piede ha toccato il pallone (tocco del giro 598: piede a meno di 0,3 u dal pallone basso, la misura diretta) oppure se finisce
+   a <= 0,3 u dal bersaglio dove aspetta il piede (soglia invariata). VERDE626: almeno 3 archi e tutti chiusi sul piede (la prima stesura,
+   che scartava i toccati, e' rimasta con 2 archi su 8: i tocchi vanno da 2 a 6 su 10 secondo la corsa). ROSSO626: il massimo si giudica sugli
+   archi SENZA tocco (almeno 3), cosi' non passa per un arco toccato. CPM_NO_G736=1 = il giudizio 626 dentro il
+   braccio verde, su tutti gli archi (il comportamento di prima).
+   Uso: node piede-598.mjs · CPM_SOLO=verde|rosso|verde607|rosso607|verde626|rosso626|verde640|rosso640 · CPM_SCENE=18,47,... */
 import { startServer, launchBrowser } from './lib/harness.mjs';
 import { scene598, interventi598 } from './misura-598.mjs';
 import { intercetti607 } from './misura-607.mjs';
 import { sequenza640 } from './misura-640.mjs';
 const SOLO = process.env.CPM_SOLO || '';
+const NO736 = !!process.env.CPM_NO_G736; /* [giro 736] */
 const NO663 = !!process.env.CPM_NO_G663; const TS = NO663 ? {} : { tempoScena: true }; /* [giro 663] */
 const tetti = R => (R.tetti || []).length ? `scene senza i loro secondi di scena: ${R.tetti.join(' ')} (non giudicato)` : null;
 const SCENE = (process.env.CPM_SCENE || '18,47,111,158,30,150,53').split(',').map(Number);
@@ -66,20 +81,23 @@ for (const nome of ['verde', 'rosso']) { if (SOLO && SOLO !== nome) continue; co
   if (R.errori.length) motivi.push('errori di pagina: ' + R.errori[0]);
   if (R.err) motivi.push('testimone: ' + R.err); if (tetti(R)) motivi.push(tetti(R));
   const sc626 = (R.fin626 || []).map(x => x.scarto); console.log(`[${nome}] scarto pallone-bersaglio a fine arco del taglio (giro 626): ${sc626.map(x => f(x)).join(' ') || '—'}`);
-  if (!rosso) { if (sc626.length < 3) motivi.push(`giro 626 non giudicato: ${sc626.length} archi del taglio (servono 3)`); else if (Math.max(...sc626) > 0.3) motivi.push(`giro 626: arco del taglio chiuso a ${f(Math.max(...sc626))} u dal piede > 0,3`); }
+  if (!rosso && NO736) { if (sc626.length < 3) motivi.push(`giro 626 non giudicato: ${sc626.length} archi del taglio (servono 3)`); else if (Math.max(...sc626) > 0.3) motivi.push(`giro 626: arco del taglio chiuso a ${f(Math.max(...sc626))} u dal piede > 0,3`); }
   if (giud.length < 8 || inter.length < 4) motivi.push(`non giudicato: ${giud.length} scivolate (servono 8), ${inter.length} sull'intercetto (servono 4)`);
   else if (!rosso) { if (med(L) > 0.6) motivi.push(`mediana ${f(med(L))} u > 0,6`); if (entro1 < 0.75 * giud.length) motivi.push(`entro 1,0 u solo ${entro1}/${giud.length}`); if (med(Li) > 0.8) motivi.push(`intercetto mediana ${f(med(Li))} u > 0,8`); if (med(Lh) > 0.5) motivi.push(`intercetto in pianta mediana ${f(med(Lh))} u > 0,5`); }
   else if (med(Li) < 1.5) motivi.push(`il rosso non riproduce: intercetto mediana ${f(med(Li))} u (attesa >= 1,5)`);
   righe.push(motivi.length ? `✗ braccio ${nome}: ${motivi.join(' · ')}` : `✓ braccio ${nome}: ${rosso ? 'senza la riparazione il piede della scivolata resta lontano dal pallone' : 'il piede della scivolata arriva al pallone'}`);
   if (motivi.length) esito = 1; }
-for (const nome of ['rosso626']) { if (SOLO && SOLO !== nome) continue; const motivi = [];
-  const SEQ626 = [18, 47, 111, 158, 47, 47, 47]; const R = await scene598(b, port, { flags: '__CPM_NO_G626', scene: NO663 ? SEQ626 : [...SEQ626, ...SEQ626], esiti: ['fail'], nome: 'Piede626', ...TS }); /* [giro 663] la sequenza due volte: ~10 archi invece di 5 */
-  const sc = (R.fin626 || []).map(x => x.scarto); const I = interventi598(R.righe).filter(x => !x.e && x.src === 'intercetto' && x.n >= 5);
-  console.log(`\n[${nome}] scarto a fine arco del taglio: ${sc.map(x => f(x)).join(' ') || '—'} · intercetto piede-pallone: ${I.map(x => x.g + ' ' + f(x.min)).join(' · ') || '—'} · errori ${R.errori.length}`);
+for (const nome of [...(NO736 ? [] : ['verde626']), 'rosso626']) { if (SOLO && SOLO !== nome) continue; const motivi = []; const r626 = nome === 'rosso626';
+  const SEQ626 = [18, 47, 111, 158, 47, 47, 47]; const R = await scene598(b, port, { flags: r626 ? '__CPM_NO_G626' : '', scene: NO663 ? SEQ626 : [...SEQ626, ...SEQ626], esiti: ['fail'], nome: 'Piede626', ...TS }); /* [giro 663] la sequenza due volte: ~10 archi invece di 5 */
+  const tutti = R.fin626 || [], sc = (NO736 ? tutti : tutti.filter(x => !x.tocco)).map(x => x.scarto), toccati = tutti.filter(x => x.tocco).map(x => x.scarto); /* [giro 736] gli archi gia' toccati dal piede non passano dalla riparazione: stampati, non giudicati */
+  const I = interventi598(R.righe).filter(x => !x.e && x.src === 'intercetto' && x.n >= 5);
+  console.log(`\n[${nome}] scarto a fine arco del taglio${NO736 ? '' : ' (archi senza tocco)'}: ${sc.map(x => f(x)).join(' ') || '—'}${NO736 ? '' : ` · toccati dal piede prima della fine (${r626 ? 'non giudicati' : 'chiusi sul piede'}): ${toccati.map(x => f(x)).join(' ') || '—'}`} · intercetto piede-pallone: ${I.map(x => x.g + ' ' + f(x.min)).join(' · ') || '—'} · errori ${R.errori.length}`);
   if (!R.glb) motivi.push('corpi GLB non accesi: non giudicato'); if (R.errori.length) motivi.push('errori di pagina: ' + R.errori[0]); if (tetti(R)) motivi.push(tetti(R));
-  if (sc.length < 3) motivi.push(`non giudicato: ${sc.length} archi del taglio (servono 3)`); else if (NO663 && med(sc) < 0.4) motivi.push(`il rosso non riproduce: mediana ${f(med(sc))} u (attesa >= 0,4)`);
+  if (!r626) { if (tutti.length < 3) motivi.push(`non giudicato: ${tutti.length} archi del taglio (servono 3)`); else if (sc.length && Math.max(...sc) > 0.3) motivi.push(`giro 626: arco del taglio senza tocco chiuso a ${f(Math.max(...sc))} u dal piede > 0,3`); } /* [giro 736] braccio verde626: un arco toccato dal piede e' chiuso sul piede */
+  else if (sc.length < 3) motivi.push(`non giudicato: ${sc.length} archi del taglio${NO736 ? '' : ' senza tocco'} (servono 3)`);
+  else if (NO663 && med(sc) < 0.4) motivi.push(`il rosso non riproduce: mediana ${f(med(sc))} u (attesa >= 0,4)`);
   else if (!NO663 && Math.max(...sc) < 0.4) motivi.push(`il rosso non riproduce: nessun arco chiuso a >= 0,4 u dal piede (massimo ${f(Math.max(...sc))} u)`); /* [giro 663] vedi la testata: lo scarto di un arco e' un pezzo di passo a caso, la mediana no, il massimo si' */
-  righe.push(motivi.length ? `✗ braccio ${nome}: ${motivi.join(' · ')}` : `✓ braccio ${nome}: senza la riparazione l'arco dell'intercetto si chiude prima del piede (massimo ${f(Math.max(...sc))} u, mediana ${f(med(sc))} u)`);
+  righe.push(motivi.length ? `✗ braccio ${nome}: ${motivi.join(' · ')}` : !r626 ? `✓ braccio ${nome}: l'arco dell'intercetto si chiude sul piede (${tutti.length} archi: ${toccati.length} toccati dal piede, ${sc.length} senza tocco col massimo ${sc.length ? f(Math.max(...sc)) : '—'} u)` : `✓ braccio ${nome}: senza la riparazione l'arco dell'intercetto si chiude prima del piede (massimo ${f(Math.max(...sc))} u, mediana ${f(med(sc))} u)`);
   if (motivi.length) esito = 1; }
 for (const nome of ['verde607', 'rosso607']) { if (SOLO && SOLO !== nome) continue; const rosso = nome === 'rosso607'; const motivi = [];
   const R = await intercetti607(b, port, { flags: rosso ? '__CPM_NO_G607' : '', scene: [158], clip: ['mx-soccer-tackle-3'], ...TS });
