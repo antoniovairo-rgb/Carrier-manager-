@@ -55241,6 +55241,113 @@ function ParataCompleta198({club,euroWin=false,avatarId=0,heroNum=10}){
     {rosso&&<ParataScena2D club={club} avatarId={avatarId} heroNum={heroNum}/>}
   </>);}
 if(typeof window!=='undefined'){try{window.__CPM_PARATA198_C=ParataCompleta198;}catch(_e){}}
+/* [voce nuova, collaudo PO 08/12 «Le braccia e le mani non sono perfette all'alzata del trofeo»] LA PRESA DEL TROFEO SUL PULLMAN.
+   MISURATO (sonda alzata-trofeo, foto ravvicinata): la clip mx-victory ferma all'apice tiene le braccia TESE (gomiti 177,6 gradi) e
+   le due mani vicine, 0,38 u l'una dall'altra, davanti al CENTRO del trofeo; il trofeo veniva messo nel punto medio delle mani, quindi
+   le mani stavano appoggiate sulla faccia del piatto (o sul corpo della coppa), mai sul bordo ne' sui manici. Ora la regola si
+   rovescia: il trofeo si mette dove le braccia arrivano con i gomiti appena piegati (sopra la testa, viso libero), le mani vanno sul
+   BORDO del piatto (in basso ai lati, a 25 gradi sotto l'orizzontale) o sui MANICI della coppa, e braccio e avambraccio si
+   piegano con l'IK a due ossa (gomiti in fuori). Il palmo guarda il bordo, le dita salgono lungo il bordo e si chiudono.
+   La posa si riscrive in ASSOLUTO a ogni fotogramma: prima della clip si rimettono gli angoli d'ingresso (alzataRipristina), cosi'
+   la clip in pausa e _corrPostura23 non vedono mai l'uscita dell'IK come ingresso (invariante del giro 261).
+   Rosso window.__CPM_NO_ALZATA = presa di prima. Testimone __CPM_PARATA.alz. Guardiano npm run alzata-trofeo. */
+const _AZ={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),d:new THREE.Vector3(),e:new THREE.Vector3(),f:new THREE.Vector3(),
+  q:new THREE.Quaternion(),q2:new THREE.Quaternion(),pw:new THREE.Quaternion(),up:new THREE.Vector3(0,1,0)};
+const _DITA_AZ=['index','middle','ring','pinky'];
+function _ossaAlz(av){const u=av.userData;if(u.az)return u.az;const B={};av.traverse(o=>{if(o.isBone)B[o.name]=o;});
+  const lato=s=>({ua:B['upperarm_'+s],la:B['lowerarm_'+s],hd:B['hand_'+s],m1:B['middle_01_'+s],m3:B['middle_03_'+s],
+    dita:_DITA_AZ.map(n=>[B[n+'_01_'+s],B[n+'_02_'+s],B[n+'_03_'+s]].filter(Boolean)),th:[B['thumb_01_'+s],B['thumb_02_'+s],B['thumb_03_'+s]].filter(Boolean)});
+  const z={L:lato('l'),R:lato('r'),testa:B.head,salvate:null};
+  z.ok=!!(z.L.ua&&z.L.la&&z.L.hd&&z.L.m1&&z.R.ua&&z.R.la&&z.R.hd&&z.R.m1&&z.testa);
+  z.tutte=[];for(const s of [z.L,z.R]){z.tutte.push(s.ua,s.la,s.hd);s.dita.forEach(f=>z.tutte.push(...f));z.tutte.push(...s.th);}z.tutte=z.tutte.filter(Boolean);
+  u.az=z;return z;}
+/* rimette braccia e dita come le aveva lasciate la catena clip+postura dell'ultimo fotogramma: va chiamata PRIMA dell'aggiornamento della clip */
+function alzataRipristina(av){try{const z=av&&av.userData&&av.userData.az;if(!z||!z.salvate)return;for(let i=0;i<z.tutte.length;i++)z.tutte[i].quaternion.copy(z.salvate[i]);}catch(_e){}}
+/* ruota l'osso (in mondo) di q, tenendo conto del genitore */
+function _ruotaAlz(b,q){b.parent.getWorldQuaternion(_AZ.pw).normalize();const pi=_AZ.pw.clone().invert();b.quaternion.premultiply(pi.multiply(q).multiply(_AZ.pw));b.updateMatrixWorld(true);}
+function _puntaAlz(b,figlio,dir){const p=b.getWorldPosition(new THREE.Vector3()),c=figlio.getWorldPosition(new THREE.Vector3()).sub(p);if(c.lengthSq()<1e-10)return;
+  _ruotaAlz(b,new THREE.Quaternion().setFromUnitVectors(c.normalize(),dir.clone().normalize()));}
+/* o: {cup (gruppo nel pullman), spin (gruppo scalato del trofeo), bus, euro} -> testimone */
+function alzataTrofeo(av,o){if(typeof window!=='undefined'&&window.__CPM_NO_ALZATA)return null;try{
+  const z=_ossaAlz(av);if(!z.ok)return null;const V=THREE.Vector3;
+  av.updateMatrixWorld(true);z.salvate=z.tutte.map(b=>b.quaternion.clone());
+  /* riferimento del corpo */
+  const fwd=new V(0,0,1).transformDirection(av.matrixWorld);fwd.y=0;if(fwd.lengthSq()<1e-6)return null;fwd.normalize();
+  const sin=new V().crossVectors(_AZ.up,fwd).normalize();/* verso la sinistra dell'uomo */
+  const sc=new V();av.getWorldScale(sc);const k=sc.y||1;
+  const SL=z.L.ua.getWorldPosition(new V()),SR=z.R.ua.getWorldPosition(new V());
+  const lung=s=>{const a=s.ua.getWorldPosition(new V()),b=s.la.getWorldPosition(new V()),c=s.hd.getWorldPosition(new V()),m=s.m1.getWorldPosition(new V());return{L1:a.distanceTo(b),L2:b.distanceTo(c),P:c.distanceTo(m)*0.55};};
+  const lL=lung(z.L),lR=lung(z.R);
+  /* i punti di presa sul trofeo (mondo), con l'appoggio: piatto -> bordo esterno a 25 gradi sotto l'orizzontale; coppa -> esterno dei manici */
+  const prese=()=>{o.cup.updateMatrixWorld(true);const out={};let piatto=null;const man=[];o.spin.traverse(m=>{if(!m.isMesh||!m.userData)return;if(m.userData.presaAlz==='piatto')piatto=m;else if(m.userData.presaAlz)man.push(m);});
+    if(piatto){const R=0.72+0.06,an=25*Math.PI/180,cen=new V(0,0,0).applyMatrix4(piatto.matrixWorld),n=new V(0,0,1).transformDirection(piatto.matrixWorld);
+      for(const [lt,sx] of [['L',1],['R',-1]]){const lx=new V(1,0,0).transformDirection(piatto.matrixWorld);/* x locale del bordo: verso il lato giusto dell'uomo */
+        const lxs=lx.dot(sin)>=0?1:-1;const p=new V(lxs*sx*R*Math.cos(an),-R*Math.sin(an),0).applyMatrix4(piatto.matrixWorld);
+        out[lt]={p,cin:cen.clone().sub(p).normalize(),n};}
+      out.cen=cen;}
+    else if(man.length===2){o.spin.traverse(m=>{if(m.isMesh&&m.userData&&m.userData.corpoAlz){const c=new V(0,0,0).applyMatrix4(m.matrixWorld),sc2=new V();m.getWorldScale(sc2);out.corpo={c,r:m.userData.corpoAlz*sc2.x};}});for(const m of man){const p=new V(0.158*Math.sign(m.userData.presaAlz||1),0.273,0).applyMatrix4(m.matrixWorld)/* parte bassa-esterna del manico: 30 gradi sotto la meta' */,c=new V(0,0,0).applyMatrix4(m.matrixWorld);const n=new V(0,0,1).transformDirection(m.matrixWorld);
+        out[p.clone().sub(c).dot(sin)>=0?'L':'R']={p,cin:c.clone().sub(p).normalize(),n};}}
+    return(out.L&&out.R)?out:null;};
+  let g=prese();if(!g)return null;
+  /* dove deve stare il trofeo: le mani (palmo) arrivano con i gomiti appena piegati */
+  const mid=g.L.p.clone().add(g.R.p).multiplyScalar(0.5),Sm=SL.clone().add(SR).multiplyScalar(0.5);
+  const semi=g.L.p.distanceTo(g.R.p)/2,semiS=SL.distanceTo(SR)/2,dx=Math.max(0,semi-semiS),dz=0.10*k;
+  const reach=0.95*Math.min(lL.L1+lL.L2,lR.L1+lR.L2)+0.8*Math.min(lL.P,lR.P);
+  const dy=Math.sqrt(Math.max(0.01,reach*reach-dx*dx-dz*dz));
+  const M=Sm.clone().addScaledVector(fwd,dz);M.y=Sm.y+dy;
+  /* viso libero: il punto piu' basso del trofeo sopra la sommita' della testa */
+  const top=z.testa.getWorldPosition(new V()).y+0.16*k;
+  if(o.cup.userData.minAlz==null){const bx=new THREE.Box3().setFromObject(o.spin);o.cup.updateMatrixWorld(true);o.cup.userData.minAlz=bx.min.y-mid.y;}
+  const basso=M.y+o.cup.userData.minAlz,lim=top+(g.cen?0.02:-0.03)*k;if(basso<lim)M.y+=lim-basso;/* coppa: il piede puo' sfiorare i capelli, il viso resta libero */
+  const cw=o.cup.getWorldPosition(new V()).add(M.clone().sub(mid));o.cup.position.copy(o.cup.parent.worldToLocal(cw));
+  g=prese();if(!g)return null;
+  /* direzioni della mano: dita lungo il bordo verso l'alto, palmo verso il bordo (dentro e un poco indietro); polso = palmo - dita */
+  const mano=(G,l)=>{const tang=new V().crossVectors(G.n,G.cin).normalize();if(tang.y<0)tang.negate();
+    const dita=tang.clone().multiplyScalar(0.85).addScaledVector(G.cin,0.25).addScaledVector(_AZ.up,0.2).normalize();
+    const palmo=G.cin.clone().multiplyScalar(0.8).addScaledVector(G.n,0.45);palmo.addScaledVector(dita,-palmo.dot(dita)).normalize();
+    const palmT=G.p.clone().addScaledVector(G.cin,-0.025*k).addScaledVector(G.n,-0.02*k);/* il palmo appoggia all'esterno del bordo, un filo dietro la faccia */
+    return{dita,palmo,T:palmT.addScaledVector(dita,-l.P)};};
+  /* la quota giusta: il polso a KR della lunghezza del braccio dalla spalla (gomiti appena piegati); tre passi bastano */
+  const KR=(typeof window!=='undefined'&&window.__CPM_ALZ_K)||0.965;
+  for(let it=0;it<3;it++){let e=0;for(const [lt,s,l] of [['L',z.L,lL],['R',z.R,lR]]){const S=s.ua.getWorldPosition(new V()),T=mano(g[lt],l).T,d=T.clone().sub(S),want=KR*(l.L1+l.L2);
+      const hz=Math.hypot(d.x,d.z);e+=(Math.sqrt(Math.max(0,want*want-hz*hz))-d.y)/2;}
+    if(Math.abs(e)<1e-4)break;const cw2=o.cup.getWorldPosition(new V());cw2.y+=e;o.cup.position.copy(o.cup.parent.worldToLocal(cw2));g=prese();if(!g)return null;}
+  {const bx0=new THREE.Box3().setFromObject(o.spin),lim=top+(g.cen?0.02:-0.03)*k;if(bx0.min.y<lim){const cw2=o.cup.getWorldPosition(new V());cw2.y+=lim-bx0.min.y;o.cup.position.copy(o.cup.parent.worldToLocal(cw2));g=prese();if(!g)return null;}}
+  const wit={};
+  for(const [lt,s,l] of [['L',z.L,lL],['R',z.R,lR]]){const G=g[lt];
+    const {dita,palmo,T}=mano(G,l);
+    /* IK a due ossa: gomito in fuori e un poco indietro */
+    const S=s.ua.getWorldPosition(new V()),ST=T.clone().sub(S);let D=ST.length();const Dmax=0.999*(l.L1+l.L2),Dmin=Math.abs(l.L1-l.L2)+1e-3;
+    const Dc=Math.max(Dmin,Math.min(Dmax,D));const u=ST.clone().normalize();
+    const polo=new V().copy(sin).multiplyScalar(lt==='L'?1:-1).addScaledVector(fwd,-0.35).addScaledVector(_AZ.up,-0.2);polo.addScaledVector(u,-polo.dot(u)).normalize();
+    const a=(l.L1*l.L1-l.L2*l.L2+Dc*Dc)/(2*Dc),h=Math.sqrt(Math.max(0,l.L1*l.L1-a*a));
+    const E=S.clone().addScaledVector(u,a).addScaledVector(polo,h);
+    _puntaAlz(s.ua,s.la,E.clone().sub(S));
+    const E2=s.la.getWorldPosition(new V());_puntaAlz(s.la,s.hd,S.clone().addScaledVector(u,Dc).sub(E2));
+    /* orientamento della mano: dita poi palmo (palmo stimato dalla piega delle dita della clip) */
+    const H=s.hd.getWorldPosition(new V()),f0=s.m1.getWorldPosition(new V()).sub(H).normalize();
+    let p0=s.m3?s.m3.getWorldPosition(new V()).sub(s.m1.getWorldPosition(new V())):new V();p0.addScaledVector(f0,-p0.dot(f0));
+    if(p0.lengthSq()<1e-8){p0=s.th[0]?s.th[0].getWorldPosition(new V()).sub(H):new V(0,0,1);p0.addScaledVector(f0,-p0.dot(f0));}p0.normalize();
+    const q1=new THREE.Quaternion().setFromUnitVectors(f0,dita);const p1=p0.clone().applyQuaternion(q1);p1.addScaledVector(dita,-p1.dot(dita)).normalize();
+    const ang=Math.atan2(new V().crossVectors(p1,palmo).dot(dita),p1.dot(palmo));
+    const q=new THREE.Quaternion().setFromAxisAngle(dita,ang).multiply(q1);_ruotaAlz(s.hd,q);
+    /* le dita si chiudono sul bordo */
+    const asse=new V().crossVectors(dita,palmo).normalize();
+    for(const cat of s.dita){cat.forEach((b,i)=>_ruotaAlz(b,new THREE.Quaternion().setFromAxisAngle(asse,[0.35,0.55,0.45][i]||0.4)));}
+    /* testimone: palmo - punto di presa, gomito */
+    const Hn=s.hd.getWorldPosition(new V()),Mn=s.m1.getWorldPosition(new V());const palmN=Hn.clone().lerp(Mn,0.55);
+    const Sn=s.ua.getWorldPosition(new V()),En=s.la.getWorldPosition(new V());
+    /* compenetrazioni: il palmo fuori dal trofeo (piatto: fuori dal disco; coppa: fuori dal corpo), il braccio fuori dalla testa */
+    let fuori=null;if(g.cen){const rel=palmN.clone().sub(g.cen);rel.addScaledVector(G.n,-rel.dot(G.n));fuori=+(rel.length()/G.p.distanceTo(g.cen)).toFixed(3);}
+    else if(g.corpo){fuori=+((palmN.distanceTo(g.corpo.c)-g.corpo.r)/k).toFixed(3);}
+    const tc=z.testa.getWorldPosition(new V()).addScaledVector(_AZ.up,0.10*k);let tmin=1e9;
+    for(const [A,B2] of [[Sn,En],[En,Hn],[Hn,Mn]])for(let j=0;j<=6;j++){const P2=A.clone().lerp(B2,j/6);tmin=Math.min(tmin,P2.distanceTo(tc)-0.12*k);}
+    wit[lt]={presa:+(palmN.distanceTo(G.p)/k).toFixed(3),gomito:+(Sn.clone().sub(En).angleTo(Hn.clone().sub(En))*180/Math.PI).toFixed(1),fuori,testa:+(tmin/k).toFixed(3)};}
+  av.updateMatrixWorld(true);
+  const bx=new THREE.Box3().setFromObject(o.spin);
+  return{presaL:wit.L.presa,presaR:wit.R.presa,gomL:wit.L.gomito,gomR:wit.R.gomito,fuoriL:wit.L.fuori,fuoriR:wit.R.fuori,testaL:wit.L.testa,testaR:wit.R.testa,
+    viso:+((bx.min.y-top)/k).toFixed(3),tipo:g.cen?'piatto':'coppa'};
+}catch(_e){return {err:String(_e&&_e.message||_e)};}}
 function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
   /* [7.949 — DIFETTO MIO DELLA 7.948, GIA' SPEDITO E QUI CORRETTO.] La sostituzione che ha aggiunto
      `!senzaCorpi` alle tre cerimonie ha toccato ANCHE questa, che pero' non aveva quel parametro: alla
@@ -55511,12 +55618,12 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
     const _spin429=new THREE.Group();_spin429.position.y=0.2;cup.add(_spin429);cup._spin429=_spin429;
     if(euroWin){
       const cb=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.4,0.75,14),gold);cb.position.y=0.6;_spin429.add(cb);
-      const cs=new THREE.Mesh(new THREE.SphereGeometry(0.38,14,10),gold);cs.position.y=1.2;_spin429.add(cs);
+      const cs=new THREE.Mesh(new THREE.SphereGeometry(0.38,14,10),gold);cs.position.y=1.2;cs.userData.corpoAlz=0.38;_spin429.add(cs);
       /* [7.474.0] la coppa della parata e' quella dello screenshot del PO: gli attacchi stavano a 0,62 mentre la sfera, a quelle quote, e' larga 0,15-0,29 — fino a 0,47u di aria fra manico e coppa. Con centro a 0,277 e raggio 0,26 sul piano della sfera (y=1,20) gli estremi dell'arco cadono ESATTAMENTE sulla superficie: sqrt(0,38^2 - 0,26^2) = 0,277. */
-      for(const hx of [-0.277,0.277]){const hd=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.055,10,16,Math.PI),gold);hd.position.set(hx,1.20,0);hd.rotation.z=hx<0?Math.PI/2:-Math.PI/2;_spin429.add(hd);}
+      for(const hx of [-0.277,0.277]){const hd=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.055,10,16,Math.PI),gold);hd.position.set(hx,1.20,0);hd.rotation.z=hx<0?Math.PI/2:-Math.PI/2;hd.userData.presaAlz=hx;_spin429.add(hd);}
     } else {
       const pl=new THREE.Mesh(new THREE.CylinderGeometry(0.72,0.72,0.09,26),gold);pl.rotation.x=Math.PI/2+0.4;pl.position.y=0.95;_spin429.add(pl);
-      const rim=new THREE.Mesh(new THREE.TorusGeometry(0.72,0.06,10,28),gold);rim.rotation.x=0.4;rim.position.y=0.95;_spin429.add(rim);
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(0.72,0.06,10,28),gold);rim.rotation.x=0.4;rim.position.y=0.95;rim.userData.presaAlz='piatto';_spin429.add(rim);
       const hub=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,9),gold);hub.position.set(0,0.98,0.1);_spin429.add(hub);
     }
     _spin429.scale.setScalar(_TSC453);/* [7.453.0] proporzione umana: il trofeo torna sotto il mezzo busto */
@@ -55697,6 +55804,7 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
       /* bus: sospensioni che respirano + ruote che girano */
       bus.position.y=Math.sin(el2*1.7)*0.06;bus.rotation.z=Math.sin(el2*1.1)*0.008;
       wheels.forEach(w=>{w.rotation.x+=SPEED*dt/1.05;});/* [7.469.0] con l'asse ruota su x, avanzare verso +z vuol dire rotazione CRESCENTE: col segno vecchio le ruote giravano al contrario del moto — coerenti con la marcia indietro, non col rotolamento */
+      if(eroe23)alzataRipristina(eroe23);/* [alzata] gli angoli d'ingresso prima della clip */
       men.forEach(m=>{const c=m._cg23;if(!c)return;if(c.loop705){c.mx.update(dt);try{const B=_ossa23(m);if(typeof _corrPostura23==='function')_corrPostura23(B);if(typeof _spalle146==='function')_spalle146(B);}catch(_e){}return;}const a=c.apice||c.d*0.34;c.act.time=c.eroe?a:Math.max(0,a-c.d*(0.05+0.05*Math.sin(el2*c.sp+c.ph)));c.mx.update(dt);
         try{if(typeof _corrPostura23==='function')_corrPostura23(_ossa23(m));}catch(_e){}});
       if(eroe23&&eroe23._mani23&&eroe23._mani23.length===2){try{eroe23.updateMatrixWorld(true);_v23a.set(0,0,0);eroe23._mani23[0].getWorldPosition(_v23a);eroe23._mani23[1].getWorldPosition(_v23b);_v23a.add(_v23b).multiplyScalar(0.5);bus.worldToLocal(_v23a);
@@ -55723,6 +55831,7 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
           cup.position.set(_v23a.x,_v23a.y-_pres,_v23a.z);
           if(typeof window!=='undefined')window.__CPM_COPPA24=+((_alt*_s)/eroe23._h24).toFixed(3);
         }else cup.position.set(_v23a.x,_v23a.y-0.35,_v23a.z);
+        {const _az=alzataTrofeo(eroe23,{cup,spin:cup._spin429});if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_PARATA)window.__CPM_PARATA.alz=_az;}/* [alzata] mani sul bordo / sui manici, gomiti piegati */
         if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_PARATA&&eroe23._testa192){try{/* [giro 192] testimone della presa, nei due bracci: viso coperto, mani sopra la testa, scarto manici-mani, gomiti */
           const T=THREE,_w=(o)=>{const v=new T.Vector3();o.getWorldPosition(v);bus.worldToLocal(v);return v;};const _s=cup._spin429.scale.x;
           const _pres=euroWin?(0.2+1.2*_s):(0.2+0.95*_s),_lo=euroWin?0.2+0.225*_s:0.2+0.29*_s,_hi=euroWin?0.2+1.58*_s:0.2+1.61*_s;
