@@ -3,67 +3,43 @@
  "attivo": true,
  "rossi": [
   {
-   "guardiano": "teste-chiare-532",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "scivolate-381",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "etichette-108",
-   "classe": "non_giudicato"
-  },
-  {
-   "guardiano": "figurine-208",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "ritiro-489",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "lufs-402",
-   "classe": "rosso_nuovo"
-  },
-  {
    "guardiano": "piede-cross-p1b2",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "attese-543",
+   "guardiano": "avvio-714",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "volti-difesa-520",
+   "guardiano": "esultanza-651",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "trenino-317",
+   "guardiano": "portiere-265",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "scatto-638",
+   "guardiano": "volti-gpu-590",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "etichette-95",
+   "guardiano": "buildup-sync",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "ripartenza-207",
+   "guardiano": "classifica-194",
    "classe": "non_giudicato"
   },
   {
-   "guardiano": "avvio-233",
+   "guardiano": "anteprima-230",
    "classe": "non_giudicato"
   },
   {
-   "guardiano": "premiazione-palco-191",
+   "guardiano": "tecnica-045",
    "classe": "non_giudicato"
   },
   {
-   "guardiano": "attesa-difesa",
+   "guardiano": "calendario-218",
    "classe": "non_giudicato"
   },
   {
@@ -71,11 +47,23 @@
    "classe": "non_giudicato"
   },
   {
-   "guardiano": "euro-attesa-181",
+   "guardiano": "test:logic",
    "classe": "non_giudicato"
   },
   {
-   "guardiano": "piede-598",
+   "guardiano": "deviazione-628",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "tetto-202",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "classifica-259",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "fine-698",
    "classe": "rosso_nuovo"
   },
   {
@@ -83,7 +71,95 @@
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "angolo-642",
+   "guardiano": "pallone-278",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "ritiro-489",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "nomi-368",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "caduta-664",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "teste-chiare-532",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "europa-530",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "etichette-95",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "macchie-556",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "testa-569",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "pulsanti-263",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "difesa-343",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "investimento-223",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "via-ch38-171",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "premiazione-palco-191",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "pro-rivale-176",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "simulata-272",
+   "classe": "non_giudicato"
+  },
+  {
+   "guardiano": "esultanza-656",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "chiusura-665",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "nazionale-155",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "goal-postarc",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "panchina-293",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "figurine-208",
+   "classe": "rosso_nuovo"
+  },
+  {
+   "guardiano": "salienti-246",
    "classe": "rosso_nuovo"
   },
   {
@@ -91,27 +167,11 @@
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "lotteria-191",
+   "guardiano": "salienti-243",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "pallone-278",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "lentezza-540",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "dribbling-226",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "battito-264",
-   "classe": "rosso_nuovo"
-  },
-  {
-   "guardiano": "deviazione-628",
+   "guardiano": "allungo-605",
    "classe": "rosso_nuovo"
   },
   {
@@ -119,44 +179,44 @@
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "fallo-cercato",
+   "guardiano": "tocco-670",
    "classe": "rosso_nuovo"
   },
   {
-   "guardiano": "rilascio-312",
+   "guardiano": "gigante-212",
    "classe": "rosso_nuovo"
   }
  ],
  "sbloccati": [
-  "gesti-motore-068",
-  "doppio-gesto-148",
-  "pagella-425",
-  "teste-470",
-  "assist-574",
-  "respiro-534",
-  "rassegna-224",
-  "privacy-542",
-  "portiere-525",
-  "fallo-389",
-  "aspetto-412",
-  "tunnel-245",
-  "allargati-423",
-  "rassegna-202",
-  "schede-246",
-  "gesti-copertura-96",
-  "scelte-197",
-  "portiere-252",
-  "tempo-138"
+  "scivolate-381",
+  "etichette-108",
+  "lufs-402",
+  "attese-543",
+  "volti-difesa-520",
+  "trenino-317",
+  "scatto-638",
+  "ripartenza-207",
+  "avvio-233",
+  "attesa-difesa",
+  "euro-attesa-181",
+  "piede-598",
+  "angolo-642",
+  "lotteria-191",
+  "lentezza-540",
+  "dribbling-226",
+  "battito-264",
+  "fallo-cercato",
+  "rilascio-312"
  ],
- "quando": "2026-12-06T04:54:53.397Z",
- "commit": "f0fd7d219a6f342f80f9c19ede6afe8d1a22a681",
+ "quando": "2026-12-08T05:00:21.184Z",
+ "commit": "bb5754642cb23ead072f13f2c2fa68cf04d93d00",
  "ramo": "main",
- "corsa": "47591569662",
- "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/47591569662",
+ "corsa": "47960091661",
+ "corsa_url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/47960091661",
  "treno": {
-  "guardiani": 560,
-  "verdi": 493,
-  "parti": "44/44"
+  "guardiani": 605,
+  "verdi": 519,
+  "parti": "47/47"
  },
  "storia": [
   {
@@ -320,6 +380,44 @@
     "ripartenza-207",
     "dribbling-226",
     "tempo-138"
+   ]
+  },
+  {
+   "quando": "2026-12-06T04:54:53.397Z",
+   "commit": "f0fd7d219a6f342f80f9c19ede6afe8d1a22a681",
+   "corsa": "47591569662",
+   "rossi": [
+    "teste-chiare-532",
+    "scivolate-381",
+    "etichette-108",
+    "figurine-208",
+    "ritiro-489",
+    "lufs-402",
+    "piede-cross-p1b2",
+    "attese-543",
+    "volti-difesa-520",
+    "trenino-317",
+    "scatto-638",
+    "etichette-95",
+    "ripartenza-207",
+    "avvio-233",
+    "premiazione-palco-191",
+    "attesa-difesa",
+    "scene-fuori-137",
+    "euro-attesa-181",
+    "piede-598",
+    "angolo-653",
+    "angolo-642",
+    "guance-627",
+    "lotteria-191",
+    "pallone-278",
+    "lentezza-540",
+    "dribbling-226",
+    "battito-264",
+    "deviazione-628",
+    "memoria-275",
+    "fallo-cercato",
+    "rilascio-312"
    ]
   }
  ]
