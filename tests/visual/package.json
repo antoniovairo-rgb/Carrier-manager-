@@ -524,6 +524,8 @@
     "estate-723": "node estate-723.mjs",
     "nazionale-giocata-768": "node nazionale-giocata-768.mjs",
     "nazionale-giocata-768:rosso": "CPM_RED=1 node nazionale-giocata-768.mjs",
+    "nazionale-ko-793": "node nazionale-ko-793.mjs",
+    "nazionale-ko-793:rosso": "CPM_RED=1 node nazionale-ko-793.mjs",
     "estate-723:rosso": "CPM_RED=1 node estate-723.mjs",
     "coppa-soste-728": "node coppa-soste-728.mjs",
     "coppa-soste-728:rosso": "CPM_RED=1 node coppa-soste-728.mjs",
