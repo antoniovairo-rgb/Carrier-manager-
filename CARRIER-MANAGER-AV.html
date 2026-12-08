@@ -26630,9 +26630,40 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
            staging e' puntuale (il caso misurato) questo blocco e' un no-op e il taglio resta UNO; se
            arriva davvero in ritardo (dispositivo lento, il caso del PO) si taglia SU QUEL COMMIT,
            dentro la maschera, invece che centinaia di ms dopo. */
-        if(_stgNew456&&!_hlSnap&&_asIfPlay&&!P.ceremony&&!P.shootout&&/^hl_/.test(_curPh||"")
+        /* [giro 758 PO-931 «salto di scena nell'intro»] IL RI-TAGLIO DI STAGING SI FA A NERO PIENO. Misurato (misura-758, partite
+           vere, corpi accesi, CPU 3x, al tempo di scena del gioco E a quello reale): il commit di staging arriva 150-406 ms dopo
+           l'inizio dello stacco d'apertura, e il ri-taglio qui sotto spostava pallone e ventidue SUBITO. Lo stacco (`blackCut`) e'
+           opaco solo fra il 18% e il 52% della sua durata (61-177 ms su 340): 7 ri-tagli su 11 cadevano nella dissolvenza d'uscita
+           o dopo (10,3 u a 406 ms, a schermo pieno). Non e' il tempo di scena (dt 0,05 o 0,3 danno lo stesso quadro): e' l'orologio
+           dell'occhio. Ora, se il nero non e' pieno, il ri-taglio ASPETTA: chiede il suo stacco (lungo abbastanza da contenere due
+           fotogrammi del dispositivo, 340-1200 ms) e scatta nel primo fotogramma in cui quel nero e' opaco; al cambio di scena l'attesa muore.
+           Il gioco intanto continua (i corpi vanno verso i bersagli nuovi a passo di corsa). Dopo due stacchi mancati scatta
+           comunque (un fotogramma piu' lungo dello stacco non si puo' coprire). Rosso __CPM_NO_G758 = ri-taglio immediato. */
+        let _due758=false;
+        {const _no758=(typeof window!=='undefined'&&window.__CPM_NO_G758);
+         const _n758=performance.now(),_fd758=Math.min(900,Math.max(16,((typeof _raw708!=='undefined')?_raw708:0.05)*1000));
+         /* l'eta' del nero si legge dall'ANIMAZIONE vera (getAnimations), non da `_CUT471.at`: sui fotogrammi lenti l'animazione CSS
+            parte quando il browser ricalcola gli stili, anche 100-250 ms dopo il commit (misurato: nero a 0 e 0,74 con
+            `_CUT471.at` gia' a 258-266 ms). Solo mentre il ri-taglio aspetta (pochi fotogrammi per scena). */
+         const _an758=(()=>{if(!sr.current._pend758&&!_stgNew456)return null;try{const e=document.querySelector('[data-cut758]');if(!e)return null;const A=e.getAnimations?e.getAnimations():null;if(!A)return {t:_n758-_CUT471.at,d:_CUT471.dur||0};const a=A[0];if(!a||a.currentTime==null)return {t:-1,d:_CUT471.dur||0};return {t:+a.currentTime,d:+(a.effect&&a.effect.getTiming().duration)||(_CUT471.dur||0)};}catch(_e){return null;}})();
+         const _ag758=_an758?_an758.t:-1,_d758=_an758?_an758.d:0,_com758=_CUT471.at>=(sr.current._cutAt471||-1e9);
+         const _pieno758=!!_an758&&_d758>0&&_ag758>=0.18*_d758&&_ag758+1.5*_fd758<=0.52*_d758;/* il pallone scatta in testa al fotogramma DOPO (r.~5885): anche quello va dipinto a nero pieno */
+         const _chiedi758=()=>{const D=Math.round(Math.min(1200,Math.max(340,8*_fd758)));try{if(P.onCutNeeded)P.onCutNeeded(D);sr.current._cutAt471=_n758;}catch(_e){}};
+         const _pd758=sr.current._pend758;
+         if(_pd758&&(_pd758.k!==P.hlSitKey||!/^hl_/.test(_curPh||"")||P.ceremony||P.shootout)){sr.current._pend758=null;}
+         else if(_pd758){
+           if(_pieno758||_n758-_pd758.t0>2500){_due758=true;sr.current._pend758=null;}/* tetto: un nero che non arriva mai non tiene ferma la scena */
+           else if(_com758&&(!_an758||(_d758>0&&_ag758+1.5*_fd758>0.52*_d758))){if(_pd758.r<2){_pd758.r++;_chiedi758();}else{_due758=true;sr.current._pend758=null;}}
+           if(_due758&&typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{(window.__CPM_P758=window.__CPM_P758||[]).push({k:P.hlSitKey,att:Math.round(_n758-_pd758.t0),r:_pd758.r,ag:Math.round(_ag758),d:_d758,fd:Math.round(_fd758),pieno:_pieno758?1:0});}catch(_e){}}}
+         if(_stgNew456&&!_hlSnap&&_asIfPlay&&!P.ceremony&&!P.shootout&&/^hl_/.test(_curPh||"")
            &&sr.current._reSnap401!==P.hlSitKey&&P.hlSitKey!=null){
-          sr.current._reSnap401=P.hlSitKey;_hlSnap=true;sr.current._cutSrc456="staging";
+           sr.current._reSnap401=P.hlSitKey;
+           if(_no758||_pieno758)_due758=true;
+           else{sr.current._pend758={k:P.hlSitKey,t0:_n758,r:0};
+             /* uno stacco gia' chiesto e non ancora a schermo, o in dissolvenza d'ingresso, basta: si aspetta il suo nero pieno */
+             if(!(!_com758||(_an758&&_ag758<0.18*_d758)))_chiedi758();}}}
+        if(_due758){sr.current._rs758=1;
+          _hlSnap=true;sr.current._cutSrc456="staging";
           /* [PO-229 gi38 «Dai e vai preciso»: riquadro «Passaggio vincente!», premio assist, ma in 3D il
              pallone resta ai piedi dell'eroe e nessun compagno conclude] IL RI-TAGLIO NON UCCIDE LA
              CONCLUSIONE GIA' PARTITA. Misurato col registratore per fotogramma: quando il primo fotogramma
@@ -32734,7 +32765,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
           if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{const _w=(window.__CPM_C364=window.__CPM_C364||[]);if(_w.length<200)_w.push({k:P.hlSitKey,ph:P.matchPhase,d:+_dd4.toFixed(1),tagliato:_noC?0:1,ws:sr.current._ws524|0});}catch(_e){}}}}
       if(typeof window!=='undefined'&&window.__CPM_SALTO274&&P.matchPhase==='hl_result'&&ballArcActive&&ballArcT>0.2*ballArcDur&&sr.current._s274!==P.hlSitKey&&sr.current._bj0){
         sr.current._s274=P.hlSitKey;ball.position.x+=25;sr.current._bj0.src='prova274';sr.current._bj0.srcs.push('prova274');}
-      if(sr.current._bj0){const _b0=sr.current._bj0;sr.current._bj0=null;try{sr.current._ws96=(_b0.srcs||[]).join('+');window.__CPM_BJN478=(window.__CPM_BJN478||0)+1;
+      if(sr.current._bj0){const _b0=sr.current._bj0;sr.current._bj0=null;try{if(typeof window!=='undefined'&&window.__CPM_SC758&&/^hl_intro$/.test(P.matchPhase||'')){const _A8=window.__CPM_SC758;if(_A8.length<4000){const _n8=performance.now();let _op8=null;if(/(^|\+)scena(\+|$)/.test((_b0.srcs||[]).join('+'))||sr.current._rs758){try{const _e8=document.querySelector('[style*="blackCut"]');_op8=_e8?+(+getComputedStyle(_e8).opacity).toFixed(2):0;}catch(_e){}}_A8.push({rs:sr.current._rs758?1:0,op:_op8,t:Math.round(_n8),pk:P.hlSitKey,wk:(propsRef.current||{}).hlSitKey,src:(_b0.srcs||[]).join('+')||'-',d:+Math.hypot(ball.position.x-_b0.x,ball.position.z-_b0.z).toFixed(2),cut:Math.round(_n8-Math.max(_CUT471.at,(sr.current._cutAt471||-1e9))),cd:_CUT471.dur||0,ap:sr.current._ap261f?1:0,so:sr.current._sosp261?1:0,dt:+(+aDt).toFixed(3),bx:+ball.position.x.toFixed(1),bz:+ball.position.z.toFixed(1),cx:+camera.position.x.toFixed(1),cz:+camera.position.z.toFixed(1),snT:sr.current._snapT471?Math.round(sr.current._snapT471-_n8):null});}}sr.current._rs758=0;/* [giro 758 strumento] */sr.current._ws96=(_b0.srcs||[]).join('+');window.__CPM_BJN478=(window.__CPM_BJN478||0)+1;
         if(window.__CPM_TIENI31ON&&propsRef.current&&propsRef.current.hlDef&&propsRef.current.matchPhase==='hl_result'){const _W=(window.__CPM_W31=window.__CPM_W31||[]);if(_W.length<6000)_W.push({k:propsRef.current.hlSitKey,s:_b0.srcs.join('+'),x:+(ball.position.x+50).toFixed(1),y:+(ball.position.z/0.68+50).toFixed(1),q:sr.current._post31?((sr.current._post31.win===hero?'E':'W')+(sr.current._post31.pres?'p':'')+(sr.current._post31.ok?'+':'-')):'',a:ballArcActive?1:0,pa:hlPostArcType||''});}/* [giro 31] testimone test-only: chi scrive il pallone nell'esito difensivo */
         /* [7.497.0 F2 — OSSERVAZIONE, NON ARBITRATO] Quanti sistemi hanno scritto il pallone in QUESTO
            fotogramma. L'audit ha contato 62 righe che ne scrivono la posizione senza un arbitro; qui si
@@ -49652,7 +49683,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                     ?["🏆 È LA FINALE. Novanta minuti per la storia — lo stadio è una bolgia.","🏆 Notte da leggenda: le due squadre si giocano tutto. Che finale sia!","🏆 L'attesa è finita: la finale comincia ORA. Brividi sugli spalti."]
                     :["🔥 Big match! L'atmosfera è elettrica, lo stadio spinge dal primo secondo.","🔥 Partita da dentro o fuori: intensità altissima già dal fischio d'inizio.","🔥 Sfida al vertice: ogni pallone peserà come un macigno."];
                     addCom(_bmPool[Math.abs(hashStr("bm88|"+(player.season||1)+"|"+(player.week||1)))%_bmPool.length],"#f59e0b",0);}
-                  setPhase("playing");}} celebPlan={celebPlan} onGoalInNet={()=>{const _f62=spNet62Ref.current;if(_f62){spNet62Ref.current=null;try{if(typeof window!=='undefined')window.__CPM_FK62=(window.__CPM_FK62||0)+1;}catch(_e){}_f62();}fireGoalCeleb('net');}} onOutcomeShown={fireOutcomeReveal} onCutNeeded={()=>{try{setCutFx({key:Date.now(),dur:340});}catch(_e){}}}/* [7.471.0 codice 007] IL RENDERER PUO' CHIEDERE LO STACCO. Il taglio nero e' uno stato React di LiveMatch, ma chi SA che la camera sta per teletrasportarsi e' il render-loop: senza questo filo poteva solo subirlo. */ />
+                  setPhase("playing");}} celebPlan={celebPlan} onGoalInNet={()=>{const _f62=spNet62Ref.current;if(_f62){spNet62Ref.current=null;try{if(typeof window!=='undefined')window.__CPM_FK62=(window.__CPM_FK62||0)+1;}catch(_e){}_f62();}fireGoalCeleb('net');}} onOutcomeShown={fireOutcomeReveal} onCutNeeded={(d)=>{try{setCutFx({key:Date.now(),dur:(d>0?d:340)});}catch(_e){}}}/* [giro 758] il renderer puo' chiedere uno stacco piu' lungo (fotogrammi lenti) *//* [7.471.0 codice 007] IL RENDERER PUO' CHIEDERE LO STACCO. Il taglio nero e' uno stato React di LiveMatch, ma chi SA che la camera sta per teletrasportarsi e' il render-loop: senza questo filo poteva solo subirlo. */ />
               {/* [7.65.0 Phase 4 · POST-PROCESSING] VIGNETTE cinematografica sul 3D — bordi scuri morbidi (look da broadcast) + micro-grana ai bordi. Overlay DOM (pointer-events off) → zero recolor del 3D, zero costo GPU, invisibile al gate (che cattura il canvas). */}
               <div style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:3,background:"radial-gradient(ellipse 118% 96% at 50% 44%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.14) 82%, rgba(0,0,0,0.30) 100%)"}}/>
                {/* [7.661.0 - LA CRONACA IN PRIMO PIANO, GRANDE E CENTRALE. Richiesta PO in collaudo: «il testo della cronaca quando non ci sono azioni deve essere piu grande e centrale e carino, deve emozionare». Con la cronaca visuale spenta (7.660) lo stadio e il palcoscenico e il TESTO e lo spettacolo: l ultima riga appare grande al centro, col suo colore, ombra da broadcast e ingresso morbido (remount su key). Il feed sotto resta la storia completa. Rosso __CPM_NO661. */}
@@ -49780,7 +49811,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                  </div>
                )}
               {screenFlash&&<div style={{position:"absolute",inset:0,background:screenFlash.col,zIndex:20,pointerEvents:"none",animation:`fadeFlash ${screenFlash.dur}ms ease-out forwards`}}/>}
-              {cutFx&&<div key={cutFx.key} style={{position:"absolute",inset:0,background:"#000",zIndex:30,pointerEvents:"none",animation:`blackCut ${cutFx.dur}ms ease-in-out forwards`}}/>}
+              {cutFx&&<div key={cutFx.key} data-cut758="1" style={{position:"absolute",inset:0,background:"#000",zIndex:30,pointerEvents:"none",animation:`blackCut ${cutFx.dur}ms ease-in-out forwards`}}/>}
               {/* [7.919 — C12] LA SCELTA E' UNA SCENA. Velo a schermo intero (quindi anche sopra il D-pad:
                   e' la seconda difesa contro il tocco involontario segnalato dal PO), faccia di chi parla,
                   frase, tempo visibile, opzioni larghe. La partita era gia' ferma dal 7.682. */}
