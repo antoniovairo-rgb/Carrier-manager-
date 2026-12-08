@@ -6,7 +6,18 @@
    render → validabile in autonomia (gate-safe, nessuna modifica al gioco). */
 import { sleep } from './harness.mjs';
 
-export async function recordReplay(page, gi, { settle = 450, pollMs = 90, choosePolls = 5, resolvePolls = 11 } = {}) {
+/* [giro 715, riparazione dello strumento] MISURATO: sotto carico (4 corse in parallelo) la PRIMA scena (gi0) fermava la pagina ~10 s
+   (compilazione al primo disegno) e la scelta a tempo del gioco (9-16 s) scadeva prima del __CPM_RESOLVE: nel registro
+   «HighlightForced + ActionTimeout», nessun ActionResolved -> «esito non registrato». main 7.999.268 rosso 4 su 4, da solo verde.
+   Non e' un esito mancante: e' la scelta scaduta. Se succede, la scena si registra UNA seconda volta (pagina ormai calda), e lo si
+   dichiara (rep.ripetuta). Il verdetto resta: senza ActionResolved anche alla seconda e' rosso. */
+export async function recordReplay(page, gi, opt = {}) {
+  const rep = await recordReplay1(page, gi, opt);
+  const t = new Set((rep.events || []).map(e => e.type));
+  if (!t.has('ActionResolved') && t.has('ActionTimeout')) { const r2 = await recordReplay1(page, gi, opt); r2.ripetuta = 'scelta scaduta alla prima registrazione (ActionTimeout, pagina ferma)'; return r2; }
+  return rep;
+}
+async function recordReplay1(page, gi, { settle = 450, pollMs = 90, choosePolls = 5, resolvePolls = 11 } = {}) {
   await page.evaluate(() => window.__CPM_TIMELINE_RESET && window.__CPM_TIMELINE_RESET());
   await page.evaluate(([i, c]) => window.__CPM_FORCE_SIT(i, c), [gi, true]);
   await sleep(settle);
