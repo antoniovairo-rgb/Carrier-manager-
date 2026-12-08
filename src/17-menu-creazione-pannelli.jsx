@@ -1014,6 +1014,43 @@ function NationalCallupScreen(props){
     </div>
   );
 }
+/* [giro 848 · PO-914, Antonio 07/12 «le convocazioni in nazionale devono essere annunciate e festeggiate prima della partita, in
+   particolare la prima o la convocazione per un campionato europeo / mondiale»] UNA CONVOCAZIONE SI ANNUNCIA, LE GRANDI SI FESTEGGIANO.
+   Misurato su main: la prima chiamata aveva solo un avviso in alto (giro 707), l'Europeo/Mondiale nessun annuncio (la gara partiva e
+   basta). Ora, prima di aprire la partita della Nazionale:
+     · grande (festa breve, saltabile con un tocco, si chiude da sola in 3,4 s): la PRIMA chiamata (zero presenze) e la prima gara
+       della FASE FINALE di un Europeo/Mondiale — una volta sola per carriera / per edizione (campo convocazioni848 sul giocatore);
+     · normale (solo avviso in alto, nessun tocco in piu' — PO-916): l'inizio di un'altra convocazione (amichevole, prima gara della
+       Coppa delle Nazioni o delle qualificazioni). Le gare successive dello stesso torneo non si annunciano.
+   La festa riusa la festa di fine partita (FestaFine942): stessi coriandoli, stessa scheda, stessi visi. Rosso __CPM_NO_G848. */
+function _g848(){return !(typeof window!=='undefined'&&window.__CPM_NO_G848);}
+function convocazione848(p,k){/* k: {tipo:'national'|'nationsCup'|'euroMondiale', opp} → {grande,chiavi,dati}|{avviso}|null. Pura. */
+  try{if(!p||!k)return null;const fatte=p.convocazioni848||{};const nation=p.nation||"Italia";const nd=NAT_DATA[nation]||{flag:"🏳️"};
+    const caps=p.nationalCaps||0,opp=k.opp||"Avversario",chiavi=[];let comp="Amichevole",torneo=null,inizio=true;
+    if(k.tipo==="euroMondiale"){const em=p.euroMondiale||{};const t=em.type||"Torneo";
+      if(em.phase==="group"){comp=t+" · fase finale";inizio=(em.groupMatchIdx||0)===0;if(inizio&&(t==="Europeo"||t==="Mondiale"))torneo=t+"|"+(em.season||p.season||1);}
+      else if(em.phase==="qualificazioni"){comp="Qualificazioni "+t;inizio=(em.qualMatchIdx||0)===0;}
+      else{comp=t+" · eliminazione diretta";inizio=false;}}
+    else if(k.tipo==="nationsCup"){const q=p.nationsCupQueue||{};comp="Coppa delle Nazioni";inizio=(q.matchIdx||0)===0;}
+    if(caps===0&&!fatte.prima)chiavi.push("prima");
+    if(torneo&&!(fatte.tornei||[]).includes(torneo))chiavi.push("t:"+torneo);
+    if(chiavi.length){const prima=chiavi[0]==="prima",tt=torneo?torneo.split("|")[0]:null;
+      const titolo=prima&&tt?"Prima convocazione · "+tt:prima?"Prima convocazione in Nazionale":"Convocato per il "+tt;
+      return{grande:true,chiavi,dati:{titolo,punteggio:nd.flag+" "+nation,avversario:"Si comincia contro "+opp+" · "+comp,
+        facce:[{eroe:true,id:p.avatarId||0}],voci:[{n:(caps+1)+"ª",et:"presenza",oro:true},{n:p.nationalGoals||0,et:"gol in Nazionale"}],k848:1}};}
+    if(!inizio)return null;
+    return{avviso:"📞 Convocato dal CT: "+nation+" contro "+opp+" · "+comp};
+  }catch(_e){return null;}}
+function segnaConvocazione848(p,chiavi){const f=p.convocazioni848||{};let prima=!!f.prima;const tornei=(f.tornei||[]).slice();
+  (chiavi||[]).forEach(c=>{if(c==="prima")prima=true;else if(c.indexOf("t:")===0&&!tornei.includes(c.slice(2)))tornei.push(c.slice(2));});
+  return{...p,convocazioni848:{prima,tornei:tornei.slice(-12)}};}
+function Convocazione848({dati,onChiudi}){
+  const fatto=React.useRef(false);const chiudi=()=>{if(fatto.current)return;fatto.current=true;try{onChiudi&&onChiudi();}catch(_e){}};
+  if(!dati)return null;
+  return(<div data-cpm="convocazione848">
+    <style>{"@keyframes cpmPop919{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}@keyframes cpmPop919Velo{from{opacity:0}to{opacity:1}}@keyframes cpmFesta942{0%{transform:translateY(-10vh) rotate(0deg)}100%{transform:translateY(112vh) rotate(420deg)}}"}</style>
+    <FestaFine942 dati={dati} onChiudi={chiudi}/></div>);}
+if(typeof window!=='undefined'){window.__CPM_CONV848={convocazione848,segnaConvocazione848};}
 function _NationalCallupScreenOld235({data,onPlay}){
   const{nation,isFirst,newCaps,opp:dataOpp}=data;
   const nd=NAT_DATA[nation]||{flag:"🏳",col:"#1e40af",col2:"#fff",opp:"Avversario"};
