@@ -30,7 +30,8 @@ const SRC = fs.readFileSync(path.join(QUI, '..', '..', 'src', '14-motore-possess
    Function senza `window`: senza questo ponte nessun rosso e' riproducibile fuori dal browser, e un rimedio
    senza il suo rosso appaiato vale la meta'. Stessa forma di tabellino-vero: CPM_ROSSO="__CPM_NO928". */
 const W928 = (process.env.CPM_ROSSO || '').split(',').filter(Boolean).reduce((o, k) => (o[k.trim()] = true, o), {});
-const crea = new Function('window', SRC + '\n;return creaMotorePossesso;')(Object.keys(W928).length ? W928 : undefined);
+/* [7.999.279] _CPM_TEST e' un globale del gioco (il giro 796 lo legge in tiroEroe): qui non e' il banco, vale false. */
+const crea = new Function('window', '_CPM_TEST', SRC + '\n;return creaMotorePossesso;')(Object.keys(W928).length ? W928 : undefined, false);
 const N = +(process.env.CPM_N || 30), MIN = 90, DEC = +(process.env.CPM_DEC || 11);
 const j = (x, y) => ({ x, y });
 const XI = [

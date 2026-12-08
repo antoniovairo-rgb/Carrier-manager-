@@ -145,8 +145,8 @@ voce('parata-legibility-test.mjs', ["new Function('homeHex', 'awayHex', 'euroWin
 });
 
 /* — testi presi dal sorgente del gioco e valutati in node — */
-NOTI['catene-possesso.mjs'] = { e: 'src/14-motore-possesso.jsx r.1747: `case \'fallo\': if(!e.daFuorigioco ...` legge `e`, che li\' non esiste (il parametro e\' `d`): ReferenceError dentro registra(), che ha try/catch -> il conteggio dei falli di SQUADRA del tabellino non avanza (dal codice letto: non misurato in partita). Voce nuova nel rapporto giro 809.' };
-voce('catene-possesso.mjs', ["new Function('window', SRC"], 'nodo', () => [['src/14-motore-possesso.jsx', avvolgi(['window'], SRC('14-motore-possesso.jsx') + '\n;return creaMotorePossesso;'), {}]]);
+/* [7.999.279] tolto il difetto noto «e» di catene-possesso.mjs: corretto dal giro 818 (PO-1062, d.daFuorigioco in registra). */
+voce('catene-possesso.mjs', ["new Function('window', '_CPM_TEST', SRC"], 'nodo', () => [['src/14-motore-possesso.jsx', avvolgi(['window', '_CPM_TEST'], SRC('14-motore-possesso.jsx') + '\n;return creaMotorePossesso;'), {}]]);
 voce('conferenza-192.mjs', ["const a = S7.indexOf('const INTERVIEW_QS=['", "const _no192=([^;]+);", 'const STUB809 = {'], 'nodo', () => {
   const stub = [...SONDA('conferenza-192.mjs').match(/const STUB809 = \{([^\n]*)\};/)[1].matchAll(/([A-Za-z_$][\w$]*):/g)].map(x => x[1]);   // i nomi che la sonda aggiunge ai parametri
   const S7 = SRC('07-versione-save-interviste.jsx'), S18 = SRC('18-career-app.jsx');
