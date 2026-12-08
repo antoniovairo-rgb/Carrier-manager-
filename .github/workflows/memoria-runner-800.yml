@@ -40,24 +40,9 @@ jobs:
             node misura-780.mjs "$n" "${{ inputs.tenuta_s }}" | tee -a ../../m780.txt || true
           done
           grep '^M780' ../../m780.txt
-      - name: Lentezza (giro 832, solo su questo ramo, terzo giro, stessa versione del browser del banco)
-        working-directory: tests/visual
-        run: |
-          "$CPM_CHROME" --version || true
-          npx --yes @puppeteer/browsers install chrome@158.0.8127.88 --path /tmp/c158
-          c158=$(find /tmp/c158 -name chrome -type f | head -1); echo "c158=$c158"; "$c158" --version
-          c159="$CPM_CHROME"
-          for v in 158 159 158 159; do
-            if [ "$v" = 158 ]; then export CPM_CHROME="$c158"; else export CPM_CHROME="$c159"; fi
-            echo "=== 832 chrome $v ==="
-            node misura-832.mjs 30 micro,gioco | sed "s/^M832 /M832 [chrome=$v] /" | tee -a ../../m832.txt || true
-          done
-          grep '^M832' ../../m832.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: m780
-          path: |
-            m780.txt
-            m832.txt
+          path: m780.txt
 # registrazione
