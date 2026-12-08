@@ -132,6 +132,7 @@
     "portatore-293": "node portatore-293.mjs",
     "misura-293": "node misura-293.mjs",
     "portiere": "node portiere-552.mjs",
+    "censimento-opacita-826": "node censimento-opacita-826.mjs && { CPM_NO_G826=1 node censimento-opacita-826.mjs; test $? -eq 1; }",
     "camera-cut-mask": "node camera-cut-mask-test.mjs && { CPM_NO_G797=1 node camera-cut-mask-test.mjs; test $? -eq 1; }",
     "coppa-nazioni": "node coppa-nazioni-686.mjs",
     "cup-final-replay": "node cup-final-replay-test.mjs",
