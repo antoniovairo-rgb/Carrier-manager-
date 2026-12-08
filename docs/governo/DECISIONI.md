@@ -2480,3 +2480,6 @@ Sulle schede del secondo questionario (idee 3D, risponde a PO-921) Antonio ha to
 
 ### 08/12 01:08 (ora di Roma) — niente replay per i giocatori, si cancella il codice dormiente (PO-984)
 Antonio ha scritto alle 01:07 «i replay nel gioco non devono esserci» e alle 01:08 «se è uno strumento di collaudo ok, ma nel gioco non deve esserci per i player». Alla domanda «Replay: cosa togliamo?» ha scelto sulla scheda in chat di progetto (cmsg_018jYW7dJssW9JejXsAZLwoC11iiEqfCkwSoEaAF3gBe4h, riportata dal coordinatore) «Cancella il codice dormiente»: si toglie dal codice il vecchio replay 3D a fine azione (spento dal 6.38), senza cambiamenti visibili; «Rivedi l'intro» resta; il controllo «replay» del banco resta perché è uno strumento di collaudo.
+
+### 08/12 07:44 (ora di Roma) — i guardiani rimandati dal trenino del giro li gioca una seconda corsa (PO-875)
+Alla domanda «Chi giudica i guardiani che il trenino del giro rimanda?» (scheda del giro 731, cmsg_018jYW7dJssW9JejXsAZLwoCLc1vxCjNNUd3ngLjq8NTu5) Antonio ha scelto «Seconda corsa sullo stesso commit»: finita la prima corsa ne parte una solo coi rimandati, sulle macchine libere (per src/12 circa 1h30 con 14 macchine, 5-6 ore con 4). Scartate: tetto per giro fino a 18 macchine, giudizio rimandato al treno grande di notte, resta com'è. La implementa il giro 731 su sviluppo/giro731-trenino-rimandati.
