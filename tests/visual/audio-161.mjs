@@ -133,7 +133,7 @@ if (process.env.CPM_A161_DUMP) fs.writeFileSync(process.env.CPM_A161_DUMP, JSON.
 const fp = x => JSON.stringify(x.seq);
 let div = -1; for (let i = 0; i < Math.max(verdeP.seq.length, rossoP.seq.length); i++) if (JSON.stringify(verdeP.seq[i]) !== JSON.stringify(rossoP.seq[i])) { div = i; break; }
 const uguale = verdeP.finita && rossoP.finita && verdeP.seq.length > 20 && fp(verdeP) === fp(rossoP) && JSON.stringify(verdeP.score) === JSON.stringify(rossoP.score);
-const seqInfo = `voci ${verdeP.seq.length} vs ${rossoP.seq.length} · risultato ${JSON.stringify(verdeP.score)} vs ${JSON.stringify(rossoP.score)}${div >= 0 ? ' · prima differenza alla voce ' + div + ': ' + JSON.stringify(verdeP.seq[div]).slice(0, 120) + ' ≠ ' + JSON.stringify(rossoP.seq[div]).slice(0, 120) : ''}`;
+const seqInfo = `voci ${verdeP.seq.length} vs ${rossoP.seq.length} · risultato ${JSON.stringify(verdeP.score)} vs ${JSON.stringify(rossoP.score)}${div >= 0 ? ' · prima differenza alla voce ' + div + ': ' + String(JSON.stringify(verdeP.seq[div])).slice(0, 120) + ' ≠ ' + String(JSON.stringify(rossoP.seq[div])).slice(0, 120) : ''}`;
 const passiP = (P, rosso) => [
   { nome: '8 ogni gol subito ha la sua emissione (e almeno uno)', ok: P.finita && P.golSub > 0 && P.ga.n === P.golSub, info: `finita=${P.finita} · gol subiti nel libro mastro ${P.golSub} · emissioni ${P.ga.n} ${JSON.stringify(P.ga.src)}${P.golSub === 0 ? ' · NON GIUDICATO' : ''}` },
   { nome: '9 sequenza della partita identica fra verde e rosso', ok: uguale, info: seqInfo },
