@@ -13,7 +13,7 @@ Dalla trama HEAD del pacchetto CGTrader (2048², letta dal GLB lod0: l'originale
 import io, os, hashlib
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy import ndimage as ndi
+from scipy_lite776 import ndi, cKDTree   # [giro 776] scipy se c'e', altrimenti il ripiego numpy (tools/scipy_lite776.py)
 
 L0 = 2048
 
@@ -97,7 +97,6 @@ def fai(T, H, controlla, rapporto, nuova):
     Lout = Lpiatta * (grana * (1 - ko) + forma * ko)
     # 2) cucitura della mezzeria: differenza di luminosita' fra i due lati, meta' per parte, sfumata dentro l'isola
     e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); es = np.sort(e, axis=1); u, c = np.unique(es, axis=0, return_counts=True); be = u[c == 1]
-    from scipy.spatial import cKDTree
     bv_ = np.unique(be); tr = cKDTree(P[bv_]); num = np.zeros((L0, L0), np.float32); den = np.zeros((L0, L0), np.float32); scarti = []
     def camp(img, uv):
         x = np.clip(uv[:, 0] * L0 - 0.5, 0, L0 - 1.001); y = np.clip(uv[:, 1] * L0 - 0.5, 0, L0 - 1.001); return ndi.map_coordinates(img, [y, x], order=1)
