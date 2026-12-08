@@ -37889,8 +37889,11 @@ function Riserva2D205({fase,soState=null,soFx=null,ceremony=null,kitCasa="#8e1f3
     {nota}
   </div>);
 }
-function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEroe,siglaCasa,siglaOspiti,rosaCasa,rosaOsp,altezza,clubPrato=null,meteo=null,bigGame=false,tifoCasa=null,tifoCasa2=null,tifoOsp=null,tifoOsp2=null,golCasa=0,golOsp=0,tempo=1}){
+/* [giro 752] la tinta del bordo di pressione della casa: colore del club a alfa 0,16 (stessa formula del velo DOM, 6.74.0) */
+function _phCol752(c){try{const h=String(c||"#2563eb").replace("#","");const x=h.length===3?h.split("").map(q=>q+q).join(""):h;const n=parseInt(x,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},0.16)`;}catch(e){return "rgba(37,99,235,0.16)";}}
+function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEroe,siglaCasa,siglaOspiti,rosaCasa,rosaOsp,altezza,clubPrato=null,meteo=null,bigGame=false,tifoCasa=null,tifoCasa2=null,tifoOsp=null,tifoOsp2=null,golCasa=0,golOsp=0,tempo=1,pressione=null}){
   const cRef=React.useRef(null);
+  const press752=React.useRef(null);press752.current=pressione;/* [giro 752] il bordo di pressione, letto dal giro di disegno fuori dalle dipendenze (come golRef) */
   const golRef=React.useRef({h:0,a:0});golRef.current={h:golCasa|0,a:golOsp|0};
   const tempoRef=React.useRef(1);tempoRef.current=tempo===2?2:1;/* [giro 143] il tempo di gioco (da LiveMatch, come half del 3D): letto dal giro di disegno, fuori dalle dipendenze *//* [giro 92 PO-297] i gol dello stadio (casa/ospiti) per accendere la tribuna: letti dal giro di disegno, fuori dalle dipendenze */
   const rafRef=React.useRef(0);
@@ -38077,6 +38080,21 @@ function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEr
       g.setTransform(1,0,0,1,0,0);
       g.clearRect(0,0,cv.width,cv.height);
       g.drawImage(M.sfondo,0,0);
+      /* [giro 752 PO-923/926] IL BORDO DI PRESSIONE DENTRO LA TELA. Era un velo DOM sopra il campo con un box-shadow inset animato
+         all'infinito (pressureBorderHome/Red, momentum >= 88 o <= 12): la tela si ridisegna comunque a ogni fotogramma, ma il velo
+         animato sopra di lei costava al compositore. Misurato sul banco a 1 CPU (misura-752, seme 1941, braccio PC, fino al 60'):
+         48'-59' col bordo acceso 32-36 ms a fotogramma contro 20-24 senza (x1,52 contro x1,14); sul runner di GitHub e' il x2,64 di
+         lentezza-540 (giro 690), i cui «ultimi 8 minuti» cadevano tutti col bordo acceso. Ombra ferma + opacita' (x1,52) e quattro
+         strisce DOM (x1,41) non bastavano. Qui: quattro sfumature di 9 px sui lati, stessa tinta (alfa 0,16 al culmine) e stesso
+         respiro (2,6 / 2,8 s, ease-in-out ~ coseno). Solo sul campo dall'alto: nelle scene 3D il velo DOM resta com'era.
+         Rosso __CPM_NO_G752 = il velo DOM anche qui. */
+      {const P=press752.current;if(P&&P.col&&!(typeof window!=='undefined'&&window.__CPM_NO_G752)){
+        const k=0.5-0.5*Math.cos(2*Math.PI*((ora/1000)%P.dur)/P.dur),w=Math.max(1,Math.round(9*dpr)),cw=cv.width,ch=cv.height;
+        if(k>0.004){g.save();g.globalAlpha=k;
+          const L=(x0,y0,x1,y1)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,P.col);gr.addColorStop(1,"rgba(0,0,0,0)");return gr;};
+          g.fillStyle=L(0,0,0,w);g.fillRect(0,0,cw,w);g.fillStyle=L(0,ch,0,ch-w);g.fillRect(0,ch-w,cw,w);
+          g.fillStyle=L(0,0,w,0);g.fillRect(0,0,w,ch);g.fillStyle=L(cw,0,cw-w,0);g.fillRect(cw-w,0,w,ch);g.restore();}
+        try{if(window.__CPM_B752)window.__CPM_B752={tela:(window.__CPM_B752.tela|0)+1,col:P.col,k:+k.toFixed(2)};}catch(_e){}}}/* testimone di collaudo, inerte se la sonda non lo arma */
       g.setTransform(dpr,0,0,dpr,0,0);
       /* [giro 92 PO-297] AL GOL LA TRIBUNA SI ACCENDE per 1,6 s: un velo luminoso che pulsa sugli spalti di chi ha segnato (tre lati
          per la casa, lo spicchio per gli ospiti). Solo due rettangoli ritagliati per fotogramma, e solo durante il lampo. */
@@ -40888,6 +40906,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     /* [7.880 strumento, SOLO COLLAUDO] alza il numero di scene della partita in corso: il provino ne
        concede al massimo 3, e due sole osservazioni non separano nulla (lezione del 7.880: quattro
        campioni, due dei quali la stessa scena seminata). Sola scrittura di un contatore di test. */
+    window.__CPM_SET_MOM752=(v)=>{try{const m=clamp(+v,0,100);momentumRef.current=m;setMomentum(m);return m;}catch(e){return null;}};/* [giro 752, SOLO COLLAUDO] momentum imposto per il guardiano bordo-752 */
     window.__CPM_SET_NUMHL=(n)=>{try{const v=Math.max(1,Math.min(9,n|0));numHLRef.current=v;setNumHL(v);return v;}catch(e){return null;}};
     // [7.2.0] hook di collaudo della PREMIAZIONE 3D: salta direttamente alla fase ceremony (test-only). Il runner
     //   ceremony-visual.mjs monta LiveMatch (?sit=) e chiama questo per catturare i 4 beat senza dover vincere un titolo.
@@ -49602,7 +49621,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                       dello stadio: e' il verso del campo, cioe' SEMPRE la squadra dell'eroe (per questo
                       `homeKitCol` e' `heroKitCol`). La prima stesura passava i colori e le sigle dello
                       stadio: in trasferta i ventidue pallini uscivano con le divise scambiate. */}
-                  <Campo2D folla={crowdCtx} tifoCasa={_tifo171.c} tifoCasa2={_tifo171.c2} tifoOsp={_tifo171.o} tifoOsp2={_tifo171.o2}/* [giro 171] colori del club, non la maglia del giorno */ golCasa={_hVal901} golOsp={isMatchHome?score.away:score.home} tempo={_tempo143}/* [giro 92 PO-297] gli spalti: colori e gol della squadra di casa dello STADIO e di quella ospite */ clubPrato={homeTeamObj} meteo={weather} bigGame={mw>=7} motore={motoreRef.current} kitCasa={heroKitCol||"#8e1f33"} kitOspiti={awayKitCol||"#e2e8f0"} eroeLato="home" nomeEroe={(player&&player.name)?(_surnBG(player.name)||String(player.name).split(" ").pop()).slice(0,10):null} numeroEroe={player&&player.jerseyNum?player.jerseyNum:((typeof window!=='undefined'&&window.__CPM_NO_G639)?null:10)} siglaCasa={((_heroClubObj&&(_heroClubObj.a||_heroClubObj.n))||"NOI").slice(0,3).toUpperCase()} siglaOspiti={((_oppClubObj&&(_oppClubObj.a||_oppClubObj.n))||"OSP").slice(0,3).toUpperCase()} rosaCasa={isMatchHome?homeRoster:awayRoster} rosaOsp={isMatchHome?awayRoster:homeRoster} />
+                  <Campo2D folla={crowdCtx} tifoCasa={_tifo171.c} tifoCasa2={_tifo171.c2} tifoOsp={_tifo171.o} tifoOsp2={_tifo171.o2}/* [giro 171] colori del club, non la maglia del giorno */ golCasa={_hVal901} golOsp={isMatchHome?score.away:score.home} tempo={_tempo143} pressione={(typeof window!=="undefined"&&window.__CPM_NO_G752)?null:momentum>=88?{col:_phCol752(scoreHomeCol||homeKitCol),dur:2.8}:momentum<=12?{col:"rgba(239,68,68,0.16)",dur:2.6}:null}/* [giro 752] il bordo di pressione disegnato nella tela *//* [giro 92 PO-297] gli spalti: colori e gol della squadra di casa dello STADIO e di quella ospite */ clubPrato={homeTeamObj} meteo={weather} bigGame={mw>=7} motore={motoreRef.current} kitCasa={heroKitCol||"#8e1f33"} kitOspiti={awayKitCol||"#e2e8f0"} eroeLato="home" nomeEroe={(player&&player.name)?(_surnBG(player.name)||String(player.name).split(" ").pop()).slice(0,10):null} numeroEroe={player&&player.jerseyNum?player.jerseyNum:((typeof window!=='undefined'&&window.__CPM_NO_G639)?null:10)} siglaCasa={((_heroClubObj&&(_heroClubObj.a||_heroClubObj.n))||"NOI").slice(0,3).toUpperCase()} siglaOspiti={((_oppClubObj&&(_oppClubObj.a||_oppClubObj.n))||"OSP").slice(0,3).toUpperCase()} rosaCasa={isMatchHome?homeRoster:awayRoster} rosaOsp={isMatchHome?awayRoster:homeRoster} />
                   {!(typeof window!=='undefined'&&window.__CPM_NO918)&&!_panCol292&&_pan918el()}
                 </div>);})()}
               <ThreeMatchView key={"tmv"+glbTry} heroFoot={player.foot||"R"}/* [7.264.0] «Riprova» rimonta la scena 3D → il caricatore del CH38 riparte da zero senza perdere la partita */ playerX={pPos.x} playerY={pPos.y} zone={zone}
@@ -49969,8 +49988,8 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                   {/* in gioco fluido la scritta dice dove porta il tocco; durante una scena dice il modo che arrivera' dopo (misurato in foto: «Salienti · dopo la scena» si leggeva al contrario) */}
                   {!_d490&&<span style={{display:"flex",flexDirection:"column"}}>{_sc&&<span style={{fontSize:FS.caption,fontWeight:700,opacity:0.85}}>Dopo la scena</span>}<span>{_sc?(_solo166?"Salienti":"Campo 2D"):(_solo166?"Campo 2D":"Salienti")}</span></span>}
                 </button>);})()}
-              {momentum<=12&&show3D&&<div style={{position:"absolute",inset:0,zIndex:2,pointerEvents:"none",borderRadius:RAD.xs,animation:"pressureBorderRed 2.6s ease-in-out infinite"}}/>}
-              {momentum>=88&&show3D&&<div style={{position:"absolute",inset:0,zIndex:2,pointerEvents:"none",borderRadius:RAD.xs,animation:"pressureBorderHome 2.8s ease-in-out infinite","--ph-col":(c=>{try{const h=String(c||"#2563eb").replace("#","");const x=h.length===3?h.split("").map(q=>q+q).join(""):h;const n=parseInt(x,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},0.16)`;}catch(e){return "rgba(37,99,235,0.16)";}})(scoreHomeCol||homeKitCol)}}/>}{/* [6.74.0 3D-14] alpha 0.16 come il lato rosso: prima il colore kit PIENO → pulse casa molto più marcato di quello che il PO aveva chiesto di attenuare (6.72.0) */}
+              {momentum<=12&&show3D&&!(!(typeof window!=="undefined"&&window.__CPM_NO_G752)&&!(typeof window!=="undefined"&&window.__CPM_NO917)&&((phase==="playing"&&!vis204)||(modo2D196&&show3D)))/* [giro 752] sul campo dall'alto il bordo lo disegna la tela */&&<div style={{position:"absolute",inset:0,zIndex:2,pointerEvents:"none",borderRadius:RAD.xs,animation:"pressureBorderRed 2.6s ease-in-out infinite"}}/>}
+              {momentum>=88&&show3D&&!(!(typeof window!=="undefined"&&window.__CPM_NO_G752)&&!(typeof window!=="undefined"&&window.__CPM_NO917)&&((phase==="playing"&&!vis204)||(modo2D196&&show3D)))/* [giro 752] sul campo dall'alto il bordo lo disegna la tela */&&<div style={{position:"absolute",inset:0,zIndex:2,pointerEvents:"none",borderRadius:RAD.xs,animation:"pressureBorderHome 2.8s ease-in-out infinite","--ph-col":(c=>{try{const h=String(c||"#2563eb").replace("#","");const x=h.length===3?h.split("").map(q=>q+q).join(""):h;const n=parseInt(x,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},0.16)`;}catch(e){return "rgba(37,99,235,0.16)";}})(scoreHomeCol||homeKitCol)}}/>}{/* [6.74.0 3D-14] alpha 0.16 come il lato rosso: prima il colore kit PIENO → pulse casa molto più marcato di quello che il PO aveva chiesto di attenuare (6.72.0) */}
               {/* Sprint 97 — pressure cinema */}
               {pressureCinema&&<div key={pressureCinema.key} style={{position:"absolute",inset:0,zIndex:23,pointerEvents:"none",display:"flex",alignItems:"center",justifyContent:"center"}}>
                 <div style={{fontSize:isNarrow?28:40,fontWeight:900,color:pressureCinema.col,letterSpacing:4,animation:"pressureDrop 1.8s ease-out forwards",textShadow:`0 0 24px ${pressureCinema.col}`,fontStyle:"italic",WebkitTextStroke:"1px rgba(255,255,255,0.5)"}}>{pressureCinema.text}</div>
