@@ -15399,9 +15399,19 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
              sta ai piedi del portatore: guardare il pallone e' guardare l'avversario. Vale anche per il colpo di testa difensivo (stesso
              misurato: 120-177° sulle scene aeree gi36/44/134). Escluso l'allungo sul gol subito del giro 629, che punta il PIEDE sul pallone. */
           const _P650=propsRef.current||{};
-          const _df650=(_ai===0&&!_a._isGk&&_P650.matchPhase==='hl_result'&&_P650.hlDef&&(actType==='tackle'||actType==='header')&&!(sr.current._g629&&sr.current._g629.k===_P650.hlSitKey)&&!(typeof window!=='undefined'&&window.__CPM_NO_G650))?(()=>{
+          /* [giro 842 PO-845 «sui contatti col pallone che arriva addosso all'eroe il corpo resta girato di 60-83°», rosso
+             window.__CPM_NO_G842] IL CORPO ASPETTA IL PALLONE DI FRONTE. MISURATO (misura-650 con dump, GLB acceso, pagina nuova, gi132 e
+             gi157 riusciti): il pallone arriva all'eroe fermo da +x (yaw 90°) mentre il corpo guarda -56°, cioe' a 146° dal pallone, perche'
+             la regola del giro 650 vale solo col gesto gia' partito (actType tackle/header) e il gesto parte col pallone GIA' sui piedi
+             (distanza 0-0,18 u); li' il blocco a 0,45 u prendeva la direzione da atan2 di un vettore quasi nullo (0°): al contatto il corpo
+             stava a 90° dal pallone arrivato da un fianco. Ora (1) nell'attesa (actType nullo, pallone entro 4 u) il corpo si gira gia' verso
+             il pallone che arriva e la direzione resta memorizzata per la scena; (2) se il pallone e' dentro 0,45 u senza una direzione nota,
+             nessuna direzione inventata (il corpo resta com'e'). Testimone: l'angolo al contatto lo misura `npm run contatto-842` dai
+             fotogrammi di __CPM_TERGO650 (direzione d'arrivo = eroe->pallone all'ultimo fotogramma oltre 0,45 u). */
+          const _no842=typeof window!=='undefined'&&!!window.__CPM_NO_G842;
+          const _df650=(_ai===0&&!_a._isGk&&_P650.matchPhase==='hl_result'&&_P650.hlDef&&(actType==='tackle'||actType==='header'||(!_no842&&actType==null&&sr.current.ball&&Math.hypot(sr.current.ball.position.x-_p.position.x,sr.current.ball.position.z-_p.position.z)<4))&&!(sr.current._g629&&sr.current._g629.k===_P650.hlSitKey)&&!(typeof window!=='undefined'&&window.__CPM_NO_G650))?(()=>{
             const _b650=sr.current.ball;if(!_b650)return null;const _L=_a._l650&&_a._l650.k===_P650.hlSitKey?_a._l650:(_a._l650={k:_P650.hlSitKey,y:null});
-            const _dx=_b650.position.x-_p.position.x,_dz=_b650.position.z-_p.position.z;if(Math.hypot(_dx,_dz)>0.45||_L.y==null)_L.y=Math.atan2(_dx,_dz);return _L.y;})():null;
+            const _dx=_b650.position.x-_p.position.x,_dz=_b650.position.z-_p.position.z;if(Math.hypot(_dx,_dz)>0.45||(_L.y==null&&_no842))_L.y=Math.atan2(_dx,_dz);return _L.y;})():null;
           /* IL PORTATORE DEL DUELLO GUARDA L'EROE. MISURATO (stessa sonda): con l'eroe gia' rivolto al pallone, in 1 contatto su 4 il
              portatore a meno di 2,5 u dava le SPALLE all'eroe (120-176°): il contrasto arrivava da dietro. Nella scena difensiva dell'eroe,
              finche' il pallone e' ai piedi del portatore (entro 1,5 u) e l'eroe e' entro 7 u, il corpo del portatore si gira verso l'eroe
