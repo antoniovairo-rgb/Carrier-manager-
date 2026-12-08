@@ -7638,6 +7638,8 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           else if(t==="shot"&&P.hlReward==="assist"&&P.hlOutcomeKind!=="chance"&&!P.hlOffBall){actType=/cross|traversone|pennell|fondo/i.test(String(P.hlActLbl||""))?"cross":"pass";t=actType;}/* [7.311.0] ...ma NON su una situation OFF-BALL: li' l'eroe non serve nessuno, si smarca per RICEVERE — mimare un passaggio mentre il pallone gli sta arrivando addosso e' la stessa bugia del ramo assist_recv. Resta il gesto «build» = clip receive, cioe' il controllo. *//* [7.245.0 batch PO gi29/30/37 «non si vede il gesto tecnico finale»] il SERVIZIO al compagno (build+reward assist: scatto e servi, lancio lungo, rimorchio) è un CALCIO al pallone — GLB-ON il gesto build era la clip receive da 4.96s di cui si vedeva l'11%: ora suona il kick (0.54s, il gesto del passaggio). Solo gesto/posa: la macchina dell'assist (reward) è invariata */
           // 3DV-11: archi HL con destinazione esplicita verso porta avversaria (+x), non posizione eroe
           const _rz=(Math.random()-.5),_side=(P.playerY||50)<50?-1:1;ballArcTgtY=0.22;ballArcProf=null;/* [7.534.0 MP-1] il profilo si azzera alla testa del dispatcher: solo le famiglie che lo dichiarano (tabella GESTI) lo impostano nei rami *//* [7.215.0] default rasoterra: ogni famiglia che ha un bersaglio in altezza lo sovrascrive qui sotto */// _side: lato attaccante — usato da cross, shot_curled, header_far_post
+          /* [giro 801, PO-1043] IL LATO DEI TIRI SI SEMINA COME LA SCENA (seguito del giro 795). `_rz` qui sopra e i Math.random() dei rami tiro e testa decidevano lato, profondita' e apertura del bersaglio a ogni corsa: la stessa scena con lo stesso seme mandava il pallone in un punto diverso. Per tiro e testa ora lato e sorteggi vengono da chiave della scena + azione + qualita' decisa dal motore (seedata), con un generatore locale. La riga di `_rz` NON si tocca (marcatore dell'estrattore di data-coherence); nel modello analitico (niente hashStr ne' chiave) `_rz801`/`_r801` restano `_rz`/Math.random, quindi il modello non cambia. Rigore, punizione, cross e contrasti restano come prima. Rosso __CPM_NO_G801 = il sorteggio di prima. */
+          let _rz801=_rz,_r801=()=>Math.random();if((t==="shot"||t==="header")&&P.hlSitKey!=null&&typeof hashStr==="function"&&!(typeof window!=="undefined"&&window.__CPM_NO_G801)){let _h801=(hashStr(String(P.hlSitKey)+"|"+(P.hlActLbl||"")+"|"+(P.hlQuality!=null?(+P.hlQuality).toFixed(3):"")+"|tiro801")>>>0)||1;_r801=()=>{_h801=(_h801+0x6D2B79F5)>>>0;let _z=_h801;_z=Math.imul(_z^(_z>>>15),_z|1);_z^=_z+Math.imul(_z^(_z>>>7),_z|61);return((_z^(_z>>>14))>>>0)/4294967296;};_rz801=_r801()-0.5;}if(typeof sr!=="undefined"&&sr&&sr.current)sr.current._t801={k:P.hlSitKey,rz:_rz801};
           if(t==="penalty"){// Panenka/cucchiaio → arco molto alto; rigore normale → arco standard
             if(P.hlVariant==="penalty_panenka"){ballArcH=3.6;ballArcDur=1.10;}else{ballArcH=1.15;ballArcDur=0.62;}/* [7.213.0 revisione PO «sembra sempre un pallonetto»] apici in METRI: la traversa sta a 2.44 — un rigore che picchiava a 4.2 passava sopra la porta a metà volo. Il cucchiaio resta alto, ma 9m era una parabola da rinvio */
             ballArcT=0;ballArcActive=true;ballArcTgtX=AWAY_GOAL_X-3+Math.random()*3;ballArcTgtZ=((_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_RZ738!=null)?+window.__CPM_RZ738:_rz)*7;/* [giro 738 PO-886, solo banco] il punto del rigore lo puo' fissare la sonda (frazione di _rz, -0,5..0,5): il gioco lo sorteggia con Math.random, e senza la correzione 393 lo scarto dal palo dipende da quel sorteggio (vedi tiri-367) */
@@ -7674,12 +7676,12 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
             // CINE-2: variant shot — traiettorie distinte per ogni tipo di conclusione
             const _vs=P.hlVariant;
             ballArcProf=(gestoDi('shot',_vs)||{}).prof||null;/* [7.534.0 MP-1] la FORMA del volo dal vocabolario: la sassata viaggia tesa, il pallonetto scollina presto — H e bersagli restano quelli qui sotto */
-            if(_vs==="shot_chip"){ballArcH=5.2;ballArcDur=1.05;ballArcTgtX=AWAY_GOAL_X-1+Math.random()*2;ballArcTgtZ=_rz*5;}
-            else if(_vs==="shot_volley"){ballArcH=2.2;ballArcDur=0.62;ballArcTgtX=AWAY_GOAL_X-4+Math.random()*5;ballArcTgtZ=_rz*9;}
-            else if(_vs==="shot_curled"){ballArcH=2.3;ballArcDur=0.74;ballArcTgtX=AWAY_GOAL_X-2+Math.random()*3;ballArcTgtZ=-_side*(6+Math.random()*5);}/* curva al palo lontano — lato opposto al tiratore */
-            else if(_vs==="shot_first_time"){ballArcH=1.5;ballArcDur=0.48;ballArcTgtX=AWAY_GOAL_X-3+Math.random()*4;ballArcTgtZ=_rz*6;}
-            else if(_vs==="shot_one_on_one"){ballArcH=1.0;ballArcDur=0.52;ballArcTgtX=AWAY_GOAL_X-1+Math.random()*2;ballArcTgtZ=(Math.random()>0.5?1:-1)*(4+Math.random()*5);}/* angolo di porta rasoterra */
-            else{ballArcH=1.6;ballArcDur=0.72;ballArcTgtX=AWAY_GOAL_X-3+Math.random()*4;ballArcTgtZ=_rz*8;}/* [7.213.0] shot_power: apice 4.8 -> 1.6 (era il DOPPIO della traversa: ogni conclusione leggeva come un pallonetto) */
+            if(_vs==="shot_chip"){ballArcH=5.2;ballArcDur=1.05;ballArcTgtX=AWAY_GOAL_X-1+_r801()*2;ballArcTgtZ=_rz801*5;}
+            else if(_vs==="shot_volley"){ballArcH=2.2;ballArcDur=0.62;ballArcTgtX=AWAY_GOAL_X-4+_r801()*5;ballArcTgtZ=_rz801*9;}
+            else if(_vs==="shot_curled"){ballArcH=2.3;ballArcDur=0.74;ballArcTgtX=AWAY_GOAL_X-2+_r801()*3;ballArcTgtZ=-_side*(6+_r801()*5);}/* curva al palo lontano — lato opposto al tiratore */
+            else if(_vs==="shot_first_time"){ballArcH=1.5;ballArcDur=0.48;ballArcTgtX=AWAY_GOAL_X-3+_r801()*4;ballArcTgtZ=_rz801*6;}
+            else if(_vs==="shot_one_on_one"){ballArcH=1.0;ballArcDur=0.52;ballArcTgtX=AWAY_GOAL_X-1+_r801()*2;ballArcTgtZ=(_r801()>0.5?1:-1)*(4+_r801()*5);}/* angolo di porta rasoterra */
+            else{ballArcH=1.6;ballArcDur=0.72;ballArcTgtX=AWAY_GOAL_X-3+_r801()*4;ballArcTgtZ=_rz801*8;}/* [7.213.0] shot_power: apice 4.8 -> 1.6 (era il DOPPIO della traversa: ogni conclusione leggeva come un pallonetto) */
             // Step 3 + F4 (traiettoria = conseguenza della DECISIONE): precisione E FORMA dell'arco derivano dalla
             //   qualità decisa dal motore — q alta = conclusione tesa/veloce/angolata; q bassa = morbida/centrale/lenta.
             //   Bounded attorno al baseline della variant (chip/volley restano ad arco alto). Seedato → deterministico.
@@ -7727,7 +7729,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
               /* [7.786.0] nemmeno G2X/G2Z esistono nell'estrazione del gate: la conversione
                  gioco->mondo si scrive per esteso (G2X=(gx-50), G2Z=(gy-50)*0,68, r.55). */
               const _fx786=_b786?_b786.x:((P.playerX||50)-50),_fz786=_b786?_b786.z:(((P.playerY||50)-50)*0.68);
-              let _tx786=_fx786+7,_tz786=_fz786+_rz*7,_best786=1e9;passTargetMesh=null;
+              let _tx786=_fx786+7,_tz786=_fz786+_rz801*7,_best786=1e9;passTargetMesh=null;
               /* [7.786.0] DUE PASSATE, PERCHE' UNA SOLA LASCIAVA META' DEI CASI SENZA UOMO. Misurato sulle
                  sei scene: col filtro stretto (davanti di almeno -2u, entro 20u) il compagno si trovava in
                  3 casi su 6, e negli altri tre il pallone finiva sul ripiego cieco «+7 in avanti» — lo
@@ -7744,9 +7746,9 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
               ballArcTgtX=_tx786;ballArcTgtZ=_tz786;ballArcTgtY=0.9;
               if(typeof window!=='undefined'&&window.__CPM_REC){try{const _F=(window.__CPM_FLICK786=window.__CPM_FLICK786||{n:0,conUomo:0,dist:[]});_F.n++;if(passTargetMesh)_F.conUomo++;_F.dist.push(+Math.hypot(_tx786-_fx786,_tz786-_fz786).toFixed(1));}catch(_e786){}}
             }
-            else if(_vh==="header_diving"){ballArcH=1.0;ballArcDur=0.56;ballArcTgtX=AWAY_GOAL_X-3+Math.random()*4;ballArcTgtZ=_rz*7;}/* tuffo — arco piatto e basso */
-            else if(_vh==="header_far_post"){ballArcH=2.0;ballArcDur=0.70;ballArcTgtX=AWAY_GOAL_X-4+Math.random()*5;ballArcTgtZ=-_side*(8+Math.random()*5);}/* secondo palo — z opposto al tiratore via _side */
-            else{ballArcH=1.7;ballArcDur=0.63;const _hb=AWAY_GOAL_X-5+Math.random()*6,_hc=(P.playerX||50)-50+45;ballArcTgtX=Math.min(_hb,_hc);ballArcTgtZ=_rz*6;}/* near_post: cap 45u avanti per ridurre velocità da posizioni difensive */
+            else if(_vh==="header_diving"){ballArcH=1.0;ballArcDur=0.56;ballArcTgtX=AWAY_GOAL_X-3+_r801()*4;ballArcTgtZ=_rz801*7;}/* tuffo — arco piatto e basso */
+            else if(_vh==="header_far_post"){ballArcH=2.0;ballArcDur=0.70;ballArcTgtX=AWAY_GOAL_X-4+_r801()*5;ballArcTgtZ=-_side*(8+_r801()*5);}/* secondo palo — z opposto al tiratore via _side */
+            else{ballArcH=1.7;ballArcDur=0.63;const _hb=AWAY_GOAL_X-5+_r801()*6,_hc=(P.playerX||50)-50+45;ballArcTgtX=Math.min(_hb,_hc);ballArcTgtZ=_rz801*6;}/* near_post: cap 45u avanti per ridurre velocità da posizioni difensive */
             /* [7.786 misura] IL BERSAGLIO DEL COLPO DI TESTA NELL'ISTANTE IN CUI VIENE DECISO. Letto da
                fuori a scena avviata si prende il SECONDO arco (il compagno che conclude, verso la porta):
                tre misure sbagliate prima di accorgersene. Qui si registra il primo, quello vero. */
@@ -7829,7 +7831,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
             const _dxB=ballArcTgtX-_pxB,_dzB=ballArcTgtZ-_pzB,_dB=Math.sqrt(_dxB*_dxB+_dzB*_dzB)||1;
             const _cut=clamp(_dB*0.30,2.2,7.5);/* il muro è a pochi metri: la palla non supera il primo difensore */
             ballArcTgtX=_pxB+(_dxB/_dB)*_cut;
-            ballArcTgtZ=_pzB+(_dzB/_dB)*_cut+_rz*3.2;/* rimbalzo laterale sul corpo che mura */
+            ballArcTgtZ=_pzB+(_dzB/_dB)*_cut+_rz801*3.2;/* rimbalzo laterale sul corpo che mura */
             ballArcH=clamp(ballArcH*0.45,0.5,2.2);
           }
           /* [7.196.0 S3 · direttiva PO «velocità coerente»] LA DURATA DELL'ARCO DIPENDE DALLA DISTANZA — ARC_BLOCK_END.
@@ -8207,6 +8209,8 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
               const _shape=clamp(ballArcDur/0.80,0.55,1.9);
               ballArcDur=clamp((_dA/_vRef)*_shape,0.24,1.55);
             }
+            /* [giro 801] TESTIMONE del bersaglio di tiro e testa (solo banco): lato seminato, bersaglio finale, durata, esito */
+            if((t==="shot"||t==="header")&&typeof window!=="undefined"&&(_CPM_TEST||_SIT_TEST)){try{const _s801=sr.current._t801||{};const W=(window.__CPM_TIRO801=window.__CPM_TIRO801||[]);if(W.length<200)W.push({k:P.hlSitKey,t,v:P.hlVariant||null,es:P.hlOutcomeKind||null,q:P.hlQuality,rz:+(+_s801.rz).toFixed(4),tx:+ballArcTgtX.toFixed(2),tz:+ballArcTgtZ.toFixed(2),ty:+(+ballArcTgtY).toFixed(2),dur:+ballArcDur.toFixed(3),px:P.playerX,py:P.playerY});}catch(_e801){}}
             /* [giro 795] TESTIMONE del bersaglio del passaggio (solo banco): origine, lato seminato, bersaglio finale, durata e ricevente */
             if(t==="pass"&&typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{const _s795=sr.current._p795||{};const W=(window.__CPM_PASS795=window.__CPM_PASS795||[]);const _pl795=sr.current.players||[];const _c798=[];_pl795.forEach((pp,ii)=>{const src=(P.allPlayers||[])[ii];if(pp&&pp.mesh&&src&&src.team==="home"&&!src.gk)_c798.push([ii,+pp.mesh.position.x.toFixed(2),+pp.mesh.position.z.toFixed(2),+(+pp.mesh._tx798).toFixed(2),+(+pp.mesh._tz798).toFixed(2),+(+pp.mesh._ctx).toFixed(2),+(+pp.mesh._ctz).toFixed(2),src.x,src.y,pp.mesh._frz685?+pp.mesh._frz685.x.toFixed(2):null,pp.mesh._frz685?+pp.mesh._frz685.z.toFixed(2):null,pp.mesh._b798?+pp.mesh._b798.x.toFixed(2):null,pp.mesh._b798?+pp.mesh._b798.z.toFixed(2):null,pp.mesh._w798||null]);});if(W.length<200)W.push({c798:_c798,ht:+(performance.now()).toFixed(0),k:P.hlSitKey,bx:+(+_s795.bx).toFixed(2),bz:+(+_s795.bz).toFixed(2),rz:+(+_s795.rz).toFixed(4),tx:+ballArcTgtX.toFixed(2),tz:+ballArcTgtZ.toFixed(2),dur:+ballArcDur.toFixed(3),ri:passTargetMesh===hero?21:_pl795.findIndex(pp=>pp&&pp.mesh===passTargetMesh),px:P.playerX,py:P.playerY,q:P.hlQuality});}catch(_e795){}}
             if(t==="pass"&&P.hlSuccess!==true&&sr.current._int10){const _i10=sr.current._int10;const _need=_i10.d/8+0.12;/* [7.999.10] l'intercettore ci arriva correndo, non volando */
