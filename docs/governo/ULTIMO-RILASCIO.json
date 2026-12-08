@@ -1,31 +1,29 @@
 {
- "versione": "7.999.274",
- "precedente": "7.999.273",
- "quando": "2026-12-08T10:30:00Z",
+ "versione": "7.999.275",
+ "precedente": "7.999.274",
+ "quando": "2026-12-08T12:10:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro757-deviazione628-carico in main (7.999.274)",
-  "Unione sviluppo/giro758-salto-scena-intro in main (7.999.274)",
-  "Unione sviluppo/giro759-acquisti-ufficio in main (7.999.274)",
-  "Unione sviluppo/giro762-attese-543 in main (7.999.274)",
-  "Unione sviluppo/giro763-tackle3-fuori-dal-fallo in main (7.999.274)",
-  "Unione sviluppo/giro764-passi-per-minuto in main (7.999.274)",
-  "Unione sviluppo/giro766-npd699-rosso in main (7.999.274)",
-  "Unione sviluppo/giro767-angolo653-rosso in main (7.999.274)",
-  "Unione sviluppo/giro769-impulsi-logica in main (7.999.274)",
-  "Unione sviluppo/giro770-mappa-fixture727 in main (7.999.274)"
+  "Unione sviluppo/giro768-nazionale-estate-giocata in main (7.999.275)",
+  "Unione sviluppo/giro771-tocco670-rosso in main (7.999.275)",
+  "Unione sviluppo/giro772-procuratore-scadenza in main (7.999.275)",
+  "Unione sviluppo/giro773-spinte-scadenza in main (7.999.275)",
+  "Unione sviluppo/giro776-teste470-senza-scipy in main (7.999.275)",
+  "Unione sviluppo/giro777-filtro-treno-lavoro in main (7.999.275)",
+  "Unione sviluppo/giro778-pass-forward in main (7.999.275)",
+  "Unione sviluppo/giro780-target-closed in main (7.999.275)"
  ],
- "nota": "Gli impulsi hanno una logica: il gioco ricorda per 12 settimane le tue scelte, il procuratore forza solo con un motivo, sosta e compleanno escono nelle settimane giuste (769, richiesta PO 08/12); acquisti in Ufficio a 3 livelli più 5 beni nuovi, prezzi fissi a scalini, ultimo acquisto verso i 31-32 anni (759, decisioni PO 08/12); sul fallo niente più scivolata tackle-3 sopra le gambe (763); la scena si riposiziona solo a nero pieno (758); deviazione-628 corretta (757); controlli: double-tap stabile (762), passi per minuto (764), bracci rossi di npd-699 e angolo-653 (766, 767), fixture-727 nella MAPPA (770). Rilascio a mano.",
+ "nota": "Il procuratore legge la scadenza vera del contratto e lo nomina quando sei all'ultima stagione (772); le sue spinte non scattano più su un biennale appena firmato (773); controlli: Nazionale giocata in estate (768), braccio rosso di tocco-670 (771), teste-470 senza scipy (776), filtro del treno su lavoro/ (777), pass-forward (778), memoria delle pagine del banco (780). Rilascio a mano.",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 26,
-  "verdi": 26,
-  "dettaglio": "26/26: angolo-653 «non giudicato» in coppia (1 tiro deviato su 2), rifatto da solo."
+  "guardiani": 22,
+  "verdi": 22,
+  "dettaglio": "22/22 a coppie."
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-08T10:30:00Z"
+ "data": "2026-12-08T12:10:00Z"
 }
