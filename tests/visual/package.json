@@ -88,6 +88,7 @@
     "riproduci-175": "node riproduci-175.mjs",
     "riproduci-784": "node riproduci-784.mjs",
     "deviazione-796": "node deviazione-796.mjs",
+    "deviazione-804": "node deviazione-804.mjs",
     "riproduci-187": "node riproduci-187.mjs",
     "camera-step-census": "node camera-step-census-test.mjs",
     "wave-pose-sweep": "node wave-pose-sweep.mjs",
