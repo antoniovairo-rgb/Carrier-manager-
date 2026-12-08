@@ -1000,6 +1000,7 @@
     "nomi-scrittori-696": "node nomi-scrittori-696.mjs",
     "deploy-326": "node deploy-326.mjs",
     "giro-671": "node giro-671.mjs",
+    "giro-731": "node giro-731.mjs",
     "figurine-729": "node figurine-729.mjs && ! CPM_NO_G729=1 node figurine-729.mjs",
     "secondo-push-730": "node secondo-push-730.mjs",
     "privacy-542": "node privacy-542.mjs",

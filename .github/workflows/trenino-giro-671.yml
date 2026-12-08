@@ -1,4 +1,10 @@
 name: Trenino del giro — GitHub giudica al push
+# [giro 731, PO-875 — decisione PO 8/12 07:44 «Seconda corsa sullo stesso commit»] I guardiani oltre la capacita' («rimandati») li gioca
+# una SECONDA CORSA di questo workflow, avviata da sola dal job d'esito (workflow_dispatch fase=rimandati sha=<commit>): stessa scelta
+# meno i gia' giudicati sul commit, su min(14, 18 − occupate) macchine; riparte (ondate 2-4) finche' giudica qualcosa. Gli stati vanno
+# sullo STESSO commit e «trenino-giro» li riassume tutti. Logica: tools/giro-671.mjs (posti731, giudicati731, prossima731).
+# Guardiano: npm run giro-731 (rosso CPM_NO_G731=1).
+run-name: "${{ inputs.fase == 'rimandati' && format('Trenino del giro: rimandati (ondata {0}) {1}', inputs.ondata, github.ref_name) || format('Trenino del giro {0}', github.ref_name) }}"
 
 # [giro 671, PO-865 — decisione PO 6/12 00:35 «Il giro pusha, GitHub giudica»]
 # Al push del ramo di un giro (sviluppo/** o claude/**) gira un TRENINO PICCOLO: le righe della mappa toccate dal giro (diff dall'antenato
@@ -27,14 +33,27 @@ on:
   #   gh api -X POST repos/<repo>/actions/workflows/trenino-giro-671.yml/dispatches -f ref=<ramo>   (provato: corsa 47932511213).
   #   Guardiano: npm run secondo-push-730 (rosso CPM_NO_G730=1).
   workflow_dispatch:
+    inputs:
+      fase:
+        description: 'prima (scelta intera) o rimandati (solo i non ancora giudicati sul commit)'
+        type: choice
+        options: [prima, rimandati]
+        default: prima
+      ondata:
+        description: 'numero dell ondata della seconda corsa (1-4)'
+        default: '1'
+      sha:
+        description: 'commit da giudicare (seconda corsa: se il ramo ha una punta nuova non gioca niente)'
+        default: ''
 
 permissions:
   contents: read
 
 # Concorrenza PER RAMO: un push nuovo dello stesso giro annulla la corsa vecchia (giudica solo la punta); giri diversi corrono insieme,
 # ognuno nei suoi posti (tools/giro-671.mjs posti671).
+# [giro 731] la fase sta nel gruppo: la seconda corsa non annulla (e non e' annullata da) la prima.
 concurrency:
-  group: trenino-giro-${{ github.ref }}
+  group: trenino-giro-${{ github.ref }}-${{ inputs.fase || 'prima' }}
   cancel-in-progress: true
 
 jobs:
@@ -61,7 +80,7 @@ jobs:
         id: scelta
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/giro-671.mjs piano --uscita scelta.json
+        run: node tools/giro-671.mjs piano --uscita scelta.json --fase "${{ inputs.fase || 'prima' }}" --ondata "${{ inputs.ondata || '1' }}" --sha "${{ inputs.sha || github.sha }}"
       - name: Taglio in parti (un'ondata sola)
         id: taglio
         if: steps.scelta.outputs.posti != '0'
@@ -146,7 +165,7 @@ jobs:
     continue-on-error: true
     permissions:
       contents: read
-      actions: read     # ricostruire una parte dal log se manca l'artifact (giro 330)
+      actions: write    # ricostruire una parte dal log (giro 330) + avviare la seconda corsa coi rimandati (giro 731)
       statuses: write   # uno stato per guardiano sul commit giudicato
     steps:
       - uses: actions/checkout@v4
@@ -177,10 +196,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node tests/visual/ci-treno-308.mjs riunisci parti || true
       - name: Stati del commit (una chiamata per leggerli)
+        id: stati
         env:
           GH_TOKEN: ${{ github.token }}
           CPM_CORSA_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: node tools/giro-671.mjs stati --esito parti/esito-treno.json --scelta scelta.json --sha "$GITHUB_SHA" || true
+        run: node tools/giro-671.mjs stati --esito parti/esito-treno.json --scelta scelta.json --sha "$GITHUB_SHA" || true   # [giro 731] seconda corsa: = inputs.sha (se il ramo e' andato avanti il piano l'ha dichiarato superato e qui non si scrive niente)
+      - name: Seconda corsa coi rimandati (giro 731)
+        if: steps.stati.outputs.rilancia == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/trenino-giro-671.yml/dispatches" -f ref="${{ github.ref_name }}" -f "inputs[fase]=rimandati" -f "inputs[ondata]=${{ steps.stati.outputs.ondata_prossima }}" -f "inputs[sha]=${{ steps.stati.outputs.sha }}"
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
