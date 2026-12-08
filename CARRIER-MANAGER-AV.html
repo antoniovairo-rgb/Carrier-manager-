@@ -30875,7 +30875,8 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
            della richiesta appena fatta da qui — il commit React arriva un fotogramma dopo, e senza il
            secondo timbro la richiesta non si vedrebbe nel fotogramma in cui e' partita. */
         const _mask=(_nowMs471-Math.max(_CUT471.at,(sr.current._cutAt471||-1e9)))<Math.max(300,_CUT471.dur||0);
-        if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{const _c4=(window.__CPM_CAM471=window.__CPM_CAM471||[]);if(_c4.length<120&&!(sr.current._snapT471>_nowMs471))_c4.push({d:+_dSnap.toFixed(1),mask:!!_mask,src:(sr.current._cutSnap?(sr.current._sceneCut?"both":"esito"):"scena"),ph:P.matchPhase||null,kind:P.hlOutcomeKind||null,held:!!(!_no471&&!_mask&&_dSnap>6)});}catch(_e){}}
+        let _r797=null;/* [giro 797] riga del testimone 7.471 di questo fotogramma: piu' sotto prende l'opacita' VERA dello stacco */
+        if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{const _c4=(window.__CPM_CAM471=window.__CPM_CAM471||[]);if(_c4.length<120&&!(sr.current._snapT471>_nowMs471))_c4.push(_r797={d:+_dSnap.toFixed(1),mask:!!_mask,src:(sr.current._cutSnap?(sr.current._sceneCut?"both":"esito"):"scena"),ph:P.matchPhase||null,kind:P.hlOutcomeKind||null,held:!!(!_no471&&!_mask&&_dSnap>6)});}catch(_e){}}
         /* [giro 40 PO-261 «Prima apertura vuota» — collaudo 3D 169: primo highlight su prato vuoto con l'eroe fuori quadro in 5
            partite su 10] MISURATO (apertura-261, flusso vero, GLB acceso, __CPM_PRESENT=1): al primo fotogramma della PRIMA scena la
            camera era ancora alla nascita in tribuna (0,26,46). In cronaca il giro 3D e' sospeso sotto il campo 2D (7.917), quindi la
@@ -30893,9 +30894,24 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
            si richiede (al piu' 2 volte), poi si scatta; tetto 2,5 s. Rosso __CPM_NO_G792 = attesa di 120 ms di parete (7.471). */
         const _no792=(typeof window!=='undefined'&&window.__CPM_NO_G792);
         const _fd792=Math.min(900,Math.max(16,((typeof _raw708!=='undefined')?_raw708:0.05)*1000));
-        const _an792=()=>{try{const e=document.querySelector('[data-cut758]');if(!e)return null;const A=e.getAnimations?e.getAnimations():null;if(!A)return {t:_nowMs471-_CUT471.at,d:_CUT471.dur||0,op:null};const a=A[0];const op=+(+getComputedStyle(e).opacity).toFixed(2);if(!a||a.currentTime==null)return {t:-1,d:_CUT471.dur||0,op};return {t:+a.currentTime,d:+(a.effect&&a.effect.getTiming().duration)||(_CUT471.dur||0),op};}catch(_e){return null;}};
+        const _an792=()=>{try{const e=document.querySelector('[data-cut758]');if(!e)return null;const A=e.getAnimations?e.getAnimations():null;if(!A)return {t:_nowMs471-_CUT471.at,d:_CUT471.dur||0,op:null};const a=A[0];const op=+(+getComputedStyle(e).opacity).toFixed(2);if(!a||a.currentTime==null)return {t:-1,d:_CUT471.dur||0,op};const _tg=a.effect&&a.effect.getTiming();/* [giro 797] il tempo dell'animazione conta anche il ritardo d'avvio: si toglie, il nero comincia dopo */return {t:+a.currentTime-(+(_tg&&_tg.delay)||0),d:+(_tg&&_tg.duration)||(_CUT471.dur||0),op};}catch(_e){return null;}};
         const _chiedi792=()=>{const D=Math.round(Math.min(1200,Math.max(340,8*_fd792)));try{if(P.onCutNeeded)P.onCutNeeded(D);sr.current._cutAt471=_nowMs471;}catch(_e){}};
-        const _tm792=(forz)=>{const H=sr.current._held792;sr.current._held792=null;if(!H||typeof window==='undefined'||!(_CPM_TEST||_SIT_TEST))return;try{const A=_an792()||{};let op=A.op;if(op==null){const e=document.querySelector('[data-cut758]');op=e?+(+getComputedStyle(e).opacity).toFixed(2):0;}const W=(window.__CPM_CAM792=window.__CPM_CAM792||[]);if(W.length<200)W.push({k:P.hlSitKey,ph:P.matchPhase||null,src:H.src,d:+_dSnap.toFixed(1),op,ag:Math.round(A.t!=null?A.t:-1),dur:A.d||0,att:Math.round(_nowMs471-H.t0),r:H.r||0,fd:Math.round(_fd792),forz:forz?1:0,rosso:_no792?1:0});}catch(_e){}};
+        const _tm792=(forz)=>{const H=sr.current._held792;sr.current._held792=null;if(!H||typeof window==='undefined'||!(_CPM_TEST||_SIT_TEST))return;try{const A=_an792()||{};let op=A.op;if(op==null){const e=document.querySelector('[data-cut758]');op=e?+(+getComputedStyle(e).opacity).toFixed(2):0;}const W=(window.__CPM_CAM792=window.__CPM_CAM792||[]);if(W.length<200)W.push({k:P.hlSitKey,ph:P.matchPhase||null,src:H.src,so:H.sotto?1:0,d:+_dSnap.toFixed(1),op,ag:Math.round(A.t!=null?A.t:-1),dur:A.d||0,att:Math.round(_nowMs471-H.t0),r:H.r||0,fd:Math.round(_fd792),forz:forz?1:0,rosso:_no792?1:0});}catch(_e){}};
+        /* [giro 797 PO-1040 «lo scatto sotto il nero vivo guarda il nero vero»] Lo scatto IMMEDIATO del ramo finale si fidava della
+           maschera di parete `_mask` (max(300, durata) ms dal timbro dello stacco o della richiesta): conta come coperti anche i primi
+           ms prima che l'animazione CSS parta (sui fotogrammi lenti 100-250 ms dopo il commit, giro 758), la salita (0-18%) e la
+           dissolvenza d'uscita (52-100%). Ora, sotto la maschera, un salto oltre 6 u scatta subito SOLO se il nero vero e' opaco fino
+           al dipinto di questo fotogramma (stessa finestra del giro 792: 18%-52% della durata, meno un fotogramma); altrimenti entra
+           nell'attesa del giro 792 SENZA chiedere un altro stacco (quello vivo sta arrivando): se lo trova gia' in uscita, o se la
+           richiesta non arriva a schermo, lo richiede la macchina del 792. Rosso __CPM_NO_G797 = maschera di parete (7.471). */
+        const _no797=(typeof window!=='undefined'&&window.__CPM_NO_G797);
+        if(_r797){try{const A=_an792();let op=A?A.op:null;if(op==null){const e=document.querySelector('[data-cut758]');op=e?+(+getComputedStyle(e).opacity).toFixed(2):0;}_r797.op=op;_r797.ag=A?Math.round(A.t):-1;_r797.dur=A?A.d:0;_r797.fd=Math.round(_fd792);_r797.rosso=_no797?1:0;}catch(_e){}}
+        if(_mask&&!_no471&&!_no792&&!_no797&&!_nasc261&&_dSnap>6&&!sr.current._att792&&!(sr.current._snapT471>_nowMs471)){
+          const A=_an792(),dd=A?A.d:0,ag=A?A.t:-1;
+          if(!(A&&dd>0&&ag>=0.18*dd&&ag+_fd792<=0.52*dd)){
+            sr.current._held792={k:P.hlSitKey,t0:_nowMs471,src:(sr.current._cutSnap?(sr.current._sceneCut?"both":"esito"):"scena"),r:0,sotto:1};
+            sr.current._att792={t0:_nowMs471,tq:Math.max(_CUT471.at,(sr.current._cutAt471||-1e9)),r:0};sr.current._snapT471=_nowMs471+1e5;
+            if(_r797)_r797.held=true;}}
         if(sr.current._held792&&sr.current._held792.k!==P.hlSitKey){sr.current._held792=null;sr.current._att792=null;}
         let _h792=false,_snap792=false;
         if(!_no792&&sr.current._att792){const At=sr.current._att792;const A=_an792();const com=_CUT471.at>=At.tq;
