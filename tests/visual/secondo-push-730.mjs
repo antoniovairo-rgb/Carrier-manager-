@@ -28,5 +28,17 @@ ok(!/group:\s*treno-guardiani/.test(testa), 'non usa la concorrenza unica del tr
 ok(/giro-671\.mjs stati[^\n]*--sha "\$GITHUB_SHA"/.test(W) && /statuses:\s*write/.test(W), 'esito sugli stati del commit (sha), non sul ramo');
 ok(/\n  workflow_dispatch:/.test(testa), 'avvio a mano presente (rilancio sul secondo ramo)');
 ok(/giro 730/.test(testa) && /trenino-giro-671\.yml\/dispatches -f ref=/.test(testa), 'nota del giro 730 col comando di rilancio scritta nel workflow');
+/* [giro 777, PO-972] STESSO FILTRO SUL TRENO DI lavoro/**: voluto anche li' (un lavoro/<n> nato sulla punta di main non ha niente da giudicare;
+   le unioni sono commit nuovi e partono). Si tiene fermo: filtro solo sui documenti, rami lavoro/prova, avvio a mano, concorrenza unica
+   senza annullare (una corsa del treno alla volta), nota del giro 777 nel workflow. */
+let T = fs.readFileSync(path.join(ROOT, '.github/workflows/verifica-guardiani.yml'), 'utf8');
+if (NO) T = T.replace(/paths-ignore:[^\n]*\n/, '').replace(/\n  workflow_dispatch:\s*\n/, '\n').replace(/#.*giro 777.*\n/g, '');
+const tt = T.split('\njobs:')[0];
+const pl = ((tt.match(/push:[\s\S]*?paths-ignore:\s*\[([^\]]*)\]/) || [])[1] || '').split(',').map(x => x.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
+ok(JSON.stringify(pl) === JSON.stringify(['docs/**', '**/*.md']), `treno su lavoro/: filtro dei percorsi solo sui documenti: ${JSON.stringify(pl)}`);
+ok(/branches:\s*\['lavoro\/\*\*', 'prova\/\*\*'\]/.test(tt), 'treno su lavoro/: parte solo su lavoro/** e prova/** (i rami dei giri hanno il trenino del giro)');
+ok(/\n  workflow_dispatch:/.test(tt), 'treno su lavoro/: avvio a mano presente (corsa su un commit gia\' spinto)');
+ok(/group:\s*treno-guardiani\s*\n\s*cancel-in-progress:\s*false/.test(tt), 'treno su lavoro/: una corsa alla volta, senza annullare');
+ok(/giro 777/.test(tt), 'treno su lavoro/: nota del giro 777 (comportamento voluto) scritta nel workflow');
 console.log(`\n${fall ? `❌ ROSSO: ${fall} controlli caduti` : '✅ VERDE'}${NO ? ' (braccio rosso)' : ''}`);
 process.exit(fall ? 1 : 0);
