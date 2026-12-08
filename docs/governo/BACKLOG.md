@@ -17,7 +17,7 @@ La sezione «Ricostruzione» con fonti e regole di stato è in fondo.
 > **Priorità del PO (22/11 17:20, DECISIONI):** 1) velocità dei rilasci: PO-624 → 621 → 620+610 → 603; 2) chiarezza delle schermate: PO-623 → 608 → 609 → 606+617 → 615 → 614+595 → 616+569+570 → 618 → 622; 3) difetti in partita e carriera (più visibili prima); 4) idee nuove dei questionari di novembre, per data di arrivo.
 > **Come si legge lo stato (PO 23/11 00:25):** «IN CODA · n° K» = nessun giro ci lavora, K è la posizione secondo le priorità qui sopra (area 3 nell'ordine confermato dal PO il 23/11: A partita, B carriera, C Primavera, D scene 3D; poi il resto per arrivo, poi le idee di novembre); «IN CORSO — versione» = un giro ci sta lavorando e la voce sale su quel vagone; «FATTO — versione» = uscita. «già uscita una parte» dice cosa è già nel gioco e cosa resta. Le posizioni le ricalcola `python3 tools/coda-backlog.py`.
 
-## Voci aperte o parziali (114)
+## Voci aperte o parziali (115)
 
 Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + cancellazione poc 1 · 7.999.212 1 · prossima versione 3.
 
@@ -138,6 +138,7 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-1020 | 08/12 08:03 | dal giro 758 (voce nuova): la maschera dello stacco del censimento e del varco `__CPM_BJ478` (`max(300, durata)`, bit 16 dell'anello) conta come coperta anche la dissolvenza d'uscita (opaco solo fra il 18% e il 52%): valutare di giudicare con l'opacità vera come `misura-758` | controlli (misura, pallone) | IN CODA · n° 27 | in coda | — | — | RAPPORTO-giro758 |
 | PO-1021 | 08/12 08:03 | dal giro 758 (voce nuova): l'attesa di 120 ms della camera (7.471) conta sull'orologio di parete e subisce lo stesso ritardo dell'animazione CSS sui fotogrammi lenti: misurarla con l'opacità vera | difetto (partita 3D, regia) | IN CODA · n° 2 | in coda | — | — | RAPPORTO-giro758 |
 | PO-1022 | 08/12 08:40 | dal giro 763 (voce nuova): il braccio rosso di `tocco-670` è instabile anche su main | controlli (instabile) | IN CODA · n° 28 | in coda | — | — | RAPPORTO-giro763 |
+| PO-1023 | 08/12 08:57 | PO (foto in chat, impulso dell'agente che vuole far uscire il tuo nome sui giornali pochi secondi dopo aver risposto di stare bene nel club): «3 prima gli avevo detto che stavo bene qui. L'impulso non ha alcun senso, deve avere una logica. Tutti gli impulsi devono avere una logica, altrimenti sono inutili.» · «3 secondi prima.» | difetto (carriera, impulsi) | IN CORSO · giro 769 | in coda | — | — | chat di progetto 08/12 09:56 (ora di Roma) |
 
 ## Idee da riprendere (30)
 
