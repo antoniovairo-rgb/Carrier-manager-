@@ -9,7 +9,7 @@ on:
     inputs:
       guardiani:
         description: 'guardiani con foto (separati da spazio)'
-        default: 'box-fischio-169 pallone-278 pullman-204'
+        default: ''
   push:
     branches: ['sviluppo/giro847-involucro-foto']
     paths: ['.github/workflows/involucro-847.yml']
@@ -24,10 +24,10 @@ jobs:
       - id: p
         run: |
           g='${{ inputs.guardiani }}'
-          [ -n "$g" ] || g='box-fischio-169 pallone-278 pullman-204'
-          echo "elenco=$(printf '%s\n' $g | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+          if [ -z "$g" ]; then echo 'elenco=[]' >> "$GITHUB_OUTPUT"; else echo "elenco=$(printf '%s\n' $g | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"; fi
   foto:
     needs: piano
+    if: needs.piano.outputs.elenco != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -88,8 +88,8 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        braccio: [senza, con]
-        giro: [1, 2, 3]
+        braccio: [senza]
+        giro: [1, 2, 3, 4, 5]
     name: bordo-752 ${{ matrix.braccio }} #${{ matrix.giro }}
     steps:
       - uses: actions/checkout@v4

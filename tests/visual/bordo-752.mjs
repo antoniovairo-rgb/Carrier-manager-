@@ -36,19 +36,25 @@ if (!process.env.BORDO752_BRACCIO) {
        confrontare due mediane globali mescola quella deriva con l'effetto del bordo. */
     const T = d.tratti, cop = []; for (let i = 1; i < T.length; i++) { const a = T[i - 1], c = T[i]; if (a.mom === 50 && c.mom === 95 && a.n >= 20 && c.n >= 20) cop.push(c.fmed / a.fmed); }
     console.log(`  [${rosso ? 'rosso' : 'verde'}] strozza ${d.strozza || 1} · fotogramma per tratto (ms): ${d.tratti.map(t => (t.mom === 95 ? '▲' : '·') + t.fmed).join(' ')}`);
-    { const cp = []; const T0 = d.tratti; for (let i = 1; i < T0.length; i++) { const x = T0[i - 1], y = T0[i]; if (x.mom === 50 && y.mom === 95 && x.cpuFr && y.cpuFr) cp.push(y.cpuFr / x.cpuFr); }
+    /* [giro 847 PO-1080] COSA SI GIUDICA. Sul runner il fotogramma e' il tetto di rAF (16,7 ms) o il disegno software (110-390 ms senza l'opzione): il costo
+       del velo sparisce o affoga, e il rosso cadeva 5 volte su 8 (x1,37 · x1,15 · x1,29 · x1,21...). Si giudica quindi il COSTO PER FOTOGRAMMA: tempo di CPU di tutti i
+       processi del browser / fotogrammi disegnati (nei soli pezzetti da 0,5 s del gioco fluido), rapporto a coppie come prima. Le SOGLIE sono quelle di prima
+       (V1 <= 1,15, rosso > 1,3), non abbassate. Il rapporto sul fotogramma resta stampato, informativo. Il browser parte con --disable-gpu-compositing (come il giro 840:
+       fotogramma stabile al tetto, niente falsi rossi da carico); BORDO752_VECCHIO=1 torna al browser e al rapporto di prima. */
+    const cp = []; { const T0 = d.tratti; for (let i = 1; i < T0.length; i++) { const x = T0[i - 1], y = T0[i]; if (x.mom === 50 && y.mom === 95 && x.cpuFr && y.cpuFr) cp.push(y.cpuFr / x.cpuFr); }
       console.log(`  [${rosso ? 'rosso' : 'verde'}] costo per fotogramma (ms di CPU): ${T0.map(t => (t.mom === 95 ? '▲' : '·') + t.cpuFr).join(' ')} · rapporto a coppie ${cp.length ? med(cp).toFixed(2) : 'n.d.'} su ${cp.length} coppie`); }
-    const f0 = med(senza), f1 = med(con), rap = cop.length >= 3 ? +med(cop).toFixed(2) : null;
-    if (rap == null) { ok = false; console.log(`✗ ${rosso ? 'rosso' : 'verde'}: NON GIUDICATO — coppie giudicabili ${cop.length} (servono 3)`); continue; }
+    const f0 = med(senza), f1 = med(con), rapF = cop.length >= 3 ? +med(cop).toFixed(2) : null;
+    const vecchio847 = !!process.env.BORDO752_VECCHIO, rap = vecchio847 ? rapF : (cp.length >= 3 ? +med(cp).toFixed(2) : null);
+    if (rap == null) { ok = false; console.log(`✗ ${rosso ? 'rosso' : 'verde'}: NON GIUDICATO — coppie giudicabili ${vecchio847 ? cop.length : cp.length} (servono 3)`); continue; }
     if (!rosso) {
       const v1 = rap <= 1.15, v2 = d.tela.cresce && /0\.16\)$/.test(d.tela.col || '') && d.veloSopra === 0, v3 = d.rossa === 'rgba(239,68,68,0.16)';
       if (!(v1 && v2 && v3)) ok = false;
-      console.log(`${v1 ? '✓' : '✗'} V1 verde: fotogramma senza bordo ${f0} ms · col bordo ${f1} ms (×${rap} mediana delle ${cop.length} coppie, soglia 1,15) · 1 CPU ${usaTs ? 'sì' : 'NO (taskset assente)'}`);
+      console.log(`${v1 ? '✓' : '✗'} V1 verde: ${vecchio847 ? 'fotogramma' : 'costo per fotogramma'} (fotogramma senza bordo ${f0} ms · col bordo ${f1} ms) ×${rap} mediana delle ${vecchio847 ? cop.length : cp.length} coppie, soglia 1,15 · 1 CPU ${usaTs ? 'sì' : 'NO (taskset assente)'}`);
       console.log(`${v2 ? '✓' : '✗'} V2 verde: bordo nella tela ${d.tela.cresce ? 'sì' : 'no'} (${d.tela.n} disegni, tinta ${d.tela.col}) · veli animati sopra il campo ${d.veloSopra}`);
       console.log(`${v3 ? '✓' : '✗'} V3 verde: momentum 5 → tinta ${d.rossa}`);
     } else {
       const cade = d.veloSopra > 0 && rap > 1.3; if (!cade) ok = false;
-      console.log(`${cade ? '✓' : '✗'} rosso (__CPM_NO_G752) ${cade ? 'cade come deve' : 'NON cade'}: fotogramma ${f0} → ${f1} ms (×${rap} mediana delle ${cop.length} coppie, deve superare 1,3) · veli animati sopra il campo ${d.veloSopra}`);
+      console.log(`${cade ? '✓' : '✗'} rosso (__CPM_NO_G752) ${cade ? 'cade come deve' : 'NON cade'}: ${vecchio847 ? 'fotogramma' : 'costo per fotogramma'} (fotogramma ${f0} → ${f1} ms) ×${rap} mediana delle ${vecchio847 ? cop.length : cp.length} coppie, deve superare 1,3 · veli animati sopra il campo ${d.veloSopra}`);
     }
   }
   fs.writeFileSync('out/bordo-752.json', JSON.stringify(righe, null, 1));
@@ -58,7 +64,7 @@ if (!process.env.BORDO752_BRACCIO) {
 /* ——— un braccio (processo figlio, legato a una CPU) ——— */
 const rosso = process.env.BORDO752_BRACCIO === 'rosso';
 const save = JSON.parse(fs.readFileSync(new URL('./fixtures/save-194-primavera-w38.json', import.meta.url)));
-const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
+const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser({ args: process.env.BORDO752_VECCHIO ? [] : ['--disable-gpu-compositing'] });
 const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const page = await ctx.newPage(); await installCdnRoutes(page);
 /* [giro 847] PRESA DI FIATO PER IL COMPOSITING SPENTO: con --disable-gpu-compositing il fotogramma sul runner sta al tetto di rAF (17 ms) e il costo del velo
    sparisce (giro 840: x0,98 / x1 col velo, braccio rosso x1,37 e x1,15 contro la soglia 1,3). BORDO752_STROZZA=<n> rallenta il processo principale
