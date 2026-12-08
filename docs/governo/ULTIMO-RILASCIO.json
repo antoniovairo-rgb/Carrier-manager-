@@ -1,30 +1,29 @@
 {
- "versione": "7.999.271",
- "precedente": "7.999.270",
- "quando": "2026-12-08T05:50:00Z",
+ "versione": "7.999.272",
+ "precedente": "7.999.271",
+ "quando": "2026-12-08T07:30:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro735-tuffo-vecchio in main (7.999.271)",
-  "Unione sviluppo/giro736-piede-598-stabile in main (7.999.271)",
-  "Unione sviluppo/giro737-clic-provino in main (7.999.271)",
-  "Unione sviluppo/giro738-rigore-rosso-393 in main (7.999.271)",
-  "Unione sviluppo/giro739-vecchio-replay in main (7.999.271)",
-  "Unione sviluppo/giro740-tuffo-palo-fuori in main (7.999.271)",
-  "Unione sviluppo/giro741-palo-tiri-compagni in main (7.999.271)",
-  "Unione sviluppo/giro743-pad-tocco-213 in main (7.999.271)",
-  "Unione sviluppo/giro744-cella-rilievi in main (7.999.271)"
+  "Unione sviluppo/giro746-finta-respinta in main (7.999.272)",
+  "Unione claude/project-thread-rsrjep (giro 747) in main (7.999.272)",
+  "Unione sviluppo/giro748-aperture-varco in main (7.999.272)",
+  "Unione sviluppo/giro750-tiri367-carico in main (7.999.272)",
+  "Unione sviluppo/giro751-sonda-d-senza-ultimo in main (7.999.272)",
+  "Unione sviluppo/giro752-lentezza-pc in main (7.999.272)",
+  "Unione sviluppo/giro753-fetch-db4da95 in main (7.999.272)",
+  "Unione sviluppo/giro755-respiro-minimo in main (7.999.272)"
  ],
- "nota": "Sul tiro murato del compagno il portiere non finisce un tuffo partito prima (735); sul fuori niente tuffo, sul palo il tuffo verso il palo colpito (740); il pallone arriva davvero sul palo (741); cancellato il codice del vecchio replay 3D (739, decisione PO 08/12 01:08); controlli più stabili: piede-598 (736), clic del provino (737), rigore fuori senza 393 (738), pad di tocco-213 (743), cella dei rilievi del treno (744). Rilascio a mano.",
+ "nota": "Sul rigore fuori il pallone non fa più la finta respinta come se il portiere l'avesse toccato (746); il bordo del momentum non si ridisegna a ogni fotogramma, partita più leggera su PC (752); controlli più stabili: tiri-367 sotto carico (750), respiro-534 col minimo (755), trenino-317 senza ultimo rilascio e sui cloni corti (751, 753), consegne del varco 478 (748), sonde coi testi dei tasti di oggi (747). Rilascio a mano.",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 30,
-  "verdi": 30,
-  "dettaglio": "30/30: muro-735, tuffo-740 e piede-598 rossi a due a due (bracci rossi non riprodotti o campioni scarsi sotto carico), verdi rifatti da soli."
+  "guardiani": 24,
+  "verdi": 22,
+  "dettaglio": "22/24: gesture-window («passaggio corto non scala», min 0,42-0,45) e rigori-296 (sigla doppia NRZ NRZ) rossi anche su main 7.999.271, voci PO-1015/PO-1016; career-critical rosso due volte su attese-543 (PO-1002), verde alla terza e verde su main."
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-08T05:50:00Z"
+ "data": "2026-12-08T07:30:00Z"
 }
