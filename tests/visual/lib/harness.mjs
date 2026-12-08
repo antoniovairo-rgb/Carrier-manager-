@@ -296,10 +296,10 @@ export async function openMatch(page, port, opts) {
 /* [giro 780] Apre una pagina nuova e ci monta la partita; se la pagina sparisce durante l'apertura ne apre UN'altra (riprova dichiarata su
    stderr e in `ripresa780`). `prepara(page)` (facoltativo) gira su ogni pagina nuova prima di openMatch (es. installCdnRoutes, listener).
    Ritorna {page, total, riprese}. L'errore che non e' una perdita di pagina esce com'e'. */
-export async function apriPartita780(br, port, opts = {}, { viewport, prepara, riprove = 1 } = {}) {
+export async function apriPartita780(br, port, opts = {}, { viewport, pagina, prepara, riprove = 1 } = {}) {
   let ultimo = null;
   for (let k = 0; k <= riprove; k++) {
-    const page = await br.newPage(viewport ? { viewport } : undefined);
+    const page = await br.newPage(pagina || (viewport ? { viewport } : undefined));/* [giro 794] `pagina` = opzioni complete di newPage (es. deviceScaleFactor) */
     try {
       await installCdnRoutes(page);
       if (prepara) await prepara(page);

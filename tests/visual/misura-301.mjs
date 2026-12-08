@@ -12,7 +12,7 @@
    saved · blocked (forzati con __CPM_FORCE_KIND) · gol (riuscita).
      CPM_CHROME=… node misura-301.mjs            (CPM_CASI='P:Piazzato:nat,…' · CPM_PAR=3 · CPM_ROSSO=__CPM_NO_G301 · CPM_GLB=0 · CPM_JSON=file) */
 import fs from 'node:fs';
-import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep } from './lib/harness.mjs';
+import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep, apriPartita780 } from './lib/harness.mjs';
 
 export const LINEA = 48.6, PALI = 3.66, TRAVERSA = 2.44;
 const PAR = +(process.env.CPM_PAR || 3), GLB = process.env.CPM_GLB !== '0', ROSSO = process.env.CPM_ROSSO || '';
@@ -34,12 +34,12 @@ export function analizza(pa) {
 }
 
 export async function caso(b, port, c, rosso, glb = GLB) {
-  const page = await b.newPage({ viewport: { width: 412, height: 915 } }); await installCdnRoutes(page);
-  const errs = []; page.on('pageerror', e => errs.push(e.message));
-  await page.addInitScript(([r, g, pv]) => { window.__CPM_GLB = !!g; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; if (r) window[r] = 1; if (pv) window.__CPM_RETE301 = 1; }, [rosso, glb, !!c.prov]);
+  let page = null;/* [giro 794] apertura con la ripresa del giro 780 (apriPartita780): la pagina nasce li' */
+  const errs = [];
+  const prepara = async p => { p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(([r, g, pv]) => { window.__CPM_GLB = !!g; window.__CPM_PRESENT = 1; window.__CPM_CINE = 1; if (r) window[r] = 1; if (pv) window.__CPM_RETE301 = 1; }, [rosso, glb, !!c.prov]); };
   const o = { id: c.id, k: c.k };
   try {
-    await openMatch(page, port); await sleep(800);
+    page = (await apriPartita780(b, port, {}, { viewport: { width: 412, height: 915 }, prepara })).page; await sleep(800);
     /* la scena */
     const sc = await page.evaluate(([gi, ai]) => {
       let idx;
@@ -82,7 +82,7 @@ export async function caso(b, port, c, rosso, glb = GLB) {
     o.wsDentro = [...new Set(dentro.map(q => WS[q.ws | 0] || ('?' + q.ws)))];
     o.rilevatoreRete = /finita IN RETE/.test(String(d.bozza || ''));
   } catch (e) { o.err = String(e.message || e).slice(0, 160); }
-  await page.close().catch(() => {});
+  if (page) await page.close().catch(() => {});
   return o;
 }
 

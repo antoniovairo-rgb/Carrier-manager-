@@ -12,7 +12,7 @@
      CPM_SCENE=gi:ai:famiglia,…  CPM_REP=n (ripetizioni per scena, default 3)  CPM_PAR=n (pagine in parallelo, default 3)
      CPM_OUT=file.json (tracce e misure)  */
 import fs from 'node:fs';
-import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep } from './lib/harness.mjs';
+import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep, apriPartita780 } from './lib/harness.mjs';
 
 export const SCENE_367 = '8:0:tiro-da-fuori,11:0:tiro-da-fuori,165:0:tiro-potenza,3:1:tiro-potenza,62:1:di-prima,2:0:di-prima,0:0:uno-contro-uno,3:0:a-giro,17:2:a-giro,12:0:a-giro,0:2:pallonetto,169:1:pallonetto,1:0:volee,6:1:volee,7:0:testa,86:0:testa,171:0:testa,13:0:punizione,78:0:punizione,81:0:punizione,5:0:rigore,5:2:rigore,5:1:rigore';
 const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : null; };
@@ -24,11 +24,10 @@ export async function tiro(b, port, sc, { rosso = false, kind = 'wide', foto = n
   const mio = !b; let ctx = null; const errs = [];
   try {
     if (mio) b = await launchBrowser();
-    ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: foto ? 2 : 1 });
-    const page = await ctx.newPage(); await installCdnRoutes(page);
-    page.on('pageerror', e => errs.push(String(e.message).slice(0, 140)));
-    await page.addInitScript(([r, z, pr, n393, n688, rz738, n746, dev, n628, n750]) => { if (n393) window.__CPM_NO_G393 = 1; window.__CPM_GLB = true; window.__CPM_REC = true; window.__CPM_CINE = 1; window.__CPM_TOD = 'day'; if (r) window.__CPM_NO_G367 = 1; if (z != null) window.__CPM_PZ367 = z; if (pr) window.__CPM_PRESENT = 1; if (n688) window.__CPM_NO_G688 = 1; /* [giro 688] rosso del tetto dei portieri */ if (rz738 != null) window.__CPM_RZ738 = rz738; /* [giro 738] punto del rigore fissato (frazione -0,5..0,5 del sorteggio del gioco) */ if (n746) window.__CPM_NO_G746 = 1; if (dev) window.__CPM_DEV628 = []; /* [giro 750] testimone del tiro deviato (sola lettura) */ if (n628) window.__CPM_NO_G628 = 1; /* [giro 750] tiro mai deviato: l'arco semplice */ if (n750) window.__CPM_NO_G750 = 1; /* [giro 750] rosso dell'arrivo sul punto */ /* [giro 746] rosso della punizione fuori */ }, [rosso, pz, !!process.env.CPM_PRESENT, no393 || !!process.env.CPM_NO393, no688, rz, !!process.env.CPM_NO746, !!process.env.CPM_DEV750, no628, no750 || !!process.env.CPM_NO750]);
-    await openMatch(page, port, { name: 'Tiri367' });
+    /* [giro 794] apertura con la ripresa del giro 780: la pagina nasce da apriPartita780 (contesto suo, chiuso da ctx.close()) */
+    const prepara = async p => { p.on('pageerror', e => errs.push(String(e.message).slice(0, 140))); await p.addInitScript(([r, z, pr, n393, n688, rz738, n746, dev, n628, n750]) => { if (n393) window.__CPM_NO_G393 = 1; window.__CPM_GLB = true; window.__CPM_REC = true; window.__CPM_CINE = 1; window.__CPM_TOD = 'day'; if (r) window.__CPM_NO_G367 = 1; if (z != null) window.__CPM_PZ367 = z; if (pr) window.__CPM_PRESENT = 1; if (n688) window.__CPM_NO_G688 = 1; /* [giro 688] rosso del tetto dei portieri */ if (rz738 != null) window.__CPM_RZ738 = rz738; /* [giro 738] punto del rigore fissato (frazione -0,5..0,5 del sorteggio del gioco) */ if (n746) window.__CPM_NO_G746 = 1; if (dev) window.__CPM_DEV628 = []; /* [giro 750] testimone del tiro deviato (sola lettura) */ if (n628) window.__CPM_NO_G628 = 1; /* [giro 750] tiro mai deviato: l'arco semplice */ if (n750) window.__CPM_NO_G750 = 1; /* [giro 750] rosso dell'arrivo sul punto */ /* [giro 746] rosso della punizione fuori */ }, [rosso, pz, !!process.env.CPM_PRESENT, no393 || !!process.env.CPM_NO393, no688, rz, !!process.env.CPM_NO746, !!process.env.CPM_DEV750, no628, no750 || !!process.env.CPM_NO750]); };
+    const ap794 = await apriPartita780(b, port, { name: 'Tiri367' }, { pagina: { viewport: { width: 412, height: 915 }, deviceScaleFactor: foto ? 2 : 1 }, prepara });
+    const page = ap794.page; ctx = page.context();
     await page.waitForFunction(() => (window.__CPM_MXCLIP | 0) > 0, null, { timeout: 90000 }).catch(() => {});
     const glb = await page.evaluate(() => !!window.__CPM_GLB && (window.__CPM_MXCLIP | 0) > 0);
     /* [giro 680 PO-792] orologio di SCENA nella pagina (stessa regola del gioco e di misura-598/663: ogni fotogramma vale min(dt reale, 0,05) s,

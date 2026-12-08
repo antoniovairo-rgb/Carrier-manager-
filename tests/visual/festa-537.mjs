@@ -32,7 +32,7 @@
    Uso: CPM_SOLO=verde|rosso|rosso733; CPM_SEMI_BIG=b:1,b:2 per i semi del secondo rosso. */
 import fs from 'node:fs';
 import { derivaBigMatch } from './big-match-deriva.mjs';
-import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep } from './lib/harness.mjs';
+import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep, apriPartita780 } from './lib/harness.mjs';
 
 /* salvataggio del PO a meta' stagione (giro 337: professionista, stagione 5, giornata 20, attaccante OVR 74, FC Frankfurt p79): nessun titolo in palio.
    Il salvataggio S12 (giornata 38) NON va: e' l'ultima giornata, la premiazione del titolo scatta anche sulla sconfitta (titleStakes.late, misurato 0-1). */
@@ -46,15 +46,17 @@ const SEMI_BIG = (process.env.CPM_SEMI_BIG || 'b:1,b:2,b:3,b:4,b:5,b:6,b:7,b:8')
 async function gioca(b, port, seme, rosso) {
   const [tipo, nS] = seme.split(':'); const n = +nS | 0; const rec = { seme, err: null, big: tipo === 'b' };
   const big = tipo === 'b' ? derivaBigMatch('A', n) : null; if (big) rec.oppAtteso = big.opp;
-  const ctx = await b.newContext({ viewport: { width: 412, height: 915 } }); const page = await ctx.newPage(); await installCdnRoutes(page);
+  let ctx = null, page = null;/* [giro 794] il provino parte da apriPartita780 (ripresa se la pagina sparisce all'apertura); la carriera apre una pagina sua */
+  const VP794 = { width: 412, height: 915 };
   const t0 = Date.now();
   try {
-    await page.addInitScript(([s, r, car]) => {
+    const prepara794 = p => p.addInitScript(([s, r, car]) => {
       window.__CPM_GLB = false; window.__CPM_REC = true;
       if (r === 537) window.__CPM_NO_G537 = 1; if (r === 733) window.__CPM_NO_G733 = 1;
       localStorage.setItem('cpm-match-speed', '2');
       if (car) { for (const k of Object.keys(s)) { try { localStorage.setItem(k, s[k]); } catch (e) {} } try { localStorage.removeItem('cpm-match-resume'); } catch (e) {} localStorage.setItem('cpm-match-speed', '2'); }
     }, [big ? big.S : tipo === 'c' ? (() => { const S = JSON.parse(JSON.stringify(save)); const v = JSON.parse(S['cpm-v3']); const pl = v.player || v; pl.name = pl.name + ' F' + n; S['cpm-v3'] = JSON.stringify(v); return S; })() : null, rosso || 0, tipo === 'c' || tipo === 'b']);
+    if (tipo === 'c' || tipo === 'b') { ctx = await b.newContext({ viewport: VP794 }); page = await ctx.newPage(); await installCdnRoutes(page); await prepara794(page); }
     if (tipo === 'c' || tipo === 'b') {
       await page.goto(`http://localhost:${port}/CARRIER-MANAGER-AV.html?cpmtest=1`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => !!document.getElementById('root').children.length, null, { timeout: 60000 }); await sleep(1200);
@@ -63,7 +65,7 @@ async function gioca(b, port, seme, rosso) {
       try { await page.evaluate(() => window.__CPM_CAREER.dismiss()); } catch (e) {}
       await page.evaluate(() => window.__CPM_CAREER.playMatch());
     } else {
-      await openMatch(page, port, { skipLoadAll: true, name: 'Festa537-' + n });
+      page = (await apriPartita780(b, port, { skipLoadAll: true, name: 'Festa537-' + n }, { viewport: VP794, prepara: prepara794 })).page; ctx = page.context();
     }
     await page.waitForFunction(() => window.__CPM_PHASE && ['matchday', 'formations', 'walkout', 'playing'].includes(window.__CPM_PHASE()), null, { timeout: 60000 });
     if (big) rec.inizio = await page.evaluate(() => window.__CPM_MW684 || null).catch(() => null);
@@ -82,7 +84,7 @@ async function gioca(b, port, seme, rosso) {
       fischio: ((window.__CPM_EV && window.__CPM_EV()) || []).filter(e => e.ev === 'fine').map(e => e.causa || null) })).catch(() => ({})));
   } catch (e) { rec.err = String(e.message).slice(0, 200); }
   rec.s = Math.round((Date.now() - t0) / 1000);
-  await ctx.close().catch(() => {});
+  if (ctx) await ctx.close().catch(() => {});
   return rec;
 }
 
