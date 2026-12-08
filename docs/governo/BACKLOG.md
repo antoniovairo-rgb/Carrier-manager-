@@ -17,7 +17,7 @@ La sezione «Ricostruzione» con fonti e regole di stato è in fondo.
 > **Priorità del PO (22/11 17:20, DECISIONI):** 1) velocità dei rilasci: PO-624 → 621 → 620+610 → 603; 2) chiarezza delle schermate: PO-623 → 608 → 609 → 606+617 → 615 → 614+595 → 616+569+570 → 618 → 622; 3) difetti in partita e carriera (più visibili prima); 4) idee nuove dei questionari di novembre, per data di arrivo.
 > **Come si legge lo stato (PO 23/11 00:25):** «IN CODA · n° K» = nessun giro ci lavora, K è la posizione secondo le priorità qui sopra (area 3 nell'ordine confermato dal PO il 23/11: A partita, B carriera, C Primavera, D scene 3D; poi il resto per arrivo, poi le idee di novembre); «IN CORSO — versione» = un giro ci sta lavorando e la voce sale su quel vagone; «FATTO — versione» = uscita. «già uscita una parte» dice cosa è già nel gioco e cosa resta. Le posizioni le ricalcola `python3 tools/coda-backlog.py`.
 
-## Voci aperte o parziali (117)
+## Voci aperte o parziali (118)
 
 Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + cancellazione poc 1 · 7.999.212 1 · prossima versione 3.
 
@@ -140,6 +140,7 @@ Per lotto: in coda 69 · in coda | 47 · prossima versione | 2 · 7.999.207 + ca
 | PO-980 | 07/12 23:16 | dal giro 726 (voce nuova): nei tiri murati il portiere a volte finisce un tuffo partito prima nella stessa azione | difetto (partita 3D, portiere) | IN CORSO · giro 735 | in coda | — | — | RAPPORTO-giro726 |
 | PO-981 | 07/12 23:16 | dal giro 726 (voce nuova): il guardiano tiri-726 è verde 6/7, un palo letto male e non isolato; chiarire il caso mancante (difetto del guardiano o del gioco) | controlli (guardiano) | IN CODA · n° 38 | in coda | — | — | RAPPORTO-giro726 |
 | PO-982 | 07/12 23:21 | dal giro 732 (voce nuova): la sonda pass-forward accetta il compagno fino a 3 m dietro anche su scene che non controlla | controlli (sonda) | IN CODA · n° 39 | in coda | — | — | RAPPORTO-giro732 |
+| PO-983 | 07/12 23:19 | Antonio (00:19 ora di Roma, sulla 7.999.268): «Quando premi il pulsante ingresso in campo ora non riesco a capire se ho premuto davvero» — probabile effetto del giro 714 (scena preparata sulle formazioni) | difetto (UI, partita, tocco) | FATTO SUL RAMO · giro 720 (rilascio in arrivo; schermata d'attesa entro 0,06-0,5 s dal tocco, sulla 268 1,6-2,7 s) | in coda | tocco-720 | — | coordinatore, segnalazione di Antonio |
 
 ## Idee da riprendere (28)
 
