@@ -76,6 +76,12 @@ const DT691 = process.env.CPM_DT691 === '1', SALTO691 = process.env.CPM_SALTO691
    coppie di moto continuo da giudicare. A 2 u ne ha: la separazione deve chiamarle «velocita'», mai «salto». */
 const SOGLIA = +(process.env.CPM_SOGLIA691 || (DT691 ? 2 : 6));
 if (DT691 && !process.env.CPM_BJMIN) process.env.CPM_BJMIN = String(SOGLIA);
+/* [giro 825 PO-947] MISURA DEL TETTO PER SCRITTORE (`CPM_TETTI825=1`, solo lettura). Il varco scrive ogni spostamento del pallone sopra
+   `__CPM_BJMIN`: a 0,3 u le voci sono i fotogrammi di moto continuo, ciascuna col suo scrittore (`src`) e il suo tempo di scena (`dt`).
+   La velocita' di una voce e' d/dt; per scrittore si stampano n · p50 · p95 · max e un tetto proposto (max × 1,25, arrotondato su).
+   Il giudizio del censimento NON cambia: prima si misura, poi si stringe (nota del giro 711). */
+const TETTI825 = process.env.CPM_TETTI825 === '1';
+if (TETTI825 && !process.env.CPM_BJMIN) process.env.CPM_BJMIN = '0.3';
 if (DT691) { try { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +(process.env.CPM_CPU691 || 4) }); } catch (e) { console.log('⚠ rallentamento CPU non applicato: ' + String(e.message).slice(0, 80)); } }
 await page.addInitScript(([m, sp, glb, dtr, sal]) => { window.__CPM_GLB = glb; window.__CPM_CINE = 1; window.__CPM_PRESENT = 1; window.__CPM_REC = true; if (m) window.__CPM_BJMIN = m; if (dtr) window.__CPM_DTREAL = 1; if (sal) window.__CPM_SALTO274 = 1; try { localStorage.setItem('cpm-devtools', '1'); localStorage.setItem('cpm-match-speed', sp); } catch (e) {} }, [+(process.env.CPM_BJMIN || 0), SPEED, GLB, DT691, SALTO691]);
 await openMatch(page, port, { skipLoadAll: true });
@@ -232,13 +238,20 @@ const CONTINUI691 = new Set(['arco', 'inseguitore', 'portatore', 'addosso', 'rac
    tiro del compagno) muovono il pallone a passi: a tempo di scena reale le loro coppie da 2-2,4 u erano velocita' (17-21 u/s, lo
    stesso passo dell'arco del fotogramma prima), non salti. Un fotogramma in cui l'arco ha scritto insieme a un altro e' giudicato
    col passo dell'arco. */
+/* [giro 825 PO-947] TETTO PER SCRITTORE, dove la misura lo regge (`CPM_TETTI825=1`, sei scene a tempo di scena vero: vincitore n 36
+   max 14,6 u/s · esito:deflect n 7 max 10,6 · giro 711: vincitore 13-14). Tetto = max misurato × ~1,4 (campione piccolo → margine
+   largo): vincitore 20, post-arco d'esito 15. Gli altri scrittori restano a 34 (inseguitore 34,0 e' il suo tetto vero; continuo 18,2
+   n 53 e buildup-volo 33,3 n 19 non reggono un tetto piu' basso senza altre scene; testa/avvicinamento hanno voci isolate sopra 34
+   che sono riposizionamenti, non moto). Rosso `CPM_NO_G825=1` = 34 per tutti, come prima. */
+const NO_G825 = process.env.CPM_NO_G825 === '1';
+const TETTO825 = v => NO_G825 ? VCONT691 : (v.src === 'vincitore' ? 20 : /^esito:/.test(v.src || '') ? 15 : VCONT691);
 const continuo711 = v => CONTINUI691.has(v.src) || v.src === 'vincitore' || /^esito:/.test(v.src || '');
 const classe = s => {
   const v = s.v;
   if (NO_G691) return 'vero-scoperto';
   if (!v) return 'non-giudicato';
   const arco = (v.ar || v.src === 'arco' || /(^|\+)arco(\+|$)/.test(v.tutti || '')) && v.al && v.ad;
-  const passo = (arco ? v.al / v.ad : VCONT691) * (v.dts || 0.05);
+  const passo = (arco ? v.al / v.ad : TETTO825(v)) * (v.dts || 0.05);
   s.passo = +passo.toFixed(2); s.vs = Math.round(s.d / (v.dts || 0.05));
   if (v.mask || v.nascosto || (s.fb & 16)) return 'vero-coperto';/* dentro lo stacco: il giocatore non lo vede, qualunque sia la causa */
   if ((arco || continuo711(v)) && s.d <= 1.5 * passo + 0.5) return 'velocita';
@@ -270,6 +283,18 @@ if (fonti.length) {
   console.log(`\n${scoperti.length}/${fonti.length} salti avvengono SENZA stacco nero vivo: sono quelli che il giocatore vede.`);
 } else console.log('  nessun salto attribuito (varco vuoto: strumenti spenti o pallone continuo).');
 for (const e of errs.slice(0, 3)) console.log('  ⚠ pageerror: ' + e);
+if (TETTI825) {
+  const per = {};
+  for (const f of fonti) { if (!f.dt || f.dt <= 0) continue; const k = (f.ar || f.src === 'arco') ? 'arco' : f.src; (per[k] = per[k] || []).push(f.d / f.dt); }
+  const q = (a, p) => a[Math.min(a.length - 1, Math.floor(p * a.length))];
+  console.log(`\n=== [giro 825] velocita' del pallone PER SCRITTORE (u/s = spostamento / tempo di scena del fotogramma), ${fonti.length} voci del varco ===`);
+  console.log('  scrittore'.padEnd(26) + '     n    p50    p95    max   tetto proposto (max×1,25)   oggi');
+  for (const [k, v] of Object.entries(per).sort((x, y) => y[1].length - x[1].length)) {
+    v.sort((x, y) => x - y);
+    const mx = v[v.length - 1], cont = CONTINUI691.has(k) || k === 'vincitore' || /^esito:/.test(k);
+    console.log(`  ${k.padEnd(24)} ${String(v.length).padStart(5)} ${q(v, 0.5).toFixed(1).padStart(6)} ${q(v, 0.95).toFixed(1).padStart(6)} ${mx.toFixed(1).padStart(6)}   ${String(Math.ceil(mx * 1.25)).padStart(6)}                  ${cont ? (k === 'arco' ? 'lung/durata' : '34') : '(non continuo)'}`);
+  }
+}
 
 /* ⚠️ UNA PASSATA CHE NON HA MISURATO NON E' UNA PASSATA PULITA. Fino al 7.494 questo censimento usciva 0
    anche dichiarando nel testo che la misura non valeva: in CI si legge «passato», e nessuno va a
