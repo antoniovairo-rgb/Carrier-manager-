@@ -180,6 +180,8 @@ export async function installCdnRoutes(page) {
   });
 }
 
+/* [giro 737 PO-885] quanto si cerca il tasto «Inizia il provino» in openMatch (guardiano clic-737). */
+export const tempoProvino737 = () => ((process.env.CPM_NO_G737 === '1' || process.env.__CPM_NO_G737 === '1') ? 9000 : 30000);
 export async function clickByText(page, src, timeout = 9000) {
   const end = Date.now() + timeout;
   while (Date.now() < end) {
@@ -201,12 +203,29 @@ export async function clickByText(page, src, timeout = 9000) {
        e' lo stesso handler React senza nessuna attesa di navigazione. Misurato: 4 esecuzioni isolate di
        live-smoke su 7.367.0 verdi, 0 pageerror — il rosso non veniva dal gioco. */
     const el = h.asElement();
+    /* [giro 737 PO-885] UN CLIC SOLO, E SAPERE SE E' ARRIVATO. Misurato con 7 processi insieme (misura-737.mjs, 41 aperture):
+       il clic su «Inizia il provino» scade SEMPRE a 3 s, perche' il gestore monta la partita dentro il clic e tiene occupata la
+       pagina 45-250 s; il ridispaccio aspettava la fine del montaggio e poi cliccava comunque una SECONDA volta (20 aperture tracciate:
+       17 volte su un tasto gia' staccato, quindi senza effetto; 3 volte il primo clic non era arrivato e il secondo era quello buono).
+       Ora il tasto porta un contatore dei clic ricevuti: se il primo e' arrivato non se ne manda un altro (un tasto che resta attaccato
+       non riceve due volte lo stesso gestore). Rosso: CPM_NO_G737=1 (comportamento di prima). */
+    const g737 = !(process.env.CPM_NO_G737 === '1' || process.env.__CPM_NO_G737 === '1');
     if (el) {
+      if (g737) await el.evaluate(b => { if (!b.__clk737On) { b.__clk737On = 1; b.__clk737 = 0; b.addEventListener('click', () => { b.__clk737 = (b.__clk737 | 0) + 1; }, true); } }).catch(() => {});
       try { await el.click({ timeout: 3000 }); return true; }
       catch (e) {
         /* il click e' andato a segno, ad appendersi e' l'ATTESA DI NAVIGAZIONE: qui non c'e' navigazione da
-           aspettare, e' una SPA. Si ridispaccia in pagina — stesso handler React, zero attese di pagina. */
-        try { await el.evaluate(b => b.click()); return true; } catch (e2) { if (Date.now() >= end) throw e; }
+           aspettare, e' una SPA. Si ridispaccia in pagina — stesso handler React, zero attese di pagina.
+           [giro 737] ...solo se il primo non e' arrivato (contatore del tasto, letto quando la pagina si libera). */
+        try {
+          if (g737 && await el.evaluate(b => (b.__clk737 | 0) > 0)) return true;
+          await el.evaluate(b => b.click()); return true;
+        } catch (e2) {
+          /* [giro 737] il ridispaccio fallisce quando la pagina non c'e' piu' (misurato: renderer crollato durante il montaggio, sotto
+             carico di memoria): si dice QUESTO, non «Timeout 3000ms» del primo clic, che e' scaduto solo perche' la pagina era occupata. */
+          if (g737 && Date.now() >= end) throw new Error(`clic su «${src}»: ridispaccio fallito (${String(e2 && e2.message || e2).split('\n')[0]}); il clic di Playwright era scaduto: ${String(e.message).split('\n')[0]}`);
+          if (Date.now() >= end) throw e;
+        }
       }
     }
     await sleep(200);
@@ -240,7 +259,10 @@ export async function openMatch(page, port, opts) {
   await page.evaluate(n => { const i = document.querySelector('input[type="text"],input:not([type])'); if (i) { const s = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set; s.call(i, n); i.dispatchEvent(new Event('input', { bubbles: true })); } }, _nome);
   if (!await clickByText(page, 'INIZIA I PROVINI')) throw new Error('flusso: "INIZIA I PROVINI" non trovato');
   await sleep(400);
-  if (!await clickByText(page, 'Inizia il provino')) throw new Error('flusso: "Inizia il provino" non trovato');
+  /* [giro 737 PO-885] il tasto del provino si cerca per 30 s, non 9: misurato con 7 processi insieme, fino a 13,5 s fra il clic su
+     «Inizia i provini» e il tasto trovato (pagina contesa: ogni lettura della pagina aspetta). Il controllo resta: se il tasto non
+     arriva, l'apertura fallisce come prima. Rosso CPM_NO_G737=1 = 9 s. */
+  if (!await clickByText(page, 'Inizia il provino', tempoProvino737())) throw new Error('flusso: "Inizia il provino" non trovato');
   await page.waitForFunction(() => typeof window.__CPM_FORCE_SIT === 'function' && typeof window.__CPM_STATE === 'function' && typeof window.__CPM_PROBE === 'function', null, { timeout: 120000 });/* [giro 503] 30 → 120 s: sotto carico (tre pagine, CPU x4 come il runner) il provino montava in 30-60 s e volo-482 finiva «non giudicato: Timeout 30000ms» su scelte intere. Il tetto serve a non appendersi (PROCESSO, regola 4): se scade, l'eccezione resta. *//* [30/09] terzo argomento; 30 s = il limite che valeva di fatto finora (il 20000 scritto non era mai applicato) */
   // [5.76.0 ARC-1a] skipLoadAll: lascia la partita REALE in `playing` (clock vero, niente force) — per il live-smoke
   if (opts && opts.skipLoadAll) { await sleep(300); return { total: 0 }; }
