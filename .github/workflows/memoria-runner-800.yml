@@ -1,0 +1,48 @@
+name: Memoria per pagina sul runner (giro 800)
+# [giro 800, PO-1032] Misura SOLO a mano (workflow_dispatch, mai sui push): lancia tests/visual/misura-780.mjs su un runner ubuntu-latest,
+# la stessa macchina del treno, con N pagine aperte una alla volta. Scrive RSS per processo e MemAvailable (/proc). Nessuna scrittura nel repo.
+on:
+  workflow_dispatch:
+    inputs:
+      pagine:
+        description: 'numero massimo di pagine (si misura 1..N, una corsa per ogni valore)'
+        default: '3'
+      tenuta_s:
+        description: 'secondi di tenuta a pagine aperte'
+        default: '20'
+permissions:
+  contents: read
+jobs:
+  misura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dipendenze di tests/visual
+        working-directory: tests/visual
+        run: npm install --no-audit --no-fund
+      - name: Chromium
+        working-directory: tests/visual
+        run: |
+          npx playwright install --with-deps chromium
+          chrome=$(node -e "import('playwright').then(m=>console.log(m.chromium.executablePath()))")
+          test -x "$chrome"
+          echo "CPM_CHROME=$chrome" >> "$GITHUB_ENV"
+          nproc; free -m
+      - name: Misura (una corsa per N, browser nuovo ogni volta)
+        working-directory: tests/visual
+        run: |
+          for n in $(seq 1 "${{ inputs.pagine }}"); do
+            echo "=== N=$n ==="
+            node misura-780.mjs "$n" "${{ inputs.tenuta_s }}" | tee -a ../../m780.txt || true
+          done
+          grep '^M780' ../../m780.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m780
+          path: m780.txt
+# registrazione
