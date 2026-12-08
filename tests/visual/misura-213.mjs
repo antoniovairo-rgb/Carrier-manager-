@@ -85,11 +85,8 @@ for (const dove of DOVE) {
       while (Date.now() - tH < 150000 && !(padFatto && giocataFatta)) {
         const f = await fase(p); if (f === 'ended' || f == null) break;
         if (f === 'hl_move') { await sleep(700);
-          /* [giro 785 · PO-992] il pad si misura solo con ALMENO DUE mosse: con una sola la prova d'area (o il primo tocco) la consuma, il pad
-             si smonta e la luce del tocco vero non si misura. Le scene a una mossa si lasciano scorrere (si cerca la prossima). */
-          if (!padFatto && await p.evaluate(() => !!document.querySelector('[data-cpm="dpad"] button') && (window.__CPM_MOVES | 0) >= 2)) { padFatto = true;
-            const m785 = await p.evaluate(() => window.__CPM_MOVES | 0);
-            const r785 = await registra(dove, 'pad (freccia)', p, cdp, mobile, { trova: perSel('[data-cpm="dpad"] button'), effetto: TESTO, finestra: 1500 }); if (r785) r785.mosse = m785; }
+          if (!padFatto && await p.evaluate(() => !!document.querySelector('[data-cpm="dpad"] button'))) { padFatto = true;
+            await registra(dove, 'pad (freccia)', p, cdp, mobile, { trova: perSel('[data-cpm="dpad"] button'), effetto: TESTO, finestra: 1500 }); }
           else await p.evaluate(() => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && !x.closest('[data-cpm="dpad"]')).find(x => /Conferma|Pronto|Scegli|Fatto|Avanti|Vai|Ok/i.test(x.textContent || '')); if (b) b.click(); });
         } else if (f === 'hl_choose') { await sleep(1200);
           if (!giocataFatta) { giocataFatta = true; await registra(dove, 'giocata highlight', p, cdp, mobile, { trova: `return [...document.querySelectorAll('[data-cpm="scelte-righe"] button')].filter(b=>!b.disabled&&b.offsetParent)[0]||null;`, effetto: FASE('hl_choose') }); }
