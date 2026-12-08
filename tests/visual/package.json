@@ -984,6 +984,7 @@
     "ingresso-294": "node ingresso-294.mjs",
     "npd-699": "node npd-699.mjs",
     "npd-756": "node npd-756.mjs",
+    "lettori-813": "node lettori-813.mjs",
     "salienti-253": "node salienti-253.mjs",
     "prepartita-287": "node prepartita-287.mjs",
     "partita-336": "node partita-336.mjs",
