@@ -1868,7 +1868,17 @@ for(let a=0;a<g.length;a++){const p=g[a];if(!attivo(p)||p.gk)continue;for(let b=
          interviene, niente sorteggio). In scivolata quando si difende vicino alla propria area, in piedi altrove. */
       const modo=(q)=>{try{return (q&&advDi(q.x,q.team)<32)?'scivolata':'piedi';}catch(_e){return 'scivolata';}};
       const MIO_GK=g.find(q=>q&&q.gk&&q.team===H.team)||null;
-      const tiroEroe=(es,extra)=>{const to=es==='blocked'?null:porta(es);if(K&&es!=='blocked'&&es!=='saved'&&to&&Math.abs(to.y-50)<=12)E('tuffo',{gk:chi(K)});/* il portiere reagisce se il pallone passa entro 12 unita' dal centro porta */E('tiro',Object.assign({chi:chi(H),zona:d.zona||null,intent:d.intent||null,from:da(H),to,esito:es},extra||{}));};
+      /* [giro 796 PO-1039 — LA DEVIAZIONE LA DECIDE IL MOTORE. Rosso __CPM_NO_G796] Misurato (giro 784, riproduci-175 braccio C, «Collaudo
+         Salienti» al 65', 2 su 2): la deviazione del giro 628 la decideva il corpo 3D del difensore (chi arriva sulla linea del tiro, dalle
+         posizioni di scena) e il live ne faceva una ripresa del motore (calcio d'angolo, lato di riprendi): coi corpi accesi la partita era
+         un'altra. Ora la decide QUI, dalle posizioni del motore, senza dado (il flusso seedato non cambia): l'avversario di movimento piu'
+         vicino alla linea del tiro dell'eroe, fra l'8% e il 75% della corsa, entro 1,6 m di lato (campo 105 x 68). Il 3D la mostra. */
+      const dev796=(es,to)=>{try{if(typeof window!=='undefined'&&window.__CPM_NO_G796)return null;if(!to||es==='blocked'||d.def||d.intent||/volley|chip|lob|rovesc|bicycle|scorpion/.test(vr))return null;/* solo il tiro rasoterra: al volo e a pallonetto il pallone passa alto (come il 3D, ballArcY0 > 0,8) */
+        const O=(d.eroe796&&isFinite(+d.eroe796.x)&&isFinite(+d.eroe796.y))?{x:+d.eroe796.x,y:+d.eroe796.y}:H;/* l'eroe della scena (misurato: quello del motore restava fino a 15 indietro) */
+        const ax=(to.x-O.x)*1.05,ay=(to.y-O.y)*0.68,L2=ax*ax+ay*ay;if(L2<25)return null;let best=null;
+        for(const q of g){if(!q||q.gk||q.team===H.team||!attivo(q))continue;const rx=(q.x-O.x)*1.05,ry=(q.y-O.y)*0.68,s=(rx*ax+ry*ay)/L2;if(s<0.08||s>0.75)continue;const lat=Math.abs(rx*ay-ry*ax)/Math.sqrt(L2);if(lat>1.6)continue;if(!best||lat<best.lat)best={q,lat,s};}
+        return best?{chi:chi(best.q),lat:+best.lat.toFixed(2),s:+best.s.toFixed(2)}:null;}catch(_e796){return null;}};
+      const tiroEroe=(es,extra)=>{const to=es==='blocked'?null:porta(es);if(K&&es!=='blocked'&&es!=='saved'&&to&&Math.abs(to.y-50)<=12)E('tuffo',{gk:chi(K)});/* il portiere reagisce se il pallone passa entro 12 unita' dal centro porta */const _d796=dev796(es,to);E('tiro',Object.assign({chi:chi(H),zona:d.zona||null,intent:d.intent||null,from:da(H),to,esito:es},_d796?{dev:_d796}:null,extra||{}));};
       /* [giro 93 PO-298 «un buon 90/95% degli assist dell'eroe falliscono!», rosso __CPM_NO_ASSIST298] IL PASSAGGIO ARRIVATO E IL TIRO
          SBAGLIATO DEL COMPAGNO SONO DUE FATTI. giocaScena decide il passaggio (intercettato o no) e poi il tiro del compagno; quando il
          passaggio arriva e il compagno non segna, il live mandava qui la chiave di fallimento dell'assist e il motore scriveva
