@@ -2,7 +2,8 @@
 /* [7.999.35 guardiano — collaudo PO «calendario sbagliato»: settimana 28, girone dell'Europeo in corso, la home mostrava «Premier
    Division · PROSSIMA PARTITA · FC Merseyside vs Belgio · 1ª in classifica»; era l'amichevole della convocazione, programmata nella
    settimana di una partita dell'Europeo e presentata come gara di campionato.
-   A) Europeo nella fase a gironi, amichevole non giocata in settimana 28: al caricamento la bonifica la toglie dal calendario e la card
+   A) Europeo nella fase a gironi, amichevole non giocata in settimana 39 (finestra estiva, giro 786: l'Europeo non si gioca piu' alla
+      settimana 28): al caricamento la bonifica la toglie dal calendario e la card
       di campionato non mostra la Nazionale avversaria.
    B) nessun torneo, amichevole in questa settimana: la card dice «Amichevole Internazionale», mette in campo le due Nazionali
       (non il club) e nessuna posizione in classifica.
@@ -48,13 +49,14 @@ async function carica(save, rosso, w) {
   await page.close(); return { R, errs };
 }
 const EM = { euroMondiale: { active: true, type: 'Europeo', season: 12, phase: 'group', host: 'Germania', groupOpponents: ['Francia', 'Belgio', 'Olanda'], groupResults: [{ opp: 'Olanda', won: true, gf: 2, ga: 0 }], groupPts: 3, pts: 3, qualDone: true, qualQualified: true } };
-const A = await carica(base(28, EM), RED, 28);
+/* [giro 786] caso A sulla settimana 39 (finestra estiva di chiusura, giro 723): la settimana 28 e' una sosta e l'Europeo in gironi non ci cade piu'. */
+const A = await carica(base(39, EM), RED, 39);
 const B = await carica(base(20), RED, 20);
 await b.close(); srv.close();
 console.log('A (Europeo in corso):', JSON.stringify(A.R)); console.log('B (nessun torneo):', JSON.stringify(B.R));
 const err = []; const ok = (c, m) => { if (!c) err.push(m); console.log((c ? 'ok   ' : 'NO   ') + m); };
-/* [giro 760] la card serve a B (senza, B non giudica nulla); in A la settimana 28 e' una sosta della Nazionale dal giro 723 (W.9/19/28/35):
-   nessuna gara di club, quindi nessuna card e' legittimo, e A si giudica sul calendario bonificato. */
+/* [giro 760] la card serve a B (senza, B non giudica nulla); in A la settimana 39 e' la finestra estiva (giro 723): nessuna gara di club,
+   quindi nessuna card e' legittimo, e A si giudica sul calendario bonificato. */
 ok(!!B.R.card, `B: card «Prossima» trovata (ancora ${B.R.ancora || 'testo'})`);
 ok(!A.errs.length && !B.errs.length, 'nessun errore di pagina ' + A.errs.concat(B.errs).join(' · '));
 ok(A.R.amichevoli.length === 0, `A: nessuna amichevole nella fase finale dell'Europeo (${A.R.amichevoli.join(', ') || 'nessuna'})`);
