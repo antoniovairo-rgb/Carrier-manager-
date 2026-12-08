@@ -94,7 +94,7 @@ try {
       const md = (t, w) => ({ type: 'league', week: w, opponentId: t.id, opponentName: t.n || t.name });
       const neutro = st.find((t, i) => i >= 8 && i <= n - 6 && !isDerby('liv', t.id));
       const ultime = lega.filter(m => (m.week || 0) >= 28).slice(-3)[0];
-      const stLead = st.map((t, i) => ({ ...t, pts: t.id === 'liv' ? 90 : 70 - i }));
+      const stLead = st.map((t, i) => ({ ...t, pts: t.id === 'liv' ? 87 : 70 - i }));/* [giro verdetto] +17 e non +20: con 6 gare +20 e' titolo GIA' vinto (20 > 18), non «si puo' vincere» */
       const stLeadSort = [...stLead].sort((a, b) => b.pts - a.pts);
       const stFar = st.map((t, i) => ({ ...t, pts: i === 0 ? 90 : (t.id === 'liv' ? 82 : 70 - i) }));
       const late4 = lega.filter(m => (m.week || 0) >= 28).slice(-4)[0]; /* 4 gare alla fine: 3(R-1)=9 */
@@ -102,7 +102,7 @@ try {
       const late = lega.filter(m => (m.week || 0) >= 28).slice(-6)[0]; /* 6 gare alla fine: 3(R-1)=15 */
       const calLate = lega.map(m => ({ ...m, played: (m.week || 0) < late.week }));
       const stSalv = costruisci(cs.salvezza); const nS = stSalv.length; const ioS = stSalv.findIndex(t => t.id === 'liv');
-      const stSalvFar = stSalv.map((t, i) => ({ ...t, pts: t.id === 'liv' ? 10 : (i >= nS - 4 ? 30 : t.pts) }));
+      const stSalvFar = stSalv.map((t, i) => ({ ...t, pts: t.id === 'liv' ? 13 : (i >= nS - 4 ? 30 : t.pts) }));/* [giro verdetto] -17 e non -20: a -20 con 6 gare la retrocessione e' gia' certa */
       const midS = stSalv.find((t, i) => i >= 6 && i <= nS - 6 && !isDerby('liv', t.id));
       out.casi = {
         diretto: q({ week: 30 }, md(st.slice(0, 4).find(t => t.id !== 'liv' && !isDerby('liv', t.id)), 30)),
@@ -131,11 +131,11 @@ try {
     ok(/scontro diretto|vertice|capolista/i.test(c.diretto || ''), `corsa al titolo contro la capolista → «${c.diretto}»`);
     ok(c.neutro === null, `corsa al titolo contro una di metà classifica (${c.neutroId}), W30 → ${c.neutro} (niente posta)`);
     ok(/ultime giornate|Finale di stagione/.test(c.ultime || ''), `terzultima giornata → «${c.ultime}»`);
-    ok(/si può vincere/.test(c.vincere || ''), `capolista a +20 con 6 gare da giocare (W${c.lateW}) → «${c.vincere}»`);
+    ok(/si può vincere/.test(c.vincere || ''), `capolista a +17 con 6 gare da giocare (W${c.lateW}) → «${c.vincere}»`);
     ok(/si può perdere/.test(c.perdere || '') && c.perdereLontano === null, `seconda a -8 dalla vetta con 4 gare da giocare → «${c.perdere}»; con 6 gare → ${c.perdereLontano}`);
     ok(/salvezza — scontro diretto/.test(c.salvDiretto || ''), `salvezza contro una delle ultime 4 → «${c.salvDiretto}»`);
     ok(c.salvNeutro === null, `salvezza contro una di metà classifica, W30 → ${c.salvNeutro} (niente posta)`);
-    ok(/retrocedere/.test(c.retrocedere || ''), `penultima a -20 dalla salvezza con 6 gare → «${c.retrocedere}»`);
+    ok(/retrocedere/.test(c.retrocedere || ''), `penultima a -17 dalla salvezza con 6 gare → «${c.retrocedere}»`);
     ok(r.puro, 'la regola è pura: il salvataggio non cambia');
     ok(errors.length === 0, `nessun errore di pagina${errors.length ? ' — ' + errors[0] : ''}`);
     await page.close();

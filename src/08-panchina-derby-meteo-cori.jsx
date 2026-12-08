@@ -360,6 +360,39 @@ function titoloAllievo359(){return _g155("T359")?"Il ragazzo della Primavera":"I
 /* ========================================
    MATCH WEIGHT — importance of the match (1-10)
 ======================================== */
+/* [giro verdetto · collaudo PO 08/12 «Ho già vinto il titolo, sono partite non chiave!»] IL VERDETTO GIA' SCRITTO.
+   Foto: Lega A, St.5, W37/38, 1° col titolo matematico: la Home diceva «Partita chiave · Corsa al titolo — ultime giornate»
+   e la convocazione «Contro FC Sassolese si decide molto». Causa: calcMatchWeight (title race +3, finale +3 = 7) e
+   decisiva185 (R<=3 → «ultime giornate») guardavano la posizione, mai se il verdetto era gia' deciso.
+   Ora, con R gare di lega non giocate (questa compresa, dal calendario) e 3R punti ancora in palio per ognuno:
+   · titolo vinto: primo e nessun altro puo' raggiungerti (pts altrui + 3R < tuoi pts);
+   · titolo perso: qualcuno ha gia' piu' punti di quanti tu ne possa fare (tuoi pts + 3R < suoi pts);
+   · salvezza certa: almeno 3 squadre non possono piu' arrivarti davanti o pari;
+   · retrocessione certa: almeno n-3 squadre hanno gia' piu' punti del tuo massimo.
+   Un verdetto deciso toglie il suo peso (titolo / salvezza) e, se e' gia' festa o gia' condanna (titolo vinto, retrocessione
+   certa), anche il peso del «finale di stagione». Restano derby, ex club, rivale, sfide al vertice. Funzione pura.
+   Rosso __CPM_NO_GVERD = le regole di prima. Guardiano `npm run verdetto-deciso`. */
+function _gVerd(){return !(typeof window!=="undefined"&&window.__CPM_NO_GVERD);}
+function verdettoDeciso(p,standings,week){try{
+  const out={titoloVinto:false,titoloPerso:false,salvezzaCerta:false,retroCerta:false,R:null};
+  if(!_gVerd()||!p)return out;
+  const st=standings||p.standings||[];const n=st.length;if(n<2)return out;
+  if(!st.some(t=>(t&&t.pts||0)>0))return out;
+  const cid=p.club&&p.club.id,cn=p.club&&(p.club.n||p.club.name);
+  const mine=st.find(t=>t&&(t.id===cid||(cn&&(t.n||t.name)===cn)));if(!mine)return out;
+  const wk=week||p.week||1;
+  const lg=(p.calendar||[]).filter(m=>m&&(!m.type||m.type==="league"));
+  let R;
+  if(lg.length)R=lg.filter(m=>!m.played&&(m.week||0)>=wk).length;
+  else R=Math.max(0,Math.ceil((39-wk)*34/38));
+  out.R=R;
+  const my=mine.pts||0,maxMy=my+3*R,others=st.filter(t=>t&&t!==mine);
+  out.titoloVinto=others.every(o=>(o.pts||0)+3*R<my);
+  out.titoloPerso=others.some(o=>(o.pts||0)>maxMy);
+  out.salvezzaCerta=others.filter(o=>(o.pts||0)+3*R<my).length>=3;
+  out.retroCerta=others.filter(o=>(o.pts||0)>maxMy).length>=n-3;
+  return out;}catch(_e){return {titoloVinto:false,titoloPerso:false,salvezzaCerta:false,retroCerta:false,R:null};}}
+try{if(typeof window!=='undefined'&&_CPM_TEST)window.__CPM_VERD=verdettoDeciso;}catch(_e){}
 function calcMatchWeight(player,opponentId,standings,week){
   /* [giro 684 · PO-745] difetto provocato SOLO col banco (?cpmtest=1): peso sempre 1, come se il big match non esistesse. Guardiano npm run big-match-684. */
   if(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_NO_G684)return 1;
@@ -375,13 +408,15 @@ function calcMatchWeight(player,opponentId,standings,week){
     const total=sorted.length;
     if(myRank>0){
       const topPts=sorted[0]?.pts||0;const myPts=sorted[myRank-1]?.pts||0;
-      if(week>=28&&myRank<=4&&topPts-myPts<=9)w+=3;   // title race
-      if(week>=25&&myRank>=total-2)w+=2;               // relegation
+      const _vd=verdettoDeciso(player,standings,week);/* [giro verdetto] un verdetto gia' scritto non pesa */
+      if(week>=28&&myRank<=4&&topPts-myPts<=9&&!_vd.titoloVinto&&!_vd.titoloPerso)w+=3;   // title race
+      if(week>=25&&myRank>=total-2&&!_vd.salvezzaCerta&&!_vd.retroCerta)w+=2;               // relegation
       const oppRank=sorted.findIndex(t=>t.id===opponentId||(t.n||t.name)===opponentId)+1;
       if(myRank<=3&&oppRank>=1&&oppRank<=3)w+=1;       // top vs top
     }
   }
-  if(week>=37)w+=3;else if(week>=35)w+=1;             // season finale
+  let _fin=true;try{const _vf=verdettoDeciso(player,standings,week);if(_vf.titoloVinto||_vf.retroCerta)_fin=false;}catch(_e){}
+  if(_fin){if(week>=37)w+=3;else if(week>=35)w+=1;}   // season finale (non a titolo vinto / retrocessione certa)
   if(player.rival&&(player.rival.club?.id===opponentId||player.rival.club?.n===opponentId))w+=2;
   return Math.min(10,w);
 }
@@ -1276,7 +1311,8 @@ function _g185(){return !(typeof window!=="undefined"&&window.__CPM_NO_G185);}
 function decisiva185(p,md,st,mp,op,wk){try{
   const n=st.length;if(!n||mp<0)return null;
   const myPts=st[mp].pts||0,topPts=st[0].pts||0;
-  const titolo=wk>=28&&mp<=3&&topPts-myPts<=9,salv=wk>=25&&mp>=n-3;
+  const _vd=verdettoDeciso(p,st,md.week||wk);/* [giro verdetto] verdetto gia' scritto: nessuna corsa, nessuna lotta */
+  const titolo=wk>=28&&mp<=3&&topPts-myPts<=9&&!_vd.titoloVinto&&!_vd.titoloPerso,salv=wk>=25&&mp>=n-3&&!_vd.salvezzaCerta&&!_vd.retroCerta;
   if(!titolo&&!salv)return null;
   const mw=md.week||wk;
   const cal=(p.calendar||[]).filter(m=>m&&(!m.type||m.type==="league")&&!m.played&&(m.week||0)>=mw);
@@ -1331,8 +1367,9 @@ function posta165(p,md){try{
     else{
     if(wk>=28&&mp<=3&&topPts-myPts<=9)return "🏆 Corsa al titolo";
     if(wk>=25&&mp>=st.length-3)return "🆘 Lotta salvezza";}}
-  if(wk>=37)return "🏁 Finale di stagione";
-  if(k163)return k163;/* scontro al vertice, sfida alle prime tre */
+  let _fin=true;if(conPunti&&mp>=0){const _vf=verdettoDeciso(p,st,md.week||wk);if(_vf.titoloVinto||_vf.retroCerta)_fin=false;}
+  if(wk>=37&&_fin)return "🏁 Finale di stagione";
+  if(k163&&_fin)return k163;/* [giro verdetto] a verdetto scritto la sfida al vertice non decide niente (il derby e' tornato sopra) *//* scontro al vertice, sfida alle prime tre */
   if(p.rival&&p.rival.club&&isOpp(p.rival.club.id,p.rival.club.n))return "⚔️ Il tuo rivale";
   if(conPunti&&mp>=0&&op>=0&&wk>=8&&Math.abs(mp-op)<=2&&Math.abs((st[mp].pts||0)-(st[op].pts||0))<=3)return "📊 Scontro diretto in classifica";
   return null;
