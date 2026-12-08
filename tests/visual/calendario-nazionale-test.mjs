@@ -6,7 +6,9 @@
       di campionato non mostra la Nazionale avversaria.
    B) nessun torneo, amichevole in questa settimana: la card dice «Amichevole Internazionale», mette in campo le due Nazionali
       (non il club) e nessuna posizione in classifica.
-   Rosso: CPM_RED=1 accende __CPM_NO_CAL35 e il guardiano deve fallire. */
+   Rosso: CPM_RED=1 accende __CPM_NO_CAL35 e il guardiano deve fallire.
+   [giro 760 · PO-938] rosso dal 22/11 per il CONTROLLO, non per il gioco: la card si legge da data-cpm="prossima-v2" e senza
+   distinzione di maiuscole (la testata e' in maiuscolo da CSS e innerText la restituisce cosi'). */
 import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 import { attendiSalvataggio543 } from './lib/attese-543.mjs';/* [giro 560 · PO-749] si aspetta il salvataggio, non un tempo fisso */
 const RED = process.env.CPM_RED === '1';
@@ -35,6 +37,9 @@ async function carica(save, rosso, w) {
   const { page, errs } = await apriCon(sv, rosso); errs.push(...p1.errs); await attendiSalvataggio543(page, { motivo: 'salvataggio con amichevole caricato (bonifica)' });
   const R = await page.evaluate(() => {
     const sv = JSON.parse(localStorage.getItem('cpm-v3') || '{}'); const p = sv.player || sv; const cal = p.calendar || [];
+    /* [giro 760 · PO-938] la testata della card non e' piu' «Prossima partita» ma «Prossima · <competizione>» (giro 456/667): l'ancora
+       sul testo non trovava piu' nulla, card=null, B rosso e A verde A VUOTO. Ora si legge la card dal suo marcatore data-cpm. */
+    const v2 = document.querySelector('[data-cpm="prossima-v2"]'); if (v2) return { amichevoli: cal.filter(m => m.type === 'national' && !m.played).map(m => m.opponentName + ' W' + m.week), card: v2.innerText.replace(/\s+/g, ' ').slice(0, 400), week: p.week, ancora: 'prossima-v2' };
     const lab = Array.from(document.querySelectorAll('div')).find(e => e.childElementCount === 0 && /^prossima partita$/i.test((e.textContent || '').trim()));
     let card = lab; for (let i = 0; i < 6 && card; i++) { card = card.parentElement; if (card && /VS/.test(card.innerText) && (/W\.\d/.test(card.innerText) || card.innerText.length < 300)) break; }/* [7.999.97 PO-178] la card non porta piu' «W.n»: senza il tetto di lunghezza la risalita arrivava alla pagina intera, intestazione col club compresa */
     return { amichevoli: cal.filter(m => m.type === 'national' && !m.played).map(m => m.opponentName + ' W' + m.week), card: card ? card.innerText.replace(/\s+/g, ' ').slice(0, 400) : null, week: p.week };
@@ -48,11 +53,14 @@ const B = await carica(base(20), RED, 20);
 await b.close(); srv.close();
 console.log('A (Europeo in corso):', JSON.stringify(A.R)); console.log('B (nessun torneo):', JSON.stringify(B.R));
 const err = []; const ok = (c, m) => { if (!c) err.push(m); console.log((c ? 'ok   ' : 'NO   ') + m); };
+/* [giro 760] la card serve a B (senza, B non giudica nulla); in A la settimana 28 e' una sosta della Nazionale dal giro 723 (W.9/19/28/35):
+   nessuna gara di club, quindi nessuna card e' legittimo, e A si giudica sul calendario bonificato. */
+ok(!!B.R.card, `B: card «Prossima» trovata (ancora ${B.R.ancora || 'testo'})`);
 ok(!A.errs.length && !B.errs.length, 'nessun errore di pagina ' + A.errs.concat(B.errs).join(' · '));
 ok(A.R.amichevoli.length === 0, `A: nessuna amichevole nella fase finale dell'Europeo (${A.R.amichevoli.join(', ') || 'nessuna'})`);
-ok(!(A.R.card && /Belgio/.test(A.R.card) && /Premier Division/.test(A.R.card)), `A: la card di campionato non mostra la Nazionale avversaria`);
-ok(!!B.R.card && /Amichevole Internazionale/.test(B.R.card), `B: la card dice «Amichevole Internazionale»`);
-ok(!!B.R.card && /Spagna/.test(B.R.card) && /Belgio/.test(B.R.card) && !/FC Merseyside/.test(B.R.card), `B: in campo le due Nazionali, non il club`);
-ok(!!B.R.card && !/in classifica/.test(B.R.card), `B: nessuna posizione in classifica su un'amichevole`);
+ok(!(A.R.card && /Belgio/i.test(A.R.card) && /Premier Division/i.test(A.R.card)), `A: la card di campionato non mostra la Nazionale avversaria`);
+ok(!!B.R.card && /Amichevole Internazionale/i.test(B.R.card), `B: la card dice «Amichevole Internazionale»`);
+ok(!!B.R.card && /Spagna/i.test(B.R.card) && /Belgio/i.test(B.R.card) && !/FC Merseyside/i.test(B.R.card), `B: in campo le due Nazionali, non il club`);
+ok(!!B.R.card && !/in classifica/i.test(B.R.card), `B: nessuna posizione in classifica su un'amichevole`);
 if (err.length) { console.log('\nCALENDARIO NAZIONALE: FALLITO (' + err.length + ')' + (RED ? ' — atteso col rosso' : '')); process.exit(1); }
 console.log('\nCALENDARIO NAZIONALE: PASS'); process.exit(0);
