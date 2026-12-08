@@ -1,0 +1,13 @@
+  gi5 sk 20005 · hl_result · esito · salto  15.5 u · nero 1 · animazione 133/678 ms · attesa 471 ms · richieste 2 · fotogramma 66 ms · coperto
+  gi12 sk 70012 · hl_result · esito · salto   9.1 u · nero 1 · animazione 150/511 ms · attesa 288 ms · richieste 1 · fotogramma 70 ms · coperto
+  gi13 sk 80013 · hl_result · esito · salto  11.5 u · nero 1 · animazione 167/592 ms · attesa 341 ms · richieste 1 · fotogramma 85 ms · coperto
+  gi14 sk 90014 · hl_result · esito · salto    18 u · nero 1 · animazione 117/575 ms · attesa 277 ms · richieste 1 · fotogramma 66 ms · coperto
+  gi15 sk 100015 · hl_result · esito · salto   8.8 u · nero 1 · animazione 150/604 ms · attesa 269 ms · richieste 1 · fotogramma 67 ms · coperto
+  gi5 sk 130005 · hl_result · esito · salto  13.6 u · nero 1 · animazione 167/605 ms · attesa 331 ms · richieste 1 · fotogramma 81 ms · coperto
+  gi9 sk 160009 · hl_result · esito · salto  11.3 u · nero 1 · animazione 200/758 ms · attesa 385 ms · richieste 1 · fotogramma 71 ms · coperto
+  gi11 sk 170011 · hl_result · esito · salto  17.5 u · nero 1 · animazione 150/642 ms · attesa 288 ms · richieste 1 · fotogramma 67 ms · coperto
+  gi12 sk 180012 · hl_result · esito · salto   9.2 u · nero 1 · animazione 150/625 ms · attesa 298 ms · richieste 1 · fotogramma 85 ms · coperto
+  gi14 sk 200014 · hl_result · esito · salto  20.1 u · nero 1 · animazione 117/483 ms · attesa 681 ms · richieste 2 · fotogramma 54 ms · coperto
+  gi15 sk 210015 · hl_result · esito · salto   9.4 u · nero 1 · animazione 133/715 ms · attesa 324 ms · richieste 1 · fotogramma 74 ms · coperto
+
+scatti dopo attesa 11 · SCOPERTI 0 · scene 22 · partite 1 · errori 0
