@@ -23,6 +23,12 @@ function discendenti(radice) {
   for (const d of fs.readdirSync('/proc')) { if (!/^\d+$/.test(d)) continue; const st = leggi(`/proc/${d}/stat`); if (!st) continue; const pp = +st.slice(st.lastIndexOf(')') + 2).split(' ')[1]; (figli.get(pp) || figli.set(pp, []).get(pp)).push(+d); }
   const out = []; const pila = [radice]; while (pila.length) { const p = pila.pop(); out.push(p); for (const f of figli.get(p) || []) pila.push(f); } return out;
 }
+function filiGpu(radice) { /* thread del processo grafico: quanti sono e chi consuma (nome del thread, secondi di CPU) */
+  for (const p of discendenti(radice)) { if (!/--type=gpu-process/.test(leggi(`/proc/${p}/cmdline`))) continue; const t = [];
+    for (const d of fs.readdirSync(`/proc/${p}/task`)) { const st = leggi(`/proc/${p}/task/${d}/stat`); if (!st) continue; const v = st.slice(st.lastIndexOf(')') + 2).split(' '); t.push({ nome: leggi(`/proc/${p}/task/${d}/comm`).trim(), s: (+v[11] + +v[12]) / HZ }); }
+    const per = {}; for (const x of t) { const o = per[x.nome] || (per[x.nome] = { n: 0, s: 0 }); o.n++; o.s += x.s; }
+    return { thread: t.length, per: Object.entries(per).sort((a, b) => b[1].s - a[1].s).slice(0, 4).map(([k, o]) => `${k}×${o.n}:${o.s.toFixed(1)}s`) }; }
+  return null; }
 function cpuProcessi(radice) { /* secondi di CPU (utime+stime) per tipo di processo del browser */
   const o = { renderer: 0, gpu: 0, browser: 0, altri: 0 };
   for (const p of discendenti(radice)) { const st = leggi(`/proc/${p}/stat`); if (!st) continue; const v = st.slice(st.lastIndexOf(')') + 2).split(' '); const s = (+v[11] + +v[12]) / HZ;
@@ -42,7 +48,7 @@ if (BLOCCHI.includes('host')) {
 }
 if (BLOCCHI.includes('micro') || BLOCCHI.includes('gioco')) {
   const srv = await startServer(); const port = srv.address().port;
-  const br = await launchBrowser(); const pidB = pidBrowser780()[0];
+  const br = await launchBrowser({ args: (process.env.M832_ARGS || '').split(' ').filter(Boolean) }); const pidB = pidBrowser780()[0];
   if (BLOCCHI.includes('micro')) {
     const page = await br.newPage({ viewport: { width: 412, height: 915 } });
     await page.setContent('<body style="margin:0"><canvas id=c width=412 height=915></canvas><canvas id=d width=412 height=915></canvas></body>');
@@ -56,7 +62,7 @@ if (BLOCCHI.includes('micro') || BLOCCHI.includes('gioco')) {
       const c0 = cpuProcessi(pidB); const f = await fotogrammi(page, 3000); const c1 = cpuProcessi(pidB);
       o['webgl_x' + carico] = { ...f, cpuGpuS: r1(c1.gpu - c0.gpu), cpuRendererS: r1(c1.renderer - c0.renderer) };
     }
-    await page.evaluate(() => cancelAnimationFrame(window.__w));
+    o.fili = filiGpu(pidB); await page.evaluate(() => cancelAnimationFrame(window.__w));
     await page.evaluate(() => { const c = document.getElementById('d').getContext('2d'); const g = () => { for (let i = 0; i < 40; i++) { c.fillStyle = `hsl(${i * 9},60%,50%)`; c.fillRect(i * 9, i * 20, 200, 200); } window.__d = requestAnimationFrame(g); }; g(); });
     o.canvas2d = await fotogrammi(page, 3000); await page.evaluate(() => cancelAnimationFrame(window.__d));
     /* il meccanismo del giro 752: un velo DOM a tutto riquadro con box-shadow inset animato sopra una tela viva */
@@ -78,7 +84,7 @@ if (BLOCCHI.includes('micro') || BLOCCHI.includes('gioco')) {
       const tratti = []; const N = 4;
       for (let i = 0; i < N; i++) { const ph = await page.evaluate(() => (window.__CPM_PHASE ? window.__CPM_PHASE() : '?')).catch(() => '?'); const f = await fotogrammi(page, DUR / N); tratti.push({ fase: ph, ...f }); }
       const c1 = cpuProcessi(pidB); const s1 = cpuTot(); const sec = (Date.now() - w0) / 1000;
-      dire('gioco', { msApertura, secondi: r1(sec), tratti, cpuS: { renderer: r1(c1.renderer - c0.renderer), gpu: r1(c1.gpu - c0.gpu), browser: r1(c1.browser - c0.browser), altri: r1(c1.altri - c0.altri) }, cpuMacchinaPct: +(100 * (1 - (cpuTot().idle - s0.idle) / Math.max(1, s1.tot - s0.tot))).toFixed(1), stealPct: +(100 * (s1.steal - s0.steal) / Math.max(1, s1.tot - s0.tot)).toFixed(2) });
+      dire('gioco', { msApertura, secondi: r1(sec), tratti, cpuS: { renderer: r1(c1.renderer - c0.renderer), gpu: r1(c1.gpu - c0.gpu), browser: r1(c1.browser - c0.browser), altri: r1(c1.altri - c0.altri) }, gpuFili: filiGpu(pidB), hwConc: await page.evaluate(() => navigator.hardwareConcurrency), cpuMacchinaPct: +(100 * (1 - (cpuTot().idle - s0.idle) / Math.max(1, s1.tot - s0.tot))).toFixed(1), stealPct: +(100 * (s1.steal - s0.steal) / Math.max(1, s1.tot - s0.tot)).toFixed(2) });
     } else dire('gioco', { msApertura, errore: aperta });
     dire('rete', rete); await page.close().catch(() => {});
   }
