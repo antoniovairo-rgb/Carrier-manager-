@@ -2496,3 +2496,6 @@ Aggiunta di Antonio alle 08:58 (chat di progetto, cmsg_018jYW7dJssW9JejXsAZLwoC2
 
 ### 08/12 09:41 (ora di Roma) — Coppa Nazionale come turno infrasettimanale accanto alla sosta (PO-979)
 Alla domanda «Coppa Nazionale come turno infrasettimanale accanto alla sosta, va bene?» (scheda nel thread del treno, cmsg_018jYW7dJssW9JejXsAZLwoCKYNCYXsarUHDKq1EjBfqxP) Antonio ha scelto «Sì, resta così»: la Coppa si gioca a metà settimana nelle W.8, 18, 27 e 36, mai nella stessa settimana della Nazionale (scelta notturna del giro 728 confermata).
+
+### 08/12 12:16 (ora di Roma) — chi annuncia il compagno che rientra dall'infortunio (PO-1025)
+Sulla scheda del giro 775 (riportata dal coordinatore) Antonio ha scelto «Il vice-capitano infortunato»: è l'opzione già implementata sul ramo del giro 775.
