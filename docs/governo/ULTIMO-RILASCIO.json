@@ -1,30 +1,28 @@
 {
- "versione": "7.999.269",
- "precedente": "7.999.268",
- "quando": "2026-12-08T00:30:00Z",
+ "versione": "7.999.270",
+ "precedente": "7.999.269",
+ "quando": "2026-12-08T02:40:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione sviluppo/giro719-tuffo-lato in main (7.999.269)",
-  "Unione sviluppo/giro721-trofei-prestito in main (7.999.269)",
-  "Unione sviluppo/giro724-campioni-in-carica in main (7.999.269)",
-  "Unione sviluppo/giro722-europa-trasferimento in main (7.999.269)",
-  "Unione sviluppo/giro725-europa-gennaio in main (7.999.269)",
-  "Unione sviluppo/giro723-tornei-estate in main (7.999.269)",
-  "Unione sviluppo/giro727-salvataggio-prova-pulito in main (7.999.269)",
-  "Unione sviluppo/giro729-figurine-senza-scipy in main (7.999.269)",
-  "Unione sviluppo/giro730-trenino-secondo-push in main (7.999.269)"
+  "Unione sviluppo/giro715-portiere-incornata in main (7.999.270)",
+  "Unione sviluppo/giro720-tocco-formazioni in main (7.999.270)",
+  "Unione sviluppo/giro726-tiri-compagni in main (7.999.270)",
+  "Unione sviluppo/giro728-coppa-fuori-soste in main (7.999.270)",
+  "Unione sviluppo/giro732-passaggio-avanti in main (7.999.270)",
+  "Unione sviluppo/giro733-festa-big-match in main (7.999.270)",
+  "Unione sviluppo/giro734-scivolate-corte in main (7.999.270)"
  ],
- "nota": "Tornei della Nazionale in estate dopo il campionato, qualificazioni nelle soste, coppa saltata simulata (723, decisioni PO 07/12 22:10-22:12); trofei vinti in prestito nel palmarès ma non al club (721); niente «campioni in carica» dopo un trofeo della sola Nazionale (724); posto europeo del club nuovo dopo trasferimento d'estate e di gennaio (722, 725); tuffo del portiere dal lato giusto (719); salvataggio di prova ripulito (727); figurine senza scipy (729); trenino sul secondo push (730). Giro 715 tolto (replay rosso su gi0), riparato per la 270. Rilascio a mano.",
+ "nota": "Portiere piazzato e in tuffo sull'incornata da cross, controllo replay riparato sotto carico (715); risposta immediata al tocco su formazioni e «Ingresso in campo» (720, segnalazione di Antonio); tiri del compagno fuori, sul palo o murati visibili in 3D (726); Coppa Nazionale fuori dalle soste, turno infrasettimanale W.8/18/27/36 (728, da confermare PO-979); sonda del passaggio in avanti riparata (732); festa del big match giocata (733); scivolate-381 più corto (734). Rilascio a mano.",
  "treno": {
   "tipo": "banco della madre",
-  "guardiani": 35,
-  "verdi": 35,
-  "dettaglio": "Prima catena 34/35 con il 715 (replay rosso su gi0); 715 tolto e catena dei toccati rifatta 20/20 verde (replay, tuffo-719, parata-710, portiere-702 e sentinelle)."
+  "guardiani": 34,
+  "verdi": 33,
+  "dettaglio": "33/34: tocco-213 rosso anche su main 7.999.269 (sonda del pad, riparata dal giro 743 per la 271). Catena spezzata in tre da due riavvii della macchina."
  },
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-08T00:30:00Z"
+ "data": "2026-12-08T02:40:00Z"
 }
