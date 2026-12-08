@@ -40,7 +40,7 @@ jobs:
             node misura-780.mjs "$n" "${{ inputs.tenuta_s }}" | tee -a ../../m780.txt || true
           done
           grep '^M780' ../../m780.txt
-      - name: Lentezza (giro 832, solo su questo ramo: il workflow nuovo non e' ancora su main e non si puo' avviare)
+      - name: Lentezza (giro 832, solo su questo ramo, il workflow nuovo non e' ancora su main)
         working-directory: tests/visual
         run: |
           for g in 1 2 3; do
