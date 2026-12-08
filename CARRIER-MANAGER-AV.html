@@ -42251,7 +42251,29 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
                 una posizione del 3D, che dipende dai fotogrammi e dal tempo reale della lettura. Per la scena incatenata quel punto
                 diventava la posizione dell'eroe, cioe' un ingresso delle probabilita' e del motore. Il pallone resta dov'e' stato visto;
                 l'eroe della seconda meta' nasce sul punto d'assestamento che l'esito aveva deciso (lo stesso a cui mirava l'arco). */
-             const _pv=(_g175&&_isChain&&settle175Ref.current)?settle175Ref.current:(ballTargetRef.current||ballPosRef.current||{x:58,y:50});settle175Ref.current=null;/* si usa una volta *//* [7.399.0 codice 002] il bersaglio, non la posizione a meta' volo: leggere `ballPosRef` qui trovava la palla fuori zona e ripiegava sul punto casuale (vedi il commento sopra) — il privilegio del bersaglio era gia' riconosciuto alle catene dal 7.34.1, e la ragione vale per tutte */
+             /* [giro 784 · PO-1000 — LA SCENA DEL GIOCO VERO NASCE DAL PALLONE DEL MOTORE, NON DA QUELLO RESO. Rosso __CPM_NO_G784]
+                MISURATO (sonda-784, «Tobia Ferrante» seme 7300, 14 partite insieme per giro: 2 divergenti su ~64, e il treno della notte
+                dell'8/12 a 1x): fino al 29' il motore riceve gli stessi ingressi chiamata per chiamata; la scena «fra le linee» del 29' fa
+                nascere l'eroe a 65,052/41,829 nei giri buoni e a 65,145/41,834 in quello divergente, e quella posizione entra nel motore
+                (xgPunto, probEroe, riprendi). L'occasione del motore e' la stessa (64,7/43,7) e il pallone del motore anche (65,25/43,69):
+                il punto di nascita veniva dal bersaglio del pallone del gioco fluido, che all'apertura porta la posizione dell'eroe a
+                schermo (`pPos`) e il congelamento del bersaglio (effetto della fase) — scritture a orologio da polso: l'eroe a schermo
+                alterna lo specchio del motore e la deriva a intervallo, quindi QUALE delle due c'e' all'apertura lo decide il tempo reale.
+                Ora, nel gioco vero col motore (scena non incatenata e non forzata), il punto e' il bersaglio del pallone calcolato dallo
+                STATO del motore, con la stessa regola dello specchio (_specchi898): arco, volo, pallone. Il motore e' fermo fra il battito
+                che apre la scena e la messa in scena (guardia 712), quindi il punto e' funzione della partita, non dei fotogrammi.
+                Le scene forzate (banco, revisione) e le incatenate restano come prima. */
+             /* SOLO COLLAUDO (?cpmtest=1): __CPM_SPOSTA784=d sposta di d il bersaglio del pallone che la messa in scena trova (misurato: 65,052
+                nei giri buoni, 65,145 in quello divergente). Provoca la differenza in modo ripetibile; lo legge il guardiano riproduci-784. */
+             if(_CPM_TEST&&typeof window!=='undefined'&&+window.__CPM_SPOSTA784&&!_isChain&&ballTargetRef.current){const _d784=+window.__CPM_SPOSTA784;ballTargetRef.current={x:clamp(+ballTargetRef.current.x+_d784,0,100),y:clamp(+ballTargetRef.current.y+_d784,0,100)};}
+             const _mot784=(()=>{try{if(_isChain||(_forceSeqRef.current|0)>0||(typeof window!=='undefined'&&(window.__CPM_NO_G784||window.__CPM_NO870)))return null;
+               const _M784=motoreRef.current;const _s784=_M784&&_M784.stato&&_M784.stato();if(!_s784||!_s784.palla||!_s784.poss)return null;
+               const _q784=(_s784.arco&&_s784.arco.to)?_s784.arco.to:(_s784.poss.stato==="volo"&&_s784.poss.a)?_s784.poss.a:_s784.palla;
+               if(_q784.x==null||_q784.y==null||!isFinite(+_q784.x)||!isFinite(+_q784.y))return null;
+               const _r784={x:clamp(+_q784.x,0,100),y:clamp(+_q784.y,0,100)};
+               if(_CPM_TEST&&typeof window!=='undefined'){try{const W=(window.__CPM_W784=window.__CPM_W784||[]);if(W.length<60)W.push({hl:hlIdx|0,x:+_r784.x.toFixed(3),y:+_r784.y.toFixed(3),bt:ballTargetRef.current?{x:+(+ballTargetRef.current.x).toFixed(3),y:+(+ballTargetRef.current.y).toFixed(3)}:null});}catch(_e){}}
+               return _r784;}catch(_e784){return null;}})();
+             const _pv=_mot784||((_g175&&_isChain&&settle175Ref.current)?settle175Ref.current:(ballTargetRef.current||ballPosRef.current||{x:58,y:50}));settle175Ref.current=null;/* si usa una volta *//* [7.399.0 codice 002] il bersaglio, non la posizione a meta' volo: leggere `ballPosRef` qui trovava la palla fuori zona e ripiegava sul punto casuale (vedi il commento sopra) — il privilegio del bersaglio era gia' riconosciuto alle catene dal 7.34.1, e la ragione vale per tutte */
              const _in=_pv.x>=_sz.x[0]&&_pv.x<=_sz.x[1]&&_pv.y>=_sz.y[0]&&_pv.y<=_sz.y[1];
              /* [7.621.0 — SPRINT «PARTITA VERA»: LA SCENA NASCE DOV'ERA DIRETTO IL GIOCO. Rosso __CPM_NO621]
                 L'audit highlights (punto 2): «la continuita' butta via il ponte» — bersaglio fuori dalla
