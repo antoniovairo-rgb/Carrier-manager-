@@ -751,6 +751,19 @@ function genClubSponsor(club,season,prestigeEff){
   const dur=2+(sd%3);// 2-4 stagioni
   return {name:CLUB_SPONSOR_POOL[sd%CLUB_SPONSOR_POOL.length],annual,since:season,until:season+dur,clubId:cid};
 }
+/* [giro 913 · PO-466 «terza strada dello svincolato: fermati un anno» — rosso window.__CPM_NO_G913] Lo svincolato puo' scegliere
+   di restare senza squadra per la stagione in corso (scelta nelle settimane 1-5, una volta per carriera, campo additivo
+   player.pausa913={s,w}, nessun bump SAVE). Stato «ferma» (stessa stagione, ancora senza contratto): nessuna offerta (guardia qui,
+   al chokepoint unico come prestito e ritiro), crescita dell'allenamento a meta' e forma che scivola verso 55 (dentro
+   weeklyGrowthFields, quindi su tutti i path della settimana). Stato «dopo» (stagioni successive, finche' non firmi): le offerte
+   escono da generateTransferOffer con un taglio dichiarato (stipendio x0,75, fascia di prestigio dei club 8 punti piu' in basso)
+   e portano taglio913 per dirlo nella schermata. Firmare chiude tutto (contractExpired false). */
+const PAUSA913={stip:0.75,prest:8,crescita:0.5,formaVerso:55,formaPasso:0.15,ultimaSett:5};
+function statoPausa913(p){try{if(typeof window!=='undefined'&&window.__CPM_NO_G913)return null;const x=p&&p.pausa913;
+  if(!x||!p.contractExpired||(p.proStatus||"u18")!=="pro")return null;const s=p.season||1;return s===x.s?"ferma":s>x.s?"dopo":null;}catch(_e){return null;}}
+function puoFermarsi913(p){try{if(typeof window!=='undefined'&&window.__CPM_NO_G913)return false;
+  return !!(p&&p.contractExpired&&(p.proStatus||"u18")==="pro"&&!p.loan&&!p.retired&&!p.pausa913&&(p.week||1)<=PAUSA913.ultimaSett);}catch(_e){return false;}}
+if(typeof window!=='undefined'){window.PAUSA913=PAUSA913;window.statoPausa913=statoPausa913;window.puoFermarsi913=puoFermarsi913;}
 // generate transfer offer based on player OVR and prestige match
 function generateTransferOffer(player,pref){
   // [6.34.0 STAB-9] niente offerte di trasferimento mentre sei in PRESTITO — guardia al CHOKEPOINT unico
@@ -761,6 +774,7 @@ function generateTransferOffer(player,pref){
      Stessa classe della guardia sul prestito: al CHOKEPOINT unico, cosi' nessun call-site la scavalca. */
   if(player&&player.retireAnnounced===(player.season||1))return null;
   if(player&&player.loan)return null;
+  const _st913=statoPausa913(player);if(_st913==="ferma")return null;/* [giro 913] l'anno fermo: nessun club ti cerca */
   const pOvr=player.ovr||60;
   const seasons=player.season||1;
   const matches=player.totalMatches||0;
@@ -780,6 +794,7 @@ function generateTransferOffer(player,pref){
   if(seasons<=1)maxP=Math.min(maxP,70);
   else if(seasons<=2)maxP=Math.min(maxP,80);
   else if(seasons<=3)maxP=Math.min(maxP,88);
+  if(_st913==="dopo"){minP=Math.max(35,minP-PAUSA913.prest);maxP=Math.max(minP+5,maxP-PAUSA913.prest);}/* [giro 913] dopo l'anno fermo: club un gradino sotto */
 
   let candidates=CLUBS.filter(c=>{
     if(c.id===player.club?.id||c.n===player.club?.n)return false;
@@ -845,7 +860,8 @@ function generateTransferOffer(player,pref){
     moralBonus=clamp(Math.round(2+_gp*0.5+Math.max(0,_rNew-_rNow351)*4+Math.max(0,_wr-1)*15-Math.max(0,_rNow351-_rNew)*3-_lp*0.15),1,20);
     growthBonus=clamp(Math.round(3+_gp*0.3+(_rNew-_rNow351)*2+(club.p>=80?2:0)),1,15);
   }
-  const _o448={club,type,minutaggio,moralBonus,growthBonus,prestigeRatio:club.p/Math.max(1,currentP),wage,duration,...((isLoanOpt||isLoanObl)?{buyClause:_buyClause,minMatches:_minMatches}:{})};
+  if(_st913==="dopo")wage=Math.round(wage*PAUSA913.stip);/* [giro 913] dopo l'anno fermo: stipendio tagliato */
+  const _o448={...(_st913==="dopo"?{taglio913:{stip:PAUSA913.stip,prest:PAUSA913.prest}}:{}),club,type,minutaggio,moralBonus,growthBonus,prestigeRatio:club.p/Math.max(1,currentP),wage,duration,...((isLoanOpt||isLoanObl)?{buyClause:_buyClause,minMatches:_minMatches}:{})};
   /* [giro 448, PO-652 — dubbio 4 del giro 351] REGISTRO DELLE OFFERTE, INERTE come il libro mastro del 7.496: solo un push dentro
      try/catch, il gioco non lo legge mai. Ogni offerta generata (finestra estiva, inverno, lista trasferimenti, saga, agente) lascia
      una riga `cpmEv("offerta")` con il giocatore di oggi e i termini proposti: la sonda offerte-448 la raccoglie su carriere simulate
