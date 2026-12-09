@@ -34536,32 +34536,6 @@ function rosterRows(roster){
   return[att,mid,def,gk].filter(r=>r.length>0);
 }
 
-/* Single team formation column */
-function TeamFormation({team,roster,isHome,kitCol}){
-  const col=kitCol||team?.c||team?.col||"#3b82f6";
-  const rows=rosterRows(roster);
-  const playerIdx=isHome?roster.findIndex((_,i)=>i===roster.length-1):-1;
-  return(
-    <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"0 4px"}}>
-      {/* team header */}
-      <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:2}}>
-        <TeamBadge team={team} size={22}/>
-        <div style={{fontSize:FS.caption,fontWeight:900,color:"#fff",letterSpacing:1,textTransform:"uppercase"}}>{team?.a||team?.abbr}</div>
-      </div>
-      {/* formation rows: ATT at top, GK at bottom */}
-      {rows.map((row,ri)=>(
-        <div key={ri} style={{display:"flex",justifyContent:"center",gap:3,flexWrap:"wrap",marginBottom:2}}>
-          {row.map((pl,pi)=>{
-            const globalIdx=roster.indexOf(pl);
-            const isP=isHome&&globalIdx===roster.length-1;
-            return<JerseyIcon key={pi} color={col} number={pl.num} name={pl.name} isPlayer={isP} size={34} pattern={kitPatternFor(team)} color2={team&&team.c2}/>;
-          })}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /* FORMATION VIEW */
 function FormationView({homeTeam,awayTeam,player,homeRoster,awayRoster,onContinue,onSkip,onBack=null,oppTactic,oppTacticLoading,homeKitCol,awayKitCol,competition=null,euroRound=null,contextLabel=null,rig257=null,rigLato257=null}){/* [giro 257] rig257: nome del rigorista (src/14 rigorista257) · rigLato257: "home"/"away", la squadra dell'eroe */
   useEffect(()=>{
