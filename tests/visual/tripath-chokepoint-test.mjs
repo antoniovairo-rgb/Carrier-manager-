@@ -87,6 +87,13 @@ for (const p of PATHS) {
   }
 }
 
+/* [giro 914 PO-598] gli infortuni dei compagni NON stanno in uno dei 3 path: li fa UN effetto di CareerApp quando cambia la
+   settimana (stesso esito qualunque percorso l'abbia fatta avanzare). Qui si controlla che l'effetto esista e dipenda dalla settimana. */
+{
+  const re = /useEffect\(\(\)=>\{try\{setPlayer\(p=>\{const _r=passoRosa914\(p,rischio310\);[\s\S]{0,400}?\},\[[^\]]*player\.week[^\]]*\]\)/;
+  if (re.test(src)) report.push('✅ infortuni dei compagni (giro 914): un effetto unico di CareerApp sulla settimana, valido per i 3 path');
+  else { failures++; report.push('❌ infortuni dei compagni (giro 914): manca l\'effetto di CareerApp su player.week che chiama passoRosa914'); }
+}
 console.log('=== GUARDIANO TRI-PATH — chokepoint condivisi (economia/crescita/staff/tornei) ===');
 report.forEach(r => console.log('  ' + r));
 if (failures) {
