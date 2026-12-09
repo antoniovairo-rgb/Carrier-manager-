@@ -520,6 +520,7 @@
     "acquisti-528": "CPM_PROVA_ROSSO=1 node acquisti-528.mjs",
     "acquisti-759": "CPM_PROVA_ROSSO=1 node acquisti-759.mjs",
     "seguaci-853": "CPM_PROVA_ROSSO=1 node seguaci-853.mjs",
+    "seguaci-859": "CPM_PROVA_ROSSO=1 node seguaci-859.mjs",
     "trainer-288": "CPM_PROVA_ROSSO=1 node trainer-288.mjs",
     "fisarmonica-341": "node fisarmonica-341.mjs",
     "carriera3-94": "node carriera3-94.mjs",
