@@ -1102,7 +1102,8 @@
     "clic-737": "node guardia-737.mjs",
     "memoria-780": "node guardia-780.mjs",
     "punizione-746": "node punizione-746.mjs",
-    "arrivo-750": "node arrivo-750.mjs"
+    "arrivo-750": "node arrivo-750.mjs",
+    "estate-851": "node estate-851.mjs"
   },
   "dependencies": {
     "playwright": "^1.48.0",
