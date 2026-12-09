@@ -888,6 +888,7 @@
     "salto-660": "node salto-660.mjs",
     "salto-323": "node salto-323.mjs",
     "resto-910": "node resto-910.mjs",
+    "esordio-912": "node esordio-912.mjs",
     "misura-323": "node misura-323.mjs",
     "gesto-177": "node gesto-177.mjs",
     "momento-165": "node momento-165.mjs",
