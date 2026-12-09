@@ -1126,6 +1126,7 @@
     "gol-cross-601": "node gol-cross-601.mjs",
     "gol-cronaca-608": "node gol-cronaca-608.mjs",
     "righe-cronaca-618": "node righe-cronaca-618.mjs",
+    "righe-899": "node righe-899.mjs",
     "fuori-712": "node fuori-712.mjs",
     "passi-764": "node passi-764.mjs",
     "clic-737": "node guardia-737.mjs",

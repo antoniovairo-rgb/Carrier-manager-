@@ -38768,6 +38768,7 @@ if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_LIB_REN
    su 81. ⚠️ Le tre velocita' continuano a dividere questo tempo: a 2x si torna a 850 ms, cioe' al ritmo di
    prima per chi lo preferisce — la scelta resta in mano a chi gioca. __CPM_NO564 ripristina i 900 ms per la
    prova del rosso e per le sonde tarate sul mondo vecchio. */
+const GOCCIA899=2;/* [giro 899 PO-802] righe accodate dalla scheda che escono insieme: alla chiusura e poi a ogni minuto */
 const MATCH_TICK_MS=(typeof window!=='undefined'&&window.__CPM_NO564)?900:1700;
 const MATCH_SPEEDS=[1,1.5,2];
 /* MIGRAZIONE: chi aveva scelto 1,25x trova un valore che non esiste piu'. Non si lascia una preferenza
@@ -42662,7 +42663,15 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
        righe del gol (tutte, 601/608) e le altre righe rifiutate (tutte). Prima uscivano piano poi gol, e le altre si perdevano. */
     try{const _q=codaPiano816Ref.current,_g=codaGol601Ref.current,_a=codaAltre618Ref.current;const _out=[...(_q?_q.splice(0,3):[]),...(_g?_g.splice(0):[]),...(_a?_a.splice(0):[])];if(_q)_q.length=0;
       _out.sort((x,y)=>(x.s|0)-(y.s|0));if(typeof window!=='undefined'&&window.__CPM_REC){try{window.__CPM_USC618=(window.__CPM_USC618|0)+_out.length;}catch(_e){}}
-      _out.forEach(r=>{try{addComRef681.current&&addComRef681.current(r.text,r.color,r.t);}catch(_e){}});}catch(_e618){}}
+      /* [giro 899 PO-802 — ALLA CHIUSURA DELLA SCHEDA ESCONO AL PIU' DUE RIGHE, LE ALTRE UNA COPPIA PER MINUTO. Rosso __CPM_NO_G899]
+         MISURATO (righe-899.mjs, partite vere ferme sulla scheda come nel gioco vero): alla chiusura uscivano tutte insieme le righe accodate
+         dal giro 618. Qui ne escono al piu' GOCCIA899 (le piu' vecchie); le altre restano in `goccia899Ref` e escono GOCCIA899 per battito del
+         minuto (r. ~6190), nell'ordine d'arrivo, col loro minuto. Nessuna riga si butta: al fischio la goccia si svuota tutta (effetto sotto
+         il giro 44). Nessun sorteggio: la goccia dipende solo dal minuto, quindi e' la stessa a ogni velocita'. */
+      let _ora899=_out;if(!(typeof window!=='undefined'&&window.__CPM_NO_G899)){const _G=goccia899Ref.current;const _tutte=[..._G.q,..._out];_tutte.sort((x,y)=>(x.s|0)-(y.s|0));
+        _ora899=_tutte.splice(0,GOCCIA899);_G.q=_tutte;_G.min=Math.max(clockRef.current|0,minBattito161Ref.current|0);}
+      if(typeof window!=='undefined'&&window.__CPM_REC){try{(window.__CPM_USC899=window.__CPM_USC899||[]).push({k:'chiusura',min:Math.max(clockRef.current|0,minBattito161Ref.current|0),tot:_out.length,n:_ora899.length,q:goccia899Ref.current.q.length});}catch(_e){}}
+      _ora899.forEach(r=>{try{addComRef681.current&&addComRef681.current(r.text,r.color,r.t);}catch(_e){}});}catch(_e618){}}
     const opt=P.sc[idx],N=narrRef669.current||{};
     try{const c=opt.cons||{};
       if(c.marcatura)N.marcatura=Math.max(0,(N.marcatura|0)+c.marcatura);
@@ -42761,6 +42770,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   },[_affermaPallone811]);
 
   const codaPiano816Ref=useRef([]);/* [7.816.0] le battute di piano rifiutate dalla scheda aperta, in attesa della chiusura */
+  const goccia899Ref=useRef({q:[],min:-1});/* [giro 899] righe accodate dalla scheda che escono a coppie, una coppia per minuto */
   const codaAltre618Ref=useRef([]),seq618Ref=useRef(0),scVista618Ref=useRef(null);/* [giro 618] le altre righe rifiutate dalla scheda a schermo · ordine d'arrivo · la scelta davvero entrata nel banner */
   const codaGol601Ref=useRef([]);/* [giro 601] le righe «X segna» del gol dell'eroe rifiutate dalla scheda aperta: escono TUTTE alla chiusura */
   /* [7.926 collaudo PO: prima che escano le scelte ci deve essere un secondo o due, altrimenti si clicca una
@@ -42819,6 +42829,11 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     try{if(typeof window!=='undefined')window.__CPM_POP260_FINE=(window.__CPM_POP260_FINE|0)+1;}catch(_e){}
     try{scegli681((_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_INT226_IDX!=null&&/^i2(26|59)_/.test(String(P.id||"")))?(+window.__CPM_INT226_IDX|0):0,true);}catch(_e260){}
   },[phase,scegli681]);
+  useEffect(()=>{/* [giro 899] al fischio la goccia si svuota tutta: nessuna riga accodata dalla scheda resta fuori (dopo l'effetto del giro 44, che chiude la scheda) */
+    if(phase!=="ceremony"&&phase!=="ended")return;const _G=goccia899Ref.current;if(!_G||!_G.q.length)return;const _o=_G.q.splice(0);
+    if(typeof window!=='undefined'&&window.__CPM_REC){try{(window.__CPM_USC899=window.__CPM_USC899||[]).push({k:'fischio',min:clockRef.current|0,n:_o.length,q:0});}catch(_e){}}
+    _o.forEach(r=>{try{addComRef681.current&&addComRef681.current(r.text,r.color,r.t);}catch(_e){}});
+  },[phase]);
   /* [7.681.0] IL RESPIRO DELLA SCELTA. Nove secondi: poco piu' del respiro che la cronaca gia' concede
      agli eventi importanti (7 tick, 6,3 s a velocita' 1), abbastanza per leggere due righe e decidere.
      Scaduto il tempo si applica la PRIMA opzione della scheda — quella scritta per essere neutra — e
@@ -44520,6 +44535,10 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
         if(typeof window!=='undefined'&&window.__CPM_AUTOPLAY_ON&&!window.__CPM_NO_ORD18){try{const _P18=intxPendRef681.current;
           if(_P18&&_P18.sc&&_P18.min!=null){const _k18=Math.max(1,Math.ceil(((+window.__CPM_SCMS681)||35000)/MATCH_TICK_MS));
             if((nx|0)>=(_P18.min|0)+_k18)scegli681((_CPM_TEST&&window.__CPM_INT226_IDX!=null&&/^i2(26|59)_/.test(String(_P18.id||"")))?(+window.__CPM_INT226_IDX|0):0,true);}}catch(_e18){}}
+        /* [giro 899 PO-802] la goccia: le righe della scheda rimaste in coda escono GOCCIA899 per minuto, mai nel minuto della chiusura ne' con una scheda aperta */
+        if(!(typeof window!=='undefined'&&window.__CPM_NO_G899)){try{const _G=goccia899Ref.current;if(_G.q.length&&!intxPendRef681.current&&(nx|0)>(_G.min|0)){const _o=_G.q.splice(0,GOCCIA899);_G.min=nx|0;
+          if(typeof window!=='undefined'&&window.__CPM_REC){try{(window.__CPM_USC899=window.__CPM_USC899||[]).push({k:'goccia',min:nx|0,n:_o.length,q:_G.q.length});}catch(_e){}}
+          _o.forEach(r=>{try{addComRef681.current&&addComRef681.current(r.text,r.color,r.t);}catch(_e){}});}}catch(_e899){}}
         const _NO879=(typeof window!=='undefined'&&window.__CPM_NO879);
         let _prom44=null;try{const _pP=promEroe44Ref.current;if(_pP&&!(typeof window!=='undefined'&&window.__CPM_NO_PROM44)){
           if(_pP.hl0==null)_pP.hl0=hlIdx|0;
