@@ -6630,6 +6630,19 @@ function _g882(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G882)
    Rosso window.__CPM_NO_G887 = la festa del giro 882 com'era (secchio che compare gia' alzato, nessuna reazione). Guardiano npm run gavettone-887. */
 function _g887(){try{return _g882()&&!(typeof window!=='undefined'&&window.__CPM_NO_G887);}catch(_e){return true;}}
 const GAV887={sx:0.34,sz:-1.63,posa:'rohr-standing-clapping',sc:1.1,dietro:0.5,versa:0.46,su0:2.0,su1:2.95,giu0:3.75,giu1:4.35,lascia:4.85,gira:'look-over-shoulder',ride:'rohr-clapping-hands-up'};/* tempi di scena (s); sc = scala del secchio (raggio 0,19 m); dietro/versa = di quanto la presa sta dietro la testa del marcatore, alzata e mentre versa (m) */
+/* [giro 930 · PO-1109 «nel gavettone il getto cade dietro la testa con l'inquadratura del gioco»] la camera del momento 1 (il gavettone) stava davanti al
+   marcatore e un po' a destra: chi porta il secchio e' DIETRO di lui (asse secchio->testa quasi lungo lo sguardo), quindi la bocca del secchio stava dietro la
+   testa; e soprattutto il getto era mirato alla BASE del cranio (osso head, hy+0,06) con una sfera d'urto di 0,2 m: le gocce la toccavano 10-15 cm
+   DIETRO la nuca e rimbalzavano all'indietro, colando giu' dietro la spalla (misurato dalla camera disegnata: 20 gocce su 22 vicino alla testa
+   dietro al cranio in profondita', quelle sulla testa tutte dietro). Ora il getto e' mirato alla CIMA del cranio, l'urto e' sul cranio vero
+   (centro hy+0,11, raggio 0,13) e l'acqua si apre tutto intorno (viso e spalle davanti alla camera); la camera sale di 0,7 m sulla stessa linea
+   (di lato c'e' un ballerino che copre la coppia).
+   p = posizione (m), g = bersaglio: x/z assoluti, y sopra la testa del marcatore. Solo banco: window.__CPM_CAM930={p,g} per ritararla.
+   Rosso window.__CPM_NO_G930 = la camera del giro 887. Guardiano npm run gavettone-930. */
+function _g930(){try{return _g887()&&_g895()&&!(typeof window!=='undefined'&&window.__CPM_NO_G930);}catch(_e){return true;}}
+const CAM930={p:[0.85,2.4,1.3],g:[0.15,-0.05,-1.35]};/* stessa linea del giro 887 (davanti, nessun ballerino in mezzo) ma 0,7 m piu' in alto e lo sguardo in giu': la bocca del secchio sale sopra la testa nel quadro */
+const CR930={c:0.11,r:0.13,top:0.22};/* il cranio rispetto all'osso head (m): centro, raggio, cima (misurati sui vertici deformati: capelli a hy+0,23) */
+const cam930=()=>{try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_CAM930)return window.__CPM_CAM930;}catch(_e){}return CAM930;};
 const mezza887=(yp)=>(_g895()&&yp!=null)?(0.13+0.04*Math.min(1,Math.max(0,(yp+0.14)/0.28)))*GAV887.sc+0.035:0.17*GAV887.sc+0.06;/* meta' distanza fra i polsi: parete del secchio ALLA QUOTA DELLA PRESA + palmo [giro 895] (prima: il bordo in alto, 0,17, anche con le mani vicino al fondo, 0,13: polsi 7-9 cm fuori dalla parete) */
 /* [giro 895 · PO-1104 «la posa di chi porta il secchio» + PO-1103 «l'acqua a getto continuo»] Rosso window.__CPM_NO_G895 = la posa e le gocce del giro 893. Guardiano npm run gavettone-895. */
 const _g895=()=>{try{return !(typeof window!=='undefined'&&window.__CPM_NO_G895);}catch(_e){return true;}};
@@ -6919,8 +6932,9 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
              e ognuna nasce al SUO istante (0,75 s / N l'una dall'altra) portata avanti di quanto e' gia' in volo: a 7 fps uscivano 30 gocce nello stesso punto
              nello stesso fotogramma, cioe' grappoli separati da 40 cm di vuoto. */
           const lw=(R(600+i)-0.5)*0.26*GAV887.sc;P[3*i]=A.E.x+A.x.x*lw+(R(650+i)-0.5)*0.03;P[3*i+1]=A.E.y+A.x.y*lw;P[3*i+2]=A.E.z+A.x.z*lw+(R(660+i)-0.5)*0.03;
-          const hp=Math.max(P[3*i+1],hy+0.22)+0.015*R(800+i),vy=Math.sqrt(2*9.8*Math.max(0,hp-P[3*i+1])),tf=vy/9.8+Math.sqrt(2*Math.max(0.05,hp-(hy+0.06))/9.8),k=0.96+R(700+i)*0.08;
-          V[3*i]=(hx-P[3*i])/tf*k+(R(750+i)-0.5)*0.06;V[3*i+1]=vy;V[3*i+2]=(hz-P[3*i+2])/tf*k+(R(900+i)-0.5)*0.06;
+          const g9=_g930(),hA=g9?CR930.top:0.06,hp=Math.max(P[3*i+1],hy+(g9?0.32:0.22))+0.015*R(800+i),vy=Math.sqrt(2*9.8*Math.max(0,hp-P[3*i+1])),tf=vy/9.8+Math.sqrt(2*Math.max(0.05,hp-(hy+hA))/9.8)/* [giro 930] mirata alla CIMA del cranio (prima: hy+0,06, la base del cranio: il getto entrava nella testa da dietro) */,k=0.96+R(700+i)*0.08;
+          const ax=(g9&&Ac.c930x!=null)?Ac.c930x+Ac.u930x*(CR930.top-CR930.c):hx,az=(g9&&Ac.c930x!=null)?Ac.c930z+Ac.u930z*(CR930.top-CR930.c):hz;/* [giro 930] la cima del cranio vera */
+          V[3*i]=(ax-P[3*i])/tf*k+(R(750+i)-0.5)*0.06;V[3*i+1]=vy;V[3*i+2]=(az-P[3*i+2])/tf*k+(R(900+i)-0.5)*0.06;
           const eta=Math.min(0.1,Math.max(0,s-(TT.acqua+0.75*i/Ac.N)));if(eta>0){P[3*i]+=V[3*i]*eta;P[3*i+1]+=V[3*i+1]*eta-4.9*eta*eta;P[3*i+2]+=V[3*i+2]*eta;V[3*i+1]-=9.8*eta;}continue;}
         P[3*i]=A.E.x+(R(600+i)-0.5)*0.14;P[3*i+1]=A.E.y;P[3*i+2]=A.E.z+(R(650+i)-0.5)*0.1;
         const hp=Math.max(P[3*i+1],hy+0.22)+0.04*R(800+i),vy=Math.sqrt(2*9.8*Math.max(0,hp-P[3*i+1])),tf=vy/9.8+Math.sqrt(2*Math.max(0.05,hp-(hy+0.06))/9.8),k=0.88+R(700+i)*0.24;/* lo slancio: l'acqua sale un poco e cade sulla testa */
@@ -6946,6 +6960,18 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
           _sc895[o+2]=_e895.x*Wc/2-_sc895[o];_sc895[o+3]=_e895.y*Hc/2-_sc895[o+1];_sc895[o+4]=w/(k*z)/2;}else _sc895[o+4]=0;}
         if(P[3*i+1]>0.021){_c893.copy(_p893).project(cam);if(Math.abs(_c893.x)<1&&Math.abs(_c893.y)<1&&_c893.z<1){const x0=_c893.x;_c893.copy(_p893).addScaledVector(_r893,w).project(cam);const px=Math.abs(_c893.x-x0)*Wc/2*Q.nucleo;iq++;if(Q.min==null||px<Q.min)Q.min=+px.toFixed(1);if(px>Q.max)Q.max=+px.toFixed(1);}}}
       if(A.im)A.im.instanceMatrix.needsUpdate=true;if(iq>Q.inQuadro)Q.inQuadro=iq;
+      /* [giro 930] testimone della CAMERA DISEGNATA (solo banco, tutti e due i bracci, 0,1-1,0 s dopo l'acqua): gocce in arrivo entro 0,5 m dal cranio
+         nascoste dalla testa (il raggio camera->goccia passa a meno di 0,11 m dal centro del cranio prima della goccia), gocce gia' passate dalla testa (oltre 0,18 m
+         dal centro del cranio: la colata) davanti o dietro al cranio in profondita', e la bocca del secchio rispetto al cranio sullo schermo (in raggi della testa: y + = sopra). */
+      if(tst&&A.c930x!=null&&G.tScena>=TT.acqua+0.1&&G.tScena<=TT.acqua+1.0){const W9=Gv.cam930||(Gv.cam930={fot:0,inc:0,nasc:0,dav:0,die:0,bx:0,by:0,nb:0});W9.fot++;
+        const cx=A.c930x,cy=A.c930y,cz=A.c930z,ox=cam.position.x,oy=cam.position.y,oz=cam.position.z,tc=(cx-ox)*_d893.x+(cy-oy)*_d893.y+(cz-oz)*_d893.z;
+        for(let i=0;i<n;i++){const px=P[3*i],py=P[3*i+1],pz=P[3*i+2];if(py<=0.021)continue;const ddx=px-cx,ddy=py-cy,ddz=pz-cz;if(ddx*ddx+ddy*ddy+ddz*ddz>0.25)continue;
+          if(A.testa&&A.testa[i]){if(ddx*ddx+ddy*ddy+ddz*ddz<0.18*0.18)continue;/* solo la colata FUORI dal cranio (appena toccata la goccia sta sul punto d'urto) */const z=ddx*_d893.x+ddy*_d893.y+ddz*_d893.z;if(z<-0.03)W9.dav++;else if(z>0.03)W9.die++;continue;}
+          W9.inc++;let rx=px-ox,ry=py-oy,rz=pz-oz;const L=Math.hypot(rx,ry,rz)||1;rx/=L;ry/=L;rz/=L;const t=(cx-ox)*rx+(cy-oy)*ry+(cz-oz)*rz;
+          if(t>0&&t<L){const qx=ox+rx*t-cx,qy=oy+ry*t-cy,qz=oz+rz*t-cz;if(qx*qx+qy*qy+qz*qz<0.11*0.11)W9.nasc++;}}
+        if(S.sg){S.sg.updateMatrixWorld(true);_e895.set(0,0.14,0);S.sg.localToWorld(_e895).project(cam);_y895.set(cx,cy,cz).project(cam);const rp=0.11/Math.max(0.05,tc)/k;
+          W9.bx+=(_e895.x-_y895.x)*Wc/2/rp;W9.by+=(_e895.y-_y895.y)*Hc/2/rp;W9.nb++;}
+        W9.qNasc=W9.inc?+(W9.nasc/W9.inc).toFixed(3):null;W9.qDav=(W9.dav+W9.die)?+(W9.dav/(W9.dav+W9.die)).toFixed(3):null;W9.boccaX=W9.nb?+(W9.bx/W9.nb).toFixed(2):null;W9.boccaY=W9.nb?+(W9.by/W9.nb).toFixed(2):null;}
       /* [giro 895] testimone del GETTO (solo banco, finestra del versamento, tutti e due i bracci). Due numeri per fotogramma:
          COPERTURA = l'asse del getto sullo schermo (dalla meta' delle gocce uscite prima alla meta' di quelle uscite dopo) ricoperto dai nuclei delle gocce in
          volo proiettati su di lui (0,85 del mezzo asse, almeno 0,85 della mezza larghezza): grappoli separati da vuoti = copertura bassa.
@@ -6974,9 +7000,14 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
         for(let i=A.nate;i<quante;i++){const P=A.pos,V=A.vel;P[3*i]=_w882b.x+(R(600+i)-0.5)*0.14;P[3*i+1]=_w882b.y;P[3*i+2]=_w882b.z+(R(650+i)-0.5)*0.1;
           const tf=Math.sqrt(2*Math.max(0.12,P[3*i+1]-(hy+0.08))/9.8),k=0.8+R(700+i)*0.45;/* mirata alla testa del marcatore: arriva sopra di lui nel tempo di caduta */
           V[3*i]=(hx-P[3*i])/tf*k+(R(750+i)-0.5)*0.35;V[3*i+1]=-0.3*R(800+i);V[3*i+2]=(hz-P[3*i+2])/tf*k+(R(900+i)-0.5)*0.35;}A.nate=Math.max(A.nate,quante);}}
-      if(A.nate>0){const P=A.pos,V=A.vel,h=Math.min(dt,0.05);let aTerra=0;A.testa=A.testa||new Uint8Array(A.N);
+      if(A.nate>0){const P=A.pos,V=A.vel,h=Math.min(dt,0.05);let aTerra=0;A.testa=A.testa||new Uint8Array(A.N);const g930c=_g887()&&_g930();if(g930c&&!G.c930)G.c930={n:0,alto:0};let ux=0,uy=1,uz=0;
+        if(g930c&&S.marc&&S.marc.B.neck_01){S.marc.B.neck_01.getWorldPosition(_w882b);ux=hx-_w882b.x;uy=hy-_w882b.y;uz=hz-_w882b.z;const L=Math.hypot(ux,uy,uz);if(L>0.02){ux/=L;uy/=L;uz/=L;}else{ux=0;uy=1;uz=0;}}
+        A.c930x=hx+ux*CR930.c;A.c930y=hy+uy*CR930.c;A.c930z=hz+uz*CR930.c;A.u930x=ux;A.u930y=uy;A.u930z=uz;/* [giro 930] il centro del cranio lungo l'asse collo->testa (la testa si incassa e si gira: il cranio non sta sopra l'osso head) */
         for(let i=0;i<A.nate;i++){if(P[3*i+1]<=0.021){aTerra++;continue;}V[3*i+1]-=9.8*h;P[3*i]+=V[3*i]*h;P[3*i+1]+=V[3*i+1]*h;P[3*i+2]+=V[3*i+2]*h;
-          const dx=P[3*i]-hx,dy=P[3*i+1]-(hy+0.05),dz=P[3*i+2]-hz;if(!A.testa[i]&&dx*dx+dy*dy+dz*dz<0.2*0.2){A.testa[i]=1;Gv.sullaTesta++;const L=Math.hypot(dx,dz)||1;V[3*i]=dx/L*0.9;V[3*i+2]=dz/L*0.9;V[3*i+1]*=0.3;}/* sulla testa: scivola via di lato */
+          const dx=P[3*i]-hx,dy=P[3*i+1]-(hy+0.05),dz=P[3*i+2]-hz;if(g930c){const ex=P[3*i]-A.c930x,ey=P[3*i+1]-A.c930y,ez=P[3*i+2]-A.c930z;if(!A.testa[i]&&ex*ex+ey*ey+ez*ez<CR930.r*CR930.r){A.testa[i]=1;Gv.sullaTesta++;/* [giro 930] tocca il cranio VERO (centro hy+0,11, raggio 0,13) e si apre TUTTO INTORNO, di piu' dalla parte verso cui la testa e' china (l'acqua scende sul viso): non solo dalla parte da cui arriva */
+            const L=Math.hypot(ex,ez)||1,Lu=Math.hypot(A.u930x,A.u930z),th=6.2832*R(950+i),cx=0.15*ex/L+(Lu>0.05?0.6*A.u930x/Lu:0)+Math.cos(th),cz=0.15*ez/L+(Lu>0.05?0.6*A.u930z/Lu:0)+Math.sin(th),Lc=Math.hypot(cx,cz)||1,v=0.5+0.4*R(960+i);/* lo SPRUZZO sul cranio: fuori dalla sagoma (dentro il corpo le gocce non si vedono) e un poco in su, una corona d'acqua intorno alla testa */V[3*i]=cx/Lc*v;V[3*i+2]=cz/Lc*v;V[3*i+1]=0.2+0.6*R(970+i);
+            if(G.c930){if(ex*A.u930x+ey*A.u930y+ez*A.u930z>0.04)G.c930.alto++;G.c930.n++;}}}
+          else if(!A.testa[i]&&dx*dx+dy*dy+dz*dz<0.2*0.2){A.testa[i]=1;Gv.sullaTesta++;const L=Math.hypot(dx,dz)||1;V[3*i]=dx/L*0.9;V[3*i+2]=dz/L*0.9;V[3*i+1]*=0.3;}/* sulla testa: scivola via di lato */
           if(P[3*i+1]<=0.02){P[3*i+1]=0.02;V[3*i]=V[3*i+1]=V[3*i+2]=0;aTerra++;}}
         Gv.gocce=A.nate;if(A.geo)A.geo.attributes.position.needsUpdate=true;const r=0.6*Math.min(1,aTerra/(A.N*0.6));Gv.pozza=+r.toFixed(2);A.poz.scale.setScalar(Math.max(0.001,r));}
       if(S.ride882&&S.mister&&S.mister.B.neck_01&&s<TT.foto+0.6){const t=s-TT.mister,b=S.mister.B.neck_01;const ang=-(0.2+0.08*Math.sin(t*17))*sm882((t+0.1)/0.35);/* la testa all'indietro, a scatti: ride */
@@ -7068,7 +7099,7 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
       const b=G.beat;const ex=S.eroe?S.eroe.av.position:null;
       if(F){/* [giro 882] la stanza che balla · il marcatore sotto il secchio · il mister che ride · la foto di gruppo */
         if(b===0){const k=Math.min(1,Math.max(0,s)/TT.gav);_tp.set(2.3-0.6*k,1.7,2.7-0.4*k);_tg.set(-0.1,1.05,-1.2);}
-        else if(b===1){let hy=1.7;if(S.marc&&S.marc.B.head){S.marc.av.updateMatrixWorld(true);hy=S.marc.B.head.getWorldPosition(_v).y;}if(_g887()){_tp.set(0.85,1.72,1.45);_tg.set(C882.x+0.15,hy+0.12,C882.z-0.27);}/* [giro 887] marcatore e chi porta il secchio insieme */else{_tp.set(0.7,1.6,1.3);_tg.set(C882.x,hy+0.18,C882.z-0.2);}}
+        else if(b===1){let hy=1.7;if(S.marc&&S.marc.B.head){S.marc.av.updateMatrixWorld(true);hy=S.marc.B.head.getWorldPosition(_v).y;}if(_g930()){const c=cam930();_tp.set(c.p[0],c.p[1],c.p[2]);_tg.set(c.g[0],hy+c.g[1],c.g[2]);}/* [giro 930] di tre quarti di lato: il getto scende sulla testa davanti alla camera */else if(_g887()){_tp.set(0.85,1.72,1.45);_tg.set(C882.x+0.15,hy+0.12,C882.z-0.27);}/* [giro 887] marcatore e chi porta il secchio insieme */else{_tp.set(0.7,1.6,1.3);_tg.set(C882.x,hy+0.18,C882.z-0.2);}}
         else if(b===2){let mh=1.7;if(S.mister&&S.mister.B.head){S.mister.av.updateMatrixWorld(true);mh=S.mister.B.head.getWorldPosition(_v).y;}_tp.set(CAMM882.x,CAMM882.y,CAMM882.z);_tg.set(MIS882.x,mh-0.1,MIS882.z);}
         else{_tp.set(0.2,1.6,2.6);_tg.set(0,1.3,-1.2);}}
       else if(D){/* [giro 879] stanza · il capitano visto dalla panca · tu (seduto o in piedi) · la stanza dalla porta se taci */
