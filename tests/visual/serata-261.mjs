@@ -46,7 +46,7 @@ async function braccio(NO) {
       if (!(c.salti.max <= SALTI)) ko.C.push(`salto a saluto in corso: ${c.salti.max}° piu' dei vicini (${c.salti.osso} a ${c.salti.t} s) > ${SALTI}`); } }
   return { misure: r, ko };
 }
-const V = SOLO === 'rosso' ? null : await braccio([]), R = SOLO === 'verde' ? null : await braccio(['__CPM_NO_G261']);
+const V = SOLO === 'rosso' ? null : await braccio([]), R = SOLO === 'verde' ? null : await braccio(['__CPM_NO_G261', '__CPM_NO_G908'/* [giro 908] la serata com'era: senza nemmeno la lettura ortonormalizzata degli orientamenti, che migliora anche il braccio rosso (C a 5,4 contro 5) */]);
 await browser.close(); srv.close();
 const giud = x => x.length > 0 && !x.every(s => /^non giudicato/.test(s));
 let ok = true; const motivi = [];
