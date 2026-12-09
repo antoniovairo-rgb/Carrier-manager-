@@ -800,6 +800,7 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const matchTypeRef=useRef("league"); // Sprint 88: track current match type ("league"|"cup"|"euro_group"|"euro"|"national"|"nationsCup"|"euroMondiale")
   const titleStakesRef=useRef(null); // [5.93.0] titleStakes dell\'ultima partita montata (per il flag cerimonia)
   const[careerMomentModal,setCareerMomentModal]=useState(null);
+  const[notte867,setNotte867]=useState(null);/* [giro 867 · PO-1003] la notte del mercato: {k, ora, chiamate[]} (stato locale; il visto e' persistito in player.notte867) */
   const[drawRevealN,setDrawRevealN]=useState(0);// [7.12.0] notte dei sorteggi: quante avversarie sono state estratte dall'urna (stato locale, il visto è persistito in player.drawSeen)   // Sprint 25A — unique career moment
   const[monthlyReviewModal,setMonthlyReviewModal]=useState(null);  // Sprint 60: quarterly coach review
   const[jerseyPickModal,setJerseyPickModal]=useState(false); // Sprint 74: jersey number picker
@@ -7663,6 +7664,76 @@ const getThisWeekMatchday=()=>{
           <div style={{fontSize:FS.caption,color:TH.text,marginBottom:8,lineHeight:1.55}}>{_listed?(_ult?"Sei sulla lista di mercato e la finestra chiude questa settimana: le prossime ore possono cambiare la tua carriera.":"Sei sulla lista di mercato: da qui alla settimana 23 possono arrivare offerte. Tieni d'occhio il procuratore."):(_ult?"La finestra chiude questa settimana. Se vuoi muoverti, è adesso: parla col tuo procuratore.":"I telefoni dei procuratori squillano in tutta Europa. Se vuoi muoverti, hai tempo fino alla settimana 23: parla col tuo procuratore.")}</div>
           <Btn v="outline" fw onClick={()=>goTab("agente")}>💼 Vai dal procuratore</Btn>
         </Card>);};
+  /* [giro 867 · PO-1003 «La notte del mercato», pezzo 1] L'ULTIMO GIORNO DI MERCATO (sett. 5 d'estate, 23 d'inverno) diventa una
+     schermata: un orologio dalle 18:00 a mezzanotte, un'ora per tocco; a ogni ora il procuratore puo' chiamare con un'offerta vera
+     (generateTransferOffer, lo stesso chokepoint di sempre: prestito, ritiro annunciato e svincolo restano esclusi) che scade dopo
+     una o due ore. «Ascolta l'offerta» apre il modale OFFERTA vero (accetta / rifiuta / ci penso restano quelli di sempre) e chiude
+     la notte; a mezzanotte il mercato e' chiuso. Chi chiama e quando e' seedato (nome+stagione+settimana+ora); l'offerta no, come
+     ogni altra offerta del gioco. Campo additivo player.notte867 = "stagione-settimana" della notte vissuta (nessun bump SAVE).
+     Rosso __CPM_NO_G867 = niente notte (riquadro e schermata spariti). Guardiano npm run notte-867. */
+  const _g867=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G867);
+  const _k867=(p)=>`${p.season||1}-${p.week||1}`;
+  const _vis867=!!(_g867()&&tab==="dashboard"&&(player.proStatus||"u18")==="pro"&&((player.week||1)===5||(player.week||1)===23)&&!player.loan&&!player.contractExpired
+    &&player.retireAnnounced!==(player.season||1)&&player.notte867!==_k867(player)&&!transferOffer);
+  const _ORE867=[18,19,20,21,22,23,24];
+  const _hh867=(h)=>(h>=24?"00":String(h))+":00";
+  const _apri867=()=>{setNotte867({k:_k867(player),ora:18,chiamate:[]});};
+  const _fine867=(nota)=>{const n=notte867;const k=(n&&n.k)||_k867(player);const nc=n?n.chiamate.length:0;
+    setNotte867(null);
+    setPlayer(p=>({...p,notte867:k,log:[`🌙 La notte del mercato: ${nc===0?"il telefono non ha squillato":nc===1?"una chiamata":nc+" chiamate"}${nota?" · "+nota:""}.`,...(p.log||[])].slice(0,60)}));};
+  const _avanti867=()=>{const n=notte867;if(!n||n.ora>=24)return;const h=n.ora+1;/* calcolato fuori dall'aggiornamento di stato: generateTransferOffer scrive nel registro e non va ripetuto */
+    const ch=n.chiamate.map(c=>c.stato==="aperta"&&h>=c.scad?{...c,stato:"scaduta"}:c);
+    if(h<24){const r=hashStr(`${player.name||""}|${player.season||1}|${player.week||1}|${h}|867`)%100;
+      const nessuna=ch.length===0;const squilla=r<50||(h===23&&nessuna);
+      if(squilla){let o=null;const visti=ch.map(c=>c.o&&c.o.club&&c.o.club.id);
+        for(let i=0;i<4;i++){const t=generateTransferOffer(player,player.transferRequest?.pref);if(t&&t.club&&!t.isRenewal&&visti.indexOf(t.club.id)<0){o=t;break;}}
+        if(o)ch.push({h,o,scad:Math.min(24,h+1+(r%2)),stato:"aperta"});}}
+    try{if(typeof window!=='undefined'&&(window.__CPM_REC||window.__CPM_TEST867))window.__CPM_NOTTE867={ora:h,chiamate:ch.map(c=>({h:c.h,club:c.o.club.n,scad:c.scad,stato:c.stato}))};}catch(_e){}
+    setNotte867({...n,ora:h,chiamate:ch});};
+  const _ascolta867=(c)=>{const o=c.o;_fine867(`ascoltata l'offerta di ${(o.club&&o.club.n)||"un club"} alle ${_hh867(notte867?notte867.ora:c.h)}`);setTimeout(()=>setTransferOffer(o),250);};
+  const _no867=(c)=>{setNotte867(n=>n?{...n,chiamate:n.chiamate.map(x=>x===c?{...x,stato:"rifiutata"}:x)}:n);};
+  const _card867=()=>{if(!_vis867)return null;const _est=(player.week||1)===5;
+    return(
+    <Card data-cpm="notte867" style={{marginBottom:8,padding:"9px 12px"}}>
+      <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.5,marginBottom:5,fontWeight:800}}>🌙 La notte del mercato</div>
+      <div style={{fontSize:FS.caption,color:TH.text,marginBottom:8,lineHeight:1.55}}>Ultimo giorno del mercato {_est?"estivo":"invernale"}: si chiude a mezzanotte. Il tuo procuratore resta al telefono fino all'ultimo minuto.</div>
+      <Btn data-cpm="notte867-apri" v="primary" fw onClick={_apri867}>📞 Vivi la notte del mercato</Btn>
+    </Card>);};
+  const _modale867=()=>{const n=notte867;if(!n||!_g867())return null;
+    const fine=n.ora>=24;const resta=24-n.ora;const pct=Math.round((n.ora-18)/6*100);
+    const aperte=n.chiamate.filter(c=>c.stato==="aperta").length;
+    return(
+    <Modal open dismissable={false} width={420} cpm="notte867-modale" title="🌙 La notte del mercato"
+      footer={<div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:6}}>
+        {!fine&&<Btn data-cpm="notte867-avanti" v="primary" fw onClick={_avanti867}>⏩ Avanti di un'ora</Btn>}
+        <Btn data-cpm="notte867-chiudi" v={fine?"primary":"ghost"} fw onClick={()=>_fine867(fine?"mercato chiuso":"telefono spento alle "+_hh867(n.ora))}>{fine?"🔔 Il mercato è chiuso":"📴 Spegni il telefono"}</Btn>
+      </div>}>
+      <div data-cpm="notte867-orologio" style={{textAlign:"center",marginBottom:SP.md}}>
+        <div className="cpm-num" style={{fontSize:FS.display,fontWeight:FW.black,color:fine?TH.muted:TH.text,letterSpacing:2,lineHeight:1.1}}>{_hh867(n.ora)}</div>
+        <div style={{fontSize:FS.caption,color:TH.muted,marginTop:2}}>{fine?"Mezzanotte: il mercato è chiuso.":resta===1?"Manca un'ora alla chiusura.":`Mancano ${resta} ore alla chiusura.`}</div>
+        <div style={{height:6,borderRadius:RAD.pill,background:TH.divider,marginTop:SP.sm,overflow:"hidden"}}><div style={{height:"100%",width:pct+"%",background:fine?TH.muted:TH.primary}}/></div>
+      </div>
+      {n.chiamate.length===0&&<div style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.5,textAlign:"center"}}>{n.ora===18?"Il procuratore ti ha detto di tenere il telefono acceso. Fai scorrere le ore.":fine?"Il telefono non ha squillato.":"Per ora il telefono tace."}</div>}
+      {n.chiamate.slice().reverse().map((c,i)=>{const o=c.o,cl=o.club||{};const ap=c.stato==="aperta"&&!fine;
+        const tipo=o.type==="prestito con obbligo"?"prestito con obbligo di riscatto":o.type==="prestito con opzione"?"prestito con diritto di riscatto":(o.type||"trasferimento");
+        return(
+        <div key={c.h} data-cpm="notte867-chiamata" data-stato={c.stato} style={{padding:"8px 10px",marginBottom:6,borderRadius:RAD.sm,border:"1px solid "+TH.cardBorder,background:TH.bg,opacity:ap?1:0.6}}>
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <TeamBadge team={cl} size={30}/>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontSize:FS.caption,color:TH.muted}}>📞 {_hh867(c.h)} · il procuratore</div>
+              <div style={{fontSize:FS.small,fontWeight:FW.bold,color:TH.text,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{cl.n||"Un club"}</div>
+              <div style={{fontSize:FS.caption,color:TH.muted}}>{tipo}{o.wage>0?" · "+_fmtWageY133(o.wage)+"/anno":""}</div>
+            </div>
+          </div>
+          <div style={{fontSize:FS.caption,marginTop:4,color:ap?TH.text:TH.muted}}>{c.stato==="scaduta"||(fine&&c.stato==="aperta")?`⌛ Scaduta alle ${_hh867(c.scad)}`:c.stato==="rifiutata"?"✖ Hai detto di no":`⏳ Scade alle ${_hh867(c.scad)}`}</div>
+          {ap&&<div style={{display:"flex",gap:6,marginTop:6}}>
+            <Btn data-cpm="notte867-ascolta" v="outline" style={{flex:1}} onClick={()=>_ascolta867(c)}>✅ Ascolta l'offerta</Btn>
+            <Btn data-cpm="notte867-no" v="ghost" style={{flex:1}} onClick={()=>_no867(c)}>✖ No, grazie</Btn>
+          </div>}
+        </div>);})}
+      {aperte>0&&!fine&&<div style={{fontSize:FS.caption,color:TH.muted,marginTop:4}}>Se fai scorrere le ore, un'offerta oltre la sua scadenza decade.</div>}
+    </Modal>);};
   const _sc199ok={saga:(()=>{const sg=player.transferSaga;if(!sg||sg.delivered||sg.season!==(player.season||1))return false;const d=(player.week||1)-(sg.week||1);return (d===1&&!sg.tone)||d>=2;})(),
     shooting:true,riconquista:true,allenamento:true,rinnovo:true,sponsor:true};
   const _sc199N=Object.keys(_sc199ok).filter(k=>_sc199ok[k]&&_sc199[k]);
@@ -8348,6 +8419,7 @@ const getThisWeekMatchday=()=>{
       )}
 
       {/* req #13: transfer offer modal */}
+      {_modale867()}{/* [giro 867 · PO-1003] la schermata della notte del mercato */}
       {transferOffer&&!_ivPrimaOfferta483(interviewModal)/* [giro 483 · PO-710] l'offerta aspetta l'intervista gia' in coda */&&(
         /* [24/09 POC — commento PO «standardizza e uniforma la schermata e fai in modo che il player possa vedere il club offerente
            in che posizione sta, qual e' la situazione del club prima di accettare o rifiutare»] Modal del kit + SCHEDA DEL CLUB dai
@@ -8973,6 +9045,7 @@ const getThisWeekMatchday=()=>{
       )}
 
       {tab==="dashboard"&&_g484()&&_pres484()}{/* [giro 484 · PO-711] la presentazione al club nuovo per prima: sopra «Da decidere» e il tasto principale */}
+      {_card867()}{/* [giro 867 · PO-1003] la notte del mercato: sotto la presentazione, sopra il riquadro del mercato */}
       {tab==="dashboard"&&_g621()&&_merc621()}{/* [giro 621 · PO-795] il mercato aperto in primo piano: sotto le decisioni, sopra il tasto principale */}
       {_g335()&&_cima335}{/* [giro 335 · PO-615, decisione PO: le decisioni in sospeso in un'unica sezione in cima alla Home, sotto la testata e sopra i tasti] */}
       {/* [6.5.4 collaudo PO] CTA PRIMARIA STICKY in cima al dashboard — «vivi settimana / gioca / avanza» sempre
