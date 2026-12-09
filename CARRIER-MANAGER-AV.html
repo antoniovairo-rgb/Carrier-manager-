@@ -9176,6 +9176,82 @@ function meteoSettimana775(p){try{if(!p||!p.club)return null;const wk=p.week||1,
 const BAGNATO775=["rain","storm","thunder","rainbow"],DILUVIO775=["rain","storm","thunder"];
 const no775=()=>{try{return typeof window!=="undefined"&&!!window.__CPM_NO_G775;}catch(_e){return false;}};
 function pioveSettimana775(p,forte){const w=meteoSettimana775(p);return !!w&&(forte?DILUVIO775:BAGNATO775).indexOf(w.id)>=0;}
+/* [giro 872 · PO-1005 «Il patto con la curva», pezzo 1 di 2 (Antonio 08/12 07:46 «Sì, in coda», versione completa) — rosso __CPM_NO_G872]
+   Una volta a stagione (settimane 4-14, da professionista, nel tuo club, non in prestito) il capo della curva (soprannome inventato,
+   fisso per club) ti chiede un gesto: segnare nel derby (se in calendario c'e' un derby di campionato ancora da giocare), restare fino
+   a fine stagione, oppure venire sotto la curva dopo la prossima sconfitta. Prometti o no (rifiutare non costa nulla).
+   Verdetto (pattoVerdetto872, puro, letto dal salvataggio): derby → gol nel derby giocato; resta → nuova stagione col patto vivo =
+   mantenuto, cambio club nella stessa stagione = tradito (prestito = annullato); curva → la tua risposta dopo la sconfitta.
+   Cambio club con un patto derby/curva vivo, derby non giocato, stagione finita senza occasione → patto chiuso senza conseguenze.
+   Conseguenze nel TESTO: mantenuto = cognome nei cori del tuo club (finche' resti), striscione per te nelle 3 partite dopo il verdetto;
+   tradito = fischi e striscione contro nelle 3 partite dopo (resta: quando ritrovi il vecchio club, fino alla stagione dopo);
+   diario + registro + popolarita' ±4, morale ±3. Lo striscione in 3D e' il pezzo 2 (voce nuova). Campo nuovo pigro p.patto872
+   (nessun salto di SAVE_VERSION: un salvataggio senza il campo non ha patti). */
+const no872=()=>{try{return typeof window!=="undefined"&&!!window.__CPM_NO_G872;}catch(_e){return false;}};
+const CAPI872=["Tamburo","il Professore","Baffo","il Lungo","Zio Sciarpa","Megafono","il Biondo","Nonno Bandiera","il Marinaio","Ricciolo","il Fornaio","Sirena"];
+function capoCurva872(cid){return CAPI872[hashStr(String(cid||"c")+"|capo872")%CAPI872.length];}
+function capoM872(c){c=String(c||"");return c.charAt(0).toUpperCase()+c.slice(1);}
+function cognome872(n){return String(n||"").trim().split(/\s+/).pop()||"Campione";}
+function pattoDerby872(p){try{const cid=p.club&&p.club.id,wk=p.week||1;if(!cid||typeof isDerby!=="function")return null;
+  const md=(p.calendar||[]).find(m=>m&&!m.played&&!m.type&&m.week>wk&&isDerby(cid,m.opponentId));if(!md)return null;
+  const d=isDerby(cid,md.opponentId);return {week:md.week,opp:md.opponentId,oppN:md.opponentName||"i rivali",name:(d&&d.name)||"derby"};}catch(_e){return null;}}
+function pattoProposta872(p){try{
+  if(no872()||!p||(p.proStatus||"u18")!=="pro"||!p.club||p.loan||p.contractExpired)return null;
+  const sn=p.season||1,wk=p.week||1,pt=p.patto872;
+  if(pt&&pt.s===sn)return null;/* una volta a stagione, anche se hai detto no */
+  if(pt&&pt.stato==="attivo")return null;
+  if(wk<4||wk>14)return null;
+  const cid=p.club.id||p.club.n,capo=capoCurva872(cid),N=cognome872(p.name),d=pattoDerby872(p);
+  const h=hashStr((p.name||"x")+"|"+cid+"|"+sn+"|patto872");
+  const k=d&&(h%3)!==0?"derby":(h%2?"resta":"curva");
+  const t=k==="derby"?"«"+N+", il "+d.name+" contro "+d.oppN+" è la nostra partita. Promettici un gol lì, alla settimana "+d.week+".»"
+    :k==="resta"?"«Leggiamo i giornali, "+N+". Promettici che resti con noi fino a fine stagione: niente valigie a gennaio.»"
+    :"«Quando si perde, i nostri vengono sotto la curva a metterci la faccia. Promettici che dopo la prossima sconfitta ci vieni.»";
+  return {k,capo,cid,t,dw:d&&k==="derby"?d.week:null,dopp:d&&k==="derby"?d.opp:null,dn:d&&k==="derby"?d.name:null,doppN:d&&k==="derby"?d.oppN:null};
+}catch(_e){return null;}}
+/* la sconfitta che chiede la risposta (patto «curva»): la prima di club giocata dalla settimana del patto in poi */
+function pattoSconfitta872(p){try{const pt=p.patto872;if(no872()||!pt||pt.stato!=="attivo"||pt.k!=="curva"||pt.r)return null;
+  if((p.season||1)!==pt.s||!p.club||(p.club.id||p.club.n)!==pt.cid)return null;
+  return (p.matchHistory||[]).find(m=>m&&m.season===pt.s&&(m.week||0)>=pt.w&&!m.national&&!m.injured&&!m.won&&!m.drew&&m.homeScore!=null)||null;}catch(_e){return null;}}
+function pattoVerdetto872(p){try{const pt=p&&p.patto872;if(no872()||!pt||pt.stato!=="attivo")return null;
+  const cur=p.club&&(p.club.id||p.club.n),sn=p.season||1;
+  if(pt.k==="resta"){if(sn>pt.s)return {e:"mantenuto",d:"sei rimasto fino all'ultima giornata"};
+    if(cur!==pt.cid)return p.loan?{e:"annullato",d:"il club ti ha mandato in prestito"}:{e:"tradito",d:"hai cambiato squadra a stagione in corso"};return null;}
+  if(cur!==pt.cid)return {e:"annullato",d:"hai cambiato squadra prima che il patto si chiudesse"};
+  if(sn>pt.s)return {e:"annullato",d:pt.k==="derby"?"il derby non si è giocato":"nessuna sconfitta l'ha messo alla prova"};
+  if(pt.k==="derby"){const md=(p.calendar||[]).find(m=>m&&m.week===pt.dw&&m.opponentId===pt.dopp&&!m.type);if(md&&!md.played)return null;
+    const mh=(p.matchHistory||[]).find(m=>m&&m.week===pt.dw&&!m.cup&&!m.euro&&!m.national);
+    if(!mh||mh.injured)return md?{e:"annullato",d:"non hai giocato il derby"}:null;
+    return (mh.goals|0)>0?{e:"mantenuto",d:"hai segnato nel "+(pt.dn||"derby")}:{e:"tradito",d:"nel "+(pt.dn||"derby")+" non hai segnato"};}
+  if(pt.k==="curva"){if(pt.r==="si")return {e:"mantenuto",d:"dopo la sconfitta sei andato sotto la curva"};if(pt.r==="no")return {e:"tradito",d:"dopo la sconfitta sei rientrato negli spogliatoi senza guardarli"};return null;}
+  return null;}catch(_e){return null;}}
+function pattoApplica872(p){try{const v=pattoVerdetto872(p);if(!v)return null;const pt=p.patto872,sn=p.season||1,wk=p.week||1;
+  const np={...p,patto872:{...pt,stato:v.e,ve:{s:sn,w:wk,tm:p.totalMatches|0,d:v.d}}};
+  const club=(pt.cn)||"il club";
+  if(v.e==="mantenuto"){np.popularity=clamp((p.popularity||20)+4,0,100);np.morale=clamp((p.morale||70)+3,0,100);
+    np.diary=capDiary([...(p.diary||[]),{season:sn,week:wk,type:"story",e:"🧣",headline:"Patto mantenuto con la curva",body:capoM872(pt.capo)+" te l'aveva chiesto e tu l'hai fatto: "+v.d+". Da oggi il tuo nome è nei cori della curva di "+club+"."}]);
+    np.log=["🧣 Patto mantenuto: "+v.d+". La curva ora canta il tuo nome.",...(p.log||[])].slice(0,60);}
+  else if(v.e==="tradito"){np.popularity=clamp((p.popularity||20)-4,0,100);np.morale=clamp((p.morale||70)-3,0,100);
+    np.diary=capDiary([...(p.diary||[]),{season:sn,week:wk,type:"story",e:"📢",headline:"Hai tradito il patto con la curva",body:capoM872(pt.capo)+" ti aveva chiesto una promessa: "+v.d+". La curva di "+club+" non dimentica: fischi e uno striscione contro per qualche partita."}]);
+    np.log=["📢 Patto tradito: "+v.d+". La curva ti fischierà.",...(p.log||[])].slice(0,60);}
+  else np.log=["🧣 Il patto con la curva si chiude senza conseguenze: "+v.d+".",...(p.log||[])].slice(0,60);
+  return np;}catch(_e){return null;}}
+/* in partita: cosa fa la curva oggi. Solo partite di club (niente Nazionale, niente provino). */
+function pattoInPartita872(p,oppId,context){try{const pt=p&&p.patto872;if(no872()||!pt||!pt.ve)return null;
+  if(/^(national|nationsCup|euroMondiale|trial)/.test(String(context||"")))return null;
+  const cur=p.club&&(p.club.id||p.club.n),N=cognome872(p.name),U=N.toUpperCase(),dopo=(p.totalMatches|0)-(pt.ve.tm|0);
+  const h=hashStr(N+"|"+pt.s+"|str872");
+  if(pt.stato==="mantenuto"&&cur===pt.cid){const S=[U+" UNO DI NOI",U+", PAROLA MANTENUTA",U+" È DELLA CURVA"];return {tipo:"pro",U,str:dopo<3?S[h%S.length]:null};}
+  if(pt.stato==="tradito"){const S=[U+", LE PROMESSE SI MANTENGONO","CHI TRADISCE NON HA CURVA","LA CURVA NON DIMENTICA, "+U];
+    if(pt.k==="resta"){if(oppId!=null&&oppId===pt.cid&&(p.season||1)<=pt.ve.s+1)return {tipo:"contro",U,str:S[h%S.length]};return null;}
+    if(cur===pt.cid&&dopo<3)return {tipo:"contro",U,str:S[h%S.length]};}
+  return null;}catch(_e){return null;}}
+/* il coro: con la curva amica a volte canta il tuo cognome, con la curva tradita ti fischia (solo sui cori di sostegno) */
+function coroPatto872(pp,tipo,r){if(!pp||!/^(home|winning|comeback|derby|pressure|losing|support)$/.test(String(tipo)))return null;
+  const U=pp.U;if(pp.tipo==="pro"&&r<0.35){const C=[U+"! "+U+"! "+U+"!","C'È SOLO UN "+U+"!",U+" UNO DI NOI!","ALÉ, ALÉ, "+U+" ALÉ!"];return C[Math.floor(r*1000)%C.length];}
+  if(pp.tipo==="contro"&&r<0.45){const C=["FIIIIII! FISCHI PER "+U+"!",U+", VERGOGNA!",U+", LE PROMESSE SI MANTENGONO!","BUUUUU! "+U+"!"];return C[Math.floor(r*1000)%C.length];}
+  return null;}
+try{if(typeof window!=="undefined")window.__CPM_PATTO872={proposta:pattoProposta872,verdetto:pattoVerdetto872,applica:pattoApplica872,partita:pattoInPartita872,coro:coroPatto872,capo:capoCurva872,sconfitta:pattoSconfitta872};}catch(_e){}
 // Sprint 16 — Crowd chants (expanded Sprint 22)
 const CROWD_CHANTS={
   goal:["GOOOOOL! 🎉","SÌ SÌ SÌ!!","FANTASTICO!","CHE GOL!!! ⭐","INCREDIBILEEE!","GOL! GOL! GOL! 🎉","MAGNIFICO! 🌟","CHE GOL! 🔥","EUROGOL! ⚡","FENOMENALE! 🔥","CHE BELLO! 😍","GOLAZO! 💥","UNO A ZERO! ✊","RETE! RETEEEE!!! 🥅","CHE BOLIDE! 💣","SIGNORI, IL GOL! 🎺","MAGICOOO! ✨","CAPOLAVORO! 🖼️","BOMBAAA! 💥","SPETTACOLO PURO! 🌟"],
@@ -42528,7 +42604,9 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     if(!/goal/.test(String(_type))&&!(typeof window!=='undefined'&&window.__CPM_NO541)&&(Date.now()-lastComWallRef.current)<1800){
       if(_rt541<3){const _tid541=setTimeout(()=>{try{chantFor(_type,dur,_rt541+1);}catch(_e){}},1200);chantTimersRef.current.push(_tid541);}
       return;}
-    setCrowdChant({text:t.replace(/\[CLUB\]/g,clubN),type:_type,key:Date.now(),clubCol});
+    /* [giro 872 · PO-1005] patto con la curva: a volte il coro di sostegno diventa il tuo cognome (patto mantenuto) o i fischi (tradito) */
+    let _t872=null;try{if(!_isNat&&typeof coroPatto872==="function"){_t872=coroPatto872(pattoInPartita872(player,opponent&&opponent.id,context),_type,(_CPM_TEST&&typeof window!=="undefined"&&typeof window.__CPM_R872==="number")?window.__CPM_R872:Math.random());/* __CPM_R872: solo banco, la sonda provoca il coro */if(_t872&&typeof window!=='undefined')(window.__CPM_COR872=window.__CPM_COR872||[]).push({k:"coro",t:_t872});}}catch(_e872){_t872=null;}
+    setCrowdChant({text:_t872||t.replace(/\[CLUB\]/g,clubN),type:_type,key:Date.now(),clubCol});
     const tid=setTimeout(()=>setCrowdChant(null),dur);
     chantTimersRef.current.push(tid);
   };
@@ -46547,7 +46625,11 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
           lastBGEvtRef.current=[ev.txt,..._lastBG].slice(0,6);
           /* [7.486.0] LA TELECRONACA SI PRESENTA, una volta, come in televisione. */
           if(!tcPresRef.current){tcPresRef.current=true;const _tc=telecronistiRef.current;
-            if(_tc)addCom("🎙️ "+_tc.em+": la telecronaca di "+_tc.v+", con "+_tc.t+" al commento tecnico.","#a5b4fc",nx);}
+            if(_tc)addCom("🎙️ "+_tc.em+": la telecronaca di "+_tc.v+", con "+_tc.t+" al commento tecnico.","#a5b4fc",nx);
+            /* [giro 872 · PO-1005] il patto con la curva entra nella cronaca: lo striscione per te, o i fischi e lo striscione contro */
+            try{const _pp=(typeof pattoInPartita872==="function")?pattoInPartita872(player,opponent&&opponent.id,context):null;
+              if(_pp&&_pp.str){const _t872=_pp.tipo==="pro"?"🧣 In curva lo striscione per "+player.name+": «"+_pp.str+"».":"📢 Fischi dalla curva per "+player.name+". Lo striscione dice: «"+_pp.str+"».";
+                addCom(_t872,_pp.tipo==="pro"?"#4ade80":"#f87171",nx);if(typeof window!=='undefined')(window.__CPM_COR872=window.__CPM_COR872||[]).push({k:"cronaca",t:_t872});}}catch(_e872){}}
           let _evName170=null;
           /* [giro 325 · PO-377 — IL MARCATORE LO DECIDE IL MOTORE, E TUTTE LE VOCI LO LEGGONO. Rosso __CPM_NO_G325]
              Misurato (marcatore-325, partite vere): quando la riga del gol nasce dal narratore del motore (narra870) il nome di chi
@@ -63145,6 +63227,9 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const rich238Ref=useRef(null);/* [giro 238 · PO-501] il richiamo arrivato durante la corsa, mostrato a corsa finita */
   /* [giro 238 · PO-496] durata dei premi del patto: cambiando club si perdono (premiPulisci238 toglie le voci di un altro club) */
   useEffect(()=>{try{if(!premiPulisci238(player))return;setPlayer(q=>{const o=premiPulisci238(q);return o?{...q,premiPatto227:o,log:["🔁 Nuovo club: i premi del patto col mister restano dove te li eri guadagnati.",...(q.log||[])].slice(0,60)}:q;});}catch(_e){}},[player.club&&player.club.id]);// eslint-disable-line
+  /* [giro 872 · PO-1005] il patto con la curva si chiude da solo appena il salvataggio dice com'e' andata (derby giocato, cambio club,
+     nuova stagione, risposta dopo la sconfitta): un punto solo per tutti i percorsi (Simula, partita dal vivo, Avanza). Idempotente. */
+  useEffect(()=>{try{if(typeof pattoVerdetto872!=="function"||!pattoVerdetto872(player))return;setPlayer(q=>pattoApplica872(q)||q);}catch(_e){}},[player.season,player.week,player.club&&player.club.id,(player.matchHistory||[]).length,player.patto872]);// eslint-disable-line
   /* [giro 409 · PO-675] il timbro d'arrivo nel club: un solo punto per tutti i percorsi che cambiano club.id. Cambiando club, un
      confronto col procuratore gia' in sospeso (maturato col club di prima) decade: la domanda era per un altro posto. */
   useEffect(()=>{try{if(!timbroArrivo409(player))return;setPlayer(q=>{const t=timbroArrivo409(q);if(!t)return q;
@@ -70148,6 +70233,27 @@ const getThisWeekMatchday=()=>{
           </div>
         </Card>);};
   _sc199.sponsor=(tab==="dashboard"&&_g335()&&_sponsorCard335(true))||null;
+  /* [giro 872 · PO-1005] IL PATTO CON LA CURVA: la richiesta (una volta a stagione) e, per il patto «curva», la risposta dopo la sconfitta. */
+  _sc199.patto=(tab==="dashboard"&&typeof pattoProposta872==="function"&&(()=>{
+        const sk=pattoSconfitta872(player),pr=sk?null:pattoProposta872(player);if(!sk&&!pr)return null;
+        const pt=player.patto872,capo=capoM872(sk?pt.capo:pr.capo);
+        const scegli=(r)=>setPlayer(p=>({...p,patto872:{...p.patto872,r}}));
+        return(
+        <Card data-cpm="patto872" style={{marginBottom:8,padding:"9px 12px"}}>
+          <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:2,marginBottom:6}}>🧣 {sk?"La curva ti aspetta":"Il patto con la curva"}</div>
+          <div style={{fontSize:FS.caption,color:TH.text,lineHeight:1.5,marginBottom:8}}>{sk
+            ?<>Sconfitta {sk.homeScore}-{sk.awayScore} con {sk.opponent||"gli avversari"}. Le luci si spengono, ma la curva è ancora lì. <strong>{capo}</strong>, il capo della curva, ti guarda: avevi promesso.</>
+            :<><strong>{capo}</strong>, il capo della curva, ti aspetta fuori dal centro sportivo: {pr.t}</>}</div>
+          <div style={{display:"flex",gap:8}}>
+            {sk?<>
+              <Btn data-cpm="patto872-si" v="outline" fw onClick={()=>scegli("si")}>🧣 Vado sotto la curva</Btn>
+              <Btn data-cpm="patto872-no" v="ghost" fw onClick={()=>scegli("no")}>Rientro negli spogliatoi</Btn>
+            </>:<>
+              <Btn data-cpm="patto872-prometto" v="outline" fw onClick={()=>setPlayer(p=>({...p,patto872:{s:p.season||1,w:p.week||1,k:pr.k,cid:pr.cid,cn:p.club?.n||"",capo:pr.capo,dw:pr.dw,dopp:pr.dopp,dn:pr.dn,stato:"attivo"},log:[`🤝 Patto con la curva: hai dato la tua parola a ${pr.capo}.`,...(p.log||[])].slice(0,60)}))}>🤝 Prometto</Btn>
+              <Btn data-cpm="patto872-no" v="ghost" fw onClick={()=>setPlayer(p=>({...p,patto872:{s:p.season||1,w:p.week||1,k:pr.k,cid:pr.cid,cn:p.club?.n||"",capo:pr.capo,stato:"rifiutato"},log:[`🧣 Niente promesse a ${pr.capo}: la curva prende nota, senza rancore.`,...(p.log||[])].slice(0,60)}))}>Non prometto niente</Btn>
+            </>}
+          </div>
+        </Card>);})())||null;
   /* [giro 484 · PO-711, PO «Deve essere in primo piano appena cambio squadra!»] la card della presentazione al club nuovo e' UNA
      funzione: col verde sta in CIMA alla Home (prima cosa sotto la testata, sopra «Da decidere», il tasto principale, la prossima
      partita e la scheda giocatore) finche' presentedClub non e' il club attuale; rosso __CPM_NO_G484 = dov'era (dopo forma/fiducia). */
@@ -70306,7 +70412,7 @@ const getThisWeekMatchday=()=>{
       {aperte>0&&!fine&&<div style={{fontSize:FS.caption,color:TH.muted,marginTop:4}}>Se fai scorrere le ore, un'offerta oltre la sua scadenza decade.</div>}
     </Modal>);};
   const _sc199ok={saga:(()=>{const sg=player.transferSaga;if(!sg||sg.delivered||sg.season!==(player.season||1))return false;const d=(player.week||1)-(sg.week||1);return (d===1&&!sg.tone)||d>=2;})(),
-    shooting:true,riconquista:true,allenamento:true,rinnovo:true,sponsor:true};
+    shooting:true,riconquista:true,allenamento:true,rinnovo:true,sponsor:true,patto:true};
   const _sc199N=Object.keys(_sc199ok).filter(k=>_sc199ok[k]&&_sc199[k]);
   /* [giro 335 · PO-615] «Sei svincolato» + «Da decidere» come un pezzo solo: col verde sta SOPRA il tasto principale, col rosso
      __CPM_NO_G335 dove l'aveva messo il giro 198/199 (sotto il tasto). _cimaN335 = c'e' qualcosa sopra il tasto. */
