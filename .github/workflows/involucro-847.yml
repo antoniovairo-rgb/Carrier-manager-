@@ -1,18 +1,15 @@
 name: Involucro sui guardiani con foto (giro 847)
-# [giro 847, PO-1080] Seguito del giro 840. Misura SOLO a mano (workflow_dispatch). Il trigger «push» sul ramo del giro serve solo alla
-# prima corsa, perche' il file non e' ancora su main: va tolto subito dopo (come al giro 840). Nessuna scrittura nel repo, niente sul treno.
+# [giro 847, PO-1080] Seguito del giro 840. Misura SOLO a mano (workflow_dispatch). Il trigger «push» sul ramo del giro e' servito solo alle
+# prime corse (il file non era su main) ed e' stato tolto. Nessuna scrittura nel repo, niente sul treno.
 #  - job «foto»: ogni guardiano con foto, senza e con l'involucro di CPM_CHROME (exec chrome --disable-gpu-compositing), un runner per braccio;
 #    i file di out/ (png/jpg/json) restano in artifact per il confronto pixel a pixel fra i due bracci.
-#  - job «bordo»: bordo-752 col compositing spento e la strozzatura BORDO752_STROZZA = 1 | 3 | 6, tre giri ciascuna.
+#  - job «bordo»: bordo-752 come lo gioca il treno (il guardiano spegne da se' il compositing), 5 giri, un runner ciascuno.
 on:
   workflow_dispatch:
     inputs:
       guardiani:
         description: 'guardiani con foto (separati da spazio)'
         default: ''
-  push:
-    branches: ['sviluppo/giro847-involucro-foto']
-    paths: ['.github/workflows/involucro-847.yml']
 permissions:
   contents: read
 jobs:

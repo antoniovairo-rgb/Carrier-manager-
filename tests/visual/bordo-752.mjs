@@ -37,7 +37,7 @@ if (!process.env.BORDO752_BRACCIO) {
     const T = d.tratti, cop = []; for (let i = 1; i < T.length; i++) { const a = T[i - 1], c = T[i]; if (a.mom === 50 && c.mom === 95 && a.n >= 20 && c.n >= 20) cop.push(c.fmed / a.fmed); }
     console.log(`  [${rosso ? 'rosso' : 'verde'}] strozza ${d.strozza || 1} · fotogramma per tratto (ms): ${d.tratti.map(t => (t.mom === 95 ? '▲' : '·') + t.fmed).join(' ')}`);
     /* [giro 847 PO-1080] COSA SI GIUDICA. Sul runner il fotogramma e' il tetto di rAF (16,7 ms) o il disegno software (110-390 ms senza l'opzione): il costo
-       del velo sparisce o affoga, e il rosso cadeva 5 volte su 8 (x1,37 · x1,15 · x1,29 · x1,21...). Si giudica quindi il COSTO PER FOTOGRAMMA: tempo di CPU di tutti i
+       del velo sparisce o affoga, e il braccio rosso NON cadeva 3 volte su 8 col compositing spento (x1,15 · x1,29 · x1,21 contro la soglia 1,3). Si giudica quindi il COSTO PER FOTOGRAMMA: tempo di CPU di tutti i
        processi del browser / fotogrammi disegnati (nei soli pezzetti da 0,5 s del gioco fluido), rapporto a coppie come prima. Le SOGLIE sono quelle di prima
        (V1 <= 1,15, rosso > 1,3), non abbassate. Il rapporto sul fotogramma resta stampato, informativo. Il browser parte con --disable-gpu-compositing (come il giro 840:
        fotogramma stabile al tetto, niente falsi rossi da carico); BORDO752_VECCHIO=1 torna al browser e al rapporto di prima. */
