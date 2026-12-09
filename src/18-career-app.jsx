@@ -1451,6 +1451,19 @@ const getThisWeekMatchday=()=>{
       &&!(false&&(0
       )))||null;
   };
+  /* [giro 876 · PO-1007, pezzo 1] IL MISTER A BORDO CAMPO PRIMA DEL BIG MATCH: all'arrivo in una settimana con una gara di peso >= 6 (bigMatch876,
+     src/16) il mister assegna UN compito (compito876) che resta nel salvataggio (player.compito876, additivo) finche' non lo leggi; la scena si apre
+     da sola quando nessun'altra finestra e' aperta. Una volta per settimana (stessa stagione+settimana = gia' assegnato). Sotto ?cpmtest=1 spento
+     salvo window.__CPM_BC876. Rosso window.__CPM_NO_G876. */
+  const _on876=()=>{try{return typeof bigMatch876==='function'&&_g876()&&!(_CPM_TEST&&!(typeof window!=='undefined'&&window.__CPM_BC876));}catch(_e){return false;}};
+  useEffect(()=>{try{
+    if(!_on876())return;
+    const c=player.compito876;if(c&&c.s===(player.season||1)&&c.w===(player.week||1))return;
+    if(player.weekLived)return;/* la settimana e' gia' stata vissuta: il momento e' passato */
+    const md=getThisWeekMatchday();if(!md||!bigMatch876(player,md))return;
+    const nc=compito876(player,md);if(!nc)return;
+    setPlayer(p=>{const q=p.compito876;if(q&&q.s===nc.s&&q.w===nc.w)return p;return{...p,compito876:nc,log:[`🎯 Il mister ti ha dato un compito per il big match${nc.opp?" contro "+nc.opp:""}: ${nc.breve.toLowerCase()}.`,...(p.log||[])].slice(0,60)};});
+  }catch(_e){}},[player.season,player.week]);// eslint-disable-line
   // [7.16.0 direttiva PO «dalla prima settimana non si può avanzare se non risolte tutte le interazioni:
   //   ritiro, presidente, conferenza con la stampa ecc» + «la prima settimana va GUIDATA, sfruttando il tasto
   //   Avanza e di volta in volta facendo comparire il box di interazione — deve esserci un WIZARD fatto bene»]
@@ -2279,6 +2292,8 @@ const getThisWeekMatchday=()=>{
       get:()=>({standings:(player.standings||[]).map(r=>({id:r.id||r.clubId,n:r.n||r.name,pts:r.pts||0})),/* [7.314.0] la probe del nome ex-club ha bisogno della classifica REALE (quella sintetica non sopravvive alla riconciliazione in migration) */season:player.season||1,week:player.week||1,lived:!!player.weekLived,screen,ovr:player.ovr,bank:player.bankBalance||0,academy24:player.academy24||null,beni24:player.beni24||[],coachTrust:player.coachTrust,legacy24:(function(){try{return{score:calcLegacyScore(player),pat:legacyPatrimonio24(player)};}catch(e){return null;}})(),invest24:player.invest24||null,investHist24:player.investHist24||[],popularity:player.popularity,logTop:(player.log||[]).slice(0,8),/* [7.990.0 F2] sonda accademia24 */injured:!!player.injured,goals:player.goals||0,matches:player.matches||0,club:player.club?.id,clubLg:player.club?.lg||null,standingsN:(player.standings||[]).length,gf:(player.standings||[]).reduce((a,t)=>a+(t.gf||0),0),ga:(player.standings||[]).reduce((a,t)=>a+(t.ga||0),0),contractDur:player.contract?.duration,/* [7.380.0 Procuratore] STATO DEL PROCURATORE nell'harness di carriera (test-only). Senza, il guardiano del CICLO DI VITA e' cieco: `get()` torna un riassunto fisso e `player()` non esiste, quindi la sonda leggeva un oggetto senza nessun campo dell'agente e concludeva «non accade mai» su un sistema che non stava nemmeno guardando. */ag:(function(){try{return{has:!!player.hasAgent,hint:(player.agentHint&&player.agentHint.due)||null,checkin:!!(player.agentCheckin&&player.agentCheckin.due),init:(player.agentInit&&player.agentInit.open)?player.agentInit.k:null,rapport:player.agent?player.agent.rapport:null,amb:player.agent?(player.agent.memory.amb||[]).slice():null,fee:(typeof agentHireFee==="function")?agentHireFee(player):null,bank:player.bankBalance||0};}catch(e){return null;}})(),vita:(function(){try{return{seen:Object.keys(player.vitaSeen||{}).length,ids:Object.keys(player.vitaSeen||{}),lastCat:player.vitaLastCat||null,next:player.vitaNext?player.vitaNext.id:null};}catch(e){return null;}})()/* [7.416.0] STATO VITA nell'harness (test-only): la stessa lezione del 7.380 — senza questo campo il guardiano del flusso reale legge un oggetto in cui il sistema non c'e' e conclude che il sistema non c'e' */}),
       festa251:(kind)=>{try{setTitleCeleb({kind:kind||"nation",name:"Coppa delle Nazioni",season:player.season||1,club:"Nazionale"});return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 23 PO-251] solo il guardiano festa-251: apre la festa del trofeo */
       forceOffer:()=>{try{const o=generateTransferOffer(player);if(o)setTransferOffer(o);return !!o;}catch(e){return "error:"+(e&&e.message);}},/* [24/09 POC] la sonda dell'offerta (situazione del club offerente) */
+      bordoCampo876:(forza)=>{try{const md=getThisWeekMatchday();if(!md)return "nessuna gara";if(!forza&&!bigMatch876(player,md))return false;const nc=compito876(player,md);if(!nc)return false;setPlayer(p=>({...p,compito876:nc}));return nc;}catch(e){return "error:"+(e&&e.message);}},/* [giro 876] solo collaudo: assegna il compito di questa settimana (forza = anche se non e' un big match) */
+      compito876:()=>{try{return player.compito876||null;}catch(e){return null;}},
       misterUfficio862:(tema)=>{try{const d=(COACH_DIALOGUES||[]).find(x=>x&&x.proactive&&(tema?x.ufficio===tema:!x.ufficio));if(!d)return false;setCoachModal({dialogue:d,chosen:null,proactive:true});return d.q;}catch(e){return "error:"+(e&&e.message);}},/* [giro 862] solo collaudo: apre il colloquio di un tema (null = uno qualunque, fuori dall'ufficio) */
       misterCerca249:()=>{try{const d=(COACH_DIALOGUES||[]).find(x=>x&&x.proactive);if(!d)return false;setCoachModal({dialogue:d,chosen:null,proactive:true});return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 249] solo collaudo: apre «Il mister ti cerca» (nel gioco esce a caso, 4% a settimana) */
       motivo249:()=>{try{return _saltaMotivo163();}catch(e){return "error:"+(e&&e.message);}},/* [giro 249] solo collaudo: il motivo del tasto della corsa */
@@ -8364,6 +8379,11 @@ const getThisWeekMatchday=()=>{
         </div>
       ),document.body);})()}
 
+      {/* [giro 876 · PO-1007] il mister a bordo campo nella settimana del big match: aspetta che ogni altra finestra sia chiusa */}
+      {_on876()&&player.compito876&&!player.compito876.visto&&player.compito876.s===(player.season||1)&&player.compito876.w===(player.week||1)
+        &&!(transferOffer||richiamo198||svinc198||negoModal||weekLiveModal||interviewModal||monthlyReviewModal||careerMomentModal||agentIntro||coachModal||showMatchPrompt)&&!_att354()&&(
+        <BordoCampo876 compito={player.compito876} club={player.club} coachName={player.coach?.name||"mister"} onOk={()=>setPlayer(p=>p.compito876?{...p,compito876:{...p.compito876,visto:true}}:p)}/>
+      )}
       {/* == Coach Dialogue Modal == */}
       {coachModal&&!coachModal.chosen&&!_att354()&&(
         <UfficioColloquio862 tema={ufficio862("mister",coachModal)} club={player.club} coachName={player.coach?.name||"mister"} width={420}>{/* [giro 862 · PO-976] i colloqui importanti nell'ufficio del mister; gli altri nella Modal standard (7.993.0) */}
