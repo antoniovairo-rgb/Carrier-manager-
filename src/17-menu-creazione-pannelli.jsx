@@ -3150,6 +3150,8 @@ function SocialProfilo853({player,setPlayer}){
       <span style={tit}>📱 I tuoi seguaci</span>
       <span data-cpm="seguaci853" className="cpm-num" style={{fontSize:FS.title,fontWeight:FW.black,color:TINTE.testo}}>{fmtSeguaci853(n)}</span>
     </div>
+    {(()=>{const sv=sponsorSeguaci859(player);if(!sv)return null;/* [giro 859 · PO-956] gli sponsor guardano i seguaci */
+      return(<div data-cpm="sponsor-profilo859" style={{fontSize:FS.small,color:TINTE.sec,overflowWrap:"anywhere"}}>💼 {sv.tipo==="offerta"?<>Gli sponsor guardano i tuoi seguaci: l'offerta di {sv.brand} vale <b className="cpm-num" style={{color:sv.f>=1?TINTE.verde:TINTE.giallo}}>{sv.f>=1?"+":"−"}{Math.round(Math.abs(sv.f-1)*100)}%</b> (vedi Home).</>:<>Con <b className="cpm-num" style={{color:TINTE.testo}}>{fmtSeguaci853(sv.ref)}</b> seguaci si apre l'offerta «{sv.label}».</>}</div>);})()}
     {q&&<div data-cpm="post-aperto853" style={riq}>
       <span style={{fontSize:FS.body,fontWeight:FW.bold,color:TINTE.testo}}>Scrivi un post sulla partita con {q.opp||"l'avversario"}{q.hs!=null?` (${q.hs}-${q.as})`:""}</span>
       <span style={{fontSize:FS.small,color:TINTE.sec}}>Che tono usi?</span>

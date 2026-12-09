@@ -8688,13 +8688,39 @@ const sponsorView=(p)=>{try{
   const declined=(p.sponsorDecl&&p.sponsorDecl.season===sn)?p.sponsorDecl.tier:null;
   const shift=p.agentStyle==="global"?6:0;/* §S5: l'agenzia global apre le porte prima */
   const _maxOwnedMin=Math.max(-1,..._SPON_TIERS.filter(x=>owned.has(x.k)).map(x=>x.min));/* [7.162.0 super-test ECO-F11] */
-  const t=_SPON_TIERS.find(t=>pop>=(t.min-shift)&&!owned.has(t.k)&&declined!==t.k&&t.min>=_maxOwnedMin/* mai una fascia SOTTO quella già firmata: il testimonial globale non firma col panificio locale */);
+  const _sg859=seguaciSponsor859(p);/* [giro 859 · PO-956] i seguaci aprono la fascia fino a 10 punti prima (0 col rosso) */
+  const t=_SPON_TIERS.find(t=>pop>=(t.min-shift-(_sg859?_sg859.anticipo:0))&&!owned.has(t.k)&&declined!==t.k&&t.min>=_maxOwnedMin/* mai una fascia SOTTO quella già firmata: il testimonial globale non firma col panificio locale */);
   if(!t)return null;
   const seed=hashStr((p.name||"x")+"_sp_"+t.k+"_"+Math.floor((sn-1)/3));
   const brand=t.brands[seed%t.brands.length];
-  const weekly=Math.round(t.wk*(0.9+((seed>>>3)%21)/100));/* [7.147.0] >>> (con segno il jitter poteva diventare negativo) */
-  return{tier:t.k,e:t.e,label:t.n,brand,weekly};
+  const weekly0=Math.round(t.wk*(0.9+((seed>>>3)%21)/100));/* [7.147.0] >>> (con segno il jitter poteva diventare negativo) */
+  if(!_sg859)return{tier:t.k,e:t.e,label:t.n,brand,weekly:weekly0};
+  const f=fattoreSeguaci859(_sg859.n,t);/* [giro 859] l'offerta guarda il contatore: fra x0,8 e x1,5 */
+  return{tier:t.k,e:t.e,label:t.n,brand,weekly:Math.round(weekly0*f),seg859:{n:_sg859.n,f,prima:pop<(t.min-shift)}};
 }catch(_e){return null;}};
+/* [giro 859 · PO-956 «I tuoi seguaci sui social», pezzo 2 di 2 — «gli sponsor guardano i seguaci nelle offerte»] le offerte di
+   sponsor personale (le quattro fasce qui sopra, marchi inventati gia' passati dall'audit del copyright) leggono il contatore del
+   giro 853. Due effetti, nient'altro: (1) ogni fascia ha i suoi «seguaci attesi» (quelli che il contatore darebbe a quella
+   popolarita', seguaciIniziali853 al minimo della fascia): con piu' seguaci la fascia si apre prima, fino a 10 punti di popolarita';
+   (2) il compenso settimanale dell'offerta va da x0,8 a x1,5 secondo la radice di seguaci/attesi. Un accordo gia' firmato non
+   cambia (il compenso resta quello della firma). Rosso __CPM_NO_G859 (o il rosso del 853, che toglie i seguaci) = le offerte di prima. */
+function _g859(){return !(typeof window!=='undefined'&&window.__CPM_NO_G859);}
+function seguaciAttesi859(t){return Math.round(300+t.min*t.min*30);}
+function fattoreSeguaci859(n,t){const r=Math.max(0,n)/seguaciAttesi859(t);return Math.round(clamp(Math.sqrt(r),0.8,1.5)*100)/100;}
+function seguaciSponsor859(p){try{
+  if(!_g859()||typeof _g853!=="function"||!_g853()||!p||!p.social||!(p.social.n>0))return null;
+  const n=p.social.n,pop=+p.popularity||0,eq=Math.sqrt(Math.max(0,n-300)/30);
+  return{n,anticipo:Math.round(clamp(eq-pop,0,10))};
+}catch(_e){return null;}}
+/* per il Profilo: cosa dicono i seguaci agli sponsor (offerta di adesso o prossima fascia) */
+function sponsorSeguaci859(p){try{
+  const sg=seguaciSponsor859(p);if(!sg||(p.proStatus||"u18")!=="pro")return null;
+  const sp=sponsorView(p);if(sp&&sp.seg859)return{tipo:"offerta",brand:sp.brand,label:sp.label,f:sp.seg859.f};
+  const owned=new Set((p.sponsors||[]).map(s=>s.tier));
+  const maxMin=Math.max(-1,..._SPON_TIERS.filter(x=>owned.has(x.k)).map(x=>x.min));
+  const nx=_SPON_TIERS.slice().reverse().find(t=>!owned.has(t.k)&&t.min>maxMin&&seguaciAttesi859(t)>sg.n);
+  return nx?{tipo:"prossima",label:nx.n,ref:seguaciAttesi859(nx)}:null;
+}catch(_e){return null;}}
 /* [PO-289 · giro 84, foto PO «e' un impulso finto, e' gestito dall'ufficio (rendilo credibile o elimina)»] UN IMPULSO NON PROMETTE
    QUELLO CHE L'UFFICIO GIA' GESTISCE: LO TOCCA. «Scuola calcio col tuo nome» non apriva l'Accademia dell'Ufficio (30.000 inventati,
    nessuno stato); la stessa cosa valeva per il mental coach / lo staff (nessun staff), la casa e l'auto (nessun bene, costi inventati) e lo
@@ -61044,6 +61070,8 @@ function SocialProfilo853({player,setPlayer}){
       <span style={tit}>📱 I tuoi seguaci</span>
       <span data-cpm="seguaci853" className="cpm-num" style={{fontSize:FS.title,fontWeight:FW.black,color:TINTE.testo}}>{fmtSeguaci853(n)}</span>
     </div>
+    {(()=>{const sv=sponsorSeguaci859(player);if(!sv)return null;/* [giro 859 · PO-956] gli sponsor guardano i seguaci */
+      return(<div data-cpm="sponsor-profilo859" style={{fontSize:FS.small,color:TINTE.sec,overflowWrap:"anywhere"}}>💼 {sv.tipo==="offerta"?<>Gli sponsor guardano i tuoi seguaci: l'offerta di {sv.brand} vale <b className="cpm-num" style={{color:sv.f>=1?TINTE.verde:TINTE.giallo}}>{sv.f>=1?"+":"−"}{Math.round(Math.abs(sv.f-1)*100)}%</b> (vedi Home).</>:<>Con <b className="cpm-num" style={{color:TINTE.testo}}>{fmtSeguaci853(sv.ref)}</b> seguaci si apre l'offerta «{sv.label}».</>}</div>);})()}
     {q&&<div data-cpm="post-aperto853" style={riq}>
       <span style={{fontSize:FS.body,fontWeight:FW.bold,color:TINTE.testo}}>Scrivi un post sulla partita con {q.opp||"l'avversario"}{q.hs!=null?` (${q.hs}-${q.as})`:""}</span>
       <span style={{fontSize:FS.small,color:TINTE.sec}}>Che tono usi?</span>
@@ -68601,6 +68629,7 @@ const getThisWeekMatchday=()=>{
         <Card data-cpm="sponsor335" momentoAperto={aperto} momento={`Offerta di sponsor · ${sp.brand}`}/* [7.999.49 parte A] era un secondo «Il tuo procuratore»: il titolo ora dice cosa c'e' dentro */ momentoInk={_n30("#fff",undefined)} /* [G10 · 7.964] fisarmonica: il momento si apre al tocco (Dashboard 2718 px, 51 % in riquadri narrativi) */ style={{marginBottom:8,padding:"9px 12px",background:_n30("linear-gradient(150deg,#101b2a,#14243a)",TH.card),border:_n30("1px solid #2a4a7a","1px solid "+TH.cardBorder)}}>
           <div style={{fontSize:FS.caption,color:_n30("#93c5fd",semTesto945("#93c5fd")),textTransform:"uppercase",letterSpacing:2,marginBottom:6}}>{sp.e} Sponsor — nuova offerta</div>
           <div style={{fontSize:FS.caption,color:_n30("rgba(255,255,255,0.85)",TH.muted),lineHeight:1.5,marginBottom:8}}><strong>{sp.brand}</strong> ti propone un contratto da <strong>{sp.label}</strong>: {_eur49(sp.weekly)} a settimana. {player.agentStyle==="global"?"Il tuo procuratore global ha aperto la porta prima del previsto.":"Il tuo nome comincia a valere fuori dal campo."}</div>
+          {sp.seg859&&<div data-cpm="sponsor-seguaci859" style={{fontSize:FS.caption,color:_n30("rgba(255,255,255,0.85)",TH.muted),lineHeight:1.5,marginBottom:8}}>📱 Guardano i tuoi <strong className="cpm-num">{fmtSeguaci853(sp.seg859.n)}</strong> seguaci{sp.seg859.f!==1?<>: offerta <strong className="cpm-num">{sp.seg859.f>1?"+":"−"}{Math.round(Math.abs(sp.seg859.f-1)*100)}%</strong></>:null}.{sp.seg859.prima?" Ti cercano prima del previsto.":""}</div>}{/* [giro 859 · PO-956] l'offerta dice quanto pesano i seguaci */}
           <div style={{display:"flex",gap:8}}>
             <Btn v="outline" fw onClick={()=>setPlayer(p=>({...p,sponsors:[...(p.sponsors||[]),{tier:sp.tier,brand:sp.brand,weekly:sp.weekly,season:p.season||1}],...ledgerPush(p,{t:"sponsor",who:sp.brand,what:`accordo ${sp.label} da ${sp.weekly}€/settimana`}),log:[`${sp.e} Accordo con ${sp.brand} (${sp.label}): +${sp.weekly.toLocaleString("it-IT")}€/settimana.`,...(p.log||[])].slice(0,60)}))}>✍️ Firmo l’accordo</Btn>
             <Btn v="ghost" fw onClick={()=>setPlayer(p=>({...p,sponsorDecl:{tier:sp.tier,season:p.season||1},log:[`💬 Offerta di ${sp.brand} declinata: ora conta solo il campo.`,...(p.log||[])].slice(0,60)}))}>Non ora</Btn>
