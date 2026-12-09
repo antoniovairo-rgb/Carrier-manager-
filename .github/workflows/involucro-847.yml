@@ -1,0 +1,130 @@
+name: Involucro sui guardiani con foto (giro 847)
+# [giro 847, PO-1080] Seguito del giro 840. Misura SOLO a mano (workflow_dispatch). Il trigger «push» sul ramo del giro e' servito solo alle
+# prime corse (il file non era su main) ed e' stato tolto. Nessuna scrittura nel repo, niente sul treno.
+#  - job «foto»: ogni guardiano con foto, senza e con l'involucro di CPM_CHROME (exec chrome --disable-gpu-compositing), un runner per braccio;
+#    i file di out/ (png/jpg/json) restano in artifact per il confronto pixel a pixel fra i due bracci.
+#  - job «bordo»: bordo-752 come lo gioca il treno (il guardiano spegne da se' il compositing), 5 giri, un runner ciascuno.
+on:
+  workflow_dispatch:
+    inputs:
+      guardiani:
+        description: 'guardiani con foto (separati da spazio)'
+        default: ''
+permissions:
+  contents: read
+jobs:
+  piano:
+    runs-on: ubuntu-latest
+    outputs:
+      elenco: ${{ steps.p.outputs.elenco }}
+    steps:
+      - id: p
+        run: |
+          g='${{ inputs.guardiani }}'
+          if [ -z "$g" ]; then echo 'elenco=[]' >> "$GITHUB_OUTPUT"; else echo "elenco=$(printf '%s\n' $g | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"; fi
+  foto:
+    needs: piano
+    if: needs.piano.outputs.elenco != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        guardiano: ${{ fromJson(needs.piano.outputs.elenco) }}
+        braccio: [senza, con]
+    name: foto ${{ matrix.guardiano }} · ${{ matrix.braccio }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dipendenze di tests/visual
+        working-directory: tests/visual
+        run: npm install --no-audit --no-fund
+      - name: Chromium (e involucro per il braccio «con»)
+        working-directory: tests/visual
+        run: |
+          npx playwright install --with-deps chromium
+          chrome=$(node -e "import('playwright').then(m=>console.log(m.chromium.executablePath()))")
+          test -x "$chrome"
+          if [ "${{ matrix.braccio }}" = "con" ]; then
+            printf '#!/bin/sh\nexec "%s" --disable-gpu-compositing "$@"\n' "$chrome" > "$RUNNER_TEMP/chrome-847.sh"
+            chmod +x "$RUNNER_TEMP/chrome-847.sh"
+            echo "CPM_CHROME=$RUNNER_TEMP/chrome-847.sh" >> "$GITHUB_ENV"
+          else
+            echo "CPM_CHROME=$chrome" >> "$GITHUB_ENV"
+          fi
+      - name: Guardiano
+        working-directory: tests/visual
+        run: |
+          t0=$(date +%s)
+          set +e; npm run "${{ matrix.guardiano }}" > ../../out.txt 2>&1; rc=$?; set -e
+          t1=$(date +%s)
+          echo "M847 guardiano=${{ matrix.guardiano }} braccio=${{ matrix.braccio }} esito=$rc secondi=$((t1-t0))" | tee ../../m847.txt
+          grep -E "✓|✗|✅|❌|VERDE|ROSSO|NON GIUDICATO|PASS|FAIL" ../../out.txt | tail -25 | cut -c1-400 | tee -a ../../m847.txt
+          echo '--- coda dell uscita ---'; tail -n 30 ../../out.txt | cut -c1-400
+          { echo '### ${{ matrix.guardiano }} · ${{ matrix.braccio }}'; echo '```'; cat ../../m847.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-${{ matrix.guardiano }}-${{ matrix.braccio }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            m847.txt
+            out.txt
+            tests/visual/out/**/*.png
+            tests/visual/out/**/*.jpg
+            tests/visual/out/**/*.json
+  bordo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        braccio: [senza]
+        giro: [1, 2, 3, 4, 5]
+    name: bordo-752 ${{ matrix.braccio }} #${{ matrix.giro }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dipendenze di tests/visual
+        working-directory: tests/visual
+        run: npm install --no-audit --no-fund
+      - name: Chromium e involucro
+        working-directory: tests/visual
+        run: |
+          npx playwright install --with-deps chromium
+          chrome=$(node -e "import('playwright').then(m=>console.log(m.chromium.executablePath()))")
+          if [ "${{ matrix.braccio }}" = "con" ]; then
+            printf '#!/bin/sh\nexec "%s" --disable-gpu-compositing "$@"\n' "$chrome" > "$RUNNER_TEMP/chrome-847.sh"
+            chmod +x "$RUNNER_TEMP/chrome-847.sh"
+            echo "CPM_CHROME=$RUNNER_TEMP/chrome-847.sh" >> "$GITHUB_ENV"
+          else
+            echo "CPM_CHROME=$chrome" >> "$GITHUB_ENV"
+          fi
+          nproc
+      - name: bordo-752
+        working-directory: tests/visual
+        run: |
+          t0=$(date +%s)
+          set +e; npm run bordo-752 > ../../out.txt 2>&1; rc=$?; set -e
+          t1=$(date +%s)
+          echo "M847 bordo-752 braccio=${{ matrix.braccio }} giro=${{ matrix.giro }} esito=$rc secondi=$((t1-t0))" | tee ../../m847.txt
+          grep -E "✓|✗|✅|❌|\[verde\]|\[rosso\]" ../../out.txt | cut -c1-600 | tee -a ../../m847.txt
+          { echo '### bordo-752 · ${{ matrix.braccio }} #${{ matrix.giro }}'; echo '```'; cat ../../m847.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bordo-${{ matrix.braccio }}-${{ matrix.giro }}
+          retention-days: 7
+          path: |
+            m847.txt
+            out.txt
+            tests/visual/out/bordo-752*.json
