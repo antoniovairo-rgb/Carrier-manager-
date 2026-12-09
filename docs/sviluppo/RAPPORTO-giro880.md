@@ -43,8 +43,10 @@ e del muro della curva senza patto; tunnel e bordo campo.
 - `mappa-unica`: verde col verde, rosso con la mappa vecchia. `test:logic`: 51 pass · 0 fail.
 - `tunnel-245`: in locale oltre 9 minuti (tetto della chiamata), non concluso: lasciato al treno su GitHub.
 - Trenino automatico del giro (corsa 48216455352): **non giudicato**, «nessun posto libero (treno in corsa)»: 0 verdi, 0 rossi.
-- Treno avviato a mano (corsa 48216463977, `rilascio=no`, elenco folla-499 partita-vera tunnel-245 patto-872 patto-880): **in coda**
-  dietro il treno in corsa al momento del commit. Esito non ancora disponibile: non posso confermarlo finché non gira.
+- Treno avviato a mano (corsa 48216463977, `rilascio=no`, elenco folla-499 partita-vera tunnel-245 patto-872 patto-880): **annullato
+  senza girare** (GitHub tiene una sola corsa in attesa per gruppo: una corsa più nuova l'ha sostituita). Non l'ho rilanciato: alle
+  04:16 UTC in attesa c'era una corsa su main, e rilanciare l'avrebbe annullata. folla-499, partita-vera, tunnel-245 e patto-872
+  restano **non giudicati** su questo ramo: li deve girare il treno all'unione.
 - Catena completa (gate 14/14 ecc.): non girata nella sessione; la fa il trenino del rilascio.
 
 ## Foto (412 px, nome di prova, nessuna figurina)
