@@ -3197,6 +3197,8 @@ function migratePlayer(player){
      seconda partita: campo additivo e idempotente (assente o non valido -> null = nessuna memoria, si passa dalla pre-partita come prima).
      Nessun bump di SAVE_VERSION. */
   if(!('modoPartita903' in newP)||(newP.modoPartita903!==null&&!["intera","salta","solo"].includes(newP.modoPartita903))){newP={...newP,modoPartita903:null};changed=true;}
+  /* [giro 911 PO-598] stato fisico della rosa: additivo e idempotente, nessun bump (rosso __CPM_NO_G911) */
+  try{const _sr911=allineaStatoRosa911(newP);if(_sr911){newP=_sr911;changed=true;}}catch(_e911){}
   return {player:newP,changed};
 }
 if(typeof window!=='undefined'){window.__CPM_MIGRATE=migratePlayer;}
