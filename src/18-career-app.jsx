@@ -2236,7 +2236,8 @@ const getThisWeekMatchday=()=>{
         const cap=((player.teammates||[]).find(t=>t&&t.archetype==="capitano")||{}).name||"Il capitano";
         const ros=(function(){try{return generateTeamRoster(player.club||{},player.season||1)||[];}catch(e){return[];}})();
         const yg=((ros.find(r=>r&&/under|jolly/i.test(r.role||""))||{}).name)||"Il ragazzo";
-        const d=id==="capitano"?{cap}:id==="erede"?{yg}:{club:(player.club&&player.club.n)||"il club"};
+        const d=id==="capitano"?{cap}:id==="erede"?{yg}:id==="spogliatoio"?spogliatoio871(player):{club:(player.club&&player.club.n)||"il club"};
+        if(!d)return "error:nessun senatore";/* [giro 871] spogliatoio: i senatori vengono dalla rosa vera, nessun ripiego inventato */
         setPlayer(q=>({...q,sagas:{...(q.sagas||{}),[id]:{s:q.season||1,st:0,w:q.week||1,ch:[],d}}}));return true;
       }catch(e){return "error:"+(e&&e.message);}},
       patch:(o)=>{try{setPlayer(p=>({...p,...(o||{})}));return true;}catch(e){return "error:"+(e&&e.message);}},/* [7.303.0] iniezione di stato per le probe (test-only): evita il reload, che l'addInitScript sovrascriverebbe *//* [7.303.0] la probe pres-gk-kit deve poter pescare il PORTIERE vero della rosa *//* [7.297.0] la probe verifica CHI viene chiamato sul prato *//* [7.293.0] la probe stagione-trasferimento deve poter aprire il sotto-tab Coppe: le voci di nav non sono <button> *//* [7.262.0] la probe pro-offers-stable deve poter raggiungere la schermata delle offerte pro senza attraversare due stagioni U18 */
@@ -3106,6 +3107,53 @@ const getThisWeekMatchday=()=>{
           :ch[2]==="scadenza"?`Nessuna firma. A giugno sarai libero — e da domani ogni partita sarà un provino davanti a tutti.`
           :`Hai chiesto di andare via. La società non l'ha presa bene, ma almeno adesso le carte sono scoperte.`}
      ]},
+    /* ── LO SPOGLIATOIO DIVISO (giro 871 · PO-1004, pezzo 1) ──────────────────────────────────────────
+       Due senatori (nome, ruolo e anni nel club dalla rosa vera, senatori871 in src/09) si scontrano su rigori, fascia o
+       punizioni. Stai con uno, con l'altro, o fai da mediatore. Quattro episodi a una settimana l'uno dall'altro: la
+       spaccatura costa intesa SUBITO e rientra in parte all'ultimo episodio (l'effetto dura le settimane della storia);
+       la fiducia del mister premia chi prende la parola. Chi perde (perdente871) e' il seme del pezzo 2 (gennaio).
+       Rosso window.__CPM_NO_G871: l'arco non esiste. */
+    ...(_no871()?[]:[{id:"spogliatoio",lbl:"Lo spogliatoio",e:"⚔️",c1:"#1f0b0b",c2:"#3b1212",ac:"#f87171",
+     trigger:(p)=>{
+       if((p.proStatus||"u18")!=="pro"||p.loan)return null;
+       const wk=p.week||1,sn=p.season||1;if(wk<5||wk>13)return null;/* finisce entro la 16a: il mercato di gennaio resta al pezzo 2 */
+       const sm=seme871(p.club,sn);if(!sm.on)return null;/* ~1 stagione su 3, seme rimescolato (src/09) */
+       if(wk!==sm.week)return null;                    /* settimana fissa per quella stagione (5-13) */
+       return spogliatoio871(p);},
+     eps:[
+       {gap:0,t:(d)=>`${d.a} contro ${d.b}`,
+        b:(p,d)=>{const an=(y)=>y<=1?"al primo anno":`qui da ${y} stagioni`;
+          const T=d.tema==="rigori"?`chi batte i rigori. ${d.a} dice che il dischetto è suo da anni, ${d.b} gli ricorda l'ultimo che ha sbagliato`
+            :d.tema==="fascia"?`chi porta la fascia quando il capitano non gioca. ${d.a} rivendica l'anzianità, ${d.b} dice che in campo a parlare è lui`
+            :`chi calcia le punizioni dal limite. ${d.a} non molla il pallone, ${d.b} glielo strappa di mano`;
+          return `${d.a} (${String(d.ra).toLowerCase()}, ${an(d.ya)}) e ${d.b} (${String(d.rb).toLowerCase()}, ${an(d.yb)}) si affrontano a fine allenamento: ${T}. Volano parole grosse, e lo spogliatoio si gira verso di te.`;},
+        ch:(p,d)=>[{l:`🤝 Stai con ${d.a}`,k:"a",fx:(q)=>({teamChemistry:clamp((q.teamChemistry||60)-4,0,100),coachTrust:clamp((q.coachTrust||60)+1,0,100),morale:clamp((q.morale||70)+1,0,100)})},
+            {l:`🤝 Stai con ${d.b}`,k:"b",fx:(q)=>({teamChemistry:clamp((q.teamChemistry||60)-4,0,100),coachTrust:clamp((q.coachTrust||60)+1,0,100),morale:clamp((q.morale||70)+1,0,100)})},
+            {l:"🕊️ Fai da mediatore",k:"medio",fx:(q)=>({teamChemistry:clamp((q.teamChemistry||60)+1,0,100),coachTrust:clamp((q.coachTrust||60)+2,0,100)})}]},
+       {gap:1,t:()=>"Due tavoli a pranzo",
+        b:(p,d,ch)=>{const X=ch[0]==="a"?d.a:d.b,Y=ch[0]==="a"?d.b:d.a;
+          return ch[0]==="medio"
+          ?`Hai provato a tenerli insieme, ma nessuno dei due si fida del tutto: ${d.a} dice che stai con ${d.b}, ${d.b} dice il contrario. In allenamento i passaggi fra i due gruppi arrivano un attimo in ritardo.`
+          :`Da quando hai preso posizione per ${X}, il gruppo di ${Y} a pranzo si siede a un altro tavolo. In allenamento i passaggi fra le due metà arrivano un attimo in ritardo.`;},
+        ch:(p,d,ch)=>[{l:"🧱 Tieni la tua linea",k:"linea",fx:(q)=>ch[0]==="medio"?{teamChemistry:clamp((q.teamChemistry||60)-1,0,100),coachTrust:clamp((q.coachTrust||60)+1,0,100)}:{teamChemistry:clamp((q.teamChemistry||60)-2,0,100),morale:clamp((q.morale||70)+1,0,100)}},
+            {l:"🍝 Inviti tutti a cena",k:"cena",fx:(q)=>({teamChemistry:clamp((q.teamChemistry||60)+3,0,100),morale:clamp((q.morale||70)+1,0,100)})}]},
+       {gap:1,t:()=>"Il mister decide",
+        b:(p,d)=>`${(p.coach&&p.coach.name)||"Il mister"} chiama ${d.a} e ${d.b} nel suo ufficio, poi chiama te: «Tu ci sei dentro. Dimmi come la vedi, e poi chiudiamo questa storia.»`,
+        ch:(p,d,ch)=>[{l:"🗣️ Parli chiaro davanti a tutti",k:"parlo",fx:(q)=>({coachTrust:clamp((q.coachTrust||60)+3,0,100),teamChemistry:clamp((q.teamChemistry||60)+(ch[0]==="medio"?2:-1),0,100)})},
+            {l:"🤐 «Decida lei, mister»",k:"taccio",fx:(q)=>({coachTrust:clamp((q.coachTrust||60)+1,0,100)})}]},
+       {gap:1,t:()=>"Dopo la tempesta",
+        b:(p,d,ch)=>{const L=perdente871(d,ch),W=L===d.a?d.b:d.a;
+          const k=d.tema==="rigori"?"il dischetto":d.tema==="fascia"?"la fascia":"le punizioni";
+          return ch[0]==="medio"&&ch[2]==="parlo"
+          ?`Alla fine un accordo c'è: ${k} restano a ${W}, ma ${L} avrà la sua occasione. Lo hai costruito tu, e lo sanno tutti. ${L} ha stretto la mano, a denti stretti.`
+          :`Il mister ha deciso: ${k} restano a ${W}. ${L} ha incassato senza dire una parola, ma in allenamento lo vedi lavorare in disparte.`;},
+        ch:[{l:"📖 Chiudi il capitolo",k:"fine",fx:(q,d,ch)=>{const side=ch[0]==="a"||ch[0]==="b",L=perdente871(d,ch),mio=side?(ch[0]==="a"?d.a:d.b):null;
+              return{teamChemistry:clamp((q.teamChemistry||60)+(side?3:2),0,100),morale:clamp((q.morale||70)+(side?(mio===L?-2:2):1),0,100)};}}],
+        end:(p,d,ch)=>{const L=perdente871(d,ch),side=ch[0]==="a"||ch[0]==="b",mio=side?(ch[0]==="a"?d.a:d.b):null;
+          return !side?`Hai tenuto insieme lo spogliatoio. ${L} però non ha dimenticato: lo si vedrà a gennaio.`
+            :mio===L?`Hai scelto ${mio} e ${mio} ha perso. Lo spogliatoio si ricuce, ma per un po' sarai «quello che stava con lui».`
+            :`Hai scelto ${mio} e ${mio} ha vinto. ${L} non ti saluta più come prima: lo si vedrà a gennaio.`;}}
+     ]}]),
   ];
   /* la saga VISIBILE questa settimana: quella gia' in corso col suo episodio maturo, altrimenti la
      prima che si accende dai fatti. Mai due insieme (budget d'attenzione della dashboard). */

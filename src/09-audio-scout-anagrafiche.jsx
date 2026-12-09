@@ -1507,6 +1507,37 @@ function generateTeamRoster(club,season){
     if(_mod112&&i<=10)return{name:`${_fn} ${_ln}`,role,ln:i===0?0:_q112.ln};
     return{name:`${_fn} ${_ln}`,role};}).map((q,i,a)=>{if(_noMaglie()||!q)return q;const M=maglie600(club,ss,null,a);return M?{...q,num:M[i]}:q;});
 }
+/* [giro 871 · PO-1004 «Lo spogliatoio diviso», pezzo 1] I DUE SENATORI. Gli anni nel club non sono un numero inventato: vengono
+   dalla stessa regola della rosa (generateTeamRoster). Lo slot i cambia titolare quando cambia la «generazione»
+   floor((stagione+fase)/7): chi c'e' oggi e' arrivato nella prima stagione della sua generazione, quindi e' al suo
+   ((stagione+fase) mod 7)+1-esimo anno. Senatori = i due titolari di movimento (slot 1-10) con piu' anni, almeno 3 a testa;
+   a parita' decide il seme del club. Il tema dello scontro (rigori · fascia quando il capitano non gioca · punizioni) e' seminato
+   su club+stagione e non e' mai qualcosa che il giocatore ha gia' (fascia se e' capitano, rigori/punizioni se li batte lui).
+   Nulla nel salvataggio oltre ai dati della saga (p.sagas.spogliatoio.d). Rosso window.__CPM_NO_G871: la storia non esiste. */
+function _no871(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G871;}catch(_e){return false;}}
+/* il seme di stagione passa da un rimescolatore: hashStr (djb2) cambia solo i bit bassi fra «…|3» e «…|4», e h%100 restava
+   nella stessa decina per tutte le stagioni di un club (misurato: FC Merseyside 38-63 dalla 2a alla 14a, la storia non partiva mai) */
+function _mix871(x){x=(x>>>0);x^=x>>>16;x=Math.imul(x,0x7feb352d);x^=x>>>15;x=Math.imul(x,0x846ca68b);x^=x>>>16;return x>>>0;}
+function seme871(club,season){const h=_mix871(hashStr(((club&&club.id)||"x")+"|spogliatoio871|"+(season||1)));return{on:h%100<34,week:5+(h>>>8)%9};}
+function anniClub871(club,season,i){const ss=Math.max(1,season||1);const ph=Math.abs(hashStr((club?.id||"x")+"_ph_"+i))%7;return ((ss+ph)%7)+1;}
+function senatori871(club,season){try{
+  const ros=generateTeamRoster(club||{},season||1)||[];const out=[];
+  for(let i=1;i<=10&&i<ros.length;i++){const r=ros[i];if(!r||!r.name)continue;out.push({nome:r.name,ruolo:r.role||"Titolare",anni:anniClub871(club,season,i),slot:i,t:Math.abs(hashStr((club?.id||"x")+"|sen871|"+r.name))});}
+  out.sort((a,b)=>(b.anni-a.anni)||(a.t-b.t));
+  if(out.length<2||out[1].anni<3)return null;
+  return[out[0],out[1]];}catch(_e){return null;}}
+function spogliatoio871(p){try{
+  if(!p||!p.club)return null;const sn=p.season||1;const S=senatori871(p.club,sn);if(!S)return null;
+  const ha=(id)=>(typeof haPremio227==="function")?!!haPremio227(p,id):false;
+  const temi=[];if(!ha("rig"))temi.push("rigori");if(!p.isCaptain)temi.push("fascia");if(!ha("piaz"))temi.push("punizioni");
+  if(!temi.length)return null;
+  const h=_mix871(hashStr(((p.club&&p.club.id)||"x")+"|tema871|"+sn));
+  return{a:S[0].nome,ra:S[0].ruolo,ya:S[0].anni,b:S[1].nome,rb:S[1].ruolo,yb:S[1].anni,tema:temi[h%temi.length]};}catch(_e){return null;}}
+/* chi esce sconfitto dallo scontro (per il pezzo 2: a gennaio puo' chiedere la cessione). Deriva SOLO da dati salvati (d + scelte):
+   hai preso posizione E hai parlato davanti a tutti → vince chi hai sostenuto; altrimenti il mister decide per anzianita' (vince a). */
+function perdente871(d,ch){try{if(!d||!ch||ch.length<3)return null;const side=ch[0]==="a"||ch[0]==="b"?ch[0]:null;
+  const vince=(side&&ch[2]==="parlo")?side:"a";return vince==="a"?d.b:d.a;}catch(_e){return null;}}
+if(typeof window!=='undefined'){try{window.__CPM_SPOGLIATOIO871={seme:seme871,senatori:senatori871,anni:anniClub871,dati:spogliatoio871,perdente:perdente871};}catch(_e){}}
 /* [giro 639 PO-823 · Antonio 05/12 «i numeri dei giocatori delle squadre devono essere personalizzati, non devono andare sempre
    dall'1 all'11»] MISURATO: formazioni (src/13 withNums), campo 2D (src/15, progressivo per squadra), pagelle (_uomo918: i+1),
    maglie 3D (src/12, _hN/_aN progressivi) e scheda Club (1..23 in fila) numeravano TUTTI i titolari 1-11 per posizione, uguali
