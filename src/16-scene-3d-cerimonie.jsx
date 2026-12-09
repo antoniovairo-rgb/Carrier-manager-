@@ -6337,7 +6337,14 @@ const GAV887={sx:0.34,sz:-1.63,posa:'rohr-standing-clapping',sc:1.1,dietro:0.5,v
    Rosso window.__CPM_NO_G930 = la camera del giro 887. Guardiano npm run gavettone-930. */
 function _g930(){try{return _g887()&&_g895()&&!(typeof window!=='undefined'&&window.__CPM_NO_G930);}catch(_e){return true;}}
 const CAM930={p:[0.85,2.4,1.3],g:[0.15,-0.05,-1.35]};/* stessa linea del giro 887 (davanti, nessun ballerino in mezzo) ma 0,7 m piu' in alto e lo sguardo in giu': la bocca del secchio sale sopra la testa nel quadro */
-const CR930={c:0.11,r:0.13,top:0.22};/* il cranio rispetto all'osso head (m): centro, raggio, cima (misurati sui vertici deformati: capelli a hy+0,23) */
+const CR930={c:0.11,r:0.13,top:0.22};/* [giro 931 · PO-1128 «alzare la presa del secchio perche' si veda la colonna d'acqua»] misurato sulle ossa: col braccio tutto in alto le mani di chi porta il
+   secchio arrivano a 1,97 m e la cima del cranio del marcatore sta a 1,98-2,00 m: versando, il bordo basso della bocca restava 13-21 cm SOTTO la cima e fra bocca e testa non c'era
+   nemmeno una goccia. In piedi il secchio non puo' stare sopra la testa (scelta di Antonio 09/12 08:39: «Punte dei piedi e acqua lanciata»): chi porta il secchio sale sulle punte
+   mentre lo alza (talloni su, la suola resta a terra) e versa con uno SLANCIO: l'acqua sale sopra la testa e ricade sulla cima del cranio.
+   lift = quanto sale la caviglia (m, per 1,8 m d'altezza) · fi = la piega del piede (rad) · ap = l'apice del getto sopra l'osso head (era 0,32). Solo banco: window.__CPM_P931.
+   Rosso window.__CPM_NO_G931 = il giro 930. Guardiano npm run gavettone-931. */
+const _g931=()=>{try{return _g930()&&!(typeof window!=='undefined'&&window.__CPM_NO_G931);}catch(_e){return true;}};
+const P931D={lift:0.075,fi:0.37,ap:0.7};const P931=()=>{try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_P931)return Object.assign({},P931D,window.__CPM_P931);}catch(_e){}return P931D;};/* il cranio rispetto all'osso head (m): centro, raggio, cima (misurati sui vertici deformati: capelli a hy+0,23) */
 const cam930=()=>{try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_CAM930)return window.__CPM_CAM930;}catch(_e){}return CAM930;};
 const mezza887=(yp)=>(_g895()&&yp!=null)?(0.13+0.04*Math.min(1,Math.max(0,(yp+0.14)/0.28)))*GAV887.sc+0.035:0.17*GAV887.sc+0.06;/* meta' distanza fra i polsi: parete del secchio ALLA QUOTA DELLA PRESA + palmo [giro 895] (prima: il bordo in alto, 0,17, anche con le mani vicino al fondo, 0,13: polsi 7-9 cm fuori dalla parete) */
 /* [giro 895 · PO-1104 «la posa di chi porta il secchio» + PO-1103 «l'acqua a getto continuo»] Rosso window.__CPM_NO_G895 = la posa e le gocce del giro 893. Guardiano npm run gavettone-895. */
@@ -6525,7 +6532,7 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
     }).catch(e=>{G.errore='caricamento: '+String(e&&e.message||e).slice(0,80);});
     /* la suola a terra (giro 366: il bacino della clip e' inchiodato, seduti salgono i piedi) */
     const _v=new T.Vector3();
-    const terra=(u)=>{const fl=u.B.foot_l,fr=u.B.foot_r;if(!fl||!fr)return;u.av.updateMatrixWorld(true);const y=Math.min(fl.getWorldPosition(_v).y,fr.getWorldPosition(_v).y);const d=u.suola-y;u.av.position.y+=d;
+    const terra=(u)=>{const fl=u.B.foot_l,fr=u.B.foot_r;if(!fl||!fr)return;u.av.updateMatrixWorld(true);const y=Math.min(fl.getWorldPosition(_v).y,fr.getWorldPosition(_v).y);const d=u.suola+(u.punte931||0)-y;/* [giro 931] sulle punte la caviglia sta piu' in alto */u.av.position.y+=d;
       const tn=performance.now();if(u.nT>3&&u.tT){const v=Math.abs(d)/Math.max(0.016,(tn-u.tT)/1000);if(v>G.piedi.max)G.piedi.max=+v.toFixed(2);if(v>1.5)G.piedi.n++;}u.nT=(u.nT|0)+1;u.tT=tn;};/* testimone: velocita' della correzione (m/s d'orologio, mai per fotogramma: velocita' x intervallo); oltre 1,5 m/s il corpo salterebbe */
     /* [giro 882] un fotogramma della festa: secchio alzato e rovesciato, acqua che cade sul marcatore, mister che ride, corpi inchiodati al loro punto */
     const _m893=new T.Matrix4(),_p893=new T.Vector3(),_s893=new T.Vector3(),_d893=new T.Vector3(),_c893=new T.Vector3(),_r893=new T.Vector3();/* [giro 893] riusati a ogni fotogramma */
@@ -6560,6 +6567,8 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
       if(u&&typeof _ossa23==='function'){const B=_ossa23(u.av),ry=u.av.rotation.y,c=curva887(s);
         if(s>=GAV887.lascia&&!S.balla887){S.balla887=true;suona(u,DANZE882[1],{t:R(561)*2,vel:0.9,sfuma:0.35});}/* posato il secchio, torna a ballare */
         u.av.updateMatrixWorld(true);piega887(u.B.spine_01,ry,c.lean*0.5);piega887(B.spine_03,ry,c.lean*0.5);
+        if(_g931()){const P1=P931(),kp=sm882((s-GAV887.su0)/0.6)*(1-c.kg);u.punte931=P1.lift*(u.alt||1.8)/1.8*kp;for(const lt of ['l','r']){const fo=u.B['foot_'+lt],ba=u.B['ball_'+lt];piega887(fo,ry,kp>0.001?P1.fi*kp:0);piega887(ba,ry,kp>0.001?-P1.fi*kp:0);}/* il piede si stende, le dita restano piatte a terra (la palla del piede fa da cerniera) */
+          if(u.punte931>(Q.punte931||0))Q.punte931=+u.punte931.toFixed(3);}/* [giro 931] sulle punte mentre alza e versa; giu' coi talloni quando riabbassa il secchio */
         if(c.lean<Q.inclin.dietro)Q.inclin.dietro=+c.lean.toFixed(3);if(c.lean>Q.inclin.avanti)Q.inclin.avanti=+c.lean.toFixed(3);
         if(c.w>0.001&&B.upperarm_l&&B.upperarm_r&&B.lowerarm_l&&B.lowerarm_r&&B.hand_l&&B.hand_r){
           B.upperarm_l.getWorldPosition(A.x);B.upperarm_r.getWorldPosition(A.y);A.P.addVectors(A.x,A.y).multiplyScalar(0.5);/* meta' fra le spalle */
@@ -6623,7 +6632,7 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
              e ognuna nasce al SUO istante (0,75 s / N l'una dall'altra) portata avanti di quanto e' gia' in volo: a 7 fps uscivano 30 gocce nello stesso punto
              nello stesso fotogramma, cioe' grappoli separati da 40 cm di vuoto. */
           const lw=(R(600+i)-0.5)*0.26*GAV887.sc;P[3*i]=A.E.x+A.x.x*lw+(R(650+i)-0.5)*0.03;P[3*i+1]=A.E.y+A.x.y*lw;P[3*i+2]=A.E.z+A.x.z*lw+(R(660+i)-0.5)*0.03;
-          const g9=_g930(),hA=g9?CR930.top:0.06,hp=Math.max(P[3*i+1],hy+(g9?0.32:0.22))+0.015*R(800+i),vy=Math.sqrt(2*9.8*Math.max(0,hp-P[3*i+1])),tf=vy/9.8+Math.sqrt(2*Math.max(0.05,hp-(hy+hA))/9.8)/* [giro 930] mirata alla CIMA del cranio (prima: hy+0,06, la base del cranio: il getto entrava nella testa da dietro) */,k=0.96+R(700+i)*0.08;
+          const g9=_g930(),hA=g9?CR930.top:0.06,hp=Math.max(P[3*i+1],hy+(_g931()?P931().ap:g9?0.32:0.22))+0.015*R(800+i)/* [giro 931] lo slancio: l'acqua sale sopra la testa e ricade */,vy=Math.sqrt(2*9.8*Math.max(0,hp-P[3*i+1])),tf=vy/9.8+Math.sqrt(2*Math.max(0.05,hp-(hy+hA))/9.8)/* [giro 930] mirata alla CIMA del cranio (prima: hy+0,06, la base del cranio: il getto entrava nella testa da dietro) */,k=0.96+R(700+i)*0.08;
           const ax=(g9&&Ac.c930x!=null)?Ac.c930x+Ac.u930x*(CR930.top-CR930.c):hx,az=(g9&&Ac.c930x!=null)?Ac.c930z+Ac.u930z*(CR930.top-CR930.c):hz;/* [giro 930] la cima del cranio vera */
           V[3*i]=(ax-P[3*i])/tf*k+(R(750+i)-0.5)*0.06;V[3*i+1]=vy;V[3*i+2]=(az-P[3*i+2])/tf*k+(R(900+i)-0.5)*0.06;
           const eta=Math.min(0.1,Math.max(0,s-(TT.acqua+0.75*i/Ac.N)));if(eta>0){P[3*i]+=V[3*i]*eta;P[3*i+1]+=V[3*i+1]*eta-4.9*eta*eta;P[3*i+2]+=V[3*i+2]*eta;V[3*i+1]-=9.8*eta;}continue;}
@@ -6695,7 +6704,11 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
         if(g930c&&S.marc&&S.marc.B.neck_01){S.marc.B.neck_01.getWorldPosition(_w882b);ux=hx-_w882b.x;uy=hy-_w882b.y;uz=hz-_w882b.z;const L=Math.hypot(ux,uy,uz);if(L>0.02){ux/=L;uy/=L;uz/=L;}else{ux=0;uy=1;uz=0;}}
         A.c930x=hx+ux*CR930.c;A.c930y=hy+uy*CR930.c;A.c930z=hz+uz*CR930.c;A.u930x=ux;A.u930y=uy;A.u930z=uz;/* [giro 930] il centro del cranio lungo l'asse collo->testa (la testa si incassa e si gira: il cranio non sta sopra l'osso head) */
         for(let i=0;i<A.nate;i++){if(P[3*i+1]<=0.021){aTerra++;continue;}V[3*i+1]-=9.8*h;P[3*i]+=V[3*i]*h;P[3*i+1]+=V[3*i+1]*h;P[3*i+2]+=V[3*i+2]*h;
-          const dx=P[3*i]-hx,dy=P[3*i+1]-(hy+0.05),dz=P[3*i+2]-hz;if(g930c){const ex=P[3*i]-A.c930x,ey=P[3*i+1]-A.c930y,ez=P[3*i+2]-A.c930z;if(!A.testa[i]&&ex*ex+ey*ey+ez*ez<CR930.r*CR930.r){A.testa[i]=1;Gv.sullaTesta++;/* [giro 930] tocca il cranio VERO (centro hy+0,11, raggio 0,13) e si apre TUTTO INTORNO, di piu' dalla parte verso cui la testa e' china (l'acqua scende sul viso): non solo dalla parte da cui arriva */
+          const dx=P[3*i]-hx,dy=P[3*i+1]-(hy+0.05),dz=P[3*i+2]-hz;if(g930c){let ex=P[3*i]-A.c930x,ey=P[3*i+1]-A.c930y,ez=P[3*i+2]-A.c930z;if(!A.testa[i]&&ex*ex+ey*ey+ez*ez<CR930.r*CR930.r){A.testa[i]=1;Gv.sullaTesta++;
+            if(_g931()){/* [giro 931] con lo slancio la goccia cade da piu' in alto (~3 m/s, 15 cm a passo da 0,05 s, piu' del raggio del cranio): l'urto si cercava DENTRO la testa,
+               spesso sotto il centro. Si torna al punto d'ingresso sulla sfera lungo il passo appena fatto (segmento-sfera): lo spruzzo parte dalla superficie, dove si vede. */
+              const sx=V[3*i]*h,sy=V[3*i+1]*h,sz=V[3*i+2]*h,ox=ex-sx,oy=ey-sy,oz=ez-sz,aa=sx*sx+sy*sy+sz*sz,bb=2*(ox*sx+oy*sy+oz*sz),cc=ox*ox+oy*oy+oz*oz-CR930.r*CR930.r,dd=bb*bb-4*aa*cc;
+              if(aa>1e-9&&cc>0&&dd>=0){const t=Math.max(0,Math.min(1,(-bb-Math.sqrt(dd))/(2*aa)));ex=ox+sx*t;ey=oy+sy*t;ez=oz+sz*t;P[3*i]=A.c930x+ex;P[3*i+1]=A.c930y+ey;P[3*i+2]=A.c930z+ez;}}/* [giro 930] tocca il cranio VERO (centro hy+0,11, raggio 0,13) e si apre TUTTO INTORNO, di piu' dalla parte verso cui la testa e' china (l'acqua scende sul viso): non solo dalla parte da cui arriva */
             const L=Math.hypot(ex,ez)||1,Lu=Math.hypot(A.u930x,A.u930z),th=6.2832*R(950+i),cx=0.15*ex/L+(Lu>0.05?0.6*A.u930x/Lu:0)+Math.cos(th),cz=0.15*ez/L+(Lu>0.05?0.6*A.u930z/Lu:0)+Math.sin(th),Lc=Math.hypot(cx,cz)||1,v=0.5+0.4*R(960+i);/* lo SPRUZZO sul cranio: fuori dalla sagoma (dentro il corpo le gocce non si vedono) e un poco in su, una corona d'acqua intorno alla testa */V[3*i]=cx/Lc*v;V[3*i+2]=cz/Lc*v;V[3*i+1]=0.2+0.6*R(970+i);
             if(G.c930){if(ex*A.u930x+ey*A.u930y+ez*A.u930z>0.04)G.c930.alto++;G.c930.n++;}}}
           else if(!A.testa[i]&&dx*dx+dy*dy+dz*dz<0.2*0.2){A.testa[i]=1;Gv.sullaTesta++;const L=Math.hypot(dx,dz)||1;V[3*i]=dx/L*0.9;V[3*i+2]=dz/L*0.9;V[3*i+1]*=0.3;}/* sulla testa: scivola via di lato */
