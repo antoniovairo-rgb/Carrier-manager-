@@ -2320,6 +2320,8 @@ const getThisWeekMatchday=()=>{
       forceMoment:(id)=>{try{const m=CAREER_MOMENTS.find(x=>x.id===id);if(m)setCareerMomentModal(m);return !!m;}catch(e){return "error:"+(e&&e.message);}}, // [7.159.0] apre il modal di un career moment per lo screenshot/probe
       notify:(msg,color,opts)=>{try{notify(msg,color||TH.primary,opts);return true;}catch(e){return "error:"+(e&&e.message);}}, // [7.286.0] la probe toast-timing misura la CODA: senza un modo di accodare a comando la misura dipenderebbe da quali eventi capitano nella settimana
       notifQ:()=>{try{return notifQRef.current.length;}catch(e){return -1;}}, // [7.286.0] profondità della coda
+      declineOffer:()=>{try{declineTransferOffer();return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 910] il «Rifiuta» vero del modale */
+      proContracts:(q)=>{try{return generateProContracts(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 910] le offerte di giugno, la stessa funzione della schermata */
       acceptOffer:()=>{try{acceptTransfer();return true;}catch(e){return "error:"+(e&&e.message);}} // …e al render successivo (l'hook si registra a ogni render) la si accetta
     };
   }});
@@ -6830,7 +6832,15 @@ const getThisWeekMatchday=()=>{
       const _c=(player.salto323&&player.salto323.coda)||[];
       setPlayer(p=>({...p,salto323:p.salto323?{...p.salto323,aperta:_c[0]||null,coda:_c.slice(1),rifiutate:[...(p.salto323.rifiutate||[]),o.salto323.tipo]}:p.salto323}));
     }
-    const ec=(typeof refuseEcho==="function")?refuseEcho(player,o):null;
+    const _r910=!!(o.salto323&&_g910()&&(player.proStatus||"u18")==="u18");/* [giro 910 · PO-625] un no a gennaio non e' il rifiuto di sempre */
+    if(_r910&&!((player.salto323&&player.salto323.coda)||[]).length){/* l'ultima offerta di gennaio: resti in Primavera fino a giugno */
+      setPlayer(p=>({...p,morale:clamp((p.morale||70)+RESTO910.morale,0,100),coachTrust:clamp((p.coachTrust==null?60:p.coachTrust)+RESTO910.fiducia,0,100),
+        diary:capDiary([...(p.diary||[]),{season:p.season||1,week:p.week||1,type:"story",e:"🌱",headline:"Resto in Primavera fino a giugno",body:`Hai detto no a ${o.club?.n||"un club"}: un po' di dispiacere, ma il mister della Primavera apprezza. Se a giugno il tuo rendimento e' ancora fra i migliori, il primo contratto della prima squadra e' tuo.`,color:TH.muted}]),
+        log:["🌱 Resto in Primavera fino a giugno: fiducia del mister +4, morale -2.",...(p.log||[])].slice(0,60)}));
+      notify("🌱 Resti in Primavera: fiducia del mister +4 · morale -2",TH.primary);
+      return;
+    }
+    const ec=_r910?null:((typeof refuseEcho==="function")?refuseEcho(player,o):null);
     if(!(typeof window!=="undefined"&&window.__CPM_NO_G769)&&!o.salto323)setPlayer(p=>({...p,dich769:{v:"restare",a:absW154(p),f:"offerta"}}));/* [giro 769] hai detto no a un'offerta: per qualche settimana il procuratore non ti spinge via */
     setPlayer(p=>{
       if(!ec)return p;
@@ -8389,7 +8399,7 @@ const getThisWeekMatchday=()=>{
             )}
             {transferOffer._counter===true&&<div style={{fontSize:FS.small,color:TH.txGreen,fontWeight:700,marginBottom:8,textAlign:"center"}}>✅ Controproposta accettata dal club! Stipendio e durata aggiornati.</div>}{transferOffer._counter==="rejected"&&<div style={{fontSize:FS.small,color:TH.txRed,fontWeight:700,marginBottom:8,textAlign:"center"}}>❌ Il club non rilancia: restano i termini originali.</div>}
             <div style={{display:"flex",gap:8}}>
-              <Btn onClick={declineTransferOffer} v="secondary" size="lg" fw>Rifiuta</Btn>
+              <Btn onClick={declineTransferOffer} v="secondary" size="lg" fw>{(transferOffer.salto323&&_g910()&&!((player.salto323&&player.salto323.coda)||[]).length)?"Resto in Primavera fino a giugno":"Rifiuta"}</Btn>{/* [giro 910 · PO-625] */}
               <Btn onClick={acceptTransfer} v="primary" size="lg" fw>Accetta</Btn>
             </div>
             {_g201()&&!transferOffer.isRenewal&&(()=>{const _sc=transferOffer._scad201||_scad201(player.week||1);return(
