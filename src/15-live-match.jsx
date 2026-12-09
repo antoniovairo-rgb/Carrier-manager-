@@ -3160,7 +3160,9 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   //   dell'opacità di picco a 0.42 (niente lampi accecanti). La luminanza a tutto schermo — la vera fonte di
   //   rischio — non può più susseguirsi rapidamente né saturare. Tutti i setScreenFlash della partita passano di qui.
   const _lastFlashRef=useRef(0);
-  const flashScreen=(cfg)=>{const now=Date.now();if(now-_lastFlashRef.current<750)return;_lastFlashRef.current=now;
+  const flashScreen=(cfg)=>{try{if(riduciScossa909()){if(typeof window!=='undefined'&&Array.isArray(window.__CPM_LAMPI909))window.__CPM_LAMPI909.push({no:1,col:cfg&&cfg.col});return;}}catch(_e909){}/* [giro 909 PO-574] lampi spenti */
+    if(typeof window!=='undefined'&&Array.isArray(window.__CPM_LAMPI909))window.__CPM_LAMPI909.push({no:0,col:cfg&&cfg.col});
+    const now=Date.now();if(now-_lastFlashRef.current<750)return;_lastFlashRef.current=now;
     let c=cfg&&cfg.col;try{if(c){const _m=c.match(/rgba?\(([^)]+)\)/);if(_m){const _p=_m[1].split(",").map(s=>s.trim());if(_p.length>=4){const _a=Math.min(parseFloat(_p[3])||0,0.42);c=`rgba(${_p[0]},${_p[1]},${_p[2]},${_a})`;}}}}catch(_e){}
     setScreenFlash({...cfg,col:c});};
   const [cutFx,setCutFx]=useState(null);// stacco nero di transizione sull'esito positivo
@@ -13108,7 +13110,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
               {pressureCinema&&<div key={pressureCinema.key} style={{position:"absolute",inset:0,zIndex:23,pointerEvents:"none",display:"flex",alignItems:"center",justifyContent:"center"}}>
                 <div style={{fontSize:isNarrow?28:40,fontWeight:900,color:pressureCinema.col,letterSpacing:4,animation:"pressureDrop 1.8s ease-out forwards",textShadow:`0 0 24px ${pressureCinema.col}`,fontStyle:"italic",WebkitTextStroke:"1px rgba(255,255,255,0.5)"}}>{pressureCinema.text}</div>
               </div>}
-              {goalCinema&&<div key={goalCinema.key} style={{position:"absolute",inset:0,zIndex:22,pointerEvents:"none",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",animation:`goalShake 0.55s ease-out`}}>
+              {goalCinema&&<div key={goalCinema.key} style={{position:"absolute",inset:0,zIndex:22,pointerEvents:"none",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",animation:riduciScossa909()?"none":`goalShake 0.55s ease-out`}}>
                 {(typeof window!=="undefined"&&window.__CPM_NO_G99D9)?<div style={{fontSize:isNarrow?38:52,fontWeight:900,color:goalCinema.col,letterSpacing:6,animation:"goalDrop 2.6s ease-out forwards",textShadow:`0 0 30px ${goalCinema.col},0 0 60px ${goalCinema.col}`,fontStyle:"italic",WebkitTextStroke:"1px rgba(255,255,255,0.6)"}}>{goalCinema.text}</div>
                 :<div data-cpm="gol99" style={{fontSize:isNarrow?38:52,fontWeight:900,color:"#ffffff",letterSpacing:isNarrow?4:6,animation:"goalDrop 2.6s ease-out forwards",fontStyle:"normal",WebkitTextStroke:"2px rgba(0,0,0,0.9)",paintOrder:"stroke fill",textShadow:"0 2px 0 #000,0 3px 10px rgba(0,0,0,0.95),0 0 24px rgba(0,0,0,0.7)",background:"rgba(6,10,20,0.72)",borderRadius:RAD.md,padding:isNarrow?"4px 16px 6px":"6px 24px 8px",borderBottom:`4px solid ${goalCinema.col||"#f59e0b"}`,lineHeight:1.1}}>{goalCinema.text}</div>}{/* [giro 99 D9 PO-299 «GOOOOL! poco leggibile»] era il colore del club, in corsivo, con l'alone dello STESSO colore: su cartelloni/maglie del club la scritta spariva. Ora bianco pieno, contorno scuro, ombra nera, dritto, su pillola scura; il colore del club resta solo come filetto sotto. Misura con chiusura-99 (contrasto campionato dal quadro). Rosso __CPM_NO_G99D9 */}
                 <div style={{marginTop:8,display:"flex",flexDirection:"column",alignItems:"center",gap:2,animation:"goalDrop 2.6s ease-out forwards",animationDelay:"0.15s"}}>{/* [7.112.0 collaudo PO «mostra i nomi di marcatore e assist-man durante il live match»] */}
