@@ -12800,7 +12800,7 @@ const getThisWeekMatchday=()=>{
                         notify(d.e+" "+d.tif,d.st==="vistoso"?TH.warning:TH.success);setTimeout(function(){notify("🧑‍💼 "+d.mis,TH.muted);},1400);}}
                         style={{padding:"6px 12px",borderRadius:RAD.sm,border:"1px solid "+(okB?(_no108("22")?TH.primary:TINTE.oro):TH.cardBorder),background:"transparent",color:okB?TH.brandText:TH.muted,fontSize:FS.caption,fontWeight:800,cursor:okB?"pointer":"default",fontFamily:"inherit",minWidth:78,textAlign:"center",opacity:okB?1:0.45}}>COMPRA</button>}
                     </div>);})}
-                  {(player.beni24||[]).length>0&&(player.stampa281||[]).length>0&&<div data-cpm="beni281-reazioni" style={{marginTop:4,display:"flex",flexDirection:"column",gap:3}}>{/* [PO-281] le reazioni nel tempo, le ultime tre */}
+                  {((player.beni24||[]).length>0||!!player.academy24)&&(player.stampa281||[]).length>0&&<div data-cpm="beni281-reazioni" style={{marginTop:4,display:"flex",flexDirection:"column",gap:3}}>{/* [PO-281] le reazioni nel tempo, le ultime tre */}
                     <div style={{fontSize:FS.caption,color:TH.faint}}>Ultime voci sul tuo stile di vita e sui tuoi affari</div>
                     {(player.stampa281||[]).slice(-3).reverse().map(function(v,i){return <div key={i} style={{fontSize:FS.caption,color:TH.muted}}>{v.e} <b style={{color:TH.text}}>{v.headline}</b> · {v.body} <span style={{color:TH.faint}}>(S.{v.season} sett. {v.week})</span></div>;})}
                   </div>}
