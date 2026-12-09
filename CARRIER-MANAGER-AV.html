@@ -41312,7 +41312,14 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     const t=setTimeout(()=>{if(avv714Ref.current)return;/* clic gia' arrivato: la scena la monta il clic */setPre714(true);try{window.__CPM_PRE714V={via:performance.now()};}catch(_e){}},(typeof window!=='undefined'&&+window.__CPM_PRE714MS)||700);/* prima le formazioni si disegnano e si leggono */
     return()=>clearTimeout(t);},[phase]);
   const _pre714v=pre714&&phase==="formations";pre714Ref.current=_pre714v;
-  const _avvia703=(dest)=>{if(avv714Ref.current&&_on714())return;avv714Ref.current=true;/* [giro 714 PO-937] Invio arriva da due ascoltatori: un solo avvio */
+  /* [giro 854 · PO-975] LO SPOGLIATOIO PRIMA DELLA PARTITA: nelle partite che contano «Ingresso in campo» passa prima dalla scena dello
+     spogliatoio (src/16 Spogliatoio854), che alla fine (o a «Salta») richiama questo stesso avvio. «Salta l'ingresso» (dest playing) no.
+     Sotto ?cpmtest=1 solo con window.__CPM_SPOG854. Rosso __CPM_NO_G854. */
+  const [spog854,setSpog854]=useState(null);const visto854Ref=useRef(false);const ing854Ref=useRef(null);
+  const _on854=()=>{try{if(typeof window==='undefined'||window.__CPM_NO_G854)return false;if(_CPM_TEST&&!window.__CPM_SPOG854)return false;return typeof contaSpogliatoio854==='function';}catch(_e){return false;}};
+  const _avvia703=(dest)=>{if(dest==="walkout"&&spog854){setSpog854(null);}/* Invio durante lo spogliatoio = salta */
+    if(dest==="walkout"&&!visto854Ref.current&&_on854()){visto854Ref.current=true;let tp=null;try{tp=contaSpogliatoio854({context,ingresso:ing854Ref.current,player});}catch(_e){}if(tp){setSpog854(tp);return;}}
+    if(avv714Ref.current&&_on714())return;avv714Ref.current=true;/* [giro 714 PO-937] Invio arriva da due ascoltatori: un solo avvio */
     if(pre714Ref.current&&dest==="playing"){try{window.__CPM_SKIPWALK277=true;}catch(_e){}dest="walkout";}/* [giro 714] scena gia' montata per l'ingresso: «Salta l'ingresso» passa dal salto dell'ingresso (giro 54), che porta tutti al loro posto nello stesso fotogramma */
     if(!_on703()){setPhase(dest);return;}let L=[];try{L=curiosita703(player,opponent,context,isMatchHome);}catch(_e){}let i0=0;try{i0=(+localStorage.getItem('cpm-curio703')|0);localStorage.setItem('cpm-curio703',String(i0+1));}catch(_e){}
     setAtt703({t0:Date.now(),L,i0,dest});setAtt703T(0);try{window.__CPM_ATT703V={clic:performance.now(),dest};}catch(_e){}
@@ -49780,6 +49787,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
   /* [giro 852 · PO-1082] il padre del figlio d'arte: consiglio nei momenti chiave, in tribuna nelle partite importanti (stessa tabella dell'ingresso) */
   const _vis852=(typeof visitaPadre852==='function')?visitaPadre852(player,{context,opp:opponent,tipo:_ing206||tipoIngresso206({context,isFinal:_isNeutralFinal,isDerby:!!drby,isNat:isNatCtx,mw})}):null;
   try{if(_CPM_TEST&&typeof window!=='undefined')window.__CPM_VIS852=_vis852;}catch(_e852){}
+  ing854Ref.current=_ing206;/* [giro 854] il tipo di partita per lo spogliatoio */
   try{if(_CPM_TEST&&typeof window!=='undefined')window.__CPM_TIPOVERO206={tipo:_ing206,context,finale:!!_isNeutralFinal,derby:!!drby,naz:!!isNatCtx,mw};}catch(_e206){}
   // item 4 (5.49.2): grafica TV pre-partita — statistiche di classifica delle due squadre (posizione/punti/V-N-P/GF-GS + forma ultime 5).
   //   Forma deterministica dal record (seed club+stagione) → coerente per tutta la partita. Dashes se la squadra non è in classifica (provino/coppa/nazionale).
@@ -50036,6 +50044,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
         return<MatchdayCard padre852={_vis852} mySide={isMatchHome===false?"away":"home"} exClub={_ex313} homeTeam={homeTeamObj} awayTeam={awayTeamObj} stadium={_stadio368(stadium)} stadiumKind={(crowdCtx&&crowdCtx.stadiumTpl&&crowdCtx.stadiumTpl.kind)||null} attendance={attendance} league={isNatCtx?_compLabel:(context==="euro_group"||context==="euro_ko")?euroSig(player.euro?.competition||"UCL"):context==="cup"?_cupDisp:player.club?.lg||(player.club?.isU18||context==="trial"?(player.club?.lg||"Primavera"):null)}/* [6.47.0] la prepartita nazionale mostra la competizione SPECIFICA (Europeo/Mondiale/Coppa delle Nazioni) invece del generico «Nazionale» */ onContinue={handleGoToFormations} onSkip={()=>_avvia703("playing")}/* [giro 703] */ onSolo243={(_g243&&!soloHL&&(!benchStart||_g253)&&(_g246||(context!=="trial"&&!primoProvino&&player.proStatus==="pro"))&&!player.injured&&!(typeof window!=="undefined"&&window.__CPM_NO_G166))?(()=>{soloScelto243Ref.current=true;setSoloScelto243(true);if(_g246)handleGoToFormations();/* [giro 246] «Vedere sempre l'ingresso»: formazioni → ingresso → partita a soli salienti */else setPhase("playing");}):null} scoutReport={scoutReport} scoutLoading={scoutLoading} onShowScout={()=>setShowScout(true)} matchWeight={mw} matchContext={mCtx} weatherObj={weather} kickoffHour={kickoffHour} onBack={context==="trial"?null:onQuit}/* [7.118.0 collaudo PO «manca pulsante torna alla dashboard!»] il ritorno alla dashboard c'è ora anche per nazionale/coppe/europee (prima solo career): onQuit è pura NAVIGAZIONE — la gara resta una voce di calendario PENDENTE (mai saltata: Avanza auto-simula le nazionali, 6.81.0), quindi non re-introduce lo skip del 6.80.0. Solo i provini restano senza uscita. */ onSimulate={(typeof window!=="undefined"&&window.__CPM_NO_G707B&&["national","nationsCup","euroMondiale_qualif","euroMondiale_group","euroMondiale_ko"].includes(context)&&onSimulateNat)?onSimulateNat:null/* [giro 707 · PO-916, scelta PO 07/12 17:24 «Toglierla dalla Nazionale»] la pre-partita della Nazionale non ha piu' «Simula la partita», come quella del club: si simula solo prima (finestra della settimana, lobby dei tornei). Rosso __CPM_NO_G707B */} roundLabel={_roundLabel}/>;/* [6.80.0 collaudo PO «sono riuscito a saltare l'amichevole con la nazionale»] il ritorno alla dashboard esiste SOLO per il campionato: nazionale/coppe/europee non si abbandonano */
       })()}
       {phase==="matchday"&&showScout&&<ScoutReportScreen report={scoutReport} opponent={opponent?{...opponent,lg:(((player.leagueOverrides||{})[opponent.id])||opponent.lg)}:opponent}/* [7.170.0] lega avversaria override-aware (neopromosse/retrocesse) anche nell'analisi prematch */ loading={scoutLoading} onClose={()=>setShowScout(false)} mister={(()=>{try{return misterInPartita(player,context);}catch(_e){return null;}})()/* [PO-217] la voce del consiglio: il mister di QUESTA partita (CT in Nazionale) */} mine={(homeTeamObj&&opponent&&homeTeamObj.id===opponent.id)?awayTeamObj:homeTeamObj/* lo stemma che NON e' l'avversario (in Nazionale home e' sempre la tua) */}/>}
+      {phase==="formations"&&spog854&&<Spogliatoio854 tipo={spog854} club={isMatchHome===false?awayTeamObj:homeTeamObj} avatarId={player.avatarId|0} heroNum={player.jerseyNum||10} heroName={player.name||""} compagni={isMatchHome===false?awayRoster:homeRoster} mister={(typeof misterInPartita==='function'&&misterInPartita(player,context))||player.coach||null} onFine={()=>{setSpog854(null);_avvia703("walkout");}}/>}{/* [giro 854 · PO-975] */}
       {phase==="formations"&&<FormationView homeTeam={homeTeamObj} awayTeam={awayTeamObj} player={player} rig257={rig257?rig257.nome:null} rigLato257={isMatchHome===false?"away":"home"} homeRoster={_rosaVista112(homeRoster,!isMatchHome)} awayRoster={_rosaVista112(awayRoster,isMatchHome)} onContinue={()=>_avvia703("walkout")} onSkip={()=>_avvia703("playing")}/* [giro 703] */ onBack={_g294?_indietro294:null}/* [giro 294 PO-566] */ oppTactic={oppTactic} oppTacticLoading={oppTacticLoading} homeKitCol={scoreHomeCol} awayKitCol={scoreAwayCol} competition={(context==="euro_group"||context==="euro_ko")?(player.euro?.competition||null):null} euroRound={_roundLabel}/* [7.32.7] etichetta turno UNIFICATA (giornata campionato · turno coppa · fase euro/nazionale) — per euro produce le stesse stringhe di prima */ contextLabel={(!_leagueCtx&&context!=="euro_group"&&context!=="euro_ko")?_compLabel:null}/>}{/* [6.42.0] passa l'etichetta competizione per coppa/nazionale (euro ha già il suo path via competition) */}
 
       {(show3D||phase==="walkout"||_pre714v)&&(
@@ -55079,7 +55088,8 @@ const ESP240=[-0.10,0.27,0.28];
 const SCURA433=[0.80,0.80,0.80];
 const _g433=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G433);/* esponente per canale, misurato su 22 visi della partita (notte −0,12/0,34/0,29 · giorno −0,10/0,23/0,27 · tramonto −0,08/0,25/0,28) */
 const RESA240={partita:{day:[1.21,0.706,0.567],dusk:[1.224,0.732,0.609],night:[1.13,0.62,0.535]},/* una per ora del giorno, tarata sulle luci di base (ingresso e gioco). Premiazione e festa aggiungono luci TRANSITORIE (fuochi, flash): tingono i visi per un istante come tingono tutto il resto, e non si compensano */
-  parata:{eroe:[0.351,0.214,0.183],'tetto-sx':[0.656,0.444,0.411],'tetto-dx':[0.239,0.15,0.118]},serata:[0.762,0.36,0.287],'ritiro-day':[3.16,1.72,1.90],'ritiro-dusk':[2.62,1.76,1.83]};/* [giro 489] campo del ritiro, una per ora: MISURATA con misura-489.mjs (CPM_PELLE, tre iterazioni sui 12 visi della foto di squadra, telefono). Fattori alti perche' le luci della scena sono quelle di un prato, non dei riflettori: vedi rapporto 489 *//* parata: i corpi sul tetto guardano ai due lati del viale, e la luce (x4) li prende in modo diverso: una compensazione per lato */
+  parata:{eroe:[0.351,0.214,0.183],'tetto-sx':[0.656,0.444,0.411],'tetto-dx':[0.239,0.15,0.118]},serata:[0.762,0.36,0.287],'ritiro-day':[3.16,1.72,1.90],'ritiro-dusk':[2.62,1.76,1.83],
+  spogliatoio:{compagno:[2.8,2.6,2.1],eroe:[4.7,4.0,3.5],mister:[2.5,1.8,1.45]}};/* [giro 854] lo spogliatoio prima della partita: una per ruolo (l'eroe siede al centro sotto la plafoniera, il mister sta in piedi vicino al riempimento basso). MISURATA con spogliatoio-854 (testimone 240 a scena ferma a 6 s, CIE76 contro il viso della figurina) *//* [giro 489] campo del ritiro, una per ora: MISURATA con misura-489.mjs (CPM_PELLE, tre iterazioni sui 12 visi della foto di squadra, telefono). Fattori alti perche' le luci della scena sono quelle di un prato, non dei riflettori: vedi rapporto 489 *//* parata: i corpi sul tetto guardano ai due lati del viale, e la luce (x4) li prende in modo diverso: una compensazione per lato */
 /* [giro 602 · PO-632, dubbio 3 del giro 331 «Media e ritaratura»] la parata era tarata col riquadro piccolo (lato 10%): col riquadro del giro 331
    (lato 36%) stava a mediana 9,3 · massima 11 su soglia 12 (eroe troppo giallo, tetto scuro). Ritarata per lato col fattore vecchio x media geometrica
    di fL(figurina)/fL(reso) sui corpi misurati (la parata non cambia con l'ora). Riprende il metodo del giro 438, mai unito, rimisurato su main.
@@ -58469,6 +58479,216 @@ function RitiroStage481({club=null,avatarId=0,plan=null,idea="tiri",modo="vivo",
   },[idea]);
   return <div ref={ref} style={{position:"absolute",inset:0,overflow:"hidden",background:"#0c2233"}}/>;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   [giro 854 · PO-975 «Lo spogliatoio prima della partita», pezzo 1 di 2-3 — idea accettata da Antonio il 07/12 «Sì, in coda», completa]
+   Nelle partite che contano (finale, Nazionale, derby, debutto in carriera) fra le formazioni e l'ingresso in campo: una scena 3D di
+   13 s nello spogliatoio. Panca lungo gli armadietti, maglie appese col numero (quelle dei titolari che non sono in quadro), targhette coi
+   nomi, due compagni chini sugli scarpini, il mister in giacca al centro con la frase di carica scritta sotto (dal suo stile: Offensivo,
+   Difensivo, Bilanciato, Pressing, Contropiede, Possesso Palla), la camera sull'eroe che si alza; poi nero e si passa all'ingresso (che
+   parte dal tunnel). «Salta» sempre visibile in alto a destra.
+   Corpi: gli stessi del ritiro (corpoCG23, maglie della partita kitCG489, figurina per pelle e capelli col giro 240, statura dalla
+   figurina 412/431, giacca del mister del giro 573), regola delle spalle 146 dopo la clip a ogni fotogramma, tocco 219 (il ciclo cede il
+   fotogramma a un dito sul tasto). Nessun asset nuovo: la stanza e' fatta di scatole e tele disegnate.
+   ⚠️ Le clip del pacchetto hanno il bacino inchiodato (giro 366): seduti, i PIEDI salgono (sit-to-stand a t=0: piedi a 0,708, bacino 1,099;
+   in piedi 0,126). Qui ogni corpo tiene la suola a terra a ogni fotogramma (_terra854): seduto il bacino scende sulla panca, alzandosi sale.
+   Tempi sull'orologio della pagina (non della scena): su un telefono lento la scena non si allunga oltre i 13 s.
+   Sotto ?cpmtest=1 la scena e' spenta salvo window.__CPM_SPOG854 (i guardiani che passano dalle formazioni non cambiano).
+   Rosso window.__CPM_NO_G854 = nessuno spogliatoio (come prima). Guardiano npm run spogliatoio-854. Testimone window.__CPM_G854. */
+function _g854(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G854);}catch(_e){return true;}}
+/* quando: ritorna il tipo di partita o null. o = {context, ingresso (tipoIngresso206), player} */
+function contaSpogliatoio854(o){try{if(!_g854())return null;o=o||{};if(o.context==="trial")return null;
+  const ing=o.ingresso;if(ing==="finale"||ing==="nazionale"||ing==="derby")return ing;
+  const p=o.player||{};if((p.totalMatches|0)===0&&!(p.matchHistory&&p.matchHistory.length))return "debutto";
+  return null;}catch(_e){return null;}}
+const FRASI854={
+  "Offensivo":{derby:"La città è nostra solo se andiamo a prendercela. Attaccateli dal primo minuto.",finale:"Le finali si vincono segnando. Non aspettate: andate a prenderla.",nazionale:"Avete addosso la maglia di un paese intero. Giocate per fare gol, non per non prenderne.",debutto:"Oggi tocca a te. Quando vedi la porta, tira: al resto penso io."},
+  "Difensivo":{derby:"Nei derby vince chi sbaglia meno. Nessuno molla il suo uomo per novanta minuti.",finale:"Una finale non si regala. Corti, stretti, e la nostra porta resta chiusa.",nazionale:"Prima si difende tutti insieme. Il gol arriva se restiamo squadra.",debutto:"Fai le cose semplici e aiuta i compagni. Il resto verrà da sé."},
+  "Bilanciato":{derby:"Testa fredda e cuore caldo. Il derby si gioca con tutte e due.",finale:"Abbiamo lavorato un anno per essere qui. Giocate come sapete, niente di più.",nazionale:"Rispettate la maglia e l'avversario. Poi giocate il nostro calcio.",debutto:"Respira, guarda i compagni, gioca facile. Sei pronto, altrimenti non saresti qui."},
+  "Pressing":{derby:"Non lasciategli respirare un pallone. Il primo contrasto lo vinciamo noi.",finale:"Aggrediteli su ogni palla. Chi corre di più stasera alza la coppa.",nazionale:"Pressione alta e tutti insieme: devono sentirci addosso per novanta minuti.",debutto:"Corri, chiudi, riparti. Il primo pallone che recuperi ti toglie l'emozione."},
+  "Contropiede":{derby:"Lasciateli venire. Quando sbagliano, in tre passaggi siamo davanti al portiere.",finale:"Pazienza. La finale la decide una ripartenza, e sarà la nostra.",nazionale:"Compatti e veloci: una ripartenza giusta vale più di cento passaggi.",debutto:"Aspetta il momento giusto, poi vai in velocità. Ti troveremo."},
+  "Possesso Palla":{derby:"Il pallone è nostro. Fateglielo inseguire finché non ne possono più.",finale:"Teniamo palla e muoviamola veloce. Chi la perde va a riprenderla subito.",nazionale:"Passaggi corti, tanti tocchi, nessuna paura. Facciamo vedere come giochiamo.",debutto:"Chiedi palla, sempre. Al primo tocco pulito la partita diventa tua."}};
+function fraseMister854(stile,tipo){const S=FRASI854[stile]||FRASI854["Bilanciato"];return S[tipo]||S.derby;}
+const ETICHETTA854={derby:"Derby",finale:"Finale",nazionale:"Nazionale",debutto:"Il tuo debutto"};
+/* cronologia in secondi d'orologio dalla scena pronta: stanza · mister · eroe · uscita · fine */
+const TEMPI854={mister:4.0,frase:4.3,applauso:7.4,eroe:8.6,alzati:9.0,uscita:12.0,fine:13.0};
+function _cognome854(n){const s=String(n||"").trim().split(/\s+/);return (s.length>1?s.slice(1).join(" "):s[0]||"").toUpperCase();}
+function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[],mister=null,tipo="derby",onFine=null}){
+  const ref=React.useRef(null);const [beat,setBeat]=React.useState(0);const fineRef=React.useRef(false);const cbRef=React.useRef(onFine);cbRef.current=onFine;
+  const stile=(mister&&mister.style)||"Bilanciato",frase=fraseMister854(stile,tipo),nomeMister=(mister&&mister.name)||"Il mister";
+  const finisci=React.useCallback((come)=>{if(fineRef.current)return;fineRef.current=true;try{const w=window.__CPM_G854;if(w)w.fine={come,t:+((performance.now()-(w.t0||performance.now()))/1000).toFixed(2),pn:performance.now()};}catch(_e){}
+    try{if(cbRef.current)cbRef.current(come);}catch(_e){}},[]);
+  React.useEffect(()=>{
+    const host=ref.current;const G={tipo,stile,frase,pronta:false,corpi:0,figurine:0,maglie:[],targhe:[],beat:0,t0:performance.now(),tScena:0,eroe:[],piedi:{max:0,n:0},spalle:0,ceduti:0,errore:null,fine:null};
+    try{window.__CPM_G854=G;}catch(_e){}
+    let alive=true,raf=0,tPronta=-1;const tAvvio=performance.now();
+    const ritmo=()=>{/* la cronologia: avanza anche senza 3D (WebGL assente: si resta sul fondo con la frase) */
+      const now=performance.now();if(tPronta<0&&(G.pronta||now-tAvvio>5000))tPronta=now;let s=tPronta<0?-1:(now-tPronta)/1000;
+      try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_FERMA854!=null&&s>+window.__CPM_FERMA854){s=+window.__CPM_FERMA854;tPronta=now-s*1000;}}catch(_e){}/* solo banco: la cronologia ferma a un secondo dato (foto) */G.tScena=+s.toFixed(2);
+      const b=s<0?0:s<TEMPI854.mister?0:s<TEMPI854.eroe?1:s<TEMPI854.uscita?2:3;if(b!==G.beat){G.beat=b;setBeat(b);}
+      if(s>=TEMPI854.fine){if(!G.fineS)G.fineS=G.tScena;finisci('fine');}return s;};
+    const T=(typeof THREE!=='undefined')?THREE:null;let renderer=null;
+    if(T&&host){try{renderer=new T.WebGLRenderer({antialias:true,alpha:false});}catch(_e){renderer=null;G.errore='webgl';}}
+    if(!T||!renderer){const iv=setInterval(()=>{if(!alive)return;ritmo();},120);return()=>{alive=false;clearInterval(iv);};}
+    const W=()=>host.clientWidth||360,H=()=>host.clientHeight||640;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(W(),H());renderer.setClearColor(0x0b0d12,1);
+    host.appendChild(renderer.domElement);renderer.domElement.style.cssText="position:absolute;inset:0;width:100%;height:100%;";
+    const scene=new T.Scene();scene.fog=new T.Fog(0x0b0d12,9,22);
+    if(typeof sviluppoColore178==='function')sviluppoColore178(renderer,scene,{luce:1,nome:'spogliatoio854'});
+    const fovV=()=>{const a=W()/H();return a<1?Math.min(78,2*Math.atan(Math.tan(32*Math.PI/180)/a)*180/Math.PI):46;};/* in verticale si tiene la larghezza del quadro (64 gradi orizzontali), non l'altezza */
+    const cam=new T.PerspectiveCamera(fovV(),W()/H(),0.1,60);
+    const seme=Math.abs(hashStr(String((club&&club.id)||"x")+"|s854|"+tipo));const R=n=>(((Math.imul((seme+Math.imul(n,2654435761))>>>0,1664525)+1013904223)>>>0)/4294967296);
+    const homeHex=(club&&club.c)||"#6c1f2e",awayHex=(club&&club.c2)||"#f5f5f5";
+    const tela=(w,h,f)=>{const c=document.createElement("canvas");c.width=w;c.height=h;f(c.getContext("2d"));const t=new T.CanvasTexture(c);t.anisotropy=4;return t;};
+    /* ── la stanza: pavimento a piastrelle, pareti, soffitto con le plafoniere ── */
+    {const tp=tela(256,256,g=>{g.fillStyle="#3b4250";g.fillRect(0,0,256,256);for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.fillStyle=((i+j)%2)?"#454d5c":"#3f4655";g.fillRect(i*64+1,j*64+1,62,62);}});tp.wrapS=tp.wrapT=T.RepeatWrapping;tp.repeat.set(6,4);
+      const pav=new T.Mesh(new T.PlaneGeometry(12,8),new T.MeshStandardMaterial({map:tp,roughness:0.55,metalness:0.05}));pav.rotation.x=-Math.PI/2;scene.add(pav);
+      const mP=new T.MeshStandardMaterial({color:0x9aa2ae,roughness:0.9}),mS=new T.MeshStandardMaterial({color:0x4a515c,roughness:0.9});
+      const muro=(w,h,x,z,ry,m)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),m||mP);o.position.set(x,h/2,z);o.rotation.y=ry;scene.add(o);return o;};
+      muro(12,3.1,0,-3.3,0);muro(8,3.1,-5.8,0,Math.PI/2);muro(8,3.1,5.8,0,-Math.PI/2);muro(12,3.1,0,3.6,Math.PI);
+      const fascia=new T.Mesh(new T.BoxGeometry(12,0.5,0.04),new T.MeshStandardMaterial({color:new T.Color(homeHex),roughness:0.7}));fascia.position.set(0,2.75,-3.27);scene.add(fascia);/* la fascia del colore del club sopra gli armadietti */
+      const sof=new T.Mesh(new T.PlaneGeometry(12,8),mS);sof.rotation.x=Math.PI/2;sof.position.y=3.1;scene.add(sof);
+      const mL=new T.MeshBasicMaterial({color:0xfff3dc});[-3.2,0,3.2].forEach(x=>{const l=new T.Mesh(new T.BoxGeometry(1.6,0.04,0.22),mL);l.position.set(x,3.07,-0.6);scene.add(l);});
+      /* la lavagna tattica e la porta verso il tunnel, sul muro davanti alla panca (lo sfondo del mister) */
+      const lav=new T.Mesh(new T.PlaneGeometry(2.4,1.4),new T.MeshStandardMaterial({roughness:0.6,map:tela(480,280,g=>{g.fillStyle="#f4f5f2";g.fillRect(0,0,480,280);g.strokeStyle="#2e6b3a";g.lineWidth=4;g.strokeRect(20,20,440,240);g.beginPath();g.moveTo(240,20);g.lineTo(240,260);g.stroke();g.beginPath();g.arc(240,140,36,0,Math.PI*2);g.stroke();
+        g.strokeRect(20,80,56,120);g.strokeRect(404,80,56,120);g.fillStyle="#1f4fbf";[[120,70],[120,210],[180,140],[300,100],[300,180],[360,140]].forEach(p=>{g.beginPath();g.arc(p[0],p[1],9,0,Math.PI*2);g.fill();});
+        g.strokeStyle="#c0392b";g.lineWidth=3;g.beginPath();g.moveTo(180,140);g.quadraticCurveTo(260,90,330,110);g.stroke();})}));lav.position.set(-1.4,1.65,3.58);lav.rotation.y=Math.PI;scene.add(lav);
+      const porta=new T.Mesh(new T.PlaneGeometry(1.2,2.2),new T.MeshStandardMaterial({color:0x252a33,roughness:0.6}));porta.position.set(3.4,1.1,3.58);porta.rotation.y=Math.PI;scene.add(porta);
+      const ins=new T.Mesh(new T.PlaneGeometry(1.0,0.26),new T.MeshBasicMaterial({map:tela(256,64,g=>{g.fillStyle="#13361f";g.fillRect(0,0,256,64);g.fillStyle="#e9fff0";g.font="900 34px 'Barlow Condensed',Arial,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("TUNNEL ▸",128,34);})}));ins.position.set(3.4,2.42,3.57);ins.rotation.y=Math.PI;scene.add(ins);}
+    /* ── armadietti, targhe e maglie appese: undici posti, uno per titolare (nove sul muro di fondo, due sul fianco) ── */
+    const posti=[];for(let i=0;i<9;i++)posti.push({x:-4.4+i*1.1,z:-3.0,ry:0});posti.push({x:-5.5,z:-1.2,ry:Math.PI/2},{x:-5.5,z:-0.1,ry:Math.PI/2});
+    const SEDE=[2,3,4,5,6,7];/* i posti con qualcuno seduto davanti: l'eroe al 5 (x 0) */const P_EROE=5;
+    const titolari=[];{const cg=(compagni||[]).filter(c=>c&&c.name&&c.name!==heroName).slice(0,10);let k=0;for(let i=0;i<11;i++){if(i===P_EROE)titolari.push({name:heroName||"",num:heroNum||10,eroe:true});else titolari.push(cg[k++]||{name:"",num:null});}}
+    const mLeg=new T.MeshStandardMaterial({color:0x7a5534,roughness:0.75}),mDen=new T.MeshStandardMaterial({color:0x3a2a1c,roughness:0.85}),mGan=new T.MeshStandardMaterial({color:0x9aa0a8,roughness:0.3,metalness:0.8});
+    const maglia=(num,nome)=>tela(256,300,g=>{const c=homeHex,c2=awayHex;g.clearRect(0,0,256,300);g.fillStyle=c;g.beginPath();
+      g.moveTo(78,20);g.lineTo(178,20);g.lineTo(250,62);g.lineTo(226,118);g.lineTo(198,104);g.lineTo(198,292);g.lineTo(58,292);g.lineTo(58,104);g.lineTo(30,118);g.lineTo(6,62);g.closePath();g.fill();
+      g.fillStyle=c2;g.fillRect(58,284,140,8);g.beginPath();g.ellipse(128,22,26,10,0,0,Math.PI);g.fill();
+      g.textAlign="center";g.textBaseline="middle";g.lineWidth=5;g.strokeStyle="rgba(0,0,0,0.35)";g.fillStyle=c2;
+      g.font="800 26px 'Barlow Condensed',Arial,sans-serif";const cn=_cognome854(nome).slice(0,12);if(cn){g.strokeText(cn,128,74,130);g.fillText(cn,128,74,130);}
+      if(num!=null){g.font="900 118px 'Barlow Condensed',Arial,sans-serif";g.strokeText(String(num),128,176);g.fillText(String(num),128,176);}});
+    posti.forEach((p,i)=>{const gr=new T.Group();gr.position.set(p.x,0,p.z);gr.rotation.y=p.ry;scene.add(gr);
+      const fondo=new T.Mesh(new T.BoxGeometry(1.04,2.1,0.05),mDen);fondo.position.set(0,1.05,-0.24);gr.add(fondo);
+      [-0.51,0.51].forEach(x=>{const s=new T.Mesh(new T.BoxGeometry(0.04,2.1,0.5),mLeg);s.position.set(x,1.05,0);gr.add(s);});
+      const tet=new T.Mesh(new T.BoxGeometry(1.06,0.05,0.5),mLeg);tet.position.set(0,2.1,0);gr.add(tet);const rip=new T.Mesh(new T.BoxGeometry(1.0,0.03,0.46),mLeg);rip.position.set(0,1.78,0);gr.add(rip);
+      const gan=new T.Mesh(new T.CylinderGeometry(0.012,0.012,0.5,6),mGan);gan.rotation.z=Math.PI/2;gan.position.set(0,1.66,-0.05);gr.add(gan);
+      const ti=titolari[i]||{},cn=_cognome854(ti.name);
+      const targa=new T.Mesh(new T.PlaneGeometry(0.9,0.2),new T.MeshBasicMaterial({map:tela(256,56,g=>{g.fillStyle="#16181d";g.fillRect(0,0,256,56);g.fillStyle=homeHex;g.fillRect(0,0,52,56);g.fillStyle="#fff";g.font="900 30px 'Barlow Condensed',Arial,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(ti.num!=null?String(ti.num):"",26,30);g.textAlign="left";g.fillStyle="#eceef2";g.font="700 26px 'Barlow Condensed',Arial,sans-serif";g.fillText(cn.slice(0,13),62,30,186);})}));
+      targa.position.set(0,2.27,0.26);gr.add(targa);G.targhe.push((ti.num!=null?ti.num+" ":"")+cn);
+      if(SEDE.indexOf(i)<0&&ti.name!==undefined){/* il titolare non e' in quadro: la sua maglia e' appesa, girata col numero */
+        const m=new T.Mesh(new T.PlaneGeometry(0.64,0.75),new T.MeshStandardMaterial({map:maglia(ti.num,ti.name),transparent:true,alphaTest:0.5,roughness:0.85,side:T.DoubleSide}));m.position.set(0,1.27,-0.02);m.rotation.x=0.03;gr.add(m);
+        G.maglie.push({num:ti.num,nome:cn});}
+      /* scarpini e borsa a terra davanti all'armadietto: piccoli, scuri */
+      const bo=new T.Mesh(new T.BoxGeometry(0.42,0.2,0.24),new T.MeshStandardMaterial({color:0x1b1e25,roughness:0.9}));bo.position.set((R(300+i)-0.5)*0.4,0.1,0.05);gr.add(bo);});
+    /* ── la panca davanti al muro di fondo e quella sul fianco ── */
+    const panca=(w,x,z,ry)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const p=new T.Mesh(new T.BoxGeometry(w,0.06,0.42),mLeg);p.position.y=0.42;g.add(p);for(let k=-1;k<=1;k+=2){const l=new T.Mesh(new T.BoxGeometry(0.06,0.4,0.36),mDen);l.position.set(k*(w/2-0.2),0.2,0);g.add(l);}};
+    panca(9.6,0,-2.35,0);panca(2.6,-5.1,-0.6,Math.PI/2);
+    /* ── luci: plafoniere calde, un riempimento freddo dalla porta ── */
+    scene.add(new T.AmbientLight(0xbfc6d6,0.42));scene.add(new T.HemisphereLight(0xfff2de,0x30343c,0.35));
+    [-3.2,0,3.2].forEach(x=>{const l=new T.PointLight(0xffe9c8,0.75,9,1.6);l.position.set(x,2.85,-0.6);scene.add(l);});
+    const kk=new T.DirectionalLight(0xffffff,0.35);kk.position.set(1.5,3,4);scene.add(kk);
+    const fr=new T.PointLight(0xffe6cc,0.9,12,1.2);fr.position.set(0,1.5,2.6);scene.add(fr);/* riempimento basso dal muro della lavagna: le plafoniere da sole lasciavano al buio i visi chini (misurato col testimone 240) */
+    /* ombre morbide sotto i corpi (niente shadow map) */
+    const shT=tela(64,64,g=>{const s=g.createRadialGradient(32,32,4,32,32,30);s.addColorStop(0,'rgba(0,0,0,0.5)');s.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=s;g.fillRect(0,0,64,64);});
+    const ombra=(x,z)=>{const m=new T.Mesh(new T.PlaneGeometry(0.9,0.7),new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,0.012,z);scene.add(m);return m;};
+    /* ── i corpi ── */
+    const uomini=[];let clipDi=()=>null;const S={};
+    const ce431=(typeof corpoEroe431==='function')?corpoEroe431(avatarId):{height:1.86,girth:1};
+    const K=(typeof kitCG489==='function')?kitCG489(new Map()):null;
+    const kitCasa=(typeof buildKit==='function')?buildKit(homeHex):{shirt:homeHex,shorts:awayHex,socks:homeHex,shoes:'#141418'};
+    {const pt=(club&&typeof kitPatternFor==='function'&&kitPatternFor(club))||null;if(pt){kitCasa.pattern=pt;kitCasa.c2=awayHex;}}
+    const kitMi={shirt:'#232a35',shorts:'#171b22',socks:'#12141a',shoes:'#0b0b0d',pattern:'solid'};
+    const suona=(u,nome,o)=>{o=o||{};const c=clipDi(nome);if(!c||!u)return null;const a=u.mx.clipAction(c);a.reset();a.setLoop(o.una?T.LoopOnce:T.LoopRepeat,o.una?1:Infinity);a.clampWhenFinished=!!o.una;a.timeScale=o.vel||1;
+      if(u.cur&&u.cur!==a)a.crossFadeFrom(u.cur,o.sfuma==null?0.25:o.sfuma,false);a.play();if(o.t!=null)a.time=o.t;a.paused=!!o.ferma;u.cur=a;u.base=null;return a;};
+    const URL854='./assets/cgtrader-review-lod1-kit-adapter.glb';
+    const _pr=(typeof loadGLB==='function'&&typeof corpoCG23==='function'&&window.__CPM_GLB!==false)?loadGLB(URL854):Promise.resolve(null);
+    if(typeof copri233==='function')try{copri233(host,[URL854],_pr,'spogliatoio854');}catch(_e){}
+    const _prR=(typeof loadGLB==='function'&&window.__CPM_GLB!==false)?loadGLB('./assets/cgtrader-clip-rohr.glb').catch(()=>null):Promise.resolve(null);
+    Promise.all([_pr,(typeof voltiPronti225==='function')?voltiPronti225(4000):null,_prR]).then(([pkg,_v,rohr])=>{if(!alive)return;if(!pkg){G.errore=G.errore||'corpi';return;}
+      clipDi=(n)=>(pkg.animations||[]).find(c=>c&&c.name===n)||(rohr&&(rohr.animations||[]).find(c=>c&&c.name===n))||null;
+      const fai=(o)=>{const mi=!!o.mister;const f412=(!o.eroe&&!mi&&o.nome&&typeof corpoFigurina489==='function')?corpoFigurina489(o.nome):null;
+        const alt=o.eroe?Math.min(1.95,ce431.height||1.86):(f412?f412.h:1.8);const kit=mi?kitMi:kitCasa;
+        const av=corpoCG23(pkg,{shirt:kit.shirt,shorts:kit.shorts,socks:kit.socks,altezza:alt});if(!av)return null;
+        try{if(K)K._applyHyperKit(av,kit,null,mi?undefined:(o.num!=null?o.num:undefined));}catch(_e){}
+        if(mi){try{if(K&&K._vesti573)K._vesti573(av,'giacca',kitCasa);}catch(_e){}}/* il mister del giorno di partita in giacca, come in panchina (giro 573) */
+        const ap=(typeof appearanceFromSeed==='function')?appearanceFromSeed(hashStr(mi?('mister/'+_slugVolto(o.nome||'mister')):('giocatore/'+_slugVolto(o.nome||('s854_'+o.slot))))):null;
+        try{cgCorporatura(av,{girth:o.eroe?ce431.girth:(f412?f412.girth:(ap&&ap.girth)||1)});}catch(_e){}
+        const fg=(typeof figurina240==='function')?figurina240(av,o.eroe?(o.nome||'eroe'):o.nome,'spogliatoio',o.eroe?'eroe':(mi?'mister':'compagno'),mi?'mister':undefined):null;
+        if(fg)G.figurine++;else{try{if(ap)cgCapelli142(av,ap);}catch(_e){}}
+        if(mi&&av.userData.chi240)av.userData.chi240.tipo='mister';
+        av.position.set(o.x,0,o.z);av.rotation.y=o.ry||0;scene.add(av);
+        const B={};av.traverse(x=>{if(x.isBone&&/^(foot_[lr]|pelvis|spine_01|neck_01|head)$/.test(x.name))B[x.name]=x;});
+        const u={av,mx:new T.AnimationMixer(av),cur:null,om:ombra(o.x,o.z+0.15),o,B,alt,suola:0.126*alt/1.8,base:null,chino:o.chino||0};uomini.push(u);return u;};
+      SEDE.forEach((i,k)=>{const p=posti[i],ti=titolari[i];if(i===P_EROE)return;const chino=(k===1||k===4)?0.62:0;/* due compagni chini sugli scarpini */
+        const u=fai({slot:i,nome:ti.name||null,num:ti.num,x:p.x,z:-2.32,ry:(R(400+i)-0.5)*0.3,chino:chino?0.6:0});
+        if(u)suona(u,'sit-to-stand',{t:chino||0.02+R(410+i)*0.1,ferma:true,una:true,sfuma:0});});
+      S.eroe=fai({eroe:true,slot:P_EROE,nome:heroName||null,num:heroNum||10,x:posti[P_EROE].x,z:-2.32,ry:0});if(S.eroe)suona(S.eroe,'sit-to-stand',{t:0.02,ferma:true,una:true,sfuma:0});
+      S.mister=fai({mister:true,slot:77,nome:nomeMister,x:-1.6,z:0.6,ry:Math.atan2(0+1.6,-2.32-0.6)});if(S.mister)suona(S.mister,'idle',{t:R(500)*6,vel:0.7,sfuma:0});
+      for(const u of uomini)u.mx.update(0);
+      G.corpi=uomini.length;G.pronta=true;try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST)window.__CPM_G854_DBG={uomini,S,scene,cam,renderer};}catch(_e){}
+    }).catch(e=>{G.errore='caricamento: '+String(e&&e.message||e).slice(0,80);});
+    /* la suola a terra (giro 366: il bacino della clip e' inchiodato, seduti salgono i piedi) */
+    const _v=new T.Vector3();
+    const terra=(u)=>{const fl=u.B.foot_l,fr=u.B.foot_r;if(!fl||!fr)return;u.av.updateMatrixWorld(true);const y=Math.min(fl.getWorldPosition(_v).y,fr.getWorldPosition(_v).y);const d=u.suola-y;u.av.position.y+=d;
+      const tn=performance.now();if(u.nT>3&&u.tT){const v=Math.abs(d)/Math.max(0.016,(tn-u.tT)/1000);if(v>G.piedi.max)G.piedi.max=+v.toFixed(2);if(v>1.5)G.piedi.n++;}u.nT=(u.nT|0)+1;u.tT=tn;};/* testimone: velocita' della correzione (m/s d'orologio, mai per fotogramma: velocita' x intervallo); oltre 1,5 m/s il corpo salterebbe */
+    /* il busto chino sugli scarpini: in assoluto dalla posa della clip ferma (giro 261: il mixer non riscrive un osso che non cambia) */
+    const _q=new T.Quaternion(),_qp=new T.Quaternion(),_ax=new T.Vector3();
+    const china=(u)=>{const b=u.B.spine_01;if(!b||!u.chino)return;if(!u.base){u.base={s:b.quaternion.clone(),n:u.B.neck_01?u.B.neck_01.quaternion.clone():null};}
+      b.quaternion.copy(u.base.s);if(u.B.neck_01&&u.base.n)u.B.neck_01.quaternion.copy(u.base.n);u.av.updateMatrixWorld(true);
+      const ry=u.av.rotation.y;_ax.set(Math.cos(ry),0,-Math.sin(ry));const rot=(bone,ang)=>{bone.parent.getWorldQuaternion(_qp);_q.setFromAxisAngle(_ax,ang);const inv=_qp.clone().invert();bone.quaternion.premultiply(_qp).premultiply(_q).premultiply(inv);};
+      rot(b,u.chino);if(u.B.neck_01)rot(u.B.neck_01,0.35);};
+    /* camera: tre inquadrature col respiro lento */
+    const cp=new T.Vector3(3.6,1.75,3.0),cg=new T.Vector3(-0.3,1.0,-2.3),_tp=new T.Vector3(),_tg=new T.Vector3();let fot=0,applauso=false,alzato=false,clap=false;
+    const clock=new T.Clock();
+    const tick=()=>{if(!alive)return;raf=requestAnimationFrame(tick);
+      try{const t9=window.__CPM_TOCCO219;if(!window.__CPM_NO_G219&&t9&&(t9.n>0||t9.tieni)&&performance.now()<t9.fino){if(t9.n>0)t9.n--;G.ceduti++;clock.getDelta();return;}}catch(_e){}/* [giro 219] un tocco passa prima del disegno */
+      const dt=Math.min(0.05,clock.getDelta());fot++;G.fot=fot;const s=ritmo();
+      if(G.pronta){
+        if(s>=TEMPI854.mister+1.2&&!clap&&S.mister){clap=true;if(clipDi('rohr-clap-twice-hand-up'))suona(S.mister,'rohr-clap-twice-hand-up',{una:true,vel:0.9});}
+        if(clap&&S.mister&&S.mister.cur&&S.mister.cur.getClip().name!=='idle'&&!S.mister.cur.isRunning())suona(S.mister,'idle',{vel:0.7,sfuma:0.4});
+        if(s>=TEMPI854.applauso&&!applauso){applauso=true;uomini.forEach(u=>{if(u!==S.eroe&&u!==S.mister&&!u.chino&&clipDi('sit-clap'))suona(u,'sit-clap',{t:R(600+u.o.slot)*1.2,vel:0.9,sfuma:0.35});});}
+        if(s>=TEMPI854.alzati&&!alzato&&S.eroe){alzato=true;S.eroe.base=null;suona(S.eroe,'sit-to-stand',{una:true,vel:0.85,t:0.05,sfuma:0.1});}
+        if(alzato&&S.eroe&&S.eroe.cur&&S.eroe.cur.getClip().name==='sit-to-stand'){const a=S.eroe.cur,du=a.getClip().duration;a.paused=true;a.time=Math.min(du-0.001,0.05+(s-TEMPI854.alzati)*0.85);/* sull'orologio della pagina: su un telefono lento l'eroe si alza lo stesso in 2,1 s */if(a.time>=du-0.01)suona(S.eroe,'idle',{vel:0.8,sfuma:0.5});}
+        for(const u of uomini)u.mx.update(dt);
+        for(const u of uomini){if(u.chino)china(u);terra(u);u.om.position.set(u.av.position.x,0.012,u.av.position.z+0.15);}
+        if(typeof _spalle146==='function'&&typeof _ossa23==='function')for(const u of uomini){try{if(_spalle146(_ossa23(u.av)))G.spalle++;}catch(_e){}}
+        if(S.eroe&&S.eroe.B.pelvis&&(fot%6)===0){S.eroe.av.updateMatrixWorld(true);G.eroe.push([+s.toFixed(2),+S.eroe.B.pelvis.getWorldPosition(_v).y.toFixed(3)]);if(G.eroe.length>200)G.eroe.shift();}
+        if(fot%30===0)for(const u of uomini){try{if(typeof rifaiPelle240==='function')rifaiPelle240(u.av);}catch(_e){}}}
+      /* inquadrature: stanza (carrello lento) · mister dal basso fra i compagni · l'eroe che si alza */
+      const b=G.beat;const ex=S.eroe?S.eroe.av.position:null;
+      if(b===0){const k=Math.min(1,Math.max(0,s)/TEMPI854.mister);_tp.set(2.7-0.9*k,1.7-0.1*k,3.2-0.6*k);_tg.set(-0.7,1.0,-2.3);}
+      else if(b===1){_tp.set(-0.15,1.42,-0.75);_tg.set(-1.6,1.38,0.6);}
+      else{let hy=1.0;if(S.eroe&&S.eroe.B.head){S.eroe.av.updateMatrixWorld(true);hy=S.eroe.B.head.getWorldPosition(_v).y;}_tp.set(0.5,Math.max(1.15,hy-0.05),-0.55);_tg.set(ex?ex.x:0,Math.max(0.9,hy-0.25),-2.2);if(b===3){const k=Math.min(1,(s-TEMPI854.uscita));_tp.x+=2.0*k;_tp.z+=1.2*k;}}
+      const snap=(fot<3)||(G._bPrec!==b&&b!==3);G._bPrec=b;
+      if(snap){cp.copy(_tp);cg.copy(_tg);}else{cp.lerp(_tp,Math.min(1,dt*1.4));cg.lerp(_tg,Math.min(1,dt*2.2));}
+      cam.position.copy(cp);cam.lookAt(cg);
+      renderer.render(scene,cam);
+      try{if(window.__CPM_G240W&&typeof misuraPelle240==='function')misuraPelle240('spogliatoio-'+b,renderer,scene,cam);}catch(_e){}};
+    tick();
+    const onR=()=>{try{cam.aspect=W()/H();cam.fov=fovV();cam.updateProjectionMatrix();renderer.setSize(W(),H());}catch(_e){}};window.addEventListener('resize',onR);
+    return()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener('resize',onR);
+      try{uomini.forEach(u=>{try{u.mx.stopAllAction();}catch(_e){}});}catch(_e){}
+      try{scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const m=Array.isArray(o.material)?o.material:[o.material];m.forEach(x=>{if(x.map)x.map.dispose();x.dispose&&x.dispose();});}});}catch(_e){}
+      try{renderer.dispose();}catch(_e){}try{if(renderer.domElement&&renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}catch(_e){}};
+  },[]);
+  const nero=beat>=3;
+  return <div data-cpm="spogliatoio854" style={{position:"fixed",inset:0,zIndex:1000,background:"#0b0d12",overflow:"hidden"}}>
+    <div ref={ref} style={{position:"absolute",inset:0}}/>
+    <div style={{position:"absolute",left:0,right:0,top:0,padding:"calc(env(safe-area-inset-top,0px) + 12px) 16px 0",display:"flex",alignItems:"center",justifyContent:"space-between",pointerEvents:"none"}}>
+      <div style={{fontFamily:FONT_TV,fontSize:FS.small,fontWeight:800,letterSpacing:1,color:"rgba(255,255,255,0.82)",textTransform:"uppercase",textShadow:"0 1px 3px rgba(0,0,0,0.8)"}}>Spogliatoio · {ETICHETTA854[tipo]||""}</div>
+      <button data-cpm="salta854" onClick={()=>finisci('salta')} style={{pointerEvents:"auto",minHeight:44,minWidth:88,padding:"0 16px",borderRadius:RAD.pill,border:"1px solid rgba(255,255,255,0.35)",background:"rgba(10,12,18,0.62)",color:"#fff",fontWeight:800,fontSize:FS.body,cursor:"pointer"}}>Salta ⏭</button>
+    </div>
+    <div data-cpm="frase854" style={{position:"absolute",left:16,right:16,bottom:"calc(env(safe-area-inset-bottom,0px) + 28px)",textAlign:"center",opacity:(beat===1||beat===2)?1:0,transition:"opacity .5s",pointerEvents:"none"}}>
+      <div style={{display:"inline-block",maxWidth:640,padding:"10px 14px",borderRadius:RAD.md,background:"rgba(8,10,15,0.72)",color:"#fff"}}>
+        <div style={{fontSize:FS.small,fontWeight:800,color:TINTE.oro,marginBottom:4}}>{nomeMister}</div>
+        <div style={{fontSize:FS.bodyLg,fontWeight:700,lineHeight:1.3}}>«{frase}»</div>
+      </div>
+    </div>
+    <div style={{position:"absolute",inset:0,background:"#000",opacity:nero?1:0,transition:"opacity .9s",pointerEvents:"none"}}/>
+  </div>;
+}
+/* banco di prova: monta la scena da sola in un contenitore (solo ?cpmtest=1) */
+try{if(typeof window!=='undefined'&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST){window.__CPM_CONTA854=contaSpogliatoio854;window.__CPM_APRI854=(p)=>{try{if(!_g854())return null;let el=document.getElementById('banco854');if(el){try{el._r.unmount();}catch(_e){}el.remove();}
+  el=document.createElement('div');el.id='banco854';document.body.appendChild(el);const r=ReactDOM.createRoot(el);el._r=r;r.render(React.createElement(Spogliatoio854,Object.assign({},p,{onFine:(come)=>{try{window.__CPM_FINE854=come;}catch(_e){}}})));return true;}catch(e){return String(e&&e.message||e);}};}}catch(_e854){}
 /* F-2: PWA install banner — Android (beforeinstallprompt) + iOS Safari hint */
 function PwaInstallBanner(){
   const[installable,setInstallable]=useState(!!window._cpmDp);
