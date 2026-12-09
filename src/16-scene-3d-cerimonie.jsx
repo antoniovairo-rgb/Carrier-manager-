@@ -2378,6 +2378,21 @@ const _lin470=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)
    per canale, per scena e ora, sulla sola PELLE delle teste cotte (fuori dalla chioma cotta, cov8): corpo, collo, capelli e riccioli non
    cambiano. Scene non misurate: 1. Tarato con le iterazioni di misura-532 (rapporto 532). Rosso window.__CPM_NO_G532 (fattore 1 ovunque). */
 const D532={'ritiro-day':_g556d()?[0.732,0.767,0.656]:[0.77,0.731,0.739],/* [giro 556] ritarato col terreno grigio sulla pelle (misura-532, rapporto 556) */'ritiro-dusk':[0.683,0.786,0.848],partita:_g556d()?{night:[0.926,0.97,0.935],day:[0.964,0.917,0.923],dusk:[0.95,0.912,0.925]}:{night:[0.947,0.97,0.964],day:[0.985,0.924,0.958],dusk:[0.95,0.912,0.925]}};/* [giro 556] notte e giorno ritarati come il ritiro di giorno; tramonto non ritarato (misura con un volto solo, rapporto 556) */
+/* [giro 861 · PO-1088] LE TESTE DEFINITIVE NELLO SPOGLIATOIO. Il 26-28 del viso scuro (rapporto 858) era la testa PROVVISORIA misurata col
+   metro vecchio: la sonda guardava a 8,5 s dall'apertura, quando la cottura (una figurina alla volta, _turno496) aveva finito solo il primo
+   corpo, e leggeva il riquadro del 5% sulle labbra contro il riquadro della figurina. In partita le teste le prepara preparaTeste502 nelle
+   formazioni: nello spogliatoio si vedono quelle DEFINITIVE. Misurate col metro di pelle-240 (riquadro 0,18 del giro 331, ritratto ridisegnato
+   sugli stessi pixel del giro 630; misura-861.mjs, 10 visi dal chiaro al molto scuro): TUTTI troppo chiari e slavati, compagni 12-21, eroe
+   30,6, mister 4,6-8,7. Causa: la compensazione della testa cotta (uK470) e' la RESA240 del ruolo, tarata (giri 854/858) sulla testa del
+   pacchetto, che ha bisogno di fattori alti (2-5); il ritratto cotto ne vuole meno, e un po' di piu' sui visi scuri. Qui un fattore per viso
+   sulla sola PELLE della testa cotta (come D532 per le altre scene): D x (RESA compagno / RESA del ruolo) x fL(bersaglio)^E, una regola per
+   tutti i ruoli (l'eroe misurato cade sulla regola dei compagni entro il 5%). Corpo, collo, capelli, testa provvisoria e le altre scene non
+   cambiano. Rosso __CPM_NO_G861 (e col rosso 858, che riporta la scena del giro 854). */
+const SPOG861={e:[-0.20,-0.12,-0.16],D:[0.686,0.442,0.446]};
+const _g861=()=>!(typeof window!=='undefined'&&(window.__CPM_NO_G861||window.__CPM_NO_G858));
+function _spog861(ruolo,pg){try{const t=(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_SPOG861)||null,S=t||SPOG861;if(!pg)return [1,1,1];
+  const rc=resa240('spogliatoio',null,'compagno'),rr=resa240('spogliatoio',null,ruolo||'compagno');
+  return [0,1,2].map(k=>S.D[k]*(rc[k]/Math.max(1e-3,rr[k]))*Math.pow(Math.max(1e-3,_lin470(pg[k])),S.e[k]));}catch(_e){return [1,1,1];}}
 function _g556d(){return !(typeof window!=='undefined'&&window.__CPM_NO_G556);}/* [giro 556] il rosso torna anche al D532 di prima */
 const _g532=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G532);
 let _D532P=null;/* partita: un vettore condiviso (come la compensazione viva del giro 240), aggiornato con l'ora della partita (src/12) */
@@ -2388,7 +2403,7 @@ function _materiale470(base,U,av){const S=TESTE470,T=THREE,gia=S.fatti.get(base)
   const pg=U.rit.pe,tg=[_lin470(pg[0]),_lin470(pg[1]),_lin470(pg[2])],u225=sotto.userData&&sotto.userData.u225,bs=[203,133,109],fb=(sotto.userData&&sotto.userData.lin240===false)?(v=>v/255):_lin470;
   const pm=u225?[fb(bs[0])*u225.x,fb(bs[1])*u225.y,fb(bs[2])*u225.z]:tg,K=new T.Vector3(pm[0]/Math.max(tg[0],1e-3),pm[1]/Math.max(tg[1],1e-3),pm[2]/Math.max(tg[2],1e-3));S.fatti.get(c).K=K;
   let mk496=null;if(_v496x('C')&&U.rit&&U.rit.cotta&&U.rit.cotta.cov8){const R=U.rit;if(!R.mk496){const t=new T.DataTexture(R.cotta.cov8,S.S,S.S,T.LuminanceFormat,T.UnsignedByteType);t.flipY=false;t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;R.mk496=t;}mk496=R.mk496;}
-  const d532v=(sotto.userData&&sotto.userData.auto240)?(_D532P||(d532Partita('night'),_D532P)):(()=>{const q=_d532((av&&av.userData&&av.userData.scena240)||'');return new T.Vector3(q[0],q[1],q[2]);})();S.fatti.get(c).d532=d532v;/* [giro 532] */
+  const d532v=(sotto.userData&&sotto.userData.auto240)?(_D532P||(d532Partita('night'),_D532P)):(()=>{const sc=(av&&av.userData&&av.userData.scena240)||'',q=(sc==='spogliatoio'&&_g861())?_spog861(av.userData.chi240&&av.userData.chi240.ruolo,pg):_d532(sc);return new T.Vector3(q[0],q[1],q[2]);})();/* [giro 861] spogliatoio: fattore per viso (vedi SPOG861) */S.fatti.get(c).d532=d532v;/* [giro 532] */
   const prima=sotto.onBeforeCompile,chiave=sotto.customProgramCacheKey?sotto.customProgramCacheKey():'';c.map=U.tex;const g556=true;_U556.value=(typeof window!=='undefined'&&window.__CPM_NO_G556)?0:1;if(c.color)c.color.set(0xffffff);
   c.onBeforeCompile=(sh,r)=>{try{if(prima)prima.call(sotto,sh,r);}catch(_e){}sh.uniforms.uK470={value:K};sh.uniforms.uResa470=sh.uniforms.uResa240||{value:new T.Vector3(1,1,1)};sh.uniforms.uD532={value:d532v};if(mk496)sh.uniforms.uMk532={value:mk496};
     sh.fragmentShader='uniform vec3 uK470;\nuniform vec3 uResa470;\nuniform vec3 uD532;\n'+(mk496?'uniform sampler2D uMk532;\n':'')+sh.fragmentShader.replace('#include <color_fragment>','{vec3 t470=texture2D(map,vUv).rgb;diffuseColor.rgb=pow(t470,vec3(2.2))*uK470*uResa470*'+(mk496?'mix(uD532,vec3(1.0),texture2D(uMk532,vUv).r)':'uD532')+';diffuseColor.a=1.0;}\n#include <color_fragment>');
