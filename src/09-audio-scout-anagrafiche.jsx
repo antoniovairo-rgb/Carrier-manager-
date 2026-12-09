@@ -1672,7 +1672,29 @@ function senatore878(p){try{
 function effetto878(q,d,k){const b=d.mio==="vincente"?3:d.mio==="medio"?2:-3;const sal=k==="saluto";
   return{teamChemistry:clamp((q.teamChemistry||60)+b+(sal?2:-1),0,100),morale:clamp((q.morale||70)+(d.mio==="perdente"?-2:0)+(sal?1:0),0,100),
     coachTrust:clamp((q.coachTrust||60)+(sal?0:1),0,100)};}
+/* [giro 889 · PO-1097] IL NUOVO ARRIVATO AL POSTO DEL SENATORE CEDUTO. Prima della 889 il titolare che prendeva lo slot del ceduto
+   (la generazione dopo, giro 878) compariva in rosa senza una riga. Ora alla cessione il gioco lo presenta: una pagina di diario e un
+   avviso con nome, ruolo e club di provenienza. Tutto DERIVATO e deterministico: il nome e il ruolo sono quelli che la rosa avra' con la
+   cessione registrata (stessa funzione generateTeamRoster, registro _PART878 messo e tolto qui dentro), il club da cui arriva e' seminato
+   su club+ceduto+stagione fra i club di prestigio vicino (da -15 a +5 del tuo), mai il tuo ne' quello dove va il ceduto.
+   Rosso window.__CPM_NO_G889: nessuna presentazione (la rosa cambia lo stesso, come col solo 878). */
+function _no889(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G889;}catch(_e){return false;}}
+function arrivo889(club,d){try{
+  if(!club||!club.id||!d||!d.L||!(d.slot>=1))return null;
+  const sv=_PART878;let ros;
+  try{_PART878=[{cl:club.id,slot:d.slot,s:d.s||1,nome:d.L}].concat(sv.filter(r=>!(r&&r.cl===club.id&&r.slot===d.slot)));ros=generateTeamRoster(club,d.s||1)||[];}
+  finally{_PART878=sv;}
+  const r=ros[d.slot];if(!r||!r.name||r.name===d.L)return null;
+  const pr=club.p||70,h=_mix871(hashStr(club.id+"|"+d.L+"|arrivo889|"+(d.s||1)));
+  const pool=(typeof CLUBS!=="undefined"?CLUBS:[]).filter(c=>c&&c.id&&c.id!==club.id&&!c.isU18&&c.n!==d.dest);
+  const vic=pool.filter(c=>{const q=c.p||70;return q>=pr-15&&q<=pr+5;});const P=vic.length?vic:pool;const da=P.length?P[h%P.length]:null;
+  return{nome:r.name,ruolo:r.role||"Titolare",da:da?da.n:"un club estero"};}catch(_e){return null;}}
+function testoArrivo889(a,d){const ru=String(a.ruolo||"").toLowerCase();
+  return{avviso:`🆕 Nuovo arrivo: ${a.nome} (${ru}) arriva da ${a.da} e prende il posto di ${d.L}.`,
+    titolo:`🆕 Il nuovo arrivato · ${a.nome}`,
+    corpo:`Al posto di ${d.L} il club ha preso ${a.nome}, ${ru}, in arrivo da ${a.da}. Si presenta allo spogliatoio con una stretta di mano a tutti: da questa settimana è in rosa.`};}
 if(typeof window!=='undefined'){try{window.__CPM_SENATORE878={dati:senatore878,partenze:partenze878,registra:partenzeSet878,effetto:effetto878,dep:_dep878};}catch(_e){}}
+if(typeof window!=='undefined'){try{window.__CPM_ARRIVO889={arrivo:arrivo889,testo:testoArrivo889};}catch(_e){}}
 if(typeof window!=='undefined'){try{window.__CPM_SPOGLIATOIO871={seme:seme871,senatori:senatori871,anni:anniClub871,dati:spogliatoio871,perdente:perdente871};}catch(_e){}}
 /* [giro 639 PO-823 · Antonio 05/12 «i numeri dei giocatori delle squadre devono essere personalizzati, non devono andare sempre
    dall'1 all'11»] MISURATO: formazioni (src/13 withNums), campo 2D (src/15, progressivo per squadra), pagelle (_uomo918: i+1),
