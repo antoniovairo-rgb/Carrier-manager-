@@ -74177,7 +74177,7 @@ const getThisWeekMatchday=()=>{
               const ct=ctListView(player);if(!ct)return null;
               return(
               <Fisarmonica id="s24-la-maglia-numero-9-la-lista-" titolo={_g200x()?"Il centravanti — La lista del CT":"La maglia numero 9 — La lista del CT"} aperta={true}><Card style={{borderRadius:"0 0 "+RAD.xs+"px "+RAD.xs+"px",borderTop:"none",padding:"9px 12px"}}>
-                <div style={{fontSize:FS.caption,color:TH.faint,marginBottom:6}}>{ct.v595?`Ordine del CT: livello (OVR), gol in campionato, presenze in Nazionale e ruolo nel club. In lista solo chi ha almeno OVR ${ct.gate}.`:"Ordine del CT: livello, gol e ruolo nel club. Accanto, le presenze in Nazionale."}</div>{/* [7.999.49 parte A] il numero accanto non e' il criterio dell'ordine: lo si dice */}
+                <div className="cpm-leggi289" style={{fontSize:FS.caption,color:TH.faint,marginBottom:6}}>{ct.v595?`Ordine del CT: livello (OVR), gol in campionato, presenze in Nazionale e ruolo nel club. In lista solo chi ha almeno OVR ${ct.gate}.`:"Ordine del CT: livello, gol e ruolo nel club. Accanto, le presenze in Nazionale."}</div>{/* [7.999.49 parte A] il numero accanto non e' il criterio dell'ordine: lo si dice */}
                 <div style={{display:"flex",flexDirection:"column",gap:5,marginBottom:8}}>
                   {(ct.v595?[...ct.list,...(ct.io?[ct.io]:[])]:ct.list).map((x,i)=>{const _fu=ct.v595&&ct.fuori&&x.me;return(
                     <div key={i} data-cpm={ct.v595?"ct595":undefined} data-me={x.me?1:0} data-pos={_fu?0:i+1} data-ovr={x.ovr} data-gol={x.gol} data-pres={x.caps} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 9px",borderRadius:RAD.sm,background:x.me?natCol+"18":TH.bg,border:x.me?`1px ${_fu?"dashed":"solid"} ${natCol}66`:`1px solid ${TH.cardBorder}`,marginTop:_fu?4:0}}>
@@ -74189,7 +74189,7 @@ const getThisWeekMatchday=()=>{
                       {ct.v595?(_fu&&<span style={{fontSize:FS.caption,color:TH.faint,whiteSpace:"nowrap"}}>fuori lista</span>):(<span className="cpm-num" style={{fontSize:FS.caption,color:TH.faint}}>{x.caps} {x.caps===1?"presenza":"presenze"}</span>)}
                     </div>);})}
                 </div>
-                <div style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.5,fontStyle:"italic"}}>{ct.why}</div>
+                <div className="cpm-leggi289" style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.5,fontStyle:"italic"}}>{ct.why}</div>
                 {!(typeof window!=='undefined'&&window.__CPM_NO_FIN155)&&(()=>{const r=ctRapporto155(player);const fw=natFinestre155(player).filter(w=>w>=(player.week||1));return(
                   <div data-cpm="ct155" className="cpm-leggi289" style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.5,marginTop:6}}>🤝 Rapporto col CT: <b className="cpm-num">{r.v}/100</b> — {r.label}.{player.contractExpired?" Da svincolato il CT non ti chiama: prima serve un club.":fw.length?` Prossima finestra internazionale: settimana ${fw[0]}.`:" Finestre internazionali della stagione concluse."}</div>);})()}
               </Card></Fisarmonica>);})()}
