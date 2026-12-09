@@ -16178,7 +16178,12 @@ function deriveHL(sit,act){
   let type=null;
   if(cn.penalty)type="penalty";
   else if(cn.freekick)type="freekick";
-  else if(act&&/cross|traversone/.test(lbl))type="cross";// CINE-2: cross label prima di stat=passaggio
+  else if(act&&/cross|traversone/.test(lbl)&&!(sitType==="def"&&act.defGesto&&act.defGesto!=="aerial"&&!(typeof window!=="undefined"&&window.__CPM_NO_G845)))type="cross";// CINE-2: cross label prima di stat=passaggio
+  /* [giro 845 PO-846] «Blocca il cross con il corpo» (gi136, scena DIFENSIVA, defGesto lunge) finiva qui e diventava un CROSS
+     dell'eroe: il gesto di contrasto non partiva (nessuna clip di intervento), il piede restava a 1,5-5 u dal pallone e la scena
+     difensiva finiva senza intervento. In una scena difensiva con un gesto di intervento a terra la parola «cross» descrive il
+     pallone dell'avversario, non il gesto dell'eroe: la cascata prosegue e arriva a `tackle` (sitType def). Censimento delle 30
+     scene difensive: era l'unica azione colpita. Rosso __CPM_NO_G845. */
   else if(act&&/testa|incornata|stacco/.test(lbl))type=(ballState==="aerial")?"header":"shot";// CINE-COH: colpo di testa SOLO su palla aerea; altrimenti conclusione a terra
   else if(st==="tiro")type="shot";
   else if(st==="passaggio")type="pass";
