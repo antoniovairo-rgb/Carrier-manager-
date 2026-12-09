@@ -62,7 +62,7 @@ Rosso: nessun tasto ricordato, 5 → 5 tocchi → **bocciato come atteso**. Riga
 - L'unico rosso solo di questo ramo era **`modo-903`**: sul runner il primo conto diceva 8 tocchi invece di 5. Causa misurata nel log:
   la SONDA premeva «Salta ingresso» 3-4 volte prima che la fase cambiasse (runner lento), non il gioco. Riparata: un tocco per schermata,
   poi si aspetta il cambio di fase (evento, tetto 30 s). Di nuovo in locale: verde 5 → 4 / 5 → 4 / 2, rosso 5 → 5 bocciato. Rilanciato da
-  solo sul runner (vedi risposta del giro per l'esito).
+  solo sul runner (corsa 48257424670): **verde**, nessun rosso nuovo, 114 s.
 
 ## Cosa NON cambia
 
