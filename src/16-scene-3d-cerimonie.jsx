@@ -6789,3 +6789,190 @@ function UfficioColloquio862({tema=null,club=null,coachName="mister",width=420,s
       <div style={{flex:"1 1 auto",overflowY:"auto",padding:"14px 16px 18px",maxWidth:width+40,width:"100%",margin:"0 auto",boxSizing:"border-box",...(style||{})}}>{children}</div>
     </div>,document.body);
 }
+/* ══ [giro 863 · PO-977 «Gli impegni fuori dal campo diventano scene»] ══
+   Quando l'eroe ACCETTA uno di quattro impegni che esistono gia' (spot del brand, visita all'ospedale, visita alla scuola calcio,
+   evento della fondazione), dopo la scelta parte una scena 3D di DURATA863 ms, con «Salta» sempre visibile. Testo ed effetti della
+   scelta NON cambiano: la scena parte dopo che handleImpulseChoice li ha gia' applicati, e non scrive nulla nel salvataggio.
+   Corpi: lo stesso pacchetto CGTrader del ritiro (lod1) e le clip «rohr» (palleggio, applausi) gia' nel gioco: nessun file nuovo.
+   L'eroe prende pelle e capelli dalla sua figurina (figurina240, compensazione RESA240.impegno misurata dal guardiano impegni-863);
+   i bambini e le comparse hanno aspetto seedato (nessun nome). Il marchio dello spot e' inventato (MARCHI863, audit-copyright).
+   Sul banco (?cpmtest=1) la scena parte solo se la sonda arma window.__CPM_IMPEGNI863: altrimenti i guardiani che scelgono la prima
+   risposta di un impulso troverebbero un velo di 9 s sopra la schermata. Rosso window.__CPM_NO_G863 = nessuna scena (com'era). */
+function _g863(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G863);}catch(_e){return true;}}
+const IMPEGNI863={wi_sponsor_pers:{0:'spot'},wi_ospedale:{0:'ospedale'},wi_giovani_accademia:{0:'scuola'},wi_beneficenza:{0:'beneficenza',1:'beneficenza'}};
+const DURATA863=9000;
+/* compensazione delle luci sul viso dell'eroe, una per scena (la regia e' una, ma l'eroe e' girato e illuminato in modo diverso): MISURATA col
+   guardiano impegni-863 (CPM_SOLO=<tipo> CPM_RESA=r,g,b), viso reso contro figurina. */
+Object.assign(RESA240,{'impegno-spot':[1.45,1.08,0.93],'impegno-scuola':[1.45,1.08,0.93],'impegno-ospedale':[1.23,0.65,0.48],'impegno-beneficenza':[1.28,0.72,0.56]});
+const MARCHI863=["Altrevia","Kavrel Sport","Nordalpa"];
+const TITOLI863={spot:"Sul set dello spot",ospedale:"In visita al reparto pediatrico",scuola:"Alla scuola calcio",beneficenza:"Sul palco della fondazione"};
+function impegno863(id,i){try{if(!_g863()||!id)return null;if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&!(typeof window!=='undefined'&&window.__CPM_IMPEGNI863))return null;const m=IMPEGNI863[id];return (m&&m[i])||null;}catch(_e){return null;}}
+function marchio863(nome){let h=0;const k=String(nome||'eroe');for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;return MARCHI863[Math.abs(h)%MARCHI863.length];}
+function ImpegnoStage863({tipo="spot",club=null,avatarId=0,nome="",heroNum=0,stagione=1}){
+  const ref=React.useRef(null);
+  React.useEffect(()=>{
+    const host=ref.current;if(!host||typeof THREE==='undefined')return;
+    const T=THREE;let alive=true,raf=0;
+    const stato={tipo,pronta:false,corpi:0,figurina:false,marchio:tipo==='spot'?marchio863(nome):null,clip:null,fotogrammi:0,palla:null,t0:performance.now()};
+    try{window.__CPM_IMP863=stato;}catch(_e){}
+    let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:false});}catch(_e){return;}
+    const W=()=>host.clientWidth||360,H=()=>host.clientHeight||640;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(W(),H());
+    host.appendChild(renderer.domElement);renderer.domElement.style.cssText="position:absolute;inset:0;width:100%;height:100%;";
+    const scene=new T.Scene();
+    if(typeof sviluppoColore178==='function')sviluppoColore178(renderer,scene,{luce:1.6,nome:'impegno863'});
+    const cam=new T.PerspectiveCamera(40,W()/H(),0.1,200);
+    const _fov=()=>{const a=cam.aspect;cam.fov=a<0.62?Math.min(68,2*Math.atan(Math.tan(20*Math.PI/180)*0.62/a)*180/Math.PI):40;cam.updateProjectionMatrix();};_fov();
+    const seme=Math.abs(hashStr(String((club&&club.id)||"x")+"|i863|"+tipo+"|"+stagione));
+    const R=n=>(((Math.imul((seme+Math.imul(n,2654435761))>>>0,1664525)+1013904223)>>>0)/4294967296);
+    const homeHex=(club&&club.c)||"#6c1f2e",awayHex=(club&&club.c2)||"#f5f5f5";
+    const kitCasa=(typeof buildKit==='function')?buildKit(homeHex):{shirt:homeHex,shorts:awayHex,socks:homeHex,shoes:'#141418'};
+    const testo=(txt,w,h,bg,fg,font)=>{const c=document.createElement("canvas");c.width=1024;c.height=Math.round(1024*h/w);const g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);
+      g.fillStyle=fg;g.font=font||("900 "+Math.round(c.height*0.5)+"px 'Barlow Condensed',Arial,sans-serif");g.textAlign="center";g.textBaseline="middle";g.fillText(txt,c.width/2,c.height*0.54,c.width*0.92);
+      return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:new T.CanvasTexture(c),roughness:0.85}));};
+    const box=(w,h,d,col,x,y,z,opz)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial(Object.assign({color:col,roughness:0.8},opz||{})));m.position.set(x,y,z);scene.add(m);return m;};
+    /* ── luci: una sola regia per le quattro scene (la compensazione della pelle e' una) ── */
+    scene.add(new T.HemisphereLight(0xeef2ff,0x50463c,0.75));
+    const key=new T.DirectionalLight(0xfff1e0,1.0);key.position.set(2.5,5,6);scene.add(key);
+    const fill=new T.DirectionalLight(0xd6e4ff,0.45);fill.position.set(-4,3,4);scene.add(fill);
+    const rim=new T.DirectionalLight(0xffffff,0.35);rim.position.set(0,4,-5);scene.add(rim);
+    const matOmbra=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.28,depthWrite:false});
+    const ombra=(x,z,k)=>{const o=new T.Mesh(new T.CircleGeometry(0.42,18),matOmbra);o.rotation.x=-Math.PI/2;o.position.set(x,0.012,z);o.scale.setScalar(k||1);scene.add(o);return o;};
+    const pallaTex=(()=>{const c=document.createElement("canvas");c.width=64;c.height=32;const g=c.getContext("2d");g.fillStyle="#f6f6f6";g.fillRect(0,0,64,32);g.fillStyle="#1b1f2a";[[8,8],[24,22],[40,8],[56,22],[24,2],[56,2],[8,30],[40,30]].forEach(p=>{g.beginPath();g.arc(p[0],p[1],4.2,0,Math.PI*2);g.fill();});return new T.CanvasTexture(c);})();
+    const faiPalla=(x,y,z)=>{const b=new T.Mesh(new T.SphereGeometry(0.11,16,12),new T.MeshStandardMaterial({map:pallaTex,roughness:0.55}));b.position.set(x,y,z);scene.add(b);return b;};
+    /* ── la scenografia di ciascun impegno ── */
+    let camA=[0,1.55,7.2],camB=[0.5,1.4,4.2],guarda=[0,1.05,0];
+    if(tipo==="spot"){scene.background=new T.Color(0x1a1d24);
+      /* fondale curvo bianco (limbo) */
+      const lim=new T.Mesh(new T.CylinderGeometry(6,6,6,40,1,true,Math.PI*0.6,Math.PI*0.8),new T.MeshStandardMaterial({color:0xf3f3f1,roughness:0.95,side:T.BackSide}));lim.position.set(0,3,1.2);scene.add(lim);
+      const pav=new T.Mesh(new T.CircleGeometry(6.2,40),new T.MeshStandardMaterial({color:0xeeeeec,roughness:0.9}));pav.rotation.x=-Math.PI/2;scene.add(pav);
+      /* il marchio inventato sul fondale, con un segno semplice (un anello e una barra) */
+      const mc=stato.marchio;{const c=document.createElement("canvas");c.width=1024;c.height=384;const g=c.getContext("2d");g.clearRect(0,0,1024,384);g.strokeStyle=homeHex;g.lineWidth=26;g.beginPath();g.arc(170,192,92,0,Math.PI*2);g.stroke();g.fillStyle=homeHex;g.fillRect(118,180,104,24);
+        g.fillStyle="#15181f";g.font="900 150px 'Barlow Condensed',Arial,sans-serif";g.textAlign="left";g.textBaseline="middle";g.fillText(mc.toUpperCase(),300,200,700);
+        const m=new T.Mesh(new T.PlaneGeometry(4.2,1.575),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true}));m.position.set(0,2.55,-4.3);m.userData.marchio863=mc;scene.add(m);}
+      /* due softbox sui cavalletti, la telecamera sul treppiede con la luce rossa, l'asta del microfono */
+      [[-2.6,1.2],[2.6,-1.2]].forEach(([x,r])=>{const g=new T.Group();g.position.set(x,0,0.8);g.rotation.y=r*0.6;scene.add(g);
+        const asta=new T.Mesh(new T.CylinderGeometry(0.025,0.025,2.1,8),new T.MeshStandardMaterial({color:0x22252c,roughness:0.6}));asta.position.y=1.05;g.add(asta);
+        const sb=new T.Mesh(new T.BoxGeometry(0.9,0.7,0.12),new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff4e0,emissiveIntensity:0.9}));sb.position.set(0,2.2,0);g.add(sb);
+        const cor=new T.Mesh(new T.BoxGeometry(0.96,0.76,0.3),new T.MeshStandardMaterial({color:0x111318,roughness:0.7}));cor.position.set(0,2.2,-0.22);g.add(cor);});
+      const tc=new T.Group();tc.position.set(-1.25,0,2.6);tc.rotation.y=0.35;scene.add(tc);
+      [0,2.1,4.2].forEach(a=>{const l=new T.Mesh(new T.CylinderGeometry(0.02,0.02,1.35,6),new T.MeshStandardMaterial({color:0x1d2026}));l.position.set(Math.sin(a)*0.22,0.62,Math.cos(a)*0.22);l.rotation.set(Math.cos(a)*0.17,0,-Math.sin(a)*0.17);tc.add(l);});
+      const corpo=new T.Mesh(new T.BoxGeometry(0.28,0.24,0.46),new T.MeshStandardMaterial({color:0x202329,roughness:0.5}));corpo.position.y=1.38;tc.add(corpo);
+      const ob=new T.Mesh(new T.CylinderGeometry(0.08,0.09,0.22,14),new T.MeshStandardMaterial({color:0x0b0c0f,roughness:0.3,metalness:0.4}));ob.rotation.x=Math.PI/2;ob.position.set(0,1.38,-0.33);tc.add(ob);
+      const rec=new T.Mesh(new T.SphereGeometry(0.025,8,6),new T.MeshBasicMaterial({color:0xff2020}));rec.position.set(0.1,1.53,-0.12);tc.add(rec);stato._rec=rec;
+      camA=[0.2,1.45,6.2];camB=[0.45,1.3,3.3];guarda=[0,1.0,0];}
+    else if(tipo==="ospedale"){scene.background=new T.Color(0xdfe9ee);
+      const pav=new T.Mesh(new T.PlaneGeometry(12,10),new T.MeshStandardMaterial({color:0xcfd8dc,roughness:0.6}));pav.rotation.x=-Math.PI/2;scene.add(pav);
+      const muro=new T.Mesh(new T.PlaneGeometry(12,4),new T.MeshStandardMaterial({color:0xbfe1d6,roughness:0.95}));muro.position.set(0,2,-3.2);scene.add(muro);
+      /* i disegni dei bambini appesi al muro: figure semplici, colori del club e pastelli */
+      for(let i=0;i<5;i++){const c=document.createElement("canvas");c.width=128;c.height=96;const g=c.getContext("2d");g.fillStyle="#fffdf6";g.fillRect(0,0,128,96);
+        g.fillStyle=["#facc15","#60a5fa",homeHex,"#f472b6","#34d399"][i];g.beginPath();g.arc(30+R(10+i)*60,30,14,0,Math.PI*2);g.fill();g.strokeStyle=homeHex;g.lineWidth=5;g.beginPath();g.moveTo(64,40);g.lineTo(64,72);g.moveTo(48,86);g.lineTo(64,72);g.lineTo(80,86);g.moveTo(48,52);g.lineTo(80,52);g.stroke();
+        const m=new T.Mesh(new T.PlaneGeometry(0.62,0.46),new T.MeshStandardMaterial({map:new T.CanvasTexture(c),roughness:0.9}));m.position.set(-2.4+i*1.2,2.1+(i%2)*0.25,-3.18);m.rotation.z=(R(20+i)-0.5)*0.2;scene.add(m);}
+      /* il letto (telaio, materasso, cuscino, coperta col colore del club), il comodino col regalo e un mazzo di palloncini */
+      box(1.0,0.08,2.0,0xd0d4d8,-1.3,0.48,-2.2,{metalness:0.5,roughness:0.4});box(0.95,0.16,1.92,0xffffff,-1.3,0.6,-2.2);box(0.6,0.1,0.34,0xf2f4f8,-1.3,0.73,-2.95);box(0.98,0.05,1.2,homeHex,-1.3,0.7,-1.75);
+      [[-1.75,-3.15],[-0.85,-3.15],[-1.75,-1.25],[-0.85,-1.25]].forEach(([x,z])=>box(0.05,0.48,0.05,0xb8bec4,x,0.24,z,{metalness:0.5}));
+      box(0.5,0.6,0.45,0xe8e0d0,-0.75,0.3,-2.8);const rg=box(0.3,0.24,0.3,0xd946ef,-0.75,0.72,-2.8);box(0.32,0.05,0.06,0xfacc15,-0.75,0.85,-2.8);void rg;
+      faiPalla(-1.15,0.84,-2.4);
+      for(let i=0;i<5;i++){const b=new T.Mesh(new T.SphereGeometry(0.17,14,10),new T.MeshStandardMaterial({color:[homeHex,awayHex,"#facc15",homeHex,"#60a5fa"][i],roughness:0.35}));b.scale.y=1.18;b.position.set(1.9+(i-2)*0.2,2.1+(i%2)*0.22,-2.6+(i%3)*0.1);scene.add(b);
+        const f=new T.Mesh(new T.CylinderGeometry(0.004,0.004,1.6,4),new T.MeshBasicMaterial({color:0xdddddd}));f.position.set(1.9+(i-2)*0.1,1.25,-2.6);scene.add(f);}
+      camA=[0.3,1.55,6.0];camB=[0.45,1.45,3.4];guarda=[-0.15,1.0,-0.6];}
+    else if(tipo==="scuola"){scene.background=new T.Color(0x9fd0f0);
+      const terra=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({color:0x4b8a35,roughness:1}));terra.rotation.x=-Math.PI/2;terra.position.y=-0.01;scene.add(terra);
+      {const c=document.createElement("canvas");c.width=256;c.height=256;const g=c.getContext("2d");for(let k=0;k<8;k++){g.fillStyle=k%2?"#3f8a2c":"#48992f";g.fillRect(0,k*32,256,32);}g.strokeStyle="#f2f6f8";g.lineWidth=3;g.strokeRect(6,6,244,244);g.beginPath();g.moveTo(6,128);g.lineTo(250,128);g.stroke();g.beginPath();g.arc(128,128,34,0,Math.PI*2);g.stroke();
+        const m=new T.Mesh(new T.PlaneGeometry(20,20),new T.MeshStandardMaterial({map:new T.CanvasTexture(c),roughness:0.96}));m.rotation.x=-Math.PI/2;m.position.set(0,0.004,-4);scene.add(m);}
+      /* la porticina dei piccoli, i conetti, lo striscione della scuola calcio sulla recinzione */
+      const bianco=new T.MeshStandardMaterial({color:0xf4f4f4,roughness:0.5});const pg=new T.Group();pg.position.set(0,0,-6.5);scene.add(pg);
+      [-1.5,1.5].forEach(x=>{const p=new T.Mesh(new T.CylinderGeometry(0.05,0.05,1.5,8),bianco);p.position.set(x,0.75,0);pg.add(p);});{const tr=new T.Mesh(new T.CylinderGeometry(0.05,0.05,3.0,8),bianco);tr.rotation.z=Math.PI/2;tr.position.y=1.5;pg.add(tr);}
+      const cg=new T.ConeGeometry(0.12,0.26,10),cm=[new T.MeshStandardMaterial({color:0xff7a1a,roughness:0.8}),new T.MeshStandardMaterial({color:0xfacc15,roughness:0.8})];
+      for(let i=0;i<8;i++){const m=new T.Mesh(cg,cm[i%2]);m.position.set(-3.5+i,0.13,-3.2+((i%2)?0.6:0));scene.add(m);}
+      const nome=String((club&&(club.n||club.a))||"").toUpperCase();const st=testo(("SCUOLA CALCIO "+nome).trim(),7,0.9,homeHex,awayHex);st.position.set(0,1.0,-9.2);scene.add(st);
+      const rec=new T.Mesh(new T.PlaneGeometry(30,1.4),new T.MeshStandardMaterial({color:0x2f3a40,transparent:true,opacity:0.55}));rec.position.set(0,0.7,-9.3);scene.add(rec);
+      for(let i=0;i<14;i++){const a=new T.Mesh(new T.ConeGeometry(1.4,4.2,7),new T.MeshStandardMaterial({color:[0x2c6a2e,0x356f33,0x24572a][i%3],roughness:1}));a.position.set(-14+i*2.2,2.4,-14-R(40+i)*4);scene.add(a);}
+      camA=[0.3,1.75,6.4];camB=[0.45,1.6,3.8];guarda=[0,0.95,-0.2];}
+    else{scene.background=new T.Color(0x0d1220);/* beneficenza: il palco della fondazione */
+      const pav=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshStandardMaterial({color:0x1b2030,roughness:0.9}));pav.rotation.x=-Math.PI/2;pav.position.y=-0.01;scene.add(pav);
+      box(7,0.4,3.6,0x2a2f3d,0,0.2,-1.2,{roughness:0.5});const bordo=box(7.02,0.06,0.06,0xd4a017,0,0.4,0.6,{emissive:0x6a4d0a,emissiveIntensity:0.4});void bordo;
+      const nomeC=String((club&&(club.n||club.a))||"").toUpperCase();
+      const s0=testo("INSIEME PER",4.0,0.62,homeHex,awayHex);s0.position.set(0,3.75,-2.9);scene.add(s0);const s1=testo("IL QUARTIERE",4.0,0.62,homeHex,awayHex);s1.position.set(0,3.15,-2.9);scene.add(s1);
+      const s2=testo(("FONDAZIONE "+nomeC).trim(),4.0,0.42,"#f4f4f4",homeHex);s2.position.set(0,2.62,-2.88);scene.add(s2);
+      box(4.6,4.2,0.1,0x10141f,0,2.3,-3.0);
+      /* leggio col microfono, due fari a cono e una fila di luci in basso */
+      box(0.5,1.05,0.4,0x3a4152,1.15,0.92,-0.6,{roughness:0.5});const mic=new T.Mesh(new T.CylinderGeometry(0.008,0.008,0.35,6),new T.MeshStandardMaterial({color:0x111111}));mic.position.set(1.1,1.6,-0.5);mic.rotation.x=0.5;scene.add(mic);
+      [-2.2,2.2].forEach(x=>{const cono=new T.Mesh(new T.ConeGeometry(1.1,5,20,1,true),new T.MeshBasicMaterial({color:0xfff1c8,transparent:true,opacity:0.07,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false}));cono.position.set(x*0.6,3.0,-0.6);scene.add(cono);});
+      for(let i=0;i<12;i++){const l=new T.Mesh(new T.SphereGeometry(0.04,8,6),new T.MeshBasicMaterial({color:0xffd27a}));l.position.set(-3.3+i*0.6,0.43,0.62);scene.add(l);}
+      camA=[0.1,1.85,6.6];camB=[0.3,1.75,3.9];guarda=[0,1.5,-0.8];}
+    cam.position.set(camA[0],camA[1],camA[2]);cam.lookAt(guarda[0],guarda[1],guarda[2]);
+    /* ── i corpi ── */
+    const uomini=[];let eroe=null,palla=null,piedi=null;const K=(typeof kitCG489==='function')?kitCG489(new Map()):null;
+    const _pr=(typeof loadGLB==='function'&&typeof corpoCG23==='function'&&window.__CPM_GLB!==false)?loadGLB('./assets/cgtrader-review-lod1-kit-adapter.glb').catch(()=>null):Promise.resolve(null);
+    const _pr2=(typeof loadGLB==='function'&&window.__CPM_GLB!==false)?loadGLB('./assets/cgtrader-clip-rohr.glb').catch(()=>null):Promise.resolve(null);
+    Promise.all([_pr,_pr2,(typeof voltiPronti225==='function')?voltiPronti225(4000):null]).then(([pkg,rohr])=>{if(!pkg||!alive)return;
+      const clipDi=(n)=>(pkg.animations||[]).find(c=>c&&c.name===n)||(rohr&&(rohr.animations||[]).find(c=>c&&c.name===n))||null;
+      const suona=(u,n,vel,t)=>{const c=clipDi(n)||clipDi('idle');if(!c)return null;const a=u.mx.clipAction(c);a.play();a.timeScale=vel||1;a.time=t||0;u.clip=c.name;return a;};
+      const metti=(av,x,z,ry,clip,vel,t)=>{av.position.set(x,0,z);av.rotation.y=ry||0;scene.add(av);const u={av,mx:new T.AnimationMixer(av),om:ombra(x,z,1)};suona(u,clip,vel,t);uomini.push(u);return u;};
+      /* l'eroe: statura dalla figurina dell'avatar (giro 431), pelle e capelli dalla figurina del suo nome (giro 240) */
+      const ce=(typeof corpoEroe431==='function')?corpoEroe431(avatarId):{height:1.86,girth:1};
+      const av=corpoCG23(pkg,{shirt:kitCasa.shirt,shorts:kitCasa.shorts,socks:kitCasa.socks,altezza:Math.min(1.95,ce.height||1.86)});
+      if(av){try{if(K)K._applyHyperKit(av,kitCasa,null,heroNum||undefined);}catch(_e){}
+        try{if(K&&K._vesti573&&(tipo==="ospedale"||tipo==="beneficenza"))K._vesti573(av,tipo==="beneficenza"?'giacca':'tuta',kitCasa);}catch(_e){}
+        try{cgCorporatura(av,{girth:ce.girth||1});}catch(_e){}
+        const fg=(typeof figurina240==='function')?figurina240(av,nome||'eroe','impegno-'+tipo,'eroe'):null;stato.figurina=!!fg;
+        if(!fg){try{const a2=(typeof AVATARS!=='undefined')&&AVATARS[((avatarId|0)%AVATARS.length+AVATARS.length)%AVATARS.length];if(a2)cgCapelli142(av,{hair:a2.hair,skin:a2.skin});}catch(_e){}}
+        const clipE=tipo==="spot"?'rohr-juggling-01':tipo==="scuola"?'rohr-juggling-02':tipo==="ospedale"?'rohr-clapping-and-agree':'rohr-standing-clapping';
+        eroe=metti(av,tipo==="ospedale"?-0.2:0,tipo==="ospedale"?-0.6:(tipo==="beneficenza"?-0.9:0),tipo==="ospedale"?0.35:0,clipE,1,0);stato.clip=eroe.clip;
+        if(tipo==="beneficenza"){av.position.y=0.4;eroe.om.position.y=0.412;}
+        const B={};av.traverse(o=>{if(o.isBone&&/^(foot_l|foot_r|ball_l|ball_r)$/.test(o.name))B[o.name]=o;});piedi=[B.ball_l||B.foot_l,B.ball_r||B.foot_r].filter(Boolean);
+        if(tipo==="spot"||tipo==="scuola"){palla=faiPalla(0.1,0.6,0.25);palla.userData.vy=0;stato.palla={tocchi:0,maxY:0};}}
+      /* i bambini (scuola calcio e ospedale): maglia del club, aspetto seedato, piu' bassi; applaudono */
+      const NB=tipo==="scuola"?4:tipo==="ospedale"?3:0;
+      const hx=eroe?eroe.av.position.x:0,hz=eroe?eroe.av.position.z:0;
+      const posB=(tipo==="scuola"?[[-1.5,0.55],[-0.7,1.05],[0.75,1.0],[1.5,0.5]]:[[0.85,0.35],[1.35,-0.3],[-0.95,0.25]]).map(([x,z])=>[hx+x,hz+z,Math.atan2(-x,-z)]);/* davanti e ai lati dell'eroe, girati verso di lui: la camera li vede di tre quarti o di spalle */
+      const clipB=['rohr-standing-clapping','rohr-clapping-hands-up','rohr-fist-up-cheering','rohr-standing-clapping'];
+      for(let i=0;i<NB;i++){const ap=(typeof appearanceFromSeed==='function')?appearanceFromSeed(hashStr('impegno863/'+tipo+'/'+seme+'/'+i)):null;
+        const b=corpoCG23(pkg,{shirt:kitCasa.shirt,shorts:kitCasa.shorts,socks:kitCasa.socks,altezza:1.18+R(60+i)*0.22});if(!b)continue;
+        try{if(K)K._applyHyperKit(b,kitCasa,null,undefined);}catch(_e){}try{if(ap){cgCapelli142(b,ap);}}catch(_e){}
+        b.userData.chi240={nome:null,ruolo:'bambino'};b.traverse(o=>{if(o.isBone&&o.name==='head')o.scale.setScalar(1.14);});/* proporzioni da bambino: la testa conta di piu' sul corpo */const p=posB[i];metti(b,p[0],p[1],p[2],clipB[i%clipB.length],0.85+R(70+i)*0.3,R(80+i)*2);}
+      uomini.forEach(u=>{u.av.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});});
+      stato.corpi=uomini.length;stato.pronta=true;stato.tPronta=performance.now();
+    }).catch(()=>{});
+    /* ── il ciclo: clip, regola delle spalle (giro 146), palleggio, carrellata della camera ── */
+    let tPrev=performance.now(),fot=0;const vP=new T.Vector3();
+    const loop=()=>{if(!alive)return;raf=requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(0.05,(now-tPrev)/1000);tPrev=now;fot++;
+      for(const u of uomini){u.mx.update(dt);if(typeof _spalle146==='function'&&typeof _ossa23==='function'){try{_spalle146(_ossa23(u.av));}catch(_e){}}}
+      if(palla&&eroe&&piedi&&piedi.length){/* il pallone salta sul piede piu' alto: fisica semplice, nessun punto fisso */
+        eroe.av.updateMatrixWorld(true);let best=null;for(const pb of piedi){pb.getWorldPosition(vP);if(!best||vP.y>best.y)best=vP.clone();}
+        const p=palla.position;let vy=palla.userData.vy-9.8*dt;p.y+=vy*dt;const pianoPiede=best.y+0.13;
+        p.x+=(best.x-p.x)*Math.min(1,dt*6);p.z+=((best.z+0.08)-p.z)*Math.min(1,dt*6);
+        if(p.y<=pianoPiede&&vy<0){p.y=pianoPiede;vy=2.9+((stato.palla.tocchi%3)===2?0.7:0);stato.palla.tocchi++;}
+        palla.userData.vy=vy;palla.rotation.x+=dt*5;stato.palla.maxY=Math.max(stato.palla.maxY,+p.y.toFixed(2));}
+      if(stato._rec)stato._rec.visible=(Math.floor(now/500)%2)===0;
+      const k=Math.min(1,(now-stato.t0)/DURATA863),e=k*k*(3-2*k);
+      cam.position.set(camA[0]+(camB[0]-camA[0])*e,camA[1]+(camB[1]-camA[1])*e,camA[2]+(camB[2]-camA[2])*e);cam.lookAt(guarda[0],guarda[1],guarda[2]);
+      renderer.render(scene,cam);stato.fotogrammi=fot;
+      try{if(typeof misuraCorpi212==='function')misuraCorpi212('impegno',scene,cam);}catch(_e){}
+      try{if(typeof window!=='undefined'&&window.__CPM_G240W&&typeof misuraPelle240==='function')misuraPelle240('impegno-'+tipo,renderer,scene,cam);}catch(_e){}
+      if(eroe&&(fot<90||(fot%30)===0)){try{rifaiPelle240(eroe.av);}catch(_e){}}};
+    loop();
+    const onRs=()=>{try{renderer.setSize(W(),H());cam.aspect=W()/H();_fov();}catch(_e){}};window.addEventListener('resize',onRs);
+    return ()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener('resize',onRs);
+      try{scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose&&m.dispose();});}});}catch(_e){}
+      try{renderer.dispose();if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}catch(_e){}
+      try{stato.chiusa=performance.now();}catch(_e){}};
+  },[tipo]);
+  return <div ref={ref} style={{position:"absolute",inset:0,overflow:"hidden",background:"#0d1220"}}/>;
+}
+/* il velo a tutto schermo: titolo, scena, «Salta» in alto a destra; si chiude da solo dopo DURATA863 (orologio della pagina) */
+function ImpegnoScena863({imp,player,onFine}){
+  const fine=React.useRef(false);const chiudi=(come)=>{if(fine.current)return;fine.current=true;try{const s=window.__CPM_IMP863;if(s){s.fine=come;s.tFine=performance.now();}}catch(_e){}onFine&&onFine();};
+  React.useEffect(()=>{const t=setTimeout(()=>chiudi('tempo'),DURATA863);return ()=>clearTimeout(t);},[]);
+  if(!imp)return null;
+  return(
+    <div data-cpm="impegno863" data-tipo={imp.tipo} style={{position:"fixed",inset:0,zIndex:9998,background:"#0d1220"}}>
+      <ImpegnoStage863 tipo={imp.tipo} club={player.club} avatarId={player.avatarId||0} nome={player.name||""} heroNum={player.jerseyNum||0} stagione={player.season||1}/>
+      <div style={{position:"absolute",left:0,right:0,top:0,padding:"max(14px, env(safe-area-inset-top)) 16px 12px",background:"linear-gradient(180deg,rgba(0,0,0,0.55),rgba(0,0,0,0))",color:"#fff",pointerEvents:"none"}}>
+        <div style={{fontSize:FS.caption,fontWeight:800,letterSpacing:2,textTransform:"uppercase",opacity:0.75}}>Fuori dal campo</div>
+        <div style={{fontSize:FS.bodyLg,fontWeight:800,marginTop:2,paddingRight:88}}>{TITOLI863[imp.tipo]||""}{imp.tipo==="spot"?(" · "+marchio863(player.name)):""}</div>
+      </div>
+      <button data-cpm="salta863" onClick={()=>chiudi('salta')} style={{position:"absolute",top:"max(14px, env(safe-area-inset-top))",right:14,minWidth:64,minHeight:44,padding:"8px 14px",borderRadius:RAD.xl,border:"1px solid rgba(255,255,255,0.45)",background:"rgba(0,0,0,0.45)",color:"#fff",fontSize:FS.body,fontWeight:800,fontFamily:"inherit",cursor:"pointer"}}>Salta ›</button>
+    </div>);
+}
