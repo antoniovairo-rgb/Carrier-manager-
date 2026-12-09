@@ -1260,6 +1260,7 @@ function _saluto144(av){const T=THREE,B={};
    ════════════════════════════════════════════════════════════════════════ */
 const _g225=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G225);
 const K_FOLLA225=0.5;/* taratura misurata: vedi rapporto giro 225 */
+const K_FOLLA833=1.0,R833=[3.5,5.5];/* [giro 833] folla della parata: fattore dopo la conversione in lineare, e raggio (u) sotto cui un tifoso sparisce davanti alla camera: vedi rapporto giro 833 */
 const RESA225=[0.90,0.68,0.58];/* le luci della serata (guadagno 2,3 + sviluppo del colore) schiariscono e sbiadiscono la pelle: senza questo fattore il viso RESO sta a 11-20 (CIE76) dal viso della figurina anche col colore di base identico. Misurato sul fotogramma, non sul materiale */
 const _CAP225={neri:'#141210',castani:'#3a2410',biondi:'#dcb64c',rossi:'#b5491f',brizzolati:'#3a2410'};/* [giro 489] «brizzolati» esiste solo fra i volti dello staff: il corpo non ha una testa grigia, resta castano (dichiarato nel rapporto 489) *//* un colore per classe: cgVarianteCapelli li porta a black/brown/blond/auburn */
 const _BASE225={'Material.001':[208,143,113],'Material.002':[203,133,109],HyperLegLeft:[187,130,102],HyperLegRight:[187,130,102]};/* pelle delle texture del corpo CGTrader (mediana dei pixel di pelle, misurata sul GLB) */
@@ -3876,6 +3877,45 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
         pn.position.set(side*(_f137?11.3:11.9),_f137?1.7:1.3,0);if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST){try{window.__CPM_FOLLA137={h:_f137?3.4:2.6,luce:pn.material.emissiveIntensity};}catch(_e){}}pn.rotation.y=side<0?Math.PI/2:-Math.PI/2;worldGrp.add(pn);pannelli705.push(pn);}
       try{window.__CPM_FOLLA23="dipinta";}catch(_e){}
     }catch(_eF){}}
+    /* [giro 833 · PO-533 «Le sagome dei tifosi sono terribili e non standard come quelli della partita o presentazione»] MISURATO su main
+       (misura-833.mjs, 412x915, corpi accesi): i pannelli dipinti non si vedono piu' (il giro 705 li nasconde quando arrivano i 72 corpi
+       CGTrader), ma oltre quei 72 il marciapiede e' VUOTO: due file da 36 su 96 u di via, uno ogni 2,7 u, e dietro di loro nulla fino ai
+       palazzi. LA FOLLA DELLA PARTITA ai lati del viale: stessi posti (makeCrowdTex, soli tifosi di casa come la serata, giro 314), stesse
+       figure e stesso shader (buildFolla129, forma 3d/sagome da formaFolla499 come in partita), su una banchina leggermente in salita
+       dietro i 72 corpi (destra x 14,4 -> 19,4, sei file; sinistra x 18,4 -> 21, tre file, dietro la camera dal marciapiede), lunga quanto serve a coprire il quadro con la via che scorre (dentro worldGrp). Tutti
+       in piedi, a tifo acceso (uGs +1, eccitazione che ondeggia): saltano e alzano le braccia. I pannelli dipinti non tornano piu' nemmeno
+       come ripiego. Rosso window.__CPM_NO_G833 = la via di prima. Testimone __CPM_PARATA.g833. Guardiano npm run parata-833. */
+    const folla833=[];let g833=null;
+    if(_g705&&!(typeof window!=='undefined'&&window.__CPM_NO_G833)&&typeof buildFolla129==='function'&&typeof makeCrowdTex==='function'){try{
+      const _fo=(typeof formaFolla499==='function')?formaFolla499().forma:'sagome',LEN=200,ZC=-60,RISE=0.9;
+      const _pl=[];
+      for(const side of [-1,1]){/* sinistra: la camera dal marciapiede (giro 705) sta a x -17,5, la folla comincia dietro di lei; destra: dal bordo del marciapiede. Fino ai palazzi (facciate da ~20,5) */
+        const X0=side<0?18.4:14.4,DEP=side<0?2.6:5.0;
+        const ob=makeCrowdTex({key:'parata833'+(side<0?'S':'D'),homeHex,awayHex,width:LEN,isMobile:W()<700,soloCasa314:true,seedKey:'parata833_'+((club&&club.id)||'x')+'_'+side,
+          f129:{dens:'vera',forma:_fo},fill:0.92,intensity:0.95,isAway:false,rowsMul:0.4,passion:0.9,meteo23:'',
+          sector:{seated:0,team:0.72,scarves:0.55,flags:0.10,heat:1}});
+        if(ob&&ob.tex)try{ob.tex.dispose();}catch(_e){}
+        const pm=new THREE.Mesh(new THREE.PlaneGeometry(LEN,Math.hypot(DEP,RISE*DEP/5)),new THREE.MeshLambertMaterial({color:0x2a2e38}));/* la banchina su cui stanno: oltre il marciapiede non c'era terra */
+        /* piano col +Y locale che va VIA dalla strada e sale appena: la fila 0 (davanti) sta sul bordo del marciapiede */
+        pm.rotation.order='YXZ';pm.rotation.y=side<0?Math.PI/2:-Math.PI/2;pm.rotation.x=-(Math.PI/2-Math.atan2(RISE,5));
+        pm.position.set(side*(X0+DEP/2),0.25+RISE*DEP/5/2,ZC);scene.add(pm);pm.updateMatrixWorld(true);
+        _pl.push({mesh:pm,obj:ob,band:'full',W:LEN,L:Math.hypot(DEP,RISE*DEP/5)});}
+      const fr=buildFolla129(scene,_pl,{dens:'vera',forma:_fo,isMobile:W()<700,meteo:'',capacity:null,fill:0.92,awayFill:0});
+      _pl.forEach(P=>{scene.remove(P.mesh);worldGrp.add(P.mesh);});
+      if(fr&&fr.mesh){scene.remove(fr.mesh);worldGrp.add(fr.mesh);fr.U.uGs.value=1;fr.U.uEx.value=0.6;
+        /* i colori della folla (byte sRGB) lo shader li usa come lineari: sotto la luce x4 della parata (LUCE178.parata) il rosso del club
+           usciva salmone. Si riportano in lineare (pow 2,2) nel frammento, poi il fattore K_FOLLA833 (rapporto 833) */
+                /* nessun tifoso attaccato all'obiettivo: chi passa a meno di 5,5 u dalla camera si rimpicciolisce e sotto 3,5 sparisce (misurato:
+           con la folla a x 14,2 su entrambi i lati la camera dal marciapiede ne aveva corpi low-poly alti mezzo quadro; nasconderli fino a
+           18-30 u lasciava nani a meta' strada e la via di nuovo vuota, quindi la sinistra sta dietro la camera e qui resta solo un margine).
+           La posizione della camera si ricava da viewMatrix: three r128 non passa cameraPosition ai materiali Lambert*/
+        try{const m=fr.mat;if(m){const pv=m.onBeforeCompile;m.onBeforeCompile=(sh,rr)=>{if(pv)pv(sh,rr);
+          sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','{vec4 w833=modelMatrix*instanceMatrix*vec4(0.0,0.0,0.0,1.0);transformed*=smoothstep('+R833[0].toFixed(1)+','+R833[1].toFixed(1)+',distance(w833.xyz,-transpose(mat3(viewMatrix))*viewMatrix[3].xyz));}\n#include <project_vertex>');
+            sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=pow(max(diffuseColor.rgb,vec3(0.0)),vec3(2.2))*'+K_FOLLA833.toFixed(3)+';\n#include <color_fragment>');};
+          const ck=m.customProgramCacheKey;m.customProgramCacheKey=()=>(ck?ck():'')+'-833';m.needsUpdate=true;}}catch(_e){}
+        folla833.push(fr);pannelli705.forEach(p=>{p.visible=false;});}
+      g833={pronta:true,forma:fr&&fr.info?fr.info.forma:null,tifosi:fr&&fr.info?fr.info.n:0};
+    }catch(_e833){try{if(typeof window!=='undefined')window.__CPM_F833_ERR=String(_e833&&_e833.message||_e833);}catch(_e){}g833={pronta:true,errore:true,tifosi:0};}}
     if(_N23&&(typeof window!=='undefined'&&window.__CPM_BIRILLI23))for(const side of [-1,1]){const n=420,c1=new THREE.Color(homeHex),c2=new THREE.Color(awayHex),cw=new THREE.Color(0xf1e8d8);
       const _sk=[0xf0c8a0,0xe8b890,0xc8956a,0xa9743f,0x7c4a1e,0xf5d2b3].map(x=>new THREE.Color(x));
       const bodyM=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.26,0.32,1.15,10),new THREE.MeshLambertMaterial({color:0xffffff}),n);
@@ -4158,7 +4198,7 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
       const cm=_N23?new THREE.PointsMaterial({color:_cfCols[_ci],size:3.6-_ci*0.6,sizeAttenuation:false,transparent:true,opacity:0.95,depthWrite:false})/* [24/09 POC] taglia FISSA in pixel: con l'attenuazione un coriandolo vicino alla lente diventava un quadrato grande quanto una ruota */
         :new THREE.PointsMaterial({color:_cfCols[_ci],size:0.34-_ci*0.07,transparent:true,opacity:0.95,depthWrite:false});
       const _pts=new THREE.Points(cgs[_ci],cm);_pts.renderOrder=2;scene.add(_pts);}
-    try{if(typeof window!=="undefined")window.__CPM_PARATA={men:NM,glb:false,euro:!!euroWin,v:2};}catch(_e){}
+    try{if(typeof window!=="undefined")window.__CPM_PARATA={men:NM,glb:false,euro:!!euroWin,v:2,g833};/* [giro 833] testimone della folla */}catch(_e){}
     try{if(typeof window!=="undefined"&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_PARATA){window.__CPM_PARATA.bus=bus;window.__CPM_PARATA.cam=cam;window.__CPM_PARATA.cup=cup;window.__CPM_PARATA.homeHex=homeHex;window.__CPM_PARATA.eroe=()=>eroe23;}}catch(_e){}/* [giro 192] solo collaudo: pullman, camera, coppa ed eroe per le misure di cerimonie-192 */
     /* REGIA: tre inquadrature che si alternano con blend morbido */
     const SHOTS=[
@@ -4228,6 +4268,7 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
         }catch(_e){}}
       if(tif705.length){const par=(Math.floor(el2*60))&1;for(let i=0;i<tif705.length;i++){const f=tif705[i];f.acc+=dt;if((i&1)===par){f.mx.update(f.acc);f.acc=0;}/* meta' dei mixer per fotogramma, col tempo accumulato */
           const p=f.av.position;p.z-=SPEED*dt;if(p.z<-54)p.z+=96;const k=p.z<-44?Math.max(0.001,(p.z+54)/10):1;if(f.k!==k){f.k=k;f.av.scale.set(f.s0.x*k,f.s0.y*k,f.s0.z*k);}}}/* [giro 705] i tifosi scorrono con la via */
+      if(folla833.length){const U=folla833[0].U;U.uT.value=el2;U.uEx.value=0.6+0.2*Math.sin(el2*0.7);}/* [giro 833] la folla della partita fa festa: tempo dello shader e tifo che ondeggia */
       if(folla23.length){const q=(Math.floor(el2*60))%4;folla23.forEach(F=>{const o=F.o;for(let i=q;i<F.n;i+=4){const p=F.P[i],j=Math.abs(Math.sin(el2*3.2+p.ph))*0.35;
           o.position.set(p.x,p.h*0.55+0.25+j,p.z);o.scale.set(1,p.h,1);o.rotation.set(0,0,0);o.updateMatrix();F.bodyM.setMatrixAt(i,o.matrix);
           o.position.set(p.x,p.h*1.15+0.45+j,p.z);o.scale.set(1,1,1);o.updateMatrix();F.headM.setMatrixAt(i,o.matrix);
