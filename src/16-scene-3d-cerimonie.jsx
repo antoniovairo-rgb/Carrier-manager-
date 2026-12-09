@@ -6332,6 +6332,8 @@ function contaFesta882(o){try{if(!_g882())return null;o=o||{};const p=o.player||
   let d=null;try{if(typeof isDerby==='function'&&p.club&&o.oppId)d=isDerby(p.club.id,o.oppId)||null;}catch(_e){}
   if(cx==="cup"||cx==="euro_group"||cx==="euro_ko")return {io,lo,tipo:"coppa",coppa:cx==="cup"?"Coppa":"Coppa europea",derby:d?(d.name||"Derby"):null};
   if(cx==="career"&&d)return {io,lo,tipo:"derby",coppa:null,derby:d.name||"Derby"};return null;}catch(_e){return null;}}
+const PX893=16;/* [giro 893 · PO-1102] lato della goccia del gavettone in pixel CSS (nucleo pieno ~13,6 px a 412x915) */
+const _g893=()=>{try{return !(typeof window!=='undefined'&&window.__CPM_NO_G893);}catch(_e){return true;}};/* rosso: i punti piccoli del giro 882 */
 const TEMPI882={gav:2.4,acqua:3.2,mister:4.9,foto:6.3,nero:7.1,fine:7.8};/* 7,8 s */
 const C882={x:0,z:-1.15},SEC882={x:-0.04,z:-1.56},MIS882={x:-2.6,z:0.7},CAMM882={x:-1.5,y:1.55,z:1.9},ANELLO882=[[-2.1,-1.6],[-1.4,-0.25],[1.4,-0.25],[2.1,-1.6],[-0.8,-0.45]];/* il marcatore al centro, chi porta il secchio dietro di lui, il mister di lato */
 const DANZE882=['rohr-swaying-arms','rohr-hands-up-swaying','rohr-clapping-hands-up','rohr-fist-up-cheering'];
@@ -6485,10 +6487,13 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
         const man=new T.Mesh(new T.TorusGeometry(0.16,0.008,6,20,Math.PI),new T.MeshStandardMaterial({color:0xd8dde4,metalness:0.6,roughness:0.3}));man.position.y=0.14;sg.add(man);
         sg.scale.setScalar(_g887()?GAV887.sc:1.6);sg.visible=false;scene.add(sg);S.sg=sg;/* [giro 887] 1,3: le mani sui fianchi del secchio *//* un secchio grande: le mani della clip stanno a ~0,8 m, lo tengono per i fianchi */
         const N=170,pos=new Float32Array(N*3),vel=new Float32Array(N*3);for(let i=0;i<N;i++){pos[3*i+1]=-10;}
-        const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));
-        const pts=new T.Points(geo,new T.PointsMaterial({color:0xd4ecff,size:0.075,sizeAttenuation:true,transparent:true,opacity:0.9,depthWrite:false,map:tela(32,32,g=>{const r=g.createRadialGradient(16,16,1,16,16,15);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(0.6,'rgba(220,240,255,0.8)');r.addColorStop(1,'rgba(220,240,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);})})/* gocce tonde, non quadrati */);pts.frustumCulled=false;scene.add(pts);
+        let geo=null,pts=null,im=null;if(_g893()){/* [giro 893 · PO-1102] le gocce in UN InstancedMesh di quadratini rivolti alla camera, larghi PX893 pixel di schermo (gocce893): sul telefono si vedono */
+          const tg=tela(32,32,g=>{const r=g.createRadialGradient(16,16,1,16,16,15);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(0.45,'rgba(205,234,255,1)');r.addColorStop(0.78,'rgba(95,165,228,0.95)');r.addColorStop(0.9,'rgba(95,165,228,0.5)');r.addColorStop(1,'rgba(95,165,228,0)');g.fillStyle=r;g.fillRect(0,0,32,32);});/* nucleo chiaro e bordo azzurro: si legge anche sulle maglie bianche */
+          im=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:tg,transparent:true,depthWrite:false}),N);im.count=0;im.frustumCulled=false;im.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(im);}
+        else{geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));
+        pts=new T.Points(geo,new T.PointsMaterial({color:0xd4ecff,size:0.075,sizeAttenuation:true,transparent:true,opacity:0.9,depthWrite:false,map:tela(32,32,g=>{const r=g.createRadialGradient(16,16,1,16,16,15);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(0.6,'rgba(220,240,255,0.8)');r.addColorStop(1,'rgba(220,240,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);})})/* gocce tonde, non quadrati */);pts.frustumCulled=false;scene.add(pts);}/* rosso __CPM_NO_G893: i punti del giro 882 */
         const poz=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshStandardMaterial({color:0x9cc6e6,roughness:0.08,metalness:0.2,transparent:true,opacity:0.35,depthWrite:false}));poz.rotation.x=-Math.PI/2;poz.position.set(C882.x,0.008,C882.z+0.1);poz.scale.setScalar(0.001);scene.add(poz);
-        S.acqua={N,pos,vel,geo,pts,poz,nate:0};G.gav={secchio:false,maniD:null,sopraTesta:null,gocce:0,sullaTesta:0,pozza:0,ride:0,deriva:0};
+        S.acqua={N,pos,vel,geo,pts,im,poz,nate:0};G.gav={secchio:false,maniD:null,sopraTesta:null,gocce:0,sullaTesta:0,pozza:0,ride:0,deriva:0};
         if(_g887())G.gav887={visDa:null,presa:0,presaN:0,yBasso:null,yAlto:null,ang:0,inclin:{dietro:0,avanti:0},reazT:null,reazClip:null,testaPrima:null,testaMin:null,brivido:0,rideT:null,posato:false,yTerra:null,eroeIndica:false,campioni:[]};};
       if(F)fes882();else{
       SEDE.forEach((i,k)=>{const p=posti[i],ti=titolari[i];if(i===P_EROE)return;const chino=(D||k===1||k===4)?0.62:0;const ch858=c858?0.7:0.6;/* due compagni chini sugli scarpini *//* [giro 879] dopo la sconfitta tutti a testa bassa */
@@ -6506,6 +6511,7 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
     const terra=(u)=>{const fl=u.B.foot_l,fr=u.B.foot_r;if(!fl||!fr)return;u.av.updateMatrixWorld(true);const y=Math.min(fl.getWorldPosition(_v).y,fr.getWorldPosition(_v).y);const d=u.suola-y;u.av.position.y+=d;
       const tn=performance.now();if(u.nT>3&&u.tT){const v=Math.abs(d)/Math.max(0.016,(tn-u.tT)/1000);if(v>G.piedi.max)G.piedi.max=+v.toFixed(2);if(v>1.5)G.piedi.n++;}u.nT=(u.nT|0)+1;u.tT=tn;};/* testimone: velocita' della correzione (m/s d'orologio, mai per fotogramma: velocita' x intervallo); oltre 1,5 m/s il corpo salterebbe */
     /* [giro 882] un fotogramma della festa: secchio alzato e rovesciato, acqua che cade sul marcatore, mister che ride, corpi inchiodati al loro punto */
+    const _m893=new T.Matrix4(),_p893=new T.Vector3(),_s893=new T.Vector3(),_d893=new T.Vector3(),_c893=new T.Vector3(),_r893=new T.Vector3();/* [giro 893] riusati a ogni fotogramma */
     const _w882=new T.Vector3(),_w882b=new T.Vector3(),_q882=new T.Quaternion(),_qp882=new T.Quaternion(),_ax882=new T.Vector3();const sm882=(x)=>{const k=Math.min(1,Math.max(0,x));return k*k*(3-2*k);};
     /* [giro 887] il gavettone vero: IK delle braccia, schiena, secchio fra le mani vere, reazione del marcatore */
     const _a887={S:new T.Vector3(),E:new T.Vector3(),H:new T.Vector3(),D:new T.Vector3(),P:new T.Vector3(),t:new T.Vector3(),e2:new T.Vector3(),n:new T.Vector3(),
@@ -6583,6 +6589,18 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
       for(let i=Ac.nate;i<quante;i++){const P=Ac.pos,V=Ac.vel;P[3*i]=A.E.x+(R(600+i)-0.5)*0.14;P[3*i+1]=A.E.y;P[3*i+2]=A.E.z+(R(650+i)-0.5)*0.1;
         const hp=Math.max(P[3*i+1],hy+0.22)+0.04*R(800+i),vy=Math.sqrt(2*9.8*Math.max(0,hp-P[3*i+1])),tf=vy/9.8+Math.sqrt(2*Math.max(0.05,hp-(hy+0.06))/9.8),k=0.88+R(700+i)*0.24;/* lo slancio: l'acqua sale un poco e cade sulla testa */
         V[3*i]=(hx-P[3*i])/tf*k+(R(750+i)-0.5)*0.22;V[3*i+1]=vy;V[3*i+2]=(hz-P[3*i+2])/tf*k+(R(900+i)-0.5)*0.22;}Ac.nate=Math.max(Ac.nate,quante);};
+    /* [giro 893 · PO-1102 «nel gavettone le gocce d'acqua sono troppo piccole sul telefono»] ogni goccia e' un quadratino largo PX893 pixel CSS
+       a qualunque distanza (metri per pixel = 2·tan(fov/2)·profondita'/altezza della tela), rivolto alla camera, allungato in volo e schiacciato a terra.
+       Nessuna allocazione per fotogramma: vettori e matrice riusati, una sola chiamata di disegno. Il testimone G.gav.px893 misura in pixel il
+       NUCLEO (alfa >= 0,5 della trama: 0,85 del lato qui, 0,70 nei punti del 882) proiettando la goccia con la camera del disegno, a 412x915 sul banco. */
+    const gocce893=()=>{const A=S.acqua,Gv=G.gav;if(!A||!Gv)return;const n=A.nate;if(A.im)A.im.count=n;if(!n)return;
+      cam.updateMatrixWorld();cam.getWorldDirection(_d893);_r893.set(1,0,0).applyQuaternion(cam.quaternion);const Hc=Math.max(1,H()),Wc=Math.max(1,W()),k=2*Math.tan(cam.fov*Math.PI/360)/Hc;
+      const P=A.pos,V=A.vel,Q=Gv.px893||(Gv.px893={min:null,max:0,inQuadro:0,inst:!!A.im,nucleo:A.im?0.85:0.70});let iq=0;
+      for(let i=0;i<n;i++){_p893.set(P[3*i],P[3*i+1],P[3*i+2]);const z=Math.max(0.05,_c893.copy(_p893).sub(cam.position).dot(_d893));
+        const w=A.im?PX893*k*z:0.075*Hc*0.5*k;/* lato in metri: verde PX893 px; rosso = la grandezza dei punti del 882 (0,075·H/2/z px) */
+        if(A.im){const terra=P[3*i+1]<=0.021,sp=Math.hypot(V[3*i],V[3*i+1],V[3*i+2]);_s893.set(w,terra?w*0.6:w*(1+Math.min(0.9,sp*0.12)),1);_m893.compose(_p893,cam.quaternion,_s893);A.im.setMatrixAt(i,_m893);}
+        if(P[3*i+1]>0.021){_c893.copy(_p893).project(cam);if(Math.abs(_c893.x)<1&&Math.abs(_c893.y)<1&&_c893.z<1){const x0=_c893.x;_c893.copy(_p893).addScaledVector(_r893,w).project(cam);const px=Math.abs(_c893.x-x0)*Wc/2*Q.nucleo;iq++;if(Q.min==null||px<Q.min)Q.min=+px.toFixed(1);if(px>Q.max)Q.max=+px.toFixed(1);}}}
+      if(A.im)A.im.instanceMatrix.needsUpdate=true;if(iq>Q.inQuadro)Q.inQuadro=iq;};
     const festa882Fot=(s,dt)=>{const A=S.acqua,Gv=G.gav;if(!A||!Gv)return;
       if(!_g887()&&S.secchio&&s>=TT.gav-0.3&&!S.alzaSec){S.alzaSec=true;suona(S.secchio,'rohr-hands-up-looking-up',{vel:0.9,sfuma:0.3});}
       if(S.mister&&s>=TT.mister-0.1&&!S.ride882){S.ride882=true;suona(S.mister,'rohr-clapping-and-agree',{vel:1.0,sfuma:0.3});}
@@ -6602,7 +6620,7 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
         for(let i=0;i<A.nate;i++){if(P[3*i+1]<=0.021){aTerra++;continue;}V[3*i+1]-=9.8*h;P[3*i]+=V[3*i]*h;P[3*i+1]+=V[3*i+1]*h;P[3*i+2]+=V[3*i+2]*h;
           const dx=P[3*i]-hx,dy=P[3*i+1]-(hy+0.05),dz=P[3*i+2]-hz;if(!A.testa[i]&&dx*dx+dy*dy+dz*dz<0.2*0.2){A.testa[i]=1;Gv.sullaTesta++;const L=Math.hypot(dx,dz)||1;V[3*i]=dx/L*0.9;V[3*i+2]=dz/L*0.9;V[3*i+1]*=0.3;}/* sulla testa: scivola via di lato */
           if(P[3*i+1]<=0.02){P[3*i+1]=0.02;V[3*i]=V[3*i+1]=V[3*i+2]=0;aTerra++;}}
-        Gv.gocce=A.nate;A.geo.attributes.position.needsUpdate=true;const r=0.6*Math.min(1,aTerra/(A.N*0.6));Gv.pozza=+r.toFixed(2);A.poz.scale.setScalar(Math.max(0.001,r));}
+        Gv.gocce=A.nate;if(A.geo)A.geo.attributes.position.needsUpdate=true;const r=0.6*Math.min(1,aTerra/(A.N*0.6));Gv.pozza=+r.toFixed(2);A.poz.scale.setScalar(Math.max(0.001,r));}
       if(S.ride882&&S.mister&&S.mister.B.neck_01&&s<TT.foto+0.6){const t=s-TT.mister,b=S.mister.B.neck_01;const ang=-(0.2+0.08*Math.sin(t*17))*sm882((t+0.1)/0.35);/* la testa all'indietro, a scatti: ride */
         const ry=S.mister.av.rotation.y;_ax882.set(Math.cos(ry),0,-Math.sin(ry));S.mister.av.updateMatrixWorld(true);b.parent.getWorldQuaternion(_qp882);_q882.setFromAxisAngle(_ax882,ang);const inv=_qp882.clone().invert();b.quaternion.premultiply(_qp882).premultiply(_q882).premultiply(inv);
         if(Math.abs(ang)>Gv.ride)Gv.ride=+Math.abs(ang).toFixed(3);}};
@@ -6672,6 +6690,7 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
       const snap=(fot<3)||(G._bPrec!==b&&b!==4);G._bPrec=b;
       if(snap){cp.copy(_tp);cg.copy(_tg);}else{cp.lerp(_tp,Math.min(1,dt*1.4));cg.lerp(_tg,Math.min(1,dt*2.2));}
       cam.position.copy(cp);cam.lookAt(cg);
+      if(F)gocce893();/* [giro 893] dopo la camera, prima del disegno */
       renderer.render(scene,cam);
       if(F&&G.pronta&&!fotoRef.current&&s>=TT.acqua+0.45)scatta882();/* [giro 882] lo scatto subito dopo il disegno (senza preserveDrawingBuffer) */
       try{if(window.__CPM_G240W&&typeof misuraPelle240==='function')misuraPelle240('spogliatoio-'+b,renderer,scene,cam);}catch(_e){}};
