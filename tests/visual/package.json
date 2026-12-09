@@ -937,6 +937,7 @@
     "presentazione-522": "node presentazione-522.mjs",
     "club-337": "node club-337.mjs && CPM_ROSSO=1 node club-337.mjs",
     "promesse-873": "node promesse-873.mjs && CPM_ROSSO=1 node promesse-873.mjs",
+    "promesse-875": "node promesse-875.mjs && CPM_ROSSO=1 node promesse-875.mjs",
     "europa-530": "node europa-530.mjs && CPM_ROSSO=1 node europa-530.mjs",
     "europa-763": "node europa-763.mjs && CPM_ROSSO=1 node europa-763.mjs && ! CPM_PRESTITO666=1 node europa-763.mjs",
     "europa-717": "node europa-717.mjs && CPM_ROSSO=1 node europa-717.mjs",
