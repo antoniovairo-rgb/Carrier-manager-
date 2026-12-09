@@ -91,6 +91,7 @@ async function censimento(page) {
 const testoCard = (page) => page.evaluate(() => { const d = [...document.querySelectorAll('div')].filter(x => /Lo spogliatoio · episodio \d di 4/i.test(x.innerText || '') && x.querySelector('button') && (x.innerText || '').length > 120); d.sort((a, b) => a.innerText.length - b.innerText.length); return d[0] ? d[0].innerText : null; });
 async function clicca(page, re) {
   const b = page.locator('button').filter({ hasText: re }).first();
+  await b.waitFor({ state: 'visible', timeout: 8000 });
   await b.click({ timeout: 8000 });
   await sleep(500);
 }
@@ -109,9 +110,14 @@ async function flusso(browser, port, scelte, flags, foto) {
     for (let ep = 0; ep < 4; ep++) {
       /* il riquadro e' una fisarmonica (Card momento): chiuso mostra solo «⚔️ Lo spogliatoio»; si apre al tocco, come fa il
          giocatore. Un tocco solo per tentativo, poi si aspetta l'apertura (un secondo tocco la richiuderebbe). */
+      /* [giro 878] sonda resa stabile (sul ramo del 878 era rossa 4 volte su 4, anche col 878 spento): prima di toccare si aspetta
+         il disegno (un tocco su una card gia' aperta la richiude) e si tocca l'elemento piu' interno col titolo */
+      await page.evaluate(() => { try { window.__CPM_CAREER.dismiss(); } catch (e) {} });
       let tx = await testoCard(page);
-      for (let k = 0; k < 3 && !tx; k++) {
-        try { await page.getByText('⚔️ Lo spogliatoio', { exact: true }).first().click({ timeout: 3000 }); } catch (e) { await page.evaluate(() => { try { window.__CPM_CAREER.dismiss(); window.__CPM_CAREER.goTab('dashboard'); } catch (e) {} }); }
+      for (let q = 0; q < 5 && !tx; q++) { await sleep(400); tx = await testoCard(page); }
+      for (let k = 0; k < 6 && !tx; k++) {
+        const okT = await page.evaluate((t) => { const L = [...document.querySelectorAll('body *')].filter(e => (e.textContent || '').trim() === t); if (!L.length) return false; const e = L[L.length - 1]; e.scrollIntoView({ block: 'center' }); e.click(); return true; }, '⚔️ Lo spogliatoio');
+        if (!okT) await page.evaluate(() => { try { window.__CPM_CAREER.dismiss(); window.__CPM_CAREER.goTab('dashboard'); } catch (e) {} });
         for (let q = 0; q < 8 && !tx; q++) { await sleep(400); tx = await testoCard(page); }
       }
       if (!tx) { res.motivo = `card dell'episodio ${ep + 1} non trovata (non giudicato)`; res.vista = await page.evaluate(() => (document.body.innerText || '').split('\n').filter(x => /spogliatoio|episodio|mister|tempesta|capitolo/i.test(x)).join(' / ').slice(0, 300)); console.log('    a schermo: ' + res.vista + ' · sagaView ' + JSON.stringify(await page.evaluate(() => window.__CPM_CAREER.sagaView())) + ' · settimana ' + (await page.evaluate(() => window.__CPM_CAREER.snapshot().week)) + ' · saga ' + JSON.stringify(await page.evaluate(() => window.__CPM_CAREER.snapshot().sagas))); return res; }
@@ -124,7 +130,9 @@ async function flusso(browser, port, scelte, flags, foto) {
       const sc = scelte[ep];
       const re = sc === 'a' ? new RegExp('Stai con ' + d.a) : sc === 'medio' ? /mediatore/ : sc === 'linea' ? /Tieni la tua linea/ : sc === 'cena' ? /cena/ : sc === 'parlo' ? /Parli chiaro/ : sc === 'taccio' ? /Decida lei/ : /Chiudi il capitolo/;
       await clicca(page, re);
-      await page.evaluate(() => { const w = window.__CPM_CAREER.snapshot().week; window.__CPM_CAREER.patch({ week: w + 1 }); });
+      /* [giro 878] l'episodio dopo matura fra una settimana: si sposta indietro la data dell'ultimo episodio invece di far avanzare il
+         calendario, che apre le finestre della settimana sopra la Home (stessa distanza per la saga, effetti identici) */
+      await page.evaluate(() => { const q = window.__CPM_CAREER.snapshot(); const g = q.sagas.spogliatoio; window.__CPM_CAREER.patch({ sagas: { ...q.sagas, spogliatoio: { ...g, w: (g.w || q.week) - 1 } } }); });
       await sleep(600);
     }
     const s1 = await page.evaluate(() => window.__CPM_CAREER.snapshot());
