@@ -1829,3 +1829,32 @@ function intervistaSett183(p){try{
   const iw=pickInterviewByCtx(p,null,memSetIv183(p));
   return iw?{q:iw.q,paper:iw.paper}:null;
 }catch(e){return null;}}
+/* [giro 911 · PO-598 pezzo 1 di 2 — Antonio 21/11 «Sì, in un vagone dopo»: infortuni dei compagni] STATO FISICO DELLA ROSA.
+   MISURATO: la rosa (generateTeamRoster, src/09) porta solo nome, ruolo, linea e numero; nessun compagno ha una condizione, una
+   fragilita' o un infortunio, quindi il rischio dell'eroe non si puo' applicare a nessun altro. ORA il salvataggio porta
+   `player.statoRosa911` = {v:1, club:<id del club>, s:<stagione>, g:{<nome>:{c,r,i}}} con UNA voce per ognuno dei 22 compagni
+   (lo slot 10 della rosa e' l'eroe e resta fuori):
+     c  condizione 0..100 (all'arrivo 84..100, dal seme club+nome)
+     r  fragilita' 0,70..1,30 (moltiplicatore del rischio che usera' il pezzo 2; fissa per giocatore, dal seme club+nome)
+     i  infortunio: null (il pezzo 2 lo riempira' con {tipo,sett})
+   DETERMINISTICO (solo hashStr, mai Math.random) e SENZA EFFETTI: nessuno lo legge, ne' la partita ne' la formazione.
+   La rosa non si tocca (il giro 886 la cambia per gli stranieri): lo stato si allinea per NOME, quindi chi arriva prende una voce
+   nuova, chi resta tiene la sua (un infortunio lungo del pezzo 2 passera' l'estate), chi parte esce, e al cambio di club si
+   riparte dalla rosa nuova. Campo ADDITIVO, nessun salto di SAVE_VERSION: migratePlayer lo crea o lo ripara al caricamento, e
+   CareerApp lo riallinea quando cambiano club o stagione. Rosso window.__CPM_NO_G911: nessuno stato, nessun campo scritto. */
+function _no911(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G911;}catch(_e){return false;}}
+function _mix911(h){h=Math.imul(h^(h>>>16),0x45d9f3b)>>>0;h=Math.imul(h^(h>>>16),0x45d9f3b)>>>0;return (h^(h>>>16))>>>0;}
+function voceFisica911(clubId,nome){const h=_mix911(hashStr("fisico911|"+String(clubId||"x")+"|"+String(nome||"")));
+  return {c:84+(h%17),r:Math.round((0.70+((_mix911(h^0x9e3779b9)%61)/100))*100)/100,i:null};}
+/* la voce e' sana se ha i tre campi nei loro intervalli: una voce rotta si rifa' dal seme (stesso valore dell'arrivo) */
+function _voceOk911(v){return !!v&&typeof v==="object"&&typeof v.c==="number"&&v.c>=0&&v.c<=100&&typeof v.r==="number"&&v.r>=0.5&&v.r<=1.5&&(v.i===null||typeof v.i==="object");}
+function statoRosa911(club,season,prev){if(!club)return null;
+  const id=String(club.id||club.n||"x"),s=Math.max(1,season||1);let ros=[];try{ros=generateTeamRoster(club,s)||[];}catch(_e){ros=[];}
+  const vec=(prev&&prev.v===1&&prev.club===id&&prev.g&&typeof prev.g==="object")?prev.g:{};const g={};
+  ros.forEach((q,k)=>{if(k===10||!q||!q.name)return;g[q.name]=_voceOk911(vec[q.name])?vec[q.name]:voceFisica911(id,q.name);});
+  return {v:1,club:id,s,g};}
+/* null = gia' allineato (o rosso, o niente club); altrimenti il player col campo nuovo. Puro. */
+function allineaStatoRosa911(p){if(_no911()||!p||!p.club)return null;
+  const cur=p.statoRosa911,nx=statoRosa911(p.club,p.season||1,cur);if(!nx)return null;
+  if(cur&&JSON.stringify(cur)===JSON.stringify(nx))return null;return {...p,statoRosa911:nx};}
+if(typeof window!=='undefined'){window.__CPM_STATO911=statoRosa911;window.__CPM_ALLINEA911=allineaStatoRosa911;}

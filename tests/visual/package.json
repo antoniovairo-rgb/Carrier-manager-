@@ -199,6 +199,7 @@
     "test:logic": "node --test test/logic/*.test.mjs",
     "test:logic:update-baseline": "CPM_UPDATE_BASELINE=1 node --test test/logic/*.test.mjs",
     "save-compat": "node run-save-compat.mjs",
+    "stato-rosa-911": "node stato-rosa-911.mjs && CPM_PROVA_ROSSO=1 CPM_STAGIONI=2 node stato-rosa-911.mjs",
     "fixture-727": "node fixture-pulita-727.mjs",
     "fixture-727:rosso": "CPM_NO_G727=1 node fixture-pulita-727.mjs",
     "bassi-155": "node bassi-155-test.mjs",
