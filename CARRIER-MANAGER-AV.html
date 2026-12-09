@@ -6307,6 +6307,19 @@ function genClubSponsor(club,season,prestigeEff){
   const dur=2+(sd%3);// 2-4 stagioni
   return {name:CLUB_SPONSOR_POOL[sd%CLUB_SPONSOR_POOL.length],annual,since:season,until:season+dur,clubId:cid};
 }
+/* [giro 913 · PO-466 «terza strada dello svincolato: fermati un anno» — rosso window.__CPM_NO_G913] Lo svincolato puo' scegliere
+   di restare senza squadra per la stagione in corso (scelta nelle settimane 1-5, una volta per carriera, campo additivo
+   player.pausa913={s,w}, nessun bump SAVE). Stato «ferma» (stessa stagione, ancora senza contratto): nessuna offerta (guardia qui,
+   al chokepoint unico come prestito e ritiro), crescita dell'allenamento a meta' e forma che scivola verso 55 (dentro
+   weeklyGrowthFields, quindi su tutti i path della settimana). Stato «dopo» (stagioni successive, finche' non firmi): le offerte
+   escono da generateTransferOffer con un taglio dichiarato (stipendio x0,75, fascia di prestigio dei club 8 punti piu' in basso)
+   e portano taglio913 per dirlo nella schermata. Firmare chiude tutto (contractExpired false). */
+const PAUSA913={stip:0.75,prest:8,crescita:0.5,formaVerso:55,formaPasso:0.15,ultimaSett:5};
+function statoPausa913(p){try{if(typeof window!=='undefined'&&window.__CPM_NO_G913)return null;const x=p&&p.pausa913;
+  if(!x||!p.contractExpired||(p.proStatus||"u18")!=="pro")return null;const s=p.season||1;return s===x.s?"ferma":s>x.s?"dopo":null;}catch(_e){return null;}}
+function puoFermarsi913(p){try{if(typeof window!=='undefined'&&window.__CPM_NO_G913)return false;
+  return !!(p&&p.contractExpired&&(p.proStatus||"u18")==="pro"&&!p.loan&&!p.retired&&!p.pausa913&&(p.week||1)<=PAUSA913.ultimaSett);}catch(_e){return false;}}
+if(typeof window!=='undefined'){window.PAUSA913=PAUSA913;window.statoPausa913=statoPausa913;window.puoFermarsi913=puoFermarsi913;}
 // generate transfer offer based on player OVR and prestige match
 function generateTransferOffer(player,pref){
   // [6.34.0 STAB-9] niente offerte di trasferimento mentre sei in PRESTITO — guardia al CHOKEPOINT unico
@@ -6317,6 +6330,7 @@ function generateTransferOffer(player,pref){
      Stessa classe della guardia sul prestito: al CHOKEPOINT unico, cosi' nessun call-site la scavalca. */
   if(player&&player.retireAnnounced===(player.season||1))return null;
   if(player&&player.loan)return null;
+  const _st913=statoPausa913(player);if(_st913==="ferma")return null;/* [giro 913] l'anno fermo: nessun club ti cerca */
   const pOvr=player.ovr||60;
   const seasons=player.season||1;
   const matches=player.totalMatches||0;
@@ -6336,6 +6350,7 @@ function generateTransferOffer(player,pref){
   if(seasons<=1)maxP=Math.min(maxP,70);
   else if(seasons<=2)maxP=Math.min(maxP,80);
   else if(seasons<=3)maxP=Math.min(maxP,88);
+  if(_st913==="dopo"){minP=Math.max(35,minP-PAUSA913.prest);maxP=Math.max(minP+5,maxP-PAUSA913.prest);}/* [giro 913] dopo l'anno fermo: club un gradino sotto */
 
   let candidates=CLUBS.filter(c=>{
     if(c.id===player.club?.id||c.n===player.club?.n)return false;
@@ -6401,7 +6416,8 @@ function generateTransferOffer(player,pref){
     moralBonus=clamp(Math.round(2+_gp*0.5+Math.max(0,_rNew-_rNow351)*4+Math.max(0,_wr-1)*15-Math.max(0,_rNow351-_rNew)*3-_lp*0.15),1,20);
     growthBonus=clamp(Math.round(3+_gp*0.3+(_rNew-_rNow351)*2+(club.p>=80?2:0)),1,15);
   }
-  const _o448={club,type,minutaggio,moralBonus,growthBonus,prestigeRatio:club.p/Math.max(1,currentP),wage,duration,...((isLoanOpt||isLoanObl)?{buyClause:_buyClause,minMatches:_minMatches}:{})};
+  if(_st913==="dopo")wage=Math.round(wage*PAUSA913.stip);/* [giro 913] dopo l'anno fermo: stipendio tagliato */
+  const _o448={...(_st913==="dopo"?{taglio913:{stip:PAUSA913.stip,prest:PAUSA913.prest}}:{}),club,type,minutaggio,moralBonus,growthBonus,prestigeRatio:club.p/Math.max(1,currentP),wage,duration,...((isLoanOpt||isLoanObl)?{buyClause:_buyClause,minMatches:_minMatches}:{})};
   /* [giro 448, PO-652 — dubbio 4 del giro 351] REGISTRO DELLE OFFERTE, INERTE come il libro mastro del 7.496: solo un push dentro
      try/catch, il gioco non lo legge mai. Ogni offerta generata (finestra estiva, inverno, lista trasferimenti, saga, agente) lascia
      una riga `cpmEv("offerta")` con il giocatore di oggi e i termini proposti: la sonda offerte-448 la raccoglie su carriere simulate
@@ -61615,7 +61631,7 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
       setPlayer(q=>((q.svincWarn94||0)===(q.season||1)?q:{...q,svincWarn94:q.season||1,log:[`⛔ Contratto scaduto: sei svincolato e non puoi giocare con ${q.club?.n||"il club"}. Rinnova o cerca una squadra dal Procuratore.`,...(q.log||[])].slice(0,60)}));
       /* [giro 198 · PO-432 b] lo svincolo si dice con una schermata sola, non con un avviso che scorre: chi era il club, perche' non
          giochi, le due strade (tornare a trattare · cercare una squadra). Rosso __CPM_NO_G198 = l'avviso e il salto all'Agente di prima. */
-      if(_g198())setTimeout(()=>{setSvinc198({club:p.club?.n||"il club",s:sn});},700);
+      if(_g198())setTimeout(()=>{setSvinc198({club:p.club?.n||"il club",s:sn,...(statoPausa913(p)==="dopo"?{dopo913:true,of913:generateTransferOffer(p)}:{})});/* [giro 913] dopo l'anno fermo: la prima offerta, gia' tagliata */},700);
       else setTimeout(()=>{notify("⛔ Sei svincolato: senza contratto non giochi. Rinnova o cerca una nuova squadra.",TH.danger);try{goTab("agente");}catch(_e){}},900);}
     /* [giro 198 · PO-432 a] IL CLUB TI RICHIAMA: se il contratto e' all'ultimo anno e non e' rinnovato, il presidente richiama due
        volte in una finestra (non un avviso): a meta' stagione (dalla sett. 19) e nelle ultime sei settimane (dalla 33). Solo se il
@@ -62966,6 +62982,10 @@ const getThisWeekMatchday=()=>{
     else if(/mister/i.test(id)||/\b(mister|allenator)/i.test(tx))return "mister";
     if(/intervist/i.test(id))return "intervista";
     return null;}catch(_e){return "storia";}};
+  /* [giro 913 · PO-466] la terza strada dello svincolato: fermarsi un anno (vedi PAUSA913 in src/06) */
+  const _fermati913=()=>{if(!puoFermarsi913(player))return;setTransferOffer(null);
+    setPlayer(p=>puoFermarsi913(p)?{...p,pausa913:{s:p.season||1,w:p.week||1},log:[`⏸ Hai scelto di fermarti un anno: niente squadra fino alla stagione ${(p.season||1)+1}. Ti alleni da solo; poi si riparte, con offerte più basse.`,...(p.log||[])].slice(0,60)}:p);
+    notify("⏸ Anno fermo: si riparte nella stagione "+((player.season||1)+1)+", con offerte più basse.",TH.warning);};
   const _rifiuta165b=()=>{if(_g165b()&&(player.proStatus||"u18")==="pro"&&!player.contractExpired)setPlayer(p=>({...p,rinnRif165b:p.season||1}));};
   const _saltaPrev163=(p)=>{try{/* la proiezione mostrata nel pannello: prossima partita chiave secondo la classifica di OGGI */
     const w0=p.week||1;const cal=(p.calendar||[]).filter(m=>m&&!m.played&&(m.week||0)>=w0&&!_isStaleMd(p,m)).sort((a,b)=>(a.week||0)-(b.week||0));
@@ -62973,7 +62993,7 @@ const getThisWeekMatchday=()=>{
     return{chiave:null,routine};}catch(_e){return{chiave:null,routine:0};}};
   const _saltaMotivo163=()=>{/* perche' il tasto non si puo' usare adesso (null = si puo') */
     if((player.proStatus||"u18")!=="u18"&&!_pro165(player))return "solo in Primavera";
-    if(_pro165(player)&&player.contractExpired)return "prima trova una squadra";
+    if(_pro165(player)&&player.contractExpired&&statoPausa913(player)!=="ferma")return "prima trova una squadra";/* [giro 913] nell'anno fermo la stagione scorre */
     if(_rinnAperto173(player))return "Prima rispondi al rinnovo";
     if((_pro165(player)||((player.proStatus||"u18")==="u18"&&_g165b()))&&player.agentCheckin&&player.agentCheckin.due&&player.hasAgent&&player.agent)return "chiudi prima la finestra aperta";/* [giro 165b] anche in Primavera */
     if(openingPending().length)return "prima avvia la stagione";
@@ -63017,7 +63037,7 @@ const getThisWeekMatchday=()=>{
       if(!_saltaOn163())return _saltaStop163("spento");
       if((player.proStatus||"u18")!==(salta163.ps0||"u18"))return _saltaStop163((salta163.ps0||"u18")==="u18"?"fuori dalla Primavera":"cambio di stato");
       if((salta163.ps0||"u18")==="pro"&&!_pro165(player))return _saltaStop163("spento");
-      if(_pro165(player)&&player.contractExpired)return _saltaStop163("rinnovo");
+      if(_pro165(player)&&player.contractExpired&&statoPausa913(player)!=="ferma")return _saltaStop163("rinnovo");
       if(_pro165(player)&&_rinnovo165(player)&&(_g165b()?(player.rinnRif165b||0)!==(player.season||1):_rinnVisto165.current!==(player.season||1))){/* [giro 165b] ferma a ogni corsa finche' non firmi o rifiuti */_rinnVisto165.current=player.season||1;return _saltaStop163("rinnovo");}
       if(screen!=="dashboard"||tab!=="dashboard")return _saltaStop163("hai cambiato schermata");
       if(openingPending().length)return _saltaStop163("apertura di stagione");
@@ -63600,7 +63620,7 @@ const getThisWeekMatchday=()=>{
       const _rec=hist.slice(-3);
       const _avg=_rec.length?_rec.reduce((s,m)=>s+(m.rating||6.5),0)/_rec.length:6.5;
       const _acM=(p.assistantCoachRel||50)>=75?1.12:(p.assistantCoachRel||50)>=60?1.04:(p.assistantCoachRel||50)<=35?0.90:1.0;/* [7.114.0 audit carriera · fix PROG-1] il vice-mister (assistantCoachRel, ±12%) mancava nell'auto-training → il modificatore 9.3 era DI FATTO MORTO (l'auto-training è il default; il TrainPanel col fattore quasi non gira). Ora allineato al TrainPanel (default rel 50 → 1.0 neutro) */
-      const _mult=(_avg>=7.5?1.2:_avg>=6.5?1:_avg>=5.5?0.88:0.75)*(frm>=75?1.1:frm<=35?0.9:1)*((p.coachTrust||60)>=80?1.12:(p.coachTrust||60)>=65?1:0.92)*_acM*TRAIN_BASE_EFF*trainAgeMult(p.age)*archGrowthMult(p)*offerGrowthMult(p)*(typeof window!=='undefined'&&window.__CPM_NO_STAFF24?(p.perkTrainer?1.10:1):trainerFocus281(p)?1:(1+[0,0.10,0.15,0.20][staffLv24(p,"perkTrainer")]));/* [PO-281] col piano mirato il trainer lavora sull'attributo scelto (trainerPiano281 qui sotto), non sul moltiplicatore generico */
+      const _mult=(statoPausa913(p)==="ferma"?PAUSA913.crescita:1)/* [giro 913] anno fermo: ti alleni da solo, crescita a meta' */*(_avg>=7.5?1.2:_avg>=6.5?1:_avg>=5.5?0.88:0.75)*(frm>=75?1.1:frm<=35?0.9:1)*((p.coachTrust||60)>=80?1.12:(p.coachTrust||60)>=65?1:0.92)*_acM*TRAIN_BASE_EFF*trainAgeMult(p.age)*archGrowthMult(p)*offerGrowthMult(p)*(typeof window!=='undefined'&&window.__CPM_NO_STAFF24?(p.perkTrainer?1.10:1):trainerFocus281(p)?1:(1+[0,0.10,0.15,0.20][staffLv24(p,"perkTrainer")]));/* [PO-281] col piano mirato il trainer lavora sull'attributo scelto (trainerPiano281 qui sotto), non sul moltiplicatore generico */
       const _dim=(sv)=>{const v=sv||60;return v>=92?0.015:v>=90?0.03:v>=88?0.05:v>=84?0.11:v>=80?0.18:v>=75?0.28:v>=70?0.35:v>=65?0.45:0.55;};/* [7.9.1 collaudo PO «ritara»] rendimento decrescente INDURITO nella fascia élite (84+ ridotto, 90+ quasi piatto): con la crescita ora attiva su tutti i path (7.9.0) il profilo top toccava 93 a 28 anni — il tetto converge a ~90-92 (picco di progetto 5.80); fasce ≤80 INVARIATE → criterio §10 (50→85 in 8-10 stagioni) intatto */
       _plan.forEach(tid=>{
         if(tid==="rec"){fatigueDelta-=18;morale=clamp(morale+6,0,100);return;}
@@ -63629,7 +63649,7 @@ const getThisWeekMatchday=()=>{
     const ovr=calcOvr(stats);
     const _pv={...p,stats,ovr,morale,form:frm};
     const value=Math.round(((p.value||0.8)*0.7+calcMarketValue(_pv)*0.3)*100)/100;
-    return {stats,ovr,morale,value,fatigueDelta,didTrain};
+    return {stats,ovr,morale,value,fatigueDelta,didTrain,...(statoPausa913(p)==="ferma"?{form913:Math.round(clamp(frm+(PAUSA913.formaVerso-frm)*PAUSA913.formaPasso,30,95))}:{})};/* [giro 913] anno fermo: la forma scivola verso 55 (fuori ritmo); i path la leggono da form913 */
   };
   // [7.26.0 ONDA 1 — docs/WEEKLY_LIFE_DESIGN §S1] IL TEMA DELLA SETTIMANA (Regista v1): derivato SOLO dal
   //   calendario/classifica reali — il «cold open» dell'episodio. Puro, niente random.
@@ -65281,7 +65301,7 @@ const getThisWeekMatchday=()=>{
         if(_injCup79.injured){const _iTc79=INJURY_TYPES_META[_injCup79.injuryType]||{label:"Infortunio",icon:"🩹"};setTimeout(()=>notify(`${_iTc79.icon} ${_iTc79.label} in partita! Stop: ${_injCup79.injuryWeeks} settiman${_injCup79.injuryWeeks===1?"a":"e"}.`,TH.danger),1600);}
         const _fatC79=_fuori263?_recFat263:prepFatica281(p,p.fatigue||0,clamp((p.fatigue||0)+6+(Math.abs(hashStr("fatc|"+(p.season||1)+"|"+(p.week||1)))%6),0,100)),_formC79=clamp((p.form||70)+((p.form||70)<68?2:(p.form||70)>82?-2:0)+((p.returnPenaltyWeeks||0)>0?-6:0),30,95);/* [7.178.0 RC-18/19] idem per la Coppa simulata */
         const _growC79=(_pendingSim||isInjured||_injCup79.injured)?null:weeklyGrowthFields(p,{stats:p.stats,morale:clamp((p.morale||70)+(cupWon?3:-2),0,100),fatigue:_fatC79,form:_formC79,matchHistory:p.matchHistory});/* [7.9.0 direttiva PO] crescita/declino anche SIMULANDO la coppa */
-        return{...p,...(isInjured&&!_pendingSim?injBase:{})/* [7.114.0 audit carriera · fix INJ-1] scala la settimana d'infortunio SOLO quando la settimana AVANZA: sui rami «pending» (2ª gara nella stessa settimana) la settimana non avanza → injBase qui raddoppiava il decremento e, a injuryWeeks=1, faceva recuperare l'infortunato PRIMA della 2ª gara accreditandogli una presenza da sano */,..._injCup79,...(_g310E()&&_sq222?{isSuspended:false}:cartellini310(p,sim,!(isInjured||p.contractExpired||_out222))),calendar:calAfterCup,log:[`🏆 Coppa · ${_CRN[cupRound]} (sim): ${sim.homeScore}-${sim.awayScore}${cpPen?" dcr":""} vs ${opp.n} — ${cupWon?"passi il turno":"ELIMINATO"}${cpPen?" ai rigori":""}`,...(p.log||[])].slice(0,60),/* [6.94.0] esito coppa nelle Notizie (persistente) */matchHistory:[...(p.matchHistory||[]),{season:p.season||1,week:p.week||1,opponent:opp.n,oppAbbr:opp.a,oppCol:opp.c,homeScore:sim.homeScore,awayScore:sim.awayScore,goals:_psC61.goals,assists:_psC61.assists,rating:_ratC61,won:cupWon,drew:false,simulated:true,cup:true,cupRound:_CRN[cupRound],...(isInjured&&!_no222?{injured:true,rating:null}:_sv264&&!isInjured?{svincolato:true,rating:null}:_mk222&&!isInjured?_mk222:{})}/* [PO-222] la coppa simulata da infortunato scriveva un voto: ora la voce lo dice, come in lega */].slice(-200),matches:(p.matches||0)+((p.contractExpired||_out222||(isInjured&&!_no222))?0:1),totalMatches:(p.totalMatches||0)+((p.contractExpired||_out222||(isInjured&&!_no222))?0:1)/* [7.419.0] niente presenza da svincolato */,goals:(p.goals||0)+_psC61.goals,totalGoals:(p.totalGoals||0)+_psC61.goals,assists:(p.assists||0)+_psC61.assists,totalAssists:(p.totalAssists||0)+_psC61.assists,/* [7.261.0] G/A eroe in Coppa simulata */morale:_growC79?_growC79.morale:clamp((p.morale||70)+(cupWon?3:-2),0,100),cup:_cupSim74,trophies:newTrophiesC,diary:capDiary([...(p.diary||[]),..._cupDiaryC]),...(_growC79?{stats:_growC79.stats,ovr:_growC79.ovr,value:_growC79.value,trainingStreak:((p.sessionsThisWeek||0)>0||_growC79.didTrain)?(p.trainingStreak||0)+(_growC79.didTrain?1:0):0}:{}),...(!_pendingSim?weeklyEconomyFields(p):{}),...(!_pendingSim?{fitnessCoachRel:weeklyStaffRel(p).fitnessCoachRel}:{})/* [7.162.0 ECO-F5] parità live/sim */,...(!_pendingSim&&!isInjured?{fatigue:clamp(_fatC79+(_growC79?_growC79.fatigueDelta:0),0,100),form:_formC79}:{}),week:_pendingSim?(p.week||1):(p.week||1)+1,weekLived:_pendingSim?true:false,returnPenaltyWeeks:_pendingSim?(p.returnPenaltyWeeks||0):(isInjured?injBase.returnPenaltyWeeks:Math.max(0,(p.returnPenaltyWeeks||0)-1)),...(!_pendingSim?{sessionsThisWeek:0,sessionLog:[],weeklyFocusType:null}:{})};
+        return{...p,...(isInjured&&!_pendingSim?injBase:{})/* [7.114.0 audit carriera · fix INJ-1] scala la settimana d'infortunio SOLO quando la settimana AVANZA: sui rami «pending» (2ª gara nella stessa settimana) la settimana non avanza → injBase qui raddoppiava il decremento e, a injuryWeeks=1, faceva recuperare l'infortunato PRIMA della 2ª gara accreditandogli una presenza da sano */,..._injCup79,...(_g310E()&&_sq222?{isSuspended:false}:cartellini310(p,sim,!(isInjured||p.contractExpired||_out222))),calendar:calAfterCup,log:[`🏆 Coppa · ${_CRN[cupRound]} (sim): ${sim.homeScore}-${sim.awayScore}${cpPen?" dcr":""} vs ${opp.n} — ${cupWon?"passi il turno":"ELIMINATO"}${cpPen?" ai rigori":""}`,...(p.log||[])].slice(0,60),/* [6.94.0] esito coppa nelle Notizie (persistente) */matchHistory:[...(p.matchHistory||[]),{season:p.season||1,week:p.week||1,opponent:opp.n,oppAbbr:opp.a,oppCol:opp.c,homeScore:sim.homeScore,awayScore:sim.awayScore,goals:_psC61.goals,assists:_psC61.assists,rating:_ratC61,won:cupWon,drew:false,simulated:true,cup:true,cupRound:_CRN[cupRound],...(isInjured&&!_no222?{injured:true,rating:null}:_sv264&&!isInjured?{svincolato:true,rating:null}:_mk222&&!isInjured?_mk222:{})}/* [PO-222] la coppa simulata da infortunato scriveva un voto: ora la voce lo dice, come in lega */].slice(-200),matches:(p.matches||0)+((p.contractExpired||_out222||(isInjured&&!_no222))?0:1),totalMatches:(p.totalMatches||0)+((p.contractExpired||_out222||(isInjured&&!_no222))?0:1)/* [7.419.0] niente presenza da svincolato */,goals:(p.goals||0)+_psC61.goals,totalGoals:(p.totalGoals||0)+_psC61.goals,assists:(p.assists||0)+_psC61.assists,totalAssists:(p.totalAssists||0)+_psC61.assists,/* [7.261.0] G/A eroe in Coppa simulata */morale:_growC79?_growC79.morale:clamp((p.morale||70)+(cupWon?3:-2),0,100),cup:_cupSim74,trophies:newTrophiesC,diary:capDiary([...(p.diary||[]),..._cupDiaryC]),...(_growC79?{stats:_growC79.stats,ovr:_growC79.ovr,value:_growC79.value,trainingStreak:((p.sessionsThisWeek||0)>0||_growC79.didTrain)?(p.trainingStreak||0)+(_growC79.didTrain?1:0):0}:{}),...(!_pendingSim?weeklyEconomyFields(p):{}),...(!_pendingSim?{fitnessCoachRel:weeklyStaffRel(p).fitnessCoachRel}:{})/* [7.162.0 ECO-F5] parità live/sim */,...(!_pendingSim&&!isInjured?{fatigue:clamp(_fatC79+(_growC79?_growC79.fatigueDelta:0),0,100),form:(_growC79&&_growC79.form913!=null?_growC79.form913:_formC79)}:{}),week:_pendingSim?(p.week||1):(p.week||1)+1,weekLived:_pendingSim?true:false,returnPenaltyWeeks:_pendingSim?(p.returnPenaltyWeeks||0):(isInjured?injBase.returnPenaltyWeeks:Math.max(0,(p.returnPenaltyWeeks||0)-1)),...(!_pendingSim?{sessionsThisWeek:0,sessionLog:[],weeklyFocusType:null}:{})};
       }
       // League match — check pending euro/cup at same week
       const _pendingEuro=newCal.some(m=>m.week===(p.week||1)&&!m.played&&((((m.type==="euro_group"||m.type==="euro"))&&!(p.euro&&(p.euro.eliminated||p.euro.champion)))||m.type==="national"||(m.type==="cup"&&(!p.cup||(p.cup.active&&!p.cup.eliminated&&!p.cup.champion)))));/* [7.8.28 QA] idem per il ramo lega di Simula · [7.162.0 CAL-F8] euro-zombie esclusa · [7.178.0 RC-10] +COPPA pendente (specchio del live 6.74/6.79): Simula della gara di lega non stranda più il turno di Coppa rischedulato nella stessa settimana */
@@ -65305,7 +65325,7 @@ const getThisWeekMatchday=()=>{
       if(_injSim79.injured){const _iT79=INJURY_TYPES_META[_injSim79.injuryType]||{label:"Infortunio",icon:"🩹"};setTimeout(()=>notify(`${_iT79.icon} ${_iT79.label} in partita! Stop: ${_injSim79.injuryWeeks} settiman${_injSim79.injuryWeeks===1?"a":"e"}.`,TH.danger),1400);}
       const _fatS79=_fuori263?_recFat263:prepFatica281(p,p.fatigue||0,clamp((p.fatigue||0)+6+(Math.abs(hashStr("fat|"+(p.season||1)+"|"+(p.week||1)+"|"+(opp&&opp.id||"")))%6),0,100)),_formS79=clamp((p.form||70)+((p.form||70)<68?2:(p.form||70)>82?-2:0)+((p.returnPenaltyWeeks||0)>0?-6:0),30,95);/* [7.178.0 RC-18] la gara SIMULATA costava -14 di fatica (RECUPERO!) → ora costa +6..11 seedato come una partita vera; [RC-19] malus rientro graduale anche su questo path (prima solo Avanza) */
       const _growS79=(_pendingEuro||_injSim79.injured)?null:weeklyGrowthFields(p,{stats:p.stats,morale:clamp((p.morale||70)+moD,0,100),fatigue:_fatS79,form:_formS79,matchHistory:newHistory});/* [7.9.0 direttiva PO] allenamento+declino+drift+valore anche sul path SIMULA */
-      return{...p,..._injSim79,...(_g310E()&&_sq222?{isSuspended:false}:cartellini310(p,sim,!(p.contractExpired||_out222))),standings:newSt,calendar:newCal,matchHistory:newHistory,matches:(p.matches||0)+((p.contractExpired||_out222)?0:1),goals:(p.goals||0)+_sPS131.goals,totalGoals:(p.totalGoals||0)+_sPS131.goals,assists:(p.assists||0)+_sPS131.assists,totalAssists:(p.totalAssists||0)+_sPS131.assists,totalMatches:(p.totalMatches||0)+((p.contractExpired||_out222)?0:1),/* [7.419.0] «non vieni schierato» (5.98 EC-1) vale ANCHE per la presenza: 13 partite 0 gol era l'eroe-fantasma — gol azzerati ma presenza accreditata *//* [6.44.0 RC] presenza di carriera anche SIMULANDO la lega (prima solo gol/assist entravano nei totali → conteggio presenze corrotto, milestone presenze bloccate) */morale:_growS79?_growS79.morale:clamp((p.morale||70)+moD,0,100),...(_growS79?{stats:_growS79.stats,ovr:_growS79.ovr,value:_growS79.value,trainingStreak:((p.sessionsThisWeek||0)>0||_growS79.didTrain)?(p.trainingStreak||0)+(_growS79.didTrain?1:0):0}:{}),...(!_pendingEuro?weeklyEconomyFields(p):{}),...(!_pendingEuro?{fitnessCoachRel:weeklyStaffRel(p).fitnessCoachRel}:{})/* [7.162.0 ECO-F5] parità live/sim: le settimane di PARTITA non driftano fiducia/chimica (7.8.22 vale per le settimane senza gara) */,...(!_pendingEuro?{teamChemistry:clamp((p.teamChemistry||60)+(sim.won?2:sim.drew?0:-2),0,100)}:{}),/* [7.162.0 ECO-F2] chimica reattiva anche sul ramo lega SANO simulato */...(!_pendingEuro?{fatigue:clamp(_fatS79+(_growS79?_growS79.fatigueDelta:0),0,100),form:_formS79}:{}),/* [6.45.0 RC] recupero fatica + drift forma anche sul path SIMULA (prima congelati → divergenza da doAdvanceWeek) *//* [6.35.0 STAB-7] stipendio sul path SIMULA (partita di lega) · [6.43.0] relazioni staff */week:_pendingEuro?(p.week||1):(p.week||1)+1,weekLived:_pendingEuro?true:false,returnPenaltyWeeks:_pendingEuro?(p.returnPenaltyWeeks||0):Math.max(0,(p.returnPenaltyWeeks||0)-1),...(!_pendingEuro?{sessionsThisWeek:0,sessionLog:[],weeklyFocusType:null}:{})};
+      return{...p,..._injSim79,...(_g310E()&&_sq222?{isSuspended:false}:cartellini310(p,sim,!(p.contractExpired||_out222))),standings:newSt,calendar:newCal,matchHistory:newHistory,matches:(p.matches||0)+((p.contractExpired||_out222)?0:1),goals:(p.goals||0)+_sPS131.goals,totalGoals:(p.totalGoals||0)+_sPS131.goals,assists:(p.assists||0)+_sPS131.assists,totalAssists:(p.totalAssists||0)+_sPS131.assists,totalMatches:(p.totalMatches||0)+((p.contractExpired||_out222)?0:1),/* [7.419.0] «non vieni schierato» (5.98 EC-1) vale ANCHE per la presenza: 13 partite 0 gol era l'eroe-fantasma — gol azzerati ma presenza accreditata *//* [6.44.0 RC] presenza di carriera anche SIMULANDO la lega (prima solo gol/assist entravano nei totali → conteggio presenze corrotto, milestone presenze bloccate) */morale:_growS79?_growS79.morale:clamp((p.morale||70)+moD,0,100),...(_growS79?{stats:_growS79.stats,ovr:_growS79.ovr,value:_growS79.value,trainingStreak:((p.sessionsThisWeek||0)>0||_growS79.didTrain)?(p.trainingStreak||0)+(_growS79.didTrain?1:0):0}:{}),...(!_pendingEuro?weeklyEconomyFields(p):{}),...(!_pendingEuro?{fitnessCoachRel:weeklyStaffRel(p).fitnessCoachRel}:{})/* [7.162.0 ECO-F5] parità live/sim: le settimane di PARTITA non driftano fiducia/chimica (7.8.22 vale per le settimane senza gara) */,...(!_pendingEuro?{teamChemistry:clamp((p.teamChemistry||60)+(sim.won?2:sim.drew?0:-2),0,100)}:{}),/* [7.162.0 ECO-F2] chimica reattiva anche sul ramo lega SANO simulato */...(!_pendingEuro?{fatigue:clamp(_fatS79+(_growS79?_growS79.fatigueDelta:0),0,100),form:(_growS79&&_growS79.form913!=null?_growS79.form913:_formS79)}:{}),/* [6.45.0 RC] recupero fatica + drift forma anche sul path SIMULA (prima congelati → divergenza da doAdvanceWeek) *//* [6.35.0 STAB-7] stipendio sul path SIMULA (partita di lega) · [6.43.0] relazioni staff */week:_pendingEuro?(p.week||1):(p.week||1)+1,weekLived:_pendingEuro?true:false,returnPenaltyWeeks:_pendingEuro?(p.returnPenaltyWeeks||0):Math.max(0,(p.returnPenaltyWeeks||0)-1),...(!_pendingEuro?{sessionsThisWeek:0,sessionLog:[],weeklyFocusType:null}:{})};
     });
     // [6.32.0 STAB-2] SIMULANDO la partita di W20 la settimana avanza qui (fuori da doAdvanceWeek) → il
     // torneo Nazionale non partiva mai. Ora il trigger condiviso scatta anche su questo path (idempotente).
@@ -66847,7 +66867,7 @@ const getThisWeekMatchday=()=>{
       const naturalFatStaff=Math.max(0,naturalFat-(_fatRec-12));
       // Sprint D2: teamChemistry — piccolo effetto passivo su form/morale (-2..+2)
       const _tcBonus=Math.round(((p.teamChemistry||60)-50)/25);
-      const formWithReturn=clamp(naturalForm+retFormPen+_tcBonus,30,95);
+      const formWithReturn=(_grow79&&_grow79.form913!=null)?_grow79.form913/* [giro 913] anno fermo */:clamp(naturalForm+retFormPen+_tcBonus,30,95);
       const moraleWithTc=clamp((updP.morale||p.morale||70)+_tcBonus,0,100);
       // Sprint D1: ricalcola gerarchia di squadra a fine settimana
       const _newSquadRole=calcSquadRole({...updP,ovr:updP.ovr||p.ovr||60,coachTrust:updP.coachTrust||p.coachTrust||60,matchHistory:updP.matchHistory||p.matchHistory||[],proStatus:updP.proStatus||p.proStatus||'u18',isCaptain:updP.isCaptain||p.isCaptain||false});
@@ -67683,6 +67703,7 @@ const getThisWeekMatchday=()=>{
   // Sprint 54: Contract negotiation helpers
   const openNegoModal=()=>{
     if(player.loan){notify("📋 Sei in prestito: il contratto si discute col club proprietario a fine stagione.",TH.warning);return;}/* [5.98.0 A4] */
+    if(statoPausa913(player)==="ferma"){notify("⏸ Hai scelto l'anno fermo: si riparte nella stagione "+((player.season||1)+1)+".",TH.warning);return;}/* [giro 913] */
     // [5.82.0 BIL-8] il rinnovo NON è più un diritto: con fiducia bassa (o ruolo marginale + fiducia tiepida)
     //   il club RIFIUTA di trattare → lo svincolo è un rischio reale: il tasto GIOCA resta bloccato finché
     //   non firmi altrove (il flusso «trova squadra» / offerte esiste già). Prima il club non rifiutava MAI.
@@ -68530,9 +68551,10 @@ const getThisWeekMatchday=()=>{
       {tab==="dashboard"&&_g198()&&player.contractExpired&&(player.proStatus||"u18")==="pro"&&(
         <Card data-cpm="svincolato198-home" bg={_h66(TH.bgAmber,undefined)} border={_h66(TH.bdAmber,undefined)} style={{marginBottom:8,padding:"10px 12px"}}>
           <div style={{fontSize:FS.body,fontWeight:FW.black,color:TH.txAmber,marginBottom:4}}>⛔ Sei svincolato</div>
-          <div style={{fontSize:FS.caption,color:_h66(TH.txAmber,TH.text),opacity:_h66(0.9,1),lineHeight:1.45,marginBottom:8}}>Il contratto con {player.club?.n||"il club"} è scaduto: le sue partite si giocano senza di te finché non firmi. Rinnova con il club o cerca una nuova squadra.</div>
-          <Btn data-cpm="svincolato198-home-tratta" onClick={openNegoModal} v="primary" fw>📋 Negozia rinnovo</Btn>
-          {!(typeof window!=='undefined'&&window.__CPM_NO_C3D3)&&<Btn data-cpm="svincolato198-home-agente" onClick={_vaiAgente198} v="ghost" fw style={{marginTop:6}}>💼 Cerca una squadra (Agente)</Btn>}
+          <div style={{fontSize:FS.caption,color:_h66(TH.txAmber,TH.text),opacity:_h66(0.9,1),lineHeight:1.45,marginBottom:8}}>{statoPausa913(player)==="ferma"?("⏸ Anno fermo: niente squadra fino alla stagione "+((player.season||1)+1)+". Ti alleni da solo, crescita e forma rallentano; poi si riparte, con offerte più basse."):("Il contratto con "+(player.club?.n||"il club")+" è scaduto: le sue partite si giocano senza di te finché non firmi. Rinnova con il club o cerca una nuova squadra."+(statoPausa913(player)==="dopo"?" Dopo l'anno fermo le offerte sono più basse (stipendio −"+Math.round((1-PAUSA913.stip)*100)+"%).":""))}</div>
+          {statoPausa913(player)!=="ferma"&&<Btn data-cpm="svincolato198-home-tratta" onClick={openNegoModal} v="primary" fw>📋 Negozia rinnovo</Btn>}
+          {puoFermarsi913(player)&&<Btn data-cpm="svincolato913-home-fermati" onClick={_fermati913} v="ghost" fw style={{marginTop:6}}>⏸ Fermati un anno</Btn>}
+          {!(typeof window!=='undefined'&&window.__CPM_NO_C3D3)&&statoPausa913(player)!=="ferma"&&<Btn data-cpm="svincolato198-home-agente" onClick={_vaiAgente198} v="ghost" fw style={{marginTop:6}}>💼 Cerca una squadra (Agente)</Btn>}
         </Card>
       )}
       {tab==="dashboard"&&_g199()&&_sc199N.length>0&&(
@@ -69209,6 +69231,7 @@ const getThisWeekMatchday=()=>{
            dati veri del gioco: posizione, punti e partite nella sua lega (classifica del mondo, override-aware), prestigio. */
         <Modal open dismissable={false} width={420}>
           <div data-cpm="offerta23">
+            {transferOffer.taglio913&&(<div data-cpm="taglio913" style={{fontSize:FS.caption,color:TH.txAmber,background:TH.bgAmber,border:"1px solid "+TH.bdAmber,borderRadius:RAD.md,padding:"6px 10px",marginBottom:8,lineHeight:1.45}}>⏸ Rientri dopo un anno fermo: stipendio −{Math.round((1-transferOffer.taglio913.stip)*100)}% e club di un gradino più in basso.</div>)}{/* [giro 913] il taglio dichiarato */}
             {player.dreamClub&&(transferOffer.club.id===player.dreamClub.id||transferOffer.club.n===player.dreamClub.n)&&(
               <div style={{background:"linear-gradient(135deg,#f59e0b,#d97706)",borderRadius:RAD.md,padding:"7px 12px",marginBottom:10,textAlign:"center"}}>
                 <div style={{fontSize:FS.bodyLg,fontWeight:900,color:"#fff"}}>🌟 IL TUO CLUB DEI SOGNI!</div>
@@ -69375,10 +69398,14 @@ const getThisWeekMatchday=()=>{
             <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:2,marginTop:6}}>Stagione {svinc198.s} · senza contratto</div>
             <div style={{fontSize:FS.title,fontWeight:FW.black,color:TH.text,marginTop:2}}>Sei svincolato</div>
           </div>
+          {svinc198.dopo913&&<div data-cpm="svincolato913-dopo" style={{fontSize:FS.body,color:TH.text,lineHeight:1.6,marginBottom:8}}>L'anno fermo è finito: si riparte. Dopo una stagione senza squadra i club offrono meno: <b>stipendio −{Math.round((1-PAUSA913.stip)*100)}%</b> e club di un gradino più in basso, finché non firmi.</div>}
           <div style={{fontSize:FS.body,color:TH.text,lineHeight:1.6,marginBottom:12}}>Il contratto con <b>{svinc198.club}</b> è scaduto a fine stagione e non hai firmato. Senza contratto non sei convocato: {svinc198.club} gioca le sue partite senza di te, e i tuoi numeri restano fermi finché non firmi.</div>
           <div style={{display:"flex",flexDirection:"column",gap:8}}>
+            {svinc198.of913&&svinc198.of913.club&&<Btn data-cpm="svincolato913-offerta" v="primary" fw onClick={()=>{const o=svinc198.of913;setSvinc198(null);setTransferOffer(o);}}>📩 Vedi l'offerta di {svinc198.of913.club.n}</Btn>}
             <Btn data-cpm="svincolato198-tratta" v="primary" fw onClick={()=>{setSvinc198(null);openNegoModal();}}>📋 Torna a trattare con {svinc198.club}</Btn>
             <Btn data-cpm="svincolato198-agente" v="outline" fw onClick={()=>{setSvinc198(null);_vaiAgente198();}}>💼 Cerca una squadra (Agente)</Btn>
+            {puoFermarsi913(player)&&<Btn data-cpm="svincolato913-fermati" v="outline" fw onClick={()=>{setSvinc198(null);_fermati913();}}>⏸ Fermati un anno</Btn>}
+            {puoFermarsi913(player)&&<div data-cpm="svincolato913-spiega" style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.45}}>Un anno senza squadra: niente partite, ti alleni da solo (crescita e forma rallentano). Nella stagione {(player.season||1)+1} si riparte, con offerte più basse.</div>}
             <Btn data-cpm="svincolato198-casa" v="ghost" fw onClick={()=>setSvinc198(null)}>Ho capito</Btn>
           </div>
         </Modal>)}
@@ -73548,6 +73575,7 @@ const getThisWeekMatchday=()=>{
         var taskDef=currentTask?TASKS.find(function(t){return t.k===currentTask;}):null;
         /* [giro 198] «Fai girare il nome»: lo stesso gestore per il tasto del mercato e per il riquadro «Da fare ora» */
         var _cercaOfferta=function(){
+                        if(statoPausa913(player)==="ferma"){notify("⏸ Anno fermo: nessun club ti cerca fino alla stagione "+((player.season||1)+1)+".",TH.muted);return;}/* [giro 913] */
                         var offer=generateTransferOffer(player);
                         if(offer){
                           setTransferOffer(offer);
