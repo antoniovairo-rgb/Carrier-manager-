@@ -640,6 +640,7 @@
     "serata-314": "node serata-314.mjs",
     "ufficio-862": "node ufficio-862.mjs",
     "bordocampo-876": "node bordocampo-876.mjs",
+    "compito-881": "node compito-881.mjs",
     "misura-261": "node misura-261.mjs",
     "pelle-240": "node pelle-240.mjs",
     "pelle-606": "CPM_SCENE=partita CPM_SOLO=verde,rosso606 node pelle-240.mjs",

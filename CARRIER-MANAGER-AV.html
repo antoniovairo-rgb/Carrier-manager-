@@ -34224,6 +34224,12 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
         </div>
         {isBigMatch&&<div style={{marginTop:SP.sm}}><Badge tone={isEpic?"info":"loss"} size="sm">{isEpic?"Partita epica":"Big match"}</Badge>{matchContext&&<span style={{fontSize:FS.small,color:TH.muted,marginLeft:8}}>{matchContext}</span>}</div>}
         {exClub&&<div style={{marginTop:SP.sm,fontSize:FS.small,color:TH.txAmber,fontWeight:FW.semibold}}>Il ritorno da ex · {exClub.line}</div>}
+        {_c876&&!(typeof window!=='undefined'&&window.__CPM_NO_G881P)&&(/* [giro 881 · PO-1007] la riga del compito del giro 876 stava SOLO nella pre-partita di prima (__CPM_NO_PREMATCH23): in quella di oggi non si vedeva mai. Misurato da compito-881 (P). Rosso __CPM_NO_G881P */
+          <div data-cpm="compito876-prepartita" style={{marginTop:SP.sm,padding:`${SP.xs}px ${SP.sm}px`,borderRadius:RAD.md,background:TH.surface2,border:`1px solid ${TH.border}`,textAlign:"left"}}>
+            <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.2,fontWeight:FW.bold}}>Il compito del mister</div>
+            <div style={{fontSize:FS.small,fontWeight:FW.bold,color:TH.text,marginTop:2}}>🎯 {_c876.breve}</div>
+            {typeof _g881==='function'&&_g881()&&<div style={{fontSize:FS.caption,color:TH.muted,marginTop:2}}>Lo verifica a fine partita: se lo rispetti sale la fiducia.</div>}
+          </div>)}
         <div style={{display:"grid",gridTemplateColumns:"1fr auto 1fr",alignItems:"start",gap:SP.md,margin:_cz509?`${SP.sm}px 0 ${SP.sm}px`:`${SP.lg}px 0 ${SP.md}px`}}>
           <Squadra t={homeTeam} lato="home"/>
           <div style={{fontSize:FS.bodyLg,fontWeight:FW.black,color:TH.faint,marginTop:_cz509?14:18}}>VS</div>
@@ -34295,6 +34301,7 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
         <div data-cpm="compito876-prepartita" style={{marginBottom:9,padding:"8px 12px",borderRadius:RAD.md,background:TH.surface2,border:`1px solid ${TH.border}`}}>
           <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.2,fontWeight:FW.bold}}>Il compito del mister</div>
           <div style={{fontSize:FS.body,fontWeight:FW.bold,color:TH.text,marginTop:2}}>🎯 {_c876.breve}</div>
+          {typeof _g881==='function'&&_g881()&&<div style={{fontSize:FS.caption,color:TH.muted,marginTop:2}}>Lo verifica a fine partita: se lo rispetti sale la fiducia.</div>/* [giro 881] */}
         </div>
       )}
       {/* [7.313.0 collaudo PO «dovrebbe specificare per dare maggiore pathos che e' contro la ex squadra»]
@@ -40976,6 +40983,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     avviso209Ref.current=null;fine215Ref.current=true;
     try{window.__CPM_AVV209=null;window.__CPM_ATT196=false;window.__CPM_S215={min0:m0,parziale:sc0,motore0:{home:T0.home.gol|0,away:T0.away.gol|0},motore1:{home:T1.home.gol|0,away:T1.away.gol|0},finale:fin,eroe:{gol0:ms0.goals,gol:gF,assist0:ms0.assists,assist:aF,gialli0:yc0,gialli:yc0+yc,rosso0:rc0,rosso:!!heroRedRef.current,ingresso:ing,entrato}};}catch(_e){}
     try{cpmEv("simula215",{min:m0,parziale:sc0,finale:fin});}catch(_e){}
+    try{for(let i=0;i<gF-ms0.goals;i++)cpmEv("eroe881",{k:"gol",min:90,src:"simula215"});for(let i=0;i<aF-ms0.assists;i++)cpmEv("eroe881",{k:"assist",min:90,src:"simula215"});}catch(_e881){}/* [giro 881] gol e assist dell'eroe nei minuti simulati (pagella del motore) */
     scoreRef.current={...scoreRef.current,home:fin.home,away:fin.away};
     ReactDOM.flushSync(()=>{setAvviso209(null);setScore(sc=>({...sc,home:fin.home,away:fin.away}));setMStats(p=>({...p,goals:gF,assists:aF}));
       setMxStats(p=>({...p,shots:(p.shots|0)+tiriN,oppShots:(p.oppShots|0)+tiriL}));if(entrato)setOnBench(false);setClock(c=>Math.max(c,90));
@@ -45991,8 +45999,8 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
              regola del giro 154 accesa il motore non produce assist fluidi dell'eroe, quindi in partita oggi non cambia nulla: e' la
              coerenza pagella = registrato per ogni gol che il motore accredita. Guardiano assist-574. */
           const _aEroe574=ev.ef==="team_goal"&&ev._ass574&&!(typeof window!=='undefined'&&window.__CPM_NO_G574);
-          if(_aEroe574){setMStats(st=>({...st,assists:st.assists+1,rb:st.rb+3}));try{if(typeof window!=='undefined'&&window.__CPM_REC)window.__CPM_ASS574=(window.__CPM_ASS574|0)+1;}catch(_e574){}}
-          if(_gEroe75){setMStats(st=>({...st,goals:st.goals+1,rb:st.rb+5}));_evName170=_surnBG(player.name||"")||_evName170;try{if(typeof window!=='undefined'&&window.__CPM_REC)window.__CPM_PAG75=(window.__CPM_PAG75|0)+1;}catch(_e75){}}
+          if(_aEroe574){setMStats(st=>({...st,assists:st.assists+1,rb:st.rb+3}));try{cpmEv("eroe881",{k:"assist",min:nx|0,src:"motore"});}catch(_e881){}/* [giro 881] l'assist dell'eroe entra nel libro mastro */try{if(typeof window!=='undefined'&&window.__CPM_REC)window.__CPM_ASS574=(window.__CPM_ASS574|0)+1;}catch(_e574){}}
+          if(_gEroe75){setMStats(st=>({...st,goals:st.goals+1,rb:st.rb+5}));try{cpmEv("eroe881",{k:"gol",min:nx|0,src:"motore"});}catch(_e881){}/* [giro 881] il gol dell'eroe entra nel libro mastro */_evName170=_surnBG(player.name||"")||_evName170;try{if(typeof window!=='undefined'&&window.__CPM_REC)window.__CPM_PAG75=(window.__CPM_PAG75|0)+1;}catch(_e75){}}
           if(ev.ef==="team_goal"){cpmEv("goal",{min:nx,side:"home",src:_simEv77?"microsim":"cronaca"});try{_golInRete811("home");}catch(_e811s){}try{if((typeof window!=='undefined'&&window.__CPM_REC)){const _L=(window.__CPM_GOL785=window.__CPM_GOL785||{});_L['accreditato_casa']=(_L['accreditato_casa']|0)+1;}}catch(_e785){}/* [7.496.0 F1b] il gol AMBIENTALE: `src` distingue il roll del micro-simulatore dalla riga pescata a caso, che oggi possono entrambe segnare */setScore(s=>({...s,home:s.home+1}));const _myR=(isMatchHome?homeRoster:awayRoster)||homeRoster;const _sc76=_myR.filter(function(r){return r&&!/portiere|goalkeeper|^gk$/i.test(r.role||"")&&r.name!==player.name;});const _pool76=_sc76.length?_sc76:_myR.filter(function(r){return r&&r.name!==player.name;});/* [7.8.28 QA] EROE escluso dal pool marcatori ambientali: la cronaca poteva stampare «Gol di <Eroe>» per un gol del microsim che NON contava nelle sue statistiche (tabellino 2 gol, pagella 1) */const _tmSorteggio=_surnBG(((_pool76[Math.floor(_rndM()*Math.min(10,_pool76.length))]||{}).name)||"")||"un compagno";/* [7.170.0] cognome suffisso-aware (mai «jr» nudo) */const _tmScorer=_chi325||((_evName170&&!(typeof window!=='undefined'&&window.__CPM_NO830))?_evName170:_tmSorteggio);/* [giro 325] prima il marcatore del motore *//* [7.830.0 — IL MARCATORE E' UNO SOLO. Rosso __CPM_NO830] Playtest n°6/7 (Q): «Conclusione secca di Pellegrini» → «Colombo segna!», 3 gol su 4. Il testimone NOME814.det ha mostrato che la 7.814 calcolava «Pellegrini»… e QUESTO handler (7.170) lo sovrascriveva un rigo dopo con un sorteggio dalla rosa, per il badge, il float e la riga. Chi ha fatto l'ultima battuta segna; il sorteggio resta solo quando non c'e' un piano. */_evName170=_tmScorer;if(_sh173)golPend173Ref.current={lato:"noi",nome:_tmScorer,min:nx};/* [giro 173] avviso sul gol nel gioco veloce */pushMatchEvent(nx,"goal","⚽ Gol di "+_tmScorer);setFloatGoal({text:"⚽ GOL — "+_tmScorer,col:"#22c55e",key:Date.now()});_v325={evento:"⚽ Gol di "+_tmScorer,badge:"⚽ GOL — "+_tmScorer,avviso:_sh173?_tmScorer:null,nome:_tmScorer};}/* [7.112.0 collaudo PO «mostra i marcatori anche durante il live match»] badge col nome del marcatore compagno *//* [6.76.0 LMV-S3] il PORTIERE escluso dal pool marcatori dei gol ambientali *//* [6.49.0 RC] COLLAUDO PO «marcatori inventati, non in linea con la rosa»: il gol della TUA squadra pescava dalla rosa fisica di CASA → in trasferta mostrava un giocatore AVVERSARIO. Ora usa la rosa dell'EROE (isMatchHome?home:away). */
           if(ev.ef==="opp_goal"){setScore(s=>{
             cpmEv("goal",{min:nx,side:"away",src:_simEv77?"microsim":"cronaca"});golSubito161(_simEv77?"microsim":"cronaca");/* [giro 161] fischi della curva */try{_golInRete811("away");}catch(_e811s){}try{if((typeof window!=='undefined'&&window.__CPM_REC)){const _L=(window.__CPM_GOL785=window.__CPM_GOL785||{});_L['accreditato_ospite']=(_L['accreditato_ospite']|0)+1;}}catch(_e785){}/* [7.496.0 F1b] */
@@ -48330,6 +48338,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
       if(_outKind==="corner")_M.registra('corner',_lato,{});
     } }catch(_e915){}
     setMStats(s=>{let{goals,assists,rb,xg}={...s};const _xgAdd=calcXG(action,pPos.x);xg=Math.round((xg+_xgAdd)*100)/100;const _ck=clockRef.current;if(ok){if(key==="goal"){goals++;rb+=5;pushMatchEvent(_ck,"player_goal",em=>"⚽ Tuo gol al "+em+"'"+(_assistBy?" (assist di "+_assistBy+")":""));}if(key==="assist"){assists++;rb+=3;pushMatchEvent(_ck,"player_assist",em=>"🎯 Assist"+(_assistTo?" per "+_assistTo:"")+" al "+em+"'");}/* [6.5.1 Polish A] score differito a fireGoalCeleb (palla in rete) */if(!["goal","assist"].includes(key))rb+=1;}else{if(key==="goal_against"){rb-=3;golScena235Ref.current=1;if(!(typeof window!=="undefined"&&window.__CPM_NO_GA85)){golSubito85Ref.current=(golSubito85Ref.current|0)+1;}else{setScore(sc=>({...sc,away:sc.away+1}));golSubito161("scena-difensiva");}try{cpmEv("goal",{min:clockRef.current,side:"away",src:"scena-difensiva"});}catch(_e759){}/* [7.759.0] TROVATO DAL GUARDIANO A 4 PARTITE (banda tabellone 7.756: raccontati 2-4, punteggio 2-5): il gol subito nella scena difensiva entrava nel punteggio senza l'evento «goal» del libro mastro — l'unico dei cinque scrittori del punteggio senza la sua riga di verita'. */setMxStats(x=>({...x,oppShots:(x.oppShots||0)+1}));/* [7.163.0 LIVE-F8] il gol subito È un tiro avversario: il box-score non può avere più gol che tiri */pushMatchEvent(_ck,"opp_goal",em=>"😨 Gol subito al "+em+"'");}if(key==="miss_easy"){rb-=2;pushMatchEvent(_ck,"miss",em=>"😱 Gol clamorosamente sprecato al "+em+"'");}}return{goals,assists,rb,xg};});
+    try{if(ok&&(key==="goal"||key==="assist"))cpmEv("eroe881",{k:key==="goal"?"gol":"assist",min:clockRef.current|0,src:"scena"});}catch(_e881){}/* [giro 881 · PO-1007] gol e assist dell'eroe nella scena giocata: una riga nel libro mastro, fuori dall'updater (che React puo' chiamare due volte) */
     // [6.41.0 collaudo PO «hanno festeggiato i tifosi ospiti anziché quelli di casa»] GOL SUBITO via highlight
     //   DIFENSIVO (goal_against): segna l'AVVERSARIO → devono esultare i SUOI tifosi. Prima questo path
     //   incrementava il punteggio ma NON emetteva alcun wave-event → nessuna esultanza sul gol subito (la
@@ -48633,7 +48642,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
       fxTimeout(()=>{try{AudioMgr.event({type:'GoalTeam'});}catch(_a){}/* [7.62.0 AUDIO] boato sul gol da rigore (non passa da fireGoalCeleb) */addCom(txt,"#16a34a",clock);flashScreen({col:"rgba(255,255,255,0.42)",dur:500});setCutFx({key:Date.now(),dur:560});setFloatGoal({text:"⚽ GOL!",col:"#f59e0b",key:Date.now()});setScore(sc=>({...sc,home:sc.home+1}));},1450);
       pushMatchEvent(clockRef.current,"player_goal",em=>momentoPiazzato224(_kickWordLow,em));/* [giro 224] accordo: «Tuo gol su punizione» */
       if(typeof window!=='undefined'&&window.__CPM_REC){try{(window.__CPM_PEN94=window.__CPM_PEN94||[]).push({min:clockRef.current|0,t:'scena_gol',kind:_spKind373});}catch(_e94s){}}
-      setMStats(st=>({...st,goals:st.goals+1,rb:st.rb+5}));
+      setMStats(st=>({...st,goals:st.goals+1,rb:st.rb+5}));try{cpmEv("eroe881",{k:"gol",min:clockRef.current|0,src:"piazzato"});}catch(_e881){}/* [giro 881] */
       try{const _mm=matchMemRef.current;if(_mm)_mm.goals=(_mm.goals||0)+1;}catch(_e){}
       setActionEffect({type:"goal",key:Date.now()});
       setOutcome({text:txt,ok:true,actionLabel:shotLabel,revealMs:1450,outKind:"goal",outKey:"goal"});
@@ -58055,6 +58064,23 @@ function compito876(player,md){try{if(!_g876()||!player||!md)return null;const S
   const pesi=COMPITI876.map(c=>Math.max(1,(S[c.st]||50)-35));const tot=pesi.reduce((a,b)=>a+b,0);let r=(seme%10000)/10000*tot,i=0;
   for(;i<pesi.length-1;i++){if(r<pesi[i])break;r-=pesi[i];}
   const c=COMPITI876[i];return {s:player.season||1,w:player.week||1,oppId:md.opponentId||null,opp:md.opponentName||null,id:c.id,breve:c.breve,testo:c.testo,ver:c.ver,visto:false};}catch(_e){return null;}}
+/* [giro 881 · PO-1007 «Il mister a bordo campo», pezzo 2 di 2] LA VERIFICA DEL COMPITO. Quando la gara del compito (stessa stagione, settimana e
+   avversario) entra nello storico, il compito si giudica sui numeri REGISTRATI di quella partita: gol, assist e voto della voce di matchHistory,
+   cioe' gli eventi della partita (scene giocate, gol del motore attribuiti all'eroe, piazzati, minuti simulati: ognuno ha la sua riga «eroe881»
+   nel libro mastro) e il voto della pagella del motore — mai il testo della cronaca. Rispettato: fiducia +4; mancato: −1 (decisione del
+   questionario: «se lo manchi cala poco»); partita non giocata (infortunio, squalifica, voto assente): nessun giudizio. Rosso window.__CPM_NO_G881. */
+const _g881=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G881);
+const FIDUCIA881={ok:4,ko:-1};
+function verifica881(c,e){try{if(!c||!e||!c.ver)return null;
+  const g=e.goals|0,a=e.assists|0,v=(e.rating==null||!(+e.rating>0))?null:Math.round(+e.rating*10)/10;
+  if(v==null||e.injured||e.svincolato||e.squalificato)return {giocata:false,ok:false,g,a,v};
+  const V=c.ver;let ok=false;
+  if(V.goals!=null)ok=g>=V.goals;else if(V.assists!=null)ok=a>=V.assists;else if(V.ga!=null)ok=(g+a)>=V.ga;else if(V.rating!=null)ok=v>=V.rating-1e-9;
+  return {giocata:true,ok,g,a,v,sim:!!e.simulated};}catch(_e){return null;}}
+function riga881(c,x){try{const n=(x.v!=null?String(x.v).replace('.',','):'—');const num=`${x.g} gol · ${x.a} assist · voto ${n}`;
+  if(!x.giocata)return `🎯 Compito del mister${c.opp?" contro "+c.opp:""}: partita non giocata, nessun giudizio.`;
+  return x.ok?`🎯 Compito rispettato${c.opp?" contro "+c.opp:""} («${c.breve}»: ${num}) — la fiducia del mister sale (+${FIDUCIA881.ok}).`
+    :`🎯 Compito mancato${c.opp?" contro "+c.opp:""} («${c.breve}»: ${num}) — il mister se lo segna (${FIDUCIA881.ko} fiducia).`;}catch(_e){return "🎯 Compito del mister giudicato.";}}
 function _scena876(){try{if(!_g876()||typeof THREE==='undefined'||typeof window==='undefined')return false;
   if(window.__CPM_GLB===false)return false;try{if(localStorage.getItem('cpm-glb')==='0'||/[?&]glb=0\b/.test(window.location.search||''))return false;}catch(_e){}
   return true;}catch(_e){return false;}}
@@ -58179,6 +58205,7 @@ function BordoCampo876({compito=null,club=null,coachName="mister",onOk=null}){
       <div data-cpm="bordocampo876-compito" style={{padding:"10px 12px",borderRadius:RAD.md,background:TH.surface2,border:`1px solid ${TH.border}`,marginBottom:14}}>
         <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.2,fontWeight:FW.bold,marginBottom:3}}>Il tuo compito per la partita</div>
         <div style={{fontSize:FS.subhead,fontWeight:FW.black,color:TH.text}}>🎯 {compito.breve}</div>
+        {_g881()&&<div data-cpm="bordocampo881-premio" style={{fontSize:FS.caption,color:TH.muted,marginTop:4}}>Se lo rispetti, la sua fiducia in te sale.</div>/* [giro 881] ora la promessa c'e': la verifica e' in partita */}
       </div>
       <Btn data-cpm="bordocampo876-ok" onClick={()=>{try{if(onOk)onOk();}catch(_e){}}} style={{width:"100%"}}>Ricevuto, mister</Btn>
     </div>);
@@ -62742,6 +62769,19 @@ const getThisWeekMatchday=()=>{
     const nc=compito876(player,md);if(!nc)return;
     setPlayer(p=>{const q=p.compito876;if(q&&q.s===nc.s&&q.w===nc.w)return p;return{...p,compito876:nc,log:[`🎯 Il mister ti ha dato un compito per il big match${nc.opp?" contro "+nc.opp:""}: ${nc.breve.toLowerCase()}.`,...(p.log||[])].slice(0,60)};});
   }catch(_e){}},[player.season,player.week]);// eslint-disable-line
+  /* [giro 881 · PO-1007, pezzo 2] LA VERIFICA DEL COMPITO: appena la gara del compito entra nello storico (qualunque percorso: giocata, simulata,
+     simulata da Avanza) il compito si giudica sui numeri registrati della partita (verifica881, src/16) e la fiducia si muove una volta sola
+     (esito salvato in player.compito876.esito, additivo). Rosso window.__CPM_NO_G881. */
+  useEffect(()=>{try{
+    if(typeof verifica881!=='function'||!_g881())return;
+    const c=player.compito876;if(!c||c.esito)return;
+    const e=(player.matchHistory||[]).slice().reverse().find(m=>m&&m.season===c.s&&m.week===c.w&&(!c.opp||m.opponent===c.opp));if(!e)return;
+    const x=verifica881(c,e);if(!x)return;
+    const dT=x.giocata?(x.ok?FIDUCIA881.ok:FIDUCIA881.ko):0;const riga=riga881(c,x);
+    setPlayer(p=>{const q=p.compito876;if(!q||q.esito||q.s!==c.s||q.w!==c.w)return p;const t0=(p.coachTrust==null?60:p.coachTrust),t1=clamp(t0+dT,0,100);
+      return{...p,coachTrust:dT?t1:p.coachTrust,compito876:{...q,esito:{...x,dT,t0,t1}},log:[riga,...(p.log||[])].slice(0,60)};});
+    if(x.giocata)setTimeout(()=>notify(riga,x.ok?TH.success:TH.muted),400);
+  }catch(_e){}},[player.matchHistory]);// eslint-disable-line
   // [7.16.0 direttiva PO «dalla prima settimana non si può avanzare se non risolte tutte le interazioni:
   //   ritiro, presidente, conferenza con la stampa ecc» + «la prima settimana va GUIDATA, sfruttando il tasto
   //   Avanza e di volta in volta facendo comparire il box di interazione — deve esserci un WIZARD fatto bene»]

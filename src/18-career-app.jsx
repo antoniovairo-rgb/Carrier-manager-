@@ -1458,6 +1458,19 @@ const getThisWeekMatchday=()=>{
     const nc=compito876(player,md);if(!nc)return;
     setPlayer(p=>{const q=p.compito876;if(q&&q.s===nc.s&&q.w===nc.w)return p;return{...p,compito876:nc,log:[`🎯 Il mister ti ha dato un compito per il big match${nc.opp?" contro "+nc.opp:""}: ${nc.breve.toLowerCase()}.`,...(p.log||[])].slice(0,60)};});
   }catch(_e){}},[player.season,player.week]);// eslint-disable-line
+  /* [giro 881 · PO-1007, pezzo 2] LA VERIFICA DEL COMPITO: appena la gara del compito entra nello storico (qualunque percorso: giocata, simulata,
+     simulata da Avanza) il compito si giudica sui numeri registrati della partita (verifica881, src/16) e la fiducia si muove una volta sola
+     (esito salvato in player.compito876.esito, additivo). Rosso window.__CPM_NO_G881. */
+  useEffect(()=>{try{
+    if(typeof verifica881!=='function'||!_g881())return;
+    const c=player.compito876;if(!c||c.esito)return;
+    const e=(player.matchHistory||[]).slice().reverse().find(m=>m&&m.season===c.s&&m.week===c.w&&(!c.opp||m.opponent===c.opp));if(!e)return;
+    const x=verifica881(c,e);if(!x)return;
+    const dT=x.giocata?(x.ok?FIDUCIA881.ok:FIDUCIA881.ko):0;const riga=riga881(c,x);
+    setPlayer(p=>{const q=p.compito876;if(!q||q.esito||q.s!==c.s||q.w!==c.w)return p;const t0=(p.coachTrust==null?60:p.coachTrust),t1=clamp(t0+dT,0,100);
+      return{...p,coachTrust:dT?t1:p.coachTrust,compito876:{...q,esito:{...x,dT,t0,t1}},log:[riga,...(p.log||[])].slice(0,60)};});
+    if(x.giocata)setTimeout(()=>notify(riga,x.ok?TH.success:TH.muted),400);
+  }catch(_e){}},[player.matchHistory]);// eslint-disable-line
   // [7.16.0 direttiva PO «dalla prima settimana non si può avanzare se non risolte tutte le interazioni:
   //   ritiro, presidente, conferenza con la stampa ecc» + «la prima settimana va GUIDATA, sfruttando il tasto
   //   Avanza e di volta in volta facendo comparire il box di interazione — deve esserci un WIZARD fatto bene»]
