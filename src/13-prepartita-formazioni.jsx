@@ -5,7 +5,7 @@
  * PRE-PARTITA · D-PAD · SCOUT · STAMPA · FORMAZIONI · MAGLIE
  *
  * DPad, ScoutReportScreen, PostMatchPress, PressScreen, AIDecisionOverlay,
- * MatchdayCard, JerseyIcon e i pattern/palette delle maglie, TeamFormation,
+ * MatchdayCard, JerseyIcon e i pattern/palette delle maglie,
  * FormationView, l’editor di aspetto (pelle/capelli), COACH_ORDERS, COACH_SHOUTS,
  * SUB_EVENTS, CHAIN_SITS, i testi della panchina e MatchErrorBoundary.
  *
@@ -964,32 +964,6 @@ function rosterRows(roster){
     else att.push(entry); // Ala, Centravanti, ATT, etc.
   });
   return[att,mid,def,gk].filter(r=>r.length>0);
-}
-
-/* Single team formation column */
-function TeamFormation({team,roster,isHome,kitCol}){
-  const col=kitCol||team?.c||team?.col||"#3b82f6";
-  const rows=rosterRows(roster);
-  const playerIdx=isHome?roster.findIndex((_,i)=>i===roster.length-1):-1;
-  return(
-    <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"0 4px"}}>
-      {/* team header */}
-      <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:2}}>
-        <TeamBadge team={team} size={22}/>
-        <div style={{fontSize:FS.caption,fontWeight:900,color:"#fff",letterSpacing:1,textTransform:"uppercase"}}>{team?.a||team?.abbr}</div>
-      </div>
-      {/* formation rows: ATT at top, GK at bottom */}
-      {rows.map((row,ri)=>(
-        <div key={ri} style={{display:"flex",justifyContent:"center",gap:3,flexWrap:"wrap",marginBottom:2}}>
-          {row.map((pl,pi)=>{
-            const globalIdx=roster.indexOf(pl);
-            const isP=isHome&&globalIdx===roster.length-1;
-            return<JerseyIcon key={pi} color={col} number={pl.num} name={pl.name} isPlayer={isP} size={34} pattern={kitPatternFor(team)} color2={team&&team.c2}/>;
-          })}
-        </div>
-      ))}
-    </div>
-  );
 }
 
 /* FORMATION VIEW */
