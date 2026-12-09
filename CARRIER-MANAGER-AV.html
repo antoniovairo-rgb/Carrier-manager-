@@ -8430,12 +8430,96 @@ function statoRosa911(club,season,prev){if(!club)return null;
   const id=String(club.id||club.n||"x"),s=Math.max(1,season||1);let ros=[];try{ros=generateTeamRoster(club,s)||[];}catch(_e){ros=[];}
   const vec=(prev&&prev.v===1&&prev.club===id&&prev.g&&typeof prev.g==="object")?prev.g:{};const g={};
   ros.forEach((q,k)=>{if(k===10||!q||!q.name)return;g[q.name]=_voceOk911(vec[q.name])?vec[q.name]:voceFisica911(id,q.name);});
-  return {v:1,club:id,s,g};}
+  /* [giro 914] il segnalibro della settimana (`t`, vedi passoRosa914) resta finche' restano club e stagione */
+  const t=(prev&&prev.v===1&&prev.club===id&&prev.s===s&&prev.t&&typeof prev.t==="object")?prev.t:null;
+  return t?{v:1,club:id,s,g,t}:{v:1,club:id,s,g};}
 /* null = gia' allineato (o rosso, o niente club); altrimenti il player col campo nuovo. Puro. */
 function allineaStatoRosa911(p){if(_no911()||!p||!p.club)return null;
   const cur=p.statoRosa911,nx=statoRosa911(p.club,p.season||1,cur);if(!nx)return null;
   if(cur&&JSON.stringify(cur)===JSON.stringify(nx))return null;return {...p,statoRosa911:nx};}
 if(typeof window!=='undefined'){window.__CPM_STATO911=statoRosa911;window.__CPM_ALLINEA911=allineaStatoRosa911;}
+/* [giro 914 · PO-598 pezzo 2 di 2 — Antonio 21/11 «Sì, in un vagone dopo»: «stesso rischio dell'eroe sugli 11 titolari (~6 infortuni
+   di compagni a stagione) e formazione che cambia»] GLI INFORTUNI DEI COMPAGNI.
+   MISURATO prima: lo stato del giro 911 (c condizione, r fragilita', i infortunio) c'era ma nessuno lo leggeva: 0 infortuni di compagni
+   in qualunque carriera, e l'undici in campo era sempre lo slot 0..9 di generateTeamRoster.
+   ORA:
+   (1) passoRosa914(p, rischio): per OGNI settimana passata (segnalibro statoRosa911.t = {s,w}, l'ultima settimana gia' contata), se
+       in quella settimana il club aveva una partita in calendario, i 10 compagni titolari IN CAMPO (rosaInCampo914, slot 0..9: l'eroe
+       e' lo slot 10 e ha il suo sistema) tirano l'infortunio con LA STESSA FUNZIONE DELL'EROE (rischio310 di CareerApp, passata qui:
+       se cambia quella dell'eroe cambia anche questa) sulla fatica di partita = 100 - condizione + 12..22 (il carico virtuale di
+       simInjuryRoll), per la quota di minuti di un titolare (QUOTA914, tarata sul «circa 6») e per la fragilita' r del giocatore.
+       Gravita' e durate: le stesse bande di simInjuryRoll (lieve 1-2 sett., medio 3-5, grave 6-12 solo con fatica oltre 82).
+       Poi ogni settimana: un infortunato scala di una settimana (a 0 torna disponibile), i sani recuperano 16 di condizione,
+       i titolari pagano il carico della partita.
+       Il passo NON dipende da come e' stata vissuta la settimana (Simula, Avanza, partita dal vivo): lo fa CareerApp una volta sola
+       quando la settimana cambia, quindi i tre percorsi danno lo stesso esito per costruzione. Seme: club+stagione+settimana
+       (solo seededRng/hashStr, mai Math.random).
+       Cambio di stagione: l'estate vale 8 settimane di recupero (condizione piena, infortuni scalati di 8).
+   (2) rosaInCampo914(rosa, p): nella rosa del club dell'eroe, un titolare infortunato (slot 0..9) cede il posto alla prima riserva
+       sana dello stesso ruolo, poi dello stesso reparto, poi jolly/under-21 (mai un portiere fuori dalla porta, mai il portiere
+       di riserva fuori dalla porta: se anche lui e' fuori, il titolare stringe i denti e resta). Il sostituto prende ruolo e linea dello slot e porta il SUO nome e il SUO numero (o914 = slot
+       d'origine, letto da rosaConEroe600); l'infortunato va al posto della riserva. Formazioni, cronaca, highlight, pagelle e
+       rigorista della partita leggono tutti la rosa di LiveMatch, che passa da qui.
+   (3) Diario: una voce per ogni infortunio («🚑 Infortunio in squadra») e una per il rientro dopo 3 settimane o piu'.
+   Rosso window.__CPM_NO_G914: nessun infortunio, nessuno scambio, l'undici di sempre. */
+/* quota di minuti del titolare: l'UNICA manopola della taratura. Con 0,8 (tre cambi a partita) la misura dava 7,3 infortuni a
+   stagione (1.008 stagioni, tutti i club); il PO ha chiesto «circa 6»: 0,65. */
+const QUOTA914=0.65;
+function _no914(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G914;}catch(_e){return false;}}
+const _REP914=r=>{const s=String(r||"").toLowerCase();if(/portiere|^gk$|^por$/.test(s))return "P";if(/difensore|terzino|centrale|libero/.test(s))return "D";
+  if(/mediano|centrocampista|mezzala|trequartista|regista/.test(s))return "C";if(/ala|centravanti|attaccante|punta/.test(s))return "A";return "J";};
+function _ferito914(st,nome){const v=st&&st.g&&st.g[nome];return !!(v&&v.i&&typeof v.i==="object"&&(v.i.sett|0)>0);}
+/* la rosa INTERA (23) del club dell'eroe con gli infortunati fuori dall'undici; un'altra rosa torna identica */
+function rosaInCampo914(rosa,p){try{
+  if(_no914()||!Array.isArray(rosa)||rosa.length<12||!p||!p.club)return rosa;const st=p.statoRosa911;
+  if(!st||st.v!==1||st.club!==String(p.club.id||p.club.n||"x"))return rosa;
+  if(!rosa.slice(0,10).some(q=>q&&_ferito914(st,q.name)))return rosa;
+  const out=rosa.slice(),usati=new Set();
+  for(let i=0;i<10;i++){const q=out[i];if(!q||!_ferito914(st,q.name))continue;
+    const rep=_REP914(q.role),cand=[];
+    for(let j=11;j<out.length;j++){const b=out[j];if(!b||usati.has(j)||_ferito914(st,b.name))continue;const rb=_REP914(b.role);
+      if(rep==="P"?rb!=="P":rb==="P")continue;/* il portiere solo fra i pali */
+      const sc=(b.role===q.role?0:rb===rep?1:rb==="J"?2:3);cand.push([sc,j]);}
+    if(!cand.length)continue;cand.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const j=cand[0][1];usati.add(j);const b=out[j];
+    const tit={...b,role:q.role,o914:j,sost914:q.name};if(q.ln!=null)tit.ln=q.ln;else delete tit.ln;
+    const fuori={...q,role:b.role,o914:i,inf914:true};delete fuori.ln;
+    out[i]=tit;out[j]=fuori;}
+  return out;}catch(_e){return rosa;}}
+/* un passo di settimana: null se non c'e' niente da fare, altrimenti {statoRosa911, diario:[...], nuovi:[...]} */
+function passoRosa914(p,rischio){try{
+  if(_no914()||!p||!p.club)return null;const al=allineaStatoRosa911(p),q=al||p;const st=q.statoRosa911;if(!st||st.v!==1||!st.g)return al?{statoRosa911:st,diario:[],nuovi:[]}:null;
+  const s=q.season||1,w=q.week||1;let g={};Object.keys(st.g).forEach(k=>{const v=st.g[k];g[k]={...v,i:v.i?{...v.i}:null};});
+  const diario=[],nuovi=[];
+  const t=st.t;
+  if(!t||t.s!==s){/* primo passo della stagione (o di un club nuovo): l'estate e' recupero, segnalibro alla settimana corrente */
+    if(t&&t.s<s)Object.keys(g).forEach(k=>{const v=g[k];v.c=100;if(v.i){v.i.sett=Math.max(0,(v.i.sett|0)-8);if(!v.i.sett)v.i=null;}});
+    return {statoRosa911:{...st,g,t:{s,w}},diario,nuovi};}
+  if(w<=t.w)return al?{statoRosa911:st,diario,nuovi}:null;
+  const ris=typeof rischio==="function"?rischio:((mf,fx,qq)=>(0.025+0.0004*Math.max(0,mf-40)+(mf>82?0.03:0))*fx*qq);
+  const cid=String(st.club),ros=(()=>{try{return generateTeamRoster(q.club,s)||[];}catch(_e){return[];}})();
+  const ruolo={};ros.forEach(x=>{if(x&&x.name)ruolo[x.name]=x.role;});
+  for(let wk=t.w;wk<w&&wk<t.w+40;wk++){
+    const gioca=(q.calendar||[]).some(m=>m&&m.week===wk&&!m.rinviata107);
+    if(gioca){
+    /* (a) la partita della settimana: i dieci compagni in campo */
+    const xi=rosaInCampo914(ros,{...q,statoRosa911:{...st,g}}).slice(0,10);
+    const r=seededRng(hashStr("inf914|"+cid+"|"+s+"|"+wk)^0x5bd1e995);
+    xi.forEach(x=>{if(!x||!x.name||!g[x.name])return;const v=g[x.name];if(v.i)return;
+      const carico=12+Math.round(r()*10),mf=Math.max(0,Math.min(100,(100-(v.c|0))+carico)),roll=r(),sev=r(),dur=r();
+      v.c=Math.max(0,(v.c|0)-carico);
+      if(!(roll<ris(mf,1,QUOTA914)*(+v.r||1)))return;
+      let sett,tipo;if(mf>82&&sev<0.07){sett=6+Math.round(dur*6);tipo=sev<0.035?"frattura":"distorsione";}
+      else if(sev<0.40){sett=3+Math.round(dur*2);tipo="stiramento";}else{sett=1+Math.round(dur);tipo="contusione";}
+      v.i={tipo,sett,tot:sett,s,w:wk};nuovi.push({nome:x.name,ruolo:x.role,tipo,sett,s,w:wk});
+      diario.push({season:s,week:wk,type:"story",e:"🚑",headline:`Infortunio in squadra: ${x.name}`,body:`${x.name} (${x.role}) si è fermato per ${tipo==="contusione"?"una contusione":tipo==="stiramento"?"uno stiramento":tipo==="frattura"?"una frattura":"una distorsione"}: fuori ${sett===1?"una settimana":sett+" settimane"}. Il mister schiera una riserva.`,color:"#dc2626"});});}
+    /* (b) a fine settimana chi era fuori scala di una (non chi si e' fatto male in questa), i sani recuperano */
+    Object.keys(g).forEach(k=>{const v=g[k];if(v.i&&!(v.i.s===s&&v.i.w===wk)){const tot=v.i.tot|0;v.i.sett=Math.max(0,(v.i.sett|0)-1);
+      if(!v.i.sett){v.i=null;if(tot>=3)diario.push({season:s,week:wk+1,type:"story",e:"💪",headline:`${k} torna disponibile`,body:`Dopo ${tot} settimane fuori, il compagno (${ruolo[k]||"compagno"}) rientra in gruppo.`,color:"#16a34a"});}}
+      else if(!v.i)v.c=Math.min(100,(v.c|0)+16);});
+  }
+  try{if(typeof window!=='undefined'&&(window.__CPM_INF914||(typeof _CPM_TEST!=="undefined"&&_CPM_TEST)))(window.__CPM_INF914=window.__CPM_INF914||[]).push(...nuovi);}catch(_e){}
+  return {statoRosa911:{...st,g,t:{s,w}},diario,nuovi};}catch(_e){return null;}}
+if(typeof window!=='undefined'){window.__CPM_ROSA914={campo:rosaInCampo914,passo:passoRosa914};}
 // Sprint 11 — S11.1 Coach data
 const COACH_NAMES=["Rossi","Ferrari","Bianchi","Conti","Greco","Mancuso","Bellandi","Coralli","Petrucci","Montaldo","Ferrantini","Colussi","Tarantola","Ghiselli","Lupinacci","Verdiani"];// [5.96.0 CR-1] bonifica: erano presenti 11 cognomi di allenatori REALI (elenco di controllo: _CR_COACHES583 in src/09, giro 583)
 const COACH_STYLES=[
@@ -11308,7 +11392,7 @@ function numeroIniziale639(p){try{if(_noMaglie()||!p)return 0;
    riservato, i compagni coi numeri che restano. Le rose senza eroe tengono i numeri di generateTeamRoster. */
 function rosaConEroe600(r,club,season,heroNum,heroName){
   if(!Array.isArray(r)||_noMaglie())return r;const M=maglie600(club,season,heroNum);if(!M)return r;
-  return r.map((q,i)=>{if(!q)return q;if(heroName&&q.name===heroName)return{...q,num:heroNum||10};return{...q,num:M[i]!=null?M[i]:q.num};});}
+  return r.map((q,i)=>{if(!q)return q;if(heroName&&q.name===heroName)return{...q,num:heroNum||10};const _j=(q.o914!=null&&M[q.o914]!=null)?q.o914:i;/* [giro 914] la riserva entrata per un infortunato porta il SUO numero */return{...q,num:M[_j]!=null?M[_j]:q.num};});}
 /* [giro 368 PO-417 «Nomi senza equivoci»] MISURATO (misura-368.mjs, 13.770 incontri di lega in 3 stagioni, rose generate):
    9.100 (66%) avevano almeno un cognome uguale fra i due undici in campo, 13.425 (97%) fra le due rose intere; nei testi della
    cronaca (BG_MATCH, SITUATIONS) due cognomi del pool sono parole del racconto: «testa» 28 volte, «cross» 27 (+ «mediano»,
@@ -39864,11 +39948,11 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     const isNatCtxR=context==="national"||context==="nationsCup"||context==="euroMondiale_group"||context==="euroMondiale_ko"||context==="euroMondiale"||context==="euroMondiale_qualif";
     if(!isMatchHome){const r=_contro368(generateTeamRoster(opponent,player.season||1)).slice(0,11);if(_rvInXI)r[10]={...r[10],name:player.rival.name};return r;}/* [7.173.0 collaudo PO «partita col rivale ma non gioca»] il RIVALE di carriera è nell XI del suo club */
     const _hRosterClub=isNatCtxR?(NAT_CLUB_DATA[player.nation||"Italia"]||player.club):player.club||opponent;
-    const r=generateTeamRoster(_hRosterClub,player.season||1).slice(0,11);if(!benchStart)r[10]={name:player.name,role:"Centravanti",...(r[10]&&r[10].ln!=null?{ln:r[10].ln}:{})};/* [giro 112b] l'eroe tiene la linea della punta */return (typeof rosaConEroe600==="function")?rosaConEroe600(r,_hRosterClub,player.season||1,player.jerseyNum||10,benchStart?null:player.name):r;/* [giro 639 PO-823] numeri della squadra dell'eroe col suo numero riservato */
+    const r=((!isNatCtxR&&typeof rosaInCampo914==='function')?rosaInCampo914(generateTeamRoster(_hRosterClub,player.season||1),player):generateTeamRoster(_hRosterClub,player.season||1)).slice(0,11);/* [giro 914 PO-598] gli infortunati fuori dall'undici */if(!benchStart)r[10]={name:player.name,role:"Centravanti",...(r[10]&&r[10].ln!=null?{ln:r[10].ln}:{})};/* [giro 112b] l'eroe tiene la linea della punta */return (typeof rosaConEroe600==="function")?rosaConEroe600(r,_hRosterClub,player.season||1,player.jerseyNum||10,benchStart?null:player.name):r;/* [giro 639 PO-823] numeri della squadra dell'eroe col suo numero riservato */
   });
   const [awayRoster]=useState(()=>{
     const isNatCtxR=context==="national"||context==="nationsCup"||context==="euroMondiale_group"||context==="euroMondiale_ko"||context==="euroMondiale"||context==="euroMondiale_qualif";
-    if(!isMatchHome){const _aClub=isNatCtxR?(NAT_CLUB_DATA[player.nation||"Italia"]||player.club):player.club||opponent;const r=generateTeamRoster(_aClub,player.season||1).slice(0,11);if(!benchStart)r[10]={name:player.name,role:"Centravanti",...(r[10]&&r[10].ln!=null?{ln:r[10].ln}:{})};/* [giro 112b] l'eroe tiene la linea della punta */return (typeof rosaConEroe600==="function")?rosaConEroe600(r,_aClub,player.season||1,player.jerseyNum||10,benchStart?null:player.name):r;}/* [giro 639 PO-823] */
+    if(!isMatchHome){const _aClub=isNatCtxR?(NAT_CLUB_DATA[player.nation||"Italia"]||player.club):player.club||opponent;const r=((!isNatCtxR&&typeof rosaInCampo914==='function')?rosaInCampo914(generateTeamRoster(_aClub,player.season||1),player):generateTeamRoster(_aClub,player.season||1)).slice(0,11);/* [giro 914 PO-598] */if(!benchStart)r[10]={name:player.name,role:"Centravanti",...(r[10]&&r[10].ln!=null?{ln:r[10].ln}:{})};/* [giro 112b] l'eroe tiene la linea della punta */return (typeof rosaConEroe600==="function")?rosaConEroe600(r,_aClub,player.season||1,player.jerseyNum||10,benchStart?null:player.name):r;}/* [giro 639 PO-823] */
     const r=_contro368(generateTeamRoster(opponent,player.season||1)).slice(0,11);if(_rvInXI)r[10]={...r[10],name:player.rival.name};return r;/* [7.173.0] rivale nell XI avversario */
   });
   try{if(typeof window!=="undefined"&&window.__CPM_TEST368)window.__CPM_ROSE368={h:(homeRoster||[]).map(x=>x&&x.name),a:(awayRoster||[]).map(x=>x&&x.name),casa:isMatchHome!==false};}catch(_e368){}/* [giro 368] testimone delle due rose in campo */
@@ -61594,6 +61678,10 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   useEffect(()=>{ try{const _m=migratePlayer(player); if(_m.changed)setPlayer(_m.player);}catch(_e){console.warn("[CPM] migrazione fallita - save caricato senza migrare:",_e&&_e.message);try{notify("⚠️ Salvataggio caricato in modalità compatibilità.",TH.warning);}catch(_e2){}} },[]);/* [6.0.0 AR] un save inatteso non deve crashare CareerApp */// eslint-disable-line
   /* [giro 911 PO-598] lo stato fisico della rosa segue club e stagione (trasferimento, prestito, rientro, passaggio pro, nuova stagione) */
   useEffect(()=>{try{setPlayer(p=>{const _r=allineaStatoRosa911(p);return _r||p;});}catch(_e911){}},[player.club&&player.club.id,player.season]);// eslint-disable-line
+  /* [giro 914 PO-598 pezzo 2] gli infortuni dei compagni: UN passo quando cambia la settimana, qualunque percorso l'abbia fatta
+     avanzare (Simula, Avanza, partita dal vivo) -> stesso esito per costruzione. Stesso rischio dell'eroe (rischio310). Rosso __CPM_NO_G914 */
+  useEffect(()=>{try{setPlayer(p=>{const _r=passoRosa914(p,rischio310);if(!_r)return p;
+    return {...p,statoRosa911:_r.statoRosa911,...(_r.diario.length?{diary:capDiary([...(p.diary||[]),..._r.diario])}:{})};});}catch(_e914){}},[player.club&&player.club.id,player.season,player.week]);// eslint-disable-line
   /* [7.55.0 ONDA 7] SEED SILENZIOSO del baseline stanceSeen (puro-lazy, no bump/migration): al mount e ad ogni
      cambio club fissa la stance CORRENTE come riferimento → stanceShift fira SOLO le transizioni successive
      (mai un burst spurio su save esistenti né al trasferimento). La guardia (cid uguale) rende l'effect idempotente. */
@@ -72442,7 +72530,7 @@ const getThisWeekMatchday=()=>{
                   <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:RAD.sm,background:isMe?TH.primaryTint:(i%2?TH.surface2:"transparent"),borderLeft:"3px solid "+(isMe?TH.primary:"transparent")}}>
                     <span className="cpm-num" style={{fontSize:FS.caption,color:TH.faint,minWidth:16,textAlign:"center",fontWeight:FW.bold}}>{pl.jerseyNum||i+1+offset}</span>
                     <span style={{fontSize:FS.caption,fontWeight:FW.black,color:inkSu945(_rc[1]),background:_rc[1],borderRadius:RAD.xs,padding:"2px 0",width:17,textAlign:"center",flexShrink:0,letterSpacing:.3}}>{_rc[0]}</span>
-                    <span style={{flex:1,minWidth:0,fontSize:FS.small,color:isMe?TH.brandText:TH.text,fontWeight:isMe?FW.bold:FW.regular,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{isMe?"★ ":""}{pl.name}</span>{_rig257&&offset===0&&pl.name===_rig257.nome&&<SegnoR257/>/* [giro 257] «R» nella riga, fuori dal nome che va coi puntini */}{_pun&&offset===0&&pl.name===_pun.nome&&<SegnoPun/>/* [giro PUN] «PU» accanto alla «R» */}{_fa299&&pl.name===_fa299.cap&&<SegnoFascia299 sigla="C"/>}{_fa299&&pl.name===_fa299.vice&&<SegnoFascia299 sigla="VC"/>/* [giro 299 PO-563] «C» e «VC» come la «R», accanto al ruolo */}
+                    <span style={{flex:1,minWidth:0,fontSize:FS.small,color:isMe?TH.brandText:TH.text,fontWeight:isMe?FW.bold:FW.regular,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{isMe?"★ ":""}{pl.name}</span>{!isMe&&(()=>{try{const _st=player.statoRosa911,_v=_st&&_st.g&&_st.g[pl.name];if(!_v||!_v.i||!(_v.i.sett>0)||typeof _no914!=="function"||_no914())return null;return <span data-cpm="inf914" title={"Infortunato: fuori "+_v.i.sett+" sett."} style={{fontSize:FS.small,whiteSpace:"nowrap"}}>🚑{_v.i.sett}</span>;}catch(_e){return null;}})()/* [giro 914 PO-598] infortunato: settimane che mancano */}{_rig257&&offset===0&&pl.name===_rig257.nome&&<SegnoR257/>/* [giro 257] «R» nella riga, fuori dal nome che va coi puntini */}{_pun&&offset===0&&pl.name===_pun.nome&&<SegnoPun/>/* [giro PUN] «PU» accanto alla «R» */}{_fa299&&pl.name===_fa299.cap&&<SegnoFascia299 sigla="C"/>}{_fa299&&pl.name===_fa299.vice&&<SegnoFascia299 sigla="VC"/>/* [giro 299 PO-563] «C» e «VC» come la «R», accanto al ruolo */}
                     {/* [giro 228 PO-493] ruolo in sigla a tre lettere (siglaRuolo228), ruolo intero in title/aria-label; rosso __CPM_NO_G228 */}<SiglaRuolo239 testo={_cp49.r+(_cp49.tag?" · "+_cp49.tag:"")}/* [giro 239 PO-507a] fumetto al tocco */ data-cpm="rosa-ruolo228" title={_no228()?undefined:(_cp49.r+(_cp49.tag?" · "+_cp49.tag:""))} aria-label={_no228()?undefined:("Ruolo: "+_cp49.r+(_cp49.tag?" · "+_cp49.tag:""))} style={{fontSize:FS.caption,color:TH.faint,textTransform:"uppercase",letterSpacing:.3,whiteSpace:"nowrap",...(_no228()?{}:{flexShrink:0})}}>{_no228()?_cp49.r:siglaRuolo228(_cp49.r)}{_cp49.tag?<span style={{marginLeft:4,padding:"0 4px",borderRadius:RAD.xs,background:TH.surface2,color:TH.muted,textTransform:"none"}}>{_cp49.tag}</span>:null}</SiglaRuolo239>
                     <span className="cpm-num" data-cpm={ov>=85?"ovr-oro-v2":undefined} style={{fontSize:FS.body,fontWeight:FW.black,color:(ov>=85?TINTE.bg:TINTE.testo),minWidth:22,textAlign:"right",background:ov>=85?TINTE.oro:TINTE.tasto,borderRadius:RAD.xs,padding:"2px 6px",fontFamily:FONT_TV}}>{ov}</span>{/* [PO-302 tappa 2 · V2Club] OVR su piastrella, in oro da 85 */}
                   </div>

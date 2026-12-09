@@ -1578,7 +1578,7 @@ function numeroIniziale639(p){try{if(_noMaglie()||!p)return 0;
    riservato, i compagni coi numeri che restano. Le rose senza eroe tengono i numeri di generateTeamRoster. */
 function rosaConEroe600(r,club,season,heroNum,heroName){
   if(!Array.isArray(r)||_noMaglie())return r;const M=maglie600(club,season,heroNum);if(!M)return r;
-  return r.map((q,i)=>{if(!q)return q;if(heroName&&q.name===heroName)return{...q,num:heroNum||10};return{...q,num:M[i]!=null?M[i]:q.num};});}
+  return r.map((q,i)=>{if(!q)return q;if(heroName&&q.name===heroName)return{...q,num:heroNum||10};const _j=(q.o914!=null&&M[q.o914]!=null)?q.o914:i;/* [giro 914] la riserva entrata per un infortunato porta il SUO numero */return{...q,num:M[_j]!=null?M[_j]:q.num};});}
 /* [giro 368 PO-417 «Nomi senza equivoci»] MISURATO (misura-368.mjs, 13.770 incontri di lega in 3 stagioni, rose generate):
    9.100 (66%) avevano almeno un cognome uguale fra i due undici in campo, 13.425 (97%) fra le due rose intere; nei testi della
    cronaca (BG_MATCH, SITUATIONS) due cognomi del pool sono parole del racconto: «testa» 28 volte, «cross» 27 (+ «mediano»,
