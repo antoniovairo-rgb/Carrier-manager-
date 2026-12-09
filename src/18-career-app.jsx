@@ -3170,7 +3170,10 @@ const getThisWeekMatchday=()=>{
         end:(p,d,ch)=>{const c=`Mercato di gennaio: ${d.L} ceduto, firma per ${d.dest}.`;
           const g=d.mio==="perdente"?` Senza di lui il tuo gruppo resta senza guida, e lo spogliatoio te lo fa pesare.`
             :d.mio==="vincente"?` Le due metà dello spogliatoio tornano a sedersi allo stesso tavolo.`:` La spaccatura si chiude: chi era con lui si avvicina al resto del gruppo.`;
-          return c+g+(ch[0]==="saluto"?` Gli hai stretto la mano davanti a tutti: un bel gesto, lo hanno visto.`:` Te ne sei rimasto in disparte: il mister ha apprezzato la discrezione.`);}}
+          return c+g+(ch[0]==="saluto"?` Gli hai stretto la mano davanti a tutti: un bel gesto, lo hanno visto.`:` Te ne sei rimasto in disparte: il mister ha apprezzato la discrezione.`);},
+        /* [giro 889 · PO-1097] chi prende il suo posto si presenta: pagina di diario + avviso, nome/ruolo/provenienza da arrivo889 (src/09) */
+        extra:(p,d)=>{if(_no889())return null;const a=arrivo889(p&&p.club,d);if(!a)return null;const t=testoArrivo889(a,d);
+          return{diary:{type:"story",e:"🆕",headline:t.titolo,body:t.corpo,color:"#fb923c"},notif:t.avviso};}}
      ]}]),
   ];
   /* la saga VISIBILE questa settimana: quella gia' in corso col suo episodio maturo, altrimenti la
@@ -9437,6 +9440,9 @@ const getThisWeekMatchday=()=>{
         const _body=typeof ep.b==="function"?ep.b(player,d,_ch):ep.b;
         const _chs=typeof ep.ch==="function"?ep.ch(player,d,_ch):ep.ch;
         const advance=(c)=>{
+          /* [giro 889 · PO-1097] un episodio finale puo' portare una pagina in piu' (diario) e un avviso: calcolati UNA volta, fuori
+             dall'updater (l'avviso e' un effetto, l'updater puo' girare due volte) */
+          let _ex889=null;try{if(ix>=_tot-1&&typeof ep.extra==="function")_ex889=ep.extra(player,d)||null;}catch(_e){_ex889=null;}
           setPlayer(q=>{
             const nch=[..._ch];nch[ix]=c.k;
             const last=ix>=_tot-1;
@@ -9446,10 +9452,11 @@ const getThisWeekMatchday=()=>{
             const nx={...(q.sagas||{}),[A.id]:{s:(st&&st.s)||(q.season||1),st:last?_tot:ix+1,w:q.week||1,ch:nch,d,done:!!last}};
             return{...q,...fx,sagas:nx,
               diary:capDiary([...(q.diary||[]),{season:q.season||1,week:q.week||1,type:"story",e:A.e,headline:head,
-                body:_end||`Hai scelto: ${c.l.replace(/^[^A-Za-zÀ-ÿ«"]+/,"")}`,color:A.ac}]),
+                body:_end||`Hai scelto: ${c.l.replace(/^[^A-Za-zÀ-ÿ«"]+/,"")}`,color:A.ac}].concat(_ex889&&_ex889.diary?[{season:q.season||1,week:q.week||1,..._ex889.diary}]:[])),
               log:[`${A.e} ${A.lbl}: ${c.l.replace(/^[^A-Za-zÀ-ÿ«"]+/,"")}`,...(q.log||[])].slice(0,60)};
           });
           if(c.act==="nego"){try{setTimeout(()=>openNegoModal(),260);}catch(_e){}}
+          if(_ex889&&_ex889.notif){try{notify(_ex889.notif,A.ac);}catch(_e){}}
         };
         return _pop224(
         <Card momento={`${A.e} ${A.lbl}`} momentoInk={_n30("#fff",undefined)} momentoNota={`episodio ${ix+1} di ${_tot}`} style={{marginBottom:8,padding:"9px 12px",background:_n30(`linear-gradient(150deg,${A.c1},${A.c2})`,TH.card),border:_n30(`1px solid ${A.ac}44`,"1px solid "+TH.cardBorder)}}>
