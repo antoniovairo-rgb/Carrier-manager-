@@ -6506,6 +6506,53 @@ function _g858(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G858)
    (teamChemistry) e morale per le tre settimane dopo (`settimana879`, applicata da CareerApp a ogni cambio di settimana, src/18,
    una volta per settimana grazie alla chiave stagione·settimana). «Salta» = resti in silenzio. Sotto ?cpmtest=1 spenta salvo
    window.__CPM_SPOG879. Rosso window.__CPM_NO_G879 = nessuna scena, nessun effetto (come prima). Guardiano npm run spogliatoio-879. */
+/* [giro 884 · PO-1094 «una clip di chi gesticola mentre parla»] IL CAPITANO GESTICOLA MENTRE PARLA (spogliatoio dopo la sconfitta, giro 879).
+   MISURATO (sonda clip-884 sul corpo CGTrader dello spogliatoio): fra le clip del gioco nessuna «parla» sul posto. mx-goalkeeper-directing
+   e -2 hanno i gesti ma camminano (bacino a 4,8 e 3,5 m) e stanno in guardia da portiere; mx-disappunto ha il bacino inchiodato e scende
+   (piedi a -0,02, testa a 1,10); rohr-clapping-and-agree / swaying-arms / yellow-card sono sul posto ma non sono un discorso. Quindi il
+   gesto e' sulle sole BRACCIA, sopra la clip idle senza le tracce delle braccia: gambe, bacino e suola restano esattamente quelli di idle
+   (lo spostamento del corpo non puo' cambiare per costruzione), la correzione della suola resta `terra()` e le spalle le sistema
+   _spalle146 DOPO il gesto. Stesso metodo del saluto (_saluto144): ossa puntate in spazio MONDO letto dal corpo, ripartendo ogni
+   fotogramma dalla base (giro 261: niente accumulo), nessun Math.random. Palmi aperti in su, battute alternate (la destra guida),
+   ogni 2,6 s le mani si aprono di lato. Peso w 0..1, el = secondi d'orologio. Rosso window.__CPM_NO_G884 (il capitano fermo in idle, come il 879). */
+function _g884(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G884);}catch(_e){return true;}}
+function _parla884(av){const T=THREE,B={},LR=['r','l'];
+  av.traverse(o=>{if(o.isBone&&/^(upperarm|lowerarm|lowerarm_twist_01|hand|middle_01|index_01|pinky_01)_[lr]$/.test(o.name))B[o.name]=o;});
+  for(const s of LR)for(const n of ['upperarm_','lowerarm_','hand_','middle_01_','index_01_','pinky_01_'])if(!B[n+s])return null;
+  const OSSA=[];for(const s of LR)for(const n of ['upperarm_','lowerarm_','lowerarm_twist_01_','hand_'])if(B[n+s])OSSA.push(B[n+s]);
+  const base=OSSA.map(o=>o.quaternion.clone());
+  const dita=[];try{let sk=null;av.traverse(o=>{if(!sk&&o.isSkinnedMesh&&o.skeleton)sk=o.skeleton;});
+    if(sk){const idx=new Map();sk.bones.forEach((b,k)=>idx.set(b,k));const m=new T.Matrix4(),pp=new T.Vector3(),ss=new T.Vector3();
+      sk.bones.forEach((b,k)=>{if(!/^(index|middle|ring|pinky|thumb)_0[1-3]_[lr]$/.test(b.name))return;const kp=idx.get(b.parent);if(kp==null)return;
+        m.copy(sk.boneInverses[kp]).multiply(new T.Matrix4().copy(sk.boneInverses[k]).invert());const q=new T.Quaternion();m.decompose(pp,q,ss);
+        dita.push({o:b,q0:b.quaternion.clone(),q1:q});});}}catch(_e){}
+  const S={a:new T.Vector3(),b:new T.Vector3(),c:new T.Vector3(),d:new T.Vector3(),e:new T.Vector3(),side:new T.Vector3(),sd:new T.Vector3(),fwd:new T.Vector3(),up:new T.Vector3(0,1,0),
+    q:new T.Quaternion(),qp:new T.Quaternion(),qw:new T.Quaternion(),id:new T.Quaternion()};
+  const wp=(n,v)=>B[n].getWorldPosition(v);
+  const ruota=(o,q)=>{o.parent.updateMatrixWorld(true);o.parent.getWorldQuaternion(S.qp);S.qw.copy(S.qp).multiply(o.quaternion).premultiply(q);
+    o.quaternion.copy(S.qp.invert().multiply(S.qw));o.updateMatrixWorld(true);};
+  const punta=(o,da,a,dir,w)=>{wp(da,S.a);wp(a,S.b);S.c.copy(S.b).sub(S.a).normalize();S.q.setFromUnitVectors(S.c,dir);if(w<1)S.q.slerp(S.id.set(0,0,0,1),1-w);ruota(o,S.q);};
+  const P2=Math.PI*2;
+  return function(w,el){for(let i=0;i<OSSA.length;i++)OSSA[i].quaternion.copy(base[i]);for(const d of dita)d.o.quaternion.copy(d.q0);if(!(w>0))return;
+    for(const d of dita)d.o.quaternion.copy(d.q0).slerp(d.q1,w*0.6);
+    av.updateMatrixWorld(true);
+    wp('upperarm_r',S.a);wp('upperarm_l',S.b);S.side.copy(S.a).sub(S.b);S.side.y=0;S.side.normalize();
+    S.fwd.copy(S.up).cross(S.side).normalize();
+    for(const s of LR){const sg=s==='r'?1:-1,ph=s==='r'?0:1.9,amp=s==='r'?1:0.7;S.sd.copy(S.side).multiplyScalar(sg);
+      const b=0.5+0.35*Math.sin(P2*0.85*el+ph)+0.15*Math.sin(P2*1.9*el+ph*1.3);
+      const ap=Math.pow(Math.max(0,Math.sin(P2*el/2.6+(s==='r'?0:0.4))),3);
+      S.d.copy(S.up).multiplyScalar(-0.9).addScaledVector(S.fwd,0.22+0.10*b*amp).addScaledVector(S.sd,0.26+0.10*ap).normalize();
+      punta(B['upperarm_'+s],'upperarm_'+s,'lowerarm_'+s,S.d,w);
+      S.d.copy(S.fwd).multiplyScalar(0.9).addScaledVector(S.up,0.02+0.32*b*amp).addScaledVector(S.sd,0.02+0.45*ap).normalize();
+      punta(B['lowerarm_'+s],'lowerarm_'+s,'hand_'+s,S.d,w);
+      wp('lowerarm_'+s,S.a);wp('hand_'+s,S.b);const ax=S.c.copy(S.b).sub(S.a).normalize().clone();
+      wp('middle_01_'+s,S.a);S.a.sub(S.b);wp('index_01_'+s,S.d);wp('pinky_01_'+s,S.b);S.b.sub(S.d);const nP=S.a.cross(S.b).normalize().multiplyScalar(sg);
+      nP.addScaledVector(ax,-nP.dot(ax));
+      const fP=S.e.copy(S.up).multiplyScalar(0.8+0.2*ap).addScaledVector(S.sd,-0.6+0.4*ap).addScaledVector(S.fwd,0.2);fP.addScaledVector(ax,-fP.dot(ax));
+      if(nP.lengthSq()>1e-6&&fP.lengthSq()>1e-6){nP.normalize();fP.normalize();let ang=Math.acos(Math.max(-1,Math.min(1,nP.dot(fP))));
+        if(S.d.copy(nP).cross(fP).dot(ax)<0)ang=-ang;ang*=w;
+        const tw=B['lowerarm_twist_01_'+s];if(tw){S.q.setFromAxisAngle(ax,ang*0.5);ruota(tw,S.q);}
+        S.q.setFromAxisAngle(ax,ang);ruota(B['hand_'+s],S.q);}}};}
 function _g879(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G879);}catch(_e){return true;}}
 function contaSconfitta879(o){try{if(!_g879())return null;o=o||{};const p=o.player||{},r=o.result||{},cx=o.context||"career";
   if(["career","cup","euro_group","euro_ko"].indexOf(cx)<0)return null;if((p.proStatus||"u18")!=="pro")return null;
@@ -6746,6 +6793,25 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
       const url=c.toDataURL('image/jpeg',0.62);if(url&&url.length>1500){fotoRef.current=url;setFoto882(url);G.foto={kb:+(url.length/1024).toFixed(1),s:G.tScena,lum:+lum.toFixed(1)};}}catch(e){G.foto={err:String(e&&e.message||e).slice(0,80)};}};
     /* il busto chino sugli scarpini: in assoluto dalla posa della clip ferma (giro 261: il mixer non riscrive un osso che non cambia) */
     const _q=new T.Quaternion(),_qp=new T.Quaternion(),_ax=new T.Vector3();
+    /* [giro 884] il capitano gesticola mentre parla (beat 1): alla prima volta la clip del capitano passa a idle SENZA le tracce delle
+       braccia (stesso tempo, nessuna dissolvenza: le gambe non si muovono), la base delle braccia e' la posa di idle in quel fotogramma;
+       poi il peso sale in 0,5 s e scende in 0,6 s quando parla qualcun altro. Orologio della pagina (mai per fotogramma).
+       Testimone G.parla884: w, secondi di gesto, quota delle mani sul bacino, strada della mano destra, quota massima del corpo (|y|). */
+    const P884={f:null,w:0,el:0,tn:0,off:false,hr:null,hl:null,pv:null};
+    const PARLA884=()=>{const u=S.cap;if(!D||!u||P884.off||!_g884())return;const tn=performance.now();const dts=P884.tn?Math.min(0.25,(tn-P884.tn)/1000):0;P884.tn=tn;
+      const vuole=G.beat===1;
+      if(vuole&&!P884.f){const ac=u.cur;if(!ac){P884.off=true;return;}u.av.updateMatrixWorld(true);P884.f=_parla884(u.av);if(!P884.f){P884.off=true;G.parla884={errore:'ossa'};return;}
+        const c=ac.getClip(),AR=/(^|[.\/])(upperarm|lowerarm|lowerarm_twist_01|hand)_[lr]\.quaternion$/;
+        const senza=c._senza884||(c._senza884=new THREE.AnimationClip(c.name+'-senza-braccia884',c.duration,c.tracks.filter(t=>!AR.test(t.name))));
+        const a2=u.mx.clipAction(senza);a2.reset();a2.setLoop(THREE.LoopRepeat,Infinity);a2.timeScale=ac.timeScale;a2.play();a2.time=ac.time;a2.setEffectiveWeight(1);ac.stop();u.cur=a2;
+        P884.hr=u.av.getObjectByName('hand_r');P884.hl=u.av.getObjectByName('hand_l');G.parla884={w:0,sec:0,clip:senza.name,tracce:senza.tracks.length,tolte:c.tracks.length-senza.tracks.length,mani:null,strada:0,quota:0};}
+      if(!P884.f)return;
+      P884.w=vuole?Math.min(1,P884.w+dts/0.5):Math.max(0,P884.w-dts/0.6);if(P884.w>0)P884.el+=dts;
+      const k=P884.w*P884.w*(3-2*P884.w);P884.f(k,P884.el);
+      const W=G.parla884;W.w=+k.toFixed(2);W.sec=+P884.el.toFixed(2);W.quota=Math.max(W.quota,+Math.abs(u.av.position.y).toFixed(3));
+      if(k>0.9&&P884.hr&&P884.hl&&u.B.pelvis){u.av.updateMatrixWorld(true);const py=u.B.pelvis.getWorldPosition(_v).y,hr=P884.hr.getWorldPosition(_v).clone(),yl=P884.hl.getWorldPosition(_v).y-py,yr=hr.y-py;
+        W.mani=W.mani?[Math.min(W.mani[0],+Math.min(yl,yr).toFixed(3)),Math.max(W.mani[1],+Math.max(yl,yr).toFixed(3))]:[+Math.min(yl,yr).toFixed(3),+Math.max(yl,yr).toFixed(3)];
+        if(P884.pv)W.strada=+(W.strada+hr.distanceTo(P884.pv)).toFixed(3);P884.pv=hr;}};
     const sm879=(x)=>{const k=Math.min(1,Math.max(0,x));return k*k*(3-2*k);};
     const alza858=(u)=>{if(D){/* [giro 879] a testa bassa finche' il capitano non parla, poi lo guardano; tu, se taci, la riabbassi */let k=1-sm879((G.tScena-TT.cap)/0.8);
         if(u===S.eroe&&sceltaRef.current==='taci')k=Math.max(k,sm879((G.tScena-TT.scelta)/0.8));u.k858=k;return;}
@@ -6780,7 +6846,7 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
           G.cammina.d=+d.toFixed(2);G.cammina.dPorta=+Math.hypot(PORTA858.x-p.x,PORTA858.z-p.z).toFixed(2);if(G.beat>=4&&G.cammina.kNero==null)G.cammina.kNero=+(d/w.L).toFixed(2);}
         for(const u of uomini)u.mx.update(dt);
         if(F)festa882Fot(s,dt);
-        if(D&&S.cap){const a=S.cap.av;if(G.capDeriva==null)G.capDeriva=0;G.capDeriva=Math.max(G.capDeriva,+Math.hypot(a.position.x+1.6,a.position.z-0.6).toFixed(2));a.position.x=-1.6;a.position.z=0.6;}/* [giro 879] il capitano resta sul suo punto anche se una clip porta la radice a spasso. Testimone G.capDeriva (prima del ritorno) */
+        if(D&&S.cap){const a=S.cap.av;if(G.capDeriva==null)G.capDeriva=0;G.capDeriva=Math.max(G.capDeriva,+Math.hypot(a.position.x+1.6,a.position.z-0.6).toFixed(2));a.position.x=-1.6;a.position.z=0.6;G.capQuota=Math.max(G.capQuota||0,+Math.abs(a.position.y).toFixed(3));}PARLA884();/* [giro 884] G.capQuota: quota del capitano (|y| dopo la suola del fotogramma prima), in tutti e due i bracci *//* [giro 879] il capitano resta sul suo punto anche se una clip porta la radice a spasso. Testimone G.capDeriva (prima del ritorno) */
         for(const u of uomini){if(u.chino){alza858(u);china(u);}terra(u);u.om.position.set(u.av.position.x,0.012,u.av.position.z+0.15);}
         if(typeof _spalle146==='function'&&typeof _ossa23==='function')for(const u of uomini){try{if(_spalle146(_ossa23(u.av)))G.spalle++;}catch(_e){}}
         if(S.eroe&&S.eroe.B.pelvis&&(fot%6)===0){S.eroe.av.updateMatrixWorld(true);G.eroe.push([+s.toFixed(2),+S.eroe.B.pelvis.getWorldPosition(_v).y.toFixed(3)]);if(G.eroe.length>200)G.eroe.shift();}
