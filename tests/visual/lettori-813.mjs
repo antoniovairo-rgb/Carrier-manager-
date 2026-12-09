@@ -17,13 +17,20 @@
    Uso: node lettori-813.mjs   (CPM_SOLO813=statico salta le partite) */
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 const D = path.dirname(new URL(import.meta.url).pathname); const ROSSO = process.env.CPM_NO_G813 === '1';
-const SITI = ['decidi715', 'ms711', 'preludio219', 'mpA', 'mpO', 'gkO', 'cat551a', 'run750', 'att847', 'geo856', 'ct750a', 'ct750b', 'ct750c', 'cat551b', 'lazy730', 'n639', 'npdN', 'qd642', 'c641', 'por_A', 'qh', 'rcv860', 'n555', 'cw642', 'por_T'];
+/* [giro 830 PO-1060] dei 25 lettori del 813 ne restano 4: gli altri 21 non girano MAI col motore acceso (misura-830: 8 partite col motore acceso,
+   77 scene del banco; col motore spento, rosso __CPM_NO870, girano e leggono lo specchio com'e', identici a prima) e tornano a leggere
+   matchPlayersRef diretto. Chi ne riporta uno sotto _mp813 deve prima misurare che col motore acceso giri (npm run misura-830). */
+const SITI = ['preludio219', 'rcv860', 'n555', 'cw642'];
+const MORTI830 = ['decidi715', 'ms711', 'mpA', 'mpO', 'gkO', 'cat551a', 'run750', 'att847', 'geo856', 'ct750a', 'ct750b', 'ct750c', 'cat551b', 'lazy730', 'n639', 'npdN', 'qd642', 'c641', 'por_A', 'qh', 'por_T'];
 let src = fs.readFileSync(path.join(D, '../../src/15-live-match.jsx'), 'utf8');
+if (process.env.CPM_NO_G830 === '1') src += "\n_mp813('n639')";
 if (ROSSO) src = src.replace(/\(_mp813\('[A-Za-z0-9_]+'\)\|\|\[\]\)/g, '(matchPlayersRef.current||[])');
 const esiti = [];
 const mancano = SITI.filter(t => src.split(`_mp813('${t}')`).length !== 2);
-esiti.push({ nome: `A ${SITI.length} lettori del tick passano da _mp813`, ok: mancano.length === 0, info: mancano.length ? 'sullo specchio: ' + mancano.join(', ') : 'tutti' });
+esiti.push({ nome: `A i ${SITI.length} lettori vivi del tick passano da _mp813`, ok: mancano.length === 0, info: mancano.length ? 'sullo specchio: ' + mancano.join(', ') : 'tutti' });
 esiti.push({ nome: 'B _mp813 rende lo specchio solo col rosso', ok: /const _mp813=\(sito\)=>\{[^\n]*const _no=!!\(_w&&_w\.__CPM_NO_G813\);[^\n]*return _no\?R:P;/.test(src) && /x:\+q\.x\.toFixed\(2\),y:\+q\.y\.toFixed\(2\)/.test(src), info: 'motore._g, arrotondamento di stato()' });
+const vivi830 = MORTI830.filter(t => src.includes(`_mp813('${t}')`));
+esiti.push({ nome: `C i ${MORTI830.length} lettori morti col motore acceso leggono lo specchio diretto (non passano da _mp813)`, ok: vivi830.length === 0 && (src.match(/_mp813\('/g) || []).length === SITI.length, info: vivi830.length ? 'tornati sotto _mp813: ' + vivi830.join(', ') : `${SITI.length} soli _mp813('...') nel file` });
 const statico = esiti.every(e => e.ok);
 for (const e of esiti) console.log(`${e.ok ? '✅' : '❌'} ${e.nome} — ${e.info}`);
 if (ROSSO || process.env.CPM_SOLO813 === 'statico') {
