@@ -59510,6 +59510,9 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
         if(s>=GAV887.lascia&&!S.balla887){S.balla887=true;suona(u,DANZE882[1],{t:R(561)*2,vel:0.9,sfuma:0.35});}/* posato il secchio, torna a ballare */
         u.av.updateMatrixWorld(true);piega887(u.B.spine_01,ry,c.lean*0.5);piega887(B.spine_03,ry,c.lean*0.5);
         if(c.lean<Q.inclin.dietro)Q.inclin.dietro=+c.lean.toFixed(3);if(c.lean>Q.inclin.avanti)Q.inclin.avanti=+c.lean.toFixed(3);
+        /* [giro 901 · PO-1110] la legge della schiena e' una funzione PURA del tempo di scena (orologio di parete): un fotogramma lento (>0,6 s sul banco) salta la finestra stretta dell'estremo. Il testimone legge la legge anche FRA due fotogrammi (passo 0,01 s, solo se il vuoto supera 0,05 s); i valori dei soli fotogrammi disegnati restano in inclinCamp e il vuoto massimo in gapMax */
+        {const sp=Q.sPrev901;Q.sPrev901=s;if(!Q.inclinCamp)Q.inclinCamp={dietro:0,avanti:0,gapMax:0};const K=Q.inclinCamp;if(c.lean<K.dietro)K.dietro=+c.lean.toFixed(3);if(c.lean>K.avanti)K.avanti=+c.lean.toFixed(3);
+          if(sp!=null&&s-sp>0.05){if(s-sp>K.gapMax)K.gapMax=+(s-sp).toFixed(2);for(let t=sp+0.01;t<s;t+=0.01){const l=curva887(t).lean;if(l<Q.inclin.dietro)Q.inclin.dietro=+l.toFixed(3);if(l>Q.inclin.avanti)Q.inclin.avanti=+l.toFixed(3);}}}
         if(c.w>0.001&&B.upperarm_l&&B.upperarm_r&&B.lowerarm_l&&B.lowerarm_r&&B.hand_l&&B.hand_r){
           B.upperarm_l.getWorldPosition(A.x);B.upperarm_r.getWorldPosition(A.y);A.P.addVectors(A.x,A.y).multiplyScalar(0.5);/* meta' fra le spalle */
           B.upperarm_l.getWorldPosition(A.S);B.lowerarm_l.getWorldPosition(A.E);B.hand_l.getWorldPosition(A.H);const Rb=A.E.distanceTo(A.S)+A.H.distanceTo(A.E);
