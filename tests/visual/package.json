@@ -520,6 +520,7 @@
     "acquisti-281": "CPM_PROVA_ROSSO=1 node acquisti-281.mjs",
     "staff-356": "CPM_PROVA_ROSSO=1 node staff-356.mjs",
     "acquisti-528": "CPM_PROVA_ROSSO=1 node acquisti-528.mjs",
+    "patto-872": "CPM_PROVA_ROSSO=1 node patto-872.mjs",
     "acquisti-759": "CPM_PROVA_ROSSO=1 node acquisti-759.mjs",
     "seguaci-853": "CPM_PROVA_ROSSO=1 node seguaci-853.mjs",
     "seguaci-859": "CPM_PROVA_ROSSO=1 node seguaci-859.mjs",
