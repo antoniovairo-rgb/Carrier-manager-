@@ -754,6 +754,14 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const[euroGroupModal,setEuroGroupModal]=useState(null); // Sprint 42: European group stage
   const[showRetireConfirm,setShowRetireConfirm]=useState(false); // Sprint 30: voluntary retirement
   const[matchContext,setMatchContext]=useState("career"); // Sprint 43: "career"|"national"|"nationsCup"
+  /* [giro 912 · PO-356 A] nella partita con la prima squadra LiveMatch riceve l'eroe con la maglia dei grandi: club madre, compagni e
+     mister della prima squadra (seedati), classifica e calendario della Primavera fuori. Memoria per oggetto: niente nuovo oggetto a
+     ogni disegno (LiveMatch ha effetti che dipendono dal giocatore). */
+  const _pp912Ref=useRef({src:null,out:null});
+  const giocatorePrima912=(pl)=>{const R=_pp912Ref.current;if(R.src===pl&&R.out)return R.out;
+    const c=chiamata912(pl);if(!c)return pl;
+    const out={...pl,club:c.club,teammates:generateTeammates({...pl,club:c.club}),coach:misterPrima912(pl),isCaptain:false,standings:[],calendar:[]};
+    _pp912Ref.current={src:pl,out};return out;};
   const[lastSaved,setLastSaved]=useState(null);           // timestamp
   const[nationalCallupData,setNationalCallupData]=useState(null);
   const[festa848,setFesta848]=useState(null);/* [giro 848 PO-914] festa della convocazione prima della partita: {dati,chiavi} */
@@ -1659,6 +1667,19 @@ const getThisWeekMatchday=()=>{
     // 5.49.25: non puoi scendere in campo da SVINCOLATO — prima devi avere un contratto (rinnovo o nuova firma).
     if(player.contractExpired&&!_isNatMd28){notify("📋 Sei svincolato: rinnova col club o firma con una nuova squadra prima di giocare.",TH.warning);return;}
     if(!md){notify("Nessuna partita programmata questa settimana.",TH.warning);return;}
+    /* [giro 912 · PO-356 A] settimana con la chiamata: «Gioca» porta in panchina con la prima squadra (entri a partita in corso);
+       la giornata di Primavera si simula poi senza di te (D2). Dopo la partita dei grandi il «Gioca» della Primavera e' chiuso. */
+    {const _c912=(!md.type||md.type==="league")?chiamata912(player):null;
+      if(_c912){
+        if(_c912.giocata){notify("🔝 Questa settimana hai giocato con la prima squadra: la Primavera gioca senza di te. Usa «Simula».",TH.warning);return;}
+        _playingMdRef.current=null;matchTypeRef.current="primaSquadra912";
+        matchBenchStartRef.current=true;matchEntryMinuteRef.current=_c912.entryMinute||70;
+        setCoachDecision(null);setCurrentMatchDerby(null);
+        setMatchOpp(_c912.opp);setMatchIsHome(!!_c912.isHome);setMatchContext("primaSquadra912");
+        setPlayer(p=>({...p,matchStatus:"bench"}));
+        setTimeout(()=>notify(_c912.primo?`🌟 Prima convocazione in prima squadra: ${_c912.club.n} – ${_c912.opp.n}. Parti dalla panchina.`:`🔝 Con la prima squadra contro ${_c912.opp.n}: parti dalla panchina.`,TH.accent),50);
+        setScreen("match");return;
+      }}
     _playingMdRef.current={season:player.season||1,matchday:md.matchday,euroPhase:md.euroPhase||null,type:md.type||null,oppId:md.opponentId||null,oppName:md.opponentName||null,isHome:!!md.isHome};// [6.73.0] traccia il matchday in gioco → onMatchEnd lo marca committato (anti re-serve) · [6.74.0 QA-28] +euroPhase · [7.0.5] +identità (avversario/sede) per la marcatura robusta
     const lc=getLeagueClubs(player);
     if(md.type==="national"){// [6.81.0] amichevole CALENDARIZZATA: la lobby convocazione presenta, startNationalMatch gioca (context national)
@@ -2231,6 +2252,7 @@ const getThisWeekMatchday=()=>{
         setSalta163(s=>s?{...s,scelte:[...(s.scelte||[]),{w:player.week||1,txt:String(pk.c.txt||"")}]}:s);
         handleImpulseChoice(pk.c);return;}
       if(showMatchPrompt){
+        {const _c=chiamata912(player);if(_c&&!_c.giocata)return _saltaStop163("chiamata",{chi:"prima squadra"});}/* [giro 912] la chiamata in prima squadra ferma la corsa (D5) */
         if(_chiave165(player,showMatchPrompt))return _saltaStop163("partita chiave",{perche:_chiave165(player,showMatchPrompt)});
         if(!coachDecision)return;/* la decisione del mister arriva col suo effetto: si aspetta il passo dopo */
         if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{(window.__CPM_SALTA153_SIM=window.__CPM_SALTA153_SIM||[]).push({s:player.season||1,w:player.week||1,opp:showMatchPrompt.opponentName,md:showMatchPrompt.matchday,chiave:_chiave165(player,showMatchPrompt),pro:(player.proStatus||"u18")==="pro",dec:coachDecision.status});}catch(_e){}}/* testimone: ogni gara simulata dal tasto, con la regola letta nell'istante */
@@ -2240,7 +2262,7 @@ const getThisWeekMatchday=()=>{
       if(player.injured){if(!player.weekLived){liveCurrentWeek();return;}doAdvanceWeek();return;}
       if(!player.weekLived){liveCurrentWeek();return;}
       const md=getThisWeekMatchday();
-      if(md){const k=_chiave165(player,md);setSimula302(!k||(typeof window!=='undefined'&&!!window.__CPM_NO_G188));setShowMatchPrompt(md);if(k)return _saltaStop163("partita chiave",{perche:k});return;}/* [giro 188 PO-400] alla fermata per partita chiave il riquadro e' quello di sempre (Gioca + Simula, con le regole convocato/infortunio/squalifica); le gare senza posta restano in modalita' Simula e le chiude il tasto da solo. Rosso __CPM_NO_G188 */
+      if(md){{const _c=chiamata912(player);if(_c&&!_c.giocata){setSimula302(false);setShowMatchPrompt(md);return _saltaStop163("chiamata",{chi:"prima squadra"});}}/* [giro 912] */const k=_chiave165(player,md);setSimula302(!k||(typeof window!=='undefined'&&!!window.__CPM_NO_G188));setShowMatchPrompt(md);if(k)return _saltaStop163("partita chiave",{perche:k});return;}/* [giro 188 PO-400] alla fermata per partita chiave il riquadro e' quello di sempre (Gioca + Simula, con le regole convocato/infortunio/squalifica); le gare senza posta restano in modalita' Simula e le chiude il tasto da solo. Rosso __CPM_NO_G188 */
       doAdvanceWeek();
     }catch(_e){_saltaStop163("errore");}
   },[saltaTick163]);// eslint-disable-line
@@ -2296,6 +2318,11 @@ const getThisWeekMatchday=()=>{
       presBeats:()=>{try{return presBeats();}catch(e){return null;}},
       prob323:ip=>probSalto323(ip),/* [giro 327] la curva del salto, per il guardiano */
       salto323:(q,w)=>{try{return saltoGennaio323(q||player,w||((q||player).week||1));}catch(e){return "error:"+(e&&e.message);}},/* [giro 323] la regola pura del salto a gennaio */
+      conv912:(q,w)=>{try{return convocazione912(q||player,w||((q||player).week||1));}catch(e){return "error:"+(e&&e.message);}},/* [giro 912] la regola pura della chiamata in prima squadra */
+      chiamata912:()=>{try{const c=chiamata912(player);return c?{w:c.w,opp:c.opp.n,club:c.club.n,isHome:c.isHome,entry:c.entryMinute,primo:!!c.primo,giocata:c.giocata||null}:null;}catch(e){return "error:"+(e&&e.message);}},
+      partita912:()=>{try{return{screen,ctx:matchContext,opp:matchOpp?(matchOpp.n||matchOpp.name):null,bench:!!matchBenchStartRef.current,entry:matchEntryMinuteRef.current};}catch(e){return "error:"+(e&&e.message);}},
+      avanza912:()=>{try{doAdvanceWeek();return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 912] il terzo percorso (Avanza) anche con la giornata da giocare */
+      fine912:(r)=>{try{if(screen!=="match"||matchContext!=="primaSquadra912")return "non in partita";onMatchEnd({goals:0,assists:0,homeScore:1,awayScore:0,won:true,drew:false,rating:6.8,opponent:matchOpp&&matchOpp.n,...(r||{}),context:"primaSquadra912"});return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 912] la fine VERA della partita dei grandi (onMatchEnd), senza giocare 90 minuti sul banco */
       ip153:(q)=>{try{return indicePrimavera(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 163] l'Indice Primavera, la stessa funzione della barra */
       chiudi163:()=>{try{setInterviewModal(null);setMilestoneModal(null);setCareerMomentModal(null);setMonthlyReviewModal(null);return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 163] solo il banco salta-163: chiude le finestre che il tasto non chiude da solo, come il giocatore che le legge */
       chiave163:(md)=>{try{return _chiave165(player,md||getThisWeekMatchday());}catch(e){return "error:"+(e&&e.message);}},/* [giro 165] da professionista e' la posta allargata */
@@ -2555,6 +2582,26 @@ const getThisWeekMatchday=()=>{
     if(off.length)setTimeout(()=>notify(off[0].salto323.tipo==="promozione"?"📩 Mercato di gennaio: promozione in prima squadra!":`📩 Mercato di gennaio: ${off[0].club.n} ti vuole!`,"#22c55e"),700);
     return off.length>0;
   }catch(_e){return false;}};
+  /* [giro 912 · PO-356 A] LA CHIAMATA IN PRIMA SQUADRA si decide all'ARRIVO nella settimana. Un effetto sul cambio di settimana e non
+     tre chiamate nei percorsi: i tre percorsi (Simula, Avanza, partita dal vivo) chiamano i loro chokepoint PRIMA dell'aggiornamento
+     che avanza la settimana (misurato: con la chiamata accanto a applySaltoGennaio323 la settimana nuova non era ancora scritta e la
+     chiamata non partiva mai su Avanza), mentre il cambio di settimana passa per costruzione da qui, da qualunque percorso. La regola
+     pura convocazione912 (src/08) gira sullo stato della settimana nuova e la decisione (anche il «no») si scrive in p.ps153.conv, una
+     per settimana: forma e fiducia che cambiano nella settimana non la riscrivono. Rosso __CPM_NO_G912. */
+  const _conv912Ref=useRef("");
+  useEffect(()=>{try{
+    if(!_g912()||(player.proStatus||"u18")!=="u18")return;
+    const s0=player.season||1,w0=player.week||1;if(w0<ESORDIO912.da||w0>ESORDIO912.a)return;
+    {const x=ps153Di912(player);if(x.conv&&x.conv.s===x.s&&x.conv.w===w0)return;}
+    setPlayer(q=>{
+      if((q.proStatus||"u18")!=="u18"||(q.season||1)!==s0||(q.week||1)!==w0)return q;
+      const x=ps153Di912(q);if(x.conv&&x.conv.s===x.s&&x.conv.w===w0)return q;
+      const d=convocazione912(q,w0);
+      if(d){const k=s0+"|"+w0;if(_conv912Ref.current!==k){_conv912Ref.current=k;setTimeout(()=>notify(`📞 Ti chiama il mister della prima squadra: questa settimana vai in panchina con i grandi contro ${d.oppN}!`,TH.accent,{prio:true}),800);}}
+      return{...q,ps153:{...x,conv:d||{s:x.s,w:w0,no:1},...(d?{chiamate:x.chiamate+1,ultimaW:w0}:{})},
+        ...(d?{log:[`📞 Chiamata in prima squadra: panchina contro ${d.oppN}${d.primo?" (prima convocazione)":""}.`,...(q.log||[])].slice(0,60)}:{})};
+    });
+  }catch(_e){}},[player.week,player.season,player.proStatus]);// eslint-disable-line
   const applyNatTournamentTrigger=(basePlayer)=>{
     const ntp=natTournamentPatch(basePlayer);
     if(!ntp)return false;
@@ -4411,9 +4458,13 @@ const getThisWeekMatchday=()=>{
        (non convocato)»): il «Gioca» lo blocca (src/18 ~1052) e il Simula gli dava presenza, gol e voto. Vale solo col prompt aperto
        su questa gara: la decisione del mister e' di QUESTA partita, non uno stato del giocatore. */
     const _nc222=!_no222&&!_sq222&&!!showMatchPrompt&&coachDecision?.status==="not_called";
-    const _out222=_sq222||_nc222,_mk222=_sq222?{squalificato:true,rating:null}:_nc222?{nonConvocato:true,rating:null}:null;
+    /* [giro 912 · PO-356 A, D2] settimana della chiamata in prima squadra: la Primavera gioca SENZA l'eroe (fuori come il non convocato,
+       voce marcata primaSquadra912); se la partita dei grandi non e' stata giocata dal vivo si simula qui, prima della giornata. */
+    const _ps912=!_sq222&&!!chiamata912(player);
+    const _out222=_sq222||_nc222||_ps912,_mk222=_sq222?{squalificato:true,rating:null}:_ps912?{primaSquadra912:true,rating:null}:_nc222?{nonConvocato:true,rating:null}:null;
     try{const _sm=(player.calendar||[]).find(m=>m.week===(player.week||1)&&!m.played&&!_isStaleMd(player,m));if(_sm&&_sm.matchday!=null)_committedMdRef.current.add((player.season||1)+"|"+_sm.matchday);}catch(_e){}// [6.73.0] anche la SIMULA marca il matchday committato (anti re-serve dal vivo)
     setPlayer(p=>{
+      if(_ps912)p=esordioSimulato912(p);/* [giro 912] no-op se la partita dei grandi e' gia' stata giocata */
       const md2=(p.calendar||[]).find(m=>m.week===(p.week||1)&&!m.played&&!_isStaleMd(p,m));/* [7.418.0] LA SIMULA PESCAVA DAL CALENDARIO GREZZO: una gemella stantia che il vivo rifiutava veniva RISIMULATA qui, ricontata in classifica e storico — il vero motore della recidiva */
       const isInjured=p.injured&&(p.injuryWeeks||0)>0;
       const recovSim=p.injuryWeeks-1<=0;
@@ -4559,7 +4610,7 @@ const getThisWeekMatchday=()=>{
       const _adjRat131=votoSimEroe(sim,_sPS131)/* [giro 158] pagella del motore + gol/assist registrati, una volta sola */;
       const newHistory=[...(p.matchHistory||[]),{season:p.season||1,week:p.week||1,opponent:opp.n,oppAbbr:opp.a,oppCol:opp.c,homeScore:sim.homeScore,awayScore:sim.awayScore,goals:_sPS131.goals,assists:_sPS131.assists,rating:_adjRat131,won:sim.won,drew:sim.drew,simulated:true,...(p.contractExpired?{svincolato:true,rating:null}:_mk222||{})}].slice(-200);/* [7.419.0] fuori rosa: la voce lo DICE, niente voto fantasma */
       const moD=sim.won?3:sim.drew?1:-2;
-      notify(`${sim.won?"Vittoria":sim.drew?"Pareggio":"Sconfitta"} ${sim.homeScore}–${sim.awayScore} ${md2.isHome!==false?"in casa":"in trasferta"} vs ${opp.n}${(typeof window!=='undefined'&&window.__CPM_NO_SIM272)?" (simulata)":""}${p.contractExpired?" — 🚫 SVINCOLATO: non sei sceso in campo (rinnova o firma!)":_out222?(_sq222?" — 🟥 SQUALIFICATO: l'hai guardata dalla tribuna":" — ⛔ NON CONVOCATO: l'hai guardata dalla tribuna"):_heroSimLine(_sPS131,_adjRat131)}`,sim.won?TH.success:sim.drew?TH.warning:TH.danger,{prio:true});/* [7.419.0 collaudo PO «assurdo nemmeno un gol o assist in 13 partite simulate»] il silenzio era la beffa: 13 settimane simulate da svincolato senza che il gioco lo DICESSE mai *//* [7.261.0 collaudo PO] il toast dice cosa HA FATTO L'EROE */
+      notify(`${sim.won?"Vittoria":sim.drew?"Pareggio":"Sconfitta"} ${sim.homeScore}–${sim.awayScore} ${md2.isHome!==false?"in casa":"in trasferta"} vs ${opp.n}${(typeof window!=='undefined'&&window.__CPM_NO_SIM272)?" (simulata)":""}${p.contractExpired?" — 🚫 SVINCOLATO: non sei sceso in campo (rinnova o firma!)":_out222?(_sq222?" — 🟥 SQUALIFICATO: l'hai guardata dalla tribuna":_ps912?" — 🔝 eri con la prima squadra":" — ⛔ NON CONVOCATO: l'hai guardata dalla tribuna"):_heroSimLine(_sPS131,_adjRat131)}`,sim.won?TH.success:sim.drew?TH.warning:TH.danger,{prio:true});/* [7.419.0 collaudo PO «assurdo nemmeno un gol o assist in 13 partite simulate»] il silenzio era la beffa: 13 settimane simulate da svincolato senza che il gioco lo DICESSE mai *//* [7.261.0 collaudo PO] il toast dice cosa HA FATTO L'EROE */
       const _injSim79=_fuori263?{}:simInjuryRoll(p,(_aSd+7),_q310(sim));/* [PO-263] chi non gioca non si infortuna in partita *//* [7.9.0] infortunio possibile anche SIMULANDO la lega */
       if(_injSim79.injured){const _iT79=INJURY_TYPES_META[_injSim79.injuryType]||{label:"Infortunio",icon:"🩹"};setTimeout(()=>notify(`${_iT79.icon} ${_iT79.label} in partita! Stop: ${_injSim79.injuryWeeks} settiman${_injSim79.injuryWeeks===1?"a":"e"}.`,TH.danger),1400);}
       const _fatS79=_fuori263?_recFat263:prepFatica281(p,p.fatigue||0,clamp((p.fatigue||0)+6+(Math.abs(hashStr("fat|"+(p.season||1)+"|"+(p.week||1)+"|"+(opp&&opp.id||"")))%6),0,100)),_formS79=clamp((p.form||70)+((p.form||70)<68?2:(p.form||70)>82?-2:0)+((p.returnPenaltyWeeks||0)>0?-6:0),30,95);/* [7.178.0 RC-18] la gara SIMULATA costava -14 di fatica (RECUPERO!) → ora costa +6..11 seedato come una partita vera; [RC-19] malus rientro graduale anche su questo path (prima solo Avanza) */
@@ -4723,7 +4774,7 @@ const getThisWeekMatchday=()=>{
     // [6.31.0 collaudo PO «rassegna stampa completamente sbagliata dopo la partita con la nazionale»]: in un match
     //   di NAZIONALE la squadra dell'eroe è la NAZIONE (Italia), non il suo club → la rassegna deve titolare «Italia».
     const _isNatMatch=/^(national|nationsCup|euroMondiale)/.test(result.context||"");
-    const _pressTeam=_isNatMatch?(player.nation||"Italia"):(player.club?.n||player.club?.name||"–");
+    const _pressTeam=_isNatMatch?(player.nation||"Italia"):(result.context==="primaSquadra912"&&clubMadre912(player))?clubMadre912(player).n/* [giro 912] */:(player.club?.n||player.club?.name||"–");
     // [6.85.0 collaudo PO «il gioco non mi ha comunicato chi ha vinto la semifinale ai rigori»]: un KO pareggiato
     //   si decide ai RIGORI (koShootoutWin) ma la rassegna titolava un generico pareggio → ora il titolone dice
     //   CHI PASSA. STESSI SEED dei rami di risoluzione (cupko/euroko/natko) → esito identico per costruzione.
@@ -4867,6 +4918,15 @@ const getThisWeekMatchday=()=>{
       }
       setScreen("dashboard");setTab("dashboard");/*[7.95.0] via la 2ª schermata post-partita redondante: il riepilogo ended (ora in stile giornale) e l unico post-partita*/
       _iv243();
+      return;
+    }
+    /* [giro 912 · PO-356 A] PARTITA CON LA PRIMA SQUADRA (chiamata della settimana): come la Nazionale esce senza avanzare la settimana
+       e senza toccare classifica e calendario della Primavera; la giornata di Primavera resta da simulare SENZA l'eroe (D2). */
+    if(result.context==="primaSquadra912"){
+      setMatchContext("career");
+      setPlayer(p=>esordioFatto912(p,result,false));
+      setTimeout(()=>notify(`🔝 Prima squadra: ${result.homeScore}-${result.awayScore} vs ${result.opponent||"?"}. Ora la Primavera gioca la sua giornata senza di te: «Simula» per chiudere la settimana.`,TH.accent),300);
+      setScreen("dashboard");setTab("dashboard");
       return;
     }
     // Sprint 43: national / Nations Cup match — early return, no week advance, no injury/standings
@@ -5813,6 +5873,9 @@ const getThisWeekMatchday=()=>{
       // Sprint 104: auto-simulate ALL unplayed matches this week (not just the first)
       const _kSp74=m=>(m.type==="cup"||m.type==="euro_group"||m.type==="euro"||m.type==="national")?0:1;// [6.74.0 QA-2] le SPECIALI (coppa/europa/nazionale [6.81.0]) hanno rami dedicati completi → priorità come primaria; la lega va nel loop extra (che aggiorna classifica+stat correttamente)
       const _weekMds=(p.calendar||[]).filter(m=>m.week===(p.week||1)&&!m.played&&!_isStaleMd(p,m)).sort((a,b)=>_kSp74(a)-_kSp74(b));/* [7.418.0] anche AVANZA pescava dal calendario grezzo: stessa rete unica del vivo e della Simula */
+      /* [giro 912 · PO-356 A, D2] Avanza nella settimana della chiamata: la partita dei grandi (se non giocata) si simula, la Primavera
+         gioca senza l'eroe. */
+      const _ps912A=!!chiamata912(p)&&!p.isSuspended;if(_ps912A)p=esordioSimulato912(p);
       const md=_weekMds[0]||null; // primary match (handled below); extras processed after
       let updP={...p};
       if(md){
@@ -5841,7 +5904,7 @@ const getThisWeekMatchday=()=>{
         } else if(opp){
           const _wSd=standingsSeed(p.club?.id||p.club?.n,p.season,p.week);// [5.76.0 BUG-6]
           const _sqA310=_g310E()&&!!p.isSuspended&&md.type!=="national";/* [giro 310] squalificato: Avanza gli fa scontare la giornata (prima giocava) */
-          const sim=simulateMatch(p.club,opp,p.ovr||65,md.isHome,(_wSd+(md.matchday||0)*31+1)>>>0,p.clubPrestigeShifts||{},{motore:true,giocatore:(p.injured||p.contractExpired||_sqA310)?null:p,/* [giro 69 PO-156] */stileEroe:(typeof stileMotore==='function'?stileMotore(p):null),stile:(p.coach&&p.coach.style)||null});
+          const sim=simulateMatch(p.club,opp,p.ovr||65,md.isHome,(_wSd+(md.matchday||0)*31+1)>>>0,p.clubPrestigeShifts||{},{motore:true,giocatore:(p.injured||p.contractExpired||_sqA310||_ps912A)?null:p,/* [giro 69 PO-156] */stileEroe:(typeof stileMotore==='function'?stileMotore(p):null),stile:(p.coach&&p.coach.style)||null});
           const isCupMd=md.type==="cup";
           if(isEuroG){
             const egPts=(sim.won?3:sim.drew?1:0);
@@ -5917,12 +5980,12 @@ const getThisWeekMatchday=()=>{
               const injHist=[...(p.matchHistory||[]),{season:p.season||1,week:p.week||1,opponent:opp.n,oppAbbr:opp.a,oppCol:opp.c,homeScore:sim.homeScore,awayScore:sim.awayScore,goals:0,assists:0,rating:null,won:sim.won,drew:sim.drew,simulated:true,injured:true}].slice(-200);
               updP={...updP,standings:newSt,calendar:newCal,matchHistory:injHist,morale:clamp((p.morale||70)+(sim.won?1:sim.drew?0:-1),0,100)};
             }else{
-              const _ps131=(p.contractExpired||_sqA310)?{goals:0,assists:0}:_pSimStats(sim,p.ovr||65,p.archetype?.id||p.archetype||"",seededRng((_wSd+2)>>>0));/* [5.98.0 EC-1] svincolato: non vieni schierato */
+              const _ps131=(p.contractExpired||_sqA310||_ps912A)?{goals:0,assists:0}:_pSimStats(sim,p.ovr||65,p.archetype?.id||p.archetype||"",seededRng((_wSd+2)>>>0));/* [5.98.0 EC-1] svincolato: non vieni schierato · [giro 912] con la prima squadra */
               const _adjRat=votoSimEroe(sim,_ps131)/* [giro 158] pagella del motore + gol/assist registrati, una volta sola */;
-              const _injAdv79=(_g310D()&&(p.contractExpired||p.isSuspended))?{}:simInjuryRoll(p,(_wSd+7),_q310(sim));/* [7.9.0] infortunio possibile anche nell'auto-sim da Avanza */
+              const _injAdv79=((_g310D()&&(p.contractExpired||p.isSuspended))||_ps912A)?{}:simInjuryRoll(p,(_wSd+7),_q310(sim));/* [7.9.0] infortunio possibile anche nell'auto-sim da Avanza */
               if(_injAdv79.injured){const _iT79b=INJURY_TYPES_META[_injAdv79.injuryType]||{label:"Infortunio",icon:"🩹"};setTimeout(()=>notify(`${_iT79b.icon} ${_iT79b.label} in partita! Stop: ${_injAdv79.injuryWeeks} settiman${_injAdv79.injuryWeeks===1?"a":"e"}.`,TH.danger),1400);}
-              const newHistory=[...(p.matchHistory||[]),{season:p.season||1,week:p.week||1,opponent:opp.n,oppAbbr:opp.a,oppCol:opp.c,homeScore:sim.homeScore,awayScore:sim.awayScore,goals:_ps131.goals,assists:_ps131.assists,rating:_adjRat,won:sim.won,drew:sim.drew,simulated:true,...(p.contractExpired?{svincolato:true,rating:null}:_sqA310?{squalificato:true,rating:null}:{})}].slice(-200);/* [7.419.0] fuori rosa marcato · [giro 310] squalificato */
-              updP={...updP,standings:newSt,calendar:newCal,matchHistory:newHistory,matches:(p.matches||0)+((p.contractExpired||_sqA310)?0:1),goals:(p.goals||0)+_ps131.goals,totalGoals:(p.totalGoals||0)+_ps131.goals,assists:(p.assists||0)+_ps131.assists,totalAssists:(p.totalAssists||0)+_ps131.assists,totalMatches:(p.totalMatches||0)+((p.contractExpired||_sqA310)?0:1),/* [7.419.0] niente presenza da svincolato (era l'eroe-fantasma: 13 partite 0 gol) *//* [6.44.0 RC] presenza di carriera anche nell'auto-sim di doAdvanceWeek (allineato al path live/euro) */morale:clamp((p.morale||70)+(sim.won?3:sim.drew?1:-2),0,100),..._injAdv79,..._cartA310(p,sim,_sqA310)};
+              const newHistory=[...(p.matchHistory||[]),{season:p.season||1,week:p.week||1,opponent:opp.n,oppAbbr:opp.a,oppCol:opp.c,homeScore:sim.homeScore,awayScore:sim.awayScore,goals:_ps131.goals,assists:_ps131.assists,rating:_adjRat,won:sim.won,drew:sim.drew,simulated:true,...(p.contractExpired?{svincolato:true,rating:null}:_sqA310?{squalificato:true,rating:null}:_ps912A?{primaSquadra912:true,rating:null}:{})}].slice(-200);/* [7.419.0] fuori rosa marcato · [giro 310] squalificato · [giro 912] con la prima squadra */
+              updP={...updP,standings:newSt,calendar:newCal,matchHistory:newHistory,matches:(p.matches||0)+((p.contractExpired||_sqA310||_ps912A)?0:1),goals:(p.goals||0)+_ps131.goals,totalGoals:(p.totalGoals||0)+_ps131.goals,assists:(p.assists||0)+_ps131.assists,totalAssists:(p.totalAssists||0)+_ps131.assists,totalMatches:(p.totalMatches||0)+((p.contractExpired||_sqA310||_ps912A)?0:1),/* [7.419.0] niente presenza da svincolato (era l'eroe-fantasma: 13 partite 0 gol) *//* [6.44.0 RC] presenza di carriera anche nell'auto-sim di doAdvanceWeek (allineato al path live/euro) */morale:clamp((p.morale||70)+(sim.won?3:sim.drew?1:-2),0,100),..._injAdv79,..._cartA310(p,sim,_sqA310||_ps912A)};
             }
           }
         }
@@ -7605,7 +7668,7 @@ const getThisWeekMatchday=()=>{
             contribuiva allo scrollHeight → nessuno scroll possibile e CTA irraggiungibile. La classe lo rende
             pilotabile: l'effect per-fase di LiveMatch lo apre (overflow visible + flex auto) nelle fasi DOM. */}
         <div className="cpm-match-wrap" style={{flex:1,overflow:"hidden",display:"flex",flexDirection:"column"}}>
-          <MatchErrorBoundary key={`m|${matchContext||"career"}|${matchOpp?.id||matchOpp?.n||"x"}|${player.season||1}|${player.week||1}|${matchIsHome?"H":"A"}`}><LiveMatch player={player} opponent={matchOpp} context={matchContext||"career"} onMatchEnd={onMatchEnd} isMatchHome={matchIsHome} benchStart={matchBenchStartRef.current} benchReason={matchBenchStartRef.current?(coachDecision?.reason||""):""} entryMinute={matchEntryMinuteRef.current} titleStakes={(titleStakesRef.current=_titleStakes)} mdEuroPhase={_playingMdRef.current?.euroPhase||null} onQuit={()=>{try{safeLS.set("cpm-match-resume","");}catch(_e){}matchResumeRef.current=null;if(!(typeof window!=="undefined"&&window.__CPM_NO_P0_3))_playingMdRef.current=null;/* [P0 #3] tornare indietro dal pre-partita CHIUDE la gara: senza questo il riferimento restava carico e la prima partita di Nazionale successiva committava una giornata di campionato mai giocata */setScreen("dashboard");setTab("dashboard");}} onSimulateNat={()=>{const c=matchContext||"career";setScreen("dashboard");setTab("dashboard");setTimeout(()=>{try{if(c==="nationsCup")simulateNationsCupMatch();else if(c.indexOf("euroMondiale")===0)simulateEuroMondialeMatch();else if(c==="national")simulateAndAdvance();}catch(_e){}},80);}} onSimula209={()=>{/* [giro 209 PO-470] «Simula» dall'avviso «la partita in 3D non si carica»: si chiude la partita (nessun risultato dal vivo e' stato registrato: onMatchEnd non e' mai partito) e la si gioca col motore, con lo STESSO percorso e lo stesso avviso del risultato del tasto Simula. Una volta sola: la gara e' segnata giocata da quel percorso. */const c=matchContext||"career";try{safeLS.set("cpm-match-resume","");}catch(_e){}matchResumeRef.current=null;_playingMdRef.current=null;setScreen("dashboard");setTab("dashboard");setTimeout(()=>{try{if(c==="nationsCup")simulateNationsCupMatch();else if(c.indexOf("euroMondiale")===0)simulateEuroMondialeMatch();else simulateAndAdvance();}catch(_e){}},80);}} resumeState={matchResumeRef.current} modo903={_g903()?modo903Ref.current:null} onModo903={_g903()?(m=>{if(["intera","salta","solo"].includes(m))setPlayer(p=>p.modoPartita903===m?p:{...p,modoPartita903:m});}):null}/* [giro 903 · PO-454] */ soloHL={soloHL166Ref.current&&(_g229()||(matchContext||"career")==="career")/* [giro 229] in ogni competizione */&&!(typeof window!=='undefined'&&window.__CPM_NO_G166)}/* [7.150.0] ripresa dentro la partita · [7.14.0] onSimulateNat: Simula dal pre-partita di Nazionale */ /></MatchErrorBoundary>{/* [6.70.0] key per-partita: forza un remount PULITO di LiveMatch ad ogni cambio partita (contesto/avversario/settimana) → nessun carryover in memoria della partita precedente (collaudo PO «mantiene l'avversario precedente») */}
+          <MatchErrorBoundary key={`m|${matchContext||"career"}|${matchOpp?.id||matchOpp?.n||"x"}|${player.season||1}|${player.week||1}|${matchIsHome?"H":"A"}`}><LiveMatch player={(matchContext==="primaSquadra912")?giocatorePrima912(player):player} opponent={matchOpp} context={matchContext||"career"} onMatchEnd={onMatchEnd} isMatchHome={matchIsHome} benchStart={matchBenchStartRef.current} benchReason={matchBenchStartRef.current?(coachDecision?.reason||""):""} entryMinute={matchEntryMinuteRef.current} titleStakes={(titleStakesRef.current=_titleStakes)} mdEuroPhase={_playingMdRef.current?.euroPhase||null} onQuit={()=>{try{safeLS.set("cpm-match-resume","");}catch(_e){}matchResumeRef.current=null;if(!(typeof window!=="undefined"&&window.__CPM_NO_P0_3))_playingMdRef.current=null;/* [P0 #3] tornare indietro dal pre-partita CHIUDE la gara: senza questo il riferimento restava carico e la prima partita di Nazionale successiva committava una giornata di campionato mai giocata */setScreen("dashboard");setTab("dashboard");}} onSimulateNat={()=>{const c=matchContext||"career";setScreen("dashboard");setTab("dashboard");setTimeout(()=>{try{if(c==="nationsCup")simulateNationsCupMatch();else if(c.indexOf("euroMondiale")===0)simulateEuroMondialeMatch();else if(c==="national")simulateAndAdvance();}catch(_e){}},80);}} onSimula209={()=>{/* [giro 209 PO-470] «Simula» dall'avviso «la partita in 3D non si carica»: si chiude la partita (nessun risultato dal vivo e' stato registrato: onMatchEnd non e' mai partito) e la si gioca col motore, con lo STESSO percorso e lo stesso avviso del risultato del tasto Simula. Una volta sola: la gara e' segnata giocata da quel percorso. */const c=matchContext||"career";try{safeLS.set("cpm-match-resume","");}catch(_e){}matchResumeRef.current=null;_playingMdRef.current=null;setScreen("dashboard");setTab("dashboard");setTimeout(()=>{try{if(c==="nationsCup")simulateNationsCupMatch();else if(c.indexOf("euroMondiale")===0)simulateEuroMondialeMatch();else simulateAndAdvance();}catch(_e){}},80);}} resumeState={matchResumeRef.current} modo903={_g903()?modo903Ref.current:null} onModo903={_g903()?(m=>{if(["intera","salta","solo"].includes(m))setPlayer(p=>p.modoPartita903===m?p:{...p,modoPartita903:m});}):null}/* [giro 903 · PO-454] */ soloHL={soloHL166Ref.current&&(_g229()||(matchContext||"career")==="career")/* [giro 229] in ogni competizione */&&!(typeof window!=='undefined'&&window.__CPM_NO_G166)}/* [7.150.0] ripresa dentro la partita · [7.14.0] onSimulateNat: Simula dal pre-partita di Nazionale */ /></MatchErrorBoundary>{/* [6.70.0] key per-partita: forza un remount PULITO di LiveMatch ad ogni cambio partita (contesto/avversario/settimana) → nessun carryover in memoria della partita precedente (collaudo PO «mantiene l'avversario precedente») */}
         </div>
         {misterDiscorsoModal&&(
           <Modal open dismissable={false} width={400}>{/* [7.993.0 PO «cerca gli altri» overlay fatti a mano] Modal standard */}
@@ -8599,18 +8662,27 @@ const getThisWeekMatchday=()=>{
         <Modal open onClose={()=>setShowMatchPrompt(null)} width={420} foglio>
           {(()=>{const _av=(typeof CLUBS!=="undefined"&&CLUBS.find(c=>c.id===showMatchPrompt.opponentId))||{n:showMatchPrompt.opponentName,a:(showMatchPrompt.opponentName||"?").replace(/^FC\s+/,"").slice(0,3).toUpperCase()};
             const _tipo=showMatchPrompt.type==="national"?"Nazionale · amichevole":showMatchPrompt.type==="cup"?("Coppa nazionale"+(showMatchPrompt.cupRoundName?" · "+showMatchPrompt.cupRoundName:"")):(showMatchPrompt.type==="euro_group"||showMatchPrompt.type==="euro")?({UCL:"Korward Champions Cup",UEL:"Korward Europa Cup",UECL:"Korward Conference Cup"}[showMatchPrompt.competition||player.euro?.competition||"UCL"]||"Coppa europea"):(player.club?.lg||"Campionato");
-            const _dec=coachDecision&&showMatchPrompt.type!=="national"?coachDecision:null;
+            const _c912=(!showMatchPrompt.type||showMatchPrompt.type==="league")?chiamata912(player):null;/* [giro 912 · PO-356 A] settimana della chiamata in prima squadra */
+            const _dec=coachDecision&&showMatchPrompt.type!=="national"&&!_c912?coachDecision:null;
+            const _pv912=_c912&&!_c912.giocata;/* la partita da giocare e' quella dei grandi */
+            const _tipoV=_pv912?("Prima squadra · "+((_c912.club&&_c912.club.lg)||"campionato")):_tipo;
             const _tn=_dec?(_dec.status==="starter"?{bg:TH.bgGreen,bd:TH.bdGreen,tx:TH.txGreen,l:"Sei titolare"}:_dec.status==="bench"?{bg:TH.bgAmber,bd:TH.bdAmber,tx:TH.txAmber,l:"Parti dalla panchina"}:{bg:TH.bgRed,bd:TH.bdRed,tx:TH.txRed,l:"Non convocato"}):null;
             const _derby=showMatchPrompt.type!=="cup"&&isDerby(player.club?.id,showMatchPrompt.opponentId);
             const _mem903=(_g903()&&["intera","salta","solo"].includes(player.modoPartita903)&&showMatchPrompt.type!=="national"&&coachDecision?.status!=="not_called"&&!player.injured&&!player.isSuspended&&!simula302)?player.modoPartita903:null;/* [giro 903] */
             return(
           <div data-cpm="partita23" style={{display:"flex",flexDirection:"column",gap:_sb(SP.md)}}>
-            <div style={{fontSize:FS.caption,fontWeight:FW.bold,color:TH.muted,textTransform:"uppercase",letterSpacing:.8}}>Settimana {player.week||1} · {_tipo}</div>
+            <div style={{fontSize:FS.caption,fontWeight:FW.bold,color:TH.muted,textTransform:"uppercase",letterSpacing:.8}}>Settimana {player.week||1} · {_tipoV}</div>
+            {_c912&&(<div data-cpm="chiamata912" style={{background:TH.bgGreen,border:"1px solid "+TH.bdGreen,borderRadius:RAD.md,padding:`${SP.sm}px ${SP.md}px`,display:"flex",flexDirection:"column",gap:SP.xs}}>
+              <div style={{fontSize:FS.small,fontWeight:FW.bold,color:TH.txGreen}}>{_c912.giocata?"Hai giocato con la prima squadra":(_c912.primo?"Prima convocazione in prima squadra":"Chiamata in prima squadra")}</div>
+              {_c912.giocata
+                ?<div style={{fontSize:FS.small,color:TH.text,lineHeight:1.5}}>{_c912.club.n} {_c912.giocata.hs}-{_c912.giocata.as} {_c912.giocata.opp}. Questa settimana la Primavera gioca senza di te.</div>
+                :<div style={{fontSize:FS.small,color:TH.text,lineHeight:1.5}}>«Domenica vieni con noi contro {_c912.opp.n}. Porta gli scarpini, non si sa mai.» Parti dalla panchina con il {_c912.club.n} ed entri a partita in corso. La Primavera gioca senza di te.</div>}
+            </div>)}
             <div style={{display:"flex",alignItems:"center",gap:SP.md}}>
-              <div style={{flexShrink:0}}>{(()=>{try{return <TeamBadge team={_av} size={44}/>;}catch(_e){return null;}})()}</div>
+              <div style={{flexShrink:0}}>{(()=>{try{return <TeamBadge team={_pv912?_c912.opp:_av} size={44}/>;}catch(_e){return null;}})()}</div>
               <div style={{minWidth:0}}>
-                <div style={{fontSize:FS.subhead,fontWeight:FW.bold,color:TH.text,lineHeight:1.2}}>vs {showMatchPrompt.opponentName}</div>
-                <div style={{fontSize:FS.small,color:TH.muted}}>{showMatchPrompt.isHome?"In casa":"In trasferta"}{_derby?" · "+_derby.e+" Derby":""}</div>
+                <div style={{fontSize:FS.subhead,fontWeight:FW.bold,color:TH.text,lineHeight:1.2}}>vs {_pv912?_c912.opp.n:showMatchPrompt.opponentName}</div>
+                <div style={{fontSize:FS.small,color:TH.muted}}>{_pv912?((_c912.isHome?"In casa":"In trasferta")+" · "+_c912.club.n):<>{showMatchPrompt.isHome?"In casa":"In trasferta"}{_derby?" · "+_derby.e+" Derby":""}</>}</div>
               </div>
             </div>
             {_dec&&(
@@ -8626,18 +8698,20 @@ const getThisWeekMatchday=()=>{
                   {(coachDecision?.status==="bench"?"Dalla panchina · ":"")+_etich903(_mem903)}<span data-cpm="gioca-903-nota" style={{display:"block",marginTop:3,fontSize:FS.caption,fontWeight:FW.regular,lineHeight:1.35,letterSpacing:0,whiteSpace:"normal",textTransform:"none",opacity:.9}}>Come l'ultima volta</span></Btn>
                 <Btn data-cpm="cambia-903" onClick={()=>{modoChiesto903Ref.current=null;setShowMatchPrompt(null);setCoachDecision(null);startMatch();}} v="secondary" size="lg" style={{flex:"0 0 auto"}} aria-label="Cambia: apri la pre-partita e scegli il modo">Cambia</Btn>
               </div>)}
-              {!_mem903&&coachDecision?.status!=="not_called"&&!player.injured&&!player.isSuspended&&!simula302&&(
+              {!_mem903&&_c912&&!_c912.giocata&&!player.injured&&!player.isSuspended&&(
+                <Btn data-cpm="gioca912" data-pesante213="" onClick={()=>{setShowMatchPrompt(null);setCoachDecision(null);startMatch();}} v="primary" size="lg" fw>Gioca con la prima squadra</Btn>)}
+              {!_c912&&coachDecision?.status!=="not_called"&&!player.injured&&!player.isSuspended&&!simula302&&(
                 <Btn data-pesante213=""/* [giro 213] lavoro sincrono misurato 108 ms: il tasto si disegna premuto con la rotellina prima di montare la partita */ onClick={()=>{setShowMatchPrompt(null);setCoachDecision(null);startMatch();}} v="primary" size="lg" fw>
                   {coachDecision?.status==="bench"?"Gioca · parti dalla panchina":"Gioca la partita"}
                 </Btn>)}
-              {!_mem903&&coachDecision?.status!=="not_called"&&!player.injured&&!player.isSuspended&&!simula302&&<AvvisoSalienti290/>/* [giro 290] dove trovare i salienti */}
+              {!_mem903&&!_c912&&coachDecision?.status!=="not_called"&&!player.injured&&!player.isSuspended&&!simula302&&<AvvisoSalienti290/>/* [giro 290] dove trovare i salienti */}
               {/* [giro 166 PO-364 C] terza scelta, solo senza posta e solo da titolare (dalla panchina l'attesa ha gia' il suo «salta») */}
-              {!_mem903&&coachDecision?.status==="starter"&&!player.injured&&!player.isSuspended&&!simula302&&!_g246()&&salienti229(showMatchPrompt)&&(<>
+              {!_mem903&&!_c912&&coachDecision?.status==="starter"&&!player.injured&&!player.isSuspended&&!simula302&&!_g246()&&salienti229(showMatchPrompt)&&(<>
                 <Btn data-cpm="solo-166" data-pesante213="" onClick={()=>{soloChiesta166Ref.current=true;setShowMatchPrompt(null);setCoachDecision(null);startMatch();}} v="secondary" size="lg" fw>Gioca solo i momenti salienti{_g287()&&sotto287("solo-166-nota",_g229()?"Giochi solo le tue azioni, il resto della partita scorre veloce. Il risultato lo decide la stessa partita.":"Partita senza posta in palio: giochi solo le tue azioni. Il risultato lo decide la stessa partita.")}</Btn>{/* [giro 287 PO-546] nota dentro il tasto */}
                 {!_g287()&&<div data-cpm="solo-166-nota" style={{fontSize:FS.small,color:TH.muted,lineHeight:1.45}}>{_g229()?"Giochi solo le tue azioni, il resto della partita scorre veloce. Il risultato lo decide la stessa partita.":"Partita senza posta in palio: giochi solo le tue azioni. Il risultato lo decide la stessa partita."}</div>}
               </>)}
               <Btn data-cpm="simula-conferma" data-pesante213=""/* [giro 213] 136 ms di lavoro sincrono misurati */ onClick={()=>{if(simula522())return;/* [giro 522] */if(player.isSuspended)setPlayer(p=>({...p,isSuspended:false}));simulateAndAdvance();}} v={simula302?"primary":"secondary"} size="lg" fw>
-                {player.injured?L.skipAndRecover:"Simula e avanza la settimana"}
+                {player.injured?L.skipAndRecover:(_c912&&_c912.giocata)?"Avanza: la Primavera gioca senza di te":"Simula e avanza la settimana"}
               </Btn>
               <Btn onClick={()=>setShowMatchPrompt(null)} v="ghost" fw>Non ora</Btn>
             </div>
@@ -9520,6 +9594,8 @@ const getThisWeekMatchday=()=>{
                 <span className="cpm-num" style={{...fsTV(FS.body,FW.bold),letterSpacing:"0.06em",background:"rgba(0,0,0,0.28)",color:"#ffffff",borderRadius:999,padding:"5px 10px",whiteSpace:"nowrap",flexShrink:0}}>{"SETT. "+md.week+" · "+(home?"CASA":"TRASFERTA")}</span>
               </div>
               {_sv200&&<div data-cpm="svincolato200-prossima" style={{fontSize:FS.small,fontWeight:FW.semibold,color:_ink,lineHeight:1.4}}>{"Sei svincolato: "+(me.n||"il club")+" gioca questa partita senza di te."}</div>}
+              {(()=>{const _c=(!_naz35&&!md._g131&&(!md.type||md.type==="league")&&md.week===(player.week||1))?chiamata912(player):null;if(!_c)return null;/* [giro 912 · PO-356 A] la settimana della chiamata: la card della Primavera dice che il «Gioca» porta dai grandi */
+                return <div data-cpm="chiamata912-prossima" style={{fontSize:FS.small,fontWeight:FW.semibold,color:_ink,lineHeight:1.4}}>{_c.giocata?`🔝 Hai giocato con la prima squadra (${_c.club.n} ${_c.giocata.hs}-${_c.giocata.as} ${_c.giocata.opp}): questa giornata la Primavera la gioca senza di te.`:`📞 Questa settimana sei convocato in prima squadra: ${_c.club.n} - ${_c.opp.n}, parti dalla panchina. La Primavera gioca senza di te.`}</div>;})()}
               <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto minmax(0,1fr)",alignItems:"start"}}>
                 {squadra(home?me:opp,home?myPos:oppPos)}
                 <span style={{...fsTV(FS.display,FW.black),color:_v(0.6),padding:"18px 6px 0"}}>VS</span>

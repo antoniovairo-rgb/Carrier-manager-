@@ -103,7 +103,7 @@ try {
     const B = await P.evaluate(() => {
       const C = window.__CPM_CAREER, b = C.snapshot();
       const rimasto = { s: 1, w: 19, esito: 'esterna', rifiutate: ['esterna'], aperta: null, coda: [] };
-      const ovr62 = { ...b, ovr: 62, goals: 3, matches: 16 };/* sotto la soglia di sempre (OVR 64) */
+      const ovr62 = { ...b, ovr: 62, goals: 3, matches: 16, ps153: null };/* sotto la soglia di sempre (OVR 64) · [giro 912] senza esordio: con una presenza in prima squadra il contratto da OVR 62 lo da' la regola D13 (esordio-912), non la promessa di gennaio */
       const conIP = (q, ip) => { const r = C.ip153(q); return r && r.valore; };
       const medio = { ...ovr62, matchHistory: ovr62.matchHistory.map(m => ({ ...m, rating: 7.0, goals: 0, assists: 0 })), form: 70, coachTrust: 60 };
       const f = q => { const g = C.proContracts(q), o = g.offers && g.offers[0]; return { main: !!(o && o.isMain), prom: !!(o && o.promessa910), tipo: o && o.contractType }; };
