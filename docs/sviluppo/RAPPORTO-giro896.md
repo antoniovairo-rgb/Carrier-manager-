@@ -36,10 +36,11 @@ Il guardiano misura che, per sei nomi di prova, la statura della figurina e quel
   figurina, non il motore né la carriera. Il trenino su GitHub Actions la coprirà al push.
 
 ## Foto prima/dopo a 412×915
-**Non fatte.** Il guardiano misura i numeri dal codice e dal DOM di pagina, non una schermata. Per la foto servirebbe una
-schermata con la figurina del mister visibile; non l'ho ancora scattata. Va fatta prima del rilascio se la vuoi vedere.
+Scattate in questo giro (viewport 412×915, deviceScaleFactor 2), con la figurina del mister «Mario Rossi» (nome di prova):
+- prima (`__CPM_NO_G896`): `docs/sviluppo/giro896/prima-412x915-mister.png` — testo «KORWARD · Mario · ROSSI · ALLENATORE», nessuna riga di statura.
+- dopo: `docs/sviluppo/giro896/dopo-412x915-mister.png` — stessa carta, con la riga «174 cm · 67 kg» sotto il ruolo, nello stile delle altre figurine.
+La riga sta dentro la carta senza tagli né sovrapposizioni.
 
 ## Cosa resta aperto
-- Foto prima/dopo della figurina a 412×915 (vedi sopra).
 - Il peso è una stima della formula già usata per i giocatori (BMI-like con la corporatura del corpo 3D), non una misura di un dato anagrafico.
 - Voce nuova: nessuna.
