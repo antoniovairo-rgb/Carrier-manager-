@@ -3062,6 +3062,12 @@ const getThisWeekMatchday=()=>{
      salvati, quindi non possono divergere dal mondo se la rosa cambia. */
   const _sagaState=(p,id)=>((p.sagas||{})[id])||null;
   const _sagaRoster=(p)=>{try{return generateTeamRoster(p.club||{},p.season||1)||[];}catch(_e){return[];}};
+  /* [giro 877 · PO-1092] SEME DELLE SAGHE. Prima: `Math.abs(hashStr(..))` poi `h>>7`/`h>>6`. hashStr e' un djb2 a 32 bit SENZA segno: con
+     il bit 31 acceso `>>` da' un numero NEGATIVO, la settimana calcolata era negativa e non coincideva mai (meta' delle stagioni «scelte» non
+     partiva), e djb2 su stringhe che differiscono per l'ultima cifra da' stagioni consecutive correlate (clubs bloccati per decenni: misurato
+     116 club su 252 a zero «La fascia» in 30 stagioni, 122 «Il ragazzo»). Ora: `_mix32` + `>>>`; la soglia e' ritarata sulla frequenza
+     MISURATA prima (16,3% e 13,8% per stagione, non l'1/3 e il 30% dichiarati nei commenti) cosi' la media non cambia. Guardiano `npm run saghe-877`. */
+  const _seme877=(id,tag,sn)=>{const _h=hashStr(id+"|"+tag+"|"+sn);return(typeof _mix32==="function"&&!(typeof window!=="undefined"&&window.__CPM_NO_G877))?_mix32(_h):Math.abs(_h);};
   const SAGA_ARCS=[
     /* ── L'INFORTUNIO DEL CAPITANO ─────────────────────────────────────────────────────────────
        Il capitano si ferma e la fascia resta scoperta: la prendi o fai un passo indietro? Il gruppo
@@ -3073,9 +3079,9 @@ const getThisWeekMatchday=()=>{
        if((p.ovr||0)<74||(p.coachTrust||0)<58)return null;/* la fascia non la offrono a chiunque */
        const cap=(p.teammates||[]).find(t=>t&&t.archetype==="capitano");if(!cap||!cap.name)return null;
        /* seedato su club+stagione: non capita ogni anno, e quando capita e' sempre la stessa settimana */
-       const h=Math.abs(hashStr(((p.club&&p.club.id)||"x")+"|capinj|"+(p.season||1)));
-       if(h%100>=34)return null;                       /* ~1 stagione su 3 */
-       if(wk!==(6+(h>>7)%18))return null;              /* settimana fissa per quella stagione */
+       const h=_seme877(((p.club&&p.club.id)||"x"),"capinj",(p.season||1));
+       if(h%1000>=((typeof window!=="undefined"&&window.__CPM_NO_G877)?340:163))return null;/* ~1 stagione su 6 (misurato, giro 877) */
+       if(wk!==(6+((typeof window!=="undefined"&&window.__CPM_NO_G877)?(h>>7):(h>>>7))%18))return null;              /* settimana fissa per quella stagione */
        return{cap:cap.name};},
      eps:[
        {gap:0,t:(d)=>`${d.cap} si ferma`,
@@ -3114,9 +3120,9 @@ const getThisWeekMatchday=()=>{
        if((p.age||18)<24)return null;                  /* serve qualcuno da cui imparare */
        const ros=_sagaRoster(p);const yg=ros.find(r=>r&&/under|jolly/i.test(r.role||""));
        const nm=(yg&&yg.name)||null;if(!nm)return null;
-       const h=Math.abs(hashStr(((p.club&&p.club.id)||"x")+"|erede|"+sn));
-       if(h%100>=30)return null;
-       if(wk!==(4+(h>>6)%16))return null;
+       const h=_seme877(((p.club&&p.club.id)||"x"),"erede",sn);
+       if(h%1000>=((typeof window!=="undefined"&&window.__CPM_NO_G877)?300:138))return null;
+       if(wk!==(4+((typeof window!=="undefined"&&window.__CPM_NO_G877)?(h>>6):(h>>>6))%16))return null;
        return{yg:nm};},
      eps:[
        {gap:0,t:(d)=>`${d.yg} si allena con voi`,
