@@ -3168,7 +3168,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
       const _coro637=!_no637&&_hh>=2;
       const _gst637=_pick.gesto||((_coro637&&_pick.run>0&&_pick.toward!=="mates"&&!_pick.slide)?["petto577","pugni577","orecchie577"][Math.abs(_min*7+(_sc.home||0)*3)%3]:null);/* la corsa finisce col gesto */
       setCelebPlan({id:_pick.id,clip:_pick.clip||null,gesto:_gst637||null,coro:_coro637?1:0,/* [giro 577] la clip fatta da noi, se la voce ne ha una · [giro 637] anche in fondo alla corsa, e l'esultanza corale */run:_pick.run||0,toward:_pick.toward||null,jump:_pick.jump||0,slide:_pick.slide||0,quiet:_pick.quiet||0,
-        dur:_dur,heat:_ctx.heat,tier:_ctx.tier,by:_ctx.by,key:_oo.key||Date.now(),
+        dur:_dur,heat:_ctx.heat,tier:_ctx.tier,by:_ctx.by,key:_oo.key||Date.now(),sk824:(_oo.sk!=null?_oo.sk:null),/* [giro 824] scena del gol */
         /* §9: l'esultanza NON parte mentre l'eroe sta ancora calciando — si lascia finire il
            follow-through del tiro prima di muovere qualsiasi cosa. */
         delay:0.38});
@@ -3188,7 +3188,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
        minuto), `pickCelebration` sceglie fra le voci compatibili con lo spazio reale attorno al
        marcatore e con le clip davvero montate. Le posizioni si leggono dal ponte `meshDef` — le MESH,
        non l'array logico: la lezione del 7.322, ripagata nel 7.370. */
-    buildCelebPlan({by:g.assist?"mate":"hero",setPiece:g.setPiece||null,bigMatch:!!g.bigMatch,key:g.gk});
+    buildCelebPlan({by:g.assist?"mate":"hero",setPiece:g.setPiece||null,bigMatch:!!g.bigMatch,key:g.gk,sk:(g.sk824!=null?g.sk824:null)});
     try{AudioMgr.event({type:'GoalHero',assist:!!g.assist});}catch(_a){}/* [7.62.0 AUDIO] boato SINCRONO all'ingresso in rete (non alla scelta) */
     // [6.5.1 Polish A] il TABELLONE si aggiorna ORA (palla in rete), non all'istante della scelta:
     //   lo score-increment del gol dell'eroe è differito qui → scoreboard + esultanza + rete SINCRONI.
@@ -11073,7 +11073,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
         if(/penalty|rigore/i.test(String(_t)+" "+String(_s.text||"")))return "penalty";
         if(/freekick|punizione/i.test(String(_t)+" "+String(_s.text||"")))return "freekick";return null;}catch(_e){return null;}})();
       const _heroSurn=((typeof _surnBG==="function"&&_surnBG(player.name||""))||(player.name||"L'eroe").trim().split(/\s+/).pop())||(player.name||"L'eroe");/* [7.304.0] particella inclusa *//* [7.112.0] nomi marcatore/assist-man anche nell'overlay LIVE */
-      goalCelebRef.current={act857:String((action&&action.label)||""),/* [misura 857] la scelta che ha prodotto il gol */ /* [7.371.0] il TIPO di gol serve al Celebration System: rigore e punizione hanno una sequenza propria (direttiva §14/§15) e la celebrazione parte comunque solo dalla conferma */setPiece:_sp371,bigMatch:false,/* [7.371.0] l'importanza della partita entrera' col prossimo giro: qui non e' in ambito e non si inventa un riferimento */gk:_gk,clubCol:player.club?.c||"#f59e0b",assist:(key==="assist"),scorerName:(key==="assist"?(_assistTo||null):_heroSurn),assisterName:(key==="assist"?_heroSurn:(_assistBy||null)),domino:false,fired:false,scoreHome:true,com:_comFn15};// [6.5.1 Polish A] scoreHome → il tabellone si aggiorna all'ingresso in rete · [7.54.0 BL-15] com → cronaca all'ingresso · [7.112.0] scorer/assister per l'overlay
+      goalCelebRef.current={sk824:(hlIdxRef.current+(_forceSeqRef.current||0)*10000),/* [giro 824 PO-1057] la scena in cui il gol e' nato: la festa non si arma nella lettura di un'altra scena */act857:String((action&&action.label)||""),/* [misura 857] la scelta che ha prodotto il gol */ /* [7.371.0] il TIPO di gol serve al Celebration System: rigore e punizione hanno una sequenza propria (direttiva §14/§15) e la celebrazione parte comunque solo dalla conferma */setPiece:_sp371,bigMatch:false,/* [7.371.0] l'importanza della partita entrera' col prossimo giro: qui non e' in ambito e non si inventa un riferimento */gk:_gk,clubCol:player.club?.c||"#f59e0b",assist:(key==="assist"),scorerName:(key==="assist"?(_assistTo||null):_heroSurn),assisterName:(key==="assist"?_heroSurn:(_assistBy||null)),domino:false,fired:false,scoreHome:true,com:_comFn15};// [6.5.1 Polish A] scoreHome → il tabellone si aggiorna all'ingresso in rete · [7.54.0 BL-15] com → cronaca all'ingresso · [7.112.0] scorer/assister per l'overlay
       /* [7.858.0 — IL TETTO DEL GOL ASPETTA CHE IL RENDERER ABBIA FINITO. Rosso __CPM_NO858]
          Misurato con __CPM_INNET857 su 4 eroi (sonda v6, REALWAIT): 4 gol di scena su 5 li dichiara
          questo TETTO dei 5,2 s, col pallone reso a 59 / 68 / 87 / 96 — la costruzione R5 piu' l'arco

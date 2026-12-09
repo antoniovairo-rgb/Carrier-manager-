@@ -9139,7 +9139,22 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
          nessun piano, non arma piu' un'esultanza muta — il boato resta, la pantomima no. */
       {const _cpk84=(P.celebPlan&&P.celebPlan.key)||null;
        if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{const _c=(window.__CPM_ARM392=window.__CPM_ARM392||{});_c.fr=(_c.fr||0)+1;if(_cpk84){_c.conPiano=(_c.conPiano||0)+1;_c.key=_cpk84;_c.memo=sr.current._celKey84;}_c.ph=P.matchPhase;_c.sk=P.hlSitKey;_c.celebT=+celebT.toFixed(2);}catch(_e){}}
-       if(_cpk84&&_cpk84!==sr.current._celKey84){sr.current._celKey84=_cpk84;celebT=0;sr.current._pv152=null;sr.current._cv152=0;sr.current._celAt392=now;
+       /* [giro 824 PO-1057 «in gi126, con le scene in fila, il compagno lascia il suo punto dopo circa 4 s». Rosso __CPM_NO_G824] MISURATO (misura-824,
+         scene in fila gi27 -> gi38 -> gi126, teatro acceso; pila di chiamate su animOne del ricevente): a ~1-4 s dalla scelta il ricevente di gi126
+         (e l'eroe col pallone) erano guidati dall'ESULTANZA del gol di gi38. Il ripiego a 5,2 s che conferma il gol (fireGoalCeleb('timer')) scatta
+         quando la scena dopo e' gia' in lettura, e il piano arrivava qui senza dire di quale scena fosse: compagni in corsa verso l'eroe, il bersaglio
+         della sponda cambiava con l'istante della scelta. Ora il piano porta la scena del gol (sk824): nella lettura di un'altra scena la chiave si
+         consuma senza armare (il gol resta contato, la festa non invade l'azione nuova). Nel gioco vero il piano nasce nella sua scena: niente cambia. */
+      const _st824=!!(_cpk84&&_cpk84!==sr.current._celKey84&&P.celebPlan&&P.celebPlan.sk824!=null&&P.celebPlan.sk824!==P.hlSitKey&&(P.matchPhase==='hl_intro'||P.matchPhase==='hl_move'||P.matchPhase==='hl_choose')&&!(typeof window!=='undefined'&&window.__CPM_NO_G824));
+      if(_st824){sr.current._celKey84=_cpk84;if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_G824=(window.__CPM_G824|0)+1;}catch(_e824){}}}
+      /* [giro 824] e la festa nata un attimo prima dello stacco (franchigia di 250 ms del 7.392, pensata per «CONTINUA» -> ripartenza) non continua
+         nella LETTURA di un'altra scena: misurato in fila (gi38 -> gi126), 57-58 fotogrammi di lettura con l'esultanza viva e il ricevente trascinato. */
+      if(celebT>=0&&(P.matchPhase==='hl_intro'||P.matchPhase==='hl_move'||P.matchPhase==='hl_choose')&&sr.current._celPlan393&&sr.current._celPlan393.sk824!=null&&sr.current._celPlan393.sk824!==P.hlSitKey&&!(typeof window!=='undefined'&&window.__CPM_NO_G824)){
+        celebT=-1;hero.position.y=0;sr.current._celLift371=0;sr.current._g577=null;sr.current._celPlan393=null;
+        try{sr.current.players.forEach(pp=>{if(pp.mesh){pp.mesh._cel577=null;pp.mesh._stop577=null;pp.mesh._celT371=0;}});}catch(_e824c){}
+        if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_G824=(window.__CPM_G824|0)+1;}catch(_e824d){}}}
+      if(celebT>=0&&(P.matchPhase==='hl_intro'||P.matchPhase==='hl_move'||P.matchPhase==='hl_choose')&&typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)&&window.__CPM_CEL824!=null){try{window.__CPM_CEL824++;}catch(_e824b){}}/* [giro 824] testimone di sola prova, nei due bracci: fotogrammi di lettura con un'esultanza viva */
+      if(_cpk84&&_cpk84!==sr.current._celKey84){sr.current._celKey84=_cpk84;celebT=0;sr.current._pv152=null;sr.current._cv152=0;sr.current._celAt392=now;
          sr.current._celPlan393=P.celebPlan;/* [7.393.0] L'ESULTANZA SI TIENE UNA COPIA DEL PIANO. Il piano vive nello stato React e chiunque puo' azzerarlo; l'azzeramento differito del 7.392 e' in tempo d'OROLOGIO, ma l'esultanza vive in tempo di SCENA — e headless GLB-ON un secondo d'orologio compra una frazione di secondo di gioco: misurato, il piano raggiungeva il renderer per 4 fotogrammi su 47 di esultanza, e la clip non si montava mai (0%). Con la copia scattata QUI, all'armamento, nessun azzeramento esterno puo' piu' spegnere un'esultanza in corso: la copia muore con lei. *//* [7.392.0] QUANDO e' nata: serve a non ucciderla nello stesso fotogramma in cui nasce */
          if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_CELDX=0;window.__CPM_CELSTEP=0;window.__CPM_CELY=0;window.__CPM_CELN=0;window.__CPM_CELPOS=null;window.__CPM_CELFR=0;window.__CPM_CELGST=0;window.__CPM_CELTS=0;window.__CPM_CELARM=0;window.__CPM_CELPREV=null;}catch(_e84){}}/* i contatori appartengono a UNA esultanza */}}
       if(goalBurstT>=0){goalBurstT+=dt;const _u=Math.min(goalBurstT/1.8,1);
