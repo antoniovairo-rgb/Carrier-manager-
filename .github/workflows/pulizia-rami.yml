@@ -50,7 +50,7 @@ jobs:
           : > tieni.txt; : > cancella.txt; : > archivia.txt
           for b in $(git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin/); do
             [ "$b" = "HEAD" ] && continue
-            case "$b" in main|staging|gh-pages) echo "$b · protetto" >> tieni.txt; continue;; esac
+            case "$b" in main|staging|gh-pages|servizio/*) echo "$b · protetto" >> tieni.txt; continue;; esac
             if [ "$b" = "$LAVORO" ]; then echo "$b · lavoro corrente del treno" >> tieni.txt; continue; fi
             t=$(git log -1 --format=%ct "origin/$b")
             if [ "$t" -ge "$LIMITE" ]; then echo "$b · commit recente ($(date -d @$t +%F))" >> tieni.txt; continue; fi

@@ -1,4 +1,7 @@
 name: Treno — trenino a ogni unione, treno grande di notte
+# [giro 900, PO-1108] run-name: una corsa avviata dalla CODA (coda-treno-900.yml) si chiama «Coda 900 #<voce>: <tipo> <ramo>»; il custode della
+# notte non la conta come treno grande (eNotte). Vuoto = titolo di prima.
+run-name: ${{ inputs.coda && format('Coda 900 #{0}: {1} {2}', inputs.coda, inputs.tipo, github.ref_name) || '' }}
 
 # [giro 317, PO-604 — decisioni PO 21/11 22:35 «Trenino + treno grande di notte», «Rilasci fermi finche' non si ripara»]
 # push su lavoro/**|prova/** → TRENINO: solo i guardiani delle righe della mappa toccate dal vagone (diff fra l'ultimo rilascio — tag v*
@@ -53,6 +56,10 @@ on:
         type: choice
         options: ['auto', 'prova', 'no']
         default: 'auto'
+      coda:
+        description: 'Numero della voce della coda (giro 900): lo scrive coda-treno-900.yml, a mano si lascia vuoto'
+        required: false
+        default: ''
       rosso_finto:
         description: 'Solo col modo prova: aggiunge un rosso nuovo finto (il rilascio deve fermarsi)'
         required: false

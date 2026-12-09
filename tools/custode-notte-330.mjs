@@ -33,7 +33,7 @@ const BOT = 'github-actions[bot]';
 const NO = () => process.env.CPM_NO_G330 === '1';
 
 /** Una corsa del treno e' un «treno grande di notte» se viene dal cron di prima o da un custode (workflow_dispatch del bot). */
-export const eNotte = r => r.event === 'schedule' || (r.event === 'workflow_dispatch' && ((r.triggering_actor || r.actor || {}).login === BOT));
+export const eNotte = r => r.event === 'schedule' || (r.event === 'workflow_dispatch' && ((r.triggering_actor || r.actor || {}).login === BOT) && (process.env.CPM_NO_G900 === '1' || !String(r.display_title || '').startsWith('Coda 900')));/* [giro 900] le corse della coda non sono il treno grande */
 /** Partita davvero: almeno un job ha eseguito un passo. Una corsa annullata in attesa non ha job (o job senza passi). */
 export const avviata = r => !!r._avviata;
 const viva = r => !(r.status === 'completed' && r.conclusion === 'cancelled' && !avviata(r));

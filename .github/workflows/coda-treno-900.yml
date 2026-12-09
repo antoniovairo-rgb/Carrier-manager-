@@ -1,0 +1,74 @@
+name: Coda del treno — le corse si mettono in fila, non si annullano
+
+# [giro 900, PO-1108] Il gruppo di concorrenza `treno-guardiani` (giro 326) tiene UNA corsa in corso e UNA in attesa: la terza annulla la
+# seconda (notte del 9/12: annullati in coda i trenini dei giri 880, 882, 886 e 383). Qui la fila e' vera: chi vuole una corsa del treno
+# lancia QUESTO workflow (azione=accoda, ramo, tipo) invece di avviare verifica-guardiani.yml; la voce va in tools/coda-900.mjs, che la scrive
+# in coda.json sul ramo di servizio servizio/coda-treno (confronto-e-scambio dell'API dei contenuti) e avvia la prima voce solo quando il
+# posto in attesa del gruppo e' libero. A ogni fine di una corsa del treno parte da solo `avanza` e avvia la voce dopo.
+# Nessuna concorrenza qui di proposito: una concorrenza avrebbe lo stesso limite (una in attesa); la fila e' nel file.
+# Macchine: UNA, breve (<1 min), fuori dal gruppo del treno: il vincolo dei 18 + 2 (giro 326) non cambia.
+# Niente tag, niente rilascio, nessun segreto. La corsa non fallisce mai (esito nel riepilogo).
+# Guardiano: npm run coda-900 (rosso CPM_NO_G900=1).
+on:
+  workflow_dispatch:
+    inputs:
+      azione:
+        description: 'accoda = metti una corsa del treno in fila · avanza = avvia la prossima se il posto e libero'
+        type: choice
+        options: [accoda, avanza]
+        default: accoda
+      ref:
+        description: 'Ramo da giudicare (solo accoda)'
+        default: ''
+      tipo:
+        description: 'trenino o mappa (solo accoda)'
+        type: choice
+        options: [trenino, mappa]
+        default: trenino
+      elenco:
+        description: 'Guardiani separati da spazio (vuoto = la scelta del tipo)'
+        default: ''
+      obiettivo_min:
+        description: 'Durata attesa massima di una parte, in minuti (vuoto = default del treno)'
+        default: ''
+      rilascio:
+        description: 'auto | prova | no (come verifica-guardiani.yml)'
+        default: 'auto'
+  workflow_run:
+    workflows: ['Treno — trenino a ogni unione, treno grande di notte']
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  coda:
+    name: Coda (accoda / avanza)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: write   # coda.json sul ramo servizio/coda-treno (mai su main)
+      actions: write    # avviare verifica-guardiani.yml, leggere le corse
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Accoda
+        if: github.event_name == 'workflow_dispatch' && inputs.azione == 'accoda'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
+          TIPO: ${{ inputs.tipo }}
+          ELENCO: ${{ inputs.elenco }}
+          OBIETTIVO: ${{ inputs.obiettivo_min }}
+          RILASCIO: ${{ inputs.rilascio }}
+        run: node tools/coda-900.mjs accoda --ref "$REF" --tipo "$TIPO" --elenco "$ELENCO" --obiettivo-min "$OBIETTIVO" --rilascio "$RILASCIO"
+      - name: Avanza
+        if: github.event_name == 'workflow_run' || inputs.azione == 'avanza'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/coda-900.mjs avanza

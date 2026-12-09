@@ -1031,6 +1031,7 @@
     "finto-744": "node coda-744.mjs finto",
     "treno-330": "node treno-330.mjs",
     "notte-333": "node notte-333.mjs",
+    "coda-900": "node coda-900.mjs",
     "notte-519": "node notte-519.mjs",
     "notte-359": "node notte-359.mjs",
     "ci:sentinelle": "node ci-runner.mjs sentinelle",
