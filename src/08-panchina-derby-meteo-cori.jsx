@@ -1373,6 +1373,19 @@ function saltoGennaio323(p,w){try{
   {const o=offertaSalto323(p,"esterna",w);if(o)offerte.push(o);}
   return{...base,esito:offerte.length?(offerte[0].salto323.tipo):"nessuno",P,u,offerte};
 }catch(_e){return null;}}
+/* [giro 910 · PO-625, progetto 153 §6.2, decisione PO 22/11 «Va bene così»] RESTO IN PRIMAVERA FINO A GIUGNO. Chi dice no
+   all'ultima offerta di gennaio (nessuna altra in coda) resta: morale -2 (dispiacere breve), fiducia del mister della Primavera +4,
+   e a fine stagione il primo contratto del club madre e' garantito se l'Indice Primavera e' ancora >= 75. Nessun campo nuovo:
+   «e' rimasto» si legge da salto323 (stagione corrente, non accettato, almeno un rifiuto, niente aperta ne' in coda).
+   Rosso __CPM_NO_G910 = comportamento di prima (reazione al rifiuto di sempre, nessuna garanzia a giugno). */
+const RESTO910={morale:-2,fiducia:4,ip:75};
+function _g910(){return !(typeof window!=='undefined'&&window.__CPM_NO_G910);}
+function restoPrimavera910(p){try{
+  if(!_g910()||!_g323()||!p||(p.proStatus||"u18")!=="u18")return false;
+  const x=p.salto323;
+  return !!(x&&x.s===(p.season||1)&&!x.accettato&&(x.rifiutate||[]).length>0&&!x.aperta&&!(x.coda||[]).length);
+}catch(_e){return false;}}
+function giugnoGarantito910(p){try{if(!restoPrimavera910(p))return false;const ip=indicePrimavera(p);return !!(ip&&ip.pronto&&ip.valore>=RESTO910.ip);}catch(_e){return false;}}
 /* [giro 163 · PO-356 idea 3, decisione PO 11/11 «solo sui momenti importanti»] LA PARTITA CHIAVE, una regola sola: e' la
    stessa del riquadro «Prossima» della home (derby · scontro al vertice · sfida a una delle prime tre), piu' ogni gara che
    non sia di campionato. Le posizioni contano solo quando in classifica c'e' almeno un punto (alla prima giornata l'ordine

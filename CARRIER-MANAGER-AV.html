@@ -6545,9 +6545,10 @@ function generateProContracts(player){
   // Sprint 133: use unified wage helper (weekly €)
   const _wageWeek133=_ovrToWageWeekly133(ovr,parentClub.p||55);
   // Sprint 105: First Team offer requires minimum performance threshold
-  const _qualifiesFirstTeam105=ovr>=64&&perf>=3.5;
+  const _promessa910=(typeof giugnoGarantito910==="function")&&giugnoGarantito910(player);/* [giro 910 · PO-625] sei rimasto a gennaio e l'Indice e' >= 75: il club madre mantiene la promessa */
+  const _qualifiesFirstTeam105=(ovr>=64&&perf>=3.5)||_promessa910;
   if(_qualifiesFirstTeam105){
-    offers.push({id:"same_pro",club:parentClub,contractType:"Primo contratto professionistico",wage:Math.round(clamp(_wageWeek133*(1+_rf(-0.10,0.10)),500,500000)*agentMult*roleWageBonus),duration:_ri(1,3),role:ovr>=72?"Titolare giovane":ovr>=65?"Giovane promessa":"Aggregato alla rosa",moralBonus:14,growthBonus:perf>5?20:10,isMain:true});
+    offers.push({..._promessa910?{promessa910:true}:{},id:"same_pro",club:parentClub,contractType:"Primo contratto professionistico",wage:Math.round(clamp(_wageWeek133*(1+_rf(-0.10,0.10)),500,500000)*agentMult*roleWageBonus),duration:_ri(1,3),role:ovr>=72?"Titolare giovane":ovr>=65?"Giovane promessa":"Aggregato alla rosa",moralBonus:14,growthBonus:perf>5?20:10,isMain:true});
   }else{
     // Non confermato in prima squadra: proposta ridotta o solo prestito
     offers.push({id:"same_pro",club:parentClub,contractType:ovr>=60?"Aggregato alla rosa (prestito interno)":"Non confermato — svincolo",wage:Math.round(clamp(_wageWeek133*0.65*(1+_rf(-0.08,0.08)),300,200000)*agentMult),duration:1,role:"Riserva giovane",moralBonus:-4,growthBonus:6,isMain:false,isNonConfirmed:true});
@@ -9943,6 +9944,19 @@ function saltoGennaio323(p,w){try{
   {const o=offertaSalto323(p,"esterna",w);if(o)offerte.push(o);}
   return{...base,esito:offerte.length?(offerte[0].salto323.tipo):"nessuno",P,u,offerte};
 }catch(_e){return null;}}
+/* [giro 910 · PO-625, progetto 153 §6.2, decisione PO 22/11 «Va bene così»] RESTO IN PRIMAVERA FINO A GIUGNO. Chi dice no
+   all'ultima offerta di gennaio (nessuna altra in coda) resta: morale -2 (dispiacere breve), fiducia del mister della Primavera +4,
+   e a fine stagione il primo contratto del club madre e' garantito se l'Indice Primavera e' ancora >= 75. Nessun campo nuovo:
+   «e' rimasto» si legge da salto323 (stagione corrente, non accettato, almeno un rifiuto, niente aperta ne' in coda).
+   Rosso __CPM_NO_G910 = comportamento di prima (reazione al rifiuto di sempre, nessuna garanzia a giugno). */
+const RESTO910={morale:-2,fiducia:4,ip:75};
+function _g910(){return !(typeof window!=='undefined'&&window.__CPM_NO_G910);}
+function restoPrimavera910(p){try{
+  if(!_g910()||!_g323()||!p||(p.proStatus||"u18")!=="u18")return false;
+  const x=p.salto323;
+  return !!(x&&x.s===(p.season||1)&&!x.accettato&&(x.rifiutate||[]).length>0&&!x.aperta&&!(x.coda||[]).length);
+}catch(_e){return false;}}
+function giugnoGarantito910(p){try{if(!restoPrimavera910(p))return false;const ip=indicePrimavera(p);return !!(ip&&ip.pronto&&ip.valore>=RESTO910.ip);}catch(_e){return false;}}
 /* [giro 163 · PO-356 idea 3, decisione PO 11/11 «solo sui momenti importanti»] LA PARTITA CHIAVE, una regola sola: e' la
    stessa del riquadro «Prossima» della home (derby · scontro al vertice · sfida a una delle prime tre), piu' ogni gara che
    non sia di campionato. Le posizioni contano solo quando in classifica c'e' almeno un punto (alla prima giornata l'ordine
@@ -52907,6 +52921,7 @@ function ProTransitionScreen({player,onChoose}){
               <div style={{fontWeight:700,fontSize:FS.body,color:TH.text}}>{o.club?.n||o.club?.name}</div>
               {!(typeof window!=='undefined'&&window.__CPM_NO_LEGA196)&&(o.club?.lg)&&<div data-cpm="lega196" style={{fontSize:FS.caption,color:TH.text,fontWeight:FW.semibold,marginTop:1}}>{(o.club.nat?o.club.nat+" ":"")+o.club.lg+(o.isStayU18?" · giovanili":" · prima squadra")}</div>}{/* [7.999.114 collaudo PO-196 «non si capisce in che serie giocano le squadre offerenti»] la lega del club (gia' risolta per il primo contratto: Lega B per una Primavera 2) e la bandiera. Rosso __CPM_NO_LEGA196 */}
               <div style={{fontSize:FS.caption,color:o.isMain?(_no108("03")?TH.primary:TH.txBlue):o.isStayU18?TH.warning:TH.muted,fontWeight:600}}>{o.contractType}</div>
+              {o.promessa910&&<div data-cpm="promessa910" style={{fontSize:FS.caption,color:TH.txGreen,fontWeight:FW.semibold}}>🤝 Promessa di gennaio mantenuta</div>}{/* [giro 910 · PO-625] */}
               <div style={{fontSize:FS.caption,color:TH.muted,marginTop:1}}>
                 {o.role} · {o.wage?_fmtWageY133(o.wage)+"/anno"+(o.isStayU18?" (stipendio attuale)":""):"–"} · {o.duration} stagion{o.duration===1?"e":"i"}
               </div>
@@ -66152,6 +66167,8 @@ const getThisWeekMatchday=()=>{
       forceMoment:(id)=>{try{const m=CAREER_MOMENTS.find(x=>x.id===id);if(m)setCareerMomentModal(m);return !!m;}catch(e){return "error:"+(e&&e.message);}}, // [7.159.0] apre il modal di un career moment per lo screenshot/probe
       notify:(msg,color,opts)=>{try{notify(msg,color||TH.primary,opts);return true;}catch(e){return "error:"+(e&&e.message);}}, // [7.286.0] la probe toast-timing misura la CODA: senza un modo di accodare a comando la misura dipenderebbe da quali eventi capitano nella settimana
       notifQ:()=>{try{return notifQRef.current.length;}catch(e){return -1;}}, // [7.286.0] profondità della coda
+      declineOffer:()=>{try{declineTransferOffer();return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 910] il «Rifiuta» vero del modale */
+      proContracts:(q)=>{try{return generateProContracts(q||player);}catch(e){return "error:"+(e&&e.message);}},/* [giro 910] le offerte di giugno, la stessa funzione della schermata */
       acceptOffer:()=>{try{acceptTransfer();return true;}catch(e){return "error:"+(e&&e.message);}} // …e al render successivo (l'hook si registra a ogni render) la si accetta
     };
   }});
@@ -70784,7 +70801,15 @@ const getThisWeekMatchday=()=>{
       const _c=(player.salto323&&player.salto323.coda)||[];
       setPlayer(p=>({...p,salto323:p.salto323?{...p.salto323,aperta:_c[0]||null,coda:_c.slice(1),rifiutate:[...(p.salto323.rifiutate||[]),o.salto323.tipo]}:p.salto323}));
     }
-    const ec=(typeof refuseEcho==="function")?refuseEcho(player,o):null;
+    const _r910=!!(o.salto323&&_g910()&&(player.proStatus||"u18")==="u18");/* [giro 910 · PO-625] un no a gennaio non e' il rifiuto di sempre */
+    if(_r910&&!((player.salto323&&player.salto323.coda)||[]).length){/* l'ultima offerta di gennaio: resti in Primavera fino a giugno */
+      setPlayer(p=>({...p,morale:clamp((p.morale||70)+RESTO910.morale,0,100),coachTrust:clamp((p.coachTrust==null?60:p.coachTrust)+RESTO910.fiducia,0,100),
+        diary:capDiary([...(p.diary||[]),{season:p.season||1,week:p.week||1,type:"story",e:"🌱",headline:"Resto in Primavera fino a giugno",body:`Hai detto no a ${o.club?.n||"un club"}: un po' di dispiacere, ma il mister della Primavera apprezza. Se a giugno il tuo rendimento e' ancora fra i migliori, il primo contratto della prima squadra e' tuo.`,color:TH.muted}]),
+        log:["🌱 Resto in Primavera fino a giugno: fiducia del mister +4, morale -2.",...(p.log||[])].slice(0,60)}));
+      notify("🌱 Resti in Primavera: fiducia del mister +4 · morale -2",TH.primary);
+      return;
+    }
+    const ec=_r910?null:((typeof refuseEcho==="function")?refuseEcho(player,o):null);
     if(!(typeof window!=="undefined"&&window.__CPM_NO_G769)&&!o.salto323)setPlayer(p=>({...p,dich769:{v:"restare",a:absW154(p),f:"offerta"}}));/* [giro 769] hai detto no a un'offerta: per qualche settimana il procuratore non ti spinge via */
     setPlayer(p=>{
       if(!ec)return p;
@@ -72515,7 +72540,7 @@ const getThisWeekMatchday=()=>{
             )}
             {transferOffer._counter===true&&<div style={{fontSize:FS.small,color:TH.txGreen,fontWeight:700,marginBottom:8,textAlign:"center"}}>✅ Controproposta accettata dal club! Stipendio e durata aggiornati.</div>}{transferOffer._counter==="rejected"&&<div style={{fontSize:FS.small,color:TH.txRed,fontWeight:700,marginBottom:8,textAlign:"center"}}>❌ Il club non rilancia: restano i termini originali.</div>}
             <div style={{display:"flex",gap:8}}>
-              <Btn onClick={declineTransferOffer} v="secondary" size="lg" fw>Rifiuta</Btn>
+              <Btn onClick={declineTransferOffer} v="secondary" size="lg" fw>{(transferOffer.salto323&&_g910()&&!((player.salto323&&player.salto323.coda)||[]).length)?"Resto in Primavera fino a giugno":"Rifiuta"}</Btn>{/* [giro 910 · PO-625] */}
               <Btn onClick={acceptTransfer} v="primary" size="lg" fw>Accetta</Btn>
             </div>
             {_g201()&&!transferOffer.isRenewal&&(()=>{const _sc=transferOffer._scad201||_scad201(player.week||1);return(
