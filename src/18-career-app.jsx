@@ -138,6 +138,7 @@ function DiarioSfoglia({diary,DTYPE}){
           <div style={{flex:1,paddingTop:2}}>
             <div style={{fontSize:FS.caption,fontWeight:700,color:TH.text,lineHeight:1.3}}>{entry.headline}</div>
             <div style={{fontSize:FS.caption,color:TH.muted,marginTop:2}}>{entry.body}</div>
+            {entry.foto&&typeof entry.foto==="string"&&entry.foto.indexOf("data:image/")===0&&<img data-cpm="foto882" src={entry.foto} alt="Foto della festa" style={{display:"block",width:"100%",maxWidth:240,aspectRatio:"4/3",objectFit:"cover",marginTop:6,border:"4px solid #fff",borderRadius:RAD.xs,boxShadow:"0 2px 8px rgba(0,0,0,0.25)"}}/>}{/* [giro 882] la foto della festa nello spogliatoio */}
             <div style={{fontSize:FS.caption,color:TH.faint,marginTop:3}}>Settimana {entry.week}</div>
           </div></div>);})}
     </div></div>
@@ -4665,6 +4666,7 @@ const getThisWeekMatchday=()=>{
     try{safeLS.set("cpm-match-resume","");}catch(_e){}matchResumeRef.current=null;/* [7.150.0] partita conclusa → snapshot di ripresa consumato */
     try{const _m868=result&&result.maglia868;if(_m868&&_m868.nome&&_g868())setPlayer(p=>{const L=Array.isArray(p.maglie868)?p.maglie868:[];const k=(_m868.s|0)+"|"+(_m868.w|0)+"|"+_m868.club+"|"+_m868.nome;if(L.some(x=>x&&((x.s|0)+"|"+(x.w|0)+"|"+x.club+"|"+x.nome)===k))return p;return {...p,maglie868:[{..._m868}].concat(L).slice(0,60)};});}catch(_e868){}/* [giro 868 PO-1011] la maglia scambiata entra nella parete (piu' recente prima, al massimo 60; il ripasso dal sidecar non la doppia). Campo facoltativo, nessun bump del salvataggio */
     try{if(result&&result.spog879&&typeof _g879==='function'&&_g879()&&_ctxClub879(result))setPlayer(p=>({...p,spog879:{k:result.spog879.k,scelta:result.spog879.scelta||null,i:0,s:p.season||1,w:p.week||1,ult:null}}));}catch(_e879){}/* [giro 879 · PO-1008] la scelta dello spogliatoio dopo la sconfitta pesante: l'effetto lo da' weeklyStaffRel per tre settimane. Campo facoltativo, nessun bump del salvataggio */
+    try{if(result&&result.festa882&&typeof _g882==='function'&&_g882()&&_ctxClub879(result))setPlayer(p=>({...p,diary:capFoto882(capDiary([...(p.diary||[]),vocefesta882(p,result.festa882)]))}));}catch(_e882){}/* [giro 882 · PO-1009] la festa nello spogliatoio nel diario, con la foto (al massimo 4 foto tenute). Campo facoltativo, nessun bump del salvataggio */
     try{if(result&&+result.rating>0)setPlayer(p=>({...p,ultimoVoto12:{r:+result.rating,s:p.season||1,w:p.week||1}}));}catch(_eV){}/* [7.999.12] l'ultimo voto di QUALUNQUE partita giocata (coppe ed europee non entrano in matchHistory): lo legge il procuratore. Campo facoltativo, nessun bump del salvataggio */
     // [6.73.0] anti-loop «stessa partita»: marca il matchday appena giocato come COMMITTATO questa sessione
     //   (getThisWeekMatchday non lo ri-serve più anche se un desync di stato non avanzasse la settimana). Consuma la ref.
@@ -12571,6 +12573,7 @@ const getThisWeekMatchday=()=>{
           {(player.diary||[]).length>0&&(()=>{
             const DTYPE={
               stampa:{e:"📰",color:TH.muted},/* [PO-281] */
+              festa882:{e:"🎉",color:TH.goldText},/* [giro 882] */
               first_goal:{e:"⚽",color:TH.txGreen},
               hattrick:{e:"🎩",color:TH.goldText},
               milestone:{e:"🏅",color:TH.accentText},
