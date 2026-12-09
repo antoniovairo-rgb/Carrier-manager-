@@ -1,4 +1,4 @@
-import { startServer, launchBrowser, installCdnRoutes, openMatch, forceSituation, sleep } from '/home/user/Carrier-manager-/tests/visual/lib/harness.mjs';
+import { startServer, launchBrowser, installCdnRoutes, openMatch, forceSituation, sleep } from './lib/harness.mjs';
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
 const CLIP=process.env.CPM_CLIP||'mx-soccer-tackle';
 const ctx = await b.newContext({ viewport: { width: 1062, height: 549 } }); const page = await ctx.newPage(); await installCdnRoutes(page);

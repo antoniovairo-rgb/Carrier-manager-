@@ -7,7 +7,7 @@
    fisico e velocita' +1, stanchezza +12, `estateSeason955` = stagione, una voce nel diario, e il passo non torna.
    Controllo di non invasione: lo stesso salvataggio SENZA `estate955` (come i ~75 salvataggi sintetici delle sonde) non ha
    il passo. ROSSO (window.__CPM_NO_G851): il passo non compare → il guardiano deve dirlo. */
-import { startServer, launchBrowser, installCdnRoutes, sleep } from '/home/user/Carrier-manager-/tests/visual/lib/harness.mjs';
+import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 import fs from 'node:fs';
 fs.mkdirSync('out/estate851', { recursive: true });
 const srv = await startServer(); const port = srv.address().port;

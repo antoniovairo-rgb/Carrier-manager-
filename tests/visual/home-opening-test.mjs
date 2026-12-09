@@ -21,7 +21,7 @@
    settimana 1 di una stagione >=2 con tutte le interazioni d'apertura pendenti, si fotografa la home e
    si conta quanti riquadri pre-stagionali compaiono; poi si clicca «Vivi la Settimana» e si verifica che
    il wizard si apra. `__CPM_HOMECARDS` riaccende le card (prova del rosso). */
-import { startServer, launchBrowser, installCdnRoutes, sleep } from '/home/user/Carrier-manager-/tests/visual/lib/harness.mjs';
+import { startServer, launchBrowser, installCdnRoutes, sleep } from './lib/harness.mjs';
 import fs from 'node:fs';
 let ko = 0, verdi = {};
 fs.mkdirSync('out/home', { recursive: true });
