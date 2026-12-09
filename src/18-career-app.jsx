@@ -1792,6 +1792,13 @@ const getThisWeekMatchday=()=>{
      e' nella sua finestra, col tiro deterministico della settimana arriva l'offerta VERA (stesso generatore e stessa finestra
      dell'offerta del mercato); a finestra chiusa senza offerta la pista e' dichiarata sfumata. Un'offerta gia' aperta fa slittare
      il tiro alla settimana dopo. Testimone __CPM_ATT377 (solo collaudo). Rosso __CPM_NO_G377 (attesa377 → null). */
+  /* [giro 873 · PO-1006] LE PROMESSE DEL PRESIDENTE SI VERIFICANO A SCADENZA (risolvi873, src/03). Un solo punto, all'arrivo di ogni
+     settimana qualunque percorso l'abbia fatta avanzare: la verifica si fa dentro setPlayer sullo stato di quel momento (idempotente:
+     una promessa con esito non si rivede). Rosso __CPM_NO_G873. */
+  useEffect(()=>{try{if(!scadute873(player).length)return;let righe=null;
+    setPlayer(q=>{const r=risolvi873(q);if(!r)return q;righe=r.righe;return{...q,...r.campi,log:[...r.righe.map(x=>x.txt),...(q.log||[])].slice(0,60)};});
+    setTimeout(()=>{if(righe)righe.forEach((x,i)=>setTimeout(()=>notify(x.txt,x.ok?TH.success:TH.danger),i*900));},700);
+  }catch(_e){}},[player.season,player.week,player.promPres873]);// eslint-disable-line
   const _att377Ref=useRef(null);
   useEffect(()=>{try{const p=player;const at=attesa377(p);if(!at)return;
     const _T=(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST))?(window.__CPM_ATT377=window.__CPM_ATT377||{log:[]}):null;
@@ -5134,6 +5141,7 @@ const getThisWeekMatchday=()=>{
   const liveCurrentWeek=()=>{
     if(openingGate())return;/* [7.16.0] W1 vincolante: prima le interazioni d'apertura */
     if(player.weekLived){notify("Hai già vissuto questa settimana. Avanza per passare alla prossima.",TH.warning);return;}
+    const _f873on=!!(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_EV873);/* [giro 873] solo collaudo: la settimana va dritta all'evento del presidente */
     // Sprint 161: coach plan message shown in weekLiveModal
     const _liveCoachMsg=pickCoachWeekMsg(player);
     if(player.injured){
@@ -5180,7 +5188,7 @@ const getThisWeekMatchday=()=>{
        senza viverla (gate !p.weekLived: niente doppia estrazione nella stessa settimana). */
     {const _vAt416=((player.season||1)*100)+(player.week||1);
      const _vDue416=player.vitaNext&&player.vitaNext.id&&_vAt416>=(player.vitaNext.at||0);
-     if(!player.injured&&(typeof pickVitaEvent==="function")&&(Math.random()<0.15||_vDue416)){
+     if(!_f873on&&!player.injured&&(typeof pickVitaEvent==="function")&&(Math.random()<0.15||_vDue416)){
        const _vp416=pickVitaEvent(player);
        if(_vp416&&_vp416.ev){
          const ev=_vp416.ev;
@@ -5200,7 +5208,7 @@ const getThisWeekMatchday=()=>{
      }}
     // Sprint 24A: 12% chance spogliatoio moment on match weeks
     const hasMdThisWeek=(player.calendar||[]).some(md=>md.week===(player.week||1)&&!md.played);
-    if(hasMdThisWeek&&!player.injured&&Math.random()<0.12&&(player.teammates||[]).length>0){
+    if(!_f873on&&hasMdThisWeek&&!player.injured&&Math.random()<0.12&&(player.teammates||[]).length>0){
       const mate=pick(player.teammates);
       // [6.90.0 collaudo PO «i dialoghi devono essere contestualizzati — “dopo la sconfitta” con 5 vittorie di fila!»]
       //   i momenti spogliatoio rispettano le cond di contesto (sconfitta vera, tuo gol, big match in settimana),
@@ -5245,7 +5253,7 @@ const getThisWeekMatchday=()=>{
        spogliatoio (12%, ramo sopra). Anti-ripetizione allargata 16→24 (cadenza settimanale, pool 60);
        le `cond` contestuali restano il filtro di sensatezza. Evento classico = solo fallback a pool vuoto. */
     const _doInterview35=Math.random()<(((player.proStatus||"u18")!=="pro")?0.04:0.15);/* [7.455.0] anche l'intervista SETTIMANALE si dirada in Primavera: la stampa non passa ogni settimana dal settore giovanile */
-    if(!_doInterview35){
+    if(!_doInterview35&&!_f873on){
       const _seenImp85=(player.recentImpulses||[]);
       // [7.8.5 collaudo PO «la settimana pre-derby è finta»] il picker degli impulsi ora onora `cond` (come WEEKLY_EVENTS)
       //   → l'impulso «settimana del derby» esce SOLO se la gara della settimana è un derby REALE.
@@ -5295,7 +5303,8 @@ const getThisWeekMatchday=()=>{
         let _mn=Infinity;for(const e of _wevFinal){const n=_evSeen[_evKey(e)]||0;if(n<_mn)_mn=n;}
         const _b=_wevFinal.filter(e=>(_evSeen[_evKey(e)]||0)<=_mn);
         return _b.length?_b:_wevFinal;}catch(_e477){return _wevFinal;}})();
-      const ev=Math.random()<0.78?wPick((typeof window!=='undefined'&&window.__CPM_NO477R)?_wevFinal:_wevFresco):null;
+      const _f873=(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_EV873)?WEEKLY_EVENTS.find(e=>e.pres873===window.__CPM_EV873):null;/* [giro 873] solo collaudo: forza la promessa del presidente */
+      const ev=_f873||(Math.random()<0.78?wPick((typeof window!=='undefined'&&window.__CPM_NO477R)?_wevFinal:_wevFresco):null);
       let upd={weekLived:true};
       if(ev)upd=Object.assign(upd,{evSeen:Object.assign({},_evSeen,{[_evKey(ev)]:(_evSeen[_evKey(ev)]||0)+1})});
       if(ev){
@@ -5319,6 +5328,7 @@ const getThisWeekMatchday=()=>{
         if(ef.dribbling)newStats.dribbling=clamp(p.stats.dribbling+(ef.dribbling),1,99);
         const _resolvedEvTxt=resolveEvText(ev.txt,{...p,...extras});
         upd={...upd,...extras,stats:newStats,ovr:calcOvr(newStats),log:[_resolvedEvTxt,...(p.log||[])].slice(0,60)};
+        {const _pp873=registra873(p,ev);if(_pp873){const _n873=_pp873[_pp873.length-1];upd={...upd,promPres873:_pp873,log:[`🏛️ Impegno del presidente: «${PROM873[_n873.t].label}» entro la settimana ${_n873.scad}.`,...upd.log].slice(0,60)};}}/* [giro 873 · PO-1006] la promessa diventa un impegno con scadenza */
         const _iw183=doInterview?(_g183()?intervistaSett183(p):pickInterviewByCtx(p)):null;/* [giro 183] mai la stessa domanda nella stagione: memoria nel salvataggio */if(_iw183&&_g183())upd={...upd,ivMem183:memIv183(p,_iw183.q).ivMem183};if(_iw183){const iw=_iw183;const pJ=(p.journalists||[]).length>0&&Math.random()<0.55?pick(p.journalists):null;const pi=pJ?{...iw.paper,name:pJ.name,color:pJ.color,e:pJ.icon,f:giornalistaDonna(pJ)}:iw.paper;setTimeout(()=>setInterviewModal({q:iw.q,paper:pi,opponent:null,matchCtx:"weekly",journalistId:pJ?.id}),50);}
         else setTimeout(()=>setWeekLiveModal({event:{...ev,txt:_resolvedEvTxt},changes:{morale:ef.morale||0,form:ef.form||0,fatigue:ef.fatigue||0},coachMsg:_liveCoachMsg}),50);
       }else{
@@ -11287,6 +11297,17 @@ const getThisWeekMatchday=()=>{
                     <div style={{height:5,background:TINTE.anello,borderRadius:RAD.pill,overflow:"hidden"}}><div style={{height:"100%",width:pct+"%",background:o.done?TINTE.verde:TINTE.oro,borderRadius:RAD.pill}}/></div>
                   </div>);})}
                 </div>}
+                {!no873()&&(()=>{/* [giro 873 · PO-1006] LE PROMESSE DEL PRESIDENTE: impegni con scadenza della stagione (aperti e verificati) */
+                  const sn=player.season||1,L=(Array.isArray(player.promPres873)?player.promPres873:[]).filter(x=>x&&PROM873[x.t]&&(x.s===sn||x.esito==null));
+                  if(!L.length)return null;
+                  return(<div data-cpm="promesse873" style={{display:"flex",flexDirection:"column",gap:6,borderTop:"1px solid "+TINTE.bordo,paddingTop:8}}>
+                    <div style={{fontSize:FS.small,fontWeight:FW.semibold,letterSpacing:"0.06em",textTransform:"uppercase",color:TINTE.sec}}>Le promesse del presidente</div>
+                    {L.map((x,i)=>{const col=x.esito==="ok"?TINTE.verde:x.esito==="no"?TINTE.rosso:TINTE.testo;
+                      return(<div key={x.t+i} data-prom873={x.t} data-esito873={x.esito||"aperta"} style={riga}>
+                        <span style={{fontSize:FS.small,color:col,minWidth:0}}>{x.esito==="ok"?"✅ ":x.esito==="no"?"❌ ":"🏛️ "}{PROM873[x.t].label}</span>
+                        <span className="cpm-num" style={{fontSize:FS.small,fontWeight:FW.semibold,color:x.esito?col:TINTE.sec,textAlign:"right",whiteSpace:"nowrap"}}>{x.esito==="ok"?"Mantenuta":x.esito==="no"?"Mancata":("entro sett. "+x.scad)}</span>
+                      </div>);})}
+                  </div>);})()}
               </section>);})()}
             {/* Header Club */}
 
