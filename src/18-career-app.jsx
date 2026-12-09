@@ -740,6 +740,7 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const[matchContext,setMatchContext]=useState("career"); // Sprint 43: "career"|"national"|"nationsCup"
   const[lastSaved,setLastSaved]=useState(null);           // timestamp
   const[nationalCallupData,setNationalCallupData]=useState(null);
+  const[festa848,setFesta848]=useState(null);/* [giro 848 PO-914] festa della convocazione prima della partita: {dati,chiavi} */
   const[retirementData,setRetirementData]=useState(null);
   const[currentMatchDerby,setCurrentMatchDerby]=useState(null);
   const[interviewModal,setInterviewModal]=useState(null); // {q, paper, opponent, matchCtx}
@@ -1606,7 +1607,7 @@ const getThisWeekMatchday=()=>{
          CONVOCAZIONE → pre-partita → formazioni (4). La convocazione era una schermata in piu' col solo «Gioca la partita": ora il «Gioca»
          della finestra porta dritto alla pre-partita, come nel club (e come gia' i tornei della Nazionale). La prima convocazione resta
          un traguardo: avviso in alto + diario/ricordi a fine gara (nationalCallupData resta valorizzato). Rosso __CPM_NO_G707. */
-      if(!(typeof window!=='undefined'&&window.__CPM_NO_G707)){if(_cu707.isFirst)setTimeout(()=>notify(`🌟 Prima convocazione in Nazionale ${_cu707.nation}!`,TH.accent),50);startNationalMatch(null,_cu707);return;}
+      if(!(typeof window!=='undefined'&&window.__CPM_NO_G707)){if(_cu707.isFirst&&!_g848())setTimeout(()=>notify(`🌟 Prima convocazione in Nazionale ${_cu707.nation}!`,TH.accent),50);/* [giro 848] la prima chiamata ora ha la sua festa */startNationalMatch(null,_cu707);return;}
       setScreen("nationalCallup");return;
     }
     const isEuroMd=md.type==="euro_group"||md.type==="euro";
@@ -6678,6 +6679,14 @@ const getThisWeekMatchday=()=>{
   /* [giro 229] chi apre una partita della Nazionale fuori da startMatch (lobby dei tornei, ripresa) dice da se' la modalita': la ripresa
      rientra in quella in cui si giocava, la lobby consuma la scelta appena fatta. Senza, soloHL166Ref restava quello dell'ultima gara. */
   const _modo229=(resumeSnap,daStart)=>{if(!_g229())return;if(resumeSnap&&resumeSnap.v){soloHL166Ref.current=!!resumeSnap.s166;}else if(!daStart){soloHL166Ref.current=!!soloChiesta166Ref.current;}soloChiesta166Ref.current=false;};
+  /* [giro 848 · PO-914] l'ultimo passo prima del campo per le tre porte della Nazionale: annuncio (e festa per prima chiamata ed
+     Europeo/Mondiale) — mai sulla ripresa dopo il background. Le scelte stanno in convocazione848 (src/17). */
+  const _inCampo848=(tipo,opp,resumeSnap)=>{
+    try{if(_g848()&&!(resumeSnap&&resumeSnap.v)){const r=convocazione848(player,{tipo,opp});
+      try{if(typeof window!=='undefined')window.__CPM_ULT848={tipo,opp,r:r?(r.grande?"grande":"avviso"):"niente",chiavi:r&&r.chiavi||[]};}catch(_e){}
+      if(r&&r.grande){setFesta848({dati:r.dati,chiavi:r.chiavi});setScreen("convocazione848");return;}
+      if(r&&r.avviso)setTimeout(()=>notify(r.avviso,TH.accent),50);}}catch(_e){}
+    setScreen("match");};
   const startNationalMatch=(resumeSnap=null,cu707=null)=>{/* [giro 707] cu707: dati della chiamata passati da startMatch (lo stato non e' ancora aggiornato) */
     _modo229(resumeSnap,true);/* l'amichevole arriva da startMatch (che ha gia' fissato la modalita') o dalla ripresa */
     matchResumeRef.current=(resumeSnap&&resumeSnap.v)?resumeSnap:null;/* [7.999.55] ripresa dopo il background */
@@ -6690,7 +6699,7 @@ const getThisWeekMatchday=()=>{
     setMatchOpp({id:nd.id,n:oppName,a:nd.a,p:nd.p,c:nd.c,c2:nd.c2,nat:nd.nat});
     setMatchIsHome(true);
     setMatchContext("national");
-    setScreen("match");
+    _inCampo848("national",oppName,resumeSnap);
   };
   const startNationsCupMatch=(resumeSnap=null)=>{
     _modo229(resumeSnap,false);
@@ -6704,7 +6713,7 @@ const getThisWeekMatchday=()=>{
     setMatchOpp({id:nd.id,n:oppName,a:nd.a,p:nd.p,c:nd.c,c2:nd.c2,nat:nd.nat});
     setMatchIsHome(true);
     setMatchContext("nationsCup");
-    setScreen("match");
+    _inCampo848("nationsCup",oppName,resumeSnap);
   };
   const startEuroMondialeMatch=(resumeSnap=null)=>{ // Sprint 53
     _modo229(resumeSnap,false);
@@ -6722,7 +6731,7 @@ const getThisWeekMatchday=()=>{
     setMatchOpp({id:nd.id,n:oppName,a:nd.a,p:nd.p,c:nd.c,c2:nd.c2,nat:nd.nat});
     setMatchIsHome(true);// [6.46.0 RC] COLLAUDO PO «l'eroe era nella Spagna anziché Italia + risultato invertito»: l'alternanza casa/trasferta (5.67.0) metteva isMatchHome=false, ma TUTTO il display nazionale (homeTeamObj/awayTeamObj r.~11640, rassegna 6.31.0, stadio 6.5.1) assume Nazione=CASA mentre le ROSE rispettano isMatchHome → la rosa dell'eroe (Italia) finiva sotto l'etichetta avversaria (Spagna) e punteggio/etichette si incrociavano. Forzare Nazione=CASA rende display+rose+punteggio coerenti (lo stadio è comunque quello nazionale).
     setMatchContext(em.phase==="qualificazioni"?"euroMondiale_qualif":em.phase==="group"?"euroMondiale_group":"euroMondiale_ko");
-    setScreen("match");
+    _inCampo848("euroMondiale",oppName,resumeSnap);
   };
   // [6.56.0 collaudo PO «le partite della nazionale perché non si possono simulare??»] SIMULA la gara di
   //   Nazionale (Europeo/Mondiale) come si può fare in campionato: risultato seedato via simulateMatch +
@@ -7456,6 +7465,8 @@ const getThisWeekMatchday=()=>{
     return <div style={{width:"100%"}}><PostMatchPress match={lastMatch} report={lastPressReport} player={player} L={L} onClose={()=>setScreen("dashboard")}/></div>;
   }
 
+  if(screen==="convocazione848"&&festa848)return(/* [giro 848 PO-914] la festa della convocazione: una schermata sua, cosi' nessun'altra finestra la copre */
+    <div style={{minHeight:"100vh",background:TH.bg}}><Convocazione848 dati={festa848.dati} onChiudi={()=>{const ch=festa848.chiavi;setFesta848(null);setPlayer(p=>segnaConvocazione848(p,ch));setScreen("match");}}/></div>);
   if(screen==="nationalCallup"&&nationalCallupData)return(
     <div style={{width:"100%"}}>
       <NationalCallupScreen data={nationalCallupData} onPlay={startNationalMatch}/>
