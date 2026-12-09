@@ -37,8 +37,15 @@ async function misura(page, nome) {
     const P = window.__CPM_PALL278 ? window.__CPM_PALL278() : null;
     return { out: P && P.dpx, hb: P && P.uomo, ndc: P && P.on ? P.ndc : null, P, rect: P && P.rect ? P.rect : (r ? { x: r.x, y: r.y, w: r.width, h: r.height } : null) }; });
   const foto = await page.screenshot(); fs.writeFileSync(path.join(OUT, nome + '.png'), foto);
+  /* [giro 855 PO-1085] STESSO fotogramma congelato, alone spento: la differenza fra le due foto e' cio' che l'alone aggiunge.
+     Prima la quota alone contava come «alone» ogni pixel piu' chiaro del prato attorno (gamba, calzettone, scritta della cronaca:
+     misurato 0,57-0,66 sul runner con un alone di verde invisibile, opacita' 0,045) e dipendeva da cosa capitava vicino al pallone. */
+  let fotoOff = null, haloOk = null;
+  try { haloOk = await page.evaluate(() => window.__CPM_HALO278 ? window.__CPM_HALO278(false) : null);
+    if (haloOk === false) { await sleep(900); fotoOff = await page.screenshot(); fs.writeFileSync(path.join(OUT, nome + '-senza-alone.png'), fotoOff); }
+    await page.evaluate(() => { if (window.__CPM_HALO278) window.__CPM_HALO278(true); }); } catch (e) {}
   await page.evaluate(() => { window.__CPM_FROZEN = false; });
-  let alone = null, chiari = 0;
+  let alone = null, chiari = 0, aloneLordo = null, aloneSenza = null;
   if (h.ndc && h.rect && h.out) {
     const png = PNG.sync.read(foto); const W = png.width, H = png.height;
     const sx = Math.round(h.rect.x + (h.ndc[0] + 1) / 2 * h.rect.w), sy = Math.round(h.rect.y + (1 - h.ndc[1]) / 2 * h.rect.h);
@@ -49,7 +56,12 @@ async function misura(page, nome) {
     ring.sort((a, c) => a - c); const bg = ring.length ? ring[ring.length >> 1] : 60;
     let al = 0; for (let y = sy - R; y <= sy + R; y++) for (let x = sx - R; x <= sx + R; x++) { if (x < 0 || y < 0 || x >= W || y >= H || Math.hypot(x - sx, y - sy) > R) continue; const l = L(x, y);
       if (l > 170) chiari++; else if (l > bg + 12) al++; }
-    alone = (chiari + al) ? +(al / (chiari + al)).toFixed(2) : null;
+    const alonato = (img) => { const Wi = img.width; const Li = (x, y) => { const i = (y * Wi + x) * 4; return 0.299 * img.data[i] + 0.587 * img.data[i + 1] + 0.114 * img.data[i + 2]; };
+      let a = 0, c = 0; for (let y = sy - R; y <= sy + R; y++) for (let x = sx - R; x <= sx + R; x++) { if (x < 0 || y < 0 || x >= Wi || y >= img.height || Math.hypot(x - sx, y - sy) > R) continue; const l = Li(x, y); if (l > 170) c++; else if (l > bg + 12) a++; } return { a, c }; };
+    if (fotoOff) { /* alone NETTO = quota alonati con alone acceso meno quota con alone spento, nello stesso fotogramma (mai sotto zero) */
+      const off = alonato(PNG.sync.read(fotoOff)); const qOff = (off.a + off.c) ? off.a / (off.a + off.c) : 0; const qOn = (chiari + al) ? al / (chiari + al) : 0;
+      alone = +Math.max(0, qOn - qOff).toFixed(2); aloneLordo = +qOn.toFixed(2); aloneSenza = +qOff.toFixed(2);
+    } else alone = (chiari + al) ? +(al / (chiari + al)).toFixed(2) : null;
     /* ritaglio ingrandito x6 per l'occhio */
     const C = 14, Z = 6, cr = new PNG({ width: (2 * C + 1) * Z, height: (2 * C + 1) * Z });
     for (let y = 0; y < cr.height; y++) for (let x = 0; x < cr.width; x++) { const X = Math.min(W - 1, Math.max(0, sx - C + Math.floor(x / Z))), Y = Math.min(H - 1, Math.max(0, sy - C + Math.floor(y / Z))); const i = (Y * W + X) * 4, o = (y * cr.width + x) * 4; for (let k = 0; k < 4; k++) cr.data[o + k] = png.data[i + k]; }
@@ -58,7 +70,7 @@ async function misura(page, nome) {
   /* fuori dal quadro la proiezione degenera (punto vicino al piano camera: uomo di 1.283 px misurato): vale la
      geometria, diametro reso / 1,75u, che a camera frontale e' lo stesso numero */
   const rap = !h.P ? null : (h.P.on ? h.P.rap : +((2 * h.P.reff) / 1.75).toFixed(3));
-  return { fase: nome, px: h.out, hb: h.hb, rap, alone, chiari, P: h.P };
+  return { fase: nome, px: h.out, hb: h.hb, rap, alone, aloneLordo, aloneSenza, chiari, P: h.P };
 }
 
 async function ingresso(rosso) {
@@ -117,7 +129,7 @@ const giudica = (A, nome) => { const g = []; for (const m of A) { if (m.errore) 
   else if (m.alone > AMAX) g.push(`${nome} ${m.fase}: quota alone ${m.alone} > ${AMAX}`);
   if (m.errori && m.errori.length) g.push(`${nome} ${m.fase}: errori di pagina ${m.errori[0]}`); } return g; };
 const gV = giudica(V, 'verde'), gR = giudica(Ro, 'rosso');
-for (const m of [...V, ...Ro]) if (m.fase === 'partita-campioni') console.log(`  partita-campioni: ${m.n} · rapporto mediano ${m.rapMed} · massimo ${m.rapMax}` + (m.nonGiudicata ? ` (non giudicata: ${m.nonGiudicata})` : '')); else console.log(`  ${m.fase}: rapporto ${m.rap} · pallone ${m.px} px · uomo ${m.hb} px · alone ${m.alone}` + (m.nonGiudicata ? ` (non giudicata: ${m.nonGiudicata})` : ''));
+for (const m of [...V, ...Ro]) if (m.fase === 'partita-campioni') console.log(`  partita-campioni: ${m.n} · rapporto mediano ${m.rapMed} · massimo ${m.rapMax}` + (m.nonGiudicata ? ` (non giudicata: ${m.nonGiudicata})` : '')); else console.log(`  ${m.fase}: rapporto ${m.rap} · pallone ${m.px} px · uomo ${m.hb} px · alone ${m.alone}` + (m.aloneLordo != null ? ` (lordo ${m.aloneLordo} · senza alone ${m.aloneSenza})` : '') + (m.nonGiudicata ? ` (non giudicata: ${m.nonGiudicata})` : ''));
 const fall = []; if (!SOLO || SOLO === 'verde') fall.push(...gV);
 if ((!SOLO || SOLO === 'rosso') && !gR.some(x => /rapporto|alone/.test(x))) fall.push('rosso: il difetto non si vede (nessuna soglia cade col pallone di prima)');
 if (fall.length) { console.log('❌ pallone-278'); fall.forEach(x => console.log('  · ' + x)); process.exit(1); }
