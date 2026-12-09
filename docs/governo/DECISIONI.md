@@ -2499,3 +2499,6 @@ Alla domanda «Coppa Nazionale come turno infrasettimanale accanto alla sosta, v
 
 ### 08/12 12:16 (ora di Roma) — chi annuncia il compagno che rientra dall'infortunio (PO-1025)
 Sulla scheda del giro 775 (riportata dal coordinatore) Antonio ha scelto «Il vice-capitano infortunato»: è l'opzione già implementata sul ramo del giro 775.
+
+### 09/12 08:41 (ora di Roma) — finire i lavori in corso e dimezzare la velocità di rilascio
+Antonio, nella chat di progetto: «ora porta e termine i lavori in corso e dimezziamo la velocità di rilascio, i consumi sono troppo alti». Si finiscono i giri in corsa (931, 932) e i rami già pronti per la 7.999.280 e la 7.999.281; poi al massimo 2 giri in corsa (non 4) e meno rilasci. Niente voci nuove proposte finché i giri in corso non sono finiti.
