@@ -36,6 +36,7 @@
          come `camera-step-census` gia' faceva.
      (3) UNA PASSATA CIECA ORA E' ROSSA. Zero fotogrammi visti dal varco, o zero scene giocate, non e' un
          «nessun salto»: e' una misura che non c'e'. Esce 2. */
+import { copertoDaStacco826 } from './lib/copertura-826.mjs';
 import { startServer, launchBrowser, installCdnRoutes, openMatch, sleep, matchPhase } from './lib/harness.mjs';
 
 const TARGET = +(process.env.CPM_SCENES || 26);
@@ -230,6 +231,7 @@ const bit = f => [(f & 1) ? 'arco' : '', (f & 2) ? 'post-arco' : '', (f & 4) ? '
    Una coppia senza il varco del suo fotogramma NON e' giudicata. Rosso `CPM_NO_G691=1` = la lettura di prima: ogni coppia
    >=6 u e' un salto, senza tempo di scena ne' stacco. */
 const NO_G691 = process.env.CPM_NO_G691 === '1';
+const NO_G826 = process.env.CPM_NO_G826 === '1';/* [giro 826] rosso: la maschera di parete di prima */
 const VCONT691 = 34;
 /* scrittori che muovono il pallone a passi (arco, inseguimento, conduzione, avvicinamento, voli d'attesa): solo loro possono
    fare «velocita' × intervallo». Gli altri (scena, consegna, fine del build-up, ricevente, prova…) lo RIASSEGNANO. */
@@ -253,7 +255,7 @@ const classe = s => {
   const arco = (v.ar || v.src === 'arco' || /(^|\+)arco(\+|$)/.test(v.tutti || '')) && v.al && v.ad;
   const passo = (arco ? v.al / v.ad : TETTO825(v)) * (v.dts || 0.05);
   s.passo = +passo.toFixed(2); s.vs = Math.round(s.d / (v.dts || 0.05));
-  if (v.mask || v.nascosto || (s.fb & 16)) return 'vero-coperto';/* dentro lo stacco: il giocatore non lo vede, qualunque sia la causa */
+  if (copertoDaStacco826(v, s.fb, NO_G826)) return 'vero-coperto';/* [giro 826 PO-1020] dentro il NERO VERO (opacita' >= 0,9 nel fotogramma), non nella maschera di parete: il giocatore non lo vede, qualunque sia la causa */
   if ((arco || continuo711(v)) && s.d <= 1.5 * passo + 0.5) return 'velocita';
   return 'vero-scoperto';
 };
@@ -276,11 +278,13 @@ console.log(`\n=== ${fonti.length} salti ATTRIBUITI su ${visti} fotogrammi VISTI
 if (!visti) console.log('  ⚠️  il varco non ha guardato nessun fotogramma: la misura non vale (strumenti spenti o codice non raggiunto).');
 if (fonti.length) {
   const per = {};
-  for (const f of fonti) { const k = f.src + ((f.mask || f.nascosto) ? ' [dentro lo stacco]' : ' [SCOPERTO]'); (per[k] = per[k] || []).push(f.d); }
+  for (const f of fonti) { const k = f.src + (copertoDaStacco826(f, 0, NO_G826) ? ' [dentro lo stacco]' : ' [SCOPERTO]'); (per[k] = per[k] || []).push(f.d); }
   for (const [k, ds] of Object.entries(per).sort((a, b2) => b2[1].length - a[1].length))
     console.log(`  ${String(ds.length).padStart(3)}x ${k.padEnd(30)} · da ${Math.min(...ds).toFixed(1)} a ${Math.max(...ds).toFixed(1)} u`);
-  const scoperti = fonti.filter(f => !f.mask && !f.nascosto);/* [giro 40 PO-261] nascosto = primo fotogramma dopo il campo 2D, il prima non era a schermo */
+  const scoperti = fonti.filter(f => !copertoDaStacco826(f, 0, NO_G826));/* [giro 40 PO-261] nascosto = primo fotogramma dopo il campo 2D, il prima non era a schermo */
   console.log(`\n${scoperti.length}/${fonti.length} salti avvengono SENZA stacco nero vivo: sono quelli che il giocatore vede.`);
+  { const conOp = fonti.filter(f => typeof f.op === 'number'), maschSenzaNero = fonti.filter(f => f.mask && !f.nascosto && typeof f.op === 'number' && f.op < 0.9);
+    console.log(`[giro 826] nero vero misurato su ${conOp.length}/${fonti.length} salti · dentro la maschera di parete ma a nero < 0,9: ${maschSenzaNero.length}${NO_G826 ? ' · BRACCIO ROSSO CPM_NO_G826 (maschera di prima)' : ''}`); }
 } else console.log('  nessun salto attribuito (varco vuoto: strumenti spenti o pallone continuo).');
 for (const e of errs.slice(0, 3)) console.log('  ⚠ pageerror: ' + e);
 if (TETTI825) {
