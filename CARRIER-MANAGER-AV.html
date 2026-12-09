@@ -54620,6 +54620,13 @@ function _spog861(ruolo,pg){try{const t=(typeof _CPM_TEST!=='undefined'&&_CPM_TE
 function _g556d(){return !(typeof window!=='undefined'&&window.__CPM_NO_G556);}/* [giro 556] il rosso torna anche al D532 di prima */
 const _g532=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G532);
 let _D532P=null;/* partita: un vettore condiviso (come la compensazione viva del giro 240), aggiornato con l'ora della partita (src/12) */
+/* [giro 869 · PO-1090] LA CHIOMA COTTA DEL MISTER NELL'UFFICIO USCIVA PIU' CHIARA DEL RITRATTO. La compensazione delle luci (RESA240 → uK470)
+   e' tarata sulla PELLE; la chioma cotta (cov8) la prende intera, e sotto la plafoniera e il sole dall'alto dell'ufficio usciva arancio chiaro:
+   testimone della calotta (misuraCalotta869, stessi pixel, ritratto cotto contro resa) 131,91,64 → 197,131,83, CIE76 24,2, +18 L*. Un fattore per
+   canale, per scena, sulla sola CHIOMA delle teste cotte (dove cov8 vale 1): pelle, corpo e le altre scene non cambiano (scene senza voce: 1).
+   Tarato con misura-869.mjs (rapporto 869). Rosso window.__CPM_NO_G869 (fattore 1). */
+const C869={ufficio:[0.446,0.718,0.96]};
+function _c869(chiave){try{if(typeof window!=='undefined'&&window.__CPM_NO_G869)return [1,1,1];const t=(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_C869)||null;const r=(t&&chiave==='ufficio')?t:C869[chiave];return Array.isArray(r)?r:[1,1,1];}catch(_e){return [1,1,1];}}
 function _d532(chiave,tod){try{const t=(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_D532)||null;if(!_g532())return [1,1,1];const r=(t&&t[chiave])||D532[chiave];if(Array.isArray(r))return r;if(r&&typeof r==='object')return r[tod]||r.night||[1,1,1];return [1,1,1];}catch(_e){return [1,1,1];}}
 function d532Partita(tod){try{if(typeof THREE==='undefined')return;if(!_D532P)_D532P=new THREE.Vector3(1,1,1);const q=_d532('partita',tod);_D532P.set(q[0],q[1],q[2]);}catch(_e){}}
 const _U556={value:1};/* [giro 556] interruttore condiviso (1 = correzione accesa; il rosso lo mette a 0 alla creazione del materiale; la sonda lo commuta sulla stessa pagina) */
@@ -54627,10 +54634,10 @@ function _materiale470(base,U,av){const S=TESTE470,T=THREE,gia=S.fatti.get(base)
   const pg=U.rit.pe,tg=[_lin470(pg[0]),_lin470(pg[1]),_lin470(pg[2])],u225=sotto.userData&&sotto.userData.u225,bs=[203,133,109],fb=(sotto.userData&&sotto.userData.lin240===false)?(v=>v/255):_lin470;
   const pm=u225?[fb(bs[0])*u225.x,fb(bs[1])*u225.y,fb(bs[2])*u225.z]:tg,K=new T.Vector3(pm[0]/Math.max(tg[0],1e-3),pm[1]/Math.max(tg[1],1e-3),pm[2]/Math.max(tg[2],1e-3));S.fatti.get(c).K=K;
   let mk496=null;if(_v496x('C')&&U.rit&&U.rit.cotta&&U.rit.cotta.cov8){const R=U.rit;if(!R.mk496){const t=new T.DataTexture(R.cotta.cov8,S.S,S.S,T.LuminanceFormat,T.UnsignedByteType);t.flipY=false;t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;R.mk496=t;}mk496=R.mk496;}
-  const d532v=(sotto.userData&&sotto.userData.auto240)?(_D532P||(d532Partita('night'),_D532P)):(()=>{const sc=(av&&av.userData&&av.userData.scena240)||'',q=(sc==='spogliatoio'&&_g861())?_spog861(av.userData.chi240&&av.userData.chi240.ruolo,pg):_d532(sc);return new T.Vector3(q[0],q[1],q[2]);})();/* [giro 861] spogliatoio: fattore per viso (vedi SPOG861) */S.fatti.get(c).d532=d532v;/* [giro 532] */
+  const d532v=(sotto.userData&&sotto.userData.auto240)?(_D532P||(d532Partita('night'),_D532P)):(()=>{const sc=(av&&av.userData&&av.userData.scena240)||'',q=(sc==='spogliatoio'&&_g861())?_spog861(av.userData.chi240&&av.userData.chi240.ruolo,pg):_d532(sc);return new T.Vector3(q[0],q[1],q[2]);})();/* [giro 861] spogliatoio: fattore per viso (vedi SPOG861) */S.fatti.get(c).d532=d532v;/* [giro 532] */const c869v=(()=>{const q=_c869((av&&av.userData&&av.userData.scena240)||'');return new T.Vector3(q[0],q[1],q[2]);})();/* [giro 869] */
   const prima=sotto.onBeforeCompile,chiave=sotto.customProgramCacheKey?sotto.customProgramCacheKey():'';c.map=U.tex;const g556=true;_U556.value=(typeof window!=='undefined'&&window.__CPM_NO_G556)?0:1;if(c.color)c.color.set(0xffffff);
-  c.onBeforeCompile=(sh,r)=>{try{if(prima)prima.call(sotto,sh,r);}catch(_e){}sh.uniforms.uK470={value:K};sh.uniforms.uResa470=sh.uniforms.uResa240||{value:new T.Vector3(1,1,1)};sh.uniforms.uD532={value:d532v};if(mk496)sh.uniforms.uMk532={value:mk496};
-    sh.fragmentShader='uniform vec3 uK470;\nuniform vec3 uResa470;\nuniform vec3 uD532;\n'+(mk496?'uniform sampler2D uMk532;\n':'')+sh.fragmentShader.replace('#include <color_fragment>','{vec3 t470=texture2D(map,vUv).rgb;diffuseColor.rgb=pow(t470,vec3(2.2))*uK470*uResa470*'+(mk496?'mix(uD532,vec3(1.0),texture2D(uMk532,vUv).r)':'uD532')+';diffuseColor.a=1.0;}\n#include <color_fragment>');
+  c.onBeforeCompile=(sh,r)=>{try{if(prima)prima.call(sotto,sh,r);}catch(_e){}sh.uniforms.uK470={value:K};sh.uniforms.uResa470=sh.uniforms.uResa240||{value:new T.Vector3(1,1,1)};sh.uniforms.uD532={value:d532v};if(mk496)sh.uniforms.uMk532={value:mk496};sh.uniforms.uC869={value:c869v};
+    sh.fragmentShader='uniform vec3 uK470;\nuniform vec3 uResa470;\nuniform vec3 uD532;\nuniform vec3 uC869;\n'+(mk496?'uniform sampler2D uMk532;\n':'')+sh.fragmentShader.replace('#include <color_fragment>','{vec3 t470=texture2D(map,vUv).rgb;diffuseColor.rgb=pow(t470,vec3(2.2))*uK470*uResa470*'+(mk496?'mix(uD532,uC869,texture2D(uMk532,vUv).r)':'uD532')+';diffuseColor.a=1.0;}\n#include <color_fragment>');
     /* [giro 496 · PO-713] IL VELO SUI CAPELLI SCURI. Misurato (misura-496-capelli.mjs): l'albedo della chioma a luce piatta e' gia' piu' scuro
        della figurina (×0,76), ma sotto le luci del giorno la chioma esce ×1,83: un velo ADDITIVO di +16-20 di luminanza, la speculare del
        materiale della pelle, che su un capello scuro domina e lo fa «marrone». Dove la cottura dice chioma (cov8, la stessa copertura)
@@ -55316,6 +55323,34 @@ function misuraPelle240(scena,renderer,scene,camera){try{if(typeof window==='und
   for(const o of veli)o.visible=true;
   out.maschera={stato:_MASC240.stato,capelli:_MASC240.cap};
   if(camera)renderer.render(scene,camera);(W.esiti=W.esiti||[]).push(out);}catch(_e){try{if(window.__CPM_G240W)window.__CPM_G240W.errore=String(_e&&_e.message||_e);}catch(_e2){}}}
+/* [giro 869 · PO-1090] TESTIMONE DELLA CALOTTA (sola lettura, solo con window.__CPM_G869W={chiedi:true}). Il metro di pelle-240 (giro 532:
+   stessa camera, stessi pixel, ritratto cotto contro resa) portato sui CAPELLI: primo piano dall'alto-davanti sulla sommita' della testa;
+   i pixel della chioma sono quelli dove la maschera della chioma cotta (cov8, mk496) vale piu' di meta'. r.rif = mediana del ritratto su
+   quei pixel (trama cotta senza luci), r.reso = mediana della resa con le luci della scena, r.px = quanti pixel. */
+function misuraCalotta869(av,renderer,scene,camera){try{if(typeof window==='undefined'||typeof THREE==='undefined'||!av||!renderer)return;const W=window.__CPM_G869W;if(!W||!W.chiedi)return;W.chiedi=false;
+  const T=THREE,U=av.userData&&av.userData.testa470,S=TESTE470,r={pronta:!!(U&&U.pronta&&U.tex),px:0,rif:null,reso:null};
+  const mk=U&&U.rit&&U.rit.mk496;r.maschera=!!mk;if(!r.pronta||!mk){(W.esiti=W.esiti||[]).push(r);return;}
+  let head=null,neck=null;const ms=[];av.traverse(o=>{if(o.isBone){if(o.name==='head'&&!head)head=o;else if(o.name==='neck_01'&&!neck)neck=o;}if(o.isSkinnedMesh&&o.visible)ms.push(o);});if(!head){(W.esiti=W.esiti||[]).push(r);return;}
+  av.updateMatrixWorld(true);const hp=new T.Vector3(),np=new T.Vector3(),su=new T.Vector3(0,1,0),fwd=new T.Vector3(0,0,1);head.getWorldPosition(hp);
+  if(neck){neck.getWorldPosition(np);su.copy(hp).sub(np);if(su.lengthSq()>1e-6)su.normalize();else su.set(0,1,0);}
+  fwd.set(0,0,1).applyQuaternion(av.getWorldQuaternion(new T.Quaternion()));fwd.addScaledVector(su,-fwd.dot(su));if(fwd.lengthSq()<1e-6)fwd.set(0,0,1);fwd.normalize();
+  const gl=renderer.getContext(),Wd=gl.drawingBufferWidth,Hd=gl.drawingBufferHeight,cam2=new T.PerspectiveCamera(30,Wd/Math.max(1,Hd),0.03,80);
+  const mira=hp.clone().addScaledVector(su,0.16);cam2.up.copy(fwd).multiplyScalar(-1);cam2.position.copy(mira).addScaledVector(su,0.62).addScaledVector(fwd,0.18);cam2.lookAt(mira);cam2.updateMatrixWorld(true);
+  const R=Math.max(4,Math.min(Math.floor((Math.min(Wd,Hd)-2)/2),Math.round(Hd*0.45))),n=2*R+1,x0=Math.round(Wd/2)-R,y0=Math.round(Hd/2)-R,leggi=()=>{const b=new Uint8Array(n*n*4);gl.readPixels(x0,y0,n,n,gl.RGBA,gl.UNSIGNED_BYTE,b);return b;};
+  const vic=[];scene.traverseVisible(o=>{if(o.isMesh&&!o.isSkinnedMesh){let x=o,mio=false;for(let k=0;x&&k<20;x=x.parent,k++)if(x===av){mio=true;break;}if(!mio){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const c=o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld);if(c.distanceTo(hp)<0.6){o.visible=false;vic.push(o);}}}});
+  renderer.render(scene,cam2);const px=leggi();for(const o of vic)o.visible=true;
+  const tmp=[],sw=[],oe=renderer.outputEncoding,ac=renderer.autoClear,cc=renderer.getClearColor(new T.Color()),ca=renderer.getClearAlpha(),tm=renderer.toneMapping;
+  const verde=new T.MeshBasicMaterial({color:0x00ff00,skinning:true,toneMapped:false,fog:false}),rit=new T.MeshBasicMaterial({map:U.tex,skinning:true,toneMapped:false,fog:false}),cop=new T.MeshBasicMaterial({map:mk,skinning:true,toneMapped:false,fog:false});tmp.push(verde,rit,cop);
+  const con=(mt)=>{for(const m of ms){const a=Array.isArray(m.material)?m.material:[m.material];sw.push([m,m.material]);const nx=a.map(x=>{const f=x&&S.fatti&&S.fatti.get(x);return (f&&f.K)?mt:verde;});m.material=Array.isArray(m.material)?nx:nx[0];}};
+  const via=()=>{while(sw.length){const [m,mt]=sw.pop();m.material=mt;}};
+  let p2,p3;try{renderer.outputEncoding=T.LinearEncoding;renderer.toneMapping=T.NoToneMapping;renderer.setClearColor(0x00ff00,1);renderer.autoClear=false;
+    con(rit);renderer.clear(true,true,true);for(const m of ms)renderer.render(m,cam2);p2=leggi();via();
+    con(cop);renderer.clear(true,true,true);for(const m of ms)renderer.render(m,cam2);p3=leggi();via();
+  }finally{via();renderer.outputEncoding=oe;renderer.toneMapping=tm;renderer.autoClear=ac;renderer.setClearColor(cc,ca);for(const t of tmp)t.dispose();}
+  const a=[[],[],[]],b=[[],[],[]];for(let i=0;i<px.length;i+=4){if(p3[i+1]>247&&p3[i]<8&&p3[i+2]<8)continue;if(p3[i]<128)continue;if(p2[i+1]>247&&p2[i]<8&&p2[i+2]<8)continue;for(let k=0;k<3;k++){a[k].push(p2[i+k]);b[k].push(px[i+k]);}}
+  const md=z=>{z.sort((x,y)=>x-y);return z[z.length>>1];};r.px=a[0].length;if(r.px>=30){r.rif=a.map(md);r.reso=b.map(md);}
+  if(W.foto){try{const fx=(buf)=>{const cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d'),im=g.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n*4;x++)im.data[y*n*4+x]=(x%4===3)?255:buf[(n-1-y)*n*4+x];g.putImageData(im,0,0);return cv.toDataURL('image/png');};r.foto={resa:fx(px),ritratto:fx(p2),maschera:fx(p3)};}catch(_e){}}
+  if(camera)renderer.render(scene,camera);(W.esiti=W.esiti||[]).push(r);}catch(_e){try{if(window.__CPM_G869W)window.__CPM_G869W.errore=String(_e&&_e.message||_e);}catch(_e2){}}}
 /* misura delle DUE braccia (sola lettura, guardiano presentazione-225 e sonda misura-240): distanza fra le mani, mani e gomiti dall'asse
    del busto e dalla testa, quota delle mani sulle spalle. Unita' di mondo. */
 /* [giro 256] sola lettura per guardiano e sonda: orientazione nel mondo di omero e avambraccio (per gli scatti fra un fotogramma e l'altro) e
@@ -58884,7 +58919,7 @@ try{if(typeof window!=='undefined'&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST){w
    finestra normale. Sotto ?cpmtest=1 la scena e' spenta salvo window.__CPM_UFFICIO862 (i guardiani della carriera vedono la finestra di
    prima). Rosso window.__CPM_NO_G862 = sempre la finestra di prima. Testimone window.__CPM_UFF862. */
 const _g862=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G862);
-if(typeof RESA240!=='undefined'&&!RESA240.ufficio)RESA240.ufficio=[2.75,1.76,1.50];/* compensazione delle luci dell'ufficio per la pelle (giro 240): MISURATA col metro di pelle-240 (ufficio-862, CPM_RESA): [1,1,1] 23,3 · [2.45,1.98,1.85] 10,3 · questa 2,7 dal ritratto */
+if(typeof RESA240!=='undefined'&&!RESA240.ufficio)RESA240.ufficio=(typeof window!=='undefined'&&window.__CPM_NO_G869)?[2.75,1.76,1.50]:[2.53,1.37,1.13];/* [giro 869] col mister che alza la testa il viso prende piu' luce dall'alto: ritarata col metro di pelle-240 (ufficio-862 con CPM_RESA: 10,8 → 3,7); il rosso torna a quella del 862 *//* compensazione delle luci dell'ufficio per la pelle (giro 240): MISURATA col metro di pelle-240 (ufficio-862, CPM_RESA): [1,1,1] 23,3 · [2.45,1.98,1.85] 10,3 · questa 2,7 dal ritratto */
 const UFFICIO862_TEMI={panchina:"Panchina",fiducia:"Fiducia",rinnovo:"Rinnovo"};
 function ufficio862(tipo,dato){try{if(!_g862())return null;
   if(tipo==="mister"){const t=dato&&dato.dialogue&&dato.dialogue.ufficio;return UFFICIO862_TEMI[t]?t:null;}
@@ -58958,7 +58993,7 @@ function UfficioStage862({club=null,coachName="mister",tema="fiducia"}){
     stato.stanza=true;
     cam.position.set(0.15,1.46,3.25);const guarda=new T.Vector3(0,1.3,-0.6);cam.lookAt(guarda);
     /* ── il mister ── */
-    let corpo=null,mx=null;
+    let corpo=null,mx=null;const base869={},_hp869=new T.Vector3();
     const _pr=(typeof loadGLB==='function'&&typeof corpoCG23==='function'&&window.__CPM_GLB!==false)?loadGLB('./assets/cgtrader-review-lod1-kit-adapter.glb'):Promise.resolve(null);
     Promise.all([_pr,(typeof voltiPronti225==='function')?voltiPronti225(4000):null]).then(([pkg])=>{if(!pkg||!alive)return;
       try{const chiave=String(coachName||'mister');const sf=(typeof staff553==='function')?staff553(chiave,null):null;const m=sf&&sf.casaM;
@@ -58972,15 +59007,25 @@ function UfficioStage862({club=null,coachName="mister",tema="fiducia"}){
         if(fg)stato.figurina=true;else{try{if(ap&&typeof cgCapelli142==='function')cgCapelli142(av,ap);}catch(_e){}}
         if(av.userData.chi240)av.userData.chi240.tipo='mister';
         av.position.set(0,0,-0.62);av.rotation.y=0;scene.add(av);corpo=av;stato.corpi=1;
+        /* [giro 869 · PO-1090] la base di collo e testa PRIMA della clip: a ogni fotogramma si riparte da li' (invariante 261), poi clip, spalle e sguardo */
+        av.traverse(o=>{if(o.isBone&&(o.name==='head'||o.name==='neck_01')&&!base869[o.name])base869[o.name]={b:o,q:o.quaternion.clone()};});
         mx=new T.AnimationMixer(av);const clip=(pkg.animations||[]).find(c=>c&&c.name==='idle');
         if(clip){const a=mx.clipAction(clip);a.timeScale=0.6;a.play();stato.clip='idle';}
         stato.pronta=true;}catch(_e){try{console.warn('[CPM-862] mister',_e&&_e.message);}catch(_ee){}}});
     const clock=new T.Clock();let el=0,fot=0;const _cp=new T.Vector3();
     const tick=()=>{if(!alive)return;raf=requestAnimationFrame(tick);const dt=Math.min(0.05,clock.getDelta());el+=dt;fot++;stato.t=+el.toFixed(2);
       const k=Math.min(1,el/6),e=k*k*(3-2*k);_cp.set(0.15-0.1*e,1.46-0.02*e,3.25-0.35*e);cam.position.copy(_cp);cam.lookAt(guarda);/* un avvicinamento lento, poi ferma */
+      if(corpo){for(const k in base869)base869[k].b.quaternion.copy(base869[k].q);}/* [giro 869] collo e testa riscritti in assoluto: la correzione non si somma mai a quella del fotogramma prima */
       if(mx)mx.update(dt);
       if(corpo&&typeof _spalle146==='function'&&typeof _ossa23==='function'){try{_spalle146(_ossa23(corpo));}catch(_e){}}
+      /* [giro 869 · PO-1090 «testa bassa»] la clip idle guarda a terra (giro 564: 23-34° sotto l'orizzonte): DOPO la regola delle spalle il mister
+         alza la testa verso la camera, cioe' verso il giocatore seduto davanti alla scrivania (mira = angolo vero testa→camera). Rosso __CPM_NO_G869. */
+      if(corpo&&typeof sguardo564==='function'){try{const g869=!(typeof window!=='undefined'&&window.__CPM_NO_G869);const hb=base869.head&&base869.head.b;
+        let mira=4;if(hb){hb.getWorldPosition(_hp869);mira=Math.asin(Math.max(-1,Math.min(1,(_hp869.y-cam.position.y)/Math.max(1e-3,_hp869.distanceTo(cam.position)))))*180/Math.PI;}
+        const s0=sguardo564(corpo,corpo);if(g869&&typeof alzaTesta564==='function'){alzaTesta564(corpo,corpo,mira);alzaTesta564(corpo,corpo,mira);}/* due passi: la prima stima non e' lineare (misurato: 2,4° di scarto dopo uno) */
+        if((fot%10)===0||fot<5){const s1=sguardo564(corpo,corpo);stato.sguardo0=s0==null?null:+s0.toFixed(1);stato.sguardo=s1==null?null:+s1.toFixed(1);stato.mira869=+mira.toFixed(1);}}catch(_e){}}
       renderer.render(scene,cam);
+      try{if(corpo&&window.__CPM_G869W&&typeof misuraCalotta869==='function')misuraCalotta869(corpo,renderer,scene,cam);}catch(_e){}
       try{if(window.__CPM_G240W&&typeof misuraPelle240==='function')misuraPelle240('ufficio',renderer,scene,cam);}catch(_e){}
       if(corpo&&((fot%20)===0||fot<90)&&typeof rifaiPelle240==='function'){try{rifaiPelle240(corpo);}catch(_e){}}};
     tick();
