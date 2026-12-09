@@ -7021,3 +7021,175 @@ function ImpegnoScena863({imp,player,onFine}){
       <button data-cpm="salta863" onClick={()=>chiudi('salta')} style={{position:"absolute",top:"max(14px, env(safe-area-inset-top))",right:14,minWidth:64,minHeight:44,padding:"8px 14px",borderRadius:RAD.xl,border:"1px solid rgba(255,255,255,0.45)",background:"rgba(0,0,0,0.45)",color:"#fff",fontSize:FS.body,fontWeight:800,fontFamily:"inherit",cursor:"pointer"}}>Salta ›</button>
     </div>);
 }
+/* [giro 876 · PO-1007 «Il mister a bordo campo prima del big match», pezzo 1 di 2 (scena e compito)] Nella settimana del big match (peso della
+   partita >= 6, la stessa soglia del cartello «Big match» della pre-partita) il mister ti prende da parte al centro sportivo, vicino alla
+   panchina, e ti da' UN compito per la partita. La scena dura ~7 s di regia (avvicinamento della camera, poi ferma); sotto, le sue parole e il
+   compito; «Ricevuto, mister» chiude. Il compito resta nel salvataggio (player.compito876, campo additivo: nessun SAVE bump) e torna nella
+   pre-partita di QUELLA gara. Il pezzo 2 controllera' in partita se l'hai rispettato (campo `ver`, misurabile su gol/assist/voto della
+   matchHistory) e ne fara' l'effetto sulla fiducia: qui NON si promette e non si cambia la fiducia.
+   Il campo: lo stesso impianto di luci del campo del ritiro di giorno (giro 489), cosi' la compensazione della pelle e' quella gia' MISURATA
+   ('ritiro-day', RESA240) e non una a occhio. Il mister: corpo del pacchetto, pelle e capelli dalla sua figurina (giro 240), in TUTA del club
+   come al ritiro (decisione PO 04/12 «tuta in ritiro», giro 573), posa `idle` con la testa alzata verso di te (giro 869).
+   Sotto ?cpmtest=1 tutto spento salvo window.__CPM_BC876 (le sonde della carriera non vedono una finestra in piu'). Rosso window.__CPM_NO_G876:
+   niente compito e niente scena. Testimone window.__CPM_BC876W. */
+const _g876=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G876);
+/* la compensazione della pelle per il campo: stesse luci del ritiro di giorno, ma il mister e' a 2-3 m dalla camera col pannello frontale pieno sul
+   viso: con 'ritiro-day' il viso usciva 13,6 dal ritratto (soglia 12). MISURATA col metro di pelle-240 (bordocampo-876, CPM_RESA: rapporto 876).
+   Il rimbalzo del prato (D532) e' quello del ritiro di giorno: stesso terreno, stesse luci. */
+if(typeof RESA240!=='undefined'&&!RESA240.bordocampo876)RESA240.bordocampo876=[2.22,1.00,1.04];/* [1,1,1]x'ritiro-day' 13,6 · [2.60,1.09,1.04] 6,8 · questa 4,8 */
+if(typeof D532!=='undefined'&&!D532.bordocampo876)D532.bordocampo876=D532['ritiro-day'];
+const COMPITI876=[
+  {id:"gol",breve:"Segna almeno un gol",testo:"In queste partite servono i gol. Attacca l'area e non avere paura di calciare.",ver:{goals:1},st:"tiro"},
+  {id:"assist",breve:"Fai almeno un assist",testo:"Voglio che tu faccia giocare la squadra: cerca il compagno libero, mi serve un passaggio decisivo.",ver:{assists:1},st:"passaggio"},
+  {id:"decisivo",breve:"Segna o fai un assist",testo:"Gol o assist, non m'importa come: in questa partita devi essere decisivo.",ver:{ga:1},st:"tecnica"},
+  {id:"solido",breve:"Voto almeno 6,5",testo:"Niente numeri, niente palle perse. Gioca semplice e fammi una partita solida.",ver:{rating:6.5},st:"posizionamento"},
+  {id:"leader",breve:"Voto almeno 7",testo:"E' la partita in cui si vede chi sei. Mi aspetto una prestazione da leader.",ver:{rating:7},st:"mentalità"},
+];
+/* la settimana del big match: la gara di questa settimana (getThisWeekMatchday di CareerApp) ha peso >= 6 */
+function bigMatch876(player,md){try{if(!_g876()||!player||!md||!md.opponentId)return false;if((player.proStatus||"u18")!=="pro"||!player.club||player.injured||player.contractExpired)return false;
+  const w=(typeof calcMatchWeight==='function')?calcMatchWeight(player,md.opponentId,player.standings||[],player.week||1):1;return w>=6;}catch(_e){return false;}}
+/* il compito: deterministico sul seme di stagione+settimana+avversario (lo stesso salvataggio da' lo stesso compito), pesato sulle statistiche del
+   giocatore (un ottimo tiratore riceve piu' spesso «segna», un regista «assist»). */
+function compito876(player,md){try{if(!_g876()||!player||!md)return null;const S=player.stats||{};
+  const seme=Math.abs(hashStr((player.season||1)+"|"+(player.week||1)+"|"+(md.opponentId||md.opponentName||"x")+"|c876"));
+  const pesi=COMPITI876.map(c=>Math.max(1,(S[c.st]||50)-35));const tot=pesi.reduce((a,b)=>a+b,0);let r=(seme%10000)/10000*tot,i=0;
+  for(;i<pesi.length-1;i++){if(r<pesi[i])break;r-=pesi[i];}
+  const c=COMPITI876[i];return {s:player.season||1,w:player.week||1,oppId:md.opponentId||null,opp:md.opponentName||null,id:c.id,breve:c.breve,testo:c.testo,ver:c.ver,visto:false};}catch(_e){return null;}}
+function _scena876(){try{if(!_g876()||typeof THREE==='undefined'||typeof window==='undefined')return false;
+  if(window.__CPM_GLB===false)return false;try{if(localStorage.getItem('cpm-glb')==='0'||/[?&]glb=0\b/.test(window.location.search||''))return false;}catch(_e){}
+  return true;}catch(_e){return false;}}
+function BordoCampoStage876({club=null,coachName="mister"}){
+  const ref=React.useRef(null);
+  React.useEffect(()=>{
+    const host=ref.current;if(!host||typeof THREE==='undefined')return;
+    const T=THREE;let alive=true,raf=0;
+    let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:false});}catch(_e){return;}
+    const W=()=>host.clientWidth||360,H=()=>host.clientHeight||300;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(W(),H());
+    host.appendChild(renderer.domElement);renderer.domElement.style.cssText="position:absolute;inset:0;width:100%;height:100%;";
+    const stato={pronta:false,corpi:0,figurina:false,abito:null,clip:null,campo:false,panchina:false,t:0,fine:false};try{window.__CPM_BC876W=stato;}catch(_e){}
+    const scene=new T.Scene();scene.fog=new T.Fog(0xcfe6f7,40,160);
+    if(typeof sviluppoColore178==='function')sviluppoColore178(renderer,scene,{luce:1,nome:'bordocampo876'});
+    const cam=new T.PerspectiveCamera(36,W()/H(),0.1,400);
+    const homeHex=(club&&club.c)||"#6c1f2e",awayHex=(club&&club.c2)||"#f5f5f5";
+    const tela=(w,h,f)=>{const c=document.createElement("canvas");c.width=w;c.height=h;f(c.getContext("2d"),w,h);const t=new T.CanvasTexture(c);t.anisotropy=4;return t;};
+    const box=(w,h,d,mat,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);return m;};
+    /* ── cielo di giorno (come il ritiro) ── */
+    {const t=tela(4,256,(g)=>{const gr=g.createLinearGradient(0,0,0,256);[[0,"#2b78cc"],[0.4,"#86c0ec"],[0.5,"#dcefff"],[1,"#dcefff"]].forEach(s=>gr.addColorStop(s[0],s[1]));g.fillStyle=gr;g.fillRect(0,0,4,256);});
+      scene.add(new T.Mesh(new T.SphereGeometry(200,24,16),new T.MeshBasicMaterial({map:t,side:T.BackSide,fog:false,depthWrite:false})));}
+    /* ── il prato a strisce e la linea laterale (il giocatore sta in campo, il mister appena fuori, davanti alla panchina) ── */
+    {const t=tela(512,512,(g,w,h)=>{for(let k=0;k<8;k++){g.fillStyle=k%2?"#3f8a2c":"#48992f";g.fillRect(k*64,0,64,h);}
+        let q=12345;const rn=()=>{q=(q*1103515245+12345)>>>0;return q/4294967296;};for(let i=0;i<4000;i++){g.fillStyle=rn()<0.5?"rgba(24,58,18,0.2)":"rgba(160,210,110,0.14)";g.fillRect(rn()*w,rn()*h,1+rn()*1.5,2+rn()*3);}});
+      t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(10,10);
+      const pr=new T.Mesh(new T.PlaneGeometry(160,160),new T.MeshStandardMaterial({map:t,roughness:0.97}));pr.rotation.x=-Math.PI/2;scene.add(pr);
+      const linea=new T.Mesh(new T.PlaneGeometry(80,0.12),new T.MeshStandardMaterial({color:0xf2f6f8,roughness:0.9}));linea.rotation.x=-Math.PI/2;linea.position.set(0,0.006,0.75);scene.add(linea);stato.campo=true;}
+    /* ── la panchina: guscio trasparente, tetto curvo, sedili nel colore del club ── */
+    {const g=new T.Group();g.position.set(1.2,0,-1.9);scene.add(g);
+      const vetro=new T.MeshStandardMaterial({color:0x9fb4c4,roughness:0.15,metalness:0.1,transparent:true,opacity:0.38,depthWrite:false});
+      const telaio=new T.MeshStandardMaterial({color:0x2b2f36,roughness:0.5,metalness:0.5});
+      const dietro=new T.Mesh(new T.BoxGeometry(4.2,1.7,0.04),vetro);dietro.position.set(0,0.95,-0.55);g.add(dietro);
+      const tetto=new T.Mesh(new T.CylinderGeometry(1.25,1.25,4.2,20,1,true,-0.15,1.4),vetro);tetto.rotation.z=Math.PI/2;tetto.position.set(0,0.62,0.05);g.add(tetto);
+      [-2.1,2.1].forEach(x=>{const f=new T.Mesh(new T.BoxGeometry(0.04,1.7,1.1),vetro);f.position.set(x,0.95,0);g.add(f);const p=new T.Mesh(new T.BoxGeometry(0.06,1.85,0.06),telaio);p.position.set(x,0.93,-0.55);g.add(p);});
+      const base=new T.Mesh(new T.BoxGeometry(4.1,0.08,0.9),new T.MeshStandardMaterial({color:0x8a8f96,roughness:0.9}));base.position.set(0,0.04,-0.1);g.add(base);
+      const sedM=new T.MeshStandardMaterial({color:homeHex,roughness:0.55});
+      for(let i=0;i<6;i++){const x=-1.7+i*0.68;const s=new T.Mesh(new T.BoxGeometry(0.5,0.08,0.45),sedM);s.position.set(x,0.5,-0.22);g.add(s);const sc=new T.Mesh(new T.BoxGeometry(0.5,0.55,0.06),sedM);sc.position.set(x,0.8,-0.44);g.add(sc);
+        const gm=new T.Mesh(new T.BoxGeometry(0.06,0.46,0.06),telaio);gm.position.set(x,0.25,-0.22);g.add(gm);}
+      stato.panchina=true;}
+    /* ── la recinzione, gli alberi e la palazzina del centro sportivo sullo sfondo ── */
+    {const rete=tela(64,64,(g)=>{g.strokeStyle="rgba(60,70,60,0.9)";g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(64,64);g.moveTo(64,0);g.lineTo(0,64);g.stroke();});rete.wrapS=rete.wrapT=T.RepeatWrapping;rete.repeat.set(40,2);
+      const rec=new T.Mesh(new T.PlaneGeometry(80,2.4),new T.MeshBasicMaterial({map:rete,transparent:true,opacity:0.7,depthWrite:false}));rec.position.set(0,1.2,-7);scene.add(rec);
+      const fascia=box(80,0.5,0.05,new T.MeshStandardMaterial({color:homeHex,roughness:0.8}),0,0.25,-6.95);fascia.material.color.multiplyScalar(0.85);
+      const verde=new T.MeshStandardMaterial({color:0x2f5d2a,roughness:1}),tronco=new T.MeshStandardMaterial({color:0x5a4030,roughness:1});
+      for(let i=0;i<14;i++){const x=-26+i*4+((i*37)%5)*0.4,z=-11-((i*53)%4),h=4+((i*29)%3);const tr=new T.Mesh(new T.CylinderGeometry(0.15,0.2,1.6,6),tronco);tr.position.set(x,0.8,z);scene.add(tr);
+        const ch=new T.Mesh(new T.SphereGeometry(1.6+((i*17)%3)*0.3,10,8),verde);ch.position.set(x,1.6+h*0.45,z);ch.scale.y=1.25;scene.add(ch);}
+      const pal=box(14,4.2,5,new T.MeshStandardMaterial({color:0xe6e1d6,roughness:0.9}),-10,2.1,-16);
+      box(14.2,0.3,5.2,new T.MeshStandardMaterial({color:homeHex,roughness:0.7}),-10,4.3,-16);
+      const fin=new T.MeshStandardMaterial({color:0x6c8aa3,roughness:0.2,metalness:0.3});for(let i=0;i<5;i++)box(1.6,1.1,0.05,fin,-15.5+i*2.75,2.6,-13.47);void pal;}
+    /* ── materiale d'allenamento: coni, palloni, una sacca ── */
+    {const cono=new T.MeshStandardMaterial({color:0xf97316,roughness:0.6});
+      [[-2.6,1.6],[-3.4,0.6],[-1.8,3.2],[-4.4,2.4],[3.4,2.6],[4.6,1.2]].forEach(([x,z])=>{const c=new T.Mesh(new T.ConeGeometry(0.11,0.24,12),cono);c.position.set(x,0.12,z);scene.add(c);});
+      const pt=tela(64,32,(g)=>{g.fillStyle="#f4f4f4";g.fillRect(0,0,64,32);g.fillStyle="#1d1d1d";[[10,8],[32,16],[52,8],[22,26],[44,26]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,4.5,0,Math.PI*2);g.fill();});});
+      const pm=new T.MeshStandardMaterial({map:pt,roughness:0.5});
+      [[-1.3,0.2],[-0.9,-0.5],[2.9,0.9],[-2.2,-0.9]].forEach(([x,z])=>{const b=new T.Mesh(new T.SphereGeometry(0.11,16,12),pm);b.position.set(x,0.11,z);scene.add(b);});
+      const sac=new T.Mesh(new T.SphereGeometry(0.32,12,10),new T.MeshStandardMaterial({color:0x1f2937,roughness:0.9}));sac.scale.set(1,0.7,1);sac.position.set(-1.6,0.22,-0.9);scene.add(sac);}
+    /* ── luci: le stesse del campo del ritiro di giorno (giro 489: cielo, sole, pannello dal lato della camera) ── */
+    scene.add(new T.HemisphereLight(0xd8ecff,0x4f8038,0.85));
+    {const s1=new T.DirectionalLight(0xfff3dc,0.95);s1.position.set(18,38,26);scene.add(s1);const f=new T.DirectionalLight(0xffffff,0.75);f.position.set(2,7,30);scene.add(f);}
+    /* ── regia: il punto di vista del giocatore, in campo davanti al mister; avvicinamento di 7 s, poi ferma ── */
+    const guarda=new T.Vector3(0.55,1.2,0);cam.position.set(1.6,1.6,4.9);cam.lookAt(guarda);
+    /* ── il mister ── */
+    let corpo=null,mx=null;const base={},_hp=new T.Vector3();
+    const _pr=(typeof loadGLB==='function'&&typeof corpoCG23==='function'&&window.__CPM_GLB!==false)?loadGLB('./assets/cgtrader-review-lod1-kit-adapter.glb'):Promise.resolve(null);
+    Promise.all([_pr,(typeof voltiPronti225==='function')?voltiPronti225(4000):null]).then(([pkg])=>{if(!pkg||!alive)return;
+      try{const chiave=String(coachName||'mister');const sf=(typeof staff553==='function')?staff553(chiave,null):null;const m=sf&&sf.casaM;
+        const alt=(m&&m.h)||1.78;const av=corpoCG23(pkg,{shirt:homeHex,shorts:homeHex,socks:homeHex,altezza:alt});if(!av)return;
+        const K=(typeof kitCG489==='function')?kitCG489(new Map()):null;
+        const kitCasa=(typeof buildKit==='function')?buildKit(homeHex):{shirt:homeHex,shorts:awayHex,socks:homeHex,shoes:'#141418'};
+        try{if(K){K._applyHyperKit(av,{shirt:kitCasa.shirt||homeHex,shorts:kitCasa.shirt||homeHex,socks:kitCasa.shirt||homeHex,shoes:'#24262b',pattern:'solid'},null);const ab=K._vesti573&&K._vesti573(av,'tuta',kitCasa);stato.abito=(ab&&ab.abito)||'tuta';}}catch(_e){}
+        const ap=(m&&m.ap)||((typeof appearanceFromSeed==='function'&&typeof _slugVolto==='function')?appearanceFromSeed(hashStr('mister/'+_slugVolto(chiave))):null);
+        try{if(typeof cgCorporatura==='function')cgCorporatura(av,{girth:(ap&&ap.girth)||1});}catch(_e){}
+        const fg=(typeof figurina240==='function')?figurina240(av,chiave,'bordocampo876','mister','mister'):null;
+        if(fg)stato.figurina=true;else{try{if(ap&&typeof cgCapelli142==='function')cgCapelli142(av,ap);}catch(_e){}}
+        if(av.userData.chi240)av.userData.chi240.tipo='mister';
+        av.position.set(0,0,0);av.rotation.y=0.32;scene.add(av);corpo=av;stato.corpi=1;/* girato verso di te: il giocatore sta in campo, un poco alla sua sinistra */
+        av.traverse(o=>{if(o.isBone&&(o.name==='head'||o.name==='neck_01')&&!base[o.name])base[o.name]={b:o,q:o.quaternion.clone()};});
+        mx=new T.AnimationMixer(av);const clip=(pkg.animations||[]).find(c=>c&&c.name==='idle');
+        if(clip){const a=mx.clipAction(clip);a.timeScale=0.6;a.play();stato.clip='idle';}
+        stato.pronta=true;}catch(_e){try{console.warn('[CPM-876] mister',_e&&_e.message);}catch(_ee){}}});
+    const clock=new T.Clock();let el=0,fot=0;
+    const tick=()=>{if(!alive)return;raf=requestAnimationFrame(tick);const dt=Math.min(0.05,clock.getDelta());el+=dt;fot++;stato.t=+el.toFixed(2);
+      const k=Math.min(1,el/7),e=k*k*(3-2*k);cam.position.set(1.6-0.7*e,1.6-0.05*e,4.9-1.35*e);cam.lookAt(guarda);if(k>=1)stato.fine=true;
+      if(corpo){for(const q in base)base[q].b.quaternion.copy(base[q].q);}/* invariante 261: collo e testa si riscrivono in assoluto a ogni fotogramma */
+      if(mx)mx.update(dt);
+      if(corpo&&typeof _spalle146==='function'&&typeof _ossa23==='function'){try{_spalle146(_ossa23(corpo));}catch(_e){}}
+      if(corpo&&typeof sguardo564==='function'){try{const hb=base.head&&base.head.b;let mira=0;if(hb){hb.getWorldPosition(_hp);mira=Math.asin(Math.max(-1,Math.min(1,(_hp.y-cam.position.y)/Math.max(1e-3,_hp.distanceTo(cam.position)))))*180/Math.PI;}
+        const s0=sguardo564(corpo,corpo);if(typeof alzaTesta564==='function'){alzaTesta564(corpo,corpo,mira);alzaTesta564(corpo,corpo,mira);}
+        if((fot%10)===0||fot<5){const s1=sguardo564(corpo,corpo);stato.sguardo0=s0==null?null:+s0.toFixed(1);stato.sguardo=s1==null?null:+s1.toFixed(1);stato.mira=+mira.toFixed(1);}}catch(_e){}}
+      renderer.render(scene,cam);
+      try{if(window.__CPM_G240W&&typeof misuraPelle240==='function')misuraPelle240('bordocampo876',renderer,scene,cam);}catch(_e){}
+      if(corpo&&((fot%20)===0||fot<90)&&typeof rifaiPelle240==='function'){try{rifaiPelle240(corpo);}catch(_e){}}};
+    tick();
+    const onR=()=>{try{cam.aspect=W()/H();cam.updateProjectionMatrix();renderer.setSize(W(),H());}catch(_e){}};
+    window.addEventListener('resize',onR);let ro=null;try{if(typeof ResizeObserver!=='undefined'){ro=new ResizeObserver(onR);ro.observe(host);}}catch(_e){}
+    return()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener('resize',onR);try{if(ro)ro.disconnect();}catch(_e){}
+      try{if(mx)mx.stopAllAction();}catch(_e){}
+      try{scene.traverse(o=>{if(o.geometry)o.geometry.dispose();
+        if(o.material){const m=Array.isArray(o.material)?o.material:[o.material];m.forEach(x=>{if(x.map)x.map.dispose();x.dispose&&x.dispose();});}});}catch(_e){}
+      try{renderer.dispose();}catch(_e){}
+      try{if(renderer.domElement&&renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}catch(_e){}
+      try{if(window.__CPM_BC876W===stato)window.__CPM_BC876W=null;}catch(_e){}};
+  },[coachName]);
+  return <div ref={ref} style={{position:"absolute",inset:0,overflow:"hidden",background:"#86c0ec"}}/>;
+}
+/* la cornice: scena sopra (se possibile e non saltata), sotto le parole del mister e il compito; senza scena la stessa scheda in una Modal */
+function BordoCampo876({compito=null,club=null,coachName="mister",onOk=null}){
+  const [salta,setSalta]=React.useState(false);
+  if(!compito)return null;
+  const on=!salta&&_scena876();
+  const corpo=(
+    <div data-cpm="bordocampo876-testo">
+      <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
+        <NpcFaceCoach coachName={coachName} size={52}/>
+        <div style={{minWidth:0}}>
+          <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.2,fontWeight:FW.bold}}>Settimana del big match{compito.opp?(" · contro "+compito.opp):""}</div>
+          <div style={{fontSize:FS.body,fontWeight:FW.bold,color:TH.text}}>{coachName} ti prende da parte</div>
+        </div>
+      </div>
+      <div style={{fontSize:FS.body,color:TH.text,lineHeight:1.45,fontStyle:"italic",marginBottom:12}}>«{compito.testo}»</div>
+      <div data-cpm="bordocampo876-compito" style={{padding:"10px 12px",borderRadius:RAD.md,background:TH.surface2,border:`1px solid ${TH.border}`,marginBottom:14}}>
+        <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.2,fontWeight:FW.bold,marginBottom:3}}>Il tuo compito per la partita</div>
+        <div style={{fontSize:FS.subhead,fontWeight:FW.black,color:TH.text}}>🎯 {compito.breve}</div>
+      </div>
+      <Btn data-cpm="bordocampo876-ok" onClick={()=>{try{if(onOk)onOk();}catch(_e){}}} style={{width:"100%"}}>Ricevuto, mister</Btn>
+    </div>);
+  if(!on)return <Modal open dismissable={false} width={400} cpm="bordocampo876-modale">{corpo}</Modal>;
+  return ReactDOM.createPortal(
+    <div data-cpm="bordocampo876" style={{position:"fixed",inset:0,zIndex:9998,background:TH.bg,display:"flex",flexDirection:"column",paddingTop:"env(safe-area-inset-top)",paddingBottom:"env(safe-area-inset-bottom)"}}>
+      <div style={{position:"relative",flex:"0 0 46%",minHeight:190,overflow:"hidden"}}>
+        <BordoCampoStage876 club={club} coachName={coachName}/>
+        <div style={{position:"absolute",left:12,top:10,padding:"3px 10px",borderRadius:RAD.pill,background:"rgba(0,0,0,0.55)",color:"#fff",fontSize:FS.caption,fontWeight:FW.bold,letterSpacing:1,textTransform:"uppercase"}}>Centro sportivo · A bordo campo</div>
+        <button data-cpm="bordocampo876-salta" onClick={()=>setSalta(true)} style={{position:"absolute",right:10,top:8,minHeight:36,padding:"6px 14px",borderRadius:RAD.pill,border:"1px solid rgba(255,255,255,0.5)",background:"rgba(0,0,0,0.55)",color:"#fff",fontSize:FS.small,fontWeight:FW.bold,cursor:"pointer",fontFamily:"inherit"}}>Salta ›</button>
+      </div>
+      <div style={{flex:"1 1 auto",overflowY:"auto",padding:"14px 16px 18px",maxWidth:440,width:"100%",margin:"0 auto",boxSizing:"border-box"}}>{corpo}</div>
+    </div>,document.body);
+}

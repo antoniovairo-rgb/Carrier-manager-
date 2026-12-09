@@ -594,6 +594,7 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
   const _cs99base=_compStyle99[_compId99]||_compStyle99.LEAGUE;
   const _cs99=_compId99==="NAT"?{..._cs99base,label:(leagueName==="Nazionale"?"Competizione Nazionale":leagueName)}:_cs99base;/* [6.47.0] banner nazionale con la competizione SPECIFICA (Europeo/Mondiale/Coppa delle Nazioni) invece del generico */
   const isBigMatch=matchWeight>=6;
+  const _c876=(arguments[0]&&arguments[0].compito876)||null;/* [giro 876 · PO-1007] il compito del mister per questa gara (letto senza toccare la firma del componente) */
   const isEpic=matchWeight>=8;
   /* [23/09 POC — collaudo PO «migliora standardizza ed uniforma la grafica» sul pre-partita]
      Una sola Card come testata (competizione in una pillola col suo colore, giornata, i due stemmi, stadio,
@@ -716,6 +717,12 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
         <div style={{marginBottom:9,padding:"7px 12px",borderRadius:RAD.md,background:isEpic?"linear-gradient(135deg,#7c3aed,#2563eb)":"linear-gradient(135deg,#dc2626,#ea580c)",border:"none",textAlign:"center",boxShadow:"0 4px 24px rgba(0,0,0,0.25)"}}>
           <div style={{fontSize:isEpic?15:13,fontWeight:900,color:"#fff",letterSpacing:1}}>{isEpic?"🔥 PARTITA EPICA":"⚡ BIG MATCH"}</div>
           {matchContext&&<div style={{fontSize:FS.caption,color:"rgba(255,255,255,0.8)",marginTop:3}}>{matchContext}</div>}
+        </div>
+      )}
+      {_c876&&(
+        <div data-cpm="compito876-prepartita" style={{marginBottom:9,padding:"8px 12px",borderRadius:RAD.md,background:TH.surface2,border:`1px solid ${TH.border}`}}>
+          <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.2,fontWeight:FW.bold}}>Il compito del mister</div>
+          <div style={{fontSize:FS.body,fontWeight:FW.bold,color:TH.text,marginTop:2}}>🎯 {_c876.breve}</div>
         </div>
       )}
       {/* [7.313.0 collaudo PO «dovrebbe specificare per dare maggiore pathos che e' contro la ex squadra»]
