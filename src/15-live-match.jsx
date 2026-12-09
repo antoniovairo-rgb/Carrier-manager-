@@ -3004,11 +3004,20 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   const vis204N=useRef(0);
   const VIS204_MS=4200,VIS204_ESITO_MS=2300;/* l'esito si legge dopo che il pallone e' arrivato (rincorsa 0,6+0,85 s, volo 0,5 s nel 3D) */
   const [vis204Rev,setVis204Rev]=useState(false);
-  useEffect(()=>{if(!vis204){setVis204Rev(false);return;}setVis204Rev(false);
-    const t1=setTimeout(()=>setVis204Rev(true),VIS204_ESITO_MS);
-    const t2=setTimeout(()=>{try{chiediStacco811(520);}catch(_e){}vis204Ref.current=null;setVis204(null);},VIS204_MS);
+  useEffect(()=>{if(!vis204){setVis204Rev(false);return;}setVis204Rev(false);const _pz926=!!vis204.pun926;/* [giro 926] la punizione ha rincorsa e volo piu' lunghi: esito a 2,9 s, scena 5 s */
+    const t1=setTimeout(()=>setVis204Rev(true),_pz926?2900:VIS204_ESITO_MS);
+    const t2=setTimeout(()=>{try{chiediStacco811(520);}catch(_e){}vis204Ref.current=null;setVis204(null);},_pz926?5000:VIS204_MS);
     return()=>{clearTimeout(t1);clearTimeout(t2);};},[vis204]);// eslint-disable-line
   useEffect(()=>{if(vis204&&phase!=="playing"){vis204Ref.current=null;setVis204(null);}},[phase]);// eslint-disable-line
+  /* [giro 926 PO-1034] la scena di sola visione della PUNIZIONE del compagno: stesso stato vis204, con pun926={x,y,ty} = punto del pallone
+     (coordinate logiche del motore, avanzamento della nostra squadra) e y di arrivo del tiro. Il punto passa sempre da fuoriArea343: la
+     punizione si batte fuori dall'area disegnata anche se il fatto arrivasse da un punto dentro. */
+  const vis926Da=(t,min)=>{const _e=String(t.esito||"");const f=t.from||{x:80,y:50};let x=Math.min(99,(+f.x||80)+1.2),y=(f.y!=null&&isFinite(+f.y))?+f.y:50;
+    try{if(typeof fuoriArea343==='function'){const q=fuoriArea343(x,y);if(q&&q.sp>0){x=+q.adv;y=+q.y;}}}catch(_e){}
+    const _ty=(t.to&&t.to.y!=null)?+t.to.y:50;const _n=(vis204N.current|0);vis204N.current=_n+1;
+    return{key:1000+_n*10,side:"H",dir:_ty<48.5?-1:(_ty>51.5?1:0),high:false,scored:_e==="goal",wide:_e==="wide"||_e==="post",post:_e==="post",blocked:_e==="blocked",
+      nome:(t.chi&&t.chi.nome)||null,esito:_e,min:min|0,eroe:false,pun926:{x:+x.toFixed(1),y:+y.toFixed(1),ty:+_ty.toFixed(1)},t0:Date.now()};};
+  useEffect(()=>{if(!_CPM_TEST||typeof window==='undefined')return;window.__CPM_VIS926_FORCE=(e,x,y,ty)=>{try{const _v=vis926Da({esito:e||'saved',from:{x:(x!=null?+x:79)-1.2,y:(y!=null?+y:58)},to:{y:(ty!=null?+ty:46)},chi:{nome:"PROVA"}},clockRef.current|0);vis204Ref.current=_v;setVis204(_v);setCutFx({key:Date.now(),dur:520});return _v.pun926;}catch(_x){return false;}};},[]);// eslint-disable-line -- [giro 926] solo collaudo (?cpmtest=1)
   useEffect(()=>{if(!_CPM_TEST||typeof window==='undefined')return;window.__CPM_VIS204_FORCE=(e)=>{try{const _e=e||'saved';const _v={key:1000+(vis204N.current++)*10,side:"H",dir:1,high:false,scored:_e==="goal",wide:_e==="wide"||_e==="post",post:_e==="post",nome:"PROVA",esito:_e,min:clockRef.current|0,eroe:false,t0:Date.now()};vis204Ref.current=_v;setVis204(_v);return true;}catch(_x){return false;}};},[]);// eslint-disable-line -- [giro 204] solo collaudo (?cpmtest=1): apre la scena di sola visione con un esito dato, per foto e sonde
   /* [giro 191 PO-403 B — stacco «breve col tabellone» fra un rigore e l'altro. Rosso __CPM_NO_G191B] Al cambio di rigore (dal secondo in
      poi) lo schermo va al nero per STACCO191_MS col tabellino ✓ ✗ sopra; sotto il nero il 3D rifa' la scena (src/12, _sh191) e la
@@ -7376,6 +7385,15 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
               vis204Ref.current=_v;setVis204(_v);chiediStacco811(520);
               cpmEv("rigore249",{min:nx|0,esito:_e,nome:_v.nome});
               if(typeof window!=='undefined'&&(window.__CPM_REC||_CPM_TEST))(window.__CPM_RIG249=window.__CPM_RIG249||[]).push({min:nx|0,nome:_v.nome,esito:_e,eroe:false});}}catch(_e249){}}
+          /* [giro 926 PO-1034 — rosso window.__CPM_NO_G926] LA PUNIZIONE DIRETTA DEL COMPAGNO SI VEDE, come il suo rigore (giro 249). Se nei
+             fatti di questo battito il motore ha calciato in porta una punizione della nostra squadra con un compagno, si apre la scena di
+             sola visione del giro 204 (cronometro fermo ~5 s, nessuna scelta, nessun gol in piu': il gol l'ha gia' contato il motore). Il
+             3D (src/12, ramo pun926) la gioca DAL PUNTO DEL FALLO, fuori dall'area disegnata (fuoriArea343), con la barriera, il portiere e
+             l'esito del motore. Testimone __CPM_PUN926M: ogni punizione diretta del compagno vista qui, aperta o no e perche'. */
+          {let _t926=null;try{_t926=_evM870.find(e=>e&&e.t==='tiro'&&e.intent==='freekick'&&e.chi&&e.chi.team==='home'&&!e.chi.eroe&&e.from)||null;}catch(_e){}
+          if(_t926){const _no926=(typeof window!=='undefined'&&(window.__CPM_NO_G926||window.__CPM_NO_G204));const _ap926=brain137()&&!_no926&&!vis204Ref.current&&String(phaseRef.current)==="playing"&&!(_M._S&&_M._S.scena);
+            if(_ap926){try{const _v=vis926Da(_t926,(_t926.min!=null?_t926.min:nx)|0);vis204Ref.current=_v;setVis204(_v);setCutFx({key:Date.now(),dur:520});cpmEv("punizione926",{min:nx|0,esito:_v.esito,nome:_v.nome,x:_v.pun926.x,y:_v.pun926.y});}catch(_e926){}}
+            if(typeof window!=='undefined'&&(window.__CPM_REC||_CPM_TEST)){try{(window.__CPM_PUN926M=window.__CPM_PUN926M||[]).push({min:nx|0,nome:_t926.chi.nome||null,esito:_t926.esito,from:_t926.from,aperta:!!_ap926,perche:_ap926?null:(_no926?'rosso':vis204Ref.current?'altra-visione':String(phaseRef.current)!=="playing"?'fase':'scena')});}catch(_e){}}}}
           _specchi898(_stM870,_evM870);/* [7.898] gli specchi del motore: la stessa funzione dei sotto-tick */
           if(typeof window!=='undefined'&&window.__CPM_REC){try{const _S=(window.__CPM_SCHERMO843=window.__CPM_SCHERMO843||[]);if(_S.length<400)_S.push({min:nx,ko:kickoffRef.current|0,kick:kickRef.current|0,out:0,fermo:fermoRef.current?1:0,sp:0,pg:pendingGoalRef.current?1:0,ct:0,lib:0,hl:_inHL77?1:0,cool:bgCoolRef.current|0,ph:String(phaseRef.current),motore:1,stato:_stM870.poss.stato});}catch(_e){}}
           /* [7.879] il fatto che apre la scena: lo si prende qui, dove i fatti del motore arrivano */
@@ -12930,10 +12948,10 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
               </React.Fragment>)}
               {/* [giro 204 PO-450] la scena di sola visione del rigore gia' calciato dal motore: solo racconto, nessuna scelta */}
               {vis204&&phase==="playing"&&(<div data-cpm="visione204" style={{position:"absolute",top:0,left:0,right:0,zIndex:24,pointerEvents:"none",padding:"12px 10px",textAlign:"center",background:"linear-gradient(180deg,rgba(5,10,22,0.86),rgba(5,10,22,0))"}}>
-                <div style={{fontSize:FS.caption,letterSpacing:3,color:"#fbbf24",fontWeight:800}}>⚽ CALCIO DI RIGORE · {vis204.min|0}'</div>
+                <div style={{fontSize:FS.caption,letterSpacing:3,color:"#fbbf24",fontWeight:800}}>⚽ {vis204.pun926?"CALCIO DI PUNIZIONE":"CALCIO DI RIGORE"} · {vis204.min|0}'</div>
                 {!vis204Rev
-                  ?<div style={{fontSize:FS.small,color:"#fde68a",fontWeight:800,marginTop:7}}>{vis204.eroe?"⭐ ":""}{vis204.nome||"Un compagno"} sul dischetto…</div>
-                  :<div data-cpm="visione204-esito" style={{fontSize:FS.body,fontWeight:900,marginTop:7,color:vis204.scored?"#4ade80":"#f87171"}}>{vis204.scored?"GOOOL!":vis204.post?"PALO!":vis204.wide?"FUORI!":"PARATO!"}</div>}
+                  ?<div style={{fontSize:FS.small,color:"#fde68a",fontWeight:800,marginTop:7}}>{vis204.eroe?"⭐ ":""}{vis204.nome||"Un compagno"} {vis204.pun926?"sul pallone":"sul dischetto"}…</div>
+                  :<div data-cpm="visione204-esito" style={{fontSize:FS.body,fontWeight:900,marginTop:7,color:vis204.scored?"#4ade80":"#f87171"}}>{vis204.scored?"GOOOL!":vis204.post?"PALO!":vis204.wide?"FUORI!":(vis204.pun926&&vis204.blocked)?"BARRIERA!":"PARATO!"}</div>}
               </div>)}
               {/* [7.31.0 direttiva PO] OVERLAY CALCI DI RIGORE — tabellino broadcast ✓/✗ kick-by-kick, suspense
                   sul kicker, banner finale (passi il turno / eliminati). Il 3D sotto anima i rigori veri. */}
