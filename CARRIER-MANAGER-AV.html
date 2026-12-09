@@ -12108,6 +12108,41 @@ function legaDopoTrasferimento212(p,club,ov){
   const _tr633={id:newClub.id,sett925:{}};
   const _mondo633=(!_no633()&&lc.length>=4&&lcs===lc&&_lgEffAT!==_lgMio633&&typeof calcWorldStandings==='function')?calcWorldStandings(_lgEffAT,p.season||1,currentWeek,ov||{},_tr633):null;
   const _pass633=newCalendarFull.filter(e=>!e.type&&e.week<currentWeek).sort((x,y)=>(x.matchday||0)-(y.matchday||0));
+  /* [giro 927 · PO-1123] TUTTE LE GIORNATE PASSATE CONTRO L'AVVERSARIO DEL CALENDARIO. Il giro 925 riaccoppiava la settimana del mondo
+     solo per le giornate giocate da convocato: nelle altre il club nuovo aveva in calendario un avversario (B) e in classifica la partita
+     del mondo contro un altro (W). Ora ogni giornata passata si riaccoppia con lo stesso schema: club-W e B-X diventano club-B (il
+     risultato del calendario: quello giocato da convocato o, se no, i gol del club nel mondo) e W-X (W tiene i gol che aveva segnato al
+     club, X quelli che aveva segnato a B). La classifica si ricostruisce da zero partita per partita (resta in pari; STAB-12: si
+     riconcilia, non si azzera). Lega dispari: se B riposava riposa W; se il club riposava (B-X) riposa X e la partita club-B prende il
+     risultato del motore della giornata (giro 310), cosi' il ramo del mondo vale anche quando il club nel mondo ha riposato (prima si
+     cadeva nel ramo del motore). Il numero totale di partite giocate resta quello del mondo. Testimone window.__CPM_G927.
+     Rosso __CPM_NO_G927 (o __CPM_NO_G925) = giro 925. */
+  const _no927=typeof window!=='undefined'&&!!(window.__CPM_NO_G927||window.__CPM_NO_G925);
+  const _ids927=new Set(lcs.map(c=>c.id));
+  if(!_no927&&_mondo633&&_mondo633.length===lcs.length&&_pass633.every(e=>Array.isArray(_tr633.sett925[e.matchday])&&_ids927.has(e.opponentId)&&e.opponentId!==newClub.id)){
+    const C=newClub.id;const _R633={};const _md927=new Set(_pass633.map(e=>e.matchday));
+    const _row927=new Map(lcs.map(c=>[c.id,{...c,played:0,wins:0,draws:0,losses:0,gf:0,ga:0,gd:0,pts:0}]));
+    const _gioca927=(id,f,s)=>{const r=_row927.get(id);if(!r)return;r.played++;r.gf+=f;r.ga+=s;if(f>s){r.wins++;r.pts+=3;}else if(f===s){r.draws++;r.pts++;}else r.losses++;};
+    const _t927={giornate:_pass633.length,diverse:0,riposoB:0,riposoClub:0,convocato:0};
+    for(const w of Object.keys(_tr633.sett925))if(!_md927.has(+w))for(const m of _tr633.sett925[w]){_gioca927(m.h,m.hG,m.aG);_gioca927(m.a,m.aG,m.hG);}
+    for(const e of _pass633){
+      const sw=_tr633.sett925[e.matchday];const B=e.opponentId;
+      const cm=sw.find(m=>m.h===C||m.a===C)||null;const bm=sw.find(m=>m.h===B||m.a===B)||null;
+      const r=cm?(cm.h===C?{f:cm.hG,s:cm.aG,W:cm.a}:{f:cm.aG,s:cm.hG,W:cm.h}):null;
+      const v=_conv919[e.matchday]||(r?{won:r.f>r.s,drew:r.f===r.s,homeScore:r.f,awayScore:r.s}:(_pastR74[e.matchday]||{won:false,drew:true,homeScore:0,awayScore:0}));
+      if(_conv919[e.matchday])_t927.convocato++;
+      _R633[e.matchday]=v;const f1=v.homeScore|0,s1=v.awayScore|0;
+      _gioca927(C,f1,s1);_gioca927(B,s1,f1);
+      if(cm&&bm&&cm!==bm){const X=bm.h===B?bm.a:bm.h;const xg=bm.h===B?bm.aG:bm.hG;_gioca927(r.W,r.s,xg);_gioca927(X,xg,r.s);_t927.diverse++;}
+      else if(cm&&!bm){_t927.diverse++;_t927.riposoB++;}/* B riposava: riposa W */
+      else if(!cm&&bm){_t927.diverse++;_t927.riposoClub++;}/* il club riposava: riposa X */
+      for(const m of sw){if(m===cm||m===bm)continue;_gioca927(m.h,m.hG,m.aG);_gioca927(m.a,m.aG,m.hG);}
+    }
+    const _st927=lcs.map(c=>{const r=_row927.get(c.id);r.gd=r.gf-r.ga;return r;});
+    const _cal927=newCalendarFull.map(e=>(e.week>=currentWeek||e.type||!_R633[e.matchday])?e:{...e,played:true,result:{..._R633[e.matchday],simulated:true}});
+    try{if(typeof window!=='undefined'){window.__CPM_G633={lega:_lgEffAT,giornate:_pass633.length,fonte:'mondo'};window.__CPM_G927=_t927;}}catch(_e){}
+    return{lgEff:_lgEffAT,newClub,lcs,seed,newCalendarFull,newCalendar:_cal927,newStandings:ordinaClassifica259(_st927,(a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf),pastR:_R633,mondo633:true};
+  }
   if(_mondo633&&_mondo633.length===lcs.length&&_tr633.ris&&_tr633.ris.length===_pass633.length){
     const _R633={};_pass633.forEach((e,k)=>{const r=_tr633.ris[k];_R633[e.matchday]={won:r.f>r.s,drew:r.f===r.s,homeScore:r.f,awayScore:r.s};});
     /* [giro 919] la giornata giocata da convocato sostituisce la partita che il mondo aveva giocato quella giornata: si toglie il
