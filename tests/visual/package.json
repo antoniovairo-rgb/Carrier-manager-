@@ -233,6 +233,7 @@
     "tasti-747": "node tasti-747.mjs",
     "spogliatoio-854": "node spogliatoio-854.mjs",
     "spogliatoio-879": "node spogliatoio-879.mjs",
+    "gesti-884": "node gesti-884.mjs",
     "cerimonie": "node cerimonie-test.mjs",
     "ingresso-276": "node ingresso-276.mjs",
     "stadi-064": "node stadi-064.mjs",
