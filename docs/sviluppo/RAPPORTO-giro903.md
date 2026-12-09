@@ -53,8 +53,16 @@ Rosso: nessun tasto ricordato, 5 → 5 tocchi → **bocciato come atteso**. Riga
 ## Controlli
 
 - `check-src` IDENTICO dopo `build-src` · `test:logic` 51/51 · `save-compat` 15/15 · `typing-shortcuts` verde · `modo-903` verde+rosso.
-- Catena completa (validate-situations con live-smoke, partita-vera, replay, career-critical, sentinelle): al trenino su GitHub
-  Actions sul ramo — esito nella risposta del giro (non lo dichiaro qui prima di averlo letto).
+- **Treno su GitHub Actions** (corsa 48236103191, avviata a mano sul ramo, `tipo=trenino`, diventata mappa intera: 325 guardiani in
+  25 parti, 131 min): **285 verdi**, 0 non giudicati, 10 rossi noti + 5 noti del runner, **25 rossi «nuovi»**. Confrontati col treno
+  grande di main della stessa notte (`BLOCCO-RILASCI.json`, corsa 48202335984): **24 su 25 sono rossi anche su main** (avvio-714,
+  big-match-684, bordo-752, europa-530, festa-537, fuori-712, lotteria-191, mister-578, nazionale-155, nomi-368, pulsanti-263,
+  rassegna-202, rassegna-224, ripresa-716, riproduci-187, ritiro-489, rosa-228, salienti-243, salienti-246, spot-266, squalifica-222,
+  svincolato-264, tabellino-228, testo-grande-400). `validate-situations` (con live-smoke) **verde**, `partita-vera` **verde**.
+- L'unico rosso solo di questo ramo era **`modo-903`**: sul runner il primo conto diceva 8 tocchi invece di 5. Causa misurata nel log:
+  la SONDA premeva «Salta ingresso» 3-4 volte prima che la fase cambiasse (runner lento), non il gioco. Riparata: un tocco per schermata,
+  poi si aspetta il cambio di fase (evento, tetto 30 s). Di nuovo in locale: verde 5 → 4 / 5 → 4 / 2, rosso 5 → 5 bocciato. Rilanciato da
+  solo sul runner (vedi risposta del giro per l'esito).
 
 ## Cosa NON cambia
 

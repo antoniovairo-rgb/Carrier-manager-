@@ -72,10 +72,13 @@ async function partita(page, { scelta = 'intera', viaMemoria = false, cambia = f
       if (cambia && foto) await page.screenshot({ path: path.join(FOTO, foto.replace('.png', '-prepartita.png')) }).catch(() => {});
       const sel = scelta === 'solo' ? ['[data-cpm="solo-243"]', null] : scelta === 'salta' ? ['[data-cpm="salta-336"]', null] : ['[data-cpm="gioca-336"]', null];
       if (!await tocca(sel[0], sel[1], 'prepartita:' + scelta)) { out.err = 'tasto ' + scelta + ' assente nella pre-partita'; return out; }
-      await sleep(800); continue;
+      await page.waitForFunction(() => typeof window.__CPM_PHASE === 'function' && window.__CPM_PHASE() !== 'matchday', null, { timeout: 30000, polling: 100 }).catch(() => {}); continue;
     }
-    if (f === 'formations') { await sleep(600); if (await tocca('button', '^Ingresso in campo', 'formazioni:Ingresso in campo')) { await sleep(800); continue; } }
-    if (f === 'walkout') { if (await tocca('button', '^Salta ingresso', 'ingresso:Salta ingresso')) { await sleep(800); continue; } }
+    /* [giro 903, treno 48236103191] un tocco per schermata: dopo il tocco si ASPETTA il cambio di fase (evento, tetto 30 s), mai un tempo
+       fisso. Sul runner lento «Salta ingresso» veniva premuto 3-4 volte prima che la fase cambiasse e il conto diceva 8 invece di 5. */
+    const dopo = async () => { await page.waitForFunction((f0) => typeof window.__CPM_PHASE === 'function' && window.__CPM_PHASE() !== f0, f, { timeout: 30000, polling: 100 }).catch(() => {}); };
+    if (f === 'formations') { await sleep(600); if (await tocca('button', '^Ingresso in campo', 'formazioni:Ingresso in campo')) { await dopo(); continue; } }
+    if (f === 'walkout') { if (await tocca('button', '^Salta ingresso', 'ingresso:Salta ingresso')) { await dopo(); continue; } }
     await sleep(300);
   }
   out.modo903 = await page.evaluate(() => window.__CPM_MODO903 || null).catch(() => null);
