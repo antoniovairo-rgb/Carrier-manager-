@@ -1000,6 +1000,7 @@
     "figlio-857": "node figlio-857.mjs",
     "padre-860": "node padre-860.mjs",
     "provini-915": "node provini-915.mjs",
+    "offerte-924": "node offerte-924.mjs",
     "scelte-201": "node scelte-201.mjs && (CPM_ROSSO332=1 node scelte-201.mjs; test $? -eq 1)",
     "figurina-199": "node figurina-199.mjs",
     "rassegna-200": "node rassegna-200.mjs",
