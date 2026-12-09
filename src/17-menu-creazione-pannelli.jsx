@@ -324,6 +324,7 @@ function HomeScreen({onNew,onLoad,onDelete,onImport,slots}){
                 <Figurina tipo="giocatore" chiave={s.name} larg={33}/>
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{fontWeight:800,fontSize:FS.body,color:TH.text,marginBottom:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{s.name}</div>
+                  {s.figlioDi&&!_no857()&&<div data-cpm="figlio857-slot" style={{fontSize:FS.caption,color:TH.txAmber,fontWeight:FW.bold,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>👨‍👦 Figlio di {s.figlioDi}</div>}
                   <div style={{fontSize:FS.caption,color:TH.muted,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{s.retired?<span style={{color:"#92400e",fontWeight:700}}>🏁 Carriera conclusa · S.{s.season}</span>:(_no182nomi()?<>{s.club} · S.{s.season} W.{s.week}/38</>:<span style={{display:"flex",minWidth:0}}>{/* [giro 182 PO-378] il nome del club nello slot passa dalla funzione unica (intero → dizionario → sigla), mai coi puntini; stagione e settimana restano intere */}<NomeSquadra182 as="span" cpm="slot-club-182" team={[...CLUBS,...U18_CLUBS,...U18_CLUBS_P2].find(c=>c.n===s.club)||{n:s.club}} style={{flex:"0 1 auto",minWidth:0}}/><span style={{flex:"0 0 auto"}}>{" · S."+s.season+" W."+s.week+"/38"}</span></span>)}</div>{/* [7.258.0] uno slot ritirato non promette una settimana da giocare */}
                   <div style={{fontSize:FS.caption,color:TH.faint,marginTop:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>💾 {fmtDate(s.savedAt)}</div>
                 </div>
@@ -461,6 +462,37 @@ function famigliaDaPadre850(p,legacyScore){
       ultimoClub:ultimo,vivaioId,legacyScore:legacyScore|0,eta:p.age||null,
       ...((typeof etaPadre852==="function"&&!_no852())?{eta852:etaPadre852(p)}:{})/* [giro 852] gol e presenze del padre per eta': i giornali paragonano il figlio alla stessa eta' */},
     avi:[...((prima&&prima.avi)||[]),...((prima&&prima.padre)?[prima.padre]:[])].slice(-3)};
+}
+/* [giro 857 · PO-1083 + PO-1084 «Il figlio d'arte», pezzo 3] la famiglia si vede fuori dalla creazione. (1) «La famiglia»: una riga
+   per generazione (padre, nonno, bisnonno… da player.famiglia) coi numeri di carriera salvati all'addio, e in fondo «Tu» coi numeri
+   di oggi; sta nel Profilo (gruppo «Storia», accanto a Biografia e stagioni) e nella pagina dell'addio, accanto all'Albo d'Oro.
+   (2) «Figlio di …» sotto il nome nella figurina della Home e nella scheda del salvataggio (listSlots legge famiglia.padre.nome).
+   Nessun campo nuovo nel salvataggio: si legge solo cio' che il giro 850 scrive. Rosso __CPM_NO_G857 = com'era (niente di tutto questo). */
+function _no857(){return typeof window!=='undefined'&&!!window.__CPM_NO_G857;}
+function figlioDi857(p){if(_no857())return null;const f=p&&p.famiglia;return(f&&f.padre&&f.padre.nome)?String(f.padre.nome):null;}
+const PARENTI857=["Padre","Nonno","Bisnonno","Trisnonno"];
+function stirpe857(p){
+  if(!figlioDi857(p))return[];const f=p.famiglia;const avi=(f.avi||[]).filter(a=>a&&a.nome);
+  const out=[{...f.padre,rel:PARENTI857[0]}];
+  for(let i=avi.length-1,k=1;i>=0;i--,k++)out.push({...avi[i],rel:PARENTI857[Math.min(k,PARENTI857.length-1)]});
+  return out;
+}
+function Famiglia857({player,id}){
+  const st=stirpe857(player);if(!st.length)return null;
+  const num=(x)=>[`${x.gol|0} gol`,`${x.assist|0} assist`,`${x.presenze|0} presenze`,...(x.stagioni?[`${x.stagioni} stagioni`]:[]),...(x.trofei?[`${x.trofei} ${x.trofei===1?"trofeo":"trofei"}`]:[])].join(" · ");
+  const tu={rel:"Tu",nome:player.name||"",gol:player.totalGoals|0,assist:player.totalAssists|0,presenze:player.totalMatches|0,stagioni:(player.history||[]).length,trofei:(player.trophies||[]).length};
+  const righe=[...st.slice().reverse(),tu];
+  return(<Fisarmonica id={id} titolo={<>👨‍👦 La famiglia</>} quante={righe.length}><Card data-cpm="famiglia857" style={{borderRadius:"0 0 "+RAD.xs+"px "+RAD.xs+"px",borderTop:"none",marginBottom:9,padding:"7px 12px"}}>
+    <div style={{display:"flex",flexDirection:"column",gap:0}}>
+      {righe.map((x,i)=>(<div key={i} data-cpm={x.rel==="Tu"?"famiglia857-tu":"famiglia857-riga"} style={{padding:"6px 0",borderBottom:i<righe.length-1?"1px solid "+TH.cardBorder:"none"}}>
+        <div style={{display:"flex",alignItems:"baseline",gap:6,minWidth:0}}>
+          <span style={{fontSize:FS.caption,color:x.rel==="Tu"?TH.txGreen:TH.txAmber,fontWeight:FW.bold,textTransform:"uppercase",letterSpacing:1,flexShrink:0}}>{x.rel}</span>
+          <span style={{fontSize:FS.small,fontWeight:800,color:TH.text,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{x.nome}</span>
+        </div>
+        <div style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.45}}>{num(x)}{x.ultimoClub&&x.ultimoClub.n?" · ultimo club "+x.ultimoClub.n:""}</div>
+      </div>))}
+    </div>
+  </Card></Fisarmonica>);
 }
 function CreateScreen({onCreate,legacyBonus,onClearLegacy,onBack}){
   React.useEffect(()=>{try{if(typeof prepara233!=='function')return;const visto=(()=>{try{return localStorage.getItem('cpm-intro-seen')==='1';}catch(_e){return true;}})();if(!visto&&!(typeof _CPM_TEST!=='undefined'&&_CPM_TEST))prepara233('intro');prepara233('partita');}catch(_e){}},[]);/* [giro 233 PO-453] chi crea un calciatore sta per vedere il video iniziale e il provino: i loro corpi si chiedono qui, con la pillola d'avanzamento, mentre sceglie nome e aspetto */
@@ -1489,6 +1521,9 @@ pAwards.youngYears.map(s=><div key={"yy"+s} style={{display:"flex",alignItems:"c
           ))}
         </Card></Fisarmonica>
       )}
+
+      {/* [giro 857] la famiglia accanto all'Albo d'Oro */}
+      {!_no857()&&<Famiglia857 player={p} id="ritiro-famiglia857"/>}
 
       {/* Biography */}
       <Fisarmonica id="ritiro-biografia" titolo="📖 Biografia"><Card style={{borderRadius:"0 0 "+RAD.xs+"px "+RAD.xs+"px",borderTop:"none",marginBottom:12,padding:"7px 12px"}}>

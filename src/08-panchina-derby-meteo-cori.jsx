@@ -1034,7 +1034,7 @@ const storage={
     for(let i=0;i<SLOT_KEYS.length;i++){
       const d=await storage.load(i);
       if(d&&(d._corrupted||d._error))out.push({slot:i,corrupted:!!d._corrupted,error:!!d._error});/* [6.44.0 RC-crit] _error (storage non accessibile) trattato come _corrupted: prima cadeva nel ramo else e dereferenziava d.player.name su {_error:true} → TypeError → listSlots rigetta → boot bloccato sullo spinner */
-      else out.push(d&&d.player?{slot:i,name:d.player.name,club:d.player.club?.name||d.player.club?.n||"–",season:d.player.season||1,week:d.player.week||1,ovr:d.player.ovr||60,avatarId:d.player.avatarId||0,savedAt:d.savedAt||0,retired:!!d.player.retired}:null);/* [7.258.0] flag ritiro → badge in Home */
+      else out.push(d&&d.player?{slot:i,name:d.player.name,club:d.player.club?.name||d.player.club?.n||"–",season:d.player.season||1,week:d.player.week||1,ovr:d.player.ovr||60,avatarId:d.player.avatarId||0,savedAt:d.savedAt||0,retired:!!d.player.retired,figlioDi:(d.player.famiglia&&d.player.famiglia.padre&&d.player.famiglia.padre.nome)||null/* [giro 857] «Figlio di …» nella scheda del salvataggio */}:null);/* [7.258.0] flag ritiro → badge in Home */
     }
     return out;
   },

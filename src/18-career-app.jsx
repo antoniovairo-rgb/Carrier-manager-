@@ -9304,6 +9304,7 @@ const getThisWeekMatchday=()=>{
             <div style={{display:"flex",flexDirection:"column",gap:2,flex:"1 1 0",minWidth:0}}>
               <span style={{fontWeight:FW.bold,fontSize:FS.subhead,color:TINTE.testo,overflowWrap:"anywhere"}}>{player.name}</span>
               <span style={{fontSize:FS.small,color:TINTE.sec}}>{[player.nation,player.position||"Attaccante",(player.age||18)+" anni",_rl].filter(Boolean).join(" · ")}</span>
+              {figlioDi857(player)&&<span data-cpm="figlio857-home" style={{fontSize:FS.small,color:TINTE.oro,fontWeight:FW.bold,overflowWrap:"anywhere"}}>👨‍👦 Figlio di {figlioDi857(player)}</span>}{/* [giro 857 PO-1084] */}
             </div>
           </div>
           <div style={{display:"flex",gap:12,flexShrink:0,marginLeft:"auto"}}>
@@ -12123,6 +12124,7 @@ const getThisWeekMatchday=()=>{
               </Fisarmonica>
             );
           })()}
+          <Famiglia857 player={player} id="profilo-famiglia857"/>{/* [giro 857 PO-1083] «La famiglia»: padre e avi coi loro numeri, poi tu */}
           {/* [7.999.49 parte A] «Albo d'oro» tolto: elencava gli stessi trofei della «Bacheca trofei» */}
           {/* Timeline stagioni */}
           {(player.history||[]).length>0&&(
