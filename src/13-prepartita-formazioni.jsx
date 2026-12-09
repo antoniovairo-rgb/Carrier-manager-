@@ -652,6 +652,12 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
         {isBigMatch&&<div style={{marginTop:SP.sm}}><Badge tone={isEpic?"info":"loss"} size="sm">{isEpic?"Partita epica":"Big match"}</Badge>{matchContext&&<span style={{fontSize:FS.small,color:TH.muted,marginLeft:8}}>{matchContext}</span>}</div>}
         {exClub&&<div style={{marginTop:SP.sm,fontSize:FS.small,color:TH.txAmber,fontWeight:FW.semibold}}>Il ritorno da ex · {exClub.line}</div>}
         {padre852&&<div data-cpm="padre852" style={{marginTop:SP.sm,fontSize:FS.small,color:TH.text,lineHeight:1.45}}><strong>👨 {padre852.tribuna?"In tribuna c'è tuo padre":"Tuo padre ti scrive"}</strong> · «{padre852.consiglio}»</div>}{/* [giro 852] */}
+        {_c876&&!(typeof window!=='undefined'&&window.__CPM_NO_G881P)&&(/* [giro 881 · PO-1007] la riga del compito del giro 876 stava SOLO nella pre-partita di prima (__CPM_NO_PREMATCH23): in quella di oggi non si vedeva mai. Misurato da compito-881 (P). Rosso __CPM_NO_G881P */
+          <div data-cpm="compito876-prepartita" style={{marginTop:SP.sm,padding:`${SP.xs}px ${SP.sm}px`,borderRadius:RAD.md,background:TH.surface2,border:`1px solid ${TH.border}`,textAlign:"left"}}>
+            <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.2,fontWeight:FW.bold}}>Il compito del mister</div>
+            <div style={{fontSize:FS.small,fontWeight:FW.bold,color:TH.text,marginTop:2}}>🎯 {_c876.breve}</div>
+            {typeof _g881==='function'&&_g881()&&<div style={{fontSize:FS.caption,color:TH.muted,marginTop:2}}>Lo verifica a fine partita: se lo rispetti sale la fiducia.</div>}
+          </div>)}
         <div style={{display:"grid",gridTemplateColumns:"1fr auto 1fr",alignItems:"start",gap:SP.md,margin:_cz509?`${SP.sm}px 0 ${SP.sm}px`:`${SP.lg}px 0 ${SP.md}px`}}>
           <Squadra t={homeTeam} lato="home"/>
           <div style={{fontSize:FS.bodyLg,fontWeight:FW.black,color:TH.faint,marginTop:_cz509?14:18}}>VS</div>
@@ -723,6 +729,7 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
         <div data-cpm="compito876-prepartita" style={{marginBottom:9,padding:"8px 12px",borderRadius:RAD.md,background:TH.surface2,border:`1px solid ${TH.border}`}}>
           <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.2,fontWeight:FW.bold}}>Il compito del mister</div>
           <div style={{fontSize:FS.body,fontWeight:FW.bold,color:TH.text,marginTop:2}}>🎯 {_c876.breve}</div>
+          {typeof _g881==='function'&&_g881()&&<div style={{fontSize:FS.caption,color:TH.muted,marginTop:2}}>Lo verifica a fine partita: se lo rispetti sale la fiducia.</div>/* [giro 881] */}
         </div>
       )}
       {/* [7.313.0 collaudo PO «dovrebbe specificare per dare maggiore pathos che e' contro la ex squadra»]

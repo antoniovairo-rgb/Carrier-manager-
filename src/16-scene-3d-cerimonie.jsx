@@ -7132,6 +7132,23 @@ function compito876(player,md){try{if(!_g876()||!player||!md)return null;const S
   const pesi=COMPITI876.map(c=>Math.max(1,(S[c.st]||50)-35));const tot=pesi.reduce((a,b)=>a+b,0);let r=(seme%10000)/10000*tot,i=0;
   for(;i<pesi.length-1;i++){if(r<pesi[i])break;r-=pesi[i];}
   const c=COMPITI876[i];return {s:player.season||1,w:player.week||1,oppId:md.opponentId||null,opp:md.opponentName||null,id:c.id,breve:c.breve,testo:c.testo,ver:c.ver,visto:false};}catch(_e){return null;}}
+/* [giro 881 · PO-1007 «Il mister a bordo campo», pezzo 2 di 2] LA VERIFICA DEL COMPITO. Quando la gara del compito (stessa stagione, settimana e
+   avversario) entra nello storico, il compito si giudica sui numeri REGISTRATI di quella partita: gol, assist e voto della voce di matchHistory,
+   cioe' gli eventi della partita (scene giocate, gol del motore attribuiti all'eroe, piazzati, minuti simulati: ognuno ha la sua riga «eroe881»
+   nel libro mastro) e il voto della pagella del motore — mai il testo della cronaca. Rispettato: fiducia +4; mancato: −1 (decisione del
+   questionario: «se lo manchi cala poco»); partita non giocata (infortunio, squalifica, voto assente): nessun giudizio. Rosso window.__CPM_NO_G881. */
+const _g881=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G881);
+const FIDUCIA881={ok:4,ko:-1};
+function verifica881(c,e){try{if(!c||!e||!c.ver)return null;
+  const g=e.goals|0,a=e.assists|0,v=(e.rating==null||!(+e.rating>0))?null:Math.round(+e.rating*10)/10;
+  if(v==null||e.injured||e.svincolato||e.squalificato)return {giocata:false,ok:false,g,a,v};
+  const V=c.ver;let ok=false;
+  if(V.goals!=null)ok=g>=V.goals;else if(V.assists!=null)ok=a>=V.assists;else if(V.ga!=null)ok=(g+a)>=V.ga;else if(V.rating!=null)ok=v>=V.rating-1e-9;
+  return {giocata:true,ok,g,a,v,sim:!!e.simulated};}catch(_e){return null;}}
+function riga881(c,x){try{const n=(x.v!=null?String(x.v).replace('.',','):'—');const num=`${x.g} gol · ${x.a} assist · voto ${n}`;
+  if(!x.giocata)return `🎯 Compito del mister${c.opp?" contro "+c.opp:""}: partita non giocata, nessun giudizio.`;
+  return x.ok?`🎯 Compito rispettato${c.opp?" contro "+c.opp:""} («${c.breve}»: ${num}) — la fiducia del mister sale (+${FIDUCIA881.ok}).`
+    :`🎯 Compito mancato${c.opp?" contro "+c.opp:""} («${c.breve}»: ${num}) — il mister se lo segna (${FIDUCIA881.ko} fiducia).`;}catch(_e){return "🎯 Compito del mister giudicato.";}}
 function _scena876(){try{if(!_g876()||typeof THREE==='undefined'||typeof window==='undefined')return false;
   if(window.__CPM_GLB===false)return false;try{if(localStorage.getItem('cpm-glb')==='0'||/[?&]glb=0\b/.test(window.location.search||''))return false;}catch(_e){}
   return true;}catch(_e){return false;}}
@@ -7256,6 +7273,7 @@ function BordoCampo876({compito=null,club=null,coachName="mister",onOk=null}){
       <div data-cpm="bordocampo876-compito" style={{padding:"10px 12px",borderRadius:RAD.md,background:TH.surface2,border:`1px solid ${TH.border}`,marginBottom:14}}>
         <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.2,fontWeight:FW.bold,marginBottom:3}}>Il tuo compito per la partita</div>
         <div style={{fontSize:FS.subhead,fontWeight:FW.black,color:TH.text}}>🎯 {compito.breve}</div>
+        {_g881()&&<div data-cpm="bordocampo881-premio" style={{fontSize:FS.caption,color:TH.muted,marginTop:4}}>Se lo rispetti, la sua fiducia in te sale.</div>/* [giro 881] ora la promessa c'e': la verifica e' in partita */}
       </div>
       <Btn data-cpm="bordocampo876-ok" onClick={()=>{try{if(onOk)onOk();}catch(_e){}}} style={{width:"100%"}}>Ricevuto, mister</Btn>
     </div>);
