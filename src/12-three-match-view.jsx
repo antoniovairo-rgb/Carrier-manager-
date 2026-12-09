@@ -9435,7 +9435,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
          sr.current._celPlan393=P.celebPlan;/* [7.393.0] L'ESULTANZA SI TIENE UNA COPIA DEL PIANO. Il piano vive nello stato React e chiunque puo' azzerarlo; l'azzeramento differito del 7.392 e' in tempo d'OROLOGIO, ma l'esultanza vive in tempo di SCENA — e headless GLB-ON un secondo d'orologio compra una frazione di secondo di gioco: misurato, il piano raggiungeva il renderer per 4 fotogrammi su 47 di esultanza, e la clip non si montava mai (0%). Con la copia scattata QUI, all'armamento, nessun azzeramento esterno puo' piu' spegnere un'esultanza in corso: la copia muore con lei. *//* [7.392.0] QUANDO e' nata: serve a non ucciderla nello stesso fotogramma in cui nasce */
          if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST)){try{window.__CPM_CELDX=0;window.__CPM_CELSTEP=0;window.__CPM_CELY=0;window.__CPM_CELN=0;window.__CPM_CELPOS=null;window.__CPM_CELFR=0;window.__CPM_CELGST=0;window.__CPM_CELTS=0;window.__CPM_CELARM=0;window.__CPM_CELPREV=null;}catch(_e84){}}/* i contatori appartengono a UNA esultanza */}}
       if(goalBurstT>=0){goalBurstT+=dt;const _u=Math.min(goalBurstT/1.8,1);
-        goalBurstLight.intensity=(1-_u*_u)*2.8;goalBurstLight.position.x=goalBurstHome?AWAY_GOAL_X:HOME_GOAL_X;
+        goalBurstLight.intensity=riduciScossa909()?0:(1-_u*_u)*2.8;/* [giro 909] niente lampo di luce sullo stadio */goalBurstLight.position.x=goalBurstHome?AWAY_GOAL_X:HOME_GOAL_X;
         if(_u>=1){goalBurstLight.intensity=0;goalBurstT=-1;}}
       // ATE-1/2: arco palla BG durante "playing" — cattura destinazione 3D esatta per sync orizzontale
       {const _ba=P.bgAction;
@@ -17135,6 +17135,7 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
          millisecondi: 24 rad/ms e' rumore a frequenza di fotogramma, un ronzio e non una scossa). Riporta il giro 405 (2323e8e). */
       let _ap548=null;
       if(!(typeof window!=='undefined'&&window.__CPM_NO_G548)){
+        if(shakePow>0.01&&camera&&riduciScossa909())shakePow=0;/* [giro 909 PO-574] scossa spenta: non si somma al fotogramma disegnato */
         if(shakePow>0.01&&camera){const _s548=now/1000,_ox548=Math.sin(_s548*24)*shakePow*0.7,_oz548=Math.cos(_s548*18)*shakePow*0.7;
           sr.current._sc548r={x:_ox548,z:_oz548,p:shakePow};camera.position.x+=_ox548;camera.position.z+=_oz548;_ap548=[_ox548,_oz548];shakePow*=(1-dt*6);}
         else shakePow=0;}
