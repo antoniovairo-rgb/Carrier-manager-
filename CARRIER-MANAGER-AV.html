@@ -956,6 +956,10 @@ function datiFigurina23(tipo,chiave,nome,ruolo,col,col2,fis369){
     else if(typeof appearanceFromSeed==='function'){const ap=appearanceFromSeed(hashStr(t+"/"+sl));hh=ap.height;gg=ap.girth;}
     if(hh){cm=Math.round(165+(hh-1.82)/0.24*30);kg=Math.round(22.4*(cm/100)*(cm/100)*gg);}}catch(_e){}
     if(!(typeof window!=='undefined'&&window.__CPM_NO_G369)){const F=fis369||(eroe&&E&&E.cm?{cm:E.cm,kg:E.kg}:null);if(F&&F.cm){cm=F.cm;kg=F.kg;}}}/* [giro 369] campo salvato (o quello passato dalla creazione) */
+  /* [giro 896 · PO-799 «statura e peso sulla figurina del mister»] il mister stampa statura e peso dallo STESSO seme del suo corpo in
+     panchina (staff553: statura 1,70-1,86 da hashStr('statura553/'+slug); corporatura da appearanceFromSeed(hashStr('mister/'+slug)).girth).
+     Peso = la formula dei giocatori. Nessun campo salvato. Rosso __CPM_NO_G896. */
+  if(t==="mister"&&!(typeof window!=='undefined'&&window.__CPM_NO_G896)){try{if(typeof appearanceFromSeed==='function'){const hh=1.70+(hashStr('statura553/'+sl)%17)/100;const gg=appearanceFromSeed(hashStr('mister/'+sl)).girth;cm=Math.round(hh*100);kg=Math.round(22.4*(cm/100)*(cm/100)*gg);}}catch(_e){}}
   /* in partita: compagni nei colori di casa, avversari nei colori dell'avversario (maglie in campo, `__CPM_PARTITA23`) */
   const PT=(typeof window!=='undefined'&&window.__CPM_PARTITA23)||null;const sq=PT?(t==="avversario"?PT.avv:(t==="giocatore"?PT.casa:null)):null;
   return {eroe,nome:nomeP,cognome,ruolo:ruolo||(eroe?E.ruolo:null)||_MESTIERE23[t]||(t==="avversario"?"Avversario":null),cm,kg,
