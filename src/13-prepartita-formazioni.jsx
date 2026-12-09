@@ -438,6 +438,7 @@ function PressScreen({report,matchResult,onClose}){
             <div style={{fontSize:FS.caption,color:TH.brandText,fontWeight:700,letterSpacing:2}}>RASSEGNA STAMPA</div>
             <div style={{fontSize:FS.bodyLg,fontWeight:900,color:TH.text}}>Post-Partita</div>
             {report.memoriaTag&&<div style={{fontSize:FS.caption,color:TH.accentText,marginTop:2}}>{report.memoriaTag}</div>}
+            {report.paragone852&&<div data-cpm="paragone852" style={{fontSize:FS.caption,color:TH.text,marginTop:2}}>{report.paragone852}</div>}{/* [giro 852] */}
           </div>
           <div style={{textAlign:"center"}}>
             <div style={{fontSize:FS.h}}>{won?"🏆":drew?"🤝":"📉"}</div>
@@ -574,7 +575,7 @@ function flagColsOf(nat){const code=_flagCode(nat);return (code&&_FLAG_COLS[code
 function _flagCode(f){if(!f)return null;let ri="",tg="";for(const ch of String(f)){const c=ch.codePointAt(0);if(c>=0x1F1E6&&c<=0x1F1FF)ri+=String.fromCharCode(c-0x1F1E6+65);else if(c>=0xE0061&&c<=0xE007A)tg+=String.fromCharCode(c-0xE0061+97);}
   if(ri.length>=2)return ri.slice(0,2);if(tg)return tg.toUpperCase();return null;}
 function leagueFlagBg(nat){const code=_flagCode(nat);return (code&&_FLAG_BG[code])||null;}
-function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,league,onContinue,onSkip,scoutReport,scoutLoading,onShowScout,matchWeight=1,matchContext,weatherObj=null,kickoffHour=null,onBack=null,onSimulate=null,roundLabel=null,exClub=null,mySide=null,onSolo243=null}){/* [giro 243 PO-508] onSolo243: «Gioca solo i momenti salienti» da titolare in ogni gara (LiveMatch decide quando) *//* [7.999.49 parte A] mySide: quale delle due e' la squadra del giocatore *//* [7.313.0] exClub: l'avversario e' una EX squadra dell'eroe *//* [7.32.7 collaudo PO] roundLabel: giornata/turno della competizione *//* [7.14.0 collaudo PO «non posso simulare!»] onSimulate: le gare di NAZIONALE entrate dal CTA finivano su questa schermata SENZA uscita né Simula (6.80 vieta l'abbandono) → ora il bottone c'è qui *//* [6.77.0 collaudo PO] onBack: ritorno alla dashboard in caso di cambio idea (prima solo ESC da desktop) */
+function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,league,onContinue,onSkip,scoutReport,scoutLoading,onShowScout,matchWeight=1,matchContext,weatherObj=null,kickoffHour=null,onBack=null,onSimulate=null,roundLabel=null,exClub=null,mySide=null,onSolo243=null,padre852=null}){/* [giro 852] padre852: {nome,consiglio,tribuna} il consiglio del padre nei momenti chiave *//* [giro 243 PO-508] onSolo243: «Gioca solo i momenti salienti» da titolare in ogni gara (LiveMatch decide quando) *//* [7.999.49 parte A] mySide: quale delle due e' la squadra del giocatore *//* [7.313.0] exClub: l'avversario e' una EX squadra dell'eroe *//* [7.32.7 collaudo PO] roundLabel: giornata/turno della competizione *//* [7.14.0 collaudo PO «non posso simulare!»] onSimulate: le gare di NAZIONALE entrate dal CTA finivano su questa schermata SENZA uscita né Simula (6.80 vieta l'abbandono) → ora il bottone c'è qui *//* [6.77.0 collaudo PO] onBack: ritorno alla dashboard in caso di cambio idea (prima solo ESC da desktop) */
   /* [6.3.3 BUG-WX] meteo/orario REALI (seedati) della partita, passati da LiveMatch → niente più valori
      casuali che cambiavano entrando in campo e a ogni reload. Fallback ai vecchi pick() se assenti. */
   const _wDisp60=(typeof weatherNightDisp==="function")?weatherNightDisp(weatherObj,(kickoffHour!=null&&kickoffHour>=21)):weatherObj;/* [7.260.0] pre-partita coerente con la scena notturna */
@@ -649,6 +650,7 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
         </div>
         {isBigMatch&&<div style={{marginTop:SP.sm}}><Badge tone={isEpic?"info":"loss"} size="sm">{isEpic?"Partita epica":"Big match"}</Badge>{matchContext&&<span style={{fontSize:FS.small,color:TH.muted,marginLeft:8}}>{matchContext}</span>}</div>}
         {exClub&&<div style={{marginTop:SP.sm,fontSize:FS.small,color:TH.txAmber,fontWeight:FW.semibold}}>Il ritorno da ex · {exClub.line}</div>}
+        {padre852&&<div data-cpm="padre852" style={{marginTop:SP.sm,fontSize:FS.small,color:TH.text,lineHeight:1.45}}><strong>👨 {padre852.tribuna?"In tribuna c'è tuo padre":"Tuo padre ti scrive"}</strong> · «{padre852.consiglio}»</div>}{/* [giro 852] */}
         <div style={{display:"grid",gridTemplateColumns:"1fr auto 1fr",alignItems:"start",gap:SP.md,margin:_cz509?`${SP.sm}px 0 ${SP.sm}px`:`${SP.lg}px 0 ${SP.md}px`}}>
           <Squadra t={homeTeam} lato="home"/>
           <div style={{fontSize:FS.bodyLg,fontWeight:FW.black,color:TH.faint,marginTop:_cz509?14:18}}>VS</div>

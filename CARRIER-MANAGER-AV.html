@@ -816,6 +816,8 @@ function voltoEroeId23(){const E=_eroe23();if(!E)return null;if(E.volto)return E
 function voltoId23(tipo,chiave,salto){
   const I=VOLTI23.idx;if(!I)return null;
   const sl=_slugVolto(chiave);const t=tipo||"giocatore";
+  if(t==="padre"){/* [giro 860 · PO-1087] il padre del figlio d'arte porta il volto che aveva da eroe (famiglia.padre.voltoEroe): chiave «volto-N» */
+    if(typeof window!=='undefined'&&window.__CPM_NO_G860)return null;const m=/^volto-(\d+)$/.exec(sl);return m?+m[1]:null;}
   if(t==="giocatore"){const E=_eroe23();
     if(/^avatar-\d+$/.test(sl)){const c=candidatiEroe23(+sl.slice(7));return c.length?c[0]:null;}
     if(/^eroe(-|$)/.test(sl)||(E&&E.nome&&sl===_slugVolto(E.nome)))return voltoEroeId23();}
@@ -9477,7 +9479,7 @@ const storage={
     for(let i=0;i<SLOT_KEYS.length;i++){
       const d=await storage.load(i);
       if(d&&(d._corrupted||d._error))out.push({slot:i,corrupted:!!d._corrupted,error:!!d._error});/* [6.44.0 RC-crit] _error (storage non accessibile) trattato come _corrupted: prima cadeva nel ramo else e dereferenziava d.player.name su {_error:true} → TypeError → listSlots rigetta → boot bloccato sullo spinner */
-      else out.push(d&&d.player?{slot:i,name:d.player.name,club:d.player.club?.name||d.player.club?.n||"–",season:d.player.season||1,week:d.player.week||1,ovr:d.player.ovr||60,avatarId:d.player.avatarId||0,savedAt:d.savedAt||0,retired:!!d.player.retired}:null);/* [7.258.0] flag ritiro → badge in Home */
+      else out.push(d&&d.player?{slot:i,name:d.player.name,club:d.player.club?.name||d.player.club?.n||"–",season:d.player.season||1,week:d.player.week||1,ovr:d.player.ovr||60,avatarId:d.player.avatarId||0,savedAt:d.savedAt||0,retired:!!d.player.retired,figlioDi:(d.player.famiglia&&d.player.famiglia.padre&&d.player.famiglia.padre.nome)||null/* [giro 857] «Figlio di …» nella scheda del salvataggio */}:null);/* [7.258.0] flag ritiro → badge in Home */
     }
     return out;
   },
@@ -10718,6 +10720,62 @@ function artClub236(txt){if(typeof txt!=="string"||(typeof window!=="undefined"&
   return t;}
 function artClub236Obj(o){if(typeof o==="string")return artClub236(o);if(Array.isArray(o))return o.map(artClub236Obj);if(o&&typeof o==="object"){const r={};for(const k in o)r[k]=artClub236Obj(o[k]);return r;}return o;}
 function artNaz94Obj(o){if(typeof o==="string")return artNaz94(o);if(Array.isArray(o))return o.map(artNaz94Obj);if(o&&typeof o==="object"){const r={};for(const k in o)r[k]=artNaz94Obj(o[k]);return r;}return o;}
+/* [giro 852 · PO-1081/PO-1082 «Il figlio d'arte», pezzo 2] I GIORNALI E IL PADRE. Dal giro 850 il figlio porta il padre nel salvataggio
+   (player.famiglia.padre). Qui: (1) i numeri del padre ALLA STESSA ETA' (padre.eta852 = [[eta,gol cumulati,presenze cumulate],...],
+   scritto all'addio da famigliaDaPadre850; i salvataggi del giro 850 senza quella tabella paragonano coi numeri di fine carriera);
+   (2) il consiglio del padre nei momenti chiave (provino, finale, Nazionale, derby, coppa europea, big match, il vecchio club del padre)
+   e (3) il padre in tribuna nelle partite importanti (stessa tabella dell'ingresso in campo, tipoIngresso206 diverso da «normale»).
+   Gol e presenze del figlio = la stessa sorgente della tabella del padre (history + stagione in corso + la partita appena giocata).
+   Rosso __CPM_NO_G852 = com'era (nessun paragone, nessun consiglio, nessun padre in tribuna). */
+function _no852(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G852;}catch(_e){return false;}}
+function padre852(player){if(_no852())return null;const f=player&&player.famiglia;return(f&&f.padre&&f.padre.nome)?f.padre:null;}
+function etaPadre852(p){/* chiamata all'addio del padre: gol e presenze cumulati per eta' (eta' della stagione s = eta' all'addio - (stagione all'addio - s)) */
+  const by={};for(const h of (p.history||[])){if(!h||h.season==null)continue;const s=h.season|0;const r=by[s]||(by[s]={g:0,m:0});r.g+=h.goals|0;r.m+=h.matches|0;}
+  const ss=Object.keys(by).map(Number).sort((a,b)=>a-b);if(!ss.length)return null;
+  const eta=(p.age|0)||null,sa=(p.season|0)||ss[ss.length-1];let g=0,m=0;const out=[];
+  for(const s of ss){g+=by[s].g;m+=by[s].m;out.push([eta?eta-(sa-s):17+(s-ss[0]),g,m]);}
+  return out;}
+function figlio852(player,extra){const h=player.history||[];let g=0,m=0;for(const x of h){if(!x)continue;g+=x.goals|0;m+=x.matches|0;}
+  if((player.seasonClosedAt|0)!==(player.season|0)){g+=player.goals|0;m+=player.matches|0;}
+  return{g:g+((extra&&extra.g)|0),m:m+((extra&&extra.m)|0)};}
+function paragonePadre852(player,extra){try{
+  const pd=padre852(player);if(!pd)return null;
+  const eta=player.age|0||17,F=figlio852(player,extra),nF=String(player.name||"").trim().split(/\s+/)[0]||"il figlio",nP=pd.nome;
+  const L=Array.isArray(pd.eta852)?pd.eta852:null;const pl=(n,a,b)=>n===1?a:b;
+  if(!L||!L.length){return{eta,figlio:F,padre:{g:pd.gol|0,m:pd.presenze|0},tipo:"carriera",
+    titolo:`Figlio d'arte: ${nF} è a ${F.g} gol, il padre ${nP} chiuse la carriera a ${pd.gol|0}`,
+    riga:`👨‍👦 Tuo padre chiuse la carriera con ${pd.gol|0} gol · tu sei a ${F.g}`};}
+  const ult=L[L.length-1];
+  if(eta>ult[0])return{eta,figlio:F,padre:{g:ult[1],m:ult[2]},tipo:"oltre",
+    titolo:`A ${eta} anni ${nP} aveva già smesso: ${nF} è a ${F.g} gol, il padre chiuse a ${ult[1]}`,
+    riga:`👨‍👦 A ${eta} anni tuo padre aveva già smesso (${ult[1]} gol) · tu sei a ${F.g}`};
+  let r=null;for(const e of L){if(e[0]<=eta)r=e;}const P=r?{g:r[1],m:r[2]}:{g:0,m:0};
+  const titolo=F.g>P.g?`Meglio del padre: a ${eta} anni ${nF} è a ${F.g} gol, ${nP} era a ${P.g}`
+    :F.g===P.g?`Come il padre: ${F.g} ${pl(F.g,"gol","gol")} a ${eta} anni, gli stessi di ${nP}`
+    :`Sulle orme del padre: a ${eta} anni ${nP} era a ${P.g} gol, ${nF} è a ${F.g}`;
+  return{eta,figlio:F,padre:P,tipo:F.g>P.g?"sopra":F.g===P.g?"pari":"sotto",titolo,
+    riga:`👨‍👦 Alla tua età (${eta} anni) tuo padre: ${P.g} gol in ${P.m} ${pl(P.m,"presenza","presenze")} · tu: ${F.g} in ${F.m}`};
+}catch(_e){return null;}}
+const CONSIGLI852={
+  provino:["Gioca semplice. Il primo pallone passalo bene, il resto viene.","Non pensare a chi guarda: pensa al prossimo movimento.","Testa alta e corri. Al provino si nota chi non si ferma mai."],
+  finale:["Le finali non si giocano, si vincono. Ma prima si gioca: il primo quarto d'ora sbaglia poco.","Ne ho giocate anche io. Respira all'inno, poi dimenticati del tabellone.","Goditela. Le finali passano in fretta, i rimpianti no."],
+  nazionale:["Quella maglia pesa. Portala come se fosse leggera.","Canta l'inno, poi pensa solo alla prima palla.","Io in Nazionale ho imparato una cosa: ogni pallone vale doppio."],
+  derby:["Nel derby vince chi resta lucido. Lascia l'adrenalina agli altri.","Non rispondere alle provocazioni: rispondi col pallone.","Il derby si ricorda per anni. Fatti ricordare per una giocata, non per un cartellino."],
+  europea:["In Europa ti puniscono al primo errore: palla facile quando sei stanco.","Queste notti le ho sognate anche io. Giocala senza paura.","Guarda dove si posizionano i loro centrali nei primi minuti."],
+  big:["Le partite grandi si vincono nei dettagli: il primo controllo, il secondo movimento.","Non cercare la giocata da copertina: arriva da sola se fai le cose giuste.","Concentrato sugli ultimi venti metri. Lì si decide."],
+  ex:["Quella è stata casa mia. Fammela salutare con un gol.","Il mio vecchio stadio ti guarda: rispetto per loro, ma niente regali.","Lì mi conoscono tutti. Adesso devono conoscere te."]};
+function visitaPadre852(player,o){try{
+  const pd=padre852(player);if(!pd)return null;o=o||{};
+  const opp=o.opp||null,oid=opp&&(opp.id||null);
+  const exP=!!(oid&&((pd.ultimoClub&&pd.ultimoClub.id===oid)||(pd.vivaioId&&pd.vivaioId===oid)));
+  const t=o.tipo||"normale";
+  const k=o.context==="trial"?"provino":exP?"ex":(t!=="normale"&&CONSIGLI852[t])?t:null;
+  if(!k)return null;
+  const L=CONSIGLI852[k];const i=Math.abs(hashStr([pd.nome,player.season|0,player.week|0,k,(player.trialStats||[]).length].join("|")))%L.length;
+  const tribuna=o.context!=="trial"&&(t!=="normale"||exP);
+  return{nome:pd.nome,chiave:k,consiglio:L[i],tribuna};
+}catch(_e){return null;}}
+if(typeof window!=='undefined'&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST){try{window.__CPM_P852={paragonePadre852,visitaPadre852,etaPadre852,figlio852};}catch(_e852){}}
 function generateLocalPressAnalysis(matchResult,playerPerf,playerCtx={}){
   const won=matchResult.won,drew=matchResult.drew,lost=!won&&!drew;
   const goals=playerPerf.goals||0,assists=playerPerf.assists||0;
@@ -10800,7 +10858,8 @@ function generateLocalPressAnalysis(matchResult,playerPerf,playerCtx={}){
       :`ALLARME ROSSO! ${club} cade ${score} — serve una scossa`);
 
   // RETE SPORT (analitico/tattico)
-  const headD=won
+  const _par852=playerCtx.paragone852||null;/* [giro 852] la testata dei numeri paragona il figlio al padre alla stessa eta' */
+  const headD=_par852?_par852.titolo:won
     ?(goals>0&&assists>0?`Dati: ${name} con ${goals}G+${assists}A — efficienza da top player per il ${club}`
       :goals>0?`Analisi: ${goals===1?'una rete':goals+' reti'} e posizionamento premiato nel ${score}`
       :`Tattica vincente: il ${club} domina e porta a casa i 3 punti vs ${opp}`)
@@ -10899,7 +10958,7 @@ function generateLocalPressAnalysis(matchResult,playerPerf,playerCtx={}){
     playerRating:{value:rating,label:ratingLabel,color:ratingColor,goals,assists},
     motm,flop:flopMsg,tacticalNote:tactNote,
     fanReactions:titleWon?["Città in festa: notte indimenticabile!","I tifosi sognano — che trionfo!"]:fanReactions,
-    quotes,trending:titleWon?`#${club.replace(/\s/g,"")}Campione🏆`:trending,memoriaTag,
+    quotes,trending:titleWon?`#${club.replace(/\s/g,"")}Campione🏆`:trending,memoriaTag,paragone852:_par852?_par852.riga:null,
     isLocal:true,
   }));
 }
@@ -14351,6 +14410,7 @@ function buildFolla129(scene,planes,o){
   const un=(rgb,dk)=>rgb.map(t=>Math.max(0,Math.min(255,Math.round(t/Math.max(0.4,dk||1)*0.94))));
   const per={};const L=[];
   const _up=new THREE.Vector3(),_v=new THREE.Vector3();
+  const _E860=(o&&o.escludi860&&o.escludi860.g)?o.escludi860:null,_e860=new THREE.Vector3();let _n860=0;if(_E860)_E860.g.updateMatrixWorld(true);/* [giro 860 · PO-1087] posti liberi attorno al padre del figlio d'arte (palco VIP) */
   for(const P of planes){
     const ob=P.obj,mesh=P.mesh;mesh.updateWorldMatrix(true,false);const wm=mesh.matrixWorld;
     const ts=ob.tierSplit,v0=P.band==="low"?0:P.band==="up"?ts:0,v1=P.band==="low"?ts:1;
@@ -14366,9 +14426,11 @@ function buildFolla129(scene,planes,o){
       const cy=st.by+st.rH*0.80,tt=((1-cy/ob.H)-v0)/(v1-v0);if(tt<0||tt>1)continue;
       sec.occ++;
       _v.set((st.x/ob.W-0.5)*P.W,(tt-0.5)*P.L,0).applyMatrix4(wm);
+      if(_E860){_e860.copy(_v);_E860.g.worldToLocal(_e860);if(Math.abs(_e860.x-_E860.x)<1.5&&_e860.z>_E860.z-2.9&&_e860.z<_E860.z+0.7){_n860++;continue;}}/* [giro 860] il posto del padre e le tre file davanti: liberi (il tifoso in piedi davanti gli copriva il viso) */
       L.push({x:_v.x,y:_v.y,z:_v.z,yaw,st,ob,r1:rr(),r2:rr(),r3:rr()});
     }
   }
+  try{if(_E860&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&typeof window!=='undefined')window.__CPM_G860=Object.assign(window.__CPM_G860||{},{liberi:_n860});}catch(_e){}
   const n=L.length;
   const iA=new Float32Array(n*4),iB=new Float32Array(n*4),iC=new Float32Array(n*4);
   const cSh=new Uint8Array(n*3),cSk=new Uint8Array(n*3),cHa=new Uint8Array(n*3),cAu=new Uint8Array(n*3);
@@ -15049,6 +15111,13 @@ function buildStadium(scene,homeHex,awayHex,stadCfg={prestige:65,style:0}){
   const _G411=!(typeof window!=='undefined'&&(window.__CPM_NO_G411||window.__CPM_NO_STADI246||window.__CPM_NO_G245));
   const _v411=_G411?{w:5.4,d:Math.max(4,Math.min(14,(endD+3)/2+0.23*endD-0.15))}:null;
   const _ovStand=addStand(0,-endZ,Math.PI, endW,endD,endH,_ovest,crowd.fill,true,false,{tiers:_tiers,roofOn:_roofFor("ovest"),gable:K46==="mattoni",varco411:_v411});   // Tribuna Ovest — casa/famiglie/VIP
+  /* [giro 860 · PO-1087] il PALCO VIP della Tribuna Ovest (campata centrale della fila alta dell'anello basso, x fra 40 e 60% della
+     tribuna): un punto sulla gradinata, nel riferimento della tribuna (il fronte guarda -z), per il padre del figlio d'arte. x locale +6:
+     dentro il palco (largo +-0,1 x endW) e fuori dal varco del tunnel (+-4,77, giro 245). Il gruppo della tribuna gira con lo stadio
+     alla ripresa (7.732): chi ci siede sopra ne e' figlio. */
+  let _vip860=null;try{if(_ovStand&&_ovStand.g&&!(typeof window!=='undefined'&&window.__CPM_NO_G860)){const nt=_tiers||2;
+    const z0=-endD/2+0.6,y0=3.0,z1=nt===1?endD*0.40:-endD*0.10,y1=nt===1?endH+0.6:endH*0.62,f=nt===1?Math.max(0.2,((_ovest&&_ovest.tierSplit)||0.62)-0.05):0.93;
+    _vip860={g:_ovStand.g,x:Math.min(6,endW*0.09),y:+(y0+f*(y1-y0)).toFixed(3),z:+(z0+f*(z1-z0)).toFixed(3),pend:Math.atan2(y1-y0,z1-z0)};}}catch(_e860){_vip860=null;}
   const _esStand=addStand(0, endZ,0,       endW,endD,endH,_est,crowd.fill,true,false,{tiers:(T&&T.asym)?1:_tiers,roofOn:_roofFor("est"),bank:K46==="borgo"});     // Tribuna Est — casa + spicchio ospiti (asym: bassa a 1 anello)
   const _sudStand=addStand(sideX, 0, Math.PI/2, sideW,(_sudH>sideH?sideD*1.15:sideD),_sudH,_sud,crowd.fill,true,false,{tiers:(T&&T.megaCurva)?1:_tiers,roofOn:_roofFor("sud"),bank:K46==="borgo"});// [5.89.1 HOTFIX] un argomento in PIÙ (sideD duplicato) scalava tutti i parametri → crowdObj arrivava come NUMERO → curva Sud BIANCA senza tifosi/bandiere in ogni partita (segnalazione PO con screenshot)   // Curva Sud (tabellone) — SOLO casa · tedesco: MURO a 1 anello
   const _nordStand=addStand(-sideX,0,-Math.PI/2, sideW,sideD,sideH,_nord,crowd.awayFill,false,true,{tiers:_tiers,roofOn:_roofFor("nord"),bank:K46==="borgo"});// Curva Nord — SOLO ospiti
@@ -15565,9 +15634,9 @@ function buildStadium(scene,homeHex,awayHex,stadCfg={prestige:65,style:0}){
     let nM=0,tri=0;scene.traverse(o=>{if(o.isMesh&&o.geometry){nM++;const g=o.geometry,c=((g.index?g.index.count:(g.attributes.position?g.attributes.position.count:0))/3);tri+=o.isInstancedMesh?c*o.count:c;}});
     const w=(window.__CPM_STADI246=window.__CPM_STADI246||{});w.kind=K46;w.tpl=(T&&T.template)||null;w.cap=_capB;w.crown=_crown46;w.meshes=nM;w.tri=Math.round(tri);w.light=lightColor;}}catch(_e){}
   let _folla129=null;
-  if(_F129&&_f129Planes.length){try{_folla129=buildFolla129(scene,_f129Planes,{dens:_F129.dens,forma:_F129.forma,isMobile:isMob,meteo:crowd.meteo23||"",capacity:_capB||null,fill:crowd.fill,awayFill:crowd.awayFill});}
+  if(_F129&&_f129Planes.length){try{_folla129=buildFolla129(scene,_f129Planes,{escludi860:(typeof stadCfg==='object'&&stadCfg.padre860&&_vip860)?_vip860:null,/* [giro 860] i posti davanti al padre restano liberi */dens:_F129.dens,forma:_F129.forma,isMobile:isMob,meteo:crowd.meteo23||"",capacity:_capB||null,fill:crowd.fill,awayFill:crowd.awayFill});}
     catch(e){try{if(typeof window!=='undefined')window.__CPM_FOLLA129_ERR=String(e&&e.message||e);}catch(_e){}}}
-  return {sud458:(_sudStand&&_sudStand.g)||null,/* [giro 458] la Curva Sud costruita: il maxischermo si misura sulla sua sagoma vera */stands127:[_ovStand.g,_esStand.g,_sudStand.g,_nordStand.g].filter(Boolean),folla129:_folla129,homeMats,awayMats,goalNet:awayGoalNet,crowdAnims,frontRows,idleMs,burstMs,curve:_curveGeo,endH,lvl:_lvl437,kind:K46,tunnel:_tun46info};// materiali per il goal pulse · redraw animati · prime file 3D (LOD1) · geometria curve per il tifo · [7.455.0] +endH/lvl: l'altezza REALE della tribuna di fondo e il livello architettonico, perche' il maxischermo si appoggi a cio' che c'e' davvero dietro invece che a una quota fissa
+  return {sud458:(_sudStand&&_sudStand.g)||null,/* [giro 458] la Curva Sud costruita: il maxischermo si misura sulla sua sagoma vera */stands127:[_ovStand.g,_esStand.g,_sudStand.g,_nordStand.g].filter(Boolean),folla129:_folla129,homeMats,awayMats,goalNet:awayGoalNet,crowdAnims,frontRows,idleMs,burstMs,curve:_curveGeo,endH,lvl:_lvl437,kind:K46,tunnel:_tun46info,vip860:_vip860};// materiali per il goal pulse · redraw animati · prime file 3D (LOD1) · geometria curve per il tifo · [7.455.0] +endH/lvl: l'altezza REALE della tribuna di fondo e il livello architettonico, perche' il maxischermo si appoggi a cio' che c'e' davvero dietro invece che a una quota fissa
 }
 
 /* ========================================
@@ -18529,7 +18598,7 @@ function ThreeMatchView(props){
        allo stadio: una sola fonte, cosi' il muretto non puo' dire una competizione diversa dal resto. */
     const _cmpLbl301=String(props.competitionLabel||club?.lg||"CAMPIONATO").toUpperCase();
     const _cmpCol301=props.competitionColor||(/coppa|cup|champions|europa|conference|continental/i.test(_cmpLbl301)?"#f5c542":/mondiale|europeo|nazional/i.test(_cmpLbl301)?"#34d399":"#d27f8c");
-    try{/* [7.732.0 — IL CAMBIO CAMPO SI VEDE: LO STADIO GIRA ALLA RIPRESA. Rosso __CPM_NO732] Collaudo PO 02/09 «non avviene il cambio campo», scelta A. Il frame di gioco e' eroe-centrico (l'eroe attacca sempre verso x 97, la camera sta sempre dietro la sua direzione d'attacco): con questa regia il cambio campo VISIBILE e' lo stadio che si scambia le curve dietro le porte — il 7.561 ruotava di 180 gradi solo la camera del flusso, e negli highlight l'eroe attaccava sempre la stessa curva. Ora TUTTO lo stadio (tribune, curve, striscioni, bandiere, tabelloni) vive in un gruppo-radice che alla ripresa ruota di 180 gradi intorno al centro: pallone, ventidue, eroe, archi e camere restano nel loro frame, la simulazione non e' toccata. */const _root732=(sr.current.stadiumRoot=sr.current.stadiumRoot||(function(){const g=new THREE.Group();g.name='stadiumRoot732';scene.add(g);return g;})());const _sc=buildStadium(_root732,sHome,sAway,{notte206:_N206,comp:{lbl:_cmpLbl301,col:_cmpCol301},prestige:club.p||club.prestige||65,style:stadiumStyle,floodColor:pal.flood,crowd:_crowdCtx,isDesktop,tpl:(function(){let _c=(_crowdCtx&&_crowdCtx.stadiumTpl)||((typeof stadiumConfigFor==="function")?stadiumConfigFor(club):null);// [5.89.0 S3] config con evoluzione/atmo dal LiveMatch
+    try{/* [7.732.0 — IL CAMBIO CAMPO SI VEDE: LO STADIO GIRA ALLA RIPRESA. Rosso __CPM_NO732] Collaudo PO 02/09 «non avviene il cambio campo», scelta A. Il frame di gioco e' eroe-centrico (l'eroe attacca sempre verso x 97, la camera sta sempre dietro la sua direzione d'attacco): con questa regia il cambio campo VISIBILE e' lo stadio che si scambia le curve dietro le porte — il 7.561 ruotava di 180 gradi solo la camera del flusso, e negli highlight l'eroe attaccava sempre la stessa curva. Ora TUTTO lo stadio (tribune, curve, striscioni, bandiere, tabelloni) vive in un gruppo-radice che alla ripresa ruota di 180 gradi intorno al centro: pallone, ventidue, eroe, archi e camere restano nel loro frame, la simulazione non e' toccata. */const _root732=(sr.current.stadiumRoot=sr.current.stadiumRoot||(function(){const g=new THREE.Group();g.name='stadiumRoot732';scene.add(g);return g;})());const _sc=buildStadium(_root732,sHome,sAway,{padre860:!!((propsRef.current||{}).padre860)&&!(typeof window!=='undefined'&&window.__CPM_NO_G860),/* [giro 860] posti liberi davanti al padre */notte206:_N206,comp:{lbl:_cmpLbl301,col:_cmpCol301},prestige:club.p||club.prestige||65,style:stadiumStyle,floodColor:pal.flood,crowd:_crowdCtx,isDesktop,tpl:(function(){let _c=(_crowdCtx&&_crowdCtx.stadiumTpl)||((typeof stadiumConfigFor==="function")?stadiumConfigFor(club):null);// [5.89.0 S3] config con evoluzione/atmo dal LiveMatch
       // [5.88.0 S2] hook di COLLAUDO template (test-only, spento nella build store): window.__CPM_STADIUM_TPL_FORCE
       if(_c&&typeof window!=="undefined"&&!window.__CPM_STORE_BUILD&&window.__CPM_STADIUM_TPL_FORCE&&STADIUM_TEMPLATES[window.__CPM_STADIUM_TPL_FORCE]){
         const _ft=STADIUM_TEMPLATES[window.__CPM_STADIUM_TPL_FORCE];
@@ -18539,7 +18608,7 @@ function ThreeMatchView(props){
          senza questo il template forzato sul provino del banco restava sempre un impianto grande, e gli stadi piccoli non si misuravano */
       if(_c&&typeof window!=="undefined"&&!window.__CPM_STORE_BUILD&&(+window.__CPM_STADIUM_CAP_FORCE>0))_c={..._c,capacity:+window.__CPM_STADIUM_CAP_FORCE};
       try{if(_c)sr.current._stad455={tpl:_c.template||null,cap:_c.capacity||null,kind:(!(typeof window!=='undefined'&&window.__CPM_NO_STADI246)&&_c.kind)||null};}catch(_e){}
-      return _c;})()});if(_sc){sr.current.crowdMats=_sc;sr.current._tun46=_sc.tunnel||null;/* [giro 46] bocca del tunnel per la camera dell'ingresso */sr.current.goalNet=_sc.goalNet;sr.current._stands127=_sc.stands127||null;/* [giro 127 PO-329] volumi delle tribune per il testimone __CPM_G127 */sr.current._curveGeo=_sc.curve||null;/* [7.185.0] geometria REALE delle curve per la scenografia tifo */}}
+      return _c;})()});if(_sc){sr.current.crowdMats=_sc;sr.current._tun46=_sc.tunnel||null;/* [giro 46] bocca del tunnel per la camera dell'ingresso */sr.current._vip860=_sc.vip860||null;/* [giro 860] il palco VIP per il padre */sr.current.goalNet=_sc.goalNet;sr.current._stands127=_sc.stands127||null;/* [giro 127 PO-329] volumi delle tribune per il testimone __CPM_G127 */sr.current._curveGeo=_sc.curve||null;/* [7.185.0] geometria REALE delle curve per la scenografia tifo */}}
     catch(e){/* [7.535.0 collaudo PO «cartelloni, striscioni, bandiere, sciarpe non ci sono più» — IL CATCH
        CHE NASCONDEVA LO STADIO ROTTO] Questo catch era VUOTO: se `buildStadium` si interrompe a metà, la
        scena resta con le parti già aggiunte (gradinate e folla: ecco perché lo stadio sembra abitato) ma
@@ -20106,6 +20175,36 @@ function ThreeMatchView(props){
         visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});
         visual.userData.chi240={nome:m.chiave,ruolo:'mister',tipo:'mister',salto:m.z|0};visual.userData.m553={chi:'premiazione',chiave:m.chiave,n:m.fg.n,h:m.h};
         _applyHyperBuild(visual,m.ap);_applyHyperKit(visual,{shirt:'#232a35',shorts:'#171b22',socks:'#12141a',shoes:'#0b0b0d'},m.ap);_vesti573(visual,'giacca',_homeKit);/* [giro 573] in premiazione in giacca, cravatta del club dell'eroe */_applyCgtraderNativeHair(visual,m.ap);return visual;}catch(_e){try{console.warn('[CPM-553] mister premiazione',_e&&_e.message);}catch(_ee){}return null;}};
+      /* [giro 860 · PO-1087 «il padre in tribuna anche nel 3D» — rosso __CPM_NO_G860] Nelle partite importanti (la stessa scelta del
+         pre-partita e degli spalti 2D del giro 852: visitaPadre852(...).tribuna) il padre del figlio d'arte siede nel palco VIP della
+         Tribuna Ovest: corpo del pacchetto dei giocatori (LOD alto: l'inquadratura e' ravvicinata) con la SUA figurina (il volto che
+         aveva da eroe, pelle e capelli come vuole pelle-240), in giacca con la cravatta del club del figlio, seduto (un fotogramma fermo
+         della clip della panchina: nessun mixer da aggiornare). Figlio del gruppo della tribuna: gira con lo stadio alla ripresa. */
+      const _padre860=(pk,anims)=>{try{const P=propsRef.current||{},V=sr.current._vip860;if(!P.padre860||!V||!V.g||!pk||!pk.scene||typeof figurinaPadre860!=='function')return null;
+        const F=figurinaPadre860(P.padre860);if(!F)return null;
+        const sitClip=((anims||pk.animations||[]).find(c=>c&&c.name==='sit-clap'))||null;if(!sitClip)return null;
+        const root=new THREE.Group(),visual=_cloneHyperVisual(pk,hashStr('padre860'));root.add(visual);visual.updateMatrixWorld(true);
+        const sk=_skeletonWorldHeight(visual),raw=new THREE.Box3().setFromObject(visual),rawH=sk.height>0.5?sk.height:Math.max(0.1,raw.max.y-raw.min.y);visual.scale.setScalar(_scalaCorpo21()*(F.h/rawH));visual.updateMatrixWorld(true);
+        visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});
+        visual.userData.chi240={nome:F.chiave,ruolo:'padre',tipo:F.tipo,salto:0};visual.userData.g860={nome:F.nome,chiave:F.chiave,n:F.fg.n,h:F.h};
+        _applyHyperBuild(visual,F.ap);_applyHyperKit(visual,{shirt:'#232a35',shorts:'#171b22',socks:'#12141a',shoes:'#0b0b0d'},F.ap);_vesti573(visual,'giacca',_homeKit);_applyCgtraderNativeHair(visual,F.ap);
+        const mx=new THREE.AnimationMixer(visual),pose=mx.clipAction(sitClip);pose.play();pose.timeScale=0;mx.setTime(0);
+        root.position.set(V.x,V.y,V.z);root.rotation.y=Math.PI;/* il fronte della tribuna guarda -z nel suo riferimento: il padre guarda il campo */V.g.add(root);root.updateMatrixWorld(true);
+        const fb=pat=>{let r=null;visual.traverse(o=>{if(!r&&o.isBone&&pat.test(o.name||''))r=o;});return r;};
+        const toeL=fb(/^(?:ball\.l_|ball_l)$/i),toeR=fb(/^(?:ball\.r_|ball_r)$/i),hips=fb(/^pelvis$/i)||fb(/hips/i),head=fb(/^head$/i);
+        const _v=new THREE.Vector3(),loc=(b)=>{b.getWorldPosition(_v);return V.g.worldToLocal(_v).y;};
+        let toeY=0,n=0;[toeL,toeR].forEach(b=>{if(b){toeY+=loc(b);n++;}});toeY=n?toeY/n:V.y;const hipY=hips?loc(hips):V.y+0.8;
+        /* gradinata in pendenza: il bacino sul gradone (0,7 sopra il punto), i piedi sul gradone davanti (piu' basso); il divario a meta' come in panchina */
+        const sedia=V.y+0.7,piedi=V.y-0.45*Math.tan(V.pend||0.6);root.position.y=V.y+((piedi-toeY)+(sedia-hipY))/2;root.updateMatrixWorld(true);
+        /* il palco: pedana e poltroncina scure sotto il padre (senza, sedeva nel vuoto: i posti davanti sono liberi, vedi buildFolla129) */
+        try{const loc3=(b)=>{b.getWorldPosition(_v);return V.g.worldToLocal(_v).clone();};const hp=hips?loc3(hips):new THREE.Vector3(V.x,V.y+0.7,V.z);
+          let fy=1e9,fz=0,nf=0;[toeL,toeR].forEach(b=>{if(b){const q=loc3(b);fy=Math.min(fy,q.y);fz+=q.z;nf++;}});if(!nf){fy=V.y;fz=hp.z-0.5;}else fz/=nf;
+          const mP=new THREE.MeshLambertMaterial({color:0x2b2f38}),mS=new THREE.MeshLambertMaterial({color:0x1d2027}),box=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.userData.palco860=1;V.g.add(o);return o;};
+          const fl=fy-0.05,sy=hp.y-0.16;box(3.2,0.12,2.6,V.x,fl-0.06,(hp.z+fz)/2-0.2,mP);
+          box(0.62,0.1,0.56,hp.x,sy,hp.z+0.04,mS);box(0.62,0.8,0.08,hp.x,sy+0.42,hp.z+0.34,mS);if(sy-fl>0.08)box(0.3,sy-fl,0.3,hp.x,(sy+fl)/2,hp.z+0.04,mS);}catch(_e){}
+        sr.current._pad860={root,visual,head,mx,F};
+        try{if(_CPM_TEST)window.__CPM_G860=Object.assign(window.__CPM_G860||{},{corpo:true,nome:F.nome,chiave:F.chiave,tipo:F.tipo,n:F.fg.n,hair:F.fg.hair||null,h:F.h});}catch(_e){}
+        return root;}catch(_e){try{console.warn('[CPM-860] padre in tribuna',_e&&_e.message);}catch(_ee){}return null;}};
       const _replaceMascotsWithHyper=(pkg,mascots)=>{
         if(!(_hyperFull||(_hyperIntro&&!(typeof window!=='undefined'&&window.__CPM_NO_BIMBI23)))||!mascots||!mascots.length)return [];
         const _clip=name=>(pkg.animations||[]).find(c=>c&&c.name===name)||null;
@@ -20231,7 +20330,7 @@ function ThreeMatchView(props){
              spento quando la formazione e' CGTrader: ora anche loro sono corpi CGTrader (LOD leggero). Rosso __CPM_NO_BIMBI23. */
           if(_hyperIntro&&!_hyperFull&&!(typeof window!=='undefined'&&window.__CPM_NO_BIMBI23)){try{const _kp=(_trioLod&&packages&&packages[2])||pkg;if(!_kp.animations||!_kp.animations.length)_kp.animations=pkg.animations;window.__CPM_HYPER_MASCOT_BUILDER=list=>_replaceMascotsWithHyper(_kp,list);const pending=window.__CPM_HYPER_MASCOT_LIST;if(pending)window.__CPM_HYPER_MASCOT_BUILDER(pending);}catch(_e){}}
           if(!_hyperFull&&!(typeof window!=='undefined'&&window.__CPM_NO_G196)){try{const _ka=(_trioLod&&packages&&packages[2])||pkg;if(!_ka.animations||!_ka.animations.length)_ka.animations=pkg.animations;window.__CPM_HYPER_ASSISTANT_BUILDER=list=>_replaceAssistantsWithHyper(_ka,list);const _ap=window.__CPM_HYPER_ASSISTANT_LIST;if(_ap)window.__CPM_HYPER_ASSISTANT_BUILDER(_ap);}catch(_e196a){try{console.warn('[CPM-196] guardalinee',_e196a&&_e196a.message);}catch(_e){}}}/* [giro 196 PO-449] guardalinee CGTrader (LOD leggero) anche fuori dalla modalita' «full». Rosso __CPM_NO_G196 */
-          if(_hideBench293){try{const _kb=(_trioLod&&packages&&packages[2])||pkg;if(!_kb.animations||!_kb.animations.length)_kb.animations=pkg.animations;if(_a720)await _drena720a(_benchGen720(_kb),_vivo720,'panchina',_pr720);else _replaceBenchWithCgtrader293(_kb);try{if(_g553()){const _k0=(_trioLod&&packages&&packages[0])||pkg;sr.current._misterCg553=()=>_misterCg553(_k0);}}catch(_e553){}}catch(_e293){try{console.warn('[CPM-293] panchina fail',_e293&&_e293.message);}catch(_e){}try{benchFigs.forEach(f=>{if(f._nasc293){f.visible=true;f._nasc293=false;}});}catch(_e){}}}
+          if(_hideBench293){try{const _kb=(_trioLod&&packages&&packages[2])||pkg;if(!_kb.animations||!_kb.animations.length)_kb.animations=pkg.animations;if(_a720)await _drena720a(_benchGen720(_kb),_vivo720,'panchina',_pr720);else _replaceBenchWithCgtrader293(_kb);try{if(_g553()){const _k0=(_trioLod&&packages&&packages[0])||pkg;sr.current._misterCg553=()=>_misterCg553(_k0);}}catch(_e553){}try{if(!(typeof window!=='undefined'&&window.__CPM_NO_G860))_padre860((_trioLod&&packages&&packages[0])||pkg,pkg.animations);}catch(_e860){}/* [giro 860] il padre nel palco VIP */}catch(_e293){try{console.warn('[CPM-293] panchina fail',_e293&&_e293.message);}catch(_e){}try{benchFigs.forEach(f=>{if(f._nasc293){f.visible=true;f._nasc293=false;}});}catch(_e){}}}
           if(_hyperFull){_replaceBenchWithHyper(pkg);try{window.__CPM_HYPER_MASCOT_BUILDER=list=>_replaceMascotsWithHyper(pkg,list);const pending=window.__CPM_HYPER_MASCOT_LIST;if(pending)window.__CPM_HYPER_MASCOT_BUILDER(pending);window.__CPM_HYPER_ASSISTANT_BUILDER=list=>_replaceAssistantsWithHyper(pkg,list);const assistantPending=window.__CPM_HYPER_ASSISTANT_LIST;if(assistantPending)window.__CPM_HYPER_ASSISTANT_BUILDER(assistantPending);}catch(_e){}}
           try{if(sr.current&&sr.current._corpiR720){sr.current._corpiR720();sr.current._corpiR720=null;}}catch(_e720){}
           try{if(!(typeof window!=='undefined'&&window.__CPM_NO_WALKHOLD74)){const _vai74=()=>_cedi714(()=>{_t714('prova');if(_a720&&sr.current&&sr.current._provaA720){sr.current._provaA720().then(()=>{try{window.__CPM_HYPER_COMPILED74=true;}catch(_e74b){}},()=>{try{if(sr.current&&sr.current._prova16)sr.current._prova16();}catch(_e74){}try{window.__CPM_HYPER_COMPILED74=true;}catch(_e74b){}});return;}/* [giro 720] a fette */try{if(sr.current&&sr.current._prova16)sr.current._prova16();}catch(_e74){}try{window.__CPM_HYPER_COMPILED74=true;}catch(_e74b){}});/* [giro 714] *//* [giro 219] il fotogramma di prova aspetta (al massimo 2,5 s) la copia nascosta del mister: MISURATO su PC che, arrivando dopo, i suoi due programmi si compilavano a ingresso gia' visibile (un compito da 983 ms) */
@@ -26266,7 +26365,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
            tragitto (lo stesso spostamento che fa «Salta ingresso», _sn277), mentre la camera cambia inquadratura nello stesso fotogramma: chi guarda
            vede un montaggio, nessuno cammina piu' in fretta. Tre stacchi (5 s, 12 s, 16,5 s di coreografia) dividono il risparmio WALK_DUR-16 in
            3/8, 5/16, 5/16. WALK_DUR (e __CPM_WALKDUR245) resta la durata di COREOGRAFIA; la durata di scena dichiarata e' __CPM_WALKSCENE285. */
-        sr.current._skip285=0;sr.current._cutF285=false;sr.current._cuts285=null;
+        sr.current._skip285=0;sr.current._cutF285=false;sr.current._cuts285=null;sr.current._s860=0;sr.current._s860c=false;/* [giro 860] lo stacco sul padre riparte con l'ingresso */
         {const _g206=sr.current._ing206,_in206=_g206?(_g206.inno||0):0,_sc206=_g206?_g206.scena:16,_tg206=_g206?_g206.tagli:[5,12,16.5];/* [giro 206 PO-412] scena e stacchi per tipo di partita; senza tipo (rosso) i numeri del giro 80 */
         if(!(typeof window!=='undefined'&&window.__CPM_NO_ING285)&&(WALK_DUR-_in206)>_sc206+0.5){const _S285=WALK_DUR-_in206-_sc206;const _q206=_tg206.length===3?[0.375,0.3125,0.3125]:_tg206.map(()=>1/_tg206.length);sr.current._cuts285=_tg206.map((t,i)=>({t,s:_S285*_q206[i],d:false}));}
         sr.current._scena206=_sc206+_in206;}
@@ -30250,10 +30349,18 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
           const _s245=(typeof window!=='undefined'&&window.__CPM_NO_G245)?1:-1;/* [giro 245 PO-510] la camera sta dal lato x negativo della bocca · [giro 255] lo schieramento ora e' al centro (file a x -4 e +4): da quel lato la fila di casa passa davanti alla camera */tPx=_tn46.x+_s245*(8.5-((_g206&&_g206.regia==="tunnel")?2.0*Math.min(1,walkT/_T46):0));/* [giro 206] derby: lento avvicinamento alla bocca del tunnel */tPy=3.3;tPz=-27.2;tLx=_tn46.x+_s245*0.5;tLy=1.7;tLz=_tn46.z1-1.2;
           kp=Math.min(dt*2.2,1);kl=Math.min(dt*2.6,1);
           try{if(typeof window!=='undefined'&&window.__CPM_REC)window.__CPM_CAMING246={kind:((sr.current._stad455||{}).kind)||null,tunnel:_tn46.stile,y:tPy};}catch(_e){}
+        } else if(prog===-1&&sr.current._pad860&&(sr.current._s860||0)<2.8&&!(typeof window!=='undefined'&&window.__CPM_NO_G860)){/* [giro 860 · PO-1087] finito il giro dello stadio (alla prima inquadratura della fila, dopo lo stacco del giro 285), 2,8 s di scena sul padre nel palco VIP (sobrio: camera ferma, mezza figura, dal campo verso la tribuna), poi si stacca sulla fila */
+          sr.current._s860=(sr.current._s860||0)+dt;
+          const _P=sr.current._pad860,_h=(sr.current._v860=sr.current._v860||new THREE.Vector3());if(_P.head)_P.head.getWorldPosition(_h);else _P.root.getWorldPosition(_h).add({x:0,y:1.2,z:0});
+          let _dx=-_h.x,_dz=-_h.z;const _dl=Math.hypot(_dx,_dz)||1;_dx/=_dl;_dz/=_dl;
+          tPx=_h.x+_dx*5.2-_dz*1.6;tPy=_h.y-0.55;tPz=_h.z+_dz*5.2+_dx*1.6;tLx=_h.x;tLy=_h.y-0.3;tLz=_h.z;kp=1;kl=1;
+          try{if(_CPM_TEST){const W=(window.__CPM_G860=window.__CPM_G860||{});W.stacco=+((W.stacco||0)+dt).toFixed(3);W.t0=W.t0!=null?W.t0:+walkT.toFixed(2);
+            if(camera){camera.updateMatrixWorld(true);const q=_h.clone().project(camera);W.ndc=[+q.x.toFixed(3),+q.y.toFixed(3),+q.z.toFixed(3)];W.dist=+camera.position.distanceTo(_h).toFixed(2);}}}catch(_e860){}
         } else if(prog<0){/* accompagna la fila: camera bassa davanti alla testa (l'eroe), un passo avanti nel verso di marcia, sguardo indietro sulla colonna che lo segue */
           const _hz=clamp(hero.position.z,-32,32),_hx=hero.position.x;
           tPx=_hx-13;tPy=4.2;tPz=_hz+6;tLx=_hx+1;tLy=1.3;tLz=_hz-5;
           kp=Math.min(dt*1.4,1);kl=Math.min(dt*1.8,1);
+          if((sr.current._s860||0)>=2.8&&!sr.current._s860c){sr.current._s860c=true;kp=1;kl=1;}/* [giro 860] dal padre alla fila si STACCA, non si attraversa lo stadio in volo */
         } else if(prog<0.85){
           const _th=-Math.PI/2+(prog/0.85)*Math.PI*2;// partenza dietro la porta di casa, giro completo antiorario
           /* [giro 46 PO-071 — camera dell'ingresso per tipologia. Rosso __CPM_NO_STADI246] l'orbita era la stessa per ogni impianto:
@@ -34205,6 +34312,7 @@ function PressScreen({report,matchResult,onClose}){
             <div style={{fontSize:FS.caption,color:TH.brandText,fontWeight:700,letterSpacing:2}}>RASSEGNA STAMPA</div>
             <div style={{fontSize:FS.bodyLg,fontWeight:900,color:TH.text}}>Post-Partita</div>
             {report.memoriaTag&&<div style={{fontSize:FS.caption,color:TH.accentText,marginTop:2}}>{report.memoriaTag}</div>}
+            {report.paragone852&&<div data-cpm="paragone852" style={{fontSize:FS.caption,color:TH.text,marginTop:2}}>{report.paragone852}</div>}{/* [giro 852] */}
           </div>
           <div style={{textAlign:"center"}}>
             <div style={{fontSize:FS.h}}>{won?"🏆":drew?"🤝":"📉"}</div>
@@ -34341,7 +34449,7 @@ function flagColsOf(nat){const code=_flagCode(nat);return (code&&_FLAG_COLS[code
 function _flagCode(f){if(!f)return null;let ri="",tg="";for(const ch of String(f)){const c=ch.codePointAt(0);if(c>=0x1F1E6&&c<=0x1F1FF)ri+=String.fromCharCode(c-0x1F1E6+65);else if(c>=0xE0061&&c<=0xE007A)tg+=String.fromCharCode(c-0xE0061+97);}
   if(ri.length>=2)return ri.slice(0,2);if(tg)return tg.toUpperCase();return null;}
 function leagueFlagBg(nat){const code=_flagCode(nat);return (code&&_FLAG_BG[code])||null;}
-function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,league,onContinue,onSkip,scoutReport,scoutLoading,onShowScout,matchWeight=1,matchContext,weatherObj=null,kickoffHour=null,onBack=null,onSimulate=null,roundLabel=null,exClub=null,mySide=null,onSolo243=null}){/* [giro 243 PO-508] onSolo243: «Gioca solo i momenti salienti» da titolare in ogni gara (LiveMatch decide quando) *//* [7.999.49 parte A] mySide: quale delle due e' la squadra del giocatore *//* [7.313.0] exClub: l'avversario e' una EX squadra dell'eroe *//* [7.32.7 collaudo PO] roundLabel: giornata/turno della competizione *//* [7.14.0 collaudo PO «non posso simulare!»] onSimulate: le gare di NAZIONALE entrate dal CTA finivano su questa schermata SENZA uscita né Simula (6.80 vieta l'abbandono) → ora il bottone c'è qui *//* [6.77.0 collaudo PO] onBack: ritorno alla dashboard in caso di cambio idea (prima solo ESC da desktop) */
+function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,league,onContinue,onSkip,scoutReport,scoutLoading,onShowScout,matchWeight=1,matchContext,weatherObj=null,kickoffHour=null,onBack=null,onSimulate=null,roundLabel=null,exClub=null,mySide=null,onSolo243=null,padre852=null}){/* [giro 852] padre852: {nome,consiglio,tribuna} il consiglio del padre nei momenti chiave *//* [giro 243 PO-508] onSolo243: «Gioca solo i momenti salienti» da titolare in ogni gara (LiveMatch decide quando) *//* [7.999.49 parte A] mySide: quale delle due e' la squadra del giocatore *//* [7.313.0] exClub: l'avversario e' una EX squadra dell'eroe *//* [7.32.7 collaudo PO] roundLabel: giornata/turno della competizione *//* [7.14.0 collaudo PO «non posso simulare!»] onSimulate: le gare di NAZIONALE entrate dal CTA finivano su questa schermata SENZA uscita né Simula (6.80 vieta l'abbandono) → ora il bottone c'è qui *//* [6.77.0 collaudo PO] onBack: ritorno alla dashboard in caso di cambio idea (prima solo ESC da desktop) */
   /* [6.3.3 BUG-WX] meteo/orario REALI (seedati) della partita, passati da LiveMatch → niente più valori
      casuali che cambiavano entrando in campo e a ogni reload. Fallback ai vecchi pick() se assenti. */
   const _wDisp60=(typeof weatherNightDisp==="function")?weatherNightDisp(weatherObj,(kickoffHour!=null&&kickoffHour>=21)):weatherObj;/* [7.260.0] pre-partita coerente con la scena notturna */
@@ -34416,6 +34524,7 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
         </div>
         {isBigMatch&&<div style={{marginTop:SP.sm}}><Badge tone={isEpic?"info":"loss"} size="sm">{isEpic?"Partita epica":"Big match"}</Badge>{matchContext&&<span style={{fontSize:FS.small,color:TH.muted,marginLeft:8}}>{matchContext}</span>}</div>}
         {exClub&&<div style={{marginTop:SP.sm,fontSize:FS.small,color:TH.txAmber,fontWeight:FW.semibold}}>Il ritorno da ex · {exClub.line}</div>}
+        {padre852&&<div data-cpm="padre852" style={{marginTop:SP.sm,fontSize:FS.small,color:TH.text,lineHeight:1.45}}><strong>👨 {padre852.tribuna?"In tribuna c'è tuo padre":"Tuo padre ti scrive"}</strong> · «{padre852.consiglio}»</div>}{/* [giro 852] */}
         <div style={{display:"grid",gridTemplateColumns:"1fr auto 1fr",alignItems:"start",gap:SP.md,margin:_cz509?`${SP.sm}px 0 ${SP.sm}px`:`${SP.lg}px 0 ${SP.md}px`}}>
           <Squadra t={homeTeam} lato="home"/>
           <div style={{fontSize:FS.bodyLg,fontWeight:FW.black,color:TH.faint,marginTop:_cz509?14:18}}>VS</div>
@@ -38262,6 +38371,11 @@ function _spalti141(o,SP,E,W,H,vert,passo,tes,dpr,folla,sp,rov){
     const ev=(off)=>{let sm=0;for(const c of L)sm+=Math.max(0,Math.min(1,f+(c.dep-dm)*0.85*Math.min(1,f*2.2)+c.noise+off));return sm/L.length;};
     let lo=-1,hi=1;if(f<=0){lo=hi=-1;}else if(f>=1){lo=hi=1;}else for(let i=0;i<22;i++){const m=(lo+hi)/2;if(ev(m)<f)lo=m;else hi=m;}
     const off=(lo+hi)/2;for(const c of L)c.p=Math.max(0,Math.min(1,f+(c.dep-dm)*0.85*Math.min(1,f*2.2)+c.noise+off));}
+  /* [giro 852] il posto del padre: Tribuna Ovest (quella dei VIP nel 3D), il piu' vicino al centro della tribuna, seconda/terza fila */
+  /*   sul telefono (campo in verticale a tutta larghezza) le tribune laterali possono non avere posti: allora la Est, poi la curva di casa */
+  let pad=null,pb=1e9,padK=null;
+  for(const si of [3,2,0]){let cx=0,n=0;const lungo=(c)=>((vert?si>=2:si<2)?c.y:c.x);for(const c of cel){if(c.si===si&&!c.ais&&c.own==="casa"){cx+=lungo(c);n++;}}if(!n)continue;cx/=n;
+   for(const c of cel){if(c.si!==si||c.ais||c.own!=="casa")continue;const sc=Math.abs(lungo(c)-cx)+Math.abs(c.d-passo*1.5)*1.5;if(sc<pb){pb=sc;pad=c;}}padK=KS[si];break;}
   /* 4) il disegno: tifoso (tinte del suo club) o sedile vuoto della stessa misura; il corridoio resta fondo */
   const T={};for(const k of KS)T[k]={casa:{posti:0,occ:0,atteso:0},osp:{posti:0,occ:0,atteso:0}};
   const PE=SP.peso||[56,82,100];
@@ -38270,7 +38384,7 @@ function _spalti141(o,SP,E,W,H,vert,passo,tes,dpr,folla,sp,rov){
     if(!occ){o.fillStyle=seat[c.own];o.fillRect(X,Y,tw,th);continue;}
     const pal=c.own==="osp"?SP.osp:SP.casa,h=Math.floor(R(c.x*13+5,c.y*17+1)*100);
     o.fillStyle=h<PE[0]?pal[0]:h<PE[1]?pal[1]:pal[2];o.fillRect(X,Y,tw,th);}
-  return{F,T,seat,n:cel.length};}
+  return{F,T,seat,n:cel.length,pad:pad?{x:pad.x,y:pad.y,k:padK}:null};}
 function _osp297(x,y,W,H,x0,y0,x1,y1,vert){const q=_ospRect297(W,H,x0,y0,x1,y1,vert);return x>=q[0]&&x<=q[0]+q[2]&&y>=q[1]&&y<=q[1]+q[3];}
 /* i portieri: un colore che stacca da ENTRAMBE le divise (come nella realta') */
 function _gk917(a,b,usati){const cand=[[250,204,21],[34,211,238],[244,114,182],[163,230,53],[249,115,22]];
@@ -38366,8 +38480,9 @@ function Riserva2D205({fase,soState=null,soFx=null,ceremony=null,kitCasa="#8e1f3
 }
 /* [giro 752] la tinta del bordo di pressione della casa: colore del club a alfa 0,16 (stessa formula del velo DOM, 6.74.0) */
 function _phCol752(c){try{const h=String(c||"#2563eb").replace("#","");const x=h.length===3?h.split("").map(q=>q+q).join(""):h;const n=parseInt(x,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},0.16)`;}catch(e){return "rgba(37,99,235,0.16)";}}
-function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEroe,siglaCasa,siglaOspiti,rosaCasa,rosaOsp,altezza,clubPrato=null,meteo=null,bigGame=false,tifoCasa=null,tifoCasa2=null,tifoOsp=null,tifoOsp2=null,golCasa=0,golOsp=0,tempo=1,pressione=null}){
+function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEroe,siglaCasa,siglaOspiti,rosaCasa,rosaOsp,altezza,clubPrato=null,meteo=null,bigGame=false,tifoCasa=null,tifoCasa2=null,tifoOsp=null,tifoOsp2=null,golCasa=0,golOsp=0,tempo=1,pressione=null,padre852=null}){
   const cRef=React.useRef(null);
+  const padreRef=React.useRef(null);padreRef.current=padre852;/* [giro 852] il padre in tribuna: letto quando si disegna lo sfondo */
   const press752=React.useRef(null);press752.current=pressione;/* [giro 752] il bordo di pressione, letto dal giro di disegno fuori dalle dipendenze (come golRef) */
   const golRef=React.useRef({h:0,a:0});golRef.current={h:golCasa|0,a:golOsp|0};
   const tempoRef=React.useRef(1);tempoRef.current=tempo===2?2:1;/* [giro 143] il tempo di gioco (da LiveMatch, come half del 3D): letto dal giro di disegno, fuori dalle dipendenze *//* [giro 92 PO-297] i gol dello stadio (casa/ospiti) per accendere la tribuna: letti dal giro di disegno, fuori dalle dipendenze */
@@ -38474,6 +38589,13 @@ function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEr
             o.fillStyle=col;o.fillRect(x,y,w,h);o.fillStyle="rgba(255,255,255,0.22)";o.fillRect(x,y,w,Math.max(1,h*0.22));k++;};
           for(let x=ox0;x<ox1;x+=seg){const w=Math.min(seg-1,ox1-x);pan(x,oy0-sp,w,sp);pan(x,oy1,w,sp);}
           for(let y=oy0-sp;y<oy1+sp;y+=seg){const h=Math.min(seg-1,oy1+sp-y);pan(ox0-sp,y,sp,h);pan(ox1,y,sp,h);}
+          /* [giro 852 · PO-1082] il padre in tribuna (solo partite importanti): il suo posto in Tribuna Ovest si accende, con la scritta «Papà» */
+          M.pad852=null;if(padreRef.current&&_S141&&_S141.pad){try{const q=_S141.pad,r=Math.max(2.2,tes*1.15);
+            o.fillStyle=SP.casa[0];o.beginPath();o.arc(q.x,q.y,r,0,Math.PI*2);o.fill();o.lineWidth=Math.max(1.2,r*0.45);o.strokeStyle="#fde68a";o.stroke();
+            const fs=Math.max(9,Math.round(s*1.9));o.font="800 "+fs+"px system-ui,sans-serif";o.textBaseline="middle";const tw852=o.measureText("Papà").width,dx=q.x+r+3+tw852<=W?1:-1;o.textAlign=dx>0?"left":"right";/* la scritta accanto al posto, nella stessa fila: sopra e sotto ci sono il pannello delle statistiche e i cartelloni */
+            const ty=Math.max(fs/2,Math.min(H-fs/2,q.y)),tx=q.x+dx*(r+3),su=false;o.lineWidth=3;o.strokeStyle="rgba(5,10,20,0.9)";o.strokeText("Papà",tx,ty);o.fillStyle="#fde68a";o.fillText("Papà",tx,ty);
+            M.pad852={x:q.x,y:q.y,k:q.k,r,tx,ty,fs,top:ty-fs/2,su};}catch(_e852){}}
+          try{if(typeof window!=='undefined'&&window.__CPM_G852)window.__CPM_G852={pad:M.pad852,nome:padreRef.current||null,W,H};}catch(_e852b){}
           try{if(typeof window!=='undefined'&&window.__CPM_G141)window.__CPM_G141={on:!!_S141,rov:!!M.rov143,n143:M.n143,ospRect:M.osp297||null,vert,W,H,erba:[ox0,oy0,ox1,oy1],sp,passo,tes,F:_S141?_S141.F:null,T:_S141?_S141.T:null,seat:_S141?_S141.seat:null,pan:_pan141,casa:SP.casa,osp:SP.osp,base:SP.base,folla:folla?{fill:folla.fill,awayFill:folla.awayFill,capacity:folla.capacity,attendance:folla.attendance,tier:folla.tier}:null};}catch(_eW){}
         }catch(_e297){}}
         /* il prato */
@@ -49595,6 +49717,9 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
   /* [giro 206 PO-412 — rosso __CPM_NO_G206] il tipo di ingresso in campo (tabella INGRESSO206, src/08) nasce dagli stessi fatti che gia' decidono
      tifo e tabellone: finale in campo neutro, Nazionale, derby, coppa europea, peso della gara. __CPM_TIPO206 (solo banco di prova) lo forza. */
   const _ing206=(typeof window!=='undefined'&&window.__CPM_NO_G206)?null:((_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_TIPO206&&INGRESSO206[window.__CPM_TIPO206])?window.__CPM_TIPO206:tipoIngresso206({context,isFinal:_isNeutralFinal,isDerby:!!drby,isNat:isNatCtx,mw}));
+  /* [giro 852 · PO-1082] il padre del figlio d'arte: consiglio nei momenti chiave, in tribuna nelle partite importanti (stessa tabella dell'ingresso) */
+  const _vis852=(typeof visitaPadre852==='function')?visitaPadre852(player,{context,opp:opponent,tipo:_ing206||tipoIngresso206({context,isFinal:_isNeutralFinal,isDerby:!!drby,isNat:isNatCtx,mw})}):null;
+  try{if(_CPM_TEST&&typeof window!=='undefined')window.__CPM_VIS852=_vis852;}catch(_e852){}
   try{if(_CPM_TEST&&typeof window!=='undefined')window.__CPM_TIPOVERO206={tipo:_ing206,context,finale:!!_isNeutralFinal,derby:!!drby,naz:!!isNatCtx,mw};}catch(_e206){}
   // item 4 (5.49.2): grafica TV pre-partita — statistiche di classifica delle due squadre (posizione/punti/V-N-P/GF-GS + forma ultime 5).
   //   Forma deterministica dal record (seed club+stagione) → coerente per tutta la partita. Dashes se la squadra non è in classifica (provino/coppa/nazionale).
@@ -49848,7 +49973,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
           const _line=`${_on} — ${_st} ${_pl(_st,"stagione","stagioni")}, ${_mt} ${_pl(_mt,"presenza","presenze")} e ${_g} ${_pl(_g,"gol","gol")} con quella maglia. Quella curva non ti ha dimenticato.`;
           return{name:_on,side:_side,line:_line};
         }catch(_e){return null;}})();
-        return<MatchdayCard mySide={isMatchHome===false?"away":"home"} exClub={_ex313} homeTeam={homeTeamObj} awayTeam={awayTeamObj} stadium={_stadio368(stadium)} stadiumKind={(crowdCtx&&crowdCtx.stadiumTpl&&crowdCtx.stadiumTpl.kind)||null} attendance={attendance} league={isNatCtx?_compLabel:(context==="euro_group"||context==="euro_ko")?euroSig(player.euro?.competition||"UCL"):context==="cup"?_cupDisp:player.club?.lg||(player.club?.isU18||context==="trial"?(player.club?.lg||"Primavera"):null)}/* [6.47.0] la prepartita nazionale mostra la competizione SPECIFICA (Europeo/Mondiale/Coppa delle Nazioni) invece del generico «Nazionale» */ onContinue={handleGoToFormations} onSkip={()=>_avvia703("playing")}/* [giro 703] */ onSolo243={(_g243&&!soloHL&&(!benchStart||_g253)&&(_g246||(context!=="trial"&&!primoProvino&&player.proStatus==="pro"))&&!player.injured&&!(typeof window!=="undefined"&&window.__CPM_NO_G166))?(()=>{soloScelto243Ref.current=true;setSoloScelto243(true);if(_g246)handleGoToFormations();/* [giro 246] «Vedere sempre l'ingresso»: formazioni → ingresso → partita a soli salienti */else setPhase("playing");}):null} scoutReport={scoutReport} scoutLoading={scoutLoading} onShowScout={()=>setShowScout(true)} matchWeight={mw} matchContext={mCtx} weatherObj={weather} kickoffHour={kickoffHour} onBack={context==="trial"?null:onQuit}/* [7.118.0 collaudo PO «manca pulsante torna alla dashboard!»] il ritorno alla dashboard c'è ora anche per nazionale/coppe/europee (prima solo career): onQuit è pura NAVIGAZIONE — la gara resta una voce di calendario PENDENTE (mai saltata: Avanza auto-simula le nazionali, 6.81.0), quindi non re-introduce lo skip del 6.80.0. Solo i provini restano senza uscita. */ onSimulate={(typeof window!=="undefined"&&window.__CPM_NO_G707B&&["national","nationsCup","euroMondiale_qualif","euroMondiale_group","euroMondiale_ko"].includes(context)&&onSimulateNat)?onSimulateNat:null/* [giro 707 · PO-916, scelta PO 07/12 17:24 «Toglierla dalla Nazionale»] la pre-partita della Nazionale non ha piu' «Simula la partita», come quella del club: si simula solo prima (finestra della settimana, lobby dei tornei). Rosso __CPM_NO_G707B */} roundLabel={_roundLabel}/>;/* [6.80.0 collaudo PO «sono riuscito a saltare l'amichevole con la nazionale»] il ritorno alla dashboard esiste SOLO per il campionato: nazionale/coppe/europee non si abbandonano */
+        return<MatchdayCard padre852={_vis852} mySide={isMatchHome===false?"away":"home"} exClub={_ex313} homeTeam={homeTeamObj} awayTeam={awayTeamObj} stadium={_stadio368(stadium)} stadiumKind={(crowdCtx&&crowdCtx.stadiumTpl&&crowdCtx.stadiumTpl.kind)||null} attendance={attendance} league={isNatCtx?_compLabel:(context==="euro_group"||context==="euro_ko")?euroSig(player.euro?.competition||"UCL"):context==="cup"?_cupDisp:player.club?.lg||(player.club?.isU18||context==="trial"?(player.club?.lg||"Primavera"):null)}/* [6.47.0] la prepartita nazionale mostra la competizione SPECIFICA (Europeo/Mondiale/Coppa delle Nazioni) invece del generico «Nazionale» */ onContinue={handleGoToFormations} onSkip={()=>_avvia703("playing")}/* [giro 703] */ onSolo243={(_g243&&!soloHL&&(!benchStart||_g253)&&(_g246||(context!=="trial"&&!primoProvino&&player.proStatus==="pro"))&&!player.injured&&!(typeof window!=="undefined"&&window.__CPM_NO_G166))?(()=>{soloScelto243Ref.current=true;setSoloScelto243(true);if(_g246)handleGoToFormations();/* [giro 246] «Vedere sempre l'ingresso»: formazioni → ingresso → partita a soli salienti */else setPhase("playing");}):null} scoutReport={scoutReport} scoutLoading={scoutLoading} onShowScout={()=>setShowScout(true)} matchWeight={mw} matchContext={mCtx} weatherObj={weather} kickoffHour={kickoffHour} onBack={context==="trial"?null:onQuit}/* [7.118.0 collaudo PO «manca pulsante torna alla dashboard!»] il ritorno alla dashboard c'è ora anche per nazionale/coppe/europee (prima solo career): onQuit è pura NAVIGAZIONE — la gara resta una voce di calendario PENDENTE (mai saltata: Avanza auto-simula le nazionali, 6.81.0), quindi non re-introduce lo skip del 6.80.0. Solo i provini restano senza uscita. */ onSimulate={(typeof window!=="undefined"&&window.__CPM_NO_G707B&&["national","nationsCup","euroMondiale_qualif","euroMondiale_group","euroMondiale_ko"].includes(context)&&onSimulateNat)?onSimulateNat:null/* [giro 707 · PO-916, scelta PO 07/12 17:24 «Toglierla dalla Nazionale»] la pre-partita della Nazionale non ha piu' «Simula la partita», come quella del club: si simula solo prima (finestra della settimana, lobby dei tornei). Rosso __CPM_NO_G707B */} roundLabel={_roundLabel}/>;/* [6.80.0 collaudo PO «sono riuscito a saltare l'amichevole con la nazionale»] il ritorno alla dashboard esiste SOLO per il campionato: nazionale/coppe/europee non si abbandonano */
       })()}
       {phase==="matchday"&&showScout&&<ScoutReportScreen report={scoutReport} opponent={opponent?{...opponent,lg:(((player.leagueOverrides||{})[opponent.id])||opponent.lg)}:opponent}/* [7.170.0] lega avversaria override-aware (neopromosse/retrocesse) anche nell'analisi prematch */ loading={scoutLoading} onClose={()=>setShowScout(false)} mister={(()=>{try{return misterInPartita(player,context);}catch(_e){return null;}})()/* [PO-217] la voce del consiglio: il mister di QUESTA partita (CT in Nazionale) */} mine={(homeTeamObj&&opponent&&homeTeamObj.id===opponent.id)?awayTeamObj:homeTeamObj/* lo stemma che NON e' l'avversario (in Nazionale home e' sempre la tua) */}/>}
       {phase==="formations"&&<FormationView homeTeam={homeTeamObj} awayTeam={awayTeamObj} player={player} rig257={rig257?rig257.nome:null} rigLato257={isMatchHome===false?"away":"home"} homeRoster={_rosaVista112(homeRoster,!isMatchHome)} awayRoster={_rosaVista112(awayRoster,isMatchHome)} onContinue={()=>_avvia703("walkout")} onSkip={()=>_avvia703("playing")}/* [giro 703] */ onBack={_g294?_indietro294:null}/* [giro 294 PO-566] */ oppTactic={oppTactic} oppTacticLoading={oppTacticLoading} homeKitCol={scoreHomeCol} awayKitCol={scoreAwayCol} competition={(context==="euro_group"||context==="euro_ko")?(player.euro?.competition||null):null} euroRound={_roundLabel}/* [7.32.7] etichetta turno UNIFICATA (giornata campionato · turno coppa · fase euro/nazionale) — per euro produce le stesse stringhe di prima */ contextLabel={(!_leagueCtx&&context!=="euro_group"&&context!=="euro_ko")?_compLabel:null}/>}{/* [6.42.0] passa l'etichetta competizione per coppa/nazionale (euro ha già il suo path via competition) */}
@@ -50167,10 +50292,10 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                       dello stadio: e' il verso del campo, cioe' SEMPRE la squadra dell'eroe (per questo
                       `homeKitCol` e' `heroKitCol`). La prima stesura passava i colori e le sigle dello
                       stadio: in trasferta i ventidue pallini uscivano con le divise scambiate. */}
-                  <Campo2D folla={crowdCtx} tifoCasa={_tifo171.c} tifoCasa2={_tifo171.c2} tifoOsp={_tifo171.o} tifoOsp2={_tifo171.o2}/* [giro 171] colori del club, non la maglia del giorno */ golCasa={_hVal901} golOsp={isMatchHome?score.away:score.home} tempo={_tempo143} pressione={(typeof window!=="undefined"&&window.__CPM_NO_G752)?null:momentum>=88?{col:_phCol752(scoreHomeCol||homeKitCol),dur:2.8}:momentum<=12?{col:"rgba(239,68,68,0.16)",dur:2.6}:null}/* [giro 752] il bordo di pressione disegnato nella tela *//* [giro 92 PO-297] gli spalti: colori e gol della squadra di casa dello STADIO e di quella ospite */ clubPrato={homeTeamObj} meteo={weather} bigGame={mw>=7} motore={motoreRef.current} kitCasa={heroKitCol||"#8e1f33"} kitOspiti={awayKitCol||"#e2e8f0"} eroeLato="home" nomeEroe={(player&&player.name)?(_surnBG(player.name)||String(player.name).split(" ").pop()).slice(0,10):null} numeroEroe={player&&player.jerseyNum?player.jerseyNum:((typeof window!=='undefined'&&window.__CPM_NO_G639)?null:10)} siglaCasa={((_heroClubObj&&(_heroClubObj.a||_heroClubObj.n))||"NOI").slice(0,3).toUpperCase()} siglaOspiti={((_oppClubObj&&(_oppClubObj.a||_oppClubObj.n))||"OSP").slice(0,3).toUpperCase()} rosaCasa={isMatchHome?homeRoster:awayRoster} rosaOsp={isMatchHome?awayRoster:homeRoster} />
+                  <Campo2D padre852={(_vis852&&_vis852.tribuna)?_vis852.nome:null} folla={crowdCtx} tifoCasa={_tifo171.c} tifoCasa2={_tifo171.c2} tifoOsp={_tifo171.o} tifoOsp2={_tifo171.o2}/* [giro 171] colori del club, non la maglia del giorno */ golCasa={_hVal901} golOsp={isMatchHome?score.away:score.home} tempo={_tempo143} pressione={(typeof window!=="undefined"&&window.__CPM_NO_G752)?null:momentum>=88?{col:_phCol752(scoreHomeCol||homeKitCol),dur:2.8}:momentum<=12?{col:"rgba(239,68,68,0.16)",dur:2.6}:null}/* [giro 752] il bordo di pressione disegnato nella tela *//* [giro 92 PO-297] gli spalti: colori e gol della squadra di casa dello STADIO e di quella ospite */ clubPrato={homeTeamObj} meteo={weather} bigGame={mw>=7} motore={motoreRef.current} kitCasa={heroKitCol||"#8e1f33"} kitOspiti={awayKitCol||"#e2e8f0"} eroeLato="home" nomeEroe={(player&&player.name)?(_surnBG(player.name)||String(player.name).split(" ").pop()).slice(0,10):null} numeroEroe={player&&player.jerseyNum?player.jerseyNum:((typeof window!=='undefined'&&window.__CPM_NO_G639)?null:10)} siglaCasa={((_heroClubObj&&(_heroClubObj.a||_heroClubObj.n))||"NOI").slice(0,3).toUpperCase()} siglaOspiti={((_oppClubObj&&(_oppClubObj.a||_oppClubObj.n))||"OSP").slice(0,3).toUpperCase()} rosaCasa={isMatchHome?homeRoster:awayRoster} rosaOsp={isMatchHome?awayRoster:homeRoster} />
                   {!(typeof window!=='undefined'&&window.__CPM_NO918)&&!_panCol292&&_pan918el()}
                 </div>);})()}
-              <ThreeMatchView key={"tmv"+glbTry} heroFoot={player.foot||"R"}/* [7.264.0] «Riprova» rimonta la scena 3D → il caricatore del CH38 riparte da zero senza perdere la partita */ playerX={pPos.x} playerY={pPos.y} zone={zone}
+              <ThreeMatchView key={"tmv"+glbTry} padre860={(_vis852&&_vis852.tribuna&&typeof padre852==="function")?padre852(player):null}/* [giro 860] il padre nel palco VIP del 3D, nelle stesse partite del 2D */ heroFoot={player.foot||"R"}/* [7.264.0] «Riprova» rimonta la scena 3D → il caricatore del CH38 riparte da zero senza perdere la partita */ playerX={pPos.x} playerY={pPos.y} zone={zone}
                 homeCol={homeKitCol} oppCol={awayKitCol}
                 opponents={opponents.current} matchPhase={_pre714v?"walkout":matchPhase3D} pre714={_pre714v}/* [giro 714] */ matchClock={clock} avatarId={player.avatarId||0}
                 allPlayers={matchPlayers} brain={brainEvRef} castBrain={castBrainRef} homeClub={homeTeamObj} competitionLabel={_compLabel} competitionColor={_compCol} matchImportance={mw} isFinal={_isNeutralFinal} seasonPresentation={_presNight} heroNum={player.jerseyNum||10} heroName={player.name} misterNome553={(()=>{try{return (misterInPartita(player,context)||{}).name||null;}catch(_e){return null;}})()}/* [giro 553] il mister in panchina e' quello della sua figurina */ subEntry={subEntryKey} subEntryVar={subEntryVar} subExit={subExitKey} subExitVar={subExitVar}
@@ -51819,7 +51944,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
             const _press=generateLocalPressAnalysis(
               {won:winning,drew:!winning&&!losing,opponent:_oppN,homeScore:score.home,awayScore:score.away,isDerby:!!drby},
               {goals:mStats.goals,assists:mStats.assists,rating:_ratP,name:player.name,club:(_isNatCtx?(player.nation||"Italia"):(player.club?.n||player.club?.name||"la squadra")),homeRoster:(isMatchHome?homeRoster:awayRoster)||[]},/* [7.118.0 collaudo PO «FC Salernum–Germania in una gara di nazionale!»] squadra = NAZIONE in nat-ctx, non il club */
-              {season:player.season,week:player.week,age:player.age,matchHistory:player.matchHistory,isDerby:!!drby,archetype:player.archetype,records:{topSeasonGoals:0,topSeasonAssists:0,topOvr:player.ovr||60},koPen:_koPenEnded}
+              {season:player.season,week:player.week,age:player.age,matchHistory:player.matchHistory,isDerby:!!drby,archetype:player.archetype,records:{topSeasonGoals:0,topSeasonAssists:0,topOvr:player.ovr||60},koPen:_koPenEnded,paragone852:(typeof paragonePadre852==="function"?paragonePadre852(player,{g:mStats.goals|0,m:1}):null)/* [giro 852] */}
             );
             const _serif="inherit";/* [23/09 POC — richiesta PO «uniforma la grafica come le altre schermate»] il carattere del gioco (Barlow), non piu' con grazie */
             const _clubP=player.club?.p||player.club?.prestige||60,_oppP=opponent?.p||opponent?.prestige||65;
@@ -51858,6 +51983,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                   <div style={{fontSize:FS.caption,color:TH.muted,fontStyle:"italic",lineHeight:1.35}}>«{(_press.fanReactions||[])[0]||""}»</div>
                 </div>
               </div>
+              {_press.paragone852&&<div data-cpm="paragone852" style={{marginTop:12,fontSize:FS.caption,color:TH.text,fontWeight:700,lineHeight:1.45}}>{_press.paragone852}</div>}{/* [giro 852] i numeri del padre alla stessa eta' */}
               {(_press.memoriaTag||_press.trending)&&<div style={{marginTop:12,display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
                 {_press.memoriaTag&&<span style={{fontSize:FS.caption,color:TH.accentText,fontWeight:700}}>{_press.memoriaTag}</span>}
                 {_press.trending&&<span style={{fontSize:FS.caption,fontWeight:800,color:TH.brandText,background:TH.primary+"18",padding:"3px 10px",borderRadius:RAD.xl}}>#{String(_press.trending).replace(/^#/,"")}</span>}
@@ -54565,6 +54691,14 @@ function staff553(casa,osp){try{if(typeof aspettoFigurina225!=='function'||typeo
     out[k]={chiave:ch,fg,ap,z,h:+(1.70+(hashStr('statura553/'+sl)%17)/100).toFixed(2)};});
   return Object.keys(out).length?out:null;}catch(_e){return null;}}
 function chiaveOspiti553(club){const c=club||{};return 'mister/'+(c.id||c.n||'ospiti');}
+/* [giro 860 · PO-1087] il padre del figlio d'arte in tribuna nel 3D: la sua figurina e' il volto che aveva da eroe (famiglia.padre.voltoEroe,
+   chiave «volto-N» di tipo «padre»); senza volto salvato (salvataggi vecchi) il primo candidato del suo aspetto, come per l'eroe (chiave
+   «avatar-N»). Statura dal seme del nome (1,74-1,86), come lo staff. Rosso __CPM_NO_G860 = nessun padre nel 3D. */
+function figurinaPadre860(pd){try{if(!pd||!pd.nome||(typeof window!=='undefined'&&window.__CPM_NO_G860)||typeof aspettoFigurina225!=='function')return null;
+  const v=pd.voltoEroe!=null&&isFinite(+pd.voltoEroe)?('volto-'+(+pd.voltoEroe)):null,ch=v||('avatar-'+(pd.avatarId|0)),tipo=v?'padre':'giocatore';
+  const fg=aspettoFigurina225(ch,tipo);if(!fg)return null;const sl=(typeof _slugVolto==='function')?_slugVolto(pd.nome):String(pd.nome);
+  const ap=Object.assign({},appearanceFromSeed(hashStr('padre860/'+sl)),fg.hair?{hair:fg.hair}:null,{_fig240:fg});
+  return {nome:pd.nome,chiave:ch,tipo,fg,ap,h:+(1.74+(hashStr('statura860/'+sl)%13)/100).toFixed(2)};}catch(_e){return null;}}
 function preparaTeste502(nomi){try{if(!_v502()||typeof window==='undefined'||window.__CPM_NO_PRE502||!_g470()||typeof THREE==='undefined'||typeof document==='undefined')return null;if(!_corpiCg502()||typeof _g240!=='function'||!_g240())return null;
   const P=_PRE502,L=[];(nomi||[]).forEach(x=>{if(x&&typeof x==='object'){if(x.n!=null&&x.file&&!L.some(y=>y&&typeof y==='object'&&y.n===x.n))L.push(x);return;}/* [giro 553] una figurina gia' risolta (lo staff della panchina: figurine «mister») */const s=String(x||'').trim();if(s&&L.indexOf(s)<0)L.push(s);});if(!L.length)return P;
   const testim=()=>{try{window.__CPM_PRE502={chiesti:P.chiesti,pronti:P.pronti,disco:P.disco,memoria:P.memoria,cotti:P.cotti,msDaInizio:P.t0?Math.round(_ora502()-P.t0):0,msTutte:P.tFine?Math.round(P.tFine-P.t0):null,avvio:Math.round(P.t0)};}catch(_e){}};
@@ -58576,6 +58710,7 @@ function HomeScreen({onNew,onLoad,onDelete,onImport,slots}){
                 <Figurina tipo="giocatore" chiave={s.name} larg={33}/>
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{fontWeight:800,fontSize:FS.body,color:TH.text,marginBottom:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{s.name}</div>
+                  {s.figlioDi&&!_no857()&&<div data-cpm="figlio857-slot" style={{fontSize:FS.caption,color:TH.txAmber,fontWeight:FW.bold,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>👨‍👦 Figlio di {s.figlioDi}</div>}
                   <div style={{fontSize:FS.caption,color:TH.muted,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{s.retired?<span style={{color:"#92400e",fontWeight:700}}>🏁 Carriera conclusa · S.{s.season}</span>:(_no182nomi()?<>{s.club} · S.{s.season} W.{s.week}/38</>:<span style={{display:"flex",minWidth:0}}>{/* [giro 182 PO-378] il nome del club nello slot passa dalla funzione unica (intero → dizionario → sigla), mai coi puntini; stagione e settimana restano intere */}<NomeSquadra182 as="span" cpm="slot-club-182" team={[...CLUBS,...U18_CLUBS,...U18_CLUBS_P2].find(c=>c.n===s.club)||{n:s.club}} style={{flex:"0 1 auto",minWidth:0}}/><span style={{flex:"0 0 auto"}}>{" · S."+s.season+" W."+s.week+"/38"}</span></span>)}</div>{/* [7.258.0] uno slot ritirato non promette una settimana da giocare */}
                   <div style={{fontSize:FS.caption,color:TH.faint,marginTop:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>💾 {fmtDate(s.savedAt)}</div>
                 </div>
@@ -58693,12 +58828,68 @@ function Passi401({n,sotto}){
 }
 function _no115(k){try{return typeof window!=='undefined'&&!!window['__CPM_NO_G115_'+k];}catch(_e){return false;}}
 const NOME_MAX115=22;
+/* [giro 850 · PO-954 «Il figlio d'arte», pezzo 1] la carriera del figlio dopo l'addio. Il padre si salva nel giocatore nuovo come
+   player.famiglia = {generazione, padre:{...}, avi:[...]} (campo FACOLTATIVO: i salvataggi di prima non lo hanno e nessuno lo
+   pretende, niente SAVE_VERSION). Dal padre il figlio prende cognome, nazionalita' e carnagione; il volto e' un altro della stessa
+   famiglia di volti. Il club che lo cerca per primo e' il piu' recente della carriera del padre che ha una Primavera (vivaioId).
+   Rosso __CPM_NO_G850 = com'era (bottone «Gioca come figlio/a» solo con 100 punti eredita', creazione libera, offerte di sempre). */
+function _no850(){return typeof window!=='undefined'&&!!window.__CPM_NO_G850;}
+function cognome850(n){const t=String(n||"").trim().split(/\s+/).filter(Boolean);return t.length>1?t[t.length-1]:(t[0]||"");}
+function carnagione850(avatarId){const a=AVATARS.find(x=>x.id===(avatarId|0));return String(a&&a.label||"").split("·")[0].trim();}
+function famigliaDaPadre850(p,legacyScore){
+  const h=(p.history||[]).filter(x=>x&&x.clubId);
+  const ultimo=(p.club&&p.club.id)?{id:p.club.id,n:p.club.n||p.club.name||""}:(h.length?{id:h[h.length-1].clubId,n:h[h.length-1].club||""}:null);
+  let vivaioId=null;const ids=[...(ultimo?[ultimo.id]:[]),...h.slice().reverse().map(x=>x.clubId)];
+  for(const id of ids){if(ALL_U18_CLUBS.some(c=>c.id===id)){vivaioId=id;break;}}
+  const prima=p.famiglia||null;
+  return{generazione:((prima&&prima.generazione)||1)+1,
+    padre:{nome:p.name||"",cognome:cognome850(p.name),nation:p.nation||"Italia",avatarId:p.avatarId|0,voltoEroe:p.voltoEroe||null,piede:p.foot||null,
+      gol:p.totalGoals|0,assist:p.totalAssists|0,presenze:p.totalMatches|0,stagioni:(p.history||[]).length,trofei:(p.trophies||[]).length,
+      ultimoClub:ultimo,vivaioId,legacyScore:legacyScore|0,eta:p.age||null,
+      ...((typeof etaPadre852==="function"&&!_no852())?{eta852:etaPadre852(p)}:{})/* [giro 852] gol e presenze del padre per eta': i giornali paragonano il figlio alla stessa eta' */},
+    avi:[...((prima&&prima.avi)||[]),...((prima&&prima.padre)?[prima.padre]:[])].slice(-3)};
+}
+/* [giro 857 · PO-1083 + PO-1084 «Il figlio d'arte», pezzo 3] la famiglia si vede fuori dalla creazione. (1) «La famiglia»: una riga
+   per generazione (padre, nonno, bisnonno… da player.famiglia) coi numeri di carriera salvati all'addio, e in fondo «Tu» coi numeri
+   di oggi; sta nel Profilo (gruppo «Storia», accanto a Biografia e stagioni) e nella pagina dell'addio, accanto all'Albo d'Oro.
+   (2) «Figlio di …» sotto il nome nella figurina della Home e nella scheda del salvataggio (listSlots legge famiglia.padre.nome).
+   Nessun campo nuovo nel salvataggio: si legge solo cio' che il giro 850 scrive. Rosso __CPM_NO_G857 = com'era (niente di tutto questo). */
+function _no857(){return typeof window!=='undefined'&&!!window.__CPM_NO_G857;}
+function figlioDi857(p){if(_no857())return null;const f=p&&p.famiglia;return(f&&f.padre&&f.padre.nome)?String(f.padre.nome):null;}
+const PARENTI857=["Padre","Nonno","Bisnonno","Trisnonno"];
+function stirpe857(p){
+  if(!figlioDi857(p))return[];const f=p.famiglia;const avi=(f.avi||[]).filter(a=>a&&a.nome);
+  const out=[{...f.padre,rel:PARENTI857[0]}];
+  for(let i=avi.length-1,k=1;i>=0;i--,k++)out.push({...avi[i],rel:PARENTI857[Math.min(k,PARENTI857.length-1)]});
+  return out;
+}
+function Famiglia857({player,id}){
+  const st=stirpe857(player);if(!st.length)return null;
+  const num=(x)=>[`${x.gol|0} gol`,`${x.assist|0} assist`,`${x.presenze|0} presenze`,...(x.stagioni?[`${x.stagioni} stagioni`]:[]),...(x.trofei?[`${x.trofei} ${x.trofei===1?"trofeo":"trofei"}`]:[])].join(" · ");
+  const tu={rel:"Tu",nome:player.name||"",gol:player.totalGoals|0,assist:player.totalAssists|0,presenze:player.totalMatches|0,stagioni:(player.history||[]).length,trofei:(player.trophies||[]).length};
+  const righe=[...st.slice().reverse(),tu];
+  return(<Fisarmonica id={id} titolo={<>👨‍👦 La famiglia</>} quante={righe.length}><Card data-cpm="famiglia857" style={{borderRadius:"0 0 "+RAD.xs+"px "+RAD.xs+"px",borderTop:"none",marginBottom:9,padding:"7px 12px"}}>
+    <div style={{display:"flex",flexDirection:"column",gap:0}}>
+      {righe.map((x,i)=>(<div key={i} data-cpm={x.rel==="Tu"?"famiglia857-tu":"famiglia857-riga"} style={{padding:"6px 0",borderBottom:i<righe.length-1?"1px solid "+TH.cardBorder:"none"}}>
+        <div style={{display:"flex",alignItems:"baseline",gap:6,minWidth:0}}>
+          <span style={{fontSize:FS.caption,color:x.rel==="Tu"?TH.txGreen:TH.txAmber,fontWeight:FW.bold,textTransform:"uppercase",letterSpacing:1,flexShrink:0}}>{x.rel}</span>
+          <span style={{fontSize:FS.small,fontWeight:800,color:TH.text,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{x.nome}</span>
+        </div>
+        <div style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.45}}>{num(x)}{x.ultimoClub&&x.ultimoClub.n?" · ultimo club "+x.ultimoClub.n:""}</div>
+      </div>))}
+    </div>
+  </Card></Fisarmonica>);
+}
 function CreateScreen({onCreate,legacyBonus,onClearLegacy,onBack}){
   React.useEffect(()=>{try{if(typeof prepara233!=='function')return;const visto=(()=>{try{return localStorage.getItem('cpm-intro-seen')==='1';}catch(_e){return true;}})();if(!visto&&!(typeof _CPM_TEST!=='undefined'&&_CPM_TEST))prepara233('intro');prepara233('partita');}catch(_e){}},[]);/* [giro 233 PO-453] chi crea un calciatore sta per vedere il video iniziale e il provino: i loro corpi si chiedono qui, con la pillola d'avanzamento, mentre sceglie nome e aspetto */
-  const[name,setName]=useState(""),[nation,setNation]=useState("Italia"),[avatarId,setAvatarId]=useState(0),[page,setPage]=useState(0),[voltoVar,setVoltoVar]=useState(0);
+  const _pad850=(!_no850()&&legacyBonus&&legacyBonus.famiglia&&legacyBonus.famiglia.padre)||null;const _cog850=_pad850?_pad850.cognome:"";
+  const _max850=_pad850?Math.max(3,NOME_MAX115-_cog850.length-1):NOME_MAX115;
+  const[name,setName]=useState(""),[nation,setNation]=useState(_pad850?_pad850.nation:"Italia"),[avatarId,setAvatarId]=useState(_pad850?(_pad850.avatarId|0):0),[page,setPage]=useState(0),[voltoVar,setVoltoVar]=useState(0);
+  const _nomeIntero850=_pad850?(name.trim()+" "+_cog850).trim():name.trim();
   /* [23/09 POC — SCELTA DEL VOLTO DELL'EROE] i candidati seguono l'aspetto scelto (carnagione e capelli, cosi' il ritratto somiglia all'eroe 3D); «altro volto» scorre le alternative. Il volto scelto e' salvato in player.voltoEroe. */
   const [,_rifV23]=React.useReducer(x=>x+1,0);React.useEffect(()=>{if(VOLTI23.idx)return;VOLTI23.ascolta.add(_rifV23);_caricaVolti23();return ()=>{VOLTI23.ascolta.delete(_rifV23);};},[]);
-  const _cand23=candidatiEroe23(avatarId);const voltoScelto=_cand23.length?_cand23[voltoVar%_cand23.length]:null;
+  const _cand23=candidatiEroe23(avatarId);const _off850=(_pad850&&_pad850.voltoEroe&&(_pad850.avatarId|0)===avatarId)?(_cand23.indexOf(_pad850.voltoEroe)+1):0;/* [giro 850] il figlio parte dal volto accanto a quello del padre: stessa famiglia, non lo stesso */
+  const voltoScelto=_cand23.length?_cand23[(voltoVar+_off850)%_cand23.length]:null;
   const[archetypeId,setArchetypeId]=useState("finalizzatore");/* [giro 67 PO-098] 4 stili */
   /* [giro 369 · PO-419] piede scelto alla creazione: il preselezionato e' quello di sempre (F8, da nome+nazione) finche' non lo si tocca */
   const[piede369,setPiede369]=useState(null);const _no369=(typeof window!=='undefined'&&window.__CPM_NO_G369);const _piedeDef369=(Math.abs(hashStr((name||"")+(nation||"")))%100)<22?"L":"R";const _piede369=(!_no369&&piede369)||_piedeDef369;const _fis369=fisicoEroe369(avatarId);
@@ -58719,19 +58910,21 @@ function CreateScreen({onCreate,legacyBonus,onClearLegacy,onBack}){
     const age=17;
     const challenge=challengeId?CHALLENGES.find(c=>c.id===challengeId):null;
     if(onClearLegacy)onClearLegacy();
-    const newPlayerBase={name:name.trim(),nation,avatarId,voltoEroe:voltoScelto,foot:_piede369,...(_no369?{}:{altezzaCm:_fis369.cm,pesoKg:_fis369.kg}),archetype:arc,tratti:{enfant:!_unico75&&!!enfant67},position:"Attaccante",age,stats,ovr:calcOvr(stats),club:null,trialsDone:0,trialStats:[],season:1,week:1,weekLived:false,u18Seasons:0,isU18:true,proStatus:"u18",goals:0,assists:0,matches:0,totalGoals:0,totalAssists:0,totalMatches:0,morale:legacyBonus?clamp(70+(legacyBonus.moraleBoost||0),0,100):70,fatigue:0,popularity:20,skillPoints:2,log:[],history:[],matchHistory:[],value:0.8,coachTrust:60,form:70,transferOffers:[],offerHistory:[],contract:{duration:1,wage:577,expiresAtSeason:2},aiData:{lastOpponentTactic:null,scoutReports:{},pressReports:{}},dreamClub:dreamClub||null,worldMemory:[],rival:null,saveVersion:SAVE_VERSION,...(legacyBonus?{legacyBonusLabel:legacyBonus.label}:{}),...(challenge?{challenge:{id:challenge.id,completed:false,failed:false}}:{})};
+    const newPlayerBase={...(_pad850?{famiglia:legacyBonus.famiglia}:{}),name:_nomeIntero850,nation:_pad850?_pad850.nation:nation,avatarId,voltoEroe:voltoScelto,foot:_piede369,...(_no369?{}:{altezzaCm:_fis369.cm,pesoKg:_fis369.kg}),archetype:arc,tratti:{enfant:!_unico75&&!!enfant67},position:"Attaccante",age,stats,ovr:calcOvr(stats),club:null,trialsDone:0,trialStats:[],season:1,week:1,weekLived:false,u18Seasons:0,isU18:true,proStatus:"u18",goals:0,assists:0,matches:0,totalGoals:0,totalAssists:0,totalMatches:0,morale:legacyBonus?clamp(70+(legacyBonus.moraleBoost||0),0,100):70,fatigue:0,popularity:20,skillPoints:2,log:[],history:[],matchHistory:[],value:0.8,coachTrust:60,form:70,transferOffers:[],offerHistory:[],contract:{duration:1,wage:577,expiresAtSeason:2},aiData:{lastOpponentTactic:null,scoutReports:{},pressReports:{}},dreamClub:dreamClub||null,worldMemory:[],rival:null,saveVersion:SAVE_VERSION,...(legacyBonus?{legacyBonusLabel:legacyBonus.label}:{}),...(challenge?{challenge:{id:challenge.id,completed:false,failed:false}}:{})};
     onCreate({...newPlayerBase,teammates:generateTeammates(newPlayerBase),journalists:generateJournalists()});
   };
   const _nome401=(
-          <div><label style={lbl} htmlFor="cpm-nome401">{_g401()?"Come ti chiami? (obbligatorio)":"Nome (obbligatorio)"}</label><input className="cpm-t40i" style={inp} value={name} onChange={e=>setName(e.target.value)} placeholder={"Es. "+EROE_INTRO_320.nome} maxLength={NOME_MAX115} autoComplete="off" autoCorrect="off" spellCheck={false} name="cpm-hero-name" id="cpm-nome401"
+          <div><label style={lbl} htmlFor="cpm-nome401">{_pad850?"Il nome di tuo figlio (obbligatorio)":_g401()?"Come ti chiami? (obbligatorio)":"Nome (obbligatorio)"}</label><input className="cpm-t40i" style={inp} value={name} onChange={e=>setName(e.target.value)} placeholder={"Es. "+EROE_INTRO_320.nome} maxLength={_max850} autoComplete="off" autoCorrect="off" spellCheck={false} name="cpm-hero-name" id="cpm-nome401"
             enterKeyHint={_no115("31")?undefined:"next"}
             onKeyDown={e=>{if(e.key!=="Enter")return;if(_no115("31")){go();return;}e.preventDefault();try{const n=document.querySelector('[data-cpm="crea-nazione"]');if(n){n.focus();}else e.target.blur();}catch(_e){}}}
             onFocus={e=>{if(_no115("32"))return;const el=e.target;const vai=()=>{try{if(document.activeElement===el)el.scrollIntoView({block:"center",behavior:"smooth"});}catch(_e){}};setTimeout(vai,320);const vv=window.visualViewport;const h=()=>vai();try{(vv||window).addEventListener("resize",h);el.addEventListener("blur",()=>{try{(vv||window).removeEventListener("resize",h);}catch(_e){}},{once:true});}catch(_e){}}}/>
-            {!_no115("30")&&<div data-cpm="nome-contatore" aria-live="polite" style={{display:"flex",justifyContent:"space-between",gap:8,marginTop:4,fontSize:FS.caption,color:name.length>=NOME_MAX115?TH.txAmber:TH.muted}}><span>{name.length>=NOME_MAX115?"Hai raggiunto il limite: abbrevia il secondo nome se serve":" "}</span><span style={{fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap"}}>{name.length}/{NOME_MAX115}</span></div>}{/* [giro 115 G184-30] il limite si vede: prima il nome veniva troncato in silenzio · [G184-31] Invio porta alla nazionalita', non avvia i provini · [G184-32] il campo resta in vista quando si apre la tastiera */}{/* [7.37.2 collaudo PO «continuo a vedere Leo Vairo»] era l'AUTOFILL del browser (vecchio input dell'utente): il campo non aveva autocomplete=off */}</div>
+            {_pad850&&<div data-cpm="cognome850" style={{marginTop:4,fontSize:FS.caption,color:TH.text}}>Cognome: <strong>{_cog850}</strong> · come tuo padre</div>}
+            {!_no115("30")&&<div data-cpm="nome-contatore" aria-live="polite" style={{display:"flex",justifyContent:"space-between",gap:8,marginTop:4,fontSize:FS.caption,color:name.length>=_max850?TH.txAmber:TH.muted}}><span>{name.length>=_max850?"Hai raggiunto il limite: abbrevia il secondo nome se serve":" "}</span><span style={{fontVariantNumeric:"tabular-nums",whiteSpace:"nowrap"}}>{name.length}/{_max850}</span></div>}{/* [giro 115 G184-30] il limite si vede: prima il nome veniva troncato in silenzio · [G184-31] Invio porta alla nazionalita', non avvia i provini · [G184-32] il campo resta in vista quando si apre la tastiera */}{/* [7.37.2 collaudo PO «continuo a vedere Leo Vairo»] era l'AUTOFILL del browser (vecchio input dell'utente): il campo non aveva autocomplete=off */}</div>
   );/* [giro 401] il campo del nome e' lo stesso: col percorso nuovo sta in cima, prima della figurina */
   /* [giro 401] nella creazione non c'e' barra di navigazione: i suoi 80 px di riserva in fondo allo scorrimento tenevano la barra del tasto a meta' aria (come i provini, giro 115 G184-02) */
   React.useEffect(()=>{if(!_g401())return;const el=document.querySelector('.cpm-scroll');if(!el)return;const pb=el.style.paddingBottom;el.style.paddingBottom="calc(10px + env(safe-area-inset-bottom,0px))";return()=>{el.style.paddingBottom=pb;};},[]);
-  const perPage=10;const totalPages=Math.ceil(AVATARS.length/perPage);const pageAvatars=AVATARS.slice(page*perPage,(page+1)*perPage);
+  const _avs850=_pad850?AVATARS.filter(a=>carnagione850(a.id)===carnagione850(_pad850.avatarId)):AVATARS;/* [giro 850] il figlio ha la carnagione del padre */
+  const perPage=10;const totalPages=Math.ceil(_avs850.length/perPage);const pageAvatars=_avs850.slice(page*perPage,(page+1)*perPage);
   return(
     <div style={{width:"100%"}}>
       {/* [7.999.177 PO-295 «da qui non si puo' tornare alla home»] pulsante «← Home» in testa alla creazione. Rosso __CPM_NO_IND295 */}
@@ -58750,7 +58943,7 @@ function CreateScreen({onCreate,legacyBonus,onClearLegacy,onBack}){
           <div style={{fontSize:FS.caption,color:TH.faint,textTransform:"uppercase",letterSpacing:1.5,fontWeight:700}}>👤 Identità</div>
           {_g401()&&_nome401}
           <div style={{display:"flex",justifyContent:"center"}}>
-            <Figurina tipo="giocatore" chiave={"avatar-"+avatarId} voltoId={voltoScelto} nome={name.trim()||"Il tuo nome"} ruolo="Attaccante" larg={143} fisico369={_no369?null:_fis369}/>
+            <Figurina tipo="giocatore" chiave={"avatar-"+avatarId} voltoId={voltoScelto} nome={(_pad850?_nomeIntero850:name.trim())||"Il tuo nome"} ruolo="Attaccante" larg={143} fisico369={_no369?null:_fis369}/>
           </div>
           <div>
             <label style={lbl}>Aspetto calciatore</label>
@@ -58772,7 +58965,7 @@ function CreateScreen({onCreate,legacyBonus,onClearLegacy,onBack}){
             {_cand23.length>1&&<div style={{textAlign:"center",marginTop:6}}><button data-cpm="altro-volto" className="cpm-t40" onClick={()=>setVoltoVar(v=>v+1)} style={{background:"none",border:"1px solid "+TH.cardBorder,borderRadius:RAD.sm,padding:"4px 12px",cursor:"pointer",color:TH.text,fontSize:FS.small}}>↻ Altra variante di questo volto ({(voltoVar%_cand23.length)+1} di {_cand23.length})</button></div>}
           </div>
           {!_g401()&&_nome401}
-          <div><label style={lbl}>Nazionalità</label><select data-cpm="crea-nazione" className="cpm-t40i" style={inp} value={nation} onChange={e=>setNation(e.target.value)}>{NATIONS.map(n=><option key={n}>{n}</option>)}</select></div>
+          <div><label style={lbl}>Nazionalità</label><select data-cpm="crea-nazione" className="cpm-t40i" style={inp} value={nation} disabled={!!_pad850} onChange={e=>setNation(e.target.value)}>{NATIONS.map(n=><option key={n}>{n}</option>)}</select></div>
           {!_no369&&<div><label style={lbl}>Piede preferito</label><div data-cpm="crea-piede369" role="group" aria-label="Piede preferito" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
             {[["R","Destro"],["L","Sinistro"]].map(([k,t])=>{const sel=_piede369===k;return(<button key={k} type="button" data-piede={k} aria-pressed={sel} onClick={()=>setPiede369(k)} className="cpm-t40" style={{padding:"8px 10px",borderRadius:RAD.sm,border:`2px solid ${sel?TH.primary:TH.cardBorder}`,background:sel?TH.primaryTint:TH.surface2,color:sel?TH.brandText:TH.text,fontSize:FS.small,fontWeight:FW.bold,cursor:"pointer",fontFamily:"inherit"}}>{t}</button>);})}
           </div></div>}{/* [giro 369 · PO-419] piede scelto alla creazione (default = F8) */}
@@ -58837,7 +59030,8 @@ function CreateScreen({onCreate,legacyBonus,onClearLegacy,onBack}){
             {dreamClub&&<div style={{fontSize:FS.caption,color:TH.txGreen,background:TH.bgGreen,borderRadius:RAD.sm,padding:"6px 10px",border:"1px solid "+TH.bdGreen,display:"flex",alignItems:"center",gap:8}}><TeamBadge team={dreamClub} size={20}/> Il tuo sogno: <strong>{dreamClub.n}</strong> ({dreamClub.lg}). Ce la farai?</div>}
             </div>
           </details>
-          {legacyBonus&&<div style={{padding:"7px 11px",borderRadius:RAD.sm,background:"linear-gradient(135deg,#7c3aed22,#4f46e522)",border:"1px solid #7c3aed44",marginBottom:6,fontSize:FS.caption,color:TH.accentText,fontWeight:700}}>🌟 Nuova Partita+ attiva — Bonus {legacyBonus.label}: +{legacyBonus.statBoost} a tutti gli attributi</div>}
+          {_pad850&&<div data-cpm="figlio850-testa" style={{padding:"7px 11px",borderRadius:RAD.sm,background:TH.bgGreen,border:"1px solid "+TH.bdGreen,marginBottom:6,fontSize:FS.caption,color:TH.txGreen,lineHeight:1.5}}><strong>👨‍👦 Figlio di {_pad850.nome}</strong>: {_pad850.gol} gol in {_pad850.presenze} presenze e {_pad850.stagioni} stagioni. Stesso cognome, stessa nazionalità ({_pad850.nation}), la sua carnagione.{legacyBonus.statBoost?` Talento di famiglia: +${legacyBonus.statBoost} a tutti gli attributi.`:""}</div>}
+          {legacyBonus&&!_pad850&&<div style={{padding:"7px 11px",borderRadius:RAD.sm,background:"linear-gradient(135deg,#7c3aed22,#4f46e522)",border:"1px solid #7c3aed44",marginBottom:6,fontSize:FS.caption,color:TH.accentText,fontWeight:700}}>🌟 Nuova Partita+ attiva — Bonus {legacyBonus.label}: +{legacyBonus.statBoost} a tutti gli attributi</div>}
           <details style={{marginBottom:6}}>
             <summary style={{fontSize:FS.caption,color:TH.muted,cursor:"pointer",userSelect:"none",padding:"4px 0"}}>⚡ Modalità Sfida (facoltativa: obiettivi più difficili) <span style={{color:challengeId?TH.txAmber:"inherit"}}>{challengeId?`(attiva: ${CHALLENGES.find(c=>c.id===challengeId)?.name||""})`:""}</span></summary>
             <div style={{marginTop:8,display:"flex",flexDirection:"column",gap:6}}>
@@ -58877,7 +59071,11 @@ function OffersScreen({player,trialStats,onChoose}){
   const _no201=(typeof window!=="undefined"&&window.__CPM_NO_G201);
   const[offers]=useState(()=>{const _rn=_no201?Math.random:seededRng((Math.abs(hashStr("offerte201|"+(player&&player.name||"")+"|"+(player&&player.nation||"")+"|"+trialStats.map(m=>(m.goals||0)+"-"+(m.assists||0)+"-"+(m.rating||0)).join(",")))>>>0)||1);
     const _nz={};ALL_U18_CLUBS.forEach(c=>{_nz[c.id]=c.p+(_rn()-.5)*30;});
-    return [...ALL_U18_CLUBS].sort((a,b)=>{const sa=_nz[a.id],sb=_nz[b.id];return perf>50?sb-sa:sa-sb;}).slice(0,perf>50?3:2);});
+    const _l=[...ALL_U18_CLUBS].sort((a,b)=>{const sa=_nz[a.id],sb=_nz[b.id];return perf>50?sb-sa:sa-sb;}).slice(0,perf>50?3:2);
+    /* [giro 850 · PO-954] il vecchio club del padre cerca il figlio per primo: in testa, le altre restano quelle dei provini */
+    const _v=(!_no850()&&player&&player.famiglia&&player.famiglia.padre&&player.famiglia.padre.vivaioId)?ALL_U18_CLUBS.find(c=>c.id===player.famiglia.padre.vivaioId):null;
+    return _v?[_v,..._l.filter(c=>c.id!==_v.id)]:_l;});
+  const _vid850=(!_no850()&&player&&player.famiglia&&player.famiglia.padre&&player.famiglia.padre.vivaioId)||null;
   const _pt201=Math.round(perf*10)/10,_manca201=Math.max(0,Math.floor(50-perf)+1);
   const _lg201=[...new Set(offers.map(o=>o.lg).filter(Boolean))].join(" e ");
   const _mot201=perf>50
@@ -58902,7 +59100,7 @@ function OffersScreen({player,trialStats,onChoose}){
       {_g401()&&<Passi401 n={3}/>}
       <div style={{textAlign:"center",marginBottom:10}}>{!_g401()&&<div style={{display:"flex",justifyContent:"center",marginBottom:8}}><LogoMark size={40}/></div>}<h1 style={{fontSize:FS.subhead,fontWeight:900,margin:0,color:TH.text}}>Offerte ricevute</h1><p style={{color:TH.muted,fontSize:FS.small,margin:"6px 0 0"}}>{trialStats.length} provini · {total} gol · {_ass49} assist · voto medio {avg.toFixed(1).replace(".",",")}</p></div>
       {/* [7.999.49 parte A] tolto il riquadro «Riepilogo provini»: ripeteva la riga qui sopra; lo spazio va alle offerte */}
-      {!_no201&&<p data-cpm="offerte201-motivo" className="cpm-leggi289c" style={{color:TH.text,fontSize:FS.caption,lineHeight:1.5,margin:"0 0 10px",textAlign:"center"}}>{_mot201}</p>}{/* [giro 201 · PO-418] perché arrivano queste offerte */}
+      {!_no201&&<p data-cpm="offerte201-motivo" className="cpm-leggi289c" style={{color:TH.text,fontSize:FS.caption,lineHeight:1.5,margin:"0 0 10px",textAlign:"center"}}>{_mot201}{_vid850?" Prima di tutti ti cerca il club di tuo padre.":""}</p>}{/* [giro 201 · PO-418] perché arrivano queste offerte */}
       
       <div className="cpm-offers" style={{marginBottom:9,...(_g114()?{flex:"1 0 auto"}:{})}}>
         {offers.map((club,i)=>{
@@ -58915,6 +59113,7 @@ function OffersScreen({player,trialStats,onChoose}){
                   <div><div style={{fontWeight:700,fontSize:FS.body,color:TH.text}}>{club.name||club.n}</div><div style={{fontSize:FS.caption,color:TH.muted,marginTop:1}}>{club.nat} · {club.lg} · Prestigio {club.p}/100</div></div>{/* [7.999.49 parte A] le squadre Primavera hanno n, non name */}
                 </div>
                 <div style={{flexShrink:0,display:"flex",flexDirection:"column",alignItems:"flex-end",gap:3}}>
+                  {_vid850&&club.id===_vid850&&<div data-cpm="vivaio850" style={{fontSize:FS.caption,color:TH.txGreen,fontWeight:700}}>🏠 Il club di tuo padre</div>}
                   {i===_top49&&<div style={{fontSize:FS.caption,color:TH.brandText,fontWeight:700}}>⭐ Consigliata</div>}
                   <div style={{display:"flex",alignItems:"center",gap:5}}>
                     {_dk&&!_g300()&&<span className="kbd">{i+1}</span>}{/* [giro 300 PO-553] via il numero del tasto accanto a «Scegli»; i tasti 1-3 funzionano ancora */}
@@ -59746,6 +59945,9 @@ pAwards.youngYears.map(s=><div key={"yy"+s} style={{display:"flex",alignItems:"c
         </Card></Fisarmonica>
       )}
 
+      {/* [giro 857] la famiglia accanto all'Albo d'Oro */}
+      {!_no857()&&<Famiglia857 player={p} id="ritiro-famiglia857"/>}
+
       {/* Biography */}
       <Fisarmonica id="ritiro-biografia" titolo="📖 Biografia"><Card style={{borderRadius:"0 0 "+RAD.xs+"px "+RAD.xs+"px",borderTop:"none",marginBottom:12,padding:"7px 12px"}}>
         <p style={{fontSize:FS.caption,color:TH.text,lineHeight:1.6,margin:0}}>{bio}</p>
@@ -59756,7 +59958,8 @@ pAwards.youngYears.map(s=><div key={"yy"+s} style={{display:"flex",alignItems:"c
         📋 Copia Riepilogo Carriera
       </Btn>
       {onNewGamePlus&&(()=>{const bonus=legacyScore>=600?{statBoost:3,label:"Leggenda",moraleBoost:15}:legacyScore>=400?{statBoost:2,label:"Veterano",moraleBoost:10}:legacyScore>=200?{statBoost:1,label:"Esperienza",moraleBoost:5}:null;return bonus?(<Btn onClick={()=>onNewGamePlus(bonus)} fw style={{padding:"13px",fontSize:FS.body,marginBottom:8,background:"linear-gradient(135deg,#7c3aed,#4f46e5)",color:"#fff",border:"none"}}>🌟 Nuova Partita+ — Bonus {bonus.label} (+{bonus.statBoost} stats)</Btn>):null;})()}
-      {onNewGamePlus&&legacyScore>=100&&(<Btn onClick={()=>onNewGamePlus({statBoost:1,label:"Eredità Familiare",moraleBoost:8,generation:true,parentName:p.name,parentTotalGoals:p.totalGoals||0})} v="ghost" fw style={{padding:"12px",fontSize:FS.body,marginBottom:8,border:`1.5px solid #16a34a`,color:TH.txGreen}}>👨‍👦 Gioca come figlio/a di {p.name}</Btn>)}
+      {onNewGamePlus&&!_no850()&&(<Btn data-cpm="figlio850" onClick={()=>onNewGamePlus({statBoost:legacyScore>=100?1:0,label:"Eredità Familiare",moraleBoost:8,generation:true,parentName:p.name,parentTotalGoals:p.totalGoals||0,famiglia:famigliaDaPadre850(p,legacyScore)})} fw style={{padding:"14px",minHeight:54,fontSize:FS.bodyLg,marginBottom:8,background:TINTE.testo,color:TINTE.bg,border:"none",fontWeight:800}}>👨‍👦 Inizia la carriera di tuo figlio</Btn>)}{/* [giro 850 · PO-954] sempre, dopo l'addio: si riparte dagli U18 col figlio */}
+      {onNewGamePlus&&_no850()&&legacyScore>=100&&(<Btn onClick={()=>onNewGamePlus({statBoost:1,label:"Eredità Familiare",moraleBoost:8,generation:true,parentName:p.name,parentTotalGoals:p.totalGoals||0})} v="ghost" fw style={{padding:"12px",fontSize:FS.body,marginBottom:8,border:`1.5px solid #16a34a`,color:TH.txGreen}}>👨‍👦 Gioca come figlio/a di {p.name}</Btn>)}
       <Btn onClick={onNewGame} v="primary" fw style={{padding:"16px",fontSize:FS.bodyLg}}>
         🏠 Torna al Menu Principale
       </Btn>
@@ -66007,7 +66210,7 @@ const getThisWeekMatchday=()=>{
     //   uscivano con `return` PRIMA della generazione del report (~15666, solo la lega lo generava) → in
     //   postmatch `lastPressReport` restava null → titolo e «altre testate» in shimmer per sempre. Ora un
     //   report LOCALE (sincrono, mai vuoto) è settato SUBITO per OGNI contesto; l'AI async (lega) lo arricchisce.
-    try{ setLastPressReport(generateLocalPressAnalysis(result,{name:player.name,club:_pressTeam,goals:result.goals,assists:result.assists,rating:result.rating,oppPrestige:player.standings?undefined:(result.oppPrestige||65),homeRoster:result.heroRoster||result.homeRoster||[]},{archetype:player.archetype,records:player.records,goldenBoys:player.goldenBoys,matchHistory:player.matchHistory,season:player.season,week:player.week,age:player.age,titleWon:_titleWon,titleName:_titleName,koPen:_koPen85,...((()=>{/* [7.999.64 collaudo PO «c'e' poco da allenarsi dopo un'eliminazione dalle coppe / tornei con la nazionale». Rosso __CPM_NO_ELIM64] */if(typeof window!=='undefined'&&window.__CPM_NO_ELIM64)return {};const rc=result.context;const _lost=!result.won&&!result.drew;return {elim:!!((_lost&&(rc==='cup'||rc==='euro_ko'||rc==='euroMondiale_ko'))||(_koPen85&&!_koPen85.won)),nat:/^(national|nazionale|nationsCup|euroMondiale)/.test(String(rc||''))};})())})); }catch(_ep){}
+    try{ setLastPressReport(generateLocalPressAnalysis(result,{name:player.name,club:_pressTeam,goals:result.goals,assists:result.assists,rating:result.rating,oppPrestige:player.standings?undefined:(result.oppPrestige||65),homeRoster:result.heroRoster||result.homeRoster||[]},{archetype:player.archetype,records:player.records,goldenBoys:player.goldenBoys,matchHistory:player.matchHistory,season:player.season,week:player.week,age:player.age,paragone852:(typeof paragonePadre852==="function"?paragonePadre852(player,{g:result.goals|0,m:1}):null)/* [giro 852] */,titleWon:_titleWon,titleName:_titleName,koPen:_koPen85,...((()=>{/* [7.999.64 collaudo PO «c'e' poco da allenarsi dopo un'eliminazione dalle coppe / tornei con la nazionale». Rosso __CPM_NO_ELIM64] */if(typeof window!=='undefined'&&window.__CPM_NO_ELIM64)return {};const rc=result.context;const _lost=!result.won&&!result.drew;return {elim:!!((_lost&&(rc==='cup'||rc==='euro_ko'||rc==='euroMondiale_ko'))||(_koPen85&&!_koPen85.won)),nat:/^(national|nazionale|nationsCup|euroMondiale)/.test(String(rc||''))};})())})); }catch(_ep){}
     setMisterDiscorsoModal(null); // safety net: clear any stale pre-match coach speech
     if(!(typeof window!=='undefined'&&window.__CPM_NO_CONF194)){pendingMisterDiscorsoRef.current=null;attesaConf194Ref.current=false;setInterviewModal(m=>(m&&m.matchCtx==="prematch")?null:m);}/* [7.999.113 PO-194] rete: a partita finita una conferenza PRE-partita o un discorso rimasti in sospeso non devono sopravvivere (riaprivano la gara) */
     // [5.93.0] cerimonia consegnata → non ripeterla nelle gare successive della stagione
@@ -66294,7 +66497,7 @@ const getThisWeekMatchday=()=>{
     const triggeredMilestones=CAREER_MILESTONES.filter(m=>!m.id.startsWith("ovr")&&!prevMilestones.includes(m.id)&&m.check(_nextState));
     const newMilestoneIds=triggeredMilestones.map(m=>m.id);
     // Generate press analysis async (non-blocking)
-    generatePressAnalysis(result,{name:player.name,club:_pressTeam,goals:result.goals,assists:result.assists,rating:result.rating,oppPrestige:player.standings?undefined:(result.oppPrestige||65),homeRoster:result.heroRoster||result.homeRoster||[]},{archetype:player.archetype,records:player.records,goldenBoys:player.goldenBoys,matchHistory:player.matchHistory,season:player.season,week:player.week,age:player.age,titleWon:_titleWon,titleName:_titleName,koPen:_koPen85}).then(press=>{
+    generatePressAnalysis(result,{name:player.name,club:_pressTeam,goals:result.goals,assists:result.assists,rating:result.rating,oppPrestige:player.standings?undefined:(result.oppPrestige||65),homeRoster:result.heroRoster||result.homeRoster||[]},{archetype:player.archetype,records:player.records,goldenBoys:player.goldenBoys,matchHistory:player.matchHistory,season:player.season,week:player.week,age:player.age,paragone852:(typeof paragonePadre852==="function"?paragonePadre852(player,{g:result.goals|0,m:1}):null)/* [giro 852] */,titleWon:_titleWon,titleName:_titleName,koPen:_koPen85}).then(press=>{
       if(!press)return;// [6.22.0] tieni il report locale già mostrato se l'AI non restituisce nulla
       setLastPressReport(press);
       setPlayer(p=>{
@@ -70782,6 +70985,7 @@ const getThisWeekMatchday=()=>{
             <div style={{display:"flex",flexDirection:"column",gap:2,flex:"1 1 0",minWidth:0}}>
               <span style={{fontWeight:FW.bold,fontSize:FS.subhead,color:TINTE.testo,overflowWrap:"anywhere"}}>{player.name}</span>
               <span style={{fontSize:FS.small,color:TINTE.sec}}>{[player.nation,player.position||"Attaccante",(player.age||18)+" anni",_rl].filter(Boolean).join(" · ")}</span>
+              {figlioDi857(player)&&<span data-cpm="figlio857-home" style={{fontSize:FS.small,color:TINTE.oro,fontWeight:FW.bold,overflowWrap:"anywhere"}}>👨‍👦 Figlio di {figlioDi857(player)}</span>}{/* [giro 857 PO-1084] */}
             </div>
           </div>
           <div style={{display:"flex",gap:12,flexShrink:0,marginLeft:"auto"}}>
@@ -73601,6 +73805,7 @@ const getThisWeekMatchday=()=>{
               </Fisarmonica>
             );
           })()}
+          <Famiglia857 player={player} id="profilo-famiglia857"/>{/* [giro 857 PO-1083] «La famiglia»: padre e avi coi loro numeri, poi tu */}
           {/* [7.999.49 parte A] «Albo d'oro» tolto: elencava gli stessi trofei della «Bacheca trofei» */}
           {/* Timeline stagioni */}
           {(player.history||[]).length>0&&(

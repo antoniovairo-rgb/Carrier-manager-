@@ -958,6 +958,62 @@ function artClub236(txt){if(typeof txt!=="string"||(typeof window!=="undefined"&
   return t;}
 function artClub236Obj(o){if(typeof o==="string")return artClub236(o);if(Array.isArray(o))return o.map(artClub236Obj);if(o&&typeof o==="object"){const r={};for(const k in o)r[k]=artClub236Obj(o[k]);return r;}return o;}
 function artNaz94Obj(o){if(typeof o==="string")return artNaz94(o);if(Array.isArray(o))return o.map(artNaz94Obj);if(o&&typeof o==="object"){const r={};for(const k in o)r[k]=artNaz94Obj(o[k]);return r;}return o;}
+/* [giro 852 · PO-1081/PO-1082 «Il figlio d'arte», pezzo 2] I GIORNALI E IL PADRE. Dal giro 850 il figlio porta il padre nel salvataggio
+   (player.famiglia.padre). Qui: (1) i numeri del padre ALLA STESSA ETA' (padre.eta852 = [[eta,gol cumulati,presenze cumulate],...],
+   scritto all'addio da famigliaDaPadre850; i salvataggi del giro 850 senza quella tabella paragonano coi numeri di fine carriera);
+   (2) il consiglio del padre nei momenti chiave (provino, finale, Nazionale, derby, coppa europea, big match, il vecchio club del padre)
+   e (3) il padre in tribuna nelle partite importanti (stessa tabella dell'ingresso in campo, tipoIngresso206 diverso da «normale»).
+   Gol e presenze del figlio = la stessa sorgente della tabella del padre (history + stagione in corso + la partita appena giocata).
+   Rosso __CPM_NO_G852 = com'era (nessun paragone, nessun consiglio, nessun padre in tribuna). */
+function _no852(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G852;}catch(_e){return false;}}
+function padre852(player){if(_no852())return null;const f=player&&player.famiglia;return(f&&f.padre&&f.padre.nome)?f.padre:null;}
+function etaPadre852(p){/* chiamata all'addio del padre: gol e presenze cumulati per eta' (eta' della stagione s = eta' all'addio - (stagione all'addio - s)) */
+  const by={};for(const h of (p.history||[])){if(!h||h.season==null)continue;const s=h.season|0;const r=by[s]||(by[s]={g:0,m:0});r.g+=h.goals|0;r.m+=h.matches|0;}
+  const ss=Object.keys(by).map(Number).sort((a,b)=>a-b);if(!ss.length)return null;
+  const eta=(p.age|0)||null,sa=(p.season|0)||ss[ss.length-1];let g=0,m=0;const out=[];
+  for(const s of ss){g+=by[s].g;m+=by[s].m;out.push([eta?eta-(sa-s):17+(s-ss[0]),g,m]);}
+  return out;}
+function figlio852(player,extra){const h=player.history||[];let g=0,m=0;for(const x of h){if(!x)continue;g+=x.goals|0;m+=x.matches|0;}
+  if((player.seasonClosedAt|0)!==(player.season|0)){g+=player.goals|0;m+=player.matches|0;}
+  return{g:g+((extra&&extra.g)|0),m:m+((extra&&extra.m)|0)};}
+function paragonePadre852(player,extra){try{
+  const pd=padre852(player);if(!pd)return null;
+  const eta=player.age|0||17,F=figlio852(player,extra),nF=String(player.name||"").trim().split(/\s+/)[0]||"il figlio",nP=pd.nome;
+  const L=Array.isArray(pd.eta852)?pd.eta852:null;const pl=(n,a,b)=>n===1?a:b;
+  if(!L||!L.length){return{eta,figlio:F,padre:{g:pd.gol|0,m:pd.presenze|0},tipo:"carriera",
+    titolo:`Figlio d'arte: ${nF} è a ${F.g} gol, il padre ${nP} chiuse la carriera a ${pd.gol|0}`,
+    riga:`👨‍👦 Tuo padre chiuse la carriera con ${pd.gol|0} gol · tu sei a ${F.g}`};}
+  const ult=L[L.length-1];
+  if(eta>ult[0])return{eta,figlio:F,padre:{g:ult[1],m:ult[2]},tipo:"oltre",
+    titolo:`A ${eta} anni ${nP} aveva già smesso: ${nF} è a ${F.g} gol, il padre chiuse a ${ult[1]}`,
+    riga:`👨‍👦 A ${eta} anni tuo padre aveva già smesso (${ult[1]} gol) · tu sei a ${F.g}`};
+  let r=null;for(const e of L){if(e[0]<=eta)r=e;}const P=r?{g:r[1],m:r[2]}:{g:0,m:0};
+  const titolo=F.g>P.g?`Meglio del padre: a ${eta} anni ${nF} è a ${F.g} gol, ${nP} era a ${P.g}`
+    :F.g===P.g?`Come il padre: ${F.g} ${pl(F.g,"gol","gol")} a ${eta} anni, gli stessi di ${nP}`
+    :`Sulle orme del padre: a ${eta} anni ${nP} era a ${P.g} gol, ${nF} è a ${F.g}`;
+  return{eta,figlio:F,padre:P,tipo:F.g>P.g?"sopra":F.g===P.g?"pari":"sotto",titolo,
+    riga:`👨‍👦 Alla tua età (${eta} anni) tuo padre: ${P.g} gol in ${P.m} ${pl(P.m,"presenza","presenze")} · tu: ${F.g} in ${F.m}`};
+}catch(_e){return null;}}
+const CONSIGLI852={
+  provino:["Gioca semplice. Il primo pallone passalo bene, il resto viene.","Non pensare a chi guarda: pensa al prossimo movimento.","Testa alta e corri. Al provino si nota chi non si ferma mai."],
+  finale:["Le finali non si giocano, si vincono. Ma prima si gioca: il primo quarto d'ora sbaglia poco.","Ne ho giocate anche io. Respira all'inno, poi dimenticati del tabellone.","Goditela. Le finali passano in fretta, i rimpianti no."],
+  nazionale:["Quella maglia pesa. Portala come se fosse leggera.","Canta l'inno, poi pensa solo alla prima palla.","Io in Nazionale ho imparato una cosa: ogni pallone vale doppio."],
+  derby:["Nel derby vince chi resta lucido. Lascia l'adrenalina agli altri.","Non rispondere alle provocazioni: rispondi col pallone.","Il derby si ricorda per anni. Fatti ricordare per una giocata, non per un cartellino."],
+  europea:["In Europa ti puniscono al primo errore: palla facile quando sei stanco.","Queste notti le ho sognate anche io. Giocala senza paura.","Guarda dove si posizionano i loro centrali nei primi minuti."],
+  big:["Le partite grandi si vincono nei dettagli: il primo controllo, il secondo movimento.","Non cercare la giocata da copertina: arriva da sola se fai le cose giuste.","Concentrato sugli ultimi venti metri. Lì si decide."],
+  ex:["Quella è stata casa mia. Fammela salutare con un gol.","Il mio vecchio stadio ti guarda: rispetto per loro, ma niente regali.","Lì mi conoscono tutti. Adesso devono conoscere te."]};
+function visitaPadre852(player,o){try{
+  const pd=padre852(player);if(!pd)return null;o=o||{};
+  const opp=o.opp||null,oid=opp&&(opp.id||null);
+  const exP=!!(oid&&((pd.ultimoClub&&pd.ultimoClub.id===oid)||(pd.vivaioId&&pd.vivaioId===oid)));
+  const t=o.tipo||"normale";
+  const k=o.context==="trial"?"provino":exP?"ex":(t!=="normale"&&CONSIGLI852[t])?t:null;
+  if(!k)return null;
+  const L=CONSIGLI852[k];const i=Math.abs(hashStr([pd.nome,player.season|0,player.week|0,k,(player.trialStats||[]).length].join("|")))%L.length;
+  const tribuna=o.context!=="trial"&&(t!=="normale"||exP);
+  return{nome:pd.nome,chiave:k,consiglio:L[i],tribuna};
+}catch(_e){return null;}}
+if(typeof window!=='undefined'&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST){try{window.__CPM_P852={paragonePadre852,visitaPadre852,etaPadre852,figlio852};}catch(_e852){}}
 function generateLocalPressAnalysis(matchResult,playerPerf,playerCtx={}){
   const won=matchResult.won,drew=matchResult.drew,lost=!won&&!drew;
   const goals=playerPerf.goals||0,assists=playerPerf.assists||0;
@@ -1040,7 +1096,8 @@ function generateLocalPressAnalysis(matchResult,playerPerf,playerCtx={}){
       :`ALLARME ROSSO! ${club} cade ${score} — serve una scossa`);
 
   // RETE SPORT (analitico/tattico)
-  const headD=won
+  const _par852=playerCtx.paragone852||null;/* [giro 852] la testata dei numeri paragona il figlio al padre alla stessa eta' */
+  const headD=_par852?_par852.titolo:won
     ?(goals>0&&assists>0?`Dati: ${name} con ${goals}G+${assists}A — efficienza da top player per il ${club}`
       :goals>0?`Analisi: ${goals===1?'una rete':goals+' reti'} e posizionamento premiato nel ${score}`
       :`Tattica vincente: il ${club} domina e porta a casa i 3 punti vs ${opp}`)
@@ -1139,7 +1196,7 @@ function generateLocalPressAnalysis(matchResult,playerPerf,playerCtx={}){
     playerRating:{value:rating,label:ratingLabel,color:ratingColor,goals,assists},
     motm,flop:flopMsg,tacticalNote:tactNote,
     fanReactions:titleWon?["Città in festa: notte indimenticabile!","I tifosi sognano — che trionfo!"]:fanReactions,
-    quotes,trending:titleWon?`#${club.replace(/\s/g,"")}Campione🏆`:trending,memoriaTag,
+    quotes,trending:titleWon?`#${club.replace(/\s/g,"")}Campione🏆`:trending,memoriaTag,paragone852:_par852?_par852.riga:null,
     isLocal:true,
   }));
 }

@@ -4604,7 +4604,7 @@ const getThisWeekMatchday=()=>{
     //   uscivano con `return` PRIMA della generazione del report (~15666, solo la lega lo generava) → in
     //   postmatch `lastPressReport` restava null → titolo e «altre testate» in shimmer per sempre. Ora un
     //   report LOCALE (sincrono, mai vuoto) è settato SUBITO per OGNI contesto; l'AI async (lega) lo arricchisce.
-    try{ setLastPressReport(generateLocalPressAnalysis(result,{name:player.name,club:_pressTeam,goals:result.goals,assists:result.assists,rating:result.rating,oppPrestige:player.standings?undefined:(result.oppPrestige||65),homeRoster:result.heroRoster||result.homeRoster||[]},{archetype:player.archetype,records:player.records,goldenBoys:player.goldenBoys,matchHistory:player.matchHistory,season:player.season,week:player.week,age:player.age,titleWon:_titleWon,titleName:_titleName,koPen:_koPen85,...((()=>{/* [7.999.64 collaudo PO «c'e' poco da allenarsi dopo un'eliminazione dalle coppe / tornei con la nazionale». Rosso __CPM_NO_ELIM64] */if(typeof window!=='undefined'&&window.__CPM_NO_ELIM64)return {};const rc=result.context;const _lost=!result.won&&!result.drew;return {elim:!!((_lost&&(rc==='cup'||rc==='euro_ko'||rc==='euroMondiale_ko'))||(_koPen85&&!_koPen85.won)),nat:/^(national|nazionale|nationsCup|euroMondiale)/.test(String(rc||''))};})())})); }catch(_ep){}
+    try{ setLastPressReport(generateLocalPressAnalysis(result,{name:player.name,club:_pressTeam,goals:result.goals,assists:result.assists,rating:result.rating,oppPrestige:player.standings?undefined:(result.oppPrestige||65),homeRoster:result.heroRoster||result.homeRoster||[]},{archetype:player.archetype,records:player.records,goldenBoys:player.goldenBoys,matchHistory:player.matchHistory,season:player.season,week:player.week,age:player.age,paragone852:(typeof paragonePadre852==="function"?paragonePadre852(player,{g:result.goals|0,m:1}):null)/* [giro 852] */,titleWon:_titleWon,titleName:_titleName,koPen:_koPen85,...((()=>{/* [7.999.64 collaudo PO «c'e' poco da allenarsi dopo un'eliminazione dalle coppe / tornei con la nazionale». Rosso __CPM_NO_ELIM64] */if(typeof window!=='undefined'&&window.__CPM_NO_ELIM64)return {};const rc=result.context;const _lost=!result.won&&!result.drew;return {elim:!!((_lost&&(rc==='cup'||rc==='euro_ko'||rc==='euroMondiale_ko'))||(_koPen85&&!_koPen85.won)),nat:/^(national|nazionale|nationsCup|euroMondiale)/.test(String(rc||''))};})())})); }catch(_ep){}
     setMisterDiscorsoModal(null); // safety net: clear any stale pre-match coach speech
     if(!(typeof window!=='undefined'&&window.__CPM_NO_CONF194)){pendingMisterDiscorsoRef.current=null;attesaConf194Ref.current=false;setInterviewModal(m=>(m&&m.matchCtx==="prematch")?null:m);}/* [7.999.113 PO-194] rete: a partita finita una conferenza PRE-partita o un discorso rimasti in sospeso non devono sopravvivere (riaprivano la gara) */
     // [5.93.0] cerimonia consegnata → non ripeterla nelle gare successive della stagione
@@ -4891,7 +4891,7 @@ const getThisWeekMatchday=()=>{
     const triggeredMilestones=CAREER_MILESTONES.filter(m=>!m.id.startsWith("ovr")&&!prevMilestones.includes(m.id)&&m.check(_nextState));
     const newMilestoneIds=triggeredMilestones.map(m=>m.id);
     // Generate press analysis async (non-blocking)
-    generatePressAnalysis(result,{name:player.name,club:_pressTeam,goals:result.goals,assists:result.assists,rating:result.rating,oppPrestige:player.standings?undefined:(result.oppPrestige||65),homeRoster:result.heroRoster||result.homeRoster||[]},{archetype:player.archetype,records:player.records,goldenBoys:player.goldenBoys,matchHistory:player.matchHistory,season:player.season,week:player.week,age:player.age,titleWon:_titleWon,titleName:_titleName,koPen:_koPen85}).then(press=>{
+    generatePressAnalysis(result,{name:player.name,club:_pressTeam,goals:result.goals,assists:result.assists,rating:result.rating,oppPrestige:player.standings?undefined:(result.oppPrestige||65),homeRoster:result.heroRoster||result.homeRoster||[]},{archetype:player.archetype,records:player.records,goldenBoys:player.goldenBoys,matchHistory:player.matchHistory,season:player.season,week:player.week,age:player.age,paragone852:(typeof paragonePadre852==="function"?paragonePadre852(player,{g:result.goals|0,m:1}):null)/* [giro 852] */,titleWon:_titleWon,titleName:_titleName,koPen:_koPen85}).then(press=>{
       if(!press)return;// [6.22.0] tieni il report locale già mostrato se l'AI non restituisce nulla
       setLastPressReport(press);
       setPlayer(p=>{
@@ -9379,6 +9379,7 @@ const getThisWeekMatchday=()=>{
             <div style={{display:"flex",flexDirection:"column",gap:2,flex:"1 1 0",minWidth:0}}>
               <span style={{fontWeight:FW.bold,fontSize:FS.subhead,color:TINTE.testo,overflowWrap:"anywhere"}}>{player.name}</span>
               <span style={{fontSize:FS.small,color:TINTE.sec}}>{[player.nation,player.position||"Attaccante",(player.age||18)+" anni",_rl].filter(Boolean).join(" · ")}</span>
+              {figlioDi857(player)&&<span data-cpm="figlio857-home" style={{fontSize:FS.small,color:TINTE.oro,fontWeight:FW.bold,overflowWrap:"anywhere"}}>👨‍👦 Figlio di {figlioDi857(player)}</span>}{/* [giro 857 PO-1084] */}
             </div>
           </div>
           <div style={{display:"flex",gap:12,flexShrink:0,marginLeft:"auto"}}>
@@ -12198,6 +12199,7 @@ const getThisWeekMatchday=()=>{
               </Fisarmonica>
             );
           })()}
+          <Famiglia857 player={player} id="profilo-famiglia857"/>{/* [giro 857 PO-1083] «La famiglia»: padre e avi coi loro numeri, poi tu */}
           {/* [7.999.49 parte A] «Albo d'oro» tolto: elencava gli stessi trofei della «Bacheca trofei» */}
           {/* Timeline stagioni */}
           {(player.history||[]).length>0&&(
