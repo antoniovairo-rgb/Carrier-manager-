@@ -70,7 +70,7 @@ src/18|10, src/15 e src/05|09.
 | bg-name-role | ✅ |
 | mappa-unica | ✅ |
 | check-src | ✅ ricomposto da src/ |
-| gate 14/14 · partita-vera | mandati a GitHub Actions (vedi sotto) |
+| gate 14/14 (validate-situations) · partita-vera · infortuni-914 · stato-rosa-911 | ✅ 4/4 su GitHub Actions, corsa 48242053001 sul commit 48b9963, 0 rossi nuovi |
 
 ## Strada prudente (nessuna domanda)
 - «11 titolari»: l'eroe ha già il suo rischio; qui tirano i **10 compagni** in campo. Se l'eroe parte dalla panchina, lo slot 10
@@ -85,4 +85,4 @@ src/18|10, src/15 e src/05|09.
 - **Voce nuova:** la serie dei rigori (src/15, nomi dalla rosa intera) e la serata di presentazione possono ancora nominare un
   compagno infortunato: oggi non passano da `rosaInCampo914`.
 - **Voce nuova:** il rigorista mostrato nella Rosa (src/18) si calcola sull'undici senza infortuni; in partita invece è già quello vero.
-- Il gate 14/14 e `partita-vera` non li ho girati in sessione: li ho chiesti al treno su GitHub Actions; l'esito va letto prima del rilascio.
+- Il trenino automatico del ramo non ha trovato macchine libere (21 «non giudicati»): il treno di rilascio rifà la sua scelta.
