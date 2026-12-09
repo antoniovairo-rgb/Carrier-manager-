@@ -79854,6 +79854,8 @@ function App(){
         }`}
         .cpm-offers{display:flex;flex-direction:column;gap:${_sb(10)}px;}
         @media(min-width:900px){.cpm-offers{display:grid;grid-template-columns:1fr 1fr;}}
+        ${(typeof window!=='undefined'&&window.__CPM_NO_G924)?'':`/* [giro 924 · PO-1122] offerte dei provini compatte sul telefono (sotto 900 px): a 412x915 le tre offerte stanno senza scorrimento verticale. Solo imbottiture e interlinea dal sistema di spazi (SP), colori e raggi invariati. Rosso __CPM_NO_G924, guardiano npm run offerte-924. */
+        @media(max-width:899px){.cpm-offers{gap:${SP.box}px;}.cpm-offers>div{padding-top:${SP.sm}px!important;padding-bottom:${SP.sm}px!important;}.cpm-offers [data-cpm="offerta915"]{margin-top:${SP.xs}px!important;padding-top:${SP.xs}px!important;gap:0!important;}.cpm-offers [data-cpm="offerta915"] span{line-height:1.25!important;}}`}
         .cpm-proto{display:flex;flex-direction:column;gap:${_sb(8)}px;}
         @media(min-width:900px){.cpm-proto{display:grid;grid-template-columns:1fr 1fr;}}
         .cpm-slots{display:flex;flex-direction:column;gap:8px;}
