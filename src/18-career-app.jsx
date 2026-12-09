@@ -7716,6 +7716,21 @@ const getThisWeekMatchday=()=>{
             </>}
           </div>
         </Card>);})())||null;
+  /* [giro 875 · PO-1006] UNA PROMESSA DEL PRESIDENTE E' SALTATA: la scelta (cessione · conferenza · restare) sta nel blocco «Da decidere»
+     finche' non la prendi, nella stagione della promessa (daScegliere875/scegli875 in src/03). Rosso __CPM_NO_G875 = nessuna scelta. */
+  _sc199.promessa=(tab==="dashboard"&&(()=>{const x=daScegliere875(player);if(!x)return null;
+    return(<Card data-cpm="promessa875" data-prom875={x.t} style={{marginBottom:8,padding:"10px 12px"}}>
+      <div style={{fontSize:FS.caption,color:TINTE.rosso,textTransform:"uppercase",letterSpacing:2,marginBottom:6}}>🏛️ Una promessa mancata</div>
+      <div style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.5,marginBottom:8}}>{x.t==="titolare"?"Ti era stato promesso un posto da titolare: non è arrivato.":"Il mercato di gennaio «ambizioso» non si è visto: la squadra è fuori dall'obiettivo."} Cosa fai?</div>
+      <div style={{display:"flex",flexDirection:"column",gap:6}}>
+        {SCELTE875.map(c=>(<Btn key={c.k} data-scelta875={c.k} v={c.k==="resta"?"outline":"ghost"} fw style={{textAlign:"left",whiteSpace:"normal",height:"auto",padding:"8px 10px"}}
+          onClick={()=>{let txt=null;setPlayer(q=>{const r=scegli875(q,c.k);if(!r)return q;txt=r.txt;return{...q,...r.campi,log:[r.txt,...(q.log||[])].slice(0,60)};});
+            setTimeout(()=>{if(txt)notify(txt,c.k==="resta"?TH.success:TH.warning);},60);}}>
+          <span style={{display:"block",fontWeight:FW.bold}}>{c.l}</span>
+          <span style={{display:"block",fontSize:FS.caption,color:TH.muted,fontWeight:FW.regular,lineHeight:1.35}}>{c.d}</span>
+        </Btn>))}
+      </div>
+    </Card>);})())||null;
   /* [giro 484 · PO-711, PO «Deve essere in primo piano appena cambio squadra!»] la card della presentazione al club nuovo e' UNA
      funzione: col verde sta in CIMA alla Home (prima cosa sotto la testata, sopra «Da decidere», il tasto principale, la prossima
      partita e la scheda giocatore) finche' presentedClub non e' il club attuale; rosso __CPM_NO_G484 = dov'era (dopo forma/fiducia). */
@@ -7874,7 +7889,7 @@ const getThisWeekMatchday=()=>{
       {aperte>0&&!fine&&<div style={{fontSize:FS.caption,color:TH.muted,marginTop:4}}>Se fai scorrere le ore, un'offerta oltre la sua scadenza decade.</div>}
     </Modal>);};
   const _sc199ok={saga:(()=>{const sg=player.transferSaga;if(!sg||sg.delivered||sg.season!==(player.season||1))return false;const d=(player.week||1)-(sg.week||1);return (d===1&&!sg.tone)||d>=2;})(),
-    shooting:true,riconquista:true,allenamento:true,rinnovo:true,sponsor:true,patto:true};
+    shooting:true,riconquista:true,allenamento:true,rinnovo:true,sponsor:true,patto:true,promessa:true/* [giro 875] */};
   const _sc199N=Object.keys(_sc199ok).filter(k=>_sc199ok[k]&&_sc199[k]);
   /* [giro 335 · PO-615] «Sei svincolato» + «Da decidere» come un pezzo solo: col verde sta SOPRA il tasto principale, col rosso
      __CPM_NO_G335 dove l'aveva messo il giro 198/199 (sotto il tasto). _cimaN335 = c'e' qualcosa sopra il tasto. */
@@ -11590,7 +11605,7 @@ const getThisWeekMatchday=()=>{
                     {L.map((x,i)=>{const col=x.esito==="ok"?TINTE.verde:x.esito==="no"?TINTE.rosso:TINTE.testo;
                       return(<div key={x.t+i} data-prom873={x.t} data-esito873={x.esito||"aperta"} style={riga}>
                         <span style={{fontSize:FS.small,color:col,minWidth:0}}>{x.esito==="ok"?"✅ ":x.esito==="no"?"❌ ":"🏛️ "}{PROM873[x.t].label}</span>
-                        <span className="cpm-num" style={{fontSize:FS.small,fontWeight:FW.semibold,color:x.esito?col:TINTE.sec,textAlign:"right",whiteSpace:"nowrap"}}>{x.esito==="ok"?"Mantenuta":x.esito==="no"?"Mancata":("entro sett. "+x.scad)}</span>
+                        <span className="cpm-num" style={{fontSize:FS.small,fontWeight:FW.semibold,color:x.esito?col:TINTE.sec,textAlign:"right",whiteSpace:"nowrap"}}>{x.esito==="ok"?"Mantenuta":x.esito==="no"?("Mancata"+((!no875()&&x.scelta)?({cessione:" · cessione chiesta",conferenza:" · detto in conferenza",resta:" · sei rimasto"}[x.scelta]||""):"")):("entro sett. "+x.scad)}</span>
                       </div>);})}
                   </div>);})()}
               </section>);})()}
