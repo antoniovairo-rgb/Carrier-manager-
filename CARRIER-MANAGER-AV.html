@@ -20743,7 +20743,7 @@ function ThreeMatchView(props){
       const c=document.createElement("canvas");c.width=1024;c.height=24;
       const cx=c.getContext("2d");cx.fillStyle="#030610";cx.fillRect(0,0,1024,24);
       cx.font="bold 13px monospace";cx.fillStyle="rgba(255,255,255,0.82)";
-      const seg="  "+_compLbl+"  ·  ";for(let k=0;k<12;k++)cx.fillText(seg,k*Math.ceil(seg.length*7.8),18);
+      const seg="  "+_compLbl+"  ·  ";/* [giro 835] passo che divide 1024: la trama ripetuta 4 volte sul pannello non ha piu' la cucitura con la scritta tagliata */const _sw835=Math.max(1,cx.measureText(seg).width),_k835=Math.max(1,Math.floor(1024/_sw835));for(let k=0;k<_k835;k++)cx.fillText(seg,k*1024/_k835,18);
       const tex=new THREE.CanvasTexture(c);tex.wrapS=THREE.RepeatWrapping;tex.repeat.set(1,1);
       /* [giro 285 PO-544 «c'e' una fascia nera davanti al tunnel che non dovrebbe esserci» — rosso __CPM_NO_G285: il nastro intero]
          MISURATO (sonda-285/tunnel-285, censimento delle mesh nel varco): la fascia e' QUESTO nastro — un piano scuro (#030610,
@@ -20756,6 +20756,24 @@ function ThreeMatchView(props){
       const _tr285=(x0,x1)=>{const g=new THREE.PlaneGeometry(x1-x0,0.55),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,(x0+50+uv.getX(i)*(x1-x0))/100);
         const bm=new THREE.Mesh(g,mat);bm.rotation.x=-Math.PI/2;bm.position.set((x0+x1)/2,0.48,z);bm.userData.ost245='nastro-competizione';scene.add(bm);return bm;};
       const _W=typeof window!=='undefined'?window:{};
+      /* [giro 835 PO-554, decisione PO 19/11 «Pannello in piedi» — rosso __CPM_NO_G835: il nastro steso del giro 285]
+         Il nastro non e' piu' un piano steso a terra: e' un PANNELLO VERTICALE alto 0,55 che corona i cartelloni di bordo campo
+         (poggia sul loro bordo alto, y 1,85-2,40, 0,04 dietro il loro piano), con la faccia verso il campo e la scritta nel verso
+         di chi guarda dal campo. I tratti si costruiscono SOPRA i cartelloni veri del lato (_cart222, |z| > 34): dove il cartellone
+         manca (il varco davanti alla bocca del tunnel, x -6,05..6,05 sul lato panchine) il pannello si interrompe e non resta mai
+         sospeso; in piu' ogni tratto e' tagliato fuori dal varco piu' stretto (|x - bocca| >= 4,77, invariante del giro 245).
+         Stessa trama scorrevole, ripetuta 4 volte perche' le lettere non siano stirate. Etichettato ost245 + testimone __CPM_NASTRO835. */
+      if(!_W.__CPM_NO_G835&&!_W.__CPM_NO_G285&&!_W.__CPM_NO_G245&&!_W.__CPM_NO_STADI246){/* i rossi dei giri 245/246/285 rimettono il loro nastro steso */
+        tex.repeat.set(4,1);const mat835=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});
+        const sd=z<0?-1:1,runs=[];_cart222.filter(m=>m.position.z*sd>34&&Math.abs(m.position.x)<49).map(m=>{const w=m.geometry.parameters.width;return [m.position.x-w/2,m.position.x+w/2,m.position.y+m.geometry.parameters.height/2,m.position.z];}).sort((a,b)=>a[0]-b[0])
+          .forEach(b=>{const r=runs[runs.length-1];if(r&&b[0]<=r[1]+0.01){r[1]=Math.max(r[1],b[1]);r[2]=Math.min(r[2],b[2]);r[3]=sd>0?Math.max(r[3],b[3]):Math.min(r[3],b[3]);}else runs.push(b.slice());});
+        const tx835=(sr.current&&sr.current._tun46&&typeof sr.current._tun46.x==='number')?sr.current._tun46.x:0;
+        const pezzi=[];runs.forEach(r=>{let segs=[[r[0],r[1]]];if(sd<0)segs=[[r[0],Math.min(r[1],tx835-4.77)],[Math.max(r[0],tx835+4.77),r[1]]];
+          segs.forEach(([x0,x1])=>{if(x1-x0<0.5)return;const g=new THREE.PlaneGeometry(x1-x0,0.55),uv=g.attributes.uv;
+            for(let i=0;i<uv.count;i++){const u=uv.getX(i);uv.setX(i,sd<0?(x0+50+u*(x1-x0))/100:(50-x1+u*(x1-x0))/100);}
+            const pm=new THREE.Mesh(g,mat835);pm.position.set((x0+x1)/2,r[2]+0.275,r[3]+sd*0.04);pm.rotation.y=sd<0?0:Math.PI;pm.userData.ost245='nastro-competizione';scene.add(pm);pezzi.push(pm);});});
+        try{(_W.__CPM_NASTRO835=_W.__CPM_NASTRO835||{})[sd<0?'panchine':'fronte']=pezzi.map(m=>({x:[+(m.position.x-m.geometry.parameters.width/2).toFixed(2),+(m.position.x+m.geometry.parameters.width/2).toFixed(2)],y:[+(m.position.y-0.275).toFixed(2),+(m.position.y+0.275).toFixed(2)],z:+m.position.z.toFixed(2)}));}catch(e){}
+        if(pezzi.length)return pezzi[0];}
       if(z<0&&!_W.__CPM_NO_G285&&!_W.__CPM_NO_G245&&!_W.__CPM_NO_STADI246){_tr285(-50,-4.77);return _tr285(4.77,50);}
       return _tr285(-50,50);};
     const compBanner1=_mkCompBanner(-34.9);const compBanner2=_mkCompBanner(34.9);
