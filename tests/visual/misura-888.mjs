@@ -91,7 +91,19 @@ for (let k = 0; k < NC; k++) {
         dati: !!window.__CPM_SENATORE878.dati(q), screen: C.screen() };
     });
     if (!f) continue;
-    if (prev && f.s === prev.s && f.w === prev.w) { if (++stuck > 8) { dettagli.push(`club ${club.id}: blocco S${f.s}W${f.w}`); break; } } else stuck = 0;
+    /* [giro 897 · PO-1107] «stessa settimana» NON e' «bloccato»: a W39 la fase finale dell'Europeo/Mondiale (giro 723) si gioca una gara per passo
+       (res «nat:...», fino a 7+) sulla stessa settimana, e il vecchio conto (>8 passi uguali) fermava la sonda a S4 W39 con la stagione sana.
+       Un passo «nat:» e' avanzamento e azzera il conto; e prima di dichiarare un blocco si da' al gioco il tempo di mostrare il galà (il render
+       di fine stagione arriva dopo ~1 s): se il passo risponde «seasonEnd» non c'e' blocco, si chiude la stagione e si va avanti. */
+    if (prev && f.s === prev.s && f.w === prev.w && !(res && res.startsWith('nat:'))) {
+      if (++stuck > 8) {
+        let fine = false;
+        for (let z = 0; z < 4 && !fine; z++) { await sleep(1500); fine = (await page.evaluate(() => window.__CPM_CAREER.step())) === 'seasonEnd'; }
+        if (!fine) { dettagli.push(`club ${club.id}: blocco S${f.s}W${f.w}`); break; }
+        stuck = 0; await page.evaluate(() => window.__CPM_CAREER.startNewSeason()); seasonsDone++; await sleep(700);
+        await page.evaluate(() => window.__CPM_CAREER.dismiss()); prev = null; continue;
+      }
+    } else stuck = 0;
     prev = f;
     const key = f.s; const a = ann[key] || (ann[key] = { sett: {}, scontro: null, club0: club.id, cess: false, cessiAltro: [] });
     a.sett[f.w] = { v: f.v, dati: f.dati, club: f.club, loan: f.loan };
