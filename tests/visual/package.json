@@ -647,6 +647,7 @@
     "alzata-trofeo": "node alzata-trofeo.mjs",
     "parata-833": "node parata-833.mjs",
     "parata-838": "node parata-838.mjs",
+    "parata-843": "node parata-843.mjs",
     "busta-199": "node busta-199.mjs",
     "giovane-anno": "node giovane-anno-leggibile.mjs",
     "presentazione-200": "node presentazione-200.mjs",

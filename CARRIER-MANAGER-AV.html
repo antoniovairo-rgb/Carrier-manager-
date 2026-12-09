@@ -55609,6 +55609,20 @@ function alzataTrofeo(av,o){if(typeof window!=='undefined'&&window.__CPM_NO_ALZA
   return{presaL:wit.L.presa,presaR:wit.R.presa,gomL:wit.L.gomito,gomR:wit.R.gomito,fuoriL:wit.L.fuori,fuoriR:wit.R.fuori,testaL:wit.L.testa,testaR:wit.R.testa,
     viso:+((bx.min.y-top)/k).toFixed(3),tipo:g.cen?'piatto':'coppa'};
 }catch(_e){return {err:String(_e&&_e.message||_e)};}}
+/* [giro 843 · PO-1077] tela di bandiera a due colori, disegno procedurale (0 mezzi verticali · 1 tre bande · 2 diagonale · 3 fascia con
+   bordo). Se i due colori del club sono troppo vicini (luminanza < 0,22) il secondo diventa scuro o crema, come la folla. Una texture per
+   coppia di colori e disegno, condivisa fra le bandiere. */
+const _TELE843={};
+function coppia843(c1,c2){const L=h=>{const c=new THREE.Color(h);return 0.2126*c.r+0.7152*c.g+0.0722*c.b;};
+  try{return Math.abs(L(c1)-L(c2))<0.22?[c1,L(c1)>0.5?'#1f2937':'#f1e8d8']:[c1,c2];}catch(_e){return [c1||'#dc2626','#ffffff'];}}
+function telaBandiera843(c1,c2,d){const [a,b]=coppia843(c1,c2),k=a+'|'+b+'|'+d;if(_TELE843[k])return _TELE843[k];
+  const cv=document.createElement('canvas');cv.width=128;cv.height=74;const x=cv.getContext('2d'),W=128,H=74;
+  x.fillStyle=a;x.fillRect(0,0,W,H);x.fillStyle=b;
+  if(d===0)x.fillRect(W/2,0,W/2,H);
+  else if(d===1)x.fillRect(0,H/3,W,H/3);
+  else if(d===2){x.beginPath();x.moveTo(W,0);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fill();}
+  else{x.fillRect(0,0,W,H);x.fillStyle=a;x.fillRect(7,7,W-14,H-14);x.fillStyle=b;x.fillRect(0,H*0.4,W,H*0.2);}
+  const t=new THREE.CanvasTexture(cv);t.userData={c843:[a,b],d843:d};_TELE843[k]=t;return t;}
 function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
   /* [7.949 — DIFETTO MIO DELLA 7.948, GIA' SPEDITO E QUI CORRETTO.] La sostituzione che ha aggiunto
      `!senzaCorpi` alle tre cerimonie ha toccato ANCHE questa, che pero' non aveva quel parametro: alla
@@ -55699,6 +55713,10 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
       return new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0.55,color:0x8a8f9c});}catch(_e){return new THREE.MeshLambertMaterial({color:0x141824});}};
     /* IL MONDO CHE SCORRE: palazzi, lampioni, bandiere, folla — pattern modulare (periodo 96) */
     const worldGrp=new THREE.Group();scene.add(worldGrp);
+    /* [giro 843 · PO-1077 «le bandiere sui pali sembrano cartelli vuoti»] le tele erano a tinta unita (un colore per bandiera): ora ogni
+       tela porta i DUE colori del club in uno di quattro disegni procedurali (mezzi verticali · tre bande · diagonale · fascia con bordo),
+       nessun asset e nessuno stemma. Rosso window.__CPM_NO_G843 (tinta unita di prima). */
+    const _G843=!(typeof window!=='undefined'&&window.__CPM_NO_G843);
     /* [7.469.0] MEZZERIA TRATTEGGIATA dentro `worldGrp`: scorre con la via, quindi e' il riferimento che
        rende visibile la marcia — e senza un riferimento «a marcia indietro» non si vedrebbe nemmeno. */
     {const _dm=new THREE.MeshLambertMaterial({color:0xe8e2c8});
@@ -55719,7 +55737,8 @@ function ParataBus3D({club,euroWin,avatarId=0,heroNum=10,senzaCorpi=false}){
       /* bandiera del club che sventola */
       const fg=new THREE.Group();
       const fpalo=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,4.6,7),new THREE.MeshLambertMaterial({color:0x4a4f5c}));fpalo.position.y=2.3;fg.add(fpalo);
-      const tela=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.1),new THREE.MeshLambertMaterial({color:new THREE.Color(i%2===0?homeHex:awayHex),side:THREE.DoubleSide}));
+      const tela=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.1),_G843?new THREE.MeshLambertMaterial({map:telaBandiera843(homeHex,awayHex,(i+(side>0?2:0)+rep*3+12)%4),side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({color:new THREE.Color(i%2===0?homeHex:awayHex),side:THREE.DoubleSide}));
+      if(_G843)tela.userData.d843=(i+(side>0?2:0)+rep*3+12)%4;
       tela.position.set(0.98,4.0,0);fg.add(tela);fg._tela=tela;
       fg.position.set(side*11.6,0,z-4);worldGrp.add(fg);}}}
     const flags=[];worldGrp.traverse(o=>{if(o._tela)flags.push(o);});
