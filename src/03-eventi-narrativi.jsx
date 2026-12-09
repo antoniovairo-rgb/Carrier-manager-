@@ -1572,6 +1572,44 @@ function risolvi873(p){try{const due=scadute873(p);if(!due.length)return null;le
     righe.push({ok,txt:ok?d.okMsg:d.noMsg});return{...x,esito:ok?"ok":"no",wE:p.week||1,sE:p.season||1};});
   return{campi:{promPres873:L,morale:clamp(mor,0,100),coachTrust:clamp(tr,0,100)},righe};}catch(_e){return null;}}
 
+/* [giro 875 · PO-1006 «Le promesse del presidente», pezzo 2 di 2] QUANDO UNA PROMESSA SALTA, SCEGLI TU. Pezzo 1 (giro 873): la promessa
+   mancata dava solo morale -4 e una riga rossa. Ora la promessa con esito «no» resta APERTA come scelta (campo `scelta` sulla stessa voce
+   di promPres873, assente = da decidere; niente bump di SAVE_VERSION) e sale nel blocco «Da decidere» della Home (decisione PO del giro 199:
+   le scelte stanno li', non in una finestra in piu'). Tre strade, effetti fissi e dichiarati sul tasto:
+   - cessione: chiedi di andare via → in lista trasferimenti (il flag che il mercato legge gia': piu' offerte a mercato aperto),
+     fiducia del mister -8, popolarita' -2, morale +3 (ti sei tolto un peso);
+   - conferenza: lo dici in conferenza stampa → popolarita' +4, morale +4, fiducia -3; multa del club (meta' dello stipendio
+     settimanale, dal saldo, mai sotto zero) una volta su due, col tiro seedato su stagione+settimana+club+nome (stesso salvataggio =
+     stesso esito, ricaricare non cambia la sorte);
+   - resta: resti a guidare la squadra → fiducia +5, intesa con la squadra +4, morale -2 (la delusione la tieni per te).
+   La scelta vale la stagione della promessa: al cambio di stagione la voce non chiede piu' nulla (nessun effetto).
+   Rosso window.__CPM_NO_G875 = comportamento del giro 873 (nessuna scelta). Guardiano `npm run promesse-875`. */
+const no875=()=>typeof window!=='undefined'&&!!window.__CPM_NO_G875;
+const SCELTE875=[
+  {k:"cessione",l:"🚪 Chiedi la cessione",d:"In lista trasferimenti · fiducia del mister −8 · popolarità −2 · morale +3",
+    fx:(p)=>({transferListed:true,coachTrust:clamp((p.coachTrust||60)-8,0,100),popularity:clamp((p.popularity||20)-2,0,100),morale:clamp((p.morale||70)+3,0,100)}),
+    txt:()=>"🚪 Promessa mancata: hai chiesto la cessione. Sei in lista trasferimenti."},
+  {k:"conferenza",l:"🎙️ Parlane in conferenza",d:"Popolarità +4 · morale +4 · fiducia −3 · rischio multa (metà stipendio settimanale)",
+    fx:(p)=>{const m=multa875(p);return{popularity:clamp((p.popularity||20)+4,0,100),morale:clamp((p.morale||70)+4,0,100),coachTrust:clamp((p.coachTrust||60)-3,0,100),
+      ...(m>0?{bankBalance:Math.max(0,Math.round((p.bankBalance||0)-m))}:{})};},
+    txt:(p)=>{const m=multa875(p);return m>0?`🎙️ Hai detto tutto in conferenza. Il club non gradisce: multa di ${Math.round(m).toLocaleString("it-IT")} €.`:"🎙️ Hai detto tutto in conferenza. Il club incassa in silenzio: nessuna multa.";}},
+  {k:"resta",l:"🫡 Resta a guidare la squadra",d:"Fiducia del mister +5 · intesa con la squadra +4 · morale −2",
+    fx:(p)=>({coachTrust:clamp((p.coachTrust||60)+5,0,100),teamChemistry:clamp((p.teamChemistry||60)+4,0,100),morale:clamp((p.morale||70)-2,0,100)}),
+    txt:()=>"🫡 Promessa mancata, ma resti al tuo posto: lo spogliatoio lo nota."},
+];
+/* multa della conferenza: 0 o meta' dello stipendio settimanale, tiro seedato (solo collaudo: window.__CPM_MULTA875 = true/false) */
+function multa875(p){try{const f=(typeof window!=='undefined'&&(typeof _CPM_TEST!=='undefined'&&_CPM_TEST))?window.__CPM_MULTA875:undefined;
+  const w=(p.contract&&p.contract.wage)||5000;
+  const si=f===true?true:f===false?false:(hashStr(`875|${p.season||1}|${p.week||1}|${(p.club&&(p.club.id||p.club.n))||""}|${p.name||""}`)%100)<50;
+  return si?Math.round(w*0.5):0;}catch(_e){return 0;}}
+/* la promessa mancata della stagione che aspetta la tua scelta (null se nessuna) */
+function daScegliere875(p){if(no875()||no873()||!p||!Array.isArray(p.promPres873)||(p.proStatus||"u18")!=="pro")return null;const sn=p.season||1;
+  return p.promPres873.find(x=>x&&x.esito==="no"&&!x.scelta&&x.s===sn&&PROM873[x.t])||null;}
+/* applica la scelta k alla promessa da scegliere: ritorna {campi, txt} (puro) o null */
+function scegli875(p,k){try{const x=daScegliere875(p),c=SCELTE875.find(o=>o.k===k);if(!x||!c)return null;
+  const txt=c.txt(p),fx=c.fx(p);
+  return{campi:{...fx,promPres873:p.promPres873.map(y=>y===x?{...y,scelta:k,wS:p.week||1}:y)},txt};}catch(_e){return null;}}
+
 // Sprint 100 — End-of-season coach dialogs (keyed by result + coachStyle)
 const SEASON_END_COACH=[
   // CHAMPION
