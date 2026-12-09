@@ -4598,8 +4598,24 @@ function ThreeMatchView(props){
        alto 3) SPORGE ~2u più avanti → lo striscione restava sospeso in aria sopra i tifosi. Ora è ancorato alla
        faccia frontale REALE del muro (sideX ∓ (D+3)/2) e centrato sulla sua altezza: appeso al parapetto, come
        in ogni curva vera. */
-    if(_tifoHome)_mkStriscione(_muroX(true),0,-Math.PI/2,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,4,_stadHNat,_stadHId),_muroY);/* [7.171.0] anello ALTO della curva (a 5.5 stava DIETRO le bandiere) + rotY INVERTITO: +PI/2 mostrava il RETRO del piano → scritta SPECCHIATA (bug storico invisibile finché lo striscione non aveva testo) */
-    if(_tifoAway)_mkStriscione(_muroX(false),0,Math.PI/2,_tACol,_ac2,_ultrasName(_stadAN,_tifoSeed+13,5,_stadANat,_stadAId),_muroY);
+    /* [giro 880 · PO-1005 «Il patto con la curva», pezzo 2 — rosso __CPM_NO_G880] LO STRISCIONE DEL PATTO IN 3D. Nelle partite in cui la
+       cronaca del pezzo 1 (giro 872, pattoInPartita872) dice lo striscione, la curva del club del patto lo appende al MURO, accanto a
+       quello del gruppo: stessa quota (_muroY), stessa faccia (_muroX), stesso disegno di stoffa (_mkStriscione). I due drappi si
+       dividono il muro (24 + 24, centri a ±13, muro largo almeno 60): nessuno copre l'altro. Per te = colori del club; contro = fondo
+       scuro e bordi rossi. Lato: casa se il club del patto gioca in casa, settore ospiti se gioca fuori (e il settore ha tifo); in
+       Nazionale e al provino niente (lo decide gia' pattoInPartita872). Le curve stanno dietro le porte: lontane dal varco del tunnel
+       (giro 245). E' arredo dello stadio, non folla: c'e' con i corpi 3D e con le sagome (giro 499). Testimone __CPM_PATTO880. */
+    const _pt880=(function(){try{const _p8=props.patto880;if(!_p8||!_p8.str||(typeof window!=='undefined'&&window.__CPM_NO_G880))return null;
+      const _h8=(_p8.cid!=null&&_p8.cid===_stadHId)?true:((_p8.cid!=null&&_p8.cid===_stadAId)?false:null);
+      if(_h8===null||!(_h8?_tifoHome:_tifoAway))return null;
+      return {home:_h8,str:String(_p8.str),tipo:_p8.tipo==="contro"?"contro":"pro"};}catch(_e880){return null;}})();
+    const _ultZ880=(h)=>(_pt880&&_pt880.home===h)?(h?-13:13):0,_ultW880=(h)=>(_pt880&&_pt880.home===h)?24:undefined;
+    if(_pt880){const _h=_pt880.home,_z=_h?13:-13,_c1=_pt880.tipo==="pro"?(_h?_tHCol:_tACol):"#141414",_c2=_pt880.tipo==="pro"?(_h?_hc2:_ac2):"#d32f2f";
+      _mkStriscione(_muroX(_h),_z,_h?-Math.PI/2:Math.PI/2,_c1,_c2,_pt880.str,_muroY,false,24);
+      try{if(typeof window!=='undefined')window.__CPM_PATTO880={lato:_h?"casa":"ospiti",tipo:_pt880.tipo,testo:_pt880.str,x:+_muroX(_h).toFixed(2),y:_muroY,z:_z,w:24,ultras:{z:_ultZ880(_h),w:24},colori:[_c1,_c2]};}catch(_e880){}}
+    else{try{if(typeof window!=='undefined')window.__CPM_PATTO880={lato:null,chiesto:!!(props.patto880&&props.patto880.str)};}catch(_e880){}}
+    if(_tifoHome)_mkStriscione(_muroX(true),_ultZ880(true),-Math.PI/2,_tHCol,_hc2,_ultrasName(_stadHN,_tifoSeed,4,_stadHNat,_stadHId),_muroY,false,_ultW880(true));/* [7.171.0] anello ALTO della curva (a 5.5 stava DIETRO le bandiere) + rotY INVERTITO: +PI/2 mostrava il RETRO del piano → scritta SPECCHIATA (bug storico invisibile finché lo striscione non aveva testo) */
+    if(_tifoAway)_mkStriscione(_muroX(false),_ultZ880(false),Math.PI/2,_tACol,_ac2,_ultrasName(_stadAN,_tifoSeed+13,5,_stadANat,_stadAId),_muroY,false,_ultW880(false));
     // onda di SCIARPE alzate — strip con texture a sciarpe affiancate, oscillazione lenta + boost al gol
     const scarfMs=[];
     /* [7.535.0] LA SCIARPATA CONDIVIDE IL DISEGNO: il canvas dipende solo dai due colori sociali, ma la
