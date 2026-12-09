@@ -12729,6 +12729,21 @@ function riparaClassifica194(p){try{
    mondo (calcWorldStandings, accoppiamenti a sorteggio per settimana) e l'accettazione ne costruiva un'altra (calendario del club nuovo
    + giornate passate stimate dal prestigio), quindi posizione e punti cambiavano appena firmato. Corpo identico a quello che stava
    dentro acceptTransfer (src/18), spostato senza modifiche. Rosso __CPM_NO_ANTE212 (lo legge solo l'anteprima). */
+/* [giro 919 · PO-1115, seguito del giro 912] LE PARTITE GIOCATE DA CONVOCATO SONO RISULTATI VERI. Le giornate della prima squadra del
+   club madre che l'eroe ha giocato (o simulato) da convocato stanno in p.ps153.partite col risultato del club (hs = gol del club): dopo
+   un salto a gennaio la classifica e il calendario del club madre le devono raccontare cosi', non col risultato del mondo (giro 633) o
+   del motore (giro 310). Una partita conta solo se e' della stagione, il club e' quello della tua Primavera, la settimana e' passata e
+   nel calendario della prima squadra quella giornata e' proprio quella partita (settimana e avversario). Ritorna {giornata: risultato}.
+   Rosso __CPM_NO_G919 = nessuna (comportamento di prima). */
+function partiteConvocato919(p,club,cal,wk){try{
+  if(typeof window!=='undefined'&&window.__CPM_NO_G919)return{};
+  const x=p&&p.ps153;if(!x||x.s!==(p.season||1)||!Array.isArray(x.partite)||!x.partite.length)return{};
+  if(!p.club||(p.proStatus||"u18")!=="u18"||p.club.id!==club.id)return{};
+  const R={};for(const m of x.partite){if(!m||!(m.w<wk))continue;
+    const e=(cal||[]).find(k=>k&&!k.type&&k.week===m.w&&k.matchday===m.md&&k.opponentId===m.oppId);if(!e)continue;
+    const hs=m.hs|0,as=m.as|0;R[e.matchday]={won:hs>as,drew:hs===as,homeScore:hs,awayScore:as,convocato919:true};}
+  return R;
+}catch(_e){return{};}}
 function legaDopoTrasferimento212(p,club,ov){
   const _lgEffAT=((ov||{})[club.id])||club.lg;
   const newClub={...club,lg:_lgEffAT,isU18:false};
@@ -12762,6 +12777,7 @@ function legaDopoTrasferimento212(p,club,ov){
       if(typeof window!=='undefined'){try{window.__CPM_G310A_MS=_hit.ms;}catch(_e){}}}
     Object.assign(_pastR74,_hit.R);
   }
+  const _conv919=partiteConvocato919(p,newClub,newCalendarFull,currentWeek);/* [giro 919] */
   if(!_g310A)newCalendarFull.forEach(e=>{if(e.week<currentWeek&&!e.type){
     const _pOpp=lcs.find(c=>c.id===e.opponentId)||{p:65};
     const _diff=(newClub.p||70)-(_pOpp.p||65);
@@ -12769,6 +12785,7 @@ function legaDopoTrasferimento212(p,club,ov){
     const _hr=Math.abs(hashStr(String(seed)+"_"+e.matchday))%100/100;
     _pastR74[e.matchday]=_hr<_wp?{won:true,drew:false,homeScore:2,awayScore:0}:_hr<_wp+0.27?{won:false,drew:true,homeScore:1,awayScore:1}:{won:false,drew:false,homeScore:0,awayScore:1};
   }});
+  Object.assign(_pastR74,_conv919);/* [giro 919] la giornata giocata da convocato porta il suo risultato (anche nel ramo del motore) */
   const newCalendar=newCalendarFull.map(e=>{
     if(e.week>=currentWeek)return e;
     const _r=_pastR74[e.matchday]||{won:false,drew:true,homeScore:0,awayScore:0};
@@ -12788,9 +12805,16 @@ function legaDopoTrasferimento212(p,club,ov){
   const _pass633=newCalendarFull.filter(e=>!e.type&&e.week<currentWeek).sort((x,y)=>(x.matchday||0)-(y.matchday||0));
   if(_mondo633&&_mondo633.length===lcs.length&&_tr633.ris&&_tr633.ris.length===_pass633.length){
     const _R633={};_pass633.forEach((e,k)=>{const r=_tr633.ris[k];_R633[e.matchday]={won:r.f>r.s,drew:r.f===r.s,homeScore:r.f,awayScore:r.s};});
+    /* [giro 919] la giornata giocata da convocato sostituisce la partita che il mondo aveva giocato quella giornata: si toglie il
+       risultato del mondo e si mette quello vero, sulla riga del club e su quella dell'avversario del mondo (la classifica resta in
+       pari e ogni squadra ha le stesse partite giocate di prima; STAB-12: si riconcilia, non si azzera). */
+    const _adj919=[];_pass633.forEach((e,k)=>{const v=_conv919[e.matchday];if(!v)return;const r=_tr633.ris[k];_adj919.push({id:newClub.id,f0:r.f,s0:r.s,f1:v.homeScore,s1:v.awayScore},{id:r.avv,f0:r.s,s0:r.f,f1:v.awayScore,s1:v.homeScore});_R633[e.matchday]=v;});
     const _cal633=newCalendarFull.map(e=>(e.week>=currentWeek||e.type||!_R633[e.matchday])?e:{...e,played:true,result:{..._R633[e.matchday],simulated:true}});
     const _byId=new Map(_mondo633.map(r=>[r.id,r]));
     const _st633=lcs.map(c=>{const r=_byId.get(c.id);return{...c,played:r.played,wins:r.wins,draws:r.draws,losses:r.losses,gf:r.gf,ga:r.ga,gd:r.gd,pts:r.pts};});
+    for(const a of _adj919){const row=_st633.find(r=>r.id===a.id);if(!row)continue;
+      const esito=(f,s,k)=>{if(f>s){row.wins+=k;row.pts+=3*k;}else if(f===s){row.draws+=k;row.pts+=k;}else row.losses+=k;};
+      esito(a.f0,a.s0,-1);esito(a.f1,a.s1,1);row.gf+=a.f1-a.f0;row.ga+=a.s1-a.s0;row.gd=row.gf-row.ga;}
     try{if(typeof window!=='undefined')window.__CPM_G633={lega:_lgEffAT,giornate:_pass633.length,fonte:'mondo'};}catch(_e){}
     return{lgEff:_lgEffAT,newClub,lcs,seed,newCalendarFull,newCalendar:_cal633,newStandings:ordinaClassifica259(_st633,(a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf),pastR:_R633,mondo633:true};
   }
