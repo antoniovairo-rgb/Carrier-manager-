@@ -2259,7 +2259,24 @@ const generateBio=(p)=>{
   return lines.join(" ");
 };
 /* === SPRINT 56 — TUTORIAL ONBOARDING === */
-const TUTORIAL_STEPS=[
+/* [giro 922 · PO-714 «un wizard per i nuovi player che spiega un po' tutte le funzionalita', in particolare il gioca i momenti
+   salienti e anche l'avanzamento veloce... Il nuovo player deve capire che cosa fare gia' dal primo giorno»] LA GUIDA DEL PRIMO
+   GIORNO e' questo stesso tutorial, allargato: il tasto in cima come prossima mossa, «Avvia Stagione» e il giro della settimana,
+   le due strade della partita, cosa si fa in un momento saliente, Simula e «Vai al prossimo momento». Ogni frase nomina un tasto
+   che esiste col suo testo vero (src/13, src/15, src/17 LOCALE, src/18). Si salta e si riapre dall'ingranaggio (CareerApp,
+   data-cpm="guida922-rivedi"); non si apre sopra il wizard d'apertura stagione (regola 7.491). Rosso window.__CPM_NO_G922 = le
+   sei schede di prima, niente tasto per rivederla, nessuna attesa del wizard. */
+const _g922=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G922);
+const TUTORIAL_STEPS=_g922()?[
+  {icon:"🌟",title:"Benvenuto in Korward Elite!",text:"Sei {name}, un giovane talento con il sogno di diventare campione. Ogni settimana conta — allenati, gioca le partite e scrivi la tua storia. In pochi passi ti mostriamo cosa fare dal primo giorno."},
+  {icon:"🏠",title:"La Home",text:"Il tasto grande in cima alla Home è sempre la tua prossima mossa: se non sai cosa fare, premi quello. Sotto trovi statistiche, obiettivi e la tua settimana; la barra in basso ti porta su Stagione (classifica, calendario e coppe), Club, Carriera, Agente e Ufficio."},
+  {icon:"🏁",title:"La tua settimana",text:"Il primo giorno il tasto dice «Avvia Stagione»: le cose d'inizio stagione, come la presentazione e il numero di maglia, arrivano una alla volta. Poi ogni settimana ha lo stesso giro: «Vivi la Settimana» (allenamento, eventi e scelte), la partita se c'è, e «Avanza Settimana» per passare alla successiva."},
+  {icon:"⚽",title:"Gioca le partite",text:"Quando c'è una partita il tasto in cima diventa «Gioca». Prima del calcio d'inizio scegli: «Gioca la partita» (campo 2D con la cronaca, che si ferma sulle tue azioni) oppure «Gioca solo i momenti salienti»: giochi solo le tue azioni e il resto scorre veloce. Il risultato lo decide la stessa partita."},
+  {icon:"🎯",title:"I momenti salienti",text:"Quando l'azione arriva a te la scena passa in 3D e decidi tu: a volte puoi prima spostarti con le frecce, poi scegli la giocata coi tasti in basso. Riesce più spesso se è adatta ai tuoi attributi e al punto del campo in cui sei. In partita un tasto sul campo ti fa passare dal 2D ai soli momenti salienti e viceversa."},
+  {icon:"⏩",title:"Avanzamento veloce",text:"Hai poco tempo? Accanto al tasto in cima c'è «Simula»: dopo aver vissuto la settimana, fa giocare la partita da sola e ti dà subito il risultato («Simula e avanza la settimana»). In Home «Vai al prossimo momento» simula da solo le partite di routine e si ferma su quelle che contano, sulle scelte e sulle offerte: lo puoi fermare quando vuoi."},
+  {icon:"💪",title:"Allenamento e fatica",text:"Ogni settimana il mister prepara il piano di allenamento: vivendo le settimane i tuoi attributi crescono. Tieni d'occhio la barra FATICA: oltre 80 rischi un infortunio e salti le partite."},
+  {icon:"💰",title:"Mercato e offerte",text:"Ogni tanto arrivano offerte di trasferimento: valuta minutaggio, crescita e prestigio del club prima di decidere, puoi sempre rifiutare. Questa guida la rivedi quando vuoi dall'ingranaggio ⚙️ in alto a destra. Buona carriera!"},
+]:[
   {icon:"🌟",title:"Benvenuto in Korward Elite!",text:"Sei {name}, un giovane talento con il sogno di diventare campione. Ogni settimana conta — allenati, gioca le partite e scrivi la tua storia."},
   {icon:"📋",title:_no190("A")?"La Dashboard":"La Home",text:_no190("A")?"Qui trovi statistiche, obiettivi e la tua settimana. La barra in basso ti porta su Stagione (classifica, calendario e coppe), Club, Carriera, Agente e Opzioni.":"Qui trovi statistiche, obiettivi e la tua settimana. La barra in basso ti porta su Stagione (classifica, calendario e coppe), Club, Carriera, Agente e Ufficio."},/* [7.331.0 collaudo PO «il wizard va aggiornato»] via i nomi inglesi di tab che non esistono più */
   {icon:"⚽",title:"Gioca le Partite",text:"Quando in settimana c'è una partita, il tasto GIOCA ti porta in campo: vivi i momenti decisivi in 3D e decidi tu il risultato. Ogni gol, assist e trofeo resta nel tuo diario di carriera."},/* [7.331.0 collaudo PO «le partite non si possono saltare, non è corretta la scritta»] */
@@ -2267,14 +2284,14 @@ const TUTORIAL_STEPS=[
   {icon:"⚡",title:"Fatica & Infortuni",text:"Tieni d'occhio la barra FATICA: oltre 80 rischi un infortunio e salti le partite. Il mister inserisce sessioni di recupero quando serve — fidati del suo piano."},
   {icon:"💰",title:"Mercato & Offerte",text:"Ogni tanto arrivano offerte di trasferimento. Valuta minutaggio, crescita e prestigio del club prima di decidere. Puoi sempre rifiutare. Ora sei pronto — buona carriera!"},
 ];
-function TutorialOverlay({name,step,onNext,onSkip}){
+function TutorialOverlay({name,step,onNext,onSkip,rivista}){
   const s=TUTORIAL_STEPS[step]||TUTORIAL_STEPS[0];
   const isLast=step===TUTORIAL_STEPS.length-1;
   const txt=s.text.replace(/\{name\}/g,name||"Campione");
   const ttl=s.title.replace(/\{name\}/g,name||"Campione");
   return(
     <div style={{position:"fixed",inset:0,background:finestraOn230()?TH.scrim:"rgba(0,0,0,0.78)",zIndex:9999,display:"flex",alignItems:"flex-end",justifyContent:"center",padding:"0 12px 90px"}}>
-      <div data-cpm="finestra230" style={{padding:"26px 22px 20px",maxWidth:400,width:"100%",...(finestraOn230()?finestraStd():{background:TH.card,border:`2px solid ${TH.primary}`,borderRadius:RAD.xl,boxShadow:"0 10px 50px rgba(0,0,0,0.6)"})}}>
+      <div data-cpm="finestra230" data-guida922={_g922()?String(step):undefined} style={{padding:"26px 22px 20px",maxWidth:400,width:"100%",...(finestraOn230()?finestraStd():{background:TH.card,border:`2px solid ${TH.primary}`,borderRadius:RAD.xl,boxShadow:"0 10px 50px rgba(0,0,0,0.6)"})}}>
         <div style={{fontSize:40,textAlign:"center",marginBottom:8}}>{s.icon}</div>
         <div style={{fontWeight:800,fontSize:FS.subhead,color:TH.text,textAlign:"center",marginBottom:8}}>{ttl}</div>
         <div style={{fontSize:FS.body,color:TH.muted,textAlign:"center",lineHeight:1.65,marginBottom:18}}>{txt}</div>
@@ -2287,7 +2304,7 @@ function TutorialOverlay({name,step,onNext,onSkip}){
         <div style={{display:"flex",gap:8,alignItems:"center"}}>
           <button data-cpm="tutorial-salta" onClick={onSkip} style={{background:"none",border:"none",color:TH.faint,fontSize:FS.small,cursor:"pointer",padding:(_tocco292()||!_no115("25"))?"14px 12px":"8px 4px",minHeight:_no115("25")?undefined:44,minWidth:_no115("25")?undefined:44,textDecoration:"underline",whiteSpace:"nowrap"}}>Salta</button>{/* [giro 115 G184-25] 44 px anche sul telefono (era 38x34) */}
           <button data-cpm="tutorial-avanti" onClick={onNext} style={{flex:1,background:_no115("25")?TH.primary:TINTE.testo,color:_no115("25")?"#fff":TINTE.bg,border:"none",borderRadius:RAD.md,padding:"13px 0",fontWeight:800,fontSize:FS.bodyLg,cursor:"pointer",letterSpacing:"0.02em"}}>
-            {isLast?"Inizia la carriera! 🚀":"Avanti →"}
+            {isLast?(rivista?"Torna al gioco":"Inizia la carriera! 🚀"):"Avanti →"}
           </button>
         </div>
       </div>
