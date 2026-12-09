@@ -2028,3 +2028,14 @@ function passoRosa914(p,rischio){try{
   try{if(typeof window!=='undefined'&&(window.__CPM_INF914||(typeof _CPM_TEST!=="undefined"&&_CPM_TEST)))(window.__CPM_INF914=window.__CPM_INF914||[]).push(...nuovi);}catch(_e){}
   return {statoRosa911:{...st,g,t:{s,w}},diario,nuovi};}catch(_e){return null;}}
 if(typeof window!=='undefined'){window.__CPM_ROSA914={campo:rosaInCampo914,passo:passoRosa914};}
+/* [giro 918 · PO-1118] LA SERIE DEI RIGORI E LA SERATA DI PRESENTAZIONE NON NOMINANO UN COMPAGNO INFORTUNATO. Le due scene prendevano i nomi dalla rosa
+   intera, senza passare dalla lista dei disponibili del giro 914. Ora: ferito918(p,nome) dice se il compagno e' fuori (stesso stato statoRosa911 di
+   rosaInCampo914); disponibili918(rosa,p) = la rosa di rosaInCampo914 senza nessun infortunato (anche fra le riserve). Un'altra rosa torna identica.
+   Rosso window.__CPM_NO_G918: le scene tornano alla rosa di prima (anche i guardiani, che provano l'esito rosso). */
+function _no918(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G918;}catch(_e){return false;}}
+function ferito918(p,nome){try{if(_no918()||_no914()||!p||!p.club||!nome)return false;const st=p.statoRosa911;
+  if(!st||st.v!==1||st.club!==String(p.club.id||p.club.n||"x"))return false;return _ferito914(st,nome);}catch(_e){return false;}}
+function disponibili918(rosa,p){try{if(_no918()||!Array.isArray(rosa))return rosa;return rosaInCampo914(rosa,p).filter(q=>q&&!ferito918(p,q.name));}catch(_e){return rosa;}}
+/* i nove battitori della serie dei rigori di casa (gli ultimi nove dopo il portiere), fra chi e' disponibile: l'UNICA sorgente, la usano LiveMatch e il guardiano */
+function nomiRigoristi918(rosa,p){const r=disponibili918(rosa||[],p)||[];return r.slice(1).map(x=>x&&x.name).filter(Boolean).slice(-9);}
+if(typeof window!=='undefined'){window.__CPM_DISP918={ferito:ferito918,disponibili:disponibili918,rigoristi:nomiRigoristi918};}
