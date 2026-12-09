@@ -3154,9 +3154,28 @@ const getThisWeekMatchday=()=>{
             :mio===L?`Hai scelto ${mio} e ${mio} ha perso. Lo spogliatoio si ricuce, ma per un po' sarai «quello che stava con lui».`
             :`Hai scelto ${mio} e ${mio} ha vinto. ${L} non ti saluta più come prima: lo si vedrà a gennaio.`;}}
      ]}]),
+    /* ── LA CESSIONE DEL SENATORE (giro 878 · PO-1004, pezzo 2) ─────────────────────────────────────────
+       A gennaio (W19-23, la finestra del mercato) il senatore che ha perso lo scontro chiede la cessione e se ne va
+       (senatore878 in src/09). Un episodio: lo saluti davanti a tutti o lo lasci andare in silenzio; effetto sull'intesa
+       (effetto878). Da li' la rosa non lo ha piu' (partenze878 → _PART878). Rosso window.__CPM_NO_G878. */
+    ...(_no878()?[]:[{id:"senatore878",lbl:"La cessione",e:"🧳",c1:"#1f140b",c2:"#3b2412",ac:"#fb923c",
+     trigger:(p)=>senatore878(p),
+     eps:[
+       {gap:0,t:(d)=>`${d.L} chiede la cessione`,
+        b:(p,d)=>{const k=d.tema==="rigori"?"il dischetto":d.tema==="fascia"?"la fascia":"le punizioni";
+          const an=d.anni>1?`Dopo ${d.anni} stagioni qui, la società lo accontenta`:"La società lo accontenta";
+          return `Si è aperto il mercato di gennaio e ${d.L} (${String(d.ruolo||"").toLowerCase()}) ha bussato alla porta del direttore: dopo lo scontro per ${k} con ${d.W} non si sente più a casa. ${an}: firma per ${d.dest}. Domattina passa dallo spogliatoio a prendere le sue cose.${d.mio==="perdente"?" Eri dalla sua parte: tutti si girano verso di te.":""}`;},
+        ch:[{l:`🤝 Lo saluti davanti a tutti`,k:"saluto",fx:(q,d)=>effetto878(q,d,"saluto")},
+            {l:"🚪 Lo lasci andare senza una parola",k:"silenzio",fx:(q,d)=>effetto878(q,d,"silenzio")}],
+        end:(p,d,ch)=>{const c=`Mercato di gennaio: ${d.L} ceduto, firma per ${d.dest}.`;
+          const g=d.mio==="perdente"?` Senza di lui il tuo gruppo resta senza guida, e lo spogliatoio te lo fa pesare.`
+            :d.mio==="vincente"?` Le due metà dello spogliatoio tornano a sedersi allo stesso tavolo.`:` La spaccatura si chiude: chi era con lui si avvicina al resto del gruppo.`;
+          return c+g+(ch[0]==="saluto"?` Gli hai stretto la mano davanti a tutti: un bel gesto, lo hanno visto.`:` Te ne sei rimasto in disparte: il mister ha apprezzato la discrezione.`);}}
+     ]}]),
   ];
   /* la saga VISIBILE questa settimana: quella gia' in corso col suo episodio maturo, altrimenti la
      prima che si accende dai fatti. Mai due insieme (budget d'attenzione della dashboard). */
+  try{partenzeSet878(partenze878(player));}catch(_e){}/* [giro 878] la rosa del club sa del senatore ceduto (dato del salvataggio), a ogni disegno */
   const sagaView=(p)=>{try{
     if((p.proStatus||"u18")!=="pro")return null;
     const sn=p.season||1,wk=p.week||1;
