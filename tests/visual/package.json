@@ -952,6 +952,7 @@
     "matrimonio-708": "node matrimonio-708.mjs && CPM_ROSSO=1 node matrimonio-708.mjs",
     "pulsanti-263": "node pulsanti-263.mjs",
     "patto-227": "node patto-227.mjs",
+    "spogliatoio-871": "node spogliatoio-871.mjs",
     "patto-238": "node patto-238.mjs",
     "rinnovo-238": "node rinnovo-238.mjs",
     "rigorista-249": "node rigorista-249.mjs",
