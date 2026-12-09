@@ -10659,6 +10659,62 @@ function artClub236(txt){if(typeof txt!=="string"||(typeof window!=="undefined"&
   return t;}
 function artClub236Obj(o){if(typeof o==="string")return artClub236(o);if(Array.isArray(o))return o.map(artClub236Obj);if(o&&typeof o==="object"){const r={};for(const k in o)r[k]=artClub236Obj(o[k]);return r;}return o;}
 function artNaz94Obj(o){if(typeof o==="string")return artNaz94(o);if(Array.isArray(o))return o.map(artNaz94Obj);if(o&&typeof o==="object"){const r={};for(const k in o)r[k]=artNaz94Obj(o[k]);return r;}return o;}
+/* [giro 852 · PO-1081/PO-1082 «Il figlio d'arte», pezzo 2] I GIORNALI E IL PADRE. Dal giro 850 il figlio porta il padre nel salvataggio
+   (player.famiglia.padre). Qui: (1) i numeri del padre ALLA STESSA ETA' (padre.eta852 = [[eta,gol cumulati,presenze cumulate],...],
+   scritto all'addio da famigliaDaPadre850; i salvataggi del giro 850 senza quella tabella paragonano coi numeri di fine carriera);
+   (2) il consiglio del padre nei momenti chiave (provino, finale, Nazionale, derby, coppa europea, big match, il vecchio club del padre)
+   e (3) il padre in tribuna nelle partite importanti (stessa tabella dell'ingresso in campo, tipoIngresso206 diverso da «normale»).
+   Gol e presenze del figlio = la stessa sorgente della tabella del padre (history + stagione in corso + la partita appena giocata).
+   Rosso __CPM_NO_G852 = com'era (nessun paragone, nessun consiglio, nessun padre in tribuna). */
+function _no852(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G852;}catch(_e){return false;}}
+function padre852(player){if(_no852())return null;const f=player&&player.famiglia;return(f&&f.padre&&f.padre.nome)?f.padre:null;}
+function etaPadre852(p){/* chiamata all'addio del padre: gol e presenze cumulati per eta' (eta' della stagione s = eta' all'addio - (stagione all'addio - s)) */
+  const by={};for(const h of (p.history||[])){if(!h||h.season==null)continue;const s=h.season|0;const r=by[s]||(by[s]={g:0,m:0});r.g+=h.goals|0;r.m+=h.matches|0;}
+  const ss=Object.keys(by).map(Number).sort((a,b)=>a-b);if(!ss.length)return null;
+  const eta=(p.age|0)||null,sa=(p.season|0)||ss[ss.length-1];let g=0,m=0;const out=[];
+  for(const s of ss){g+=by[s].g;m+=by[s].m;out.push([eta?eta-(sa-s):17+(s-ss[0]),g,m]);}
+  return out;}
+function figlio852(player,extra){const h=player.history||[];let g=0,m=0;for(const x of h){if(!x)continue;g+=x.goals|0;m+=x.matches|0;}
+  if((player.seasonClosedAt|0)!==(player.season|0)){g+=player.goals|0;m+=player.matches|0;}
+  return{g:g+((extra&&extra.g)|0),m:m+((extra&&extra.m)|0)};}
+function paragonePadre852(player,extra){try{
+  const pd=padre852(player);if(!pd)return null;
+  const eta=player.age|0||17,F=figlio852(player,extra),nF=String(player.name||"").trim().split(/\s+/)[0]||"il figlio",nP=pd.nome;
+  const L=Array.isArray(pd.eta852)?pd.eta852:null;const pl=(n,a,b)=>n===1?a:b;
+  if(!L||!L.length){return{eta,figlio:F,padre:{g:pd.gol|0,m:pd.presenze|0},tipo:"carriera",
+    titolo:`Figlio d'arte: ${nF} è a ${F.g} gol, il padre ${nP} chiuse la carriera a ${pd.gol|0}`,
+    riga:`👨‍👦 Tuo padre chiuse la carriera con ${pd.gol|0} gol · tu sei a ${F.g}`};}
+  const ult=L[L.length-1];
+  if(eta>ult[0])return{eta,figlio:F,padre:{g:ult[1],m:ult[2]},tipo:"oltre",
+    titolo:`A ${eta} anni ${nP} aveva già smesso: ${nF} è a ${F.g} gol, il padre chiuse a ${ult[1]}`,
+    riga:`👨‍👦 A ${eta} anni tuo padre aveva già smesso (${ult[1]} gol) · tu sei a ${F.g}`};
+  let r=null;for(const e of L){if(e[0]<=eta)r=e;}const P=r?{g:r[1],m:r[2]}:{g:0,m:0};
+  const titolo=F.g>P.g?`Meglio del padre: a ${eta} anni ${nF} è a ${F.g} gol, ${nP} era a ${P.g}`
+    :F.g===P.g?`Come il padre: ${F.g} ${pl(F.g,"gol","gol")} a ${eta} anni, gli stessi di ${nP}`
+    :`Sulle orme del padre: a ${eta} anni ${nP} era a ${P.g} gol, ${nF} è a ${F.g}`;
+  return{eta,figlio:F,padre:P,tipo:F.g>P.g?"sopra":F.g===P.g?"pari":"sotto",titolo,
+    riga:`👨‍👦 Alla tua età (${eta} anni) tuo padre: ${P.g} gol in ${P.m} ${pl(P.m,"presenza","presenze")} · tu: ${F.g} in ${F.m}`};
+}catch(_e){return null;}}
+const CONSIGLI852={
+  provino:["Gioca semplice. Il primo pallone passalo bene, il resto viene.","Non pensare a chi guarda: pensa al prossimo movimento.","Testa alta e corri. Al provino si nota chi non si ferma mai."],
+  finale:["Le finali non si giocano, si vincono. Ma prima si gioca: il primo quarto d'ora sbaglia poco.","Ne ho giocate anche io. Respira all'inno, poi dimenticati del tabellone.","Goditela. Le finali passano in fretta, i rimpianti no."],
+  nazionale:["Quella maglia pesa. Portala come se fosse leggera.","Canta l'inno, poi pensa solo alla prima palla.","Io in Nazionale ho imparato una cosa: ogni pallone vale doppio."],
+  derby:["Nel derby vince chi resta lucido. Lascia l'adrenalina agli altri.","Non rispondere alle provocazioni: rispondi col pallone.","Il derby si ricorda per anni. Fatti ricordare per una giocata, non per un cartellino."],
+  europea:["In Europa ti puniscono al primo errore: palla facile quando sei stanco.","Queste notti le ho sognate anche io. Giocala senza paura.","Guarda dove si posizionano i loro centrali nei primi minuti."],
+  big:["Le partite grandi si vincono nei dettagli: il primo controllo, il secondo movimento.","Non cercare la giocata da copertina: arriva da sola se fai le cose giuste.","Concentrato sugli ultimi venti metri. Lì si decide."],
+  ex:["Quella è stata casa mia. Fammela salutare con un gol.","Il mio vecchio stadio ti guarda: rispetto per loro, ma niente regali.","Lì mi conoscono tutti. Adesso devono conoscere te."]};
+function visitaPadre852(player,o){try{
+  const pd=padre852(player);if(!pd)return null;o=o||{};
+  const opp=o.opp||null,oid=opp&&(opp.id||null);
+  const exP=!!(oid&&((pd.ultimoClub&&pd.ultimoClub.id===oid)||(pd.vivaioId&&pd.vivaioId===oid)));
+  const t=o.tipo||"normale";
+  const k=o.context==="trial"?"provino":exP?"ex":(t!=="normale"&&CONSIGLI852[t])?t:null;
+  if(!k)return null;
+  const L=CONSIGLI852[k];const i=Math.abs(hashStr([pd.nome,player.season|0,player.week|0,k,(player.trialStats||[]).length].join("|")))%L.length;
+  const tribuna=o.context!=="trial"&&(t!=="normale"||exP);
+  return{nome:pd.nome,chiave:k,consiglio:L[i],tribuna};
+}catch(_e){return null;}}
+if(typeof window!=='undefined'&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST){try{window.__CPM_P852={paragonePadre852,visitaPadre852,etaPadre852,figlio852};}catch(_e852){}}
 function generateLocalPressAnalysis(matchResult,playerPerf,playerCtx={}){
   const won=matchResult.won,drew=matchResult.drew,lost=!won&&!drew;
   const goals=playerPerf.goals||0,assists=playerPerf.assists||0;
@@ -10741,7 +10797,8 @@ function generateLocalPressAnalysis(matchResult,playerPerf,playerCtx={}){
       :`ALLARME ROSSO! ${club} cade ${score} — serve una scossa`);
 
   // RETE SPORT (analitico/tattico)
-  const headD=won
+  const _par852=playerCtx.paragone852||null;/* [giro 852] la testata dei numeri paragona il figlio al padre alla stessa eta' */
+  const headD=_par852?_par852.titolo:won
     ?(goals>0&&assists>0?`Dati: ${name} con ${goals}G+${assists}A — efficienza da top player per il ${club}`
       :goals>0?`Analisi: ${goals===1?'una rete':goals+' reti'} e posizionamento premiato nel ${score}`
       :`Tattica vincente: il ${club} domina e porta a casa i 3 punti vs ${opp}`)
@@ -10840,7 +10897,7 @@ function generateLocalPressAnalysis(matchResult,playerPerf,playerCtx={}){
     playerRating:{value:rating,label:ratingLabel,color:ratingColor,goals,assists},
     motm,flop:flopMsg,tacticalNote:tactNote,
     fanReactions:titleWon?["Città in festa: notte indimenticabile!","I tifosi sognano — che trionfo!"]:fanReactions,
-    quotes,trending:titleWon?`#${club.replace(/\s/g,"")}Campione🏆`:trending,memoriaTag,
+    quotes,trending:titleWon?`#${club.replace(/\s/g,"")}Campione🏆`:trending,memoriaTag,paragone852:_par852?_par852.riga:null,
     isLocal:true,
   }));
 }
@@ -34010,6 +34067,7 @@ function PressScreen({report,matchResult,onClose}){
             <div style={{fontSize:FS.caption,color:TH.brandText,fontWeight:700,letterSpacing:2}}>RASSEGNA STAMPA</div>
             <div style={{fontSize:FS.bodyLg,fontWeight:900,color:TH.text}}>Post-Partita</div>
             {report.memoriaTag&&<div style={{fontSize:FS.caption,color:TH.accentText,marginTop:2}}>{report.memoriaTag}</div>}
+            {report.paragone852&&<div data-cpm="paragone852" style={{fontSize:FS.caption,color:TH.text,marginTop:2}}>{report.paragone852}</div>}{/* [giro 852] */}
           </div>
           <div style={{textAlign:"center"}}>
             <div style={{fontSize:FS.h}}>{won?"🏆":drew?"🤝":"📉"}</div>
@@ -34146,7 +34204,7 @@ function flagColsOf(nat){const code=_flagCode(nat);return (code&&_FLAG_COLS[code
 function _flagCode(f){if(!f)return null;let ri="",tg="";for(const ch of String(f)){const c=ch.codePointAt(0);if(c>=0x1F1E6&&c<=0x1F1FF)ri+=String.fromCharCode(c-0x1F1E6+65);else if(c>=0xE0061&&c<=0xE007A)tg+=String.fromCharCode(c-0xE0061+97);}
   if(ri.length>=2)return ri.slice(0,2);if(tg)return tg.toUpperCase();return null;}
 function leagueFlagBg(nat){const code=_flagCode(nat);return (code&&_FLAG_BG[code])||null;}
-function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,league,onContinue,onSkip,scoutReport,scoutLoading,onShowScout,matchWeight=1,matchContext,weatherObj=null,kickoffHour=null,onBack=null,onSimulate=null,roundLabel=null,exClub=null,mySide=null,onSolo243=null}){/* [giro 243 PO-508] onSolo243: «Gioca solo i momenti salienti» da titolare in ogni gara (LiveMatch decide quando) *//* [7.999.49 parte A] mySide: quale delle due e' la squadra del giocatore *//* [7.313.0] exClub: l'avversario e' una EX squadra dell'eroe *//* [7.32.7 collaudo PO] roundLabel: giornata/turno della competizione *//* [7.14.0 collaudo PO «non posso simulare!»] onSimulate: le gare di NAZIONALE entrate dal CTA finivano su questa schermata SENZA uscita né Simula (6.80 vieta l'abbandono) → ora il bottone c'è qui *//* [6.77.0 collaudo PO] onBack: ritorno alla dashboard in caso di cambio idea (prima solo ESC da desktop) */
+function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,league,onContinue,onSkip,scoutReport,scoutLoading,onShowScout,matchWeight=1,matchContext,weatherObj=null,kickoffHour=null,onBack=null,onSimulate=null,roundLabel=null,exClub=null,mySide=null,onSolo243=null,padre852=null}){/* [giro 852] padre852: {nome,consiglio,tribuna} il consiglio del padre nei momenti chiave *//* [giro 243 PO-508] onSolo243: «Gioca solo i momenti salienti» da titolare in ogni gara (LiveMatch decide quando) *//* [7.999.49 parte A] mySide: quale delle due e' la squadra del giocatore *//* [7.313.0] exClub: l'avversario e' una EX squadra dell'eroe *//* [7.32.7 collaudo PO] roundLabel: giornata/turno della competizione *//* [7.14.0 collaudo PO «non posso simulare!»] onSimulate: le gare di NAZIONALE entrate dal CTA finivano su questa schermata SENZA uscita né Simula (6.80 vieta l'abbandono) → ora il bottone c'è qui *//* [6.77.0 collaudo PO] onBack: ritorno alla dashboard in caso di cambio idea (prima solo ESC da desktop) */
   /* [6.3.3 BUG-WX] meteo/orario REALI (seedati) della partita, passati da LiveMatch → niente più valori
      casuali che cambiavano entrando in campo e a ogni reload. Fallback ai vecchi pick() se assenti. */
   const _wDisp60=(typeof weatherNightDisp==="function")?weatherNightDisp(weatherObj,(kickoffHour!=null&&kickoffHour>=21)):weatherObj;/* [7.260.0] pre-partita coerente con la scena notturna */
@@ -34221,6 +34279,7 @@ function MatchdayCard({homeTeam,awayTeam,stadium,stadiumKind=null,attendance,lea
         </div>
         {isBigMatch&&<div style={{marginTop:SP.sm}}><Badge tone={isEpic?"info":"loss"} size="sm">{isEpic?"Partita epica":"Big match"}</Badge>{matchContext&&<span style={{fontSize:FS.small,color:TH.muted,marginLeft:8}}>{matchContext}</span>}</div>}
         {exClub&&<div style={{marginTop:SP.sm,fontSize:FS.small,color:TH.txAmber,fontWeight:FW.semibold}}>Il ritorno da ex · {exClub.line}</div>}
+        {padre852&&<div data-cpm="padre852" style={{marginTop:SP.sm,fontSize:FS.small,color:TH.text,lineHeight:1.45}}><strong>👨 {padre852.tribuna?"In tribuna c'è tuo padre":"Tuo padre ti scrive"}</strong> · «{padre852.consiglio}»</div>}{/* [giro 852] */}
         <div style={{display:"grid",gridTemplateColumns:"1fr auto 1fr",alignItems:"start",gap:SP.md,margin:_cz509?`${SP.sm}px 0 ${SP.sm}px`:`${SP.lg}px 0 ${SP.md}px`}}>
           <Squadra t={homeTeam} lato="home"/>
           <div style={{fontSize:FS.bodyLg,fontWeight:FW.black,color:TH.faint,marginTop:_cz509?14:18}}>VS</div>
@@ -38050,6 +38109,11 @@ function _spalti141(o,SP,E,W,H,vert,passo,tes,dpr,folla,sp,rov){
     const ev=(off)=>{let sm=0;for(const c of L)sm+=Math.max(0,Math.min(1,f+(c.dep-dm)*0.85*Math.min(1,f*2.2)+c.noise+off));return sm/L.length;};
     let lo=-1,hi=1;if(f<=0){lo=hi=-1;}else if(f>=1){lo=hi=1;}else for(let i=0;i<22;i++){const m=(lo+hi)/2;if(ev(m)<f)lo=m;else hi=m;}
     const off=(lo+hi)/2;for(const c of L)c.p=Math.max(0,Math.min(1,f+(c.dep-dm)*0.85*Math.min(1,f*2.2)+c.noise+off));}
+  /* [giro 852] il posto del padre: Tribuna Ovest (quella dei VIP nel 3D), il piu' vicino al centro della tribuna, seconda/terza fila */
+  /*   sul telefono (campo in verticale a tutta larghezza) le tribune laterali possono non avere posti: allora la Est, poi la curva di casa */
+  let pad=null,pb=1e9,padK=null;
+  for(const si of [3,2,0]){let cx=0,n=0;const lungo=(c)=>((vert?si>=2:si<2)?c.y:c.x);for(const c of cel){if(c.si===si&&!c.ais&&c.own==="casa"){cx+=lungo(c);n++;}}if(!n)continue;cx/=n;
+   for(const c of cel){if(c.si!==si||c.ais||c.own!=="casa")continue;const sc=Math.abs(lungo(c)-cx)+Math.abs(c.d-passo*1.5)*1.5;if(sc<pb){pb=sc;pad=c;}}padK=KS[si];break;}
   /* 4) il disegno: tifoso (tinte del suo club) o sedile vuoto della stessa misura; il corridoio resta fondo */
   const T={};for(const k of KS)T[k]={casa:{posti:0,occ:0,atteso:0},osp:{posti:0,occ:0,atteso:0}};
   const PE=SP.peso||[56,82,100];
@@ -38058,7 +38122,7 @@ function _spalti141(o,SP,E,W,H,vert,passo,tes,dpr,folla,sp,rov){
     if(!occ){o.fillStyle=seat[c.own];o.fillRect(X,Y,tw,th);continue;}
     const pal=c.own==="osp"?SP.osp:SP.casa,h=Math.floor(R(c.x*13+5,c.y*17+1)*100);
     o.fillStyle=h<PE[0]?pal[0]:h<PE[1]?pal[1]:pal[2];o.fillRect(X,Y,tw,th);}
-  return{F,T,seat,n:cel.length};}
+  return{F,T,seat,n:cel.length,pad:pad?{x:pad.x,y:pad.y,k:padK}:null};}
 function _osp297(x,y,W,H,x0,y0,x1,y1,vert){const q=_ospRect297(W,H,x0,y0,x1,y1,vert);return x>=q[0]&&x<=q[0]+q[2]&&y>=q[1]&&y<=q[1]+q[3];}
 /* i portieri: un colore che stacca da ENTRAMBE le divise (come nella realta') */
 function _gk917(a,b,usati){const cand=[[250,204,21],[34,211,238],[244,114,182],[163,230,53],[249,115,22]];
@@ -38154,8 +38218,9 @@ function Riserva2D205({fase,soState=null,soFx=null,ceremony=null,kitCasa="#8e1f3
 }
 /* [giro 752] la tinta del bordo di pressione della casa: colore del club a alfa 0,16 (stessa formula del velo DOM, 6.74.0) */
 function _phCol752(c){try{const h=String(c||"#2563eb").replace("#","");const x=h.length===3?h.split("").map(q=>q+q).join(""):h;const n=parseInt(x,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},0.16)`;}catch(e){return "rgba(37,99,235,0.16)";}}
-function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEroe,siglaCasa,siglaOspiti,rosaCasa,rosaOsp,altezza,clubPrato=null,meteo=null,bigGame=false,tifoCasa=null,tifoCasa2=null,tifoOsp=null,tifoOsp2=null,golCasa=0,golOsp=0,tempo=1,pressione=null}){
+function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEroe,siglaCasa,siglaOspiti,rosaCasa,rosaOsp,altezza,clubPrato=null,meteo=null,bigGame=false,tifoCasa=null,tifoCasa2=null,tifoOsp=null,tifoOsp2=null,golCasa=0,golOsp=0,tempo=1,pressione=null,padre852=null}){
   const cRef=React.useRef(null);
+  const padreRef=React.useRef(null);padreRef.current=padre852;/* [giro 852] il padre in tribuna: letto quando si disegna lo sfondo */
   const press752=React.useRef(null);press752.current=pressione;/* [giro 752] il bordo di pressione, letto dal giro di disegno fuori dalle dipendenze (come golRef) */
   const golRef=React.useRef({h:0,a:0});golRef.current={h:golCasa|0,a:golOsp|0};
   const tempoRef=React.useRef(1);tempoRef.current=tempo===2?2:1;/* [giro 143] il tempo di gioco (da LiveMatch, come half del 3D): letto dal giro di disegno, fuori dalle dipendenze *//* [giro 92 PO-297] i gol dello stadio (casa/ospiti) per accendere la tribuna: letti dal giro di disegno, fuori dalle dipendenze */
@@ -38262,6 +38327,13 @@ function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEr
             o.fillStyle=col;o.fillRect(x,y,w,h);o.fillStyle="rgba(255,255,255,0.22)";o.fillRect(x,y,w,Math.max(1,h*0.22));k++;};
           for(let x=ox0;x<ox1;x+=seg){const w=Math.min(seg-1,ox1-x);pan(x,oy0-sp,w,sp);pan(x,oy1,w,sp);}
           for(let y=oy0-sp;y<oy1+sp;y+=seg){const h=Math.min(seg-1,oy1+sp-y);pan(ox0-sp,y,sp,h);pan(ox1,y,sp,h);}
+          /* [giro 852 · PO-1082] il padre in tribuna (solo partite importanti): il suo posto in Tribuna Ovest si accende, con la scritta «Papà» */
+          M.pad852=null;if(padreRef.current&&_S141&&_S141.pad){try{const q=_S141.pad,r=Math.max(2.2,tes*1.15);
+            o.fillStyle=SP.casa[0];o.beginPath();o.arc(q.x,q.y,r,0,Math.PI*2);o.fill();o.lineWidth=Math.max(1.2,r*0.45);o.strokeStyle="#fde68a";o.stroke();
+            const fs=Math.max(9,Math.round(s*1.9));o.font="800 "+fs+"px system-ui,sans-serif";o.textBaseline="middle";const tw852=o.measureText("Papà").width,dx=q.x+r+3+tw852<=W?1:-1;o.textAlign=dx>0?"left":"right";/* la scritta accanto al posto, nella stessa fila: sopra e sotto ci sono il pannello delle statistiche e i cartelloni */
+            const ty=Math.max(fs/2,Math.min(H-fs/2,q.y)),tx=q.x+dx*(r+3),su=false;o.lineWidth=3;o.strokeStyle="rgba(5,10,20,0.9)";o.strokeText("Papà",tx,ty);o.fillStyle="#fde68a";o.fillText("Papà",tx,ty);
+            M.pad852={x:q.x,y:q.y,k:q.k,r,tx,ty,fs,top:ty-fs/2,su};}catch(_e852){}}
+          try{if(typeof window!=='undefined'&&window.__CPM_G852)window.__CPM_G852={pad:M.pad852,nome:padreRef.current||null,W,H};}catch(_e852b){}
           try{if(typeof window!=='undefined'&&window.__CPM_G141)window.__CPM_G141={on:!!_S141,rov:!!M.rov143,n143:M.n143,ospRect:M.osp297||null,vert,W,H,erba:[ox0,oy0,ox1,oy1],sp,passo,tes,F:_S141?_S141.F:null,T:_S141?_S141.T:null,seat:_S141?_S141.seat:null,pan:_pan141,casa:SP.casa,osp:SP.osp,base:SP.base,folla:folla?{fill:folla.fill,awayFill:folla.awayFill,capacity:folla.capacity,attendance:folla.attendance,tier:folla.tier}:null};}catch(_eW){}
         }catch(_e297){}}
         /* il prato */
@@ -49330,6 +49402,9 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
   /* [giro 206 PO-412 — rosso __CPM_NO_G206] il tipo di ingresso in campo (tabella INGRESSO206, src/08) nasce dagli stessi fatti che gia' decidono
      tifo e tabellone: finale in campo neutro, Nazionale, derby, coppa europea, peso della gara. __CPM_TIPO206 (solo banco di prova) lo forza. */
   const _ing206=(typeof window!=='undefined'&&window.__CPM_NO_G206)?null:((_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_TIPO206&&INGRESSO206[window.__CPM_TIPO206])?window.__CPM_TIPO206:tipoIngresso206({context,isFinal:_isNeutralFinal,isDerby:!!drby,isNat:isNatCtx,mw}));
+  /* [giro 852 · PO-1082] il padre del figlio d'arte: consiglio nei momenti chiave, in tribuna nelle partite importanti (stessa tabella dell'ingresso) */
+  const _vis852=(typeof visitaPadre852==='function')?visitaPadre852(player,{context,opp:opponent,tipo:_ing206||tipoIngresso206({context,isFinal:_isNeutralFinal,isDerby:!!drby,isNat:isNatCtx,mw})}):null;
+  try{if(_CPM_TEST&&typeof window!=='undefined')window.__CPM_VIS852=_vis852;}catch(_e852){}
   try{if(_CPM_TEST&&typeof window!=='undefined')window.__CPM_TIPOVERO206={tipo:_ing206,context,finale:!!_isNeutralFinal,derby:!!drby,naz:!!isNatCtx,mw};}catch(_e206){}
   // item 4 (5.49.2): grafica TV pre-partita — statistiche di classifica delle due squadre (posizione/punti/V-N-P/GF-GS + forma ultime 5).
   //   Forma deterministica dal record (seed club+stagione) → coerente per tutta la partita. Dashes se la squadra non è in classifica (provino/coppa/nazionale).
@@ -49583,7 +49658,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
           const _line=`${_on} — ${_st} ${_pl(_st,"stagione","stagioni")}, ${_mt} ${_pl(_mt,"presenza","presenze")} e ${_g} ${_pl(_g,"gol","gol")} con quella maglia. Quella curva non ti ha dimenticato.`;
           return{name:_on,side:_side,line:_line};
         }catch(_e){return null;}})();
-        return<MatchdayCard mySide={isMatchHome===false?"away":"home"} exClub={_ex313} homeTeam={homeTeamObj} awayTeam={awayTeamObj} stadium={_stadio368(stadium)} stadiumKind={(crowdCtx&&crowdCtx.stadiumTpl&&crowdCtx.stadiumTpl.kind)||null} attendance={attendance} league={isNatCtx?_compLabel:(context==="euro_group"||context==="euro_ko")?euroSig(player.euro?.competition||"UCL"):context==="cup"?_cupDisp:player.club?.lg||(player.club?.isU18||context==="trial"?(player.club?.lg||"Primavera"):null)}/* [6.47.0] la prepartita nazionale mostra la competizione SPECIFICA (Europeo/Mondiale/Coppa delle Nazioni) invece del generico «Nazionale» */ onContinue={handleGoToFormations} onSkip={()=>_avvia703("playing")}/* [giro 703] */ onSolo243={(_g243&&!soloHL&&(!benchStart||_g253)&&(_g246||(context!=="trial"&&!primoProvino&&player.proStatus==="pro"))&&!player.injured&&!(typeof window!=="undefined"&&window.__CPM_NO_G166))?(()=>{soloScelto243Ref.current=true;setSoloScelto243(true);if(_g246)handleGoToFormations();/* [giro 246] «Vedere sempre l'ingresso»: formazioni → ingresso → partita a soli salienti */else setPhase("playing");}):null} scoutReport={scoutReport} scoutLoading={scoutLoading} onShowScout={()=>setShowScout(true)} matchWeight={mw} matchContext={mCtx} weatherObj={weather} kickoffHour={kickoffHour} onBack={context==="trial"?null:onQuit}/* [7.118.0 collaudo PO «manca pulsante torna alla dashboard!»] il ritorno alla dashboard c'è ora anche per nazionale/coppe/europee (prima solo career): onQuit è pura NAVIGAZIONE — la gara resta una voce di calendario PENDENTE (mai saltata: Avanza auto-simula le nazionali, 6.81.0), quindi non re-introduce lo skip del 6.80.0. Solo i provini restano senza uscita. */ onSimulate={(typeof window!=="undefined"&&window.__CPM_NO_G707B&&["national","nationsCup","euroMondiale_qualif","euroMondiale_group","euroMondiale_ko"].includes(context)&&onSimulateNat)?onSimulateNat:null/* [giro 707 · PO-916, scelta PO 07/12 17:24 «Toglierla dalla Nazionale»] la pre-partita della Nazionale non ha piu' «Simula la partita», come quella del club: si simula solo prima (finestra della settimana, lobby dei tornei). Rosso __CPM_NO_G707B */} roundLabel={_roundLabel}/>;/* [6.80.0 collaudo PO «sono riuscito a saltare l'amichevole con la nazionale»] il ritorno alla dashboard esiste SOLO per il campionato: nazionale/coppe/europee non si abbandonano */
+        return<MatchdayCard padre852={_vis852} mySide={isMatchHome===false?"away":"home"} exClub={_ex313} homeTeam={homeTeamObj} awayTeam={awayTeamObj} stadium={_stadio368(stadium)} stadiumKind={(crowdCtx&&crowdCtx.stadiumTpl&&crowdCtx.stadiumTpl.kind)||null} attendance={attendance} league={isNatCtx?_compLabel:(context==="euro_group"||context==="euro_ko")?euroSig(player.euro?.competition||"UCL"):context==="cup"?_cupDisp:player.club?.lg||(player.club?.isU18||context==="trial"?(player.club?.lg||"Primavera"):null)}/* [6.47.0] la prepartita nazionale mostra la competizione SPECIFICA (Europeo/Mondiale/Coppa delle Nazioni) invece del generico «Nazionale» */ onContinue={handleGoToFormations} onSkip={()=>_avvia703("playing")}/* [giro 703] */ onSolo243={(_g243&&!soloHL&&(!benchStart||_g253)&&(_g246||(context!=="trial"&&!primoProvino&&player.proStatus==="pro"))&&!player.injured&&!(typeof window!=="undefined"&&window.__CPM_NO_G166))?(()=>{soloScelto243Ref.current=true;setSoloScelto243(true);if(_g246)handleGoToFormations();/* [giro 246] «Vedere sempre l'ingresso»: formazioni → ingresso → partita a soli salienti */else setPhase("playing");}):null} scoutReport={scoutReport} scoutLoading={scoutLoading} onShowScout={()=>setShowScout(true)} matchWeight={mw} matchContext={mCtx} weatherObj={weather} kickoffHour={kickoffHour} onBack={context==="trial"?null:onQuit}/* [7.118.0 collaudo PO «manca pulsante torna alla dashboard!»] il ritorno alla dashboard c'è ora anche per nazionale/coppe/europee (prima solo career): onQuit è pura NAVIGAZIONE — la gara resta una voce di calendario PENDENTE (mai saltata: Avanza auto-simula le nazionali, 6.81.0), quindi non re-introduce lo skip del 6.80.0. Solo i provini restano senza uscita. */ onSimulate={(typeof window!=="undefined"&&window.__CPM_NO_G707B&&["national","nationsCup","euroMondiale_qualif","euroMondiale_group","euroMondiale_ko"].includes(context)&&onSimulateNat)?onSimulateNat:null/* [giro 707 · PO-916, scelta PO 07/12 17:24 «Toglierla dalla Nazionale»] la pre-partita della Nazionale non ha piu' «Simula la partita», come quella del club: si simula solo prima (finestra della settimana, lobby dei tornei). Rosso __CPM_NO_G707B */} roundLabel={_roundLabel}/>;/* [6.80.0 collaudo PO «sono riuscito a saltare l'amichevole con la nazionale»] il ritorno alla dashboard esiste SOLO per il campionato: nazionale/coppe/europee non si abbandonano */
       })()}
       {phase==="matchday"&&showScout&&<ScoutReportScreen report={scoutReport} opponent={opponent?{...opponent,lg:(((player.leagueOverrides||{})[opponent.id])||opponent.lg)}:opponent}/* [7.170.0] lega avversaria override-aware (neopromosse/retrocesse) anche nell'analisi prematch */ loading={scoutLoading} onClose={()=>setShowScout(false)} mister={(()=>{try{return misterInPartita(player,context);}catch(_e){return null;}})()/* [PO-217] la voce del consiglio: il mister di QUESTA partita (CT in Nazionale) */} mine={(homeTeamObj&&opponent&&homeTeamObj.id===opponent.id)?awayTeamObj:homeTeamObj/* lo stemma che NON e' l'avversario (in Nazionale home e' sempre la tua) */}/>}
       {phase==="formations"&&<FormationView homeTeam={homeTeamObj} awayTeam={awayTeamObj} player={player} rig257={rig257?rig257.nome:null} rigLato257={isMatchHome===false?"away":"home"} homeRoster={_rosaVista112(homeRoster,!isMatchHome)} awayRoster={_rosaVista112(awayRoster,isMatchHome)} onContinue={()=>_avvia703("walkout")} onSkip={()=>_avvia703("playing")}/* [giro 703] */ onBack={_g294?_indietro294:null}/* [giro 294 PO-566] */ oppTactic={oppTactic} oppTacticLoading={oppTacticLoading} homeKitCol={scoreHomeCol} awayKitCol={scoreAwayCol} competition={(context==="euro_group"||context==="euro_ko")?(player.euro?.competition||null):null} euroRound={_roundLabel}/* [7.32.7] etichetta turno UNIFICATA (giornata campionato · turno coppa · fase euro/nazionale) — per euro produce le stesse stringhe di prima */ contextLabel={(!_leagueCtx&&context!=="euro_group"&&context!=="euro_ko")?_compLabel:null}/>}{/* [6.42.0] passa l'etichetta competizione per coppa/nazionale (euro ha già il suo path via competition) */}
@@ -49902,7 +49977,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                       dello stadio: e' il verso del campo, cioe' SEMPRE la squadra dell'eroe (per questo
                       `homeKitCol` e' `heroKitCol`). La prima stesura passava i colori e le sigle dello
                       stadio: in trasferta i ventidue pallini uscivano con le divise scambiate. */}
-                  <Campo2D folla={crowdCtx} tifoCasa={_tifo171.c} tifoCasa2={_tifo171.c2} tifoOsp={_tifo171.o} tifoOsp2={_tifo171.o2}/* [giro 171] colori del club, non la maglia del giorno */ golCasa={_hVal901} golOsp={isMatchHome?score.away:score.home} tempo={_tempo143} pressione={(typeof window!=="undefined"&&window.__CPM_NO_G752)?null:momentum>=88?{col:_phCol752(scoreHomeCol||homeKitCol),dur:2.8}:momentum<=12?{col:"rgba(239,68,68,0.16)",dur:2.6}:null}/* [giro 752] il bordo di pressione disegnato nella tela *//* [giro 92 PO-297] gli spalti: colori e gol della squadra di casa dello STADIO e di quella ospite */ clubPrato={homeTeamObj} meteo={weather} bigGame={mw>=7} motore={motoreRef.current} kitCasa={heroKitCol||"#8e1f33"} kitOspiti={awayKitCol||"#e2e8f0"} eroeLato="home" nomeEroe={(player&&player.name)?(_surnBG(player.name)||String(player.name).split(" ").pop()).slice(0,10):null} numeroEroe={player&&player.jerseyNum?player.jerseyNum:((typeof window!=='undefined'&&window.__CPM_NO_G639)?null:10)} siglaCasa={((_heroClubObj&&(_heroClubObj.a||_heroClubObj.n))||"NOI").slice(0,3).toUpperCase()} siglaOspiti={((_oppClubObj&&(_oppClubObj.a||_oppClubObj.n))||"OSP").slice(0,3).toUpperCase()} rosaCasa={isMatchHome?homeRoster:awayRoster} rosaOsp={isMatchHome?awayRoster:homeRoster} />
+                  <Campo2D padre852={(_vis852&&_vis852.tribuna)?_vis852.nome:null} folla={crowdCtx} tifoCasa={_tifo171.c} tifoCasa2={_tifo171.c2} tifoOsp={_tifo171.o} tifoOsp2={_tifo171.o2}/* [giro 171] colori del club, non la maglia del giorno */ golCasa={_hVal901} golOsp={isMatchHome?score.away:score.home} tempo={_tempo143} pressione={(typeof window!=="undefined"&&window.__CPM_NO_G752)?null:momentum>=88?{col:_phCol752(scoreHomeCol||homeKitCol),dur:2.8}:momentum<=12?{col:"rgba(239,68,68,0.16)",dur:2.6}:null}/* [giro 752] il bordo di pressione disegnato nella tela *//* [giro 92 PO-297] gli spalti: colori e gol della squadra di casa dello STADIO e di quella ospite */ clubPrato={homeTeamObj} meteo={weather} bigGame={mw>=7} motore={motoreRef.current} kitCasa={heroKitCol||"#8e1f33"} kitOspiti={awayKitCol||"#e2e8f0"} eroeLato="home" nomeEroe={(player&&player.name)?(_surnBG(player.name)||String(player.name).split(" ").pop()).slice(0,10):null} numeroEroe={player&&player.jerseyNum?player.jerseyNum:((typeof window!=='undefined'&&window.__CPM_NO_G639)?null:10)} siglaCasa={((_heroClubObj&&(_heroClubObj.a||_heroClubObj.n))||"NOI").slice(0,3).toUpperCase()} siglaOspiti={((_oppClubObj&&(_oppClubObj.a||_oppClubObj.n))||"OSP").slice(0,3).toUpperCase()} rosaCasa={isMatchHome?homeRoster:awayRoster} rosaOsp={isMatchHome?awayRoster:homeRoster} />
                   {!(typeof window!=='undefined'&&window.__CPM_NO918)&&!_panCol292&&_pan918el()}
                 </div>);})()}
               <ThreeMatchView key={"tmv"+glbTry} heroFoot={player.foot||"R"}/* [7.264.0] «Riprova» rimonta la scena 3D → il caricatore del CH38 riparte da zero senza perdere la partita */ playerX={pPos.x} playerY={pPos.y} zone={zone}
@@ -51554,7 +51629,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
             const _press=generateLocalPressAnalysis(
               {won:winning,drew:!winning&&!losing,opponent:_oppN,homeScore:score.home,awayScore:score.away,isDerby:!!drby},
               {goals:mStats.goals,assists:mStats.assists,rating:_ratP,name:player.name,club:(_isNatCtx?(player.nation||"Italia"):(player.club?.n||player.club?.name||"la squadra")),homeRoster:(isMatchHome?homeRoster:awayRoster)||[]},/* [7.118.0 collaudo PO «FC Salernum–Germania in una gara di nazionale!»] squadra = NAZIONE in nat-ctx, non il club */
-              {season:player.season,week:player.week,age:player.age,matchHistory:player.matchHistory,isDerby:!!drby,archetype:player.archetype,records:{topSeasonGoals:0,topSeasonAssists:0,topOvr:player.ovr||60},koPen:_koPenEnded}
+              {season:player.season,week:player.week,age:player.age,matchHistory:player.matchHistory,isDerby:!!drby,archetype:player.archetype,records:{topSeasonGoals:0,topSeasonAssists:0,topOvr:player.ovr||60},koPen:_koPenEnded,paragone852:(typeof paragonePadre852==="function"?paragonePadre852(player,{g:mStats.goals|0,m:1}):null)/* [giro 852] */}
             );
             const _serif="inherit";/* [23/09 POC — richiesta PO «uniforma la grafica come le altre schermate»] il carattere del gioco (Barlow), non piu' con grazie */
             const _clubP=player.club?.p||player.club?.prestige||60,_oppP=opponent?.p||opponent?.prestige||65;
@@ -51593,6 +51668,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                   <div style={{fontSize:FS.caption,color:TH.muted,fontStyle:"italic",lineHeight:1.35}}>«{(_press.fanReactions||[])[0]||""}»</div>
                 </div>
               </div>
+              {_press.paragone852&&<div data-cpm="paragone852" style={{marginTop:12,fontSize:FS.caption,color:TH.text,fontWeight:700,lineHeight:1.45}}>{_press.paragone852}</div>}{/* [giro 852] i numeri del padre alla stessa eta' */}
               {(_press.memoriaTag||_press.trending)&&<div style={{marginTop:12,display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
                 {_press.memoriaTag&&<span style={{fontSize:FS.caption,color:TH.accentText,fontWeight:700}}>{_press.memoriaTag}</span>}
                 {_press.trending&&<span style={{fontSize:FS.caption,fontWeight:800,color:TH.brandText,background:TH.primary+"18",padding:"3px 10px",borderRadius:RAD.xl}}>#{String(_press.trending).replace(/^#/,"")}</span>}
@@ -58266,7 +58342,8 @@ function famigliaDaPadre850(p,legacyScore){
   return{generazione:((prima&&prima.generazione)||1)+1,
     padre:{nome:p.name||"",cognome:cognome850(p.name),nation:p.nation||"Italia",avatarId:p.avatarId|0,voltoEroe:p.voltoEroe||null,piede:p.foot||null,
       gol:p.totalGoals|0,assist:p.totalAssists|0,presenze:p.totalMatches|0,stagioni:(p.history||[]).length,trofei:(p.trophies||[]).length,
-      ultimoClub:ultimo,vivaioId,legacyScore:legacyScore|0,eta:p.age||null},
+      ultimoClub:ultimo,vivaioId,legacyScore:legacyScore|0,eta:p.age||null,
+      ...((typeof etaPadre852==="function"&&!_no852())?{eta852:etaPadre852(p)}:{})/* [giro 852] gol e presenze del padre per eta': i giornali paragonano il figlio alla stessa eta' */},
     avi:[...((prima&&prima.avi)||[]),...((prima&&prima.padre)?[prima.padre]:[])].slice(-3)};
 }
 function CreateScreen({onCreate,legacyBonus,onClearLegacy,onBack}){
@@ -65509,7 +65586,7 @@ const getThisWeekMatchday=()=>{
     //   uscivano con `return` PRIMA della generazione del report (~15666, solo la lega lo generava) → in
     //   postmatch `lastPressReport` restava null → titolo e «altre testate» in shimmer per sempre. Ora un
     //   report LOCALE (sincrono, mai vuoto) è settato SUBITO per OGNI contesto; l'AI async (lega) lo arricchisce.
-    try{ setLastPressReport(generateLocalPressAnalysis(result,{name:player.name,club:_pressTeam,goals:result.goals,assists:result.assists,rating:result.rating,oppPrestige:player.standings?undefined:(result.oppPrestige||65),homeRoster:result.heroRoster||result.homeRoster||[]},{archetype:player.archetype,records:player.records,goldenBoys:player.goldenBoys,matchHistory:player.matchHistory,season:player.season,week:player.week,age:player.age,titleWon:_titleWon,titleName:_titleName,koPen:_koPen85,...((()=>{/* [7.999.64 collaudo PO «c'e' poco da allenarsi dopo un'eliminazione dalle coppe / tornei con la nazionale». Rosso __CPM_NO_ELIM64] */if(typeof window!=='undefined'&&window.__CPM_NO_ELIM64)return {};const rc=result.context;const _lost=!result.won&&!result.drew;return {elim:!!((_lost&&(rc==='cup'||rc==='euro_ko'||rc==='euroMondiale_ko'))||(_koPen85&&!_koPen85.won)),nat:/^(national|nazionale|nationsCup|euroMondiale)/.test(String(rc||''))};})())})); }catch(_ep){}
+    try{ setLastPressReport(generateLocalPressAnalysis(result,{name:player.name,club:_pressTeam,goals:result.goals,assists:result.assists,rating:result.rating,oppPrestige:player.standings?undefined:(result.oppPrestige||65),homeRoster:result.heroRoster||result.homeRoster||[]},{archetype:player.archetype,records:player.records,goldenBoys:player.goldenBoys,matchHistory:player.matchHistory,season:player.season,week:player.week,age:player.age,paragone852:(typeof paragonePadre852==="function"?paragonePadre852(player,{g:result.goals|0,m:1}):null)/* [giro 852] */,titleWon:_titleWon,titleName:_titleName,koPen:_koPen85,...((()=>{/* [7.999.64 collaudo PO «c'e' poco da allenarsi dopo un'eliminazione dalle coppe / tornei con la nazionale». Rosso __CPM_NO_ELIM64] */if(typeof window!=='undefined'&&window.__CPM_NO_ELIM64)return {};const rc=result.context;const _lost=!result.won&&!result.drew;return {elim:!!((_lost&&(rc==='cup'||rc==='euro_ko'||rc==='euroMondiale_ko'))||(_koPen85&&!_koPen85.won)),nat:/^(national|nazionale|nationsCup|euroMondiale)/.test(String(rc||''))};})())})); }catch(_ep){}
     setMisterDiscorsoModal(null); // safety net: clear any stale pre-match coach speech
     if(!(typeof window!=='undefined'&&window.__CPM_NO_CONF194)){pendingMisterDiscorsoRef.current=null;attesaConf194Ref.current=false;setInterviewModal(m=>(m&&m.matchCtx==="prematch")?null:m);}/* [7.999.113 PO-194] rete: a partita finita una conferenza PRE-partita o un discorso rimasti in sospeso non devono sopravvivere (riaprivano la gara) */
     // [5.93.0] cerimonia consegnata → non ripeterla nelle gare successive della stagione
@@ -65796,7 +65873,7 @@ const getThisWeekMatchday=()=>{
     const triggeredMilestones=CAREER_MILESTONES.filter(m=>!m.id.startsWith("ovr")&&!prevMilestones.includes(m.id)&&m.check(_nextState));
     const newMilestoneIds=triggeredMilestones.map(m=>m.id);
     // Generate press analysis async (non-blocking)
-    generatePressAnalysis(result,{name:player.name,club:_pressTeam,goals:result.goals,assists:result.assists,rating:result.rating,oppPrestige:player.standings?undefined:(result.oppPrestige||65),homeRoster:result.heroRoster||result.homeRoster||[]},{archetype:player.archetype,records:player.records,goldenBoys:player.goldenBoys,matchHistory:player.matchHistory,season:player.season,week:player.week,age:player.age,titleWon:_titleWon,titleName:_titleName,koPen:_koPen85}).then(press=>{
+    generatePressAnalysis(result,{name:player.name,club:_pressTeam,goals:result.goals,assists:result.assists,rating:result.rating,oppPrestige:player.standings?undefined:(result.oppPrestige||65),homeRoster:result.heroRoster||result.homeRoster||[]},{archetype:player.archetype,records:player.records,goldenBoys:player.goldenBoys,matchHistory:player.matchHistory,season:player.season,week:player.week,age:player.age,paragone852:(typeof paragonePadre852==="function"?paragonePadre852(player,{g:result.goals|0,m:1}):null)/* [giro 852] */,titleWon:_titleWon,titleName:_titleName,koPen:_koPen85}).then(press=>{
       if(!press)return;// [6.22.0] tieni il report locale già mostrato se l'AI non restituisce nulla
       setLastPressReport(press);
       setPlayer(p=>{

@@ -458,7 +458,8 @@ function famigliaDaPadre850(p,legacyScore){
   return{generazione:((prima&&prima.generazione)||1)+1,
     padre:{nome:p.name||"",cognome:cognome850(p.name),nation:p.nation||"Italia",avatarId:p.avatarId|0,voltoEroe:p.voltoEroe||null,piede:p.foot||null,
       gol:p.totalGoals|0,assist:p.totalAssists|0,presenze:p.totalMatches|0,stagioni:(p.history||[]).length,trofei:(p.trophies||[]).length,
-      ultimoClub:ultimo,vivaioId,legacyScore:legacyScore|0,eta:p.age||null},
+      ultimoClub:ultimo,vivaioId,legacyScore:legacyScore|0,eta:p.age||null,
+      ...((typeof etaPadre852==="function"&&!_no852())?{eta852:etaPadre852(p)}:{})/* [giro 852] gol e presenze del padre per eta': i giornali paragonano il figlio alla stessa eta' */},
     avi:[...((prima&&prima.avi)||[]),...((prima&&prima.padre)?[prima.padre]:[])].slice(-3)};
 }
 function CreateScreen({onCreate,legacyBonus,onClearLegacy,onBack}){
