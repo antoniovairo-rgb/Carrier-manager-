@@ -9470,6 +9470,7 @@ const getThisWeekMatchday=()=>{
             </div>
             <div style={{fontSize:FS.body,fontWeight:FW.bold,color:TH.text,lineHeight:1.35}}>{ip&&ip.pronto?ip.etichetta:"Ti giudicano dalla 6ª partita"}</div>
             <div className="cpm-num" style={{fontSize:FS.small,color:TH.muted,lineHeight:1.4}}>{ip&&ip.pronto?("Voto, gol, forma e fiducia del mister · ultime "+Math.min(10,ip.partite)+" partite"):("Partite di Primavera giocate: "+((ip&&ip.partite)||0)+" su 6")}</div>
+          {(typeof window==='undefined'||!window.__CPM_NO_G916)&&(<div data-cpm="corsa916" className="cpm-num" style={{fontSize:FS.small,color:TH.text,lineHeight:1.4,marginTop:SP.xs}}>{/* [giro 916 · PO-1117] i numeri della Corsa vengono da p.ps153 (giro 912); rosso __CPM_NO_G916 = riga assente */}{(()=>{const _x=ps153Di912(player);return "Convocazioni "+_x.chiamate+" · Presenze "+_x.presenze+" · Gol "+_x.gol;})()}</div>)}
           </div>)}
           {!_noSa&&(<div data-cpm="salta163" data-salta163={_corsa?"corsa":(salta163&&salta163.fase)||"fermo"}>
             {!_corsa&&!_prev&&(<>
