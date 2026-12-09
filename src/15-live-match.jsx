@@ -2966,7 +2966,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
          avversario (generateTeamRoster funziona anche sulle nazionali: pesca i nomi dalla nat del club) */
       const _rosH=(typeof generateTeamRoster==="function")?generateTeamRoster(player.club||{id:"x",nat:"🇮🇹"},player.season||1):null;
       const _rosA=(typeof generateTeamRoster==="function")?((typeof contro368==="function")?contro368(generateTeamRoster(opponent||{id:"y",nat:"🇮🇹"},player.season||1),(_rosH||[]).concat([{name:player.name||""}]),opponent,player.season||1):generateTeamRoster(opponent||{id:"y",nat:"🇮🇹"},player.season||1)):null;/* [giro 368] cognomi senza doppioni anche nella serie dei rigori */
-      const _nH=(_rosH||[]).slice(1).map(x=>x&&x.name).filter(Boolean).slice(-9);
+      const _nH=(typeof nomiRigoristi918==="function")?nomiRigoristi918(_rosH||[],player):(_rosH||[]).slice(1).map(x=>x&&x.name).filter(Boolean).slice(-9);/* [giro 918 PO-1118] solo compagni disponibili, la stessa lista della formazione (giro 914) */
       const _nA=(_rosA||[]).slice(1).map(x=>x&&x.name).filter(Boolean).slice(-9);
       const _hLast=seq.filter(k=>k.side==="H").length-1;
       let hi=0,ai=0,hIx=0;
@@ -12773,8 +12773,8 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
               {/* item 4 (5.49.2): GRAFICA TV PRE-PARTITA — confronto classifica delle due squadre, stile broadcast. Solo durante l'ingresso (walkout). */}
               {/* [7.13.0] SERATA DI PRESENTAZIONE — lo speaker annuncia la squadra sul walkout del 1° match in casa */}
               {phase==="walkout"&&_presNight&&(()=>{
-                let _ros=[];try{_ros=generateTeamRoster(player.club,player.season||1);}catch(_e){}
-                const _picks=[_ros[2],_ros[6],_ros[7],_ros[10]].filter(Boolean);
+                let _ros=[];try{_ros=generateTeamRoster(player.club,player.season||1);if(typeof rosaInCampo914==="function")_ros=rosaInCampo914(_ros,player);}catch(_e){}/* [giro 918 PO-1118] la formazione vera (giro 914): chi e' infortunato non e' piu' nei posti 2/6/7 */
+                const _picks=[_ros[2],_ros[6],_ros[7],_ros[10]].filter(r=>r&&!(typeof ferito918==="function"&&ferito918(player,r.name)));
                 const _beats=[{t:"Signore e signori… ecco a voi",n:`LA VOSTRA ${(player.club?.n||"SQUADRA").toUpperCase()}!`},
                   ..._picks.map(r=>({t:r.role,n:r.name})),
                   {t:`…e il vostro numero ${player.jerseyNum||10}`,n:(player.name||"").toUpperCase()+"!"}];

@@ -1526,7 +1526,7 @@ const getThisWeekMatchday=()=>{
     const seen=new Set(),out=[];
     /* [7.302.0 collaudo PO «il calciatore e' un portiere ma e' vestito come gli altri»] il beat porta il
        flag PORTIERE (dal ruolo VERO in rosa o dall'etichetta): la scena 3D veste di conseguenza. */
-    const add=(r,tag)=>{if(!r||!r.name||seen.has(r.name)||out.length>=5)return;seen.add(r.name);
+    const add=(r,tag)=>{if(!r||!r.name||seen.has(r.name)||out.length>=5)return;if(typeof ferito918==="function"&&ferito918(p,r.name))return;/* [giro 918 PO-1118] un compagno infortunato non viene chiamato in serata */seen.add(r.name);
       const _gk=/portiere/i.test(String((r&&r.role)||""))||/portiere/i.test(String(tag||""));
       out.push({t:tag||r.role,n:r.name,gk:_gk});};
     /* 1. i nuovi acquisti (max 3): chi occupa uno slot che l'anno scorso era di un altro */

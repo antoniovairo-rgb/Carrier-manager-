@@ -8520,6 +8520,17 @@ function passoRosa914(p,rischio){try{
   try{if(typeof window!=='undefined'&&(window.__CPM_INF914||(typeof _CPM_TEST!=="undefined"&&_CPM_TEST)))(window.__CPM_INF914=window.__CPM_INF914||[]).push(...nuovi);}catch(_e){}
   return {statoRosa911:{...st,g,t:{s,w}},diario,nuovi};}catch(_e){return null;}}
 if(typeof window!=='undefined'){window.__CPM_ROSA914={campo:rosaInCampo914,passo:passoRosa914};}
+/* [giro 918 · PO-1118] LA SERIE DEI RIGORI E LA SERATA DI PRESENTAZIONE NON NOMINANO UN COMPAGNO INFORTUNATO. Le due scene prendevano i nomi dalla rosa
+   intera, senza passare dalla lista dei disponibili del giro 914. Ora: ferito918(p,nome) dice se il compagno e' fuori (stesso stato statoRosa911 di
+   rosaInCampo914); disponibili918(rosa,p) = la rosa di rosaInCampo914 senza nessun infortunato (anche fra le riserve). Un'altra rosa torna identica.
+   Rosso window.__CPM_NO_G918: le scene tornano alla rosa di prima (anche i guardiani, che provano l'esito rosso). */
+function _no918(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G918;}catch(_e){return false;}}
+function ferito918(p,nome){try{if(_no918()||_no914()||!p||!p.club||!nome)return false;const st=p.statoRosa911;
+  if(!st||st.v!==1||st.club!==String(p.club.id||p.club.n||"x"))return false;return _ferito914(st,nome);}catch(_e){return false;}}
+function disponibili918(rosa,p){try{if(_no918()||!Array.isArray(rosa))return rosa;return rosaInCampo914(rosa,p).filter(q=>q&&!ferito918(p,q.name));}catch(_e){return rosa;}}
+/* i nove battitori della serie dei rigori di casa (gli ultimi nove dopo il portiere), fra chi e' disponibile: l'UNICA sorgente, la usano LiveMatch e il guardiano */
+function nomiRigoristi918(rosa,p){const r=disponibili918(rosa||[],p)||[];return r.slice(1).map(x=>x&&x.name).filter(Boolean).slice(-9);}
+if(typeof window!=='undefined'){window.__CPM_DISP918={ferito:ferito918,disponibili:disponibili918,rigoristi:nomiRigoristi918};}
 // Sprint 11 — S11.1 Coach data
 const COACH_NAMES=["Rossi","Ferrari","Bianchi","Conti","Greco","Mancuso","Bellandi","Coralli","Petrucci","Montaldo","Ferrantini","Colussi","Tarantola","Ghiselli","Lupinacci","Verdiani"];// [5.96.0 CR-1] bonifica: erano presenti 11 cognomi di allenatori REALI (elenco di controllo: _CR_COACHES583 in src/09, giro 583)
 const COACH_STYLES=[
@@ -40442,7 +40453,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
          avversario (generateTeamRoster funziona anche sulle nazionali: pesca i nomi dalla nat del club) */
       const _rosH=(typeof generateTeamRoster==="function")?generateTeamRoster(player.club||{id:"x",nat:"🇮🇹"},player.season||1):null;
       const _rosA=(typeof generateTeamRoster==="function")?((typeof contro368==="function")?contro368(generateTeamRoster(opponent||{id:"y",nat:"🇮🇹"},player.season||1),(_rosH||[]).concat([{name:player.name||""}]),opponent,player.season||1):generateTeamRoster(opponent||{id:"y",nat:"🇮🇹"},player.season||1)):null;/* [giro 368] cognomi senza doppioni anche nella serie dei rigori */
-      const _nH=(_rosH||[]).slice(1).map(x=>x&&x.name).filter(Boolean).slice(-9);
+      const _nH=(typeof nomiRigoristi918==="function")?nomiRigoristi918(_rosH||[],player):(_rosH||[]).slice(1).map(x=>x&&x.name).filter(Boolean).slice(-9);/* [giro 918 PO-1118] solo compagni disponibili, la stessa lista della formazione (giro 914) */
       const _nA=(_rosA||[]).slice(1).map(x=>x&&x.name).filter(Boolean).slice(-9);
       const _hLast=seq.filter(k=>k.side==="H").length-1;
       let hi=0,ai=0,hIx=0;
@@ -50249,8 +50260,8 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
               {/* item 4 (5.49.2): GRAFICA TV PRE-PARTITA — confronto classifica delle due squadre, stile broadcast. Solo durante l'ingresso (walkout). */}
               {/* [7.13.0] SERATA DI PRESENTAZIONE — lo speaker annuncia la squadra sul walkout del 1° match in casa */}
               {phase==="walkout"&&_presNight&&(()=>{
-                let _ros=[];try{_ros=generateTeamRoster(player.club,player.season||1);}catch(_e){}
-                const _picks=[_ros[2],_ros[6],_ros[7],_ros[10]].filter(Boolean);
+                let _ros=[];try{_ros=generateTeamRoster(player.club,player.season||1);if(typeof rosaInCampo914==="function")_ros=rosaInCampo914(_ros,player);}catch(_e){}/* [giro 918 PO-1118] la formazione vera (giro 914): chi e' infortunato non e' piu' nei posti 2/6/7 */
+                const _picks=[_ros[2],_ros[6],_ros[7],_ros[10]].filter(r=>r&&!(typeof ferito918==="function"&&ferito918(player,r.name)));
                 const _beats=[{t:"Signore e signori… ecco a voi",n:`LA VOSTRA ${(player.club?.n||"SQUADRA").toUpperCase()}!`},
                   ..._picks.map(r=>({t:r.role,n:r.name})),
                   {t:`…e il vostro numero ${player.jerseyNum||10}`,n:(player.name||"").toUpperCase()+"!"}];
@@ -62563,7 +62574,7 @@ const getThisWeekMatchday=()=>{
     const seen=new Set(),out=[];
     /* [7.302.0 collaudo PO «il calciatore e' un portiere ma e' vestito come gli altri»] il beat porta il
        flag PORTIERE (dal ruolo VERO in rosa o dall'etichetta): la scena 3D veste di conseguenza. */
-    const add=(r,tag)=>{if(!r||!r.name||seen.has(r.name)||out.length>=5)return;seen.add(r.name);
+    const add=(r,tag)=>{if(!r||!r.name||seen.has(r.name)||out.length>=5)return;if(typeof ferito918==="function"&&ferito918(p,r.name))return;/* [giro 918 PO-1118] un compagno infortunato non viene chiamato in serata */seen.add(r.name);
       const _gk=/portiere/i.test(String((r&&r.role)||""))||/portiere/i.test(String(tag||""));
       out.push({t:tag||r.role,n:r.name,gk:_gk});};
     /* 1. i nuovi acquisti (max 3): chi occupa uno slot che l'anno scorso era di un altro */
