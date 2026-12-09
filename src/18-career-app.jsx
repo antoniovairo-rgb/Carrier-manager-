@@ -907,6 +907,12 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const notifQRef=useRef([]);const notifBusyRef=useRef(false);const notifWkRef=useRef(0);
   const[notifPending,setNotifPending]=useState(false);/* [7.286.0 direttiva PO] la cascata di fine stagione TRATTIENE il pulsante della stagione nuova */
   useEffect(()=>{notifWkRef.current=(player.season||1)*100+(player.week||1);},[player.season,player.week]);
+  /* [giro 879 · PO-1008] L'EFFETTO DELLO SPOGLIATOIO DOPO LA SCONFITTA PESANTE, una volta a ogni cambio di settimana (tre settimane dopo quella
+     della partita). Qui e non nei tre percorsi della settimana: misurato, nelle settimane con partita (simulata o giocata) i percorsi non
+     passano intesa/morale da weeklyStaffRel (7.162.0), quindi l'effetto sarebbe arrivato solo nelle settimane senza gara. Una chiave
+     stagione·settimana (settimana879, src/16) impedisce il doppio conteggio. Rosso __CPM_NO_G879. */
+  useEffect(()=>{try{const s=player.spog879;if(!s||typeof settimana879!=='function')return;if((player.season||1)===s.s&&(player.week||1)===s.w)return;
+    setPlayer(q=>{const r=settimana879(q);if(!r)return q;return {...q,spog879:r.next,teamChemistry:clamp((q.teamChemistry!=null?q.teamChemistry:60)+r.dChem,0,100),morale:clamp((q.morale!=null?q.morale:70)+r.dMor,0,100)};});}catch(_e){}},[player.season,player.week,!!player.spog879]);
   /* [giro 23 PO-247, questionario 15/10 «Dopo l'intervista» — rosso __CPM_NO_IV247] con l'intervista aperta la coda dei toast si
      FERMA: l'avviso dei premi compare solo a intervista chiusa (il giro 19 lo spostava in alto, dove copriva la riga del punteggio).
      Cio' che arriva o resta in coda durante l'intervista non scade col cambio di settimana: il giocatore non l'ha ancora visto. */
@@ -4624,6 +4630,7 @@ const getThisWeekMatchday=()=>{
   };
 
   const [lastPressReport,setLastPressReport]=useState(null);
+  const _ctxClub879=(r)=>{const c=r&&r.context;return !c||c==="career"||c==="cup"||c==="euro_group"||c==="euro_ko";};
   const onMatchEnd=result=>{
     try{if(_semina745On()){window.__CPM_RESEED(hashStr("745|"+(player.season||1)+"|"+(player.week||1)+"|"+((result&&result.opponent)||"")+"|"+((result&&result.context)||"career")));window.__CPM_SEMINA745N=(window.__CPM_SEMINA745N|0)+1;}}catch(_e745){}/* [giro 745 PO-896] seme del dopo-partita sul banco */
     /* [collaudo PO 9ª ricorrenza «di nuovo la partita gia' giocata» — G34 vs Bilbao, col titolo, su build
@@ -4639,6 +4646,7 @@ const getThisWeekMatchday=()=>{
        «doppio dispatch» che il [7.24.3] temeva non esiste: il recovery gira solo al mount. */
     try{safeLS.set("cpm-match-resume","");}catch(_e){}matchResumeRef.current=null;/* [7.150.0] partita conclusa → snapshot di ripresa consumato */
     try{const _m868=result&&result.maglia868;if(_m868&&_m868.nome&&_g868())setPlayer(p=>{const L=Array.isArray(p.maglie868)?p.maglie868:[];const k=(_m868.s|0)+"|"+(_m868.w|0)+"|"+_m868.club+"|"+_m868.nome;if(L.some(x=>x&&((x.s|0)+"|"+(x.w|0)+"|"+x.club+"|"+x.nome)===k))return p;return {...p,maglie868:[{..._m868}].concat(L).slice(0,60)};});}catch(_e868){}/* [giro 868 PO-1011] la maglia scambiata entra nella parete (piu' recente prima, al massimo 60; il ripasso dal sidecar non la doppia). Campo facoltativo, nessun bump del salvataggio */
+    try{if(result&&result.spog879&&typeof _g879==='function'&&_g879()&&_ctxClub879(result))setPlayer(p=>({...p,spog879:{k:result.spog879.k,scelta:result.spog879.scelta||null,i:0,s:p.season||1,w:p.week||1,ult:null}}));}catch(_e879){}/* [giro 879 · PO-1008] la scelta dello spogliatoio dopo la sconfitta pesante: l'effetto lo da' weeklyStaffRel per tre settimane. Campo facoltativo, nessun bump del salvataggio */
     try{if(result&&+result.rating>0)setPlayer(p=>({...p,ultimoVoto12:{r:+result.rating,s:p.season||1,w:p.week||1}}));}catch(_eV){}/* [7.999.12] l'ultimo voto di QUALUNQUE partita giocata (coppe ed europee non entrano in matchHistory): lo legge il procuratore. Campo facoltativo, nessun bump del salvataggio */
     // [6.73.0] anti-loop «stessa partita»: marca il matchday appena giocato come COMMITTATO questa sessione
     //   (getThisWeekMatchday non lo ri-serve più anche se un desync di stato non avanzasse la settimana). Consuma la ref.
