@@ -1541,6 +1541,32 @@ function lineeModulo112(f){const t=moduliTab112()[f]||moduliTab112()["4-3-3"];co
    (tattica AI) non e' quello del club. Lo slot 10 dell'eroe resta com'e'. */
 function rosaConModulo112(roster,f){const t=moduliTab112()[moduloValido112(f)||"4-3-3"];if(!Array.isArray(roster))return roster;
   return roster.map((r,i)=>{if(!r||i===0||i>10)return r;const q=t[i-1];if(i===10&&r.ln==null)return r;return {...r,role:q.ro,ln:q.ln};});}
+/* [giro 886 · PO-913 — Antonio 07/12 09:13 «in ogni rosa ci devono essere almeno 2/3 stranieri, max 5!». Rosso __CPM_NO_G886]
+   MISURATO (stranieri-886, CPM_MISURA=1): 288 rose di club su 288 con 0 stranieri — tutti i 23 nomi venivano dal vivaio della bandiera
+   del club. ORA ogni rosa di club ha da 2 a 5 stranieri (numero fisso per club, dal suo hash: 2/3/4/5 alla pari), su slot fissi del club;
+   chi occupa lo slot cambia col mercato come tutti (generazione `_gen`), e ogni nuovo arrivato e' di nuovo straniero, con una nazione
+   sua (pesata: Brasile/Argentina piu' spesso). Le Nazionali (id «-nt») restano senza stranieri. Il campo `naz` (bandiera) c'e' SOLO
+   sugli stranieri. Nessun campo nel salvataggio, nessun salto di SAVE: la rosa e' derivata. CHI C'E' GIA' NON CAMBIA dove si vede di
+   piu': mai lo slot 10 (eroe/rivale) ne' i 3 slot dei compagni dello spogliatoio (stessa permutazione di generateTeammates), e il nome
+   locale dello slot resta fra gli usati, cosi' nessun altro slot scala a un nome diverso. Funzioni e non costanti: l'audit di
+   copyright chiama generateTeamRoster al caricamento. */
+function _no886(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G886;}catch(_e){return false;}}
+function _mix886(h){h=Math.imul(h^(h>>>16),0x45d9f3b)>>>0;h=Math.imul(h^(h>>>16),0x45d9f3b)>>>0;return (h^(h>>>16))>>>0;}
+function bandiere886(){return bandiere886._t||(bandiere886._t=[["🇧🇷",3],["🇦🇷",3],["🇫🇷",2],["🇪🇸",2],["🇵🇹",2],["🇸🇳",2],["🇭🇷",2],["🇳🇱",1],["🇧🇪",1],["🇩🇪",1],
+  ["🏴󠁧󠁢󠁥󠁮󠁧󠁿",1],["🇮🇹",1],["🇹🇷",1],["🇩🇰",1],["🇲🇦",1],["🇯🇵",1],["🇰🇷",1]]);}
+function slotStranieri886(club){if(_no886()||!club)return null;if(/-nt$/.test(String(club.id||"")))return null;
+  const k=String(club.id||club.n||"x"),h=_mix886(hashStr("stranieri886|"+k)),n=2+(h%4);
+  const spog=new Set(seededShuffle(Array.from({length:22},(_,j)=>j+1),hashStr(club.id||club.n||"u18")^0xDEADBEEF).slice(0,3));
+  const cand=[];for(let i=0;i<23;i++)if(i!==10&&!spog.has(i))cand.push(i);
+  return new Set(seededShuffle(cand,_mix886(h^0x5bd1e995)).slice(0,n));}
+function straniero886(club,i,gen,usati){const loc=nomiNazione713(club&&club.nat)||NAME_BY_NAT["🇮🇹"];
+  const B=bandiere886().filter(([f])=>f!==(club&&club.nat)&&nomiNazione713(f)&&nomiNazione713(f)!==loc);if(!B.length)return null;
+  const k=String(club.id||club.n||"x"),h=_mix886(hashStr("straniero886|"+k+"|"+i+"|"+gen));let t=h%B.reduce((a,b)=>a+b[1],0),naz=B[0][0];
+  for(const[f,w]of B){if(t<w){naz=f;break;}t-=w;}
+  const P=nomiNazione713(naz),fn=P.first[_mix886(h^0x27d4eb2d)%P.first.length],o=_mix886(h^0x165667b1)%P.last.length;
+  for(let q=0;q<P.last.length;q++){const ln=P.last[(o+q)%P.last.length],nm=fn+" "+ln;
+    if(usati.has(nm)||(typeof _CR_FULLNAMES!=="undefined"&&_CR_FULLNAMES.has(nm.toLowerCase()))||(!_no368()&&_equivoco368(ln)))continue;return{fn,ln,naz};}
+  return null;}
 function generateTeamRoster(club,season){
   const nat=club?.nat||"🇮🇹";
   const names=nomiNazione713(nat)||NAME_BY_NAT["🇮🇹"];/* [giro 713] le avversarie del Mondiale a 32 hanno il loro vivaio */
@@ -1563,19 +1589,21 @@ function generateTeamRoster(club,season){
      nella rosa del Club comparivano due «Sergio Monti» con ruoli diversi. Un nome gia' usato scala al cognome successivo (deterministico). */
   /* [giro 112b] i ruoli dei titolari seguono il modulo del club (rosso __CPM_NO_G112: i ruoli 4-3-3 di sempre, senza linee) */
   const _mod112=_no112()?null:moduliTab112()[moduloClub(club)];
+  const _st886=slotStranieri886(club);/* [giro 886 PO-913] gli slot degli stranieri (null per le nazionali e col rosso) */
   return roles.map((role0,i)=>{
     const _q112=(_mod112&&i>=1&&i<=10)?_mod112[i-1]:null;const role=_q112?_q112.ro:role0;
     const _ph=Math.abs(hashStr((club?.id||"x")+"_ph_"+i))%_TEN;// fase d'ingaggio dello slot (sfalsa i rinnovi)
     let _gen=Math.floor((ss+_ph)/_TEN);// "generazione" del titolare dello slot: cambia solo ogni ~7 stagioni
     {const _r878=_dep878(club,i,ss);if(_r878&&_gen===Math.floor((_r878.s+_ph)/_TEN))_gen+=1;}/* [giro 878] il senatore ceduto a gennaio: il suo slot passa in anticipo al titolare della generazione dopo */
     const _off=_gen*13;// offset nel pool → nome diverso SOLO quando cambia la generazione (mercato), altrimenti stabile
-    const _fn=firstPool[(i+_off)%firstPool.length];let _ln=lastPool[(i+_off)%lastPool.length];
+    let _fn=firstPool[(i+_off)%firstPool.length];let _ln=lastPool[(i+_off)%lastPool.length];
     if(typeof _CR_FULLNAMES!=="undefined"&&_CR_FULLNAMES.has((_fn+" "+_ln).toLowerCase()))_ln=lastPool[(i+_off+7)%lastPool.length];// [5.96.0 CR-1] mai un nome+cognome di calciatore reale in rosa
     if(!(typeof window!=='undefined'&&window.__CPM_NO_ROSA49)){for(let _k=1;_usati49.has(_fn+" "+_ln)&&_k<lastPool.length;_k++){_ln=lastPool[(i+_off+_k)%lastPool.length];if(typeof _CR_FULLNAMES!=="undefined"&&_CR_FULLNAMES.has((_fn+" "+_ln).toLowerCase()))continue;}}
     if(!_no368()){for(let _k=1;(_equivoco368(_ln)||_usati49.has(_fn+" "+_ln)||(typeof _CR_FULLNAMES!=="undefined"&&_CR_FULLNAMES.has((_fn+" "+_ln).toLowerCase())))&&_k<lastPool.length;_k++)_ln=lastPool[(i+_off+_k)%lastPool.length];}/* [giro 368 PO-417] un cognome che si legge come parola della cronaca («Testa», «Cross»: «Cross di Cross», «TESTA addosso») scala al cognome successivo del pool; tocca SOLO chi lo portava (rosso __CPM_NO_G368) */
     _usati49.add(_fn+" "+_ln);
-    if(_mod112&&i<=10)return{name:`${_fn} ${_ln}`,role,ln:i===0?0:_q112.ln};
-    return{name:`${_fn} ${_ln}`,role};}).map((q,i,a)=>{if(_noMaglie()||!q)return q;const M=maglie600(club,ss,null,a);return M?{...q,num:M[i]}:q;});
+    let _naz886=null;if(_st886&&_st886.has(i)){const _f=straniero886(club,i,_gen,_usati49);if(_f){_fn=_f.fn;_ln=_f.ln;_naz886=_f.naz;_usati49.add(_fn+" "+_ln);}}/* [giro 886] il nome locale resta fra gli usati: gli altri slot non scalano diversamente */
+    if(_mod112&&i<=10)return{name:`${_fn} ${_ln}`,role,ln:i===0?0:_q112.ln,...(_naz886?{naz:_naz886}:{})};
+    return{name:`${_fn} ${_ln}`,role,...(_naz886?{naz:_naz886}:{})};}).map((q,i,a)=>{if(_noMaglie()||!q)return q;const M=maglie600(club,ss,null,a);return M?{...q,num:M[i]}:q;});
 }
 /* [giro 871 · PO-1004 «Lo spogliatoio diviso», pezzo 1] I DUE SENATORI. Gli anni nel club non sono un numero inventato: vengono
    dalla stessa regola della rosa (generateTeamRoster). Lo slot i cambia titolare quando cambia la «generazione»
