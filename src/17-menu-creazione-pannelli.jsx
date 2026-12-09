@@ -3243,3 +3243,37 @@ function stanceShift(p){try{
   return null;
 }catch(_e){return null;}}
 if(typeof window!=='undefined'&&!window.__CPM_STORE_BUILD){window.__CPM_ONDA7={deriveStances,stanceShift,DRIVER_MORALE};}
+/* [giro 853 · PO-956] «I tuoi seguaci» nel profilo: il contatore, il post da scrivere dopo la partita importante (tre toni)
+   e gli ultimi post coi tre commenti dei tifosi. Gli effetti si vedono solo dopo aver pubblicato (direttiva 6.5.4). */
+function SocialProfilo853({player,setPlayer}){
+  const s=player.social||{},n=seguaci853(player),q=postAperto853(player),ult=(s.ult||[]).slice(0,3),post=(s.post||[])[0]||null;
+  const tit={fontSize:FS.caption,fontWeight:FW.bold,letterSpacing:"0.12em",textTransform:"uppercase",color:TINTE.sec};
+  const riq={background:TINTE.inc,border:"1px solid "+TINTE.bordo,borderRadius:RAD.md,padding:10,display:"flex",flexDirection:"column",gap:6};
+  const segno=d=>(d>0?"+":d<0?"−":"")+fmtSeguaci853(Math.abs(d));
+  const fxTxt=fx=>[fx.coachTrust?`fiducia del mister ${fx.coachTrust>0?"+":"−"}${Math.abs(fx.coachTrust)}`:"",fx.teamChemistry?`spogliatoio ${fx.teamChemistry>0?"+":"−"}${Math.abs(fx.teamChemistry)}`:"",fx.morale?`morale +${fx.morale}`:"",fx.value?"la società apprezza":""].filter(Boolean).join(" · ");
+  return(<section data-cpm="social853" aria-label="I tuoi seguaci" style={{background:TINTE.sup,border:"1px solid "+TINTE.bordo,borderRadius:RAD.lg,padding:14,display:"flex",flexDirection:"column",gap:10}}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8,flexWrap:"wrap"}}>
+      <span style={tit}>📱 I tuoi seguaci</span>
+      <span data-cpm="seguaci853" className="cpm-num" style={{fontSize:FS.title,fontWeight:FW.black,color:TINTE.testo}}>{fmtSeguaci853(n)}</span>
+    </div>
+    {q&&<div data-cpm="post-aperto853" style={riq}>
+      <span style={{fontSize:FS.body,fontWeight:FW.bold,color:TINTE.testo}}>Scrivi un post sulla partita con {q.opp||"l'avversario"}{q.hs!=null?` (${q.hs}-${q.as})`:""}</span>
+      <span style={{fontSize:FS.small,color:TINTE.sec}}>Che tono usi?</span>
+      <div style={{display:"flex",flexDirection:"column",gap:6}}>
+        {Object.keys(TONI853).map(k=>{const t=TONI853[k];return(<button key={k} data-tono853={k} onClick={()=>setPlayer(p=>pubblica853(p,k))} style={{display:"flex",alignItems:"center",gap:8,textAlign:"left",minHeight:44,padding:"8px 10px",borderRadius:RAD.sm,border:"1px solid "+TINTE.bordo,background:TINTE.tasto,color:TINTE.testo,cursor:"pointer"}}>
+          <span aria-hidden="true" style={{fontSize:FS.bodyLg}}>{t.e}</span>
+          <span style={{display:"flex",flexDirection:"column",minWidth:0}}><span style={{fontSize:FS.body,fontWeight:FW.bold}}>{t.l}</span><span style={{fontSize:FS.small,color:TINTE.sec}}>{t.dsc}</span></span>
+        </button>);})}
+        <button data-tono853="salta" onClick={()=>setPlayer(p=>saltaPost853(p))} style={{minHeight:44,padding:"8px 10px",borderRadius:RAD.sm,border:"1px solid "+TINTE.bordo,background:"transparent",color:TINTE.sec,cursor:"pointer",fontSize:FS.small}}>Non pubblico niente</button>
+      </div>
+    </div>}
+    {post&&<div data-cpm="ultimo-post853" style={riq}>
+      <span style={{fontSize:FS.small,color:TINTE.sec}}>{(TONI853[post.tono]||{}).e} Il tuo ultimo post · {(TONI853[post.tono]||{}).l} · St. {post.sn}, sett. {post.wk}</span>
+      <span style={{fontSize:FS.body,color:TINTE.testo}}>«{post.txt}»</span>
+      {(post.comm||[]).map((c,i)=>(<span key={i} style={{fontSize:FS.small,color:TINTE.sec,overflowWrap:"anywhere"}}><b style={{color:TINTE.testo,fontWeight:FW.semibold}}>@{c.u}</b> {c.t}</span>))}
+      <span className="cpm-num" style={{fontSize:FS.small,fontWeight:FW.bold,color:post.tono==="polemico"?TINTE.giallo:TINTE.verde}}>{segno(post.d)} seguaci{post.fx&&fxTxt(post.fx)?" · "+fxTxt(post.fx):""}</span>
+    </div>}
+    {ult.length>0&&<div style={{display:"flex",flexDirection:"column",gap:3}}>
+      {ult.map((u,i)=>(<div key={i} style={{display:"flex",justifyContent:"space-between",gap:8,fontSize:FS.small,color:TINTE.sec}}><span style={{minWidth:0,overflowWrap:"anywhere"}}>{u.t}</span><span className="cpm-num" style={{flex:"0 0 auto",color:u.d>=0?TINTE.verde:TINTE.rosso}}>{segno(u.d)}</span></div>))}
+    </div>}
+  </section>);}

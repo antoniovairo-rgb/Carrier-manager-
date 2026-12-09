@@ -1829,3 +1829,89 @@ function intervistaSett183(p){try{
   const iw=pickInterviewByCtx(p,null,memSetIv183(p));
   return iw?{q:iw.q,paper:iw.paper}:null;
 }catch(e){return null;}}
+/* [giro 853 · PO-956 «I tuoi seguaci sui social», pezzo 1 di 2 — idea accettata da Antonio 07/12 21:10 «Sì, in coda»]
+   UN CONTATORE DI SEGUACI legato a partite, eventi e trasferimenti, e UN POST dopo le partite importanti col tono che scegli.
+   Un solo punto d'ingresso, `allinea853(p)`: si deriva dallo stato (partite nuove in matchHistory, popolarita' cambiata, club
+   cambiato) invece di toccare i tre percorsi della settimana, quindi vale per partita giocata, simulata e avanzata allo stesso
+   modo. E' idempotente: chiamata due volte sullo stesso stato restituisce lo stesso oggetto. Tutto seedato (hashStr), niente
+   Math.random. Campo nuovo `player.social` riempito da solo al primo passaggio: nessun bump di SAVE_VERSION.
+   Nessun social reale: si parla di «post», «seguaci», «commenti»; i nomi dei tifosi sono inventati.
+   Rosso __CPM_NO_G853 = niente contatore, niente post (il gioco di prima). */
+function _g853(){return !(typeof window!=='undefined'&&window.__CPM_NO_G853);}
+function seguaciIniziali853(p){const pop=clamp(+(p&&p.popularity)||20,0,100);return Math.round(300+pop*pop*30);}
+function seguaci853(p){return(p&&p.social&&p.social.n>0)?p.social.n:seguaciIniziali853(p);}
+function fmtSeguaci853(n){n=Math.max(0,Math.round(+n||0));
+  if(n<1000)return String(n);
+  if(n<1e6){const k=n/1000;return(k<100?k.toFixed(1):String(Math.round(k))).replace(".",",").replace(/,0$/,"")+" mila";}
+  const m=n/1e6;return(m<10?m.toFixed(1):String(Math.round(m))).replace(".",",").replace(/,0$/,"")+" mln";}
+function importante853(m){return !!(m&&m.rating!=null&&!m.injured&&!m.svincolato&&!m.squalificato&&(m.cup||m.euro||(m.goals|0)>=2||(+m.rating||0)>=8));}
+/* il tetto morbido: piu' sei famoso piu' in alto puoi arrivare (popolarita' 20 ≈ 2,6 mln, 100 ≈ 60 mln) */
+function _sat853(n,pop){const cap=2e5+pop*pop*6000;return Math.max(0.25,1-n/cap);}
+function deltaPartita853(n,m,pop){
+  if(!m||m.rating==null||m.injured||m.svincolato||m.squalificato)return 0;
+  const r=+m.rating||6;
+  let pct=0.002+(m.goals|0)*0.012+(m.assists|0)*0.006+Math.max(0,r-6.5)*0.006+(m.won?0.003:0)-(r<5.5?0.004:0);
+  if(importante853(m))pct*=1.6;
+  if(m.simulated)pct*=0.6;
+  if(pct>0)pct*=_sat853(n,pop);
+  return Math.round(n*pct+(m.goals|0)*40);}
+function _clubId853(p){const c=p&&p.club;return c?String(c.id||c.n||c.name||""):"";}
+function allinea853(p){try{
+  if(!_g853()||!p)return p;
+  const s=p.social||{},sn=p.season||1,mh=p.matchHistory||[],pop=clamp(+p.popularity||20,0,100),cid=_clubId853(p),cP=+(p.club&&p.club.p)||0;
+  let n=s.n>0?s.n:seguaciIniziali853(p),visti=!p.social?mh.length/* primo passaggio (salvataggio vecchio): il punto di partenza viene dalla popolarita', le partite gia' giocate non si ricontano */:(s.sn===sn)?(s.visti|0):0;if(visti>mh.length)visti=mh.length;
+  let pend=s.pend||null;const ult=[];
+  mh.slice(visti).forEach(m=>{const d=deltaPartita853(n,m,pop);n+=d;
+    if(d)ult.push({sn,wk:m.week||p.week||1,d,t:(m.won?"Vittoria":m.drew?"Pareggio":"Sconfitta")+" con "+(m.opponent||"l'avversario")+((m.goals|0)>0?` · ${m.goals} gol`:"")});
+    if(importante853(m))pend={sn,wk:m.week||p.week||1,opp:m.opponent||"",hs:m.homeScore,as:m.awayScore,g:m.goals|0,a:m.assists|0,r:+m.rating||6,won:!!m.won,drew:!!m.drew,cup:!!m.cup,euro:!!m.euro};});
+  if(s.pop!=null&&pop!==s.pop){const d=Math.round(n*(pop-s.pop)*0.004*(pop>s.pop?_sat853(n,pop):1));n+=d;if(d)ult.push({sn,wk:p.week||1,d,t:pop>s.pop?"Se ne parla: la tua popolarita' sale":"Periodo opaco: la popolarita' cala"});}
+  if(s.club&&cid&&s.club!==cid){const d=Math.round(n*(0.04+Math.max(0,cP-(+s.clubP||0))/250)*_sat853(n,pop));n+=d;ult.push({sn,wk:p.week||1,d,t:"Trasferimento a "+((p.club&&(p.club.n||p.club.name))||"un club nuovo")});}
+  n=Math.max(100,Math.round(n));
+  if(p.social&&s.n===n&&s.sn===sn&&(s.visti|0)===mh.length&&s.pop===pop&&s.club===cid&&s.pend===pend)return p;
+  return{...p,social:{...s,n,sn,visti:mh.length,pop,club:cid,clubP:cP,pend,ult:[...ult.reverse(),...(s.ult||[])].slice(0,5),post:s.post||[]}};
+}catch(e){return p;}}
+/* il post da scrivere: solo per la partita importante piu' recente, e solo per tre settimane */
+function postAperto853(p){const s=p&&p.social,q=s&&s.pend;if(!_g853()||!q)return null;if(q.sn!==(p.season||1)||(p.week||1)-q.wk>3)return null;return q;}
+const TONI853={
+  umile:{l:"Umile",e:"🙏",dsc:"Grazie alla squadra, testa bassa e lavoro",mult:0.7},
+  carico:{l:"Carico",e:"🔥",dsc:"Entusiasmo e voglia di spaccare il mondo",mult:1.3},
+  polemico:{l:"Polemico",e:"😤",dsc:"Ti togli qualche sassolino dalla scarpa",mult:2.2}};
+const TESTI853={
+  umile:{bene:["Tre punti che valgono doppio. Il merito è di tutto il gruppo, io ho solo fatto il mio. Avanti così 🙏","Felice per il gol, ma conta la squadra. Grazie ai compagni e a chi ci ha sostenuto fino alla fine.","Serata da ricordare. Testa bassa e si torna a lavorare da domani."],
+         male:["Non è andata come volevamo. Ci rialziamo insieme, come sempre. Grazie a chi c'era.","Oggi abbiamo sbagliato tutti, io per primo. Si riparte dal lavoro."]},
+  carico:{bene:["CHE SERATA! 🔥 Questo è solo l'inizio, non ci ferma nessuno!","Ve l'avevo detto: quando entro in campo è per vincere. Prossima! 💪","Gol, vittoria, brividi. Questa maglia mi dà energia infinita ⚡"],
+          male:["Fa male, ma ci torniamo più forti. Prossima partita voglio spaccare tutto 🔥","Una sconfitta non ci definisce. Ci rivediamo sul campo, carichi come non mai."]},
+  polemico:{bene:["Qualcuno diceva che non ero all'altezza. Stasera ho risposto io. 🤫","Gol e vittoria. Chi doveva capire, ha capito. Il resto sono chiacchiere.","Mi tenevano in panchina, eh? I numeri parlano da soli."],
+            male:["Non è colpa mia se certe scelte non funzionano. Io ho dato tutto, altri meno.","Si perde quando qualcuno non si prende le sue responsabilità. Io le mie me le prendo."]}};
+const COMMENTI853={
+  umile:["Ragazzo d'oro, così si fa 👏","Umile e forte, il giocatore che vogliamo","Applausi, la curva è con te","Che bella persona, oltre al campione","Si vede che è uno di noi ❤️","Questo è lo spirito giusto"],
+  carico:["SEI UN FENOMENO 🔥🔥","Dai che quest'anno si vince tutto!","Mi hai fatto saltare dal divano 😂","Carica a mille, ci piace!","Un po' esagerato, ma ti vogliamo così","Guarda che la stagione è lunga, calma 😅"],
+  polemico:["Ben detto, qualcuno doveva dirlo! 💯","Ma che toni sono? Rispetta i compagni","Il mister non sarà contento di leggere questo...","Hai ragione tu, fuori i nomi!","Un po' di umiltà non guasterebbe","Popcorn pronti 🍿 domani si legge tutto sui giornali"]};
+const UTENTI853=["curva_sud_88","sciarpa_al_collo","nonna_tifosa","bomber_da_divano","mister_del_bar","ragazza_in_tribuna","abbonato_dal_92","ultimo_minuto","cuore_di_gradinata","fischietto_rotto","papà_allo_stadio","pallone_di_cuoio"];
+function scriviPost853(p,q,tono){
+  const seed=(p.name||"")+"|"+(q.sn||1)+"|"+(q.wk||1)+"|"+tono+"|post853";
+  const bene=!!(q.won||(q.g|0)>0||q.r>=7.5);
+  const tt=TESTI853[tono]||TESTI853.umile,lista=tt[bene?"bene":"male"];
+  const txt=lista[hashStr(seed)%lista.length];
+  const pool=COMMENTI853[tono]||COMMENTI853.umile,comm=[],usati={};
+  for(let i=0;comm.length<3&&i<20;i++){const k=hashStr(seed+"|c"+i)%pool.length;if(usati[k])continue;usati[k]=1;comm.push({u:UTENTI853[hashStr(seed+"|u"+i)%UTENTI853.length],t:pool[k]});}
+  return{txt,comm,bene};}
+/* gli effetti si applicano alla pubblicazione e si mostrano solo dopo la scelta (direttiva 6.5.4) */
+function pubblica853(p,tono){try{
+  if(!_g853()||!p)return p;const q=postAperto853(p);const T=TONI853[tono];if(!q||!T)return p;
+  const s=p.social||{},n=seguaci853(p),pop=clamp(+p.popularity||20,0,100);
+  const base=n*(0.006+(q.g|0)*0.003)*(q.won?1.2:1);
+  const d=Math.max(10,Math.round(base*T.mult*_sat853(n,pop)));
+  const fx=tono==="polemico"?{coachTrust:-4,teamChemistry:-4}:tono==="umile"?{value:0.05,teamChemistry:1}:{morale:3};
+  const w=scriviPost853(p,q,tono);
+  const post={sn:q.sn,wk:q.wk,opp:q.opp,hs:q.hs,as:q.as,tono,txt:w.txt,comm:w.comm,d,fx};
+  const logT=tono==="polemico"?"Il mister e lo spogliatoio non hanno gradito il tuo post.":tono==="umile"?"La società apprezza il tuo post: è l'immagine che vuole dare.":"Il tuo post carica l'ambiente.";
+  return{...p,
+    coachTrust:clamp((p.coachTrust||60)+(fx.coachTrust||0),0,100),
+    teamChemistry:clamp((p.teamChemistry||60)+(fx.teamChemistry||0),0,100),
+    morale:clamp((p.morale||70)+(fx.morale||0),0,100),
+    value:Math.max(0.5,(p.value||0.8)+(fx.value||0)),
+    social:{...s,n:n+d,pend:null,post:[post,...(s.post||[])].slice(0,5),ult:[{sn:q.sn,wk:p.week||1,d,t:"Post «"+T.l+"» dopo "+(q.opp||"la partita")},...(s.ult||[])].slice(0,5)},
+    log:[`📱 Post ${T.l.toLowerCase()}: +${fmtSeguaci853(d)} seguaci. ${logT}`,...(p.log||[])].slice(0,60)};
+}catch(e){return p;}}
+function saltaPost853(p){if(!p||!p.social||!p.social.pend)return p;return{...p,social:{...p.social,pend:null}};}
