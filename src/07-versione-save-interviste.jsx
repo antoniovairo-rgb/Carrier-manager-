@@ -1938,9 +1938,93 @@ function statoRosa911(club,season,prev){if(!club)return null;
   const id=String(club.id||club.n||"x"),s=Math.max(1,season||1);let ros=[];try{ros=generateTeamRoster(club,s)||[];}catch(_e){ros=[];}
   const vec=(prev&&prev.v===1&&prev.club===id&&prev.g&&typeof prev.g==="object")?prev.g:{};const g={};
   ros.forEach((q,k)=>{if(k===10||!q||!q.name)return;g[q.name]=_voceOk911(vec[q.name])?vec[q.name]:voceFisica911(id,q.name);});
-  return {v:1,club:id,s,g};}
+  /* [giro 914] il segnalibro della settimana (`t`, vedi passoRosa914) resta finche' restano club e stagione */
+  const t=(prev&&prev.v===1&&prev.club===id&&prev.s===s&&prev.t&&typeof prev.t==="object")?prev.t:null;
+  return t?{v:1,club:id,s,g,t}:{v:1,club:id,s,g};}
 /* null = gia' allineato (o rosso, o niente club); altrimenti il player col campo nuovo. Puro. */
 function allineaStatoRosa911(p){if(_no911()||!p||!p.club)return null;
   const cur=p.statoRosa911,nx=statoRosa911(p.club,p.season||1,cur);if(!nx)return null;
   if(cur&&JSON.stringify(cur)===JSON.stringify(nx))return null;return {...p,statoRosa911:nx};}
 if(typeof window!=='undefined'){window.__CPM_STATO911=statoRosa911;window.__CPM_ALLINEA911=allineaStatoRosa911;}
+/* [giro 914 · PO-598 pezzo 2 di 2 — Antonio 21/11 «Sì, in un vagone dopo»: «stesso rischio dell'eroe sugli 11 titolari (~6 infortuni
+   di compagni a stagione) e formazione che cambia»] GLI INFORTUNI DEI COMPAGNI.
+   MISURATO prima: lo stato del giro 911 (c condizione, r fragilita', i infortunio) c'era ma nessuno lo leggeva: 0 infortuni di compagni
+   in qualunque carriera, e l'undici in campo era sempre lo slot 0..9 di generateTeamRoster.
+   ORA:
+   (1) passoRosa914(p, rischio): per OGNI settimana passata (segnalibro statoRosa911.t = {s,w}, l'ultima settimana gia' contata), se
+       in quella settimana il club aveva una partita in calendario, i 10 compagni titolari IN CAMPO (rosaInCampo914, slot 0..9: l'eroe
+       e' lo slot 10 e ha il suo sistema) tirano l'infortunio con LA STESSA FUNZIONE DELL'EROE (rischio310 di CareerApp, passata qui:
+       se cambia quella dell'eroe cambia anche questa) sulla fatica di partita = 100 - condizione + 12..22 (il carico virtuale di
+       simInjuryRoll), per la quota di minuti di un titolare (QUOTA914, tarata sul «circa 6») e per la fragilita' r del giocatore.
+       Gravita' e durate: le stesse bande di simInjuryRoll (lieve 1-2 sett., medio 3-5, grave 6-12 solo con fatica oltre 82).
+       Poi ogni settimana: un infortunato scala di una settimana (a 0 torna disponibile), i sani recuperano 16 di condizione,
+       i titolari pagano il carico della partita.
+       Il passo NON dipende da come e' stata vissuta la settimana (Simula, Avanza, partita dal vivo): lo fa CareerApp una volta sola
+       quando la settimana cambia, quindi i tre percorsi danno lo stesso esito per costruzione. Seme: club+stagione+settimana
+       (solo seededRng/hashStr, mai Math.random).
+       Cambio di stagione: l'estate vale 8 settimane di recupero (condizione piena, infortuni scalati di 8).
+   (2) rosaInCampo914(rosa, p): nella rosa del club dell'eroe, un titolare infortunato (slot 0..9) cede il posto alla prima riserva
+       sana dello stesso ruolo, poi dello stesso reparto, poi jolly/under-21 (mai un portiere fuori dalla porta, mai il portiere
+       di riserva fuori dalla porta: se anche lui e' fuori, il titolare stringe i denti e resta). Il sostituto prende ruolo e linea dello slot e porta il SUO nome e il SUO numero (o914 = slot
+       d'origine, letto da rosaConEroe600); l'infortunato va al posto della riserva. Formazioni, cronaca, highlight, pagelle e
+       rigorista della partita leggono tutti la rosa di LiveMatch, che passa da qui.
+   (3) Diario: una voce per ogni infortunio («🚑 Infortunio in squadra») e una per il rientro dopo 3 settimane o piu'.
+   Rosso window.__CPM_NO_G914: nessun infortunio, nessuno scambio, l'undici di sempre. */
+/* quota di minuti del titolare: l'UNICA manopola della taratura. Con 0,8 (tre cambi a partita) la misura dava 7,3 infortuni a
+   stagione (1.008 stagioni, tutti i club); il PO ha chiesto «circa 6»: 0,65. */
+const QUOTA914=0.65;
+function _no914(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G914;}catch(_e){return false;}}
+const _REP914=r=>{const s=String(r||"").toLowerCase();if(/portiere|^gk$|^por$/.test(s))return "P";if(/difensore|terzino|centrale|libero/.test(s))return "D";
+  if(/mediano|centrocampista|mezzala|trequartista|regista/.test(s))return "C";if(/ala|centravanti|attaccante|punta/.test(s))return "A";return "J";};
+function _ferito914(st,nome){const v=st&&st.g&&st.g[nome];return !!(v&&v.i&&typeof v.i==="object"&&(v.i.sett|0)>0);}
+/* la rosa INTERA (23) del club dell'eroe con gli infortunati fuori dall'undici; un'altra rosa torna identica */
+function rosaInCampo914(rosa,p){try{
+  if(_no914()||!Array.isArray(rosa)||rosa.length<12||!p||!p.club)return rosa;const st=p.statoRosa911;
+  if(!st||st.v!==1||st.club!==String(p.club.id||p.club.n||"x"))return rosa;
+  if(!rosa.slice(0,10).some(q=>q&&_ferito914(st,q.name)))return rosa;
+  const out=rosa.slice(),usati=new Set();
+  for(let i=0;i<10;i++){const q=out[i];if(!q||!_ferito914(st,q.name))continue;
+    const rep=_REP914(q.role),cand=[];
+    for(let j=11;j<out.length;j++){const b=out[j];if(!b||usati.has(j)||_ferito914(st,b.name))continue;const rb=_REP914(b.role);
+      if(rep==="P"?rb!=="P":rb==="P")continue;/* il portiere solo fra i pali */
+      const sc=(b.role===q.role?0:rb===rep?1:rb==="J"?2:3);cand.push([sc,j]);}
+    if(!cand.length)continue;cand.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const j=cand[0][1];usati.add(j);const b=out[j];
+    const tit={...b,role:q.role,o914:j,sost914:q.name};if(q.ln!=null)tit.ln=q.ln;else delete tit.ln;
+    const fuori={...q,role:b.role,o914:i,inf914:true};delete fuori.ln;
+    out[i]=tit;out[j]=fuori;}
+  return out;}catch(_e){return rosa;}}
+/* un passo di settimana: null se non c'e' niente da fare, altrimenti {statoRosa911, diario:[...], nuovi:[...]} */
+function passoRosa914(p,rischio){try{
+  if(_no914()||!p||!p.club)return null;const al=allineaStatoRosa911(p),q=al||p;const st=q.statoRosa911;if(!st||st.v!==1||!st.g)return al?{statoRosa911:st,diario:[],nuovi:[]}:null;
+  const s=q.season||1,w=q.week||1;let g={};Object.keys(st.g).forEach(k=>{const v=st.g[k];g[k]={...v,i:v.i?{...v.i}:null};});
+  const diario=[],nuovi=[];
+  const t=st.t;
+  if(!t||t.s!==s){/* primo passo della stagione (o di un club nuovo): l'estate e' recupero, segnalibro alla settimana corrente */
+    if(t&&t.s<s)Object.keys(g).forEach(k=>{const v=g[k];v.c=100;if(v.i){v.i.sett=Math.max(0,(v.i.sett|0)-8);if(!v.i.sett)v.i=null;}});
+    return {statoRosa911:{...st,g,t:{s,w}},diario,nuovi};}
+  if(w<=t.w)return al?{statoRosa911:st,diario,nuovi}:null;
+  const ris=typeof rischio==="function"?rischio:((mf,fx,qq)=>(0.025+0.0004*Math.max(0,mf-40)+(mf>82?0.03:0))*fx*qq);
+  const cid=String(st.club),ros=(()=>{try{return generateTeamRoster(q.club,s)||[];}catch(_e){return[];}})();
+  const ruolo={};ros.forEach(x=>{if(x&&x.name)ruolo[x.name]=x.role;});
+  for(let wk=t.w;wk<w&&wk<t.w+40;wk++){
+    const gioca=(q.calendar||[]).some(m=>m&&m.week===wk&&!m.rinviata107);
+    if(gioca){
+    /* (a) la partita della settimana: i dieci compagni in campo */
+    const xi=rosaInCampo914(ros,{...q,statoRosa911:{...st,g}}).slice(0,10);
+    const r=seededRng(hashStr("inf914|"+cid+"|"+s+"|"+wk)^0x5bd1e995);
+    xi.forEach(x=>{if(!x||!x.name||!g[x.name])return;const v=g[x.name];if(v.i)return;
+      const carico=12+Math.round(r()*10),mf=Math.max(0,Math.min(100,(100-(v.c|0))+carico)),roll=r(),sev=r(),dur=r();
+      v.c=Math.max(0,(v.c|0)-carico);
+      if(!(roll<ris(mf,1,QUOTA914)*(+v.r||1)))return;
+      let sett,tipo;if(mf>82&&sev<0.07){sett=6+Math.round(dur*6);tipo=sev<0.035?"frattura":"distorsione";}
+      else if(sev<0.40){sett=3+Math.round(dur*2);tipo="stiramento";}else{sett=1+Math.round(dur);tipo="contusione";}
+      v.i={tipo,sett,tot:sett,s,w:wk};nuovi.push({nome:x.name,ruolo:x.role,tipo,sett,s,w:wk});
+      diario.push({season:s,week:wk,type:"story",e:"🚑",headline:`Infortunio in squadra: ${x.name}`,body:`${x.name} (${x.role}) si è fermato per ${tipo==="contusione"?"una contusione":tipo==="stiramento"?"uno stiramento":tipo==="frattura"?"una frattura":"una distorsione"}: fuori ${sett===1?"una settimana":sett+" settimane"}. Il mister schiera una riserva.`,color:"#dc2626"});});}
+    /* (b) a fine settimana chi era fuori scala di una (non chi si e' fatto male in questa), i sani recuperano */
+    Object.keys(g).forEach(k=>{const v=g[k];if(v.i&&!(v.i.s===s&&v.i.w===wk)){const tot=v.i.tot|0;v.i.sett=Math.max(0,(v.i.sett|0)-1);
+      if(!v.i.sett){v.i=null;if(tot>=3)diario.push({season:s,week:wk+1,type:"story",e:"💪",headline:`${k} torna disponibile`,body:`Dopo ${tot} settimane fuori, il compagno (${ruolo[k]||"compagno"}) rientra in gruppo.`,color:"#16a34a"});}}
+      else if(!v.i)v.c=Math.min(100,(v.c|0)+16);});
+  }
+  try{if(typeof window!=='undefined'&&(window.__CPM_INF914||(typeof _CPM_TEST!=="undefined"&&_CPM_TEST)))(window.__CPM_INF914=window.__CPM_INF914||[]).push(...nuovi);}catch(_e){}
+  return {statoRosa911:{...st,g,t:{s,w}},diario,nuovi};}catch(_e){return null;}}
+if(typeof window!=='undefined'){window.__CPM_ROSA914={campo:rosaInCampo914,passo:passoRosa914};}
