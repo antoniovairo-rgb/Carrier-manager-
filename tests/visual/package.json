@@ -506,6 +506,7 @@
     "acquisti-281": "CPM_PROVA_ROSSO=1 node acquisti-281.mjs",
     "staff-356": "CPM_PROVA_ROSSO=1 node staff-356.mjs",
     "acquisti-528": "CPM_PROVA_ROSSO=1 node acquisti-528.mjs",
+    "patto-872": "CPM_PROVA_ROSSO=1 node patto-872.mjs",
     "acquisti-759": "CPM_PROVA_ROSSO=1 node acquisti-759.mjs",
     "trainer-288": "CPM_PROVA_ROSSO=1 node trainer-288.mjs",
     "fisarmonica-341": "node fisarmonica-341.mjs",

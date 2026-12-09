@@ -4567,7 +4567,9 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     if(!/goal/.test(String(_type))&&!(typeof window!=='undefined'&&window.__CPM_NO541)&&(Date.now()-lastComWallRef.current)<1800){
       if(_rt541<3){const _tid541=setTimeout(()=>{try{chantFor(_type,dur,_rt541+1);}catch(_e){}},1200);chantTimersRef.current.push(_tid541);}
       return;}
-    setCrowdChant({text:t.replace(/\[CLUB\]/g,clubN),type:_type,key:Date.now(),clubCol});
+    /* [giro 872 · PO-1005] patto con la curva: a volte il coro di sostegno diventa il tuo cognome (patto mantenuto) o i fischi (tradito) */
+    let _t872=null;try{if(!_isNat&&typeof coroPatto872==="function"){_t872=coroPatto872(pattoInPartita872(player,opponent&&opponent.id,context),_type,(_CPM_TEST&&typeof window!=="undefined"&&typeof window.__CPM_R872==="number")?window.__CPM_R872:Math.random());/* __CPM_R872: solo banco, la sonda provoca il coro */if(_t872&&typeof window!=='undefined')(window.__CPM_COR872=window.__CPM_COR872||[]).push({k:"coro",t:_t872});}}catch(_e872){_t872=null;}
+    setCrowdChant({text:_t872||t.replace(/\[CLUB\]/g,clubN),type:_type,key:Date.now(),clubCol});
     const tid=setTimeout(()=>setCrowdChant(null),dur);
     chantTimersRef.current.push(tid);
   };
@@ -8574,7 +8576,11 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
           lastBGEvtRef.current=[ev.txt,..._lastBG].slice(0,6);
           /* [7.486.0] LA TELECRONACA SI PRESENTA, una volta, come in televisione. */
           if(!tcPresRef.current){tcPresRef.current=true;const _tc=telecronistiRef.current;
-            if(_tc)addCom("🎙️ "+_tc.em+": la telecronaca di "+_tc.v+", con "+_tc.t+" al commento tecnico.","#a5b4fc",nx);}
+            if(_tc)addCom("🎙️ "+_tc.em+": la telecronaca di "+_tc.v+", con "+_tc.t+" al commento tecnico.","#a5b4fc",nx);
+            /* [giro 872 · PO-1005] il patto con la curva entra nella cronaca: lo striscione per te, o i fischi e lo striscione contro */
+            try{const _pp=(typeof pattoInPartita872==="function")?pattoInPartita872(player,opponent&&opponent.id,context):null;
+              if(_pp&&_pp.str){const _t872=_pp.tipo==="pro"?"🧣 In curva lo striscione per "+player.name+": «"+_pp.str+"».":"📢 Fischi dalla curva per "+player.name+". Lo striscione dice: «"+_pp.str+"».";
+                addCom(_t872,_pp.tipo==="pro"?"#4ade80":"#f87171",nx);if(typeof window!=='undefined')(window.__CPM_COR872=window.__CPM_COR872||[]).push({k:"cronaca",t:_t872});}}catch(_e872){}}
           let _evName170=null;
           /* [giro 325 · PO-377 — IL MARCATORE LO DECIDE IL MOTORE, E TUTTE LE VOCI LO LEGGONO. Rosso __CPM_NO_G325]
              Misurato (marcatore-325, partite vere): quando la riga del gol nasce dal narratore del motore (narra870) il nome di chi

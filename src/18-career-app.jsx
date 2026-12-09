@@ -672,6 +672,9 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const rich238Ref=useRef(null);/* [giro 238 · PO-501] il richiamo arrivato durante la corsa, mostrato a corsa finita */
   /* [giro 238 · PO-496] durata dei premi del patto: cambiando club si perdono (premiPulisci238 toglie le voci di un altro club) */
   useEffect(()=>{try{if(!premiPulisci238(player))return;setPlayer(q=>{const o=premiPulisci238(q);return o?{...q,premiPatto227:o,log:["🔁 Nuovo club: i premi del patto col mister restano dove te li eri guadagnati.",...(q.log||[])].slice(0,60)}:q;});}catch(_e){}},[player.club&&player.club.id]);// eslint-disable-line
+  /* [giro 872 · PO-1005] il patto con la curva si chiude da solo appena il salvataggio dice com'e' andata (derby giocato, cambio club,
+     nuova stagione, risposta dopo la sconfitta): un punto solo per tutti i percorsi (Simula, partita dal vivo, Avanza). Idempotente. */
+  useEffect(()=>{try{if(typeof pattoVerdetto872!=="function"||!pattoVerdetto872(player))return;setPlayer(q=>pattoApplica872(q)||q);}catch(_e){}},[player.season,player.week,player.club&&player.club.id,(player.matchHistory||[]).length,player.patto872]);// eslint-disable-line
   /* [giro 409 · PO-675] il timbro d'arrivo nel club: un solo punto per tutti i percorsi che cambiano club.id. Cambiando club, un
      confronto col procuratore gia' in sospeso (maturato col club di prima) decade: la domanda era per un altro posto. */
   useEffect(()=>{try{if(!timbroArrivo409(player))return;setPlayer(q=>{const t=timbroArrivo409(q);if(!t)return q;
@@ -7560,6 +7563,27 @@ const getThisWeekMatchday=()=>{
           </div>
         </Card>);};
   _sc199.sponsor=(tab==="dashboard"&&_g335()&&_sponsorCard335(true))||null;
+  /* [giro 872 · PO-1005] IL PATTO CON LA CURVA: la richiesta (una volta a stagione) e, per il patto «curva», la risposta dopo la sconfitta. */
+  _sc199.patto=(tab==="dashboard"&&typeof pattoProposta872==="function"&&(()=>{
+        const sk=pattoSconfitta872(player),pr=sk?null:pattoProposta872(player);if(!sk&&!pr)return null;
+        const pt=player.patto872,capo=capoM872(sk?pt.capo:pr.capo);
+        const scegli=(r)=>setPlayer(p=>({...p,patto872:{...p.patto872,r}}));
+        return(
+        <Card data-cpm="patto872" style={{marginBottom:8,padding:"9px 12px"}}>
+          <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:2,marginBottom:6}}>🧣 {sk?"La curva ti aspetta":"Il patto con la curva"}</div>
+          <div style={{fontSize:FS.caption,color:TH.text,lineHeight:1.5,marginBottom:8}}>{sk
+            ?<>Sconfitta {sk.homeScore}-{sk.awayScore} con {sk.opponent||"gli avversari"}. Le luci si spengono, ma la curva è ancora lì. <strong>{capo}</strong>, il capo della curva, ti guarda: avevi promesso.</>
+            :<><strong>{capo}</strong>, il capo della curva, ti aspetta fuori dal centro sportivo: {pr.t}</>}</div>
+          <div style={{display:"flex",gap:8}}>
+            {sk?<>
+              <Btn data-cpm="patto872-si" v="outline" fw onClick={()=>scegli("si")}>🧣 Vado sotto la curva</Btn>
+              <Btn data-cpm="patto872-no" v="ghost" fw onClick={()=>scegli("no")}>Rientro negli spogliatoi</Btn>
+            </>:<>
+              <Btn data-cpm="patto872-prometto" v="outline" fw onClick={()=>setPlayer(p=>({...p,patto872:{s:p.season||1,w:p.week||1,k:pr.k,cid:pr.cid,cn:p.club?.n||"",capo:pr.capo,dw:pr.dw,dopp:pr.dopp,dn:pr.dn,stato:"attivo"},log:[`🤝 Patto con la curva: hai dato la tua parola a ${pr.capo}.`,...(p.log||[])].slice(0,60)}))}>🤝 Prometto</Btn>
+              <Btn data-cpm="patto872-no" v="ghost" fw onClick={()=>setPlayer(p=>({...p,patto872:{s:p.season||1,w:p.week||1,k:pr.k,cid:pr.cid,cn:p.club?.n||"",capo:pr.capo,stato:"rifiutato"},log:[`🧣 Niente promesse a ${pr.capo}: la curva prende nota, senza rancore.`,...(p.log||[])].slice(0,60)}))}>Non prometto niente</Btn>
+            </>}
+          </div>
+        </Card>);})())||null;
   /* [giro 484 · PO-711, PO «Deve essere in primo piano appena cambio squadra!»] la card della presentazione al club nuovo e' UNA
      funzione: col verde sta in CIMA alla Home (prima cosa sotto la testata, sopra «Da decidere», il tasto principale, la prossima
      partita e la scheda giocatore) finche' presentedClub non e' il club attuale; rosso __CPM_NO_G484 = dov'era (dopo forma/fiducia). */
@@ -7598,7 +7622,7 @@ const getThisWeekMatchday=()=>{
           <Btn v="outline" fw onClick={()=>goTab("agente")}>💼 Vai dal procuratore</Btn>
         </Card>);};
   const _sc199ok={saga:(()=>{const sg=player.transferSaga;if(!sg||sg.delivered||sg.season!==(player.season||1))return false;const d=(player.week||1)-(sg.week||1);return (d===1&&!sg.tone)||d>=2;})(),
-    shooting:true,riconquista:true,allenamento:true,rinnovo:true,sponsor:true};
+    shooting:true,riconquista:true,allenamento:true,rinnovo:true,sponsor:true,patto:true};
   const _sc199N=Object.keys(_sc199ok).filter(k=>_sc199ok[k]&&_sc199[k]);
   /* [giro 335 · PO-615] «Sei svincolato» + «Da decidere» come un pezzo solo: col verde sta SOPRA il tasto principale, col rosso
      __CPM_NO_G335 dove l'aveva messo il giro 198/199 (sotto il tasto). _cimaN335 = c'e' qualcosa sopra il tasto. */
