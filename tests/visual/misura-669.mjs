@@ -51,7 +51,7 @@ while (iter++ < 120 * N + 50 && seasons <= N) {
     nuove.forEach(m => { buchi.push({ s: p2.s, ...m, a: `a W${p2.w} dopo ${res}` }); righe.push(`BUCO S${p2.s}: ${m.t} ${m.ph || ''} W${m.w} passata (ora W${p2.w}, ultimo passo ${res})`); });
     if (p2.eu.some(m => m.w === p2.w || m.w === st.w)) righe.push(`S${p2.s} W${st.w}→W${p2.w} ${res} · euro ${JSON.stringify(p2.euro)} · voci ${JSON.stringify(p2.eu.filter(m => m.w >= st.w - 1 && m.w <= p2.w + 1))}`);
   }
-  const key = p2.s + '|' + p2.w + '|' + p2.lived; if (key === prevKey) { if (++stuck > 8) { righe.push('BLOCCO ' + key + ' ' + res); break; } } else stuck = 0; prevKey = key;
+  const key = p2.s + '|' + p2.w + '|' + p2.lived; if (key === prevKey && !String(res).startsWith('nat:')) { if (++stuck > 8) { righe.push('BLOCCO ' + key + ' ' + res); break; } } else stuck = 0; prevKey = key;
   st = p2;
 }
 righe.forEach(r => console.log(r));

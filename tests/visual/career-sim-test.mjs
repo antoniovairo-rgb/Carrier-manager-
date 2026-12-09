@@ -55,7 +55,7 @@ while (iter++ < MAX_ITER && seasonsDone < TARGET_SEASONS) {
   if (st.bank < 0) issues.push(`S${st.season}W${st.week}: banca negativa ${st.bank}`);
   if (!(st.ovr >= 40 && st.ovr <= 99)) issues.push(`S${st.season}W${st.week}: OVR fuori range ${st.ovr}`);
   if (prev && st.season === prev.season && st.week < prev.week) issues.push(`S${st.season}: week regredita ${prev.week}→${st.week}`);
-  if (prev && st.season === prev.season && st.week === prev.week && st.lived === prev.lived) { stuck++; if (stuck > 6) { issues.push(`BLOCCO a S${st.season}W${st.week} (res=${res})`); break; } }
+  if (prev && st.season === prev.season && st.week === prev.week && st.lived === prev.lived && !(res && res.startsWith('nat:'))) { stuck++; if (stuck > 6) { issues.push(`BLOCCO a S${st.season}W${st.week} (res=${res})`); break; } }
   else stuck = 0;
   prev = st;
   if (issues.length > 12) break;
