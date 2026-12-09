@@ -13241,6 +13241,27 @@ const AvvisoSalienti290=({style})=>{
   if(typeof window!=='undefined'&&(window.__CPM_NO_G290||window.__CPM_NO_G246||window.__CPM_NO_G243||window.__CPM_NO_G166))return null;
   return <div data-cpm="avviso-290" style={{fontSize:FS.small,color:TH.muted,lineHeight:1.4,textAlign:"center",overflowWrap:"anywhere",...(style||{})}}>{/* [giro 318 · PO-605] testo del PO; rosso __CPM_NO_G318 = il testo vecchio */}{typeof window!=='undefined'&&window.__CPM_NO_G318?"Nella pre-partita puoi giocare solo i momenti salienti":"Vuoi giocare solo i momenti salienti? Lo scegli nel pre-partita"}</div>;
 };
+/* [giro 929 · PO-714 pezzo 2] SUGGERIMENTI DEL PRIMO GIORNO. Tre nuvolette, una volta sola ciascuna, sul posto: alla prima partita
+   (le due strade), al primo momento saliente (scegli l'azione: compare al calcio d'inizio, a partita in pausa, prima che una scena possa
+   aprirsi: mai dentro l'highlight) e al primo avanzamento veloce (Simula o «Vai al prossimo momento»). Un tocco ovunque la chiude e la segna in
+   player.suggerimenti929 (salvataggio, migrazione additiva in migratePlayer). Mai sopra il wizard d'apertura o un'altra finestra.
+   Sul banco (?cpmtest=1) sono spente: le accende solo window.__CPM_TIP929 (il guardiano). Rosso __CPM_NO_G929 = nessun suggerimento. */
+const _g929=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G929)&&(!_CPM_TEST||!!(typeof window!=='undefined'&&window.__CPM_TIP929));
+const TESTI929={
+  partita:{icona:"⚽",titolo:"Prima del calcio d'inizio: due strade",testo:"«Gioca la partita» te la fa vivere tutta: formazioni, ingresso in campo e campo 2D con la cronaca, che si ferma quando l'azione arriva a te. «Gioca solo i momenti salienti» salta il resto: giochi solo le tue azioni e la partita scorre veloce. Il risultato lo decide la stessa partita."},
+  saliente:{icona:"🎯",titolo:"I tuoi momenti salienti",testo:"Quando l'azione arriva a te la scena passa in 3D e la partita si ferma: a volte puoi prima spostarti con le frecce, poi scegli la giocata coi tasti in basso. Riesce più spesso se è adatta ai tuoi attributi e al punto del campo in cui sei."},
+  veloce:{icona:"⏩",titolo:"Hai poco tempo?",testo:"«Simula», accanto al tasto in cima, fa giocare da sola la partita di questa settimana e ti dà subito il risultato. In Home c'è anche «Vai al prossimo momento»: fa scorrere da solo le settimane di routine e si ferma sulle partite che contano, sulle scelte e sulle offerte. Lo puoi fermare quando vuoi."},
+};
+const Suggerimento929=({k,onChiudi,dentro=false,sopra=false})=>{/* sopra: la nuvoletta in alto, per lasciare visibili i tasti di cui parla */
+  const t=TESTI929[k];if(!t)return null;
+  return <div data-cpm="sugg929" data-sugg929={k} data-pausa417ok="" role="dialog" aria-label={t.titolo} onClick={onChiudi}
+    style={{position:dentro?"absolute":"fixed",inset:0,zIndex:dentro?31:9990,background:"rgba(5,8,20,0.62)",display:"flex",alignItems:sopra?"flex-start":"flex-end",justifyContent:"center",padding:sopra?"calc(16px + env(safe-area-inset-top,0px)) 16px 16px":"16px 16px calc(24px + env(safe-area-inset-bottom,0px))",cursor:"pointer"}}>
+    <div data-cpm="sugg929-nuvola" style={{width:"100%",maxWidth:380,background:TH.card,color:TH.text,border:"1px solid "+TH.cardBorder,borderRadius:RAD.lg,boxShadow:TH.shadow,padding:SP.lg,textAlign:"left"}}>
+      <div style={{display:"flex",gap:SP.sm,alignItems:"center",marginBottom:SP.sm}}><span aria-hidden="true" style={{fontSize:FS.title,lineHeight:1}}>{t.icona}</span><b style={{fontSize:FS.bodyLg,fontWeight:FW.black,lineHeight:1.25}}>{t.titolo}</b></div>
+      <div style={{fontSize:FS.body,lineHeight:1.5,color:TH.text}}>{t.testo}</div>
+      <div data-cpm="sugg929-chiudi" style={{marginTop:SP.md,fontSize:FS.caption,fontWeight:FW.bold,color:TH.muted,textAlign:"center",letterSpacing:"0.04em"}}>Tocca per continuare</div>
+    </div></div>;
+};
 /* [giro 531 · PO-728, foto PO 01/12 «evita Scroll»] LE FINESTRE-DIALOGO STANNO IN UNA SCHERMATA. Nel confronto col procuratore (e nel
    primo incontro, stesso impianto) le risposte erano tasti «lg» (13 px sopra e sotto, 71 px su due righe) e le parole avevano interlinea
    1,6: al telefono del PO (testo ~10% piu' grande del banco) l'ultima risposta toccava il bordo e la finestra scorreva. Stesso testo e
@@ -39466,7 +39487,7 @@ function curiosita703(player,opponent,context,isMatchHome){const L=[];try{const 
   L.push("Negli highlight scegli tu la giocata: la riuscita dipende dalle tue statistiche e dalla stanchezza.");
   L.push("L'ingresso in campo si puo' saltare col tasto in basso a destra.");
 }catch(_e){}return L;}
-function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchEnd,isMatchHome=true,benchStart,benchReason="",entryMinute=60,titleStakes=null,mdEuroPhase=null,onQuit=null,onSimulateNat=null,resumeState=null,soloHL=false,onSimula209=null,prePartita246=false}){/* [giro 246 PO-508] prePartita246: il provino vero (src/17) passa dalla schermata pre-partita *//* [giro 209 PO-470] onSimula209: «Simula» dall'avviso «3D non caricabile» (CareerApp: stesso percorso del tasto Simula) *//* [giro 166 PO-364 C] soloHL: partita a SOLI HIGHLIGHT, scelta nel prompt per le gare senza posta *//* [7.150.0] resumeState: ripresa DENTRO la partita dopo background (clock/punteggio salvati → rientra in fase playing) *//* [7.14.0] onSimulateNat: Simula dal pre-partita per le gare di Nazionale (entrate dal CTA, senza altra uscita) *//* [6.77.0] onQuit: uscita pulita dal matchday (pre-partita, nessuno stato toccato) *//* [6.74.0 QA-28] mdEuroPhase: fase KO della voce calendario → il banner rigori usa lo STESSO seed della risoluzione */
+function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchEnd,isMatchHome=true,benchStart,benchReason="",entryMinute=60,titleStakes=null,mdEuroPhase=null,onQuit=null,onSimulateNat=null,resumeState=null,soloHL=false,onSimula209=null,prePartita246=false,onTip929=null}){/* [giro 929 PO-714] onTip929(k): segna nel salvataggio un suggerimento del primo giorno gia' visto (solo carriera) *//* [giro 246 PO-508] prePartita246: il provino vero (src/17) passa dalla schermata pre-partita *//* [giro 209 PO-470] onSimula209: «Simula» dall'avviso «3D non caricabile» (CareerApp: stesso percorso del tasto Simula) *//* [giro 166 PO-364 C] soloHL: partita a SOLI HIGHLIGHT, scelta nel prompt per le gare senza posta *//* [7.150.0] resumeState: ripresa DENTRO la partita dopo background (clock/punteggio salvati → rientra in fase playing) *//* [7.14.0] onSimulateNat: Simula dal pre-partita per le gare di Nazionale (entrate dal CTA, senza altra uscita) *//* [6.77.0] onQuit: uscita pulita dal matchday (pre-partita, nessuno stato toccato) *//* [6.74.0 QA-28] mdEuroPhase: fase KO della voce calendario → il banner rigori usa lo STESSO seed della risoluzione */
   const _rsCk138=resumeState?clamp(resumeState.clock|0,1,88):0;/* [7.150.0] minuto di ripresa dopo background (0 = partita normale) */
   // Dynamic HL count — based on match conditions, NOT random
   const numHLRef=useRef(0);
@@ -40606,6 +40627,25 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   useEffect(()=>{ if(typeof window!=='undefined'&&!window.__CPM_STORE_BUILD&&/[?&]cpmtest=1\b/.test(window.location.search||"")){window.__CPM_OUTCOME=outcome;window.__CPM_MOVES=movesLeft;window.__CPM_DEFDIST=()=>defDistRef.current;window.__CPM_DD221=(v)=>{defDistRef.current=v;setDefDist(v);};window.__CPM_MOVEGAIN=(dx,dy)=>_moveGain317(dx,dy);window.__CPM_MARKER=()=>_marker317();/* [7.317.0] la probe misura il guadagno per direzione */} });/* [7.317.0] SENZA dep array: con `[outcome,movesLeft]` i gancetti restavano appesi a una closure VECCHIA — `__CPM_MOVEGAIN` misurava la posizione dell'eroe di parecchi render prima (32,53 invece di 90,59) e la direzione usciva INVERTITA. Il gioco usava la closure fresca ed era corretto: era la probe a leggere il passato. */// eslint-disable-line
   const [pressureBar,setPressureBar]=useState(1);
   const [paused,setPaused]=useState(false);
+  /* [giro 929 · PO-714 pezzo 2] suggerimenti del primo giorno in partita (componente e testi in src/11). Solo in carriera (il provino ha la
+     sua guida «Come si gioca»). «partita» sulla pre-partita, se c'e' il tasto dei salienti; «saliente» al primo ingresso in gioco fluido (calcio
+     d'inizio), prima che una scena possa aprirsi: mette la partita in PAUSA (lo stesso stato del tasto pausa: il motore non riceve nulla) e la nuvoletta prende il posto
+     del velo PAUSA; un tocco chiude e riprende. Mai in hl_*. Le chiavi viste si consegnano alla carriera allo smontaggio (niente setPlayer a partita in corso). */
+  const _on929=!!onTip929&&context!=="trial"&&!primoProvino&&_g929();
+  const [visti929,setVisti929]=useState(()=>({...((player&&player.suggerimenti929)||{})}));
+  const [tip929,setTip929]=useState(null);
+  const nuovi929Ref=useRef({});const onTip929Ref=useRef(onTip929);onTip929Ref.current=onTip929;
+  const _chiudi929=k=>{setVisti929(v=>({...v,[k]:true}));nuovi929Ref.current[k]=true;setTip929(null);if(k==="saliente")setPaused(false);
+    if(typeof window!=='undefined'){try{(window.__CPM_SUGG929=window.__CPM_SUGG929||[]).push({k,chiuso:1,fase:phaseRef.current});}catch(_e){}}};
+  useEffect(()=>{if(!_on929)return;
+    if(tip929==="saliente"&&(!paused||phase!=="playing")){_chiudi929("saliente");return;}/* ripresa da tastiera (P) o fase cambiata: vale come chiusa */
+    if(visti929.saliente||tip929||phase!=="playing"||paused)return;
+    const _t=hlTimes&&hlTimes[hlIdx];/* al PRIMO ingresso in gioco fluido (calcio d'inizio): misurato nel guardiano, una scena della coda reattiva
+       si e' aperta prima del 5' mentre il calendario diceva 35' — aspettare «due minuti prima» la faceva arrivare dopo la prima scena */
+    setPaused(true);setTip929("saliente");
+    if(typeof window!=='undefined'){try{(window.__CPM_SUGG929=window.__CPM_SUGG929||[]).push({k:"saliente",aperto:1,fase:phase,min:clock|0,hl:hlIdx|0,primo:_t==null?null:(_t|0)});}catch(_e){}}
+  },[phase,clock,hlIdx,paused,tip929,visti929]);// eslint-disable-line
+  useEffect(()=>()=>{try{const ks=Object.keys(nuovi929Ref.current);if(ks.length&&onTip929Ref.current)ks.forEach(k=>onTip929Ref.current(k));}catch(_e){}},[]);// eslint-disable-line
   /* [giro 417 PO-681] «se il gioco e' in pausa i pulsanti non devono essere cliccabili». Misurato prima (misura-417.mjs): su PC il velo
      della pausa copre solo il campo e la colonna delle scelte restava viva — 1 clic su 1 eseguiva la scelta con la PAUSA ancora sopra
      (fase hl_result); al telefono il tocco lo prendeva il velo, ma Invio/Spazio su un tasto a fuoco la eseguiva (1 su 1); su entrambi la
@@ -49585,6 +49625,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
         }catch(_e){return null;}})();
         return<MatchdayCard mySide={isMatchHome===false?"away":"home"} exClub={_ex313} homeTeam={homeTeamObj} awayTeam={awayTeamObj} stadium={_stadio368(stadium)} stadiumKind={(crowdCtx&&crowdCtx.stadiumTpl&&crowdCtx.stadiumTpl.kind)||null} attendance={attendance} league={isNatCtx?_compLabel:(context==="euro_group"||context==="euro_ko")?euroSig(player.euro?.competition||"UCL"):context==="cup"?_cupDisp:player.club?.lg||(player.club?.isU18||context==="trial"?(player.club?.lg||"Primavera"):null)}/* [6.47.0] la prepartita nazionale mostra la competizione SPECIFICA (Europeo/Mondiale/Coppa delle Nazioni) invece del generico «Nazionale» */ onContinue={handleGoToFormations} onSkip={()=>_avvia703("playing")}/* [giro 703] */ onSolo243={(_g243&&!soloHL&&(!benchStart||_g253)&&(_g246||(context!=="trial"&&!primoProvino&&player.proStatus==="pro"))&&!player.injured&&!(typeof window!=="undefined"&&window.__CPM_NO_G166))?(()=>{soloScelto243Ref.current=true;setSoloScelto243(true);if(_g246)handleGoToFormations();/* [giro 246] «Vedere sempre l'ingresso»: formazioni → ingresso → partita a soli salienti */else setPhase("playing");}):null} scoutReport={scoutReport} scoutLoading={scoutLoading} onShowScout={()=>setShowScout(true)} matchWeight={mw} matchContext={mCtx} weatherObj={weather} kickoffHour={kickoffHour} onBack={context==="trial"?null:onQuit}/* [7.118.0 collaudo PO «manca pulsante torna alla dashboard!»] il ritorno alla dashboard c'è ora anche per nazionale/coppe/europee (prima solo career): onQuit è pura NAVIGAZIONE — la gara resta una voce di calendario PENDENTE (mai saltata: Avanza auto-simula le nazionali, 6.81.0), quindi non re-introduce lo skip del 6.80.0. Solo i provini restano senza uscita. */ onSimulate={(typeof window!=="undefined"&&window.__CPM_NO_G707B&&["national","nationsCup","euroMondiale_qualif","euroMondiale_group","euroMondiale_ko"].includes(context)&&onSimulateNat)?onSimulateNat:null/* [giro 707 · PO-916, scelta PO 07/12 17:24 «Toglierla dalla Nazionale»] la pre-partita della Nazionale non ha piu' «Simula la partita», come quella del club: si simula solo prima (finestra della settimana, lobby dei tornei). Rosso __CPM_NO_G707B */} roundLabel={_roundLabel}/>;/* [6.80.0 collaudo PO «sono riuscito a saltare l'amichevole con la nazionale»] il ritorno alla dashboard esiste SOLO per il campionato: nazionale/coppe/europee non si abbandonano */
       })()}
+      {phase==="matchday"&&!showScout&&_on929&&!visti929.partita&&(_g243&&!soloHL&&(!benchStart||_g253)&&(_g246||player.proStatus==="pro")&&!player.injured&&!(typeof window!=="undefined"&&window.__CPM_NO_G166))/* [giro 929] stessa condizione del tasto dei salienti (onSolo243) */&&<Suggerimento929 k="partita" sopra onChiudi={()=>_chiudi929("partita")}/>}
       {phase==="matchday"&&showScout&&<ScoutReportScreen report={scoutReport} opponent={opponent?{...opponent,lg:(((player.leagueOverrides||{})[opponent.id])||opponent.lg)}:opponent}/* [7.170.0] lega avversaria override-aware (neopromosse/retrocesse) anche nell'analisi prematch */ loading={scoutLoading} onClose={()=>setShowScout(false)} mister={(()=>{try{return misterInPartita(player,context);}catch(_e){return null;}})()/* [PO-217] la voce del consiglio: il mister di QUESTA partita (CT in Nazionale) */} mine={(homeTeamObj&&opponent&&homeTeamObj.id===opponent.id)?awayTeamObj:homeTeamObj/* lo stemma che NON e' l'avversario (in Nazionale home e' sempre la tua) */}/>}
       {phase==="formations"&&<FormationView homeTeam={homeTeamObj} awayTeam={awayTeamObj} player={player} rig257={rig257?rig257.nome:null} rigLato257={isMatchHome===false?"away":"home"} homeRoster={_rosaVista112(homeRoster,!isMatchHome)} awayRoster={_rosaVista112(awayRoster,isMatchHome)} onContinue={()=>_avvia703("walkout")} onSkip={()=>_avvia703("playing")}/* [giro 703] */ onBack={_g294?_indietro294:null}/* [giro 294 PO-566] */ oppTactic={oppTactic} oppTacticLoading={oppTacticLoading} homeKitCol={scoreHomeCol} awayKitCol={scoreAwayCol} competition={(context==="euro_group"||context==="euro_ko")?(player.euro?.competition||null):null} euroRound={_roundLabel}/* [7.32.7] etichetta turno UNIFICATA (giornata campionato · turno coppa · fase euro/nazionale) — per euro produce le stesse stringhe di prima */ contextLabel={(!_leagueCtx&&context!=="euro_group"&&context!=="euro_ko")?_compLabel:null}/>}{/* [6.42.0] passa l'etichetta competizione per coppa/nazionale (euro ha già il suo path via competition) */}
 
@@ -50528,7 +50569,8 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                 </div>)}
               {/* Pause overlay */}
               {_g172&&audio172&&<div data-pausa417ok="" style={{display:"contents"}}><PannelloAudio172 onClose={_chiudiAudio172}/></div>}
-              {paused&&!bugNote&&!(_g172&&audio172)&&["playing","hl_intro","hl_move","hl_choose","hl_result"].includes(phase)&&(
+              {tip929==="saliente"&&paused&&phase==="playing"&&<Suggerimento929 k="saliente" dentro onChiudi={()=>_chiudi929("saliente")}/>/* [giro 929] la nuvoletta prende il posto del velo PAUSA */}
+              {paused&&!tip929&&!bugNote&&!(_g172&&audio172)&&["playing","hl_intro","hl_move","hl_choose","hl_result"].includes(phase)&&(
                 <div style={{position:"absolute",inset:0,background:"rgba(5,8,20,0.78)",backdropFilter:"blur(4px)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",zIndex:30,cursor:"pointer"}} data-pausa417ok="" onClick={()=>setPaused(false)}>
                   <div style={{fontSize:38,marginBottom:6,filter:"drop-shadow(0 0 16px rgba(245,158,11,0.8))"}}>⏸</div>
                   <div style={{fontSize:FS.subhead,fontWeight:900,color:"#f59e0b",letterSpacing:3,textTransform:"uppercase",marginBottom:8}}>PAUSA</div>
@@ -60770,6 +60812,11 @@ function migratePlayer(player){
       newP={...newP,tutorialDone:(newP.totalMatches||0)>0||(newP.season||1)>1};
       changed=true;
     }
+    if(!('suggerimenti929' in newP)){ // [giro 929 · PO-714] suggerimenti del primo giorno: chi ha gia' giocato non li vede
+      const _v929=(newP.totalMatches||0)>0||(newP.season||1)>1;
+      newP={...newP,suggerimenti929:_v929?{partita:true,saliente:true,veloce:true}:{}};
+      changed=true;
+    }
     if(!('goalStreak' in newP)){ // Sprint 59: goal streak tracking
       newP={...newP,goalStreak:0,bestGoalStreak:0};changed=true;
     }
@@ -61327,6 +61374,12 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const[_sw379,setSw379]=useState(null);/* [7.379.0 R6] flusso del cambio procuratore: null | "conferma" | "scegli" — effimero *//* [7.377.0 R4] risposta scelta nel confronto — effimera *//* [7.376.0 R3] la scena del primo incontro: {fee, amb} — effimera, non salvata */
   const[screen,setScreen]=useState(_initTab);
   const[tutStep,setTutStep]=useState(0); // Sprint 56: tutorial step (0-3)
+  /* [giro 929 · PO-714 pezzo 2] suggerimento del primo avanzamento veloce: la prima volta che in Home «Simula» e' acceso (il blocco del tasto
+     scrive simulaPronto929Ref nel disegno, la guardia delle finestre la scrive guardia929Ref), dopo il disegno compare la nuvoletta. Mai sopra
+     la guida del primo giorno, il wizard d'apertura, la fila delle finestre (_fila23), le Opzioni o una festa. */
+  const[simula929,setSimula929]=useState(false);const simulaPronto929Ref=useRef(false);const guardia929Ref=useRef(false);simulaPronto929Ref.current=false;
+  useEffect(()=>{if(simula929||!_g929())return;const _s=player&&player.suggerimenti929;if(!_s||_s.veloce)return;
+    if(simulaPronto929Ref.current&&guardia929Ref.current){setSimula929(true);if(typeof window!=='undefined'){try{(window.__CPM_SUGG929=window.__CPM_SUGG929||[]).push({k:"veloce",aperto:1});}catch(_e){}}}});// eslint-disable-line
   const[guida922,setGuida922]=useState(false);/* [giro 922 · PO-714] guida del primo giorno riaperta dall'ingranaggio */
   /* [6.2.1 UX-BANNER, collaudo PO] le strisce Sostieni/Idee si NASCONDONO quando lo scroll arriva a fine
      pagina (coprivano l ultima card) e ricompaiono risalendo. Solo mobile (desktop = sidebar, non copre)
@@ -68337,7 +68390,7 @@ const getThisWeekMatchday=()=>{
             contribuiva allo scrollHeight → nessuno scroll possibile e CTA irraggiungibile. La classe lo rende
             pilotabile: l'effect per-fase di LiveMatch lo apre (overflow visible + flex auto) nelle fasi DOM. */}
         <div className="cpm-match-wrap" style={{flex:1,overflow:"hidden",display:"flex",flexDirection:"column"}}>
-          <MatchErrorBoundary key={`m|${matchContext||"career"}|${matchOpp?.id||matchOpp?.n||"x"}|${player.season||1}|${player.week||1}|${matchIsHome?"H":"A"}`}><LiveMatch player={player} opponent={matchOpp} context={matchContext||"career"} onMatchEnd={onMatchEnd} isMatchHome={matchIsHome} benchStart={matchBenchStartRef.current} benchReason={matchBenchStartRef.current?(coachDecision?.reason||""):""} entryMinute={matchEntryMinuteRef.current} titleStakes={(titleStakesRef.current=_titleStakes)} mdEuroPhase={_playingMdRef.current?.euroPhase||null} onQuit={()=>{try{safeLS.set("cpm-match-resume","");}catch(_e){}matchResumeRef.current=null;if(!(typeof window!=="undefined"&&window.__CPM_NO_P0_3))_playingMdRef.current=null;/* [P0 #3] tornare indietro dal pre-partita CHIUDE la gara: senza questo il riferimento restava carico e la prima partita di Nazionale successiva committava una giornata di campionato mai giocata */setScreen("dashboard");setTab("dashboard");}} onSimulateNat={()=>{const c=matchContext||"career";setScreen("dashboard");setTab("dashboard");setTimeout(()=>{try{if(c==="nationsCup")simulateNationsCupMatch();else if(c.indexOf("euroMondiale")===0)simulateEuroMondialeMatch();else if(c==="national")simulateAndAdvance();}catch(_e){}},80);}} onSimula209={()=>{/* [giro 209 PO-470] «Simula» dall'avviso «la partita in 3D non si carica»: si chiude la partita (nessun risultato dal vivo e' stato registrato: onMatchEnd non e' mai partito) e la si gioca col motore, con lo STESSO percorso e lo stesso avviso del risultato del tasto Simula. Una volta sola: la gara e' segnata giocata da quel percorso. */const c=matchContext||"career";try{safeLS.set("cpm-match-resume","");}catch(_e){}matchResumeRef.current=null;_playingMdRef.current=null;setScreen("dashboard");setTab("dashboard");setTimeout(()=>{try{if(c==="nationsCup")simulateNationsCupMatch();else if(c.indexOf("euroMondiale")===0)simulateEuroMondialeMatch();else simulateAndAdvance();}catch(_e){}},80);}} resumeState={matchResumeRef.current} soloHL={soloHL166Ref.current&&(_g229()||(matchContext||"career")==="career")/* [giro 229] in ogni competizione */&&!(typeof window!=='undefined'&&window.__CPM_NO_G166)}/* [7.150.0] ripresa dentro la partita · [7.14.0] onSimulateNat: Simula dal pre-partita di Nazionale */ /></MatchErrorBoundary>{/* [6.70.0] key per-partita: forza un remount PULITO di LiveMatch ad ogni cambio partita (contesto/avversario/settimana) → nessun carryover in memoria della partita precedente (collaudo PO «mantiene l'avversario precedente») */}
+          <MatchErrorBoundary key={`m|${matchContext||"career"}|${matchOpp?.id||matchOpp?.n||"x"}|${player.season||1}|${player.week||1}|${matchIsHome?"H":"A"}`}><LiveMatch player={player} opponent={matchOpp} context={matchContext||"career"} onTip929={k=>setPlayer(p=>({...p,suggerimenti929:{...(p.suggerimenti929||{}),[k]:true}}))}/* [giro 929] */ onMatchEnd={onMatchEnd} isMatchHome={matchIsHome} benchStart={matchBenchStartRef.current} benchReason={matchBenchStartRef.current?(coachDecision?.reason||""):""} entryMinute={matchEntryMinuteRef.current} titleStakes={(titleStakesRef.current=_titleStakes)} mdEuroPhase={_playingMdRef.current?.euroPhase||null} onQuit={()=>{try{safeLS.set("cpm-match-resume","");}catch(_e){}matchResumeRef.current=null;if(!(typeof window!=="undefined"&&window.__CPM_NO_P0_3))_playingMdRef.current=null;/* [P0 #3] tornare indietro dal pre-partita CHIUDE la gara: senza questo il riferimento restava carico e la prima partita di Nazionale successiva committava una giornata di campionato mai giocata */setScreen("dashboard");setTab("dashboard");}} onSimulateNat={()=>{const c=matchContext||"career";setScreen("dashboard");setTab("dashboard");setTimeout(()=>{try{if(c==="nationsCup")simulateNationsCupMatch();else if(c.indexOf("euroMondiale")===0)simulateEuroMondialeMatch();else if(c==="national")simulateAndAdvance();}catch(_e){}},80);}} onSimula209={()=>{/* [giro 209 PO-470] «Simula» dall'avviso «la partita in 3D non si carica»: si chiude la partita (nessun risultato dal vivo e' stato registrato: onMatchEnd non e' mai partito) e la si gioca col motore, con lo STESSO percorso e lo stesso avviso del risultato del tasto Simula. Una volta sola: la gara e' segnata giocata da quel percorso. */const c=matchContext||"career";try{safeLS.set("cpm-match-resume","");}catch(_e){}matchResumeRef.current=null;_playingMdRef.current=null;setScreen("dashboard");setTab("dashboard");setTimeout(()=>{try{if(c==="nationsCup")simulateNationsCupMatch();else if(c.indexOf("euroMondiale")===0)simulateEuroMondialeMatch();else simulateAndAdvance();}catch(_e){}},80);}} resumeState={matchResumeRef.current} soloHL={soloHL166Ref.current&&(_g229()||(matchContext||"career")==="career")/* [giro 229] in ogni competizione */&&!(typeof window!=='undefined'&&window.__CPM_NO_G166)}/* [7.150.0] ripresa dentro la partita · [7.14.0] onSimulateNat: Simula dal pre-partita di Nazionale */ /></MatchErrorBoundary>{/* [6.70.0] key per-partita: forza un remount PULITO di LiveMatch ad ogni cambio partita (contesto/avversario/settimana) → nessun carryover in memoria della partita precedente (collaudo PO «mantiene l'avversario precedente») */}
         </div>
         {misterDiscorsoModal&&(
           <Modal open dismissable={false} width={400}>{/* [7.993.0 PO «cerca gli altri» overlay fatti a mano] Modal standard */}
@@ -68565,6 +68618,7 @@ const getThisWeekMatchday=()=>{
   </>);
   const _cimaN335=_g335()&&tab==="dashboard"&&((_g199()&&_sc199N.length>0)||(_g198()&&player.contractExpired&&(player.proStatus||"u18")==="pro"));
   const _fila23=!(typeof window!=='undefined'&&window.__CPM_NO_CODA23)&&!!(weekLiveModal||monthlyReviewModal||interviewModal||careerMomentModal||misterDiscorsoModal||interviewFeedback||showMatchPrompt||negoModal||titleCeleb||jerseyPickModal||transferOffer||refuseEvent||(openingWiz&&(player.week||1)===1));
+  guardia929Ref.current=screen==="dashboard"&&player.tutorialDone===true&&!guida922&&!openingWiz&&!_fila23&&!showSettings&&!milestoneModal;/* [giro 929] */
   return(
     <div className="cpm-career">
       <Notif msg={((interviewModal&&!(typeof window!=='undefined'&&window.__CPM_NO_IV247))||(modaliN256>0&&modaleAperto256()))?null:notif?.msg} color={notif?.color} alto={!!interviewModal}/>{/* [giro 19 PO-247] il toast non copre le risposte dell'intervista · [giro 23] e con l'intervista aperta non c'e' proprio · [giro 26 PO-256] mai sopra un Modal aperto */}
@@ -68675,6 +68729,7 @@ const getThisWeekMatchday=()=>{
           onSkip={()=>{setGuida922(false);setPlayer(p=>({...p,tutorialDone:true}));}}
         />
       )}
+      {simula929&&guardia929Ref.current&&<Suggerimento929 k="veloce" onChiudi={()=>{setSimula929(false);setPlayer(p=>({...p,suggerimenti929:{...(p.suggerimenti929||{}),veloce:true}}));if(typeof window!=='undefined'){try{(window.__CPM_SUGG929=window.__CPM_SUGG929||[]).push({k:"veloce",chiuso:1});}catch(_e){}}}}/>/* [giro 929 · PO-714] */}
       {/* Week event toast */}
       {weekEvent&&<div style={{position:"fixed",top:70,left:"50%",transform:"translateX(-50%)",background:TH.card,border:"1px solid "+TH.cardBorder,color:TH.text,padding:"12px 20px",borderRadius:RAD.md,fontSize:FS.small,fontWeight:600,zIndex:9998,boxShadow:TH.shadow,maxWidth:340,textAlign:"center"}}>{weekEvent.txt}</div>}
       {/* Sprint 74: Jersey number picker modal */}
@@ -70083,6 +70138,7 @@ const getThisWeekMatchday=()=>{
                 const _mot=cs.disabled?(cs.sub||"non disponibile ora"):player.injured?"sei infortunato":!player.weekLived?"prima vivi la settimana":(_nq?.active&&!_nq?.done&&!_ncqInAttesa(_nq,player))?"prima la Nazionale":(_em?.active&&!_em?.done&&!_emInAttesa(_em,player))?"prima il torneo della Nazionale":null;
                 /* [giro 263 · PO-514] i due pulsanti hanno la stessa larghezza (e la stessa altezza: la riga li stira). Rosso __CPM_NO_G263 = com'era. */
                 const _g263=!(typeof window!=="undefined"&&window.__CPM_NO_G263);
+                if(!_mot)simulaPronto929Ref.current=true;/* [giro 929] Simula acceso: il primo avanzamento veloce e' possibile */
                 return(
               <div style={{display:"flex",flexDirection:"column",gap:8}}>
               <div style={{display:"flex",gap:8}}>

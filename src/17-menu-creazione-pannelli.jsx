@@ -2962,6 +2962,11 @@ function migratePlayer(player){
       newP={...newP,tutorialDone:(newP.totalMatches||0)>0||(newP.season||1)>1};
       changed=true;
     }
+    if(!('suggerimenti929' in newP)){ // [giro 929 · PO-714] suggerimenti del primo giorno: chi ha gia' giocato non li vede
+      const _v929=(newP.totalMatches||0)>0||(newP.season||1)>1;
+      newP={...newP,suggerimenti929:_v929?{partita:true,saliente:true,veloce:true}:{}};
+      changed=true;
+    }
     if(!('goalStreak' in newP)){ // Sprint 59: goal streak tracking
       newP={...newP,goalStreak:0,bestGoalStreak:0};changed=true;
     }

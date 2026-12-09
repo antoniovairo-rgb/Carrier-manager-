@@ -1006,6 +1006,7 @@
     "scelte-197": "node scelte-197.mjs",
     "testi-190": "node testi-190.mjs",
     "guida-922": "node guida-922.mjs && CPM_ROSSO=1 node guida-922.mjs",
+    "guida-929": "node guida-929.mjs && CPM_ROSSO=1 node guida-929.mjs",
     "cronaca-nomi-190": "node cronaca-nomi-190.mjs",
     "rosa-angoli-299": "node rosa-angoli-299.mjs",
     "ritocchi-302": "node ritocchi-302.mjs",
