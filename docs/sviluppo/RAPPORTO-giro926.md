@@ -50,6 +50,9 @@ quella del giro 204 per il rigore. Interruttore rosso `window.__CPM_NO_G926`. Gu
 - **Non girati qui:** `difesa-343`, gate (`validate-situations`) e `partita-vera`, `piazzato-204`: li gira il trenino su GitHub
   Actions. Al momento del push c'erano già un trenino in corsa (giro 903) e uno in coda (giro 914): come da mandato non ne ho avviato
   un altro. Non posso confermare che siano verdi finché non girano.
+  Ricontrollato alle 08:55, 09:36 e 10:17 ora di Roma: sempre un trenino in corsa e uno in coda (giri 912 e 903). Non l'ho
+  avviato: va lanciato dalla madre o dal treno, con `elenco="punizione-926 difesa-343 validate-situations partita-vera piazzato-204"`,
+  `tipo=mappa`, `rilascio=no`, sul ramo `sviluppo/giro926-punizione-compagno`.
 
 ## Foto
 `docs/sviluppo/giro926/926-punizione-compagno.jpg` (412×915, GLB acceso, partita di prova): prima del calcio · pallone in volo ·
