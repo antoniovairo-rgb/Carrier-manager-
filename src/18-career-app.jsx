@@ -11848,6 +11848,7 @@ const getThisWeekMatchday=()=>{
                       <span style={{fontSize:FS.caption,color:TINTE.sec,maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m.club}</span>
                       <span className="cpm-num" style={{fontSize:FS.caption,color:TINTE.sec}}>{(m.casa?"in casa ":"fuori ")+_ris+" · "+_comp}</span>
                       <span className="cpm-num" style={{fontSize:FS.caption,color:TINTE.sec}}>{"Stagione "+(m.s|0)+" · sett. "+(m.w|0)}</span>
+                      {m.chiesta&&<span data-chiesta874="" style={{fontSize:FS.caption,fontWeight:FW.bold,color:TINTE.oro,maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{"Te l'ha chiesta"+(m.eta?" · "+(m.eta|0)+" anni":"")}</span>}{/* [giro 874] da campione: il giovane che ti ha chiesto la maglia */}
                     </div>);})}
                 </div>
               </Card>
