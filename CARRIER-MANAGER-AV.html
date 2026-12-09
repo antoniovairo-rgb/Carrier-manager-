@@ -3497,10 +3497,12 @@ const COACH_DIALOGUES=[
   {q:"«Stai valutando altre offerte di mercato?»",tone_pos:"❤️ Sono felice qui, mister. Non cerco niente.",tone_neu:"😐 Non mi occupo di queste cose.",tone_neg:"🤔 Valuterò le opportunità giuste.",ef_pos:{coachTrust:10,morale:5},ef_neu:{coachTrust:3},ef_neg:{coachTrust:-8,value:0.1}},
   // Dialoghi proattivi: il mister prende l'iniziativa
   {q:"«Ehi, come stai? Ti noto un po' diverso ultimamente. Tutto ok?»",tone_pos:"🙏 Grazie per chiedere, mister. Sto migliorando.",tone_neu:"😐 Bene, mister. Niente di grave.",tone_neg:"😶 Non è un momento facile, lo ammetto.",ef_pos:{coachTrust:7,morale:8},ef_neu:{coachTrust:2,morale:2},ef_neg:{coachTrust:4,morale:-3},proactive:true,trigger:"low_form"},
-  {q:"«Questo week mi aspettavo di più da te. Cosa sta succedendo?»",tone_pos:"💪 Ha ragione. Lavoro di più da domani.",tone_neu:"😐 Sto attraversando un momento difficile.",tone_neg:"😤 Il problema non sono io, sono le circostanze.",ef_pos:{coachTrust:8,form:5,morale:4},ef_neu:{coachTrust:2,morale:-2},ef_neg:{coachTrust:-9,morale:-6},proactive:true,trigger:"poor_form"},
-  {q:"«Ottimo lavoro in questi ultimi allenamenti. Mi stai convincendo sempre di più.»",tone_pos:"🔥 Grazie, mister! Voglio continuare così.",tone_neu:"😊 Cerco sempre di dare il massimo.",tone_neg:"😅 Mi aspettavo di sentirmelo dire prima, mister.",ef_pos:{coachTrust:8,morale:9,form:4},ef_neu:{coachTrust:3,morale:4},ef_neg:{coachTrust:-2,morale:2},proactive:true,trigger:"high_trust"},
+  {q:"«Questo week mi aspettavo di più da te. Cosa sta succedendo?»",tone_pos:"💪 Ha ragione. Lavoro di più da domani.",tone_neu:"😐 Sto attraversando un momento difficile.",tone_neg:"😤 Il problema non sono io, sono le circostanze.",ef_pos:{coachTrust:8,form:5,morale:4},ef_neu:{coachTrust:2,morale:-2},ef_neg:{coachTrust:-9,morale:-6},proactive:true,trigger:"poor_form",ufficio:"panchina"},
+  {q:"«Ottimo lavoro in questi ultimi allenamenti. Mi stai convincendo sempre di più.»",tone_pos:"🔥 Grazie, mister! Voglio continuare così.",tone_neu:"😊 Cerco sempre di dare il massimo.",tone_neg:"😅 Mi aspettavo di sentirmelo dire prima, mister.",ef_pos:{coachTrust:8,morale:9,form:4},ef_neu:{coachTrust:3,morale:4},ef_neg:{coachTrust:-2,morale:2},proactive:true,trigger:"high_trust",ufficio:"fiducia"},
   {q:"«Ti vedo stanco. Lo staff medico mi dice che stai forzando troppo. Rallenta.»",tone_pos:"👍 Ha ragione. Seguirò i consigli dello staff.",tone_neu:"😐 Cercherò di gestire meglio i carichi.",tone_neg:"💆 Sto bene, mister. Non si preoccupi.",ef_pos:{coachTrust:6,fatigue:-10,morale:5},ef_neu:{coachTrust:2,fatigue:-5},ef_neg:{coachTrust:-4,morale:-3},proactive:true,trigger:"high_fatigue"},
-  {q:"«Sei diventato uno dei punti fermi di questo spogliatoio. Sono fiero di te.»",tone_pos:"🌟 Grazie, mister. La sua fiducia vale tutto.",tone_neu:"🤝 Faccio solo il mio dovere.",tone_neg:"😅 Apprezzo, ma voglio ancora di più.",ef_pos:{coachTrust:10,morale:11,value:0.05},ef_neu:{coachTrust:5,morale:5},ef_neg:{coachTrust:-2,morale:4},proactive:true,trigger:"high_trust"},
+  {q:"«Sei diventato uno dei punti fermi di questo spogliatoio. Sono fiero di te.»",tone_pos:"🌟 Grazie, mister. La sua fiducia vale tutto.",tone_neu:"🤝 Faccio solo il mio dovere.",tone_neg:"😅 Apprezzo, ma voglio ancora di più.",ef_pos:{coachTrust:10,morale:11,value:0.05},ef_neu:{coachTrust:5,morale:5},ef_neg:{coachTrust:-2,morale:4},proactive:true,trigger:"high_trust",ufficio:"fiducia"},
+  /* [giro 862 · PO-976] il colloquio del RINNOVO col mister: esce solo nell'ultimo anno di contratto (trigger «scadenza», src/18) */
+  {q:"«Il tuo contratto scade a fine stagione. Io ti voglio ancora qui: tu cosa pensi di fare?»",tone_pos:"❤️ Voglio restare, mister. Parliamone col club.",tone_neu:"🤝 Ne parlerà il mio procuratore con la società.",tone_neg:"🤔 Prima voglio capire cosa offre il mercato.",ef_pos:{coachTrust:8,morale:4},ef_neu:{coachTrust:1},ef_neg:{coachTrust:-6,morale:-1},proactive:true,trigger:"scadenza",ufficio:"rinnovo"},
 ];
 
 // Sprint E-1 — Promesse del Mister
@@ -58752,6 +58754,142 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
 /* banco di prova: monta la scena da sola in un contenitore (solo ?cpmtest=1) */
 try{if(typeof window!=='undefined'&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST){window.__CPM_CONTA854=contaSpogliatoio854;window.__CPM_APRI854=(p)=>{try{if(!_g854())return null;let el=document.getElementById('banco854');if(el){try{el._r.unmount();}catch(_e){}el.remove();}
   el=document.createElement('div');el.id='banco854';document.body.appendChild(el);const r=ReactDOM.createRoot(el);el._r=r;r.render(React.createElement(Spogliatoio854,Object.assign({},p,{onFine:(come)=>{try{window.__CPM_FINE854=come;}catch(_e){}}})));return true;}catch(e){return String(e&&e.message||e);}};}}catch(_e854){}
+/* [giro 862 · PO-976 «L'ufficio del mister», decisione PO 07/12 22:19 «Sì, ma più piccola»] I COLLOQUI IMPORTANTI NELL'UFFICIO.
+   Solo tre temi (panchina, fiducia, rinnovo: ufficio862) diventano una breve scena 3D: stanza procedurale (scrivania, lavagna con la
+   tattica, finestra sul campo), il mister in GIACCA (lo stesso abito della panchina, _vesti573 del giro 573/581) con la pelle e i capelli
+   della sua figurina (figurina240, tipo «mister», chiave = nome del mister come NpcFaceCoach), UNA sola posa (la clip `idle` del pacchetto
+   dei corpi, nessun asset in piu'). Testo e risposte restano quelli della finestra, sotto la scena; «Salta» toglie la scena e lascia la
+   finestra normale. Sotto ?cpmtest=1 la scena e' spenta salvo window.__CPM_UFFICIO862 (i guardiani della carriera vedono la finestra di
+   prima). Rosso window.__CPM_NO_G862 = sempre la finestra di prima. Testimone window.__CPM_UFF862. */
+const _g862=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G862);
+if(typeof RESA240!=='undefined'&&!RESA240.ufficio)RESA240.ufficio=[2.75,1.76,1.50];/* compensazione delle luci dell'ufficio per la pelle (giro 240): MISURATA col metro di pelle-240 (ufficio-862, CPM_RESA): [1,1,1] 23,3 · [2.45,1.98,1.85] 10,3 · questa 2,7 dal ritratto */
+const UFFICIO862_TEMI={panchina:"Panchina",fiducia:"Fiducia",rinnovo:"Rinnovo"};
+function ufficio862(tipo,dato){try{if(!_g862())return null;
+  if(tipo==="mister"){const t=dato&&dato.dialogue&&dato.dialogue.ufficio;return UFFICIO862_TEMI[t]?t:null;}
+  if(tipo==="verifica"){const p=dato&&dato.perf;return p==="bad"?"panchina":p==="excellent"?"fiducia":null;}
+  return null;}catch(_e){return null;}}
+function _scena862(){try{if(!_g862()||typeof THREE==='undefined'||typeof window==='undefined')return false;
+  if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&!window.__CPM_UFFICIO862)return false;
+  if(window.__CPM_GLB===false)return false;try{if(localStorage.getItem('cpm-glb')==='0'||/[?&]glb=0\b/.test(window.location.search||''))return false;}catch(_e){}
+  return true;}catch(_e){return false;}}
+function UfficioStage862({club=null,coachName="mister",tema="fiducia"}){
+  const ref=React.useRef(null);
+  React.useEffect(()=>{
+    const host=ref.current;if(!host||typeof THREE==='undefined')return;
+    const T=THREE;let alive=true,raf=0;
+    let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:false});}catch(_e){return;}
+    const W=()=>host.clientWidth||360,H=()=>host.clientHeight||300;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.setSize(W(),H());
+    host.appendChild(renderer.domElement);renderer.domElement.style.cssText="position:absolute;inset:0;width:100%;height:100%;";
+    const stato={tema,pronta:false,corpi:0,figurina:false,abito:null,clip:null,stanza:false,t:0};try{window.__CPM_UFF862=stato;}catch(_e){}
+    const scene=new T.Scene();scene.background=new T.Color(0x1a1d24);
+    if(typeof sviluppoColore178==='function')sviluppoColore178(renderer,scene,{luce:1,nome:'ufficio862'});
+    const cam=new T.PerspectiveCamera(38,W()/H(),0.1,60);
+    const homeHex=(club&&club.c)||"#6c1f2e",awayHex=(club&&club.c2)||"#f5f5f5";
+    const tela=(w,h,f)=>{const c=document.createElement("canvas");c.width=w;c.height=h;f(c.getContext("2d"),w,h);const t=new T.CanvasTexture(c);t.anisotropy=4;return t;};
+    const box=(w,h,d,mat,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);return m;};
+    /* ── la stanza: pavimento in legno, pareti, soffitto ── */
+    const parquet=tela(256,256,(g)=>{for(let i=0;i<8;i++){g.fillStyle=["#6b4a2e","#74512f","#5f4128","#6f4c2c"][i%4];g.fillRect(0,i*32,256,32);g.fillStyle="rgba(0,0,0,0.25)";g.fillRect(0,i*32,256,1.5);for(let k=0;k<3;k++){g.fillRect(((i*97+k*83)%256),i*32,1.5,32);}}});
+    parquet.wrapS=parquet.wrapT=T.RepeatWrapping;parquet.repeat.set(3,3);
+    const pav=new T.Mesh(new T.PlaneGeometry(8,8),new T.MeshStandardMaterial({map:parquet,roughness:0.8}));pav.rotation.x=-Math.PI/2;scene.add(pav);
+    const muroM=new T.MeshStandardMaterial({color:0xd9d2c4,roughness:0.95});
+    box(8,3.2,0.1,muroM,0,1.6,-2.3);box(0.1,3.2,8,muroM,-3.2,1.6,0);box(0.1,3.2,8,muroM,3.2,1.6,0);
+    const sof=new T.Mesh(new T.PlaneGeometry(8,8),new T.MeshStandardMaterial({color:0xeeeae2,roughness:1}));sof.rotation.x=Math.PI/2;sof.position.y=3.0;scene.add(sof);
+    box(8,0.1,0.04,new T.MeshStandardMaterial({color:homeHex,roughness:0.7}),0,1.05,-2.24);/* la fascia nel colore del club */
+    /* ── la finestra sul campo (a destra, dietro il mister): tribuna, prato a strisce, linee ── */
+    const vista=tela(512,288,(g,w,h)=>{const s=g.createLinearGradient(0,0,0,h*0.32);s.addColorStop(0,"#7fb3e6");s.addColorStop(1,"#cfe5f7");g.fillStyle=s;g.fillRect(0,0,w,h*0.32);
+      g.fillStyle="#5d6470";g.fillRect(0,h*0.22,w,h*0.16);for(let x=0;x<w;x+=6){g.fillStyle=(x/6)%3?"rgba(255,255,255,0.10)":"rgba(0,0,0,0.12)";g.fillRect(x,h*0.23,3,h*0.14);}
+      g.fillStyle=homeHex;g.fillRect(0,h*0.36,w,h*0.025);
+      for(let i=0;i<10;i++){g.fillStyle=i%2?"#3f8a2c":"#4a9a33";g.fillRect(0,h*0.385+i*h*0.0615,w,h*0.0615);}
+      g.strokeStyle="rgba(255,255,255,0.85)";g.lineWidth=2;g.beginPath();g.moveTo(w*0.04,h*0.42);g.lineTo(w*0.96,h*0.42);g.moveTo(w*0.5,h*0.42);g.lineTo(w*0.5,h);g.stroke();
+      g.beginPath();g.ellipse(w*0.5,h*0.7,w*0.12,h*0.09,0,0,Math.PI*2);g.stroke();});
+    const finX=1.75,finY=1.65;
+    const vetro=new T.Mesh(new T.PlaneGeometry(2.0,1.3),new T.MeshBasicMaterial({map:vista}));vetro.position.set(finX,finY,-2.24);scene.add(vetro);
+    const telaio=new T.MeshStandardMaterial({color:0x2b2f36,roughness:0.5,metalness:0.4});
+    box(2.1,0.06,0.06,telaio,finX,finY+0.68,-2.2);box(2.1,0.06,0.06,telaio,finX,finY-0.68,-2.2);box(0.06,1.4,0.06,telaio,finX-1.02,finY,-2.2);box(0.06,1.4,0.06,telaio,finX+1.02,finY,-2.2);box(0.04,1.3,0.04,telaio,finX,finY,-2.2);
+    /* ── la lavagna con la tattica (a sinistra) ── */
+    const tatt=tela(512,320,(g,w,h)=>{g.fillStyle="#1f3b2d";g.fillRect(0,0,w,h);g.strokeStyle="rgba(240,240,240,0.75)";g.lineWidth=3;g.strokeRect(24,20,w-48,h-40);
+      g.beginPath();g.moveTo(w/2,20);g.lineTo(w/2,h-20);g.stroke();g.beginPath();g.arc(w/2,h/2,40,0,Math.PI*2);g.stroke();g.strokeRect(24,h/2-70,60,140);g.strokeRect(w-84,h/2-70,60,140);
+      g.font="900 26px Arial";g.textAlign="center";g.textBaseline="middle";
+      [[110,80],[110,160],[110,240],[180,115],[180,205],[230,160],[300,70],[300,250],[330,160]].forEach(p=>{g.fillStyle="#f2f2f2";g.fillText("O",p[0],p[1]);});
+      [[380,110],[380,210],[420,160]].forEach(p=>{g.fillStyle="#f87171";g.fillText("X",p[0],p[1]);});
+      g.strokeStyle="#fde68a";g.lineWidth=3;const fr=(a,b,c,d)=>{g.beginPath();g.moveTo(a,b);g.quadraticCurveTo((a+c)/2,(b+d)/2-30,c,d);g.stroke();const an=Math.atan2(d-b,c-a);g.beginPath();g.moveTo(c,d);g.lineTo(c-12*Math.cos(an-0.4),d-12*Math.sin(an-0.4));g.moveTo(c,d);g.lineTo(c-12*Math.cos(an+0.4),d-12*Math.sin(an+0.4));g.stroke();};
+      fr(300,70,400,95);fr(230,160,345,150);fr(300,250,395,225);
+      g.fillStyle="rgba(240,240,240,0.8)";g.font="700 22px Arial";g.textAlign="left";g.fillText("4-3-3",34,h-36);});
+    const lav=new T.Mesh(new T.PlaneGeometry(1.6,1.0),new T.MeshStandardMaterial({map:tatt,roughness:0.9}));lav.position.set(-1.7,1.7,-2.23);scene.add(lav);
+    box(1.68,0.05,0.05,telaio,-1.7,2.22,-2.2);box(1.68,0.05,0.05,telaio,-1.7,1.18,-2.2);box(0.05,1.06,0.05,telaio,-2.53,1.7,-2.2);box(0.05,1.06,0.05,telaio,-0.87,1.7,-2.2);
+    /* ── la scrivania (il mister ci sta dietro) e la sedia ── */
+    const legno=new T.MeshStandardMaterial({color:0x4a3221,roughness:0.6}),piano=new T.MeshStandardMaterial({color:0x3a2618,roughness:0.45});
+    box(1.9,0.05,0.85,piano,0,0.76,0.05);box(1.9,0.68,0.05,legno,0,0.39,0.46);box(0.05,0.72,0.8,legno,-0.92,0.37,0.05);box(0.05,0.72,0.8,legno,0.92,0.37,0.05);
+    const carta=new T.MeshStandardMaterial({color:0xf4f1ea,roughness:0.95});
+    const fogli=box(0.3,0.006,0.21,carta,-0.35,0.788,0.2);fogli.rotation.y=0.18;box(0.3,0.006,0.21,carta,-0.33,0.794,0.21).rotation.y=0.05;
+    box(0.36,0.02,0.24,new T.MeshStandardMaterial({color:0x2a2d33,roughness:0.4,metalness:0.5}),0.42,0.795,0.12).rotation.y=-0.25;/* il portatile chiuso */
+    {const tz=new T.Mesh(new T.CylinderGeometry(0.04,0.035,0.09,14),new T.MeshStandardMaterial({color:0xf3f3f3,roughness:0.4}));tz.position.set(0.7,0.83,0.3);scene.add(tz);}
+    {const asta=new T.Mesh(new T.CylinderGeometry(0.006,0.006,0.32,6),telaio);asta.position.set(-0.75,0.94,-0.05);scene.add(asta);
+      const gag=new T.Mesh(new T.PlaneGeometry(0.2,0.13),new T.MeshStandardMaterial({color:homeHex,side:T.DoubleSide,roughness:0.8}));gag.position.set(-0.65,1.02,-0.05);scene.add(gag);}/* il gagliardetto del club */
+    {const sed=new T.MeshStandardMaterial({color:0x1d1f24,roughness:0.6});box(0.55,0.08,0.5,sed,0,0.5,-0.72);box(0.55,0.75,0.07,sed,0,0.92,-0.98);}
+    /* ── luci: il giorno dalla finestra, una plafoniera calda ── */
+    scene.add(new T.AmbientLight(0xc8ccd6,0.55));
+    const sole=new T.DirectionalLight(0xfff4e0,0.9);sole.position.set(2.2,2.6,-1.2);scene.add(sole);
+    const dav=new T.DirectionalLight(0xffffff,0.55);dav.position.set(-0.6,2.0,3.0);scene.add(dav);
+    const pl=new T.PointLight(0xffe2b8,0.45,9);pl.position.set(0,2.8,0.6);scene.add(pl);
+    stato.stanza=true;
+    cam.position.set(0.15,1.46,3.25);const guarda=new T.Vector3(0,1.3,-0.6);cam.lookAt(guarda);
+    /* ── il mister ── */
+    let corpo=null,mx=null;
+    const _pr=(typeof loadGLB==='function'&&typeof corpoCG23==='function'&&window.__CPM_GLB!==false)?loadGLB('./assets/cgtrader-review-lod1-kit-adapter.glb'):Promise.resolve(null);
+    Promise.all([_pr,(typeof voltiPronti225==='function')?voltiPronti225(4000):null]).then(([pkg])=>{if(!pkg||!alive)return;
+      try{const chiave=String(coachName||'mister');const sf=(typeof staff553==='function')?staff553(chiave,null):null;const m=sf&&sf.casaM;
+        const alt=(m&&m.h)||1.78;const av=corpoCG23(pkg,{shirt:'#232a35',shorts:'#171b22',socks:'#12141a',altezza:alt});if(!av)return;
+        const K=(typeof kitCG489==='function')?kitCG489(new Map()):null;
+        const kitCasa=(typeof buildKit==='function')?buildKit(homeHex):{shirt:homeHex,shorts:awayHex,socks:homeHex,shoes:'#141418'};
+        try{if(K){K._applyHyperKit(av,{shirt:'#232a35',shorts:'#171b22',socks:'#12141a',shoes:'#0b0b0d',pattern:'solid'},null);const ab=K._vesti573&&K._vesti573(av,'giacca',kitCasa);stato.abito=ab&&ab.abito||null;}}catch(_e){}
+        const ap=(m&&m.ap)||((typeof appearanceFromSeed==='function'&&typeof _slugVolto==='function')?appearanceFromSeed(hashStr('mister/'+_slugVolto(chiave))):null);
+        try{if(typeof cgCorporatura==='function')cgCorporatura(av,{girth:(ap&&ap.girth)||1});}catch(_e){}
+        const fg=(typeof figurina240==='function')?figurina240(av,chiave,'ufficio','mister','mister'):null;
+        if(fg)stato.figurina=true;else{try{if(ap&&typeof cgCapelli142==='function')cgCapelli142(av,ap);}catch(_e){}}
+        if(av.userData.chi240)av.userData.chi240.tipo='mister';
+        av.position.set(0,0,-0.62);av.rotation.y=0;scene.add(av);corpo=av;stato.corpi=1;
+        mx=new T.AnimationMixer(av);const clip=(pkg.animations||[]).find(c=>c&&c.name==='idle');
+        if(clip){const a=mx.clipAction(clip);a.timeScale=0.6;a.play();stato.clip='idle';}
+        stato.pronta=true;}catch(_e){try{console.warn('[CPM-862] mister',_e&&_e.message);}catch(_ee){}}});
+    const clock=new T.Clock();let el=0,fot=0;const _cp=new T.Vector3();
+    const tick=()=>{if(!alive)return;raf=requestAnimationFrame(tick);const dt=Math.min(0.05,clock.getDelta());el+=dt;fot++;stato.t=+el.toFixed(2);
+      const k=Math.min(1,el/6),e=k*k*(3-2*k);_cp.set(0.15-0.1*e,1.46-0.02*e,3.25-0.35*e);cam.position.copy(_cp);cam.lookAt(guarda);/* un avvicinamento lento, poi ferma */
+      if(mx)mx.update(dt);
+      if(corpo&&typeof _spalle146==='function'&&typeof _ossa23==='function'){try{_spalle146(_ossa23(corpo));}catch(_e){}}
+      renderer.render(scene,cam);
+      try{if(window.__CPM_G240W&&typeof misuraPelle240==='function')misuraPelle240('ufficio',renderer,scene,cam);}catch(_e){}
+      if(corpo&&((fot%20)===0||fot<90)&&typeof rifaiPelle240==='function'){try{rifaiPelle240(corpo);}catch(_e){}}};
+    tick();
+    const onR=()=>{try{cam.aspect=W()/H();cam.updateProjectionMatrix();renderer.setSize(W(),H());}catch(_e){}};
+    window.addEventListener('resize',onR);let ro=null;try{if(typeof ResizeObserver!=='undefined'){ro=new ResizeObserver(onR);ro.observe(host);}}catch(_e){}
+    return()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener('resize',onR);try{if(ro)ro.disconnect();}catch(_e){}
+      try{if(mx)mx.stopAllAction();}catch(_e){}
+      try{scene.traverse(o=>{if(o.geometry)o.geometry.dispose();
+        if(o.material){const m=Array.isArray(o.material)?o.material:[o.material];m.forEach(x=>{if(x.map)x.map.dispose();x.dispose&&x.dispose();});}});}catch(_e){}
+      try{renderer.dispose();}catch(_e){}
+      try{if(renderer.domElement&&renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}catch(_e){}
+      try{if(window.__CPM_UFF862===stato)window.__CPM_UFF862=null;}catch(_e){}};
+  },[tema,coachName]);
+  return <div ref={ref} style={{position:"absolute",inset:0,overflow:"hidden",background:"#1a1d24"}}/>;
+}
+/* la cornice: con un tema e la scena possibile, schermo pieno con la stanza sopra e la finestra del colloquio sotto; altrimenti (o dopo
+   «Salta») la Modal di sempre con lo stesso contenuto. */
+function UfficioColloquio862({tema=null,club=null,coachName="mister",width=420,style=null,children}){
+  const [salta,setSalta]=React.useState(false);
+  const on=!!tema&&!salta&&_scena862();
+  if(!on)return <Modal open dismissable={false} width={width} style={style||{}}>{children}</Modal>;
+  return ReactDOM.createPortal(
+    <div data-cpm="ufficio862" data-tema={tema} style={{position:"fixed",inset:0,zIndex:9998,background:TH.bg,display:"flex",flexDirection:"column",paddingTop:"env(safe-area-inset-top)",paddingBottom:"env(safe-area-inset-bottom)"}}>
+      <div style={{position:"relative",flex:"0 0 42%",minHeight:180,overflow:"hidden"}}>
+        <UfficioStage862 club={club} coachName={coachName} tema={tema}/>
+        <div style={{position:"absolute",left:12,top:10,padding:"3px 10px",borderRadius:RAD.pill,background:"rgba(0,0,0,0.55)",color:"#fff",fontSize:FS.caption,fontWeight:FW.bold,letterSpacing:1,textTransform:"uppercase"}}>Ufficio del mister · {UFFICIO862_TEMI[tema]||""}</div>
+        <button data-cpm="ufficio862-salta" onClick={()=>setSalta(true)} style={{position:"absolute",right:10,top:8,minHeight:36,padding:"6px 14px",borderRadius:RAD.pill,border:"1px solid rgba(255,255,255,0.5)",background:"rgba(0,0,0,0.55)",color:"#fff",fontSize:FS.small,fontWeight:FW.bold,cursor:"pointer",fontFamily:"inherit"}}>Salta ›</button>
+      </div>
+      <div style={{flex:"1 1 auto",overflowY:"auto",padding:"14px 16px 18px",maxWidth:width+40,width:"100%",margin:"0 auto",boxSizing:"border-box",...(style||{})}}>{children}</div>
+    </div>,document.body);
+}
 /* F-2: PWA install banner — Android (beforeinstallprompt) + iOS Safari hint */
 function PwaInstallBanner(){
   const[installable,setInstallable]=useState(!!window._cpmDp);
@@ -64256,6 +64394,7 @@ const getThisWeekMatchday=()=>{
       get:()=>({standings:(player.standings||[]).map(r=>({id:r.id||r.clubId,n:r.n||r.name,pts:r.pts||0})),/* [7.314.0] la probe del nome ex-club ha bisogno della classifica REALE (quella sintetica non sopravvive alla riconciliazione in migration) */season:player.season||1,week:player.week||1,lived:!!player.weekLived,screen,ovr:player.ovr,bank:player.bankBalance||0,academy24:player.academy24||null,beni24:player.beni24||[],coachTrust:player.coachTrust,legacy24:(function(){try{return{score:calcLegacyScore(player),pat:legacyPatrimonio24(player)};}catch(e){return null;}})(),invest24:player.invest24||null,investHist24:player.investHist24||[],popularity:player.popularity,logTop:(player.log||[]).slice(0,8),/* [7.990.0 F2] sonda accademia24 */injured:!!player.injured,goals:player.goals||0,matches:player.matches||0,club:player.club?.id,clubLg:player.club?.lg||null,standingsN:(player.standings||[]).length,gf:(player.standings||[]).reduce((a,t)=>a+(t.gf||0),0),ga:(player.standings||[]).reduce((a,t)=>a+(t.ga||0),0),contractDur:player.contract?.duration,/* [7.380.0 Procuratore] STATO DEL PROCURATORE nell'harness di carriera (test-only). Senza, il guardiano del CICLO DI VITA e' cieco: `get()` torna un riassunto fisso e `player()` non esiste, quindi la sonda leggeva un oggetto senza nessun campo dell'agente e concludeva «non accade mai» su un sistema che non stava nemmeno guardando. */ag:(function(){try{return{has:!!player.hasAgent,hint:(player.agentHint&&player.agentHint.due)||null,checkin:!!(player.agentCheckin&&player.agentCheckin.due),init:(player.agentInit&&player.agentInit.open)?player.agentInit.k:null,rapport:player.agent?player.agent.rapport:null,amb:player.agent?(player.agent.memory.amb||[]).slice():null,fee:(typeof agentHireFee==="function")?agentHireFee(player):null,bank:player.bankBalance||0};}catch(e){return null;}})(),vita:(function(){try{return{seen:Object.keys(player.vitaSeen||{}).length,ids:Object.keys(player.vitaSeen||{}),lastCat:player.vitaLastCat||null,next:player.vitaNext?player.vitaNext.id:null};}catch(e){return null;}})()/* [7.416.0] STATO VITA nell'harness (test-only): la stessa lezione del 7.380 — senza questo campo il guardiano del flusso reale legge un oggetto in cui il sistema non c'e' e conclude che il sistema non c'e' */}),
       festa251:(kind)=>{try{setTitleCeleb({kind:kind||"nation",name:"Coppa delle Nazioni",season:player.season||1,club:"Nazionale"});return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 23 PO-251] solo il guardiano festa-251: apre la festa del trofeo */
       forceOffer:()=>{try{const o=generateTransferOffer(player);if(o)setTransferOffer(o);return !!o;}catch(e){return "error:"+(e&&e.message);}},/* [24/09 POC] la sonda dell'offerta (situazione del club offerente) */
+      misterUfficio862:(tema)=>{try{const d=(COACH_DIALOGUES||[]).find(x=>x&&x.proactive&&(tema?x.ufficio===tema:!x.ufficio));if(!d)return false;setCoachModal({dialogue:d,chosen:null,proactive:true});return d.q;}catch(e){return "error:"+(e&&e.message);}},/* [giro 862] solo collaudo: apre il colloquio di un tema (null = uno qualunque, fuori dall'ufficio) */
       misterCerca249:()=>{try{const d=(COACH_DIALOGUES||[]).find(x=>x&&x.proactive);if(!d)return false;setCoachModal({dialogue:d,chosen:null,proactive:true});return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 249] solo collaudo: apre «Il mister ti cerca» (nel gioco esce a caso, 4% a settimana) */
       motivo249:()=>{try{return _saltaMotivo163();}catch(e){return "error:"+(e&&e.message);}},/* [giro 249] solo collaudo: il motivo del tasto della corsa */
       dismiss:()=>{try{setWeekLiveModal(null);setShowMatchPrompt(null);setTransferOffer(null);setNegoModal(null);setNationalCallupData(null);}catch(_e){}},
@@ -68045,11 +68184,14 @@ const getThisWeekMatchday=()=>{
     // Manager proattivo: il mister prende l'iniziativa in base allo stato del giocatore
     if(!isInU18&&(player.proStatus||"u18")==="pro"&&player.club){
       const frm=player.form||70,mor=player.morale||70,trs=player.coachTrust||60,fat=player.fatigue||0;
-      const trigger=frm<48?"poor_form":mor<35?"low_form":trs>72?"high_trust":fat>68?"high_fatigue":"random";
-      const fires=(frm<48&&Math.random()<0.22)||(mor<35&&Math.random()<0.28)||(trs>72&&Math.random()<0.10)||(fat>68&&Math.random()<0.15)||Math.random()<0.04;
+      /* [giro 862 · PO-976] nell'ultimo anno di contratto (stessa regola dell'avviso del giro 94) il mister puo' aprire il discorso del rinnovo:
+         trigger «scadenza», valutato DOPO gli altri e con un sorteggio in coda (gli altri sorteggi restano nello stesso ordine). Rosso __CPM_NO_G862. */
+      const scad862=!(typeof window!=='undefined'&&window.__CPM_NO_G862)&&!player.contractExpired&&!player.loan&&(player.contract?.duration||2)<=1&&(player.renewalSeason||0)!==(player.season||1);
+      const trigger=frm<48?"poor_form":mor<35?"low_form":trs>72?"high_trust":fat>68?"high_fatigue":scad862?"scadenza":"random";
+      const fires=(frm<48&&Math.random()<0.22)||(mor<35&&Math.random()<0.28)||(trs>72&&Math.random()<0.10)||(fat>68&&Math.random()<0.15)||Math.random()<0.04||(scad862&&Math.random()<0.08);
       if(fires){
         const pool=COACH_DIALOGUES.filter(d=>d.proactive&&(d.trigger===trigger||!d.trigger));
-        const d=pick(pool.length>0?pool:COACH_DIALOGUES.filter(d=>d.proactive));
+        const d=pick(pool.length>0?pool:COACH_DIALOGUES.filter(d=>d.proactive&&d.trigger!=="scadenza"));
         if(d)setTimeout(()=>{if(!showMatchPromptRef.current)setCoachModal({dialogue:d,chosen:null,proactive:true});},900);
       }
     }
@@ -70131,7 +70273,7 @@ const getThisWeekMatchday=()=>{
 
       {/* == Coach Dialogue Modal == */}
       {coachModal&&!coachModal.chosen&&!_att354()&&(
-        <Modal open dismissable={false} width={420}>{/* [7.993.0 PO «cerca gli altri» overlay fatti a mano] Modal standard */}
+        <UfficioColloquio862 tema={ufficio862("mister",coachModal)} club={player.club} coachName={player.coach?.name||"mister"} width={420}>{/* [giro 862 · PO-976] i colloqui importanti nell'ufficio del mister; gli altri nella Modal standard (7.993.0) */}
             <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
               <NpcFaceCoach coachName={player.coach?.name||"mister"} size={52}/>
               <div>
@@ -70167,14 +70309,14 @@ const getThisWeekMatchday=()=>{
               ))}
             </div>
             <button onClick={()=>setCoachModal(null)} style={{marginTop:10,width:"100%",padding:"8px",background:"transparent",border:"none",color:TH.faint,cursor:"pointer",fontSize:FS.caption}}>Annulla</button>
-          </Modal>
+          </UfficioColloquio862>
       )}
 
       {/* == Sprint 60: Verifica Trimestrale del Mister == */}
       {/* [7.999.49 parte A] CODA DELLE FINESTRE: la verifica del mister aspetta che la settimana vissuta, l'offerta e il
           momento narrativo siano chiusi (prima si apriva SOPRA la settimana e ne nascondeva evento e «Morale +5»). */}
       {monthlyReviewModal&&!_att354()&&((typeof window!=='undefined'&&window.__CPM_NO_CODA23)||!(transferOffer||weekLiveModal||careerMomentModal))&&(
-        <Modal open dismissable={false} width={380} style={{textAlign:"center"}}>{/* [7.993.0 PO «cerca gli altri» overlay fatti a mano] Modal standard */}
+        <UfficioColloquio862 tema={ufficio862("verifica",monthlyReviewModal)} club={player.club} coachName={player.coach?.name||"mister"} width={380} style={{textAlign:"center"}}>{/* [giro 862 · PO-976] la verifica «panchina» (forma bassa) o «fiducia» (forma alta) nell'ufficio; la media nella Modal standard (7.993.0) */}
             <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.5,marginBottom:8}}>
               🧑‍💼 Verifica Trimestrale · S.{monthlyReviewModal.season} W.{monthlyReviewModal.week}
             </div>
@@ -70191,7 +70333,7 @@ const getThisWeekMatchday=()=>{
               ))}
             </div>
             <button onClick={()=>setMonthlyReviewModal(null)} style={{marginTop:9,width:"100%",padding:"8px",background:"transparent",border:"none",color:TH.faint,cursor:"pointer",fontSize:FS.caption}}>Rimanda a dopo</button>
-          </Modal>
+          </UfficioColloquio862>
       )}
 
       {/* == Interview feedback toast == */}
