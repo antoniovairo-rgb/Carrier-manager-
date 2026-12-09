@@ -1,13 +1,18 @@
 {
   "_": "giro 333 (PO-631): esito del treno grande di notte, scritto dal custode (.github/workflows/treno-notte-330.yml) su main. Lo legge tools/governo-html.mjs. «non_partito» = il custode non e' riuscito ad accodarsi entro la scadenza; un record che manca dopo la scadenza vuol dire che il custode non e' nemmeno partito.",
-  "notte": "2026-12-08",
+  "notte": "2026-12-09",
   "esito": "partito",
-  "perche": "treno grande 47960091661 partito",
-  "treno": 47960091661,
-  "custode": "47960058526",
-  "url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/47960058526",
-  "scritto": "2026-12-08T03:47:44.248Z",
+  "perche": "treno grande 48202335984 partito",
+  "treno": 48202335984,
+  "custode": "48202306000",
+  "url": "https://github.com/antoniovairo-rgb/Carrier-manager-/actions/runs/48202306000",
+  "scritto": "2026-12-09T01:10:27.220Z",
   "storia": [
+    {
+      "notte": "2026-12-09",
+      "esito": "partito",
+      "treno": 48202335984
+    },
     {
       "notte": "2026-12-08",
       "esito": "partito",
@@ -70,11 +75,6 @@
     },
     {
       "notte": "2026-11-25",
-      "esito": "non_partito",
-      "treno": null
-    },
-    {
-      "notte": "2026-11-24",
       "esito": "non_partito",
       "treno": null
     }
