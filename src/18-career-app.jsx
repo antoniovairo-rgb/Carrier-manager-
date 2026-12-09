@@ -398,6 +398,7 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const[_sw379,setSw379]=useState(null);/* [7.379.0 R6] flusso del cambio procuratore: null | "conferma" | "scegli" — effimero *//* [7.377.0 R4] risposta scelta nel confronto — effimera *//* [7.376.0 R3] la scena del primo incontro: {fee, amb} — effimera, non salvata */
   const[screen,setScreen]=useState(_initTab);
   const[tutStep,setTutStep]=useState(0); // Sprint 56: tutorial step (0-3)
+  const[guida922,setGuida922]=useState(false);/* [giro 922 · PO-714] guida del primo giorno riaperta dall'ingranaggio */
   /* [6.2.1 UX-BANNER, collaudo PO] le strisce Sostieni/Idee si NASCONDONO quando lo scroll arriva a fine
      pagina (coprivano l ultima card) e ricompaiono risalendo. Solo mobile (desktop = sidebar, non copre)
      e solo su pagine realmente scrollabili (una pagina corta non le nasconde mai). */
@@ -8152,6 +8153,7 @@ const getThisWeekMatchday=()=>{
             </Card>);})()}
           {/* [6.84.0 collaudo PO «l'esporta salvataggio in fondo a tutto»] Export save — ULTIMA voce del sottotab Profilo */}
           <Card style={{padding:"7px 12px"}} shadow={false}>
+            {_g922()&&<button data-cpm="guida922-rivedi" onClick={()=>{setTutStep(0);setGuida922(true);setShowSettings(false);setScreen("dashboard");setTab("dashboard");}} style={{width:"100%",minHeight:44,padding:"7px",borderRadius:RAD.sm,border:`1px solid ${TH.cardBorder}`,background:"transparent",cursor:"pointer",fontFamily:"inherit",fontSize:FS.caption,color:TH.text,fontWeight:FW.bold,marginBottom:6}}>📘 Rivedi la guida del primo giorno</button>}{/* [giro 922 · PO-714] */}
             <button onClick={()=>{try{window.dispatchEvent(new CustomEvent('cpm-replay-intro'));}catch(_e){}}} style={{width:"100%",padding:"7px",borderRadius:RAD.sm,border:`1px solid ${TH.cardBorder}`,background:"transparent",cursor:"pointer",fontFamily:"inherit",fontSize:FS.caption,color:TH.faint,marginBottom:6}}>🎬 Rivedi l'intro</button>{/* [7.32.0 collaudo PO «rivedibile»] */}
             <button onClick={exportSave} style={{width:"100%",padding:"7px",borderRadius:RAD.sm,border:`1px solid ${TH.cardBorder}`,background:"transparent",cursor:"pointer",fontFamily:"inherit",fontSize:FS.caption,color:TH.faint}}>📁 {L.export||"Esporta salvataggio JSON"}</button>
           </Card>
@@ -8159,15 +8161,18 @@ const getThisWeekMatchday=()=>{
       {/* Sprint 217 — Milestone celebration modal */}
       {milestoneModal&&!_att354()&&<MilestoneCelebrationModal milestone={milestoneModal} onDismiss={()=>setMilestoneModal(null)}/>}
       {/* Sprint 56 — Tutorial onboarding (solo primo avvio) */}
-      {!player.tutorialDone&&screen==="dashboard"&&(
+      {/* [giro 922 · PO-714] la guida del primo giorno: si riapre dall'ingranaggio (guida922) e non si apre sopra il wizard d'apertura
+         stagione ne' sopra un'altra finestra della fila (_fila23): aspetta che si chiudano. Rosso __CPM_NO_G922 = come prima. */}
+      {(!player.tutorialDone||(_g922()&&guida922))&&screen==="dashboard"&&!(_g922()&&(openingWiz||_fila23||showSettings))&&(
         <TutorialOverlay
           name={player.name}
           step={tutStep}
+          rivista={guida922&&player.tutorialDone===true}
           onNext={()=>{
             if(tutStep<TUTORIAL_STEPS.length-1){setTutStep(t=>t+1);}
-            else{setPlayer(p=>({...p,tutorialDone:true}));}
+            else{setGuida922(false);setPlayer(p=>({...p,tutorialDone:true}));}
           }}
-          onSkip={()=>setPlayer(p=>({...p,tutorialDone:true}))}
+          onSkip={()=>{setGuida922(false);setPlayer(p=>({...p,tutorialDone:true}));}}
         />
       )}
       {/* Week event toast */}
