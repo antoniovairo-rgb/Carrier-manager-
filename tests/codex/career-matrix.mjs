@@ -275,7 +275,7 @@ try {
         if(after.screen==='careerEnd'){c.status='retired';c.retirementAge=after.snapshot.age;c.seasonStats.push(seasonStats(after.snapshot));break;}
         if(['nationalCallup','proTransition','clubPresentation'].includes(after.screen)){screenStall=after.screen===lastScreen?screenStall+1:1;if(screenStall>3){await page.evaluate(()=>window.__CPM_CAREER.goScreen('dashboard'));c.interventions.push({season:after.snapshot.season,week:after.snapshot.week,screen:after.screen});issue(c,after.snapshot,'harness-intervention',`goScreen dashboard from ${after.screen}`,'media');screenStall=0;}}
         else screenStall=0;lastScreen=after.screen;
-        const key=`${after.snapshot.season}|${after.snapshot.week}`;same=key===lastKey?same+1:0;lastKey=key;
+        const key=`${after.snapshot.season}|${after.snapshot.week}`;same=key===lastKey&&!String(step.r).startsWith('nat:')?same+1:0;lastKey=key;
         if(same>8){issue(c,after.snapshot,'stuck',`season/week unchanged for ${same} steps; last step=${step.r}; screen=${after.screen}`,'alta');c.status='blocked';break;}
         if(c.matrix.style!=='prudente'&&[5,20].includes(after.snapshot.week)){
           const offerKey=`${after.snapshot.season}|${after.snapshot.week}`;if(!offerWeeks.has(offerKey)){

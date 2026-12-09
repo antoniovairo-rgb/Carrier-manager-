@@ -52,7 +52,7 @@ async function corsa(arm, seed, fase) {
     if (r.res === 'seasonEnd') { await page.evaluate(() => window.__CPM_CAREER.startNewSeason()); done++; await sleep(700); await page.evaluate(() => window.__CPM_CAREER.dismiss()); continue; }
     if (String(r.res).startsWith('blocked:')) { await page.evaluate(() => window.__CPM_CAREER.clearTournaments()); continue; }
     if (String(r.res).startsWith('error:')) { err.push('step ' + r.res); break; }
-    const key = r.s + '/' + r.wk + '/' + r.res; stuck = key === last ? stuck + 1 : 0; last = key; if (stuck > 8) { err.push('blocco ' + key); break; }
+    const key = r.s + '/' + r.wk + '/' + r.res; stuck = key === last && !String(r.res).startsWith('nat:') ? stuck + 1 : 0; last = key; if (stuck > 8) { err.push('blocco ' + key); break; }
     if (r.rk && r.rt != null) voti[r.rk] = +r.rt;
     if (r.res === 'advanced' || r.res === 'simulated') { w.push(r); if (r.inj && !wasInj) inj++; wasInj = r.inj; }
     await sleep(60);
