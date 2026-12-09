@@ -1635,6 +1635,111 @@ function ThreeMatchView(props){
     //   additivo (nessuna riga esistente toccata). cos(soglia)=5.5/9.15 → apertura ±0.9195 rad (2·0.9195=1.839).
     [-1,1].forEach(s=>{const cx=s*(_GLX-11);const th0=s>0?(Math.PI-0.9195):(-0.9195);
       const arc=new THREE.Mesh(new THREE.RingGeometry(9.15-_LHW,9.15+_LHW,40,1,th0,1.839),lineMat);arc.rotation.x=-Math.PI/2;arc.position.set(cx,0.03,0);scene.add(arc);});
+    /* [giro 866 PO-978 «Il campo porta i segni della partita», solo visivo — rosso __CPM_NO_G866] Tre segni costruiti UNA volta qui e
+       mossi da _segni866 (chiamata subito prima del disegno, nessuna allocazione per fotogramma):
+       - USURA: due chiazze di terra MORBIDE (macchie radiali su tela, mai rettangoli: lezione 7.70.0) sulle due aree, davanti alla porta
+         e sul dischetto. Si vedono solo nel secondo tempo (cronometro > 45: 35% all'inizio della ripresa, piene al 90'), piu' scure col campo
+         bagnato, mai sulla neve.
+       - FANGO: col campo bagnato (pioggia, temporale) le parti del kit si macchiano coi minuti (meta' al 90'), di piu' a chi fa scivolate,
+         tuffi e cadute (fino a +0,5); il portiere coi minuti meno degli altri. Uniform per giocatore uSporco866 dentro lo shader del giro 910.
+       - FIATO: d'inverno (settimane 14-24) o con freddo/neve/grandine, di sera o di notte: ogni giocatore espira uno sbuffo dalla testa
+         (piu' spesso quando corre). Un solo THREE.Points da 48 sbuffi.
+       Testimone __CPM_SEGNI866 (solo banco). Ganci solo banco: __CPM_MIN866 (minuto), __CPM_WK866 (settimana), __CPM_WFX458 (meteo del 3D). */
+    const _G866=!(typeof window!=='undefined'&&window.__CPM_NO_G866);
+    const _S866={usura:[],pts:null,pos:null,col:null,st:null,ph:null,sl:null,px:null,pz:null,last:0,freddo:false,wet:false,neve:false,T:null,v:new THREE.Vector3()};
+    if(_G866){try{
+      const _wk866=(_CPM_TEST&&typeof window!=='undefined'&&+window.__CPM_WK866>0)?+window.__CPM_WK866:(+props.settimana866||0);
+      const _wid866=(weather&&weather.id)||'';
+      _S866.wet=(wfx==='rain'||wfx==='storm');_S866.neve=(wfx==='snow');
+      _S866.freddo=(tod==='night'||tod==='dusk')&&((_wk866>=14&&_wk866<=24)||/^(cold|snow|hail)$/.test(_wid866)||wfx==='snow');
+      /* usura: tela 256x256 = 18 u dalla linea di porta (u) x 32 u di larghezza (v) */
+      const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.clearRect(0,0,256,256);
+      let sd=866;const r=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+      const blob=(d,z,rad,a)=>{const pu=d/18*256,pv=(z+16)/32*256,ru=rad/18*256,rv=rad/32*256;x.save();x.translate(pu,pv);x.scale(ru,rv);
+        const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(58,44,28,'+a+')');g.addColorStop(0.55,'rgba(62,48,30,'+(a*0.55)+')');g.addColorStop(1,'rgba(66,52,34,0)');
+        x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,Math.PI*2);x.fill();x.restore();};
+      for(let i=0;i<16;i++)blob(0.6+r()*4.6,(r()-0.5)*8.5,1.1+r()*1.5,0.45+r()*0.3);/* bocca della porta: dove stanno portiere e mischie */
+      for(let i=0;i<6;i++)blob(10+r()*2.2,(r()-0.5)*3.2,0.8+r()*1.0,0.35+r()*0.2);/* dischetto */
+      for(let i=0;i<20;i++)blob(2.5+r()*13.5,(r()-0.5)*24,0.8+r()*1.3,0.14+r()*0.14);/* il resto dell'area, leggero */
+      {const im=x.getImageData(0,0,256,256),d=im.data;for(let p=0;p<d.length;p+=4){if(d[p+3]<8)continue;const k=r();if(k<0.30){d[p+3]=d[p+3]*0.35|0;}else if(k>0.88){d[p]=d[p]*0.7|0;d[p+1]=d[p+1]*0.7|0;d[p+2]=d[p+2]*0.7|0;d[p+3]=Math.min(255,d[p+3]*1.25)|0;}}x.putImageData(im,0,0);}/* grana: la terra calpestata non e' una nebbia */
+      const tex=new THREE.CanvasTexture(c);
+      [-1,1].forEach(s=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(18,32),new THREE.MeshLambertMaterial({map:tex,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+        m.rotation.x=-Math.PI/2;m.position.set(s*(_GLX-9),0.02,0);if(s>0)m.scale.x=-1;/* u=0 sulla linea di porta da entrambi i lati */
+        m.renderOrder=-1;m.receiveShadow=true;m.visible=false;m.name='usura866';scene.add(m);_S866.usura.push(m);});
+      /* fiato */
+      const NF=48,fc=document.createElement('canvas');fc.width=64;fc.height=64;const fx=fc.getContext('2d');
+      const fg=fx.createRadialGradient(32,32,0,32,32,32);fg.addColorStop(0,'rgba(255,255,255,1)');fg.addColorStop(0.45,'rgba(255,255,255,0.45)');fg.addColorStop(1,'rgba(255,255,255,0)');fx.fillStyle=fg;fx.fillRect(0,0,64,64);
+      _S866.pos=new Float32Array(NF*3);_S866.col=new Float32Array(NF*3);_S866.st=new Float32Array(NF*5);_S866.ph=new Float32Array(NF/2);_S866.sl=new Uint8Array(NF/2);_S866.px=new Float32Array(NF/2);_S866.pz=new Float32Array(NF/2);
+      for(let i=0;i<NF;i++){_S866.st[i*5+3]=1;_S866.st[i*5+4]=1;}for(let i=0;i<NF/2;i++){_S866.ph[i]=(i*0.618)%1;_S866.px[i]=1e9;}
+      const fgeo=new THREE.BufferGeometry();fgeo.setAttribute('position',new THREE.BufferAttribute(_S866.pos,3));fgeo.setAttribute('color',new THREE.BufferAttribute(_S866.col,3));
+      const pts=new THREE.Points(fgeo,new THREE.PointsMaterial({size:0.4,map:new THREE.CanvasTexture(fc),transparent:true,depthWrite:false,vertexColors:true,blending:THREE.AdditiveBlending,sizeAttenuation:true}));
+      pts.frustumCulled=false;pts.visible=false;pts.name='fiato866';scene.add(pts);_S866.pts=pts;
+      if(_CPM_TEST&&typeof window!=='undefined'){_S866.T={on:1,wk:_wk866,wet:_S866.wet?1:0,freddo:_S866.freddo?1:0,clk:0,usura:0,sporcoMax:0,sporcoMed:0,bonusMax:0,nSporco:0,fiatoVivi:0,fiatoNati:0,mats:0};window.__CPM_SEGNI866=_S866.T;}
+    }catch(_e866){try{if(typeof window!=='undefined')window.__CPM_SEGNI866_ERR=String(_e866&&_e866.message||_e866);}catch(_e){}}}
+    else{try{if(_CPM_TEST&&typeof window!=='undefined')window.__CPM_SEGNI866={on:0};}catch(_e){}}
+    const _primo866=(A)=>{/* solo banco: primo piano per le foto del collaudo (__CPM_PRIMO866 = {i,d,a} su un corpo, {area:1} sull'area di destra); vale anche col rosso */
+      if(!(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_PRIMO866))return;const Q=window.__CPM_PRIMO866;A=A||glbAvatars;
+      if(Q.area){camera.position.set(31,Q.h||11,Q.z||9);camera.lookAt(43,0,0);}
+      else if(A&&A[Q.i|0]){const pm=A[Q.i|0].proc,d=Q.d||3.2,ry=pm.rotation.y+(Q.a||0);camera.position.set(pm.position.x+Math.sin(ry)*d,Q.cy||1.45,pm.position.z+Math.cos(ry)*d);camera.lookAt(pm.position.x,Q.ly||0.95,pm.position.z);}
+      camera.updateMatrixWorld(true);};
+    if(_CPM_TEST&&typeof window!=='undefined')window.__CPM_FIATO866=()=>{const S=_S866,o=[];if(!S.st)return null;for(let k=0;k<S.st.length/5;k++){if(S.st[k*5+3]<S.st[k*5+4])o.push([k,+S.pos[k*3].toFixed(2),+S.pos[k*3+1].toFixed(2),+S.pos[k*3+2].toFixed(2),+S.col[k*3].toFixed(3)]);}const av=(glbAvatars||[])[0];return {vivi:o.slice(0,6),testa:av&&av._t866?av._t866.name:null,p0:av?[+av.proc.position.x.toFixed(2),+av.proc.position.z.toFixed(2),+av.proc.rotation.y.toFixed(2)]:null};};
+    const _CADE866={tackle:1,dive:1,block:1,trip:1,fallen:1,standUp:1};
+    const _segni866=()=>{
+      if(!_G866||!_S866.pts){_primo866(null);return;}const S=_S866,P=propsRef.current||{};
+      const now=performance.now();let dt=S.last?(now-S.last)/1000:0;S.last=now;if(!(dt>0))dt=0;if(dt>0.1)dt=0.1;
+      let clk=+P.matchClock||0;if(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_MIN866!=null)clk=+window.__CPM_MIN866;
+      /* usura */
+      const wu=(clk>45&&!S.neve)?0.35+0.65*Math.min(1,(clk-45)/45):0,op=wu*(S.wet?0.85:0.6);
+      for(let i=0;i<S.usura.length;i++){const m=S.usura[i];m.material.opacity=op;m.visible=op>0.01;if(S.wet&&!m._w866){m._w866=1;m.material.color.setRGB(0.66,0.62,0.58);}}
+      /* fango */
+      let sMax=0,sSum=0,sN=0,bMax=0;const A=glbAvatars;
+      if(A){const base=S.wet?0.5*Math.min(1,clk/90):0;for(let i=0;i<A.length;i++){const av=A[i];const u=av&&av.proc&&av.proc._sp866;if(!u)continue;
+        if(S.wet&&av._gName&&_CADE866[av._gName]&&!(av._gw!=null&&av._gw<0.2))av._sp866b=Math.min(0.5,(av._sp866b||0)+dt*0.25);
+        let v=S.wet?Math.min(1,base*(av._isGk?0.4:1)+(av._sp866b||0)):0;if(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_SP866F!=null&&S.wet)v=+window.__CPM_SP866F;/* solo banco: fango forzato per le foto */u.value=v;if(v>sMax)sMax=v;sSum+=v;sN++;if((av._sp866b||0)>bMax)bMax=av._sp866b;}}
+      /* fiato */
+      let vivi=0;
+      if(S.freddo){const NP=S.ph.length,L=A&&A.length?A:players,n=Math.min(NP,L.length),pos=S.pos,col=S.col,st=S.st,V=S.v;
+        for(let i=0;i<n;i++){const e=L[i];const pm=e&&(e.proc||e.mesh);if(!pm)continue;
+          const mx=pm.position.x,mz=pm.position.z;let sp=0;if(S.px[i]<1e8&&dt>0)sp=Math.hypot(mx-S.px[i],mz-S.pz[i])/dt;S.px[i]=mx;S.pz[i]=mz;
+          S.ph[i]+=dt/(sp>2.5?1.3:2.1);if(S.ph[i]<1)continue;S.ph[i]-=1;
+          let hb=null;if(e.root){const vr=e.visualRoot||e.root;if(e._t866v!==vr){e._t866v=vr;e._t866=null;vr.traverse(o=>{if(!e._t866&&o.isBone&&/head/i.test(o.name||'')&&!/top|end|nub/i.test(o.name||''))e._t866=o;});}hb=e._t866;}
+          if(hb&&(e.visualRoot||e.root).visible!==false)V.setFromMatrixPosition(hb.matrixWorld);else V.set(mx,pm.position.y+1.72,mz);
+          const ry=pm.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry);const k=i*2+S.sl[i];S.sl[i]^=1;
+          pos[k*3]=V.x+fx*0.18;pos[k*3+1]=V.y-0.05;pos[k*3+2]=V.z+fz*0.18;st[k*5]=fx*0.42;st[k*5+1]=0.10;st[k*5+2]=fz*0.42;st[k*5+3]=0;st[k*5+4]=0.9+((i*0.37)%1)*0.3;
+          if(S.T)S.T.fiatoNati++;}
+        const NF=st.length/5,damp=Math.max(0,1-1.6*dt);
+        for(let k=0;k<NF;k++){const o=k*5;if(st[o+3]>=st[o+4]){col[k*3]=col[k*3+1]=col[k*3+2]=0;continue;}
+          st[o+3]+=dt;const a=Math.min(1,st[o+3]/st[o+4]);pos[k*3]+=st[o]*dt;pos[k*3+1]+=st[o+1]*dt;pos[k*3+2]+=st[o+2]*dt;st[o]*=damp;st[o+2]*=damp;
+          const I=0.5*(a<0.12?a/0.12:1)*Math.pow(1-a,1.6);col[k*3]=I;col[k*3+1]=I;col[k*3+2]=I*1.04;if(I>0.004)vivi++;}
+        S.pts.geometry.attributes.position.needsUpdate=true;S.pts.geometry.attributes.color.needsUpdate=true;S.pts.visible=true;}
+      else if(S.pts.visible)S.pts.visible=false;
+      _primo866(A);
+      if(S.T){const T=S.T;T.clk=clk;T.usura=+op.toFixed(3);T.sporcoMax=+sMax.toFixed(3);T.sporcoMed=sN?+(sSum/sN).toFixed(3):0;T.bonusMax=+bMax.toFixed(3);T.nSporco=sN;T.fiatoVivi=vivi;T.mats=(typeof window!=='undefined'&&window.__CPM_SP866N)|0;}
+    };
+    /* [giro 866] FANGO SUI CORPI VERI (CGTrader/«Hyper»): i materiali del kit sono condivisi per squadra (_hyperKitMaterialCache), quindi
+       solo col campo BAGNATO ogni corpo riceve una COPIA dei suoi (maglia, pantaloncini, calzettoni, scarpe, gambe) con le macchie nello
+       shader: rumore sulla posizione a riposo del vertice (le macchie restano sulla stoffa quando il corpo si muove), piu' fitte in basso,
+       quantita' da proc._sp866 (uno per giocatore, condiviso dai suoi livelli di dettaglio). Sull'asciutto non si tocca niente. */
+    const _KIT866=/^Hyper(Shirt|Shorts|Socks|Boots|Leg(Left|Right))$/;
+    const _fango866=(visual,proc)=>{if(!_G866||!_S866.wet||!visual||!proc)return;try{
+      const u=proc._sp866||(proc._sp866={value:0});const tocca=[];
+      visual.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material)||!_KIT866.test(o.material.name||'')||!o.geometry)return;tocca.push(o);});
+      if(!tocca.length)return;
+      for(const o of tocca){const base=o.material,m=base.clone(),prev=base.onBeforeCompile,pk=(typeof base.customProgramCacheKey==='function')?base.customProgramCacheKey():'';
+        const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,sx=bb.max.x-bb.min.x,sy=bb.max.y-bb.min.y,sz=bb.max.z-bb.min.z,dm=Math.max(sx,sy,sz)||1;
+        /* macchie in proporzione al capo (misurato: con una frequenza sola per tutto il corpo i pantaloncini erano UNA cella, tutti grigi) */
+        const nc=/Shirt/.test(base.name)?9:(/Shorts/.test(base.name)?6:10),F=new THREE.Vector3(nc/dm,bb.min.y,sy||1);
+        const w=/Shirt/.test(base.name)?0.6:(/Boots/.test(base.name)?0.75:1.0);
+        m.onBeforeCompile=(sh,r)=>{if(typeof prev==='function'&&prev!==THREE.Material.prototype.onBeforeCompile)prev.call(m,sh,r);
+          sh.uniforms.uSporco866=u;sh.uniforms.uF866={value:F};sh.uniforms.uW866={value:w};
+          sh.vertexShader='varying vec3 vP866;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n\tvP866=position;');
+          sh.fragmentShader='uniform float uSporco866;\nuniform vec3 uF866;\nuniform float uW866;\nvarying vec3 vP866;\nfloat _h866(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat _vn866(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(_h866(i),_h866(i+vec2(1.,0.)),f.x),mix(_h866(i+vec2(0.,1.)),_h866(i+vec2(1.,1.)),f.x),f.y);}\n'+sh.fragmentShader
+            .replace('#include <map_fragment>','#include <map_fragment>\n\tfloat _m866=0.;\n\tif(uSporco866>0.001){vec3 _q=vP866*uF866.x;float _n866=(_vn866(_q.xy)+_vn866(_q.zy+7.3))*0.33+_vn866(_q.xz*2.3+1.7)*0.34;float _lo=1.-clamp((vP866.y-uF866.y)/uF866.z,0.,1.);float _s=uSporco866*(0.55+0.65*_lo);_m866=smoothstep(0.58-0.30*_s,0.76-0.22*_s,_n866)*uW866*min(1.,_s*1.6)*0.9;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.085,0.055,0.026),_m866);}')
+            .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n\ttotalEmissiveRadiance*=(1.-0.8*_m866);');
+          try{if(typeof window!=='undefined')window.__CPM_SP866N=(window.__CPM_SP866N|0)+1;}catch(_e){}};
+        m.customProgramCacheKey=()=>'fango866|'+pk;m.needsUpdate=true;o.material=m;}
+      try{if(typeof window!=='undefined')window.__CPM_FANGO866=(window.__CPM_FANGO866|0)+tocca.length;}catch(_e){}
+    }catch(_e866){try{if(typeof window!=='undefined')window.__CPM_SEGNI866_ERR='fango: '+String(_e866&&_e866.message||_e866);}catch(_e){}}};
     // [7.94.0 collaudo PO «le bandierine sul campo non si vedono»] BANDIERINE D'ANGOLO: 4 aste con bandierina ai
     //   corner del campo (linea di porta × linea laterale, ±_GLX/±_TLZ). Mancavano del tutto. Asta bianca + drappo
     //   arancio (accento del gioco) rivolto verso il campo, DoubleSide → visibile da ogni angolo camera. depthTest
@@ -3106,7 +3211,7 @@ function ThreeMatchView(props){
           visual.scale.setScalar(_scalaCorpo21()*(targetHeight/rawHeight));visual.updateMatrixWorld(true);
           const groundBounds=new THREE.Box3().setFromObject(visual);visual.position.y-=groundBounds.min.y;visual.updateMatrixWorld(true);
           visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=isDesktop;}});
-          {const _ap240=_corp412(old.proc,_aspetto240(old.proc,old._appearance||appearanceFromSeed(hashStr('hyper_'+index))));if(_f412)visual.userData.g412={cm:_f412.cm,kg:_f412.kg,h:_f412.h,girth:+_f412.girth.toFixed(3)};visual.userData.alt431={h:declaredHeight,girth:+((_ap240&&_ap240.girth)||1).toFixed(3),eroe:index===0};_chi240(visual,old.proc,old._isRef?'arbitro':(index===0?'eroe':(old._team||'home')));_applyHyperBuild(visual,_ap240);_applyHyperKit(visual,old._kit||_homeKit,_ap240,old.proc&&old.proc._num);_applyCgtraderNativeHair(visual,_ap240);}
+          {const _ap240=_corp412(old.proc,_aspetto240(old.proc,old._appearance||appearanceFromSeed(hashStr('hyper_'+index))));if(_f412)visual.userData.g412={cm:_f412.cm,kg:_f412.kg,h:_f412.h,girth:+_f412.girth.toFixed(3)};visual.userData.alt431={h:declaredHeight,girth:+((_ap240&&_ap240.girth)||1).toFixed(3),eroe:index===0};_chi240(visual,old.proc,old._isRef?'arbitro':(index===0?'eroe':(old._team||'home')));_applyHyperBuild(visual,_ap240);_applyHyperKit(visual,old._kit||_homeKit,_ap240,old.proc&&old.proc._num);_fango866(visual,old.proc);/* [giro 866] */_applyCgtraderNativeHair(visual,_ap240);}
           const mx=new THREE.AnimationMixer(visual),idle=mx.clipAction(_clip('idle')),run=mx.clipAction(_clip('jog'));
           idle.play();run.play();run.weight=0;mx.setTime(((old.proc._sd||index)%1)*0.8);
           const findBone=(pattern)=>{let result=null;visual.traverse(o=>{if(!result&&o.isBone&&pattern.test(o.name||''))result=o;});return result;};
@@ -3134,7 +3239,7 @@ function ThreeMatchView(props){
             const rawBounds=new THREE.Box3().setFromObject(visual),meshHeight=Math.max(0.1,rawBounds.max.y-rawBounds.min.y),skeletonMeasure=_skeletonWorldHeight(visual),rawHeight=skeletonMeasure.height>0.5?skeletonMeasure.height:meshHeight;visual.scale.setScalar(_scalaCorpo21()*((host._h||1.8)/rawHeight));visual.updateMatrixWorld(true);
             const groundBounds=new THREE.Box3().setFromObject(visual);visual.position.y-=groundBounds.min.y;visual.updateMatrixWorld(true);
             visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=isDesktop;}});
-            const appearance=_corp412(host.proc,_aspetto240(host.proc,host._appearance||appearanceFromSeed(hashStr('hyper_'+index))));{const _f412=_fig412(host.proc);if(_f412)visual.userData.g412={cm:_f412.cm,kg:_f412.kg,h:_f412.h,girth:+_f412.girth.toFixed(3)};visual.userData.alt431={h:host._h||1.8,girth:+((appearance&&appearance.girth)||1).toFixed(3),eroe:index===0};}_chi240(visual,host.proc,host._isRef?'arbitro':(host._isHero?'eroe':(host._team||'home')));_applyHyperBuild(visual,appearance);_applyHyperKit(visual,host._kit||_homeKit,appearance,host.proc&&host.proc._num);_applyCgtraderNativeHair(visual,appearance);
+            const appearance=_corp412(host.proc,_aspetto240(host.proc,host._appearance||appearanceFromSeed(hashStr('hyper_'+index))));{const _f412=_fig412(host.proc);if(_f412)visual.userData.g412={cm:_f412.cm,kg:_f412.kg,h:_f412.h,girth:+_f412.girth.toFixed(3)};visual.userData.alt431={h:host._h||1.8,girth:+((appearance&&appearance.girth)||1).toFixed(3),eroe:index===0};}_chi240(visual,host.proc,host._isRef?'arbitro':(host._isHero?'eroe':(host._team||'home')));_applyHyperBuild(visual,appearance);_applyHyperKit(visual,host._kit||_homeKit,appearance,host.proc&&host.proc._num);_fango866(visual,host.proc);/* [giro 866] */_applyCgtraderNativeHair(visual,appearance);
             const mx=new THREE.AnimationMixer(visual),idle=mx.clipAction(_clip('idle')),run=mx.clipAction(_clip('jog'));idle.play();run.play();run.weight=0;mx.setTime(((host.proc._sd||index)%1)*0.8);
             const findBone=(pattern)=>{let result=null;visual.traverse(o=>{if(!result&&o.isBone&&pattern.test(o.name||''))result=o;});return result;};
             const state={root:host.root,visualRoot:visual,mx,idle,run,proc:host.proc,_cgLod:avatarPkg._cgLod||null,spine:findBone(/spine_03|spine_02|spine_01/i),_handL:findBone(/^(?:hand\.l_|hand_l$)/i),_handR:findBone(/^(?:hand\.r_|hand_r$)/i),_footL:findBone(/^(?:foot\.l_|foot_l)$/i),_ballL:findBone(/^(?:ball\.l_|ball_l)$/i),_footR:findBone(/^(?:foot\.r_|foot_r)$/i),_ballR:findBone(/^(?:ball\.r_|ball_r)$/i)};
@@ -16712,7 +16817,7 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
       }catch(_e548){}}
       sr.current._sc548r=null;
       if(sr.current._cut204!=null&&now-sr.current._cut204<300)renderer.clear();/* [giro 204] lo stacco della premiazione: 0,3 s di nero (il colore di sfondo e' quasi nero) */
-      else if(!(typeof window!=='undefined'&&window.__CPM_ATT196===true&&!window.__CPM_NO_G196)){if(sr.current._noDis219)sr.current._noDis219=0;else if(!_pend219()){renderer.render(scene,camera);_vp469.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_vpOk469=true;/* [giro 469] la camera DISEGNATA, per il ritmo del mixer */}/* [giro 219] un tocco in coda passa prima del disegno */}/* [giro 196 PO-449] durante l'attesa dei corpi non si disegna: nessun fotogramma con corpi di riserva o in T-pose, nemmeno prima che la schermata opaca arrivi a schermo */
+      else if(!(typeof window!=='undefined'&&window.__CPM_ATT196===true&&!window.__CPM_NO_G196)){if(sr.current._noDis219)sr.current._noDis219=0;else if(!_pend219()){try{_segni866();}catch(_e866){}renderer.render(scene,camera);_vp469.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_vpOk469=true;/* [giro 469] la camera DISEGNATA, per il ritmo del mixer */}/* [giro 219] un tocco in coda passa prima del disegno */}/* [giro 196 PO-449] durante l'attesa dei corpi non si disegna: nessun fotogramma con corpi di riserva o in T-pose, nemmeno prima che la schermata opaca arrivi a schermo */
       /* [giro 710 PO-922, solo sonde: window.__CPM_REC710] TESTIMONE DELLA PARATA SUL TIRO DEL COMPAGNO. Sul fotogramma DISEGNATO (dopo
          il render, prima di togliere la scossa) annota, dall'istante in cui parte il tiro del compagno (post-arco assist_shot) fino a 8 s di parete (il banco gira a pochi fotogrammi al secondo)
          dopo: tempo di scena, tipo e avanzamento del post-arco, gesto del portiere avversario e suo tempo, distanza pallone-portiere,
