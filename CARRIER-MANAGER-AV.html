@@ -11465,14 +11465,16 @@ function generateTeamRoster(club,season){
   const firstPool=seededShuffle([...names.first],base);
   const lastPool=seededShuffle([...names.last],base^0x9E3779B9);
   const ss=Math.max(1,season||1),_TEN=7;/* anni medi di permanenza in uno slot */
-  const _usati49=new Set();/* [7.999.49 parte A] lo slot i e lo slot i+13 di generazioni diverse pescavano lo STESSO indice del pool:
+  const _usati49=new Set();
+  if(_PART878.length&&!_no878()){for(const r of _PART878)if(r&&r.nome&&r.cl===(club&&club.id)&&ss>=r.s)_usati49.add(r.nome);}/* [giro 878] il ceduto non rientra da un altro slot (il pool dei nomi gira di 13 per generazione) *//* [7.999.49 parte A] lo slot i e lo slot i+13 di generazioni diverse pescavano lo STESSO indice del pool:
      nella rosa del Club comparivano due «Sergio Monti» con ruoli diversi. Un nome gia' usato scala al cognome successivo (deterministico). */
   /* [giro 112b] i ruoli dei titolari seguono il modulo del club (rosso __CPM_NO_G112: i ruoli 4-3-3 di sempre, senza linee) */
   const _mod112=_no112()?null:moduliTab112()[moduloClub(club)];
   return roles.map((role0,i)=>{
     const _q112=(_mod112&&i>=1&&i<=10)?_mod112[i-1]:null;const role=_q112?_q112.ro:role0;
     const _ph=Math.abs(hashStr((club?.id||"x")+"_ph_"+i))%_TEN;// fase d'ingaggio dello slot (sfalsa i rinnovi)
-    const _gen=Math.floor((ss+_ph)/_TEN);// "generazione" del titolare dello slot: cambia solo ogni ~7 stagioni
+    let _gen=Math.floor((ss+_ph)/_TEN);// "generazione" del titolare dello slot: cambia solo ogni ~7 stagioni
+    {const _r878=_dep878(club,i,ss);if(_r878&&_gen===Math.floor((_r878.s+_ph)/_TEN))_gen+=1;}/* [giro 878] il senatore ceduto a gennaio: il suo slot passa in anticipo al titolare della generazione dopo */
     const _off=_gen*13;// offset nel pool → nome diverso SOLO quando cambia la generazione (mercato), altrimenti stabile
     const _fn=firstPool[(i+_off)%firstPool.length];let _ln=lastPool[(i+_off)%lastPool.length];
     if(typeof _CR_FULLNAMES!=="undefined"&&_CR_FULLNAMES.has((_fn+" "+_ln).toLowerCase()))_ln=lastPool[(i+_off+7)%lastPool.length];// [5.96.0 CR-1] mai un nome+cognome di calciatore reale in rosa
@@ -11494,7 +11496,9 @@ function _no871(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G871
    nella stessa decina per tutte le stagioni di un club (misurato: FC Merseyside 38-63 dalla 2a alla 14a, la storia non partiva mai) */
 function _mix871(x){x=(x>>>0);x^=x>>>16;x=Math.imul(x,0x7feb352d);x^=x>>>15;x=Math.imul(x,0x846ca68b);x^=x>>>16;return x>>>0;}
 function seme871(club,season){const h=_mix871(hashStr(((club&&club.id)||"x")+"|spogliatoio871|"+(season||1)));return{on:h%100<34,week:5+(h>>>8)%9};}
-function anniClub871(club,season,i){const ss=Math.max(1,season||1);const ph=Math.abs(hashStr((club?.id||"x")+"_ph_"+i))%7;return ((ss+ph)%7)+1;}
+function anniClub871(club,season,i){const ss=Math.max(1,season||1);const ph=Math.abs(hashStr((club?.id||"x")+"_ph_"+i))%7;
+  {const r=_dep878(club,i,ss);if(r){const g=Math.floor((ss+ph)/7),g0=Math.floor((r.s+ph)/7);if(g<=g0+1)return ss-r.s+1;}}/* [giro 878] chi e' arrivato al posto del ceduto conta dalla stagione della cessione */
+  return ((ss+ph)%7)+1;}
 function senatori871(club,season){try{
   const ros=generateTeamRoster(club||{},season||1)||[];const out=[];
   for(let i=1;i<=10&&i<ros.length;i++){const r=ros[i];if(!r||!r.name)continue;out.push({nome:r.name,ruolo:r.role||"Titolare",anni:anniClub871(club,season,i),slot:i,t:Math.abs(hashStr((club?.id||"x")+"|sen871|"+r.name))});}
@@ -11507,11 +11511,47 @@ function spogliatoio871(p){try{
   const temi=[];if(!ha("rig"))temi.push("rigori");if(!p.isCaptain)temi.push("fascia");if(!ha("piaz"))temi.push("punizioni");
   if(!temi.length)return null;
   const h=_mix871(hashStr(((p.club&&p.club.id)||"x")+"|tema871|"+sn));
-  return{a:S[0].nome,ra:S[0].ruolo,ya:S[0].anni,b:S[1].nome,rb:S[1].ruolo,yb:S[1].anni,tema:temi[h%temi.length]};}catch(_e){return null;}}
+  return{cl:p.club.id/* [giro 878] il club dello scontro: a gennaio la cessione vale solo li' */,a:S[0].nome,ra:S[0].ruolo,ya:S[0].anni,b:S[1].nome,rb:S[1].ruolo,yb:S[1].anni,tema:temi[h%temi.length]};}catch(_e){return null;}}
 /* chi esce sconfitto dallo scontro (per il pezzo 2: a gennaio puo' chiedere la cessione). Deriva SOLO da dati salvati (d + scelte):
    hai preso posizione E hai parlato davanti a tutti → vince chi hai sostenuto; altrimenti il mister decide per anzianita' (vince a). */
 function perdente871(d,ch){try{if(!d||!ch||ch.length<3)return null;const side=ch[0]==="a"||ch[0]==="b"?ch[0]:null;
   const vince=(side&&ch[2]==="parlo")?side:"a";return vince==="a"?d.b:d.a;}catch(_e){return null;}}
+/* [giro 878 · PO-1004 «Lo spogliatoio diviso», pezzo 2] A GENNAIO IL SENATORE SCONFITTO CHIEDE LA CESSIONE E LASCIA IL CLUB.
+   Nella finestra invernale (W19-23, la stessa del mercato) della stagione dello scontro, se la storia e' chiusa e il giocatore e'
+   ancora in quel club, il perdente (perdente871) chiede la cessione: un episodio solo, due modi di salutarlo, effetto sull'intesa.
+   La cessione resta nei dati: p.sagas.senatore878.d = {L,slot,cl,s,dest} (campo pigro, nessun bump di SAVE_VERSION). Da li' la
+   rosa (generateTeamRoster) toglie il ceduto dallo slot a partire da quella stagione: il posto passa in anticipo al titolare della
+   generazione successiva, che conta i suoi anni dalla stagione della cessione e resta fino al cambio naturale dopo.
+   La rosa resta una funzione pura dei dati: il registro _PART878 lo riempie CareerApp a ogni disegno dal salvataggio (partenze878).
+   Rosso window.__CPM_NO_G878: niente episodio, niente cessione, rosa di prima. */
+function _no878(){try{return typeof window!=='undefined'&&!!window.__CPM_NO_G878;}catch(_e){return false;}}
+var _PART878=[];
+function partenzeSet878(L){_PART878=Array.isArray(L)?L:[];}
+function _dep878(club,i,ss){if(!_PART878.length||_no878())return null;const id=club&&club.id;if(!id)return null;
+  for(const r of _PART878){if(r&&r.cl===id&&r.slot===i&&ss>=r.s)return r;}return null;}
+function partenze878(p){try{const S=p&&p.sagas&&p.sagas.senatore878;if(!S||!S.done||!S.d||!S.d.cl||!(S.d.slot>=1))return[];
+  return[{cl:S.d.cl,slot:S.d.slot,s:S.d.s||S.s||1,nome:S.d.L}];}catch(_e){return[];}}
+function senatore878(p){try{
+  if(_no878()||!p||!p.club||!p.club.id)return null;if((p.proStatus||"u18")!=="pro"||p.loan)return null;
+  const wk=p.week||1,sn=p.season||1;if(wk<19||wk>23)return null;     /* la finestra di gennaio, la stessa del mercato */
+  const S=(p.sagas||{}).spogliatoio;if(!S||!S.done||S.s!==sn||!S.d)return null;
+  if(S.d.cl&&S.d.cl!==p.club.id)return null;                          /* hai cambiato club: lo scontro e' rimasto di la' */
+  const ch=S.ch||[],L=perdente871(S.d,ch);if(!L)return null;
+  const ros=generateTeamRoster(p.club,sn)||[];let slot=-1;for(let i=1;i<=10&&i<ros.length;i++)if(ros[i]&&ros[i].name===L){slot=i;break;}
+  if(slot<1)return null;
+  const isA=L===S.d.a,W=isA?S.d.b:S.d.a;const side=ch[0]==="a"?S.d.a:ch[0]==="b"?S.d.b:null;
+  const pr=p.club.p||70,h=_mix871(hashStr(p.club.id+"|"+L+"|dest878|"+sn));
+  const pool=(typeof CLUBS!=="undefined"?CLUBS:[]).filter(c=>c&&c.id&&c.id!==p.club.id&&!c.isU18);
+  const vic=pool.filter(c=>Math.abs((c.p||70)-pr)<=12);const P=vic.length?vic:pool;const dest=P.length?P[h%P.length]:null;
+  return{L,W,ruolo:isA?S.d.ra:S.d.rb,anni:isA?S.d.ya:S.d.yb,slot,cl:p.club.id,s:sn,dest:dest?dest.n:"un club estero",
+    tema:S.d.tema,mio:side?(side===L?"perdente":"vincente"):"medio"};}catch(_e){return null;}}
+/* effetto sull'intesa: la partenza chiude la spaccatura (+3 se stavi col vincitore, +2 se hai mediato), ma se stavi con lui
+   perdi il tuo alleato (-3 intesa, -2 morale); poi il modo di salutarlo (davanti a tutti +2 intesa +1 morale · in silenzio -1
+   intesa +1 fiducia). Somme dichiarate e misurate dal guardiano cessione-878. */
+function effetto878(q,d,k){const b=d.mio==="vincente"?3:d.mio==="medio"?2:-3;const sal=k==="saluto";
+  return{teamChemistry:clamp((q.teamChemistry||60)+b+(sal?2:-1),0,100),morale:clamp((q.morale||70)+(d.mio==="perdente"?-2:0)+(sal?1:0),0,100),
+    coachTrust:clamp((q.coachTrust||60)+(sal?0:1),0,100)};}
+if(typeof window!=='undefined'){try{window.__CPM_SENATORE878={dati:senatore878,partenze:partenze878,registra:partenzeSet878,effetto:effetto878,dep:_dep878};}catch(_e){}}
 if(typeof window!=='undefined'){try{window.__CPM_SPOGLIATOIO871={seme:seme871,senatori:senatori871,anni:anniClub871,dati:spogliatoio871,perdente:perdente871};}catch(_e){}}
 /* [giro 639 PO-823 · Antonio 05/12 «i numeri dei giocatori delle squadre devono essere personalizzati, non devono andare sempre
    dall'1 all'11»] MISURATO: formazioni (src/13 withNums), campo 2D (src/15, progressivo per squadra), pagelle (_uomo918: i+1),
@@ -66116,9 +66156,28 @@ const getThisWeekMatchday=()=>{
             :mio===L?`Hai scelto ${mio} e ${mio} ha perso. Lo spogliatoio si ricuce, ma per un po' sarai «quello che stava con lui».`
             :`Hai scelto ${mio} e ${mio} ha vinto. ${L} non ti saluta più come prima: lo si vedrà a gennaio.`;}}
      ]}]),
+    /* ── LA CESSIONE DEL SENATORE (giro 878 · PO-1004, pezzo 2) ─────────────────────────────────────────
+       A gennaio (W19-23, la finestra del mercato) il senatore che ha perso lo scontro chiede la cessione e se ne va
+       (senatore878 in src/09). Un episodio: lo saluti davanti a tutti o lo lasci andare in silenzio; effetto sull'intesa
+       (effetto878). Da li' la rosa non lo ha piu' (partenze878 → _PART878). Rosso window.__CPM_NO_G878. */
+    ...(_no878()?[]:[{id:"senatore878",lbl:"La cessione",e:"🧳",c1:"#1f140b",c2:"#3b2412",ac:"#fb923c",
+     trigger:(p)=>senatore878(p),
+     eps:[
+       {gap:0,t:(d)=>`${d.L} chiede la cessione`,
+        b:(p,d)=>{const k=d.tema==="rigori"?"il dischetto":d.tema==="fascia"?"la fascia":"le punizioni";
+          const an=d.anni>1?`Dopo ${d.anni} stagioni qui, la società lo accontenta`:"La società lo accontenta";
+          return `Si è aperto il mercato di gennaio e ${d.L} (${String(d.ruolo||"").toLowerCase()}) ha bussato alla porta del direttore: dopo lo scontro per ${k} con ${d.W} non si sente più a casa. ${an}: firma per ${d.dest}. Domattina passa dallo spogliatoio a prendere le sue cose.${d.mio==="perdente"?" Eri dalla sua parte: tutti si girano verso di te.":""}`;},
+        ch:[{l:`🤝 Lo saluti davanti a tutti`,k:"saluto",fx:(q,d)=>effetto878(q,d,"saluto")},
+            {l:"🚪 Lo lasci andare senza una parola",k:"silenzio",fx:(q,d)=>effetto878(q,d,"silenzio")}],
+        end:(p,d,ch)=>{const c=`Mercato di gennaio: ${d.L} ceduto, firma per ${d.dest}.`;
+          const g=d.mio==="perdente"?` Senza di lui il tuo gruppo resta senza guida, e lo spogliatoio te lo fa pesare.`
+            :d.mio==="vincente"?` Le due metà dello spogliatoio tornano a sedersi allo stesso tavolo.`:` La spaccatura si chiude: chi era con lui si avvicina al resto del gruppo.`;
+          return c+g+(ch[0]==="saluto"?` Gli hai stretto la mano davanti a tutti: un bel gesto, lo hanno visto.`:` Te ne sei rimasto in disparte: il mister ha apprezzato la discrezione.`);}}
+     ]}]),
   ];
   /* la saga VISIBILE questa settimana: quella gia' in corso col suo episodio maturo, altrimenti la
      prima che si accende dai fatti. Mai due insieme (budget d'attenzione della dashboard). */
+  try{partenzeSet878(partenze878(player));}catch(_e){}/* [giro 878] la rosa del club sa del senatore ceduto (dato del salvataggio), a ogni disegno */
   const sagaView=(p)=>{try{
     if((p.proStatus||"u18")!=="pro")return null;
     const sn=p.season||1,wk=p.week||1;
