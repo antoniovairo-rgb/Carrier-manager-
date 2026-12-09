@@ -2505,3 +2505,6 @@ Antonio, nella chat di progetto: «ora porta e termine i lavori in corso e dimez
 
 ### 09/12 10:57 (ora di Roma) — ancora più piano: dopo la 7.999.280 ci si ferma fino a lunedì
 Antonio, nella chat di progetto: «Stiamo andando ancora troppo veloci, di questo passo domani finiamo i token / crediti». Si porta fuori la 7.999.280 e poi ci si ferma: niente 7.999.281, niente trenini, niente controlli periodici. I rami pronti restano dove sono fino a lunedì, salvo nuova decisione di Antonio.
+
+### 09/12 13:49 e 18:59 (ora di Roma) — la 7.999.281 esce oggi, senza i giri con un rosso vero
+Sulla scheda «Faccio la 7.999.281 adesso o la rimando a lunedì?» Antonio ha scelto «Farla adesso»; alle 16:29 «ok rilascia 281 e fermati fino a lunedì mattina»; alle 18:59 «Chiudi il prima possibile». Escono i rami pronti senza i giri 853, 859 e 881 (guardiani seguaci-853 e compito-881 rossi anche rifatti da soli); poi il treno si ferma fino a lunedì mattina.
