@@ -2687,6 +2687,14 @@ function staff553(casa,osp){try{if(typeof aspettoFigurina225!=='function'||typeo
     out[k]={chiave:ch,fg,ap,z,h:+(1.70+(hashStr('statura553/'+sl)%17)/100).toFixed(2)};});
   return Object.keys(out).length?out:null;}catch(_e){return null;}}
 function chiaveOspiti553(club){const c=club||{};return 'mister/'+(c.id||c.n||'ospiti');}
+/* [giro 860 · PO-1087] il padre del figlio d'arte in tribuna nel 3D: la sua figurina e' il volto che aveva da eroe (famiglia.padre.voltoEroe,
+   chiave «volto-N» di tipo «padre»); senza volto salvato (salvataggi vecchi) il primo candidato del suo aspetto, come per l'eroe (chiave
+   «avatar-N»). Statura dal seme del nome (1,74-1,86), come lo staff. Rosso __CPM_NO_G860 = nessun padre nel 3D. */
+function figurinaPadre860(pd){try{if(!pd||!pd.nome||(typeof window!=='undefined'&&window.__CPM_NO_G860)||typeof aspettoFigurina225!=='function')return null;
+  const v=pd.voltoEroe!=null&&isFinite(+pd.voltoEroe)?('volto-'+(+pd.voltoEroe)):null,ch=v||('avatar-'+(pd.avatarId|0)),tipo=v?'padre':'giocatore';
+  const fg=aspettoFigurina225(ch,tipo);if(!fg)return null;const sl=(typeof _slugVolto==='function')?_slugVolto(pd.nome):String(pd.nome);
+  const ap=Object.assign({},appearanceFromSeed(hashStr('padre860/'+sl)),fg.hair?{hair:fg.hair}:null,{_fig240:fg});
+  return {nome:pd.nome,chiave:ch,tipo,fg,ap,h:+(1.74+(hashStr('statura860/'+sl)%13)/100).toFixed(2)};}catch(_e){return null;}}
 function preparaTeste502(nomi){try{if(!_v502()||typeof window==='undefined'||window.__CPM_NO_PRE502||!_g470()||typeof THREE==='undefined'||typeof document==='undefined')return null;if(!_corpiCg502()||typeof _g240!=='function'||!_g240())return null;
   const P=_PRE502,L=[];(nomi||[]).forEach(x=>{if(x&&typeof x==='object'){if(x.n!=null&&x.file&&!L.some(y=>y&&typeof y==='object'&&y.n===x.n))L.push(x);return;}/* [giro 553] una figurina gia' risolta (lo staff della panchina: figurine «mister») */const s=String(x||'').trim();if(s&&L.indexOf(s)<0)L.push(s);});if(!L.length)return P;
   const testim=()=>{try{window.__CPM_PRE502={chiesti:P.chiesti,pronti:P.pronti,disco:P.disco,memoria:P.memoria,cotti:P.cotti,msDaInizio:P.t0?Math.round(_ora502()-P.t0):0,msTutte:P.tFine?Math.round(P.tFine-P.t0):null,avvio:Math.round(P.t0)};}catch(_e){}};
