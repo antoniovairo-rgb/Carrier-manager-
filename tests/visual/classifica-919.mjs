@@ -10,11 +10,17 @@
       c'entrano non cambiano; una partita di un'altra stagione, di un altro club o di un'altra settimana non tocca nulla.
    F) FLUSSO VERO: offerta di gennaio aperta col gancio setOffer e accettata con acceptTransfer (acceptOffer): calendario e
       classifica salvati dicono il risultato dell'esordio.
-   Braccio rosso: CPM_ROSSO919=1 accende __CPM_NO_G919 (= prima del giro) → il guardiano DEVE uscire 1.
+   [giro 925 · PO-1120] A) AVVERSARIO VERO, ramo del mondo: la partita giocata da convocato sta sulla riga dell'avversario del
+      CALENDARIO (quello affrontato davvero), non su quella dell'avversario del mondo di quella settimana; ogni squadra ha le stesse
+      partite giocate della lega senza convocazioni; l'avversario del mondo e quello che aveva giocato contro l'avversario vero
+      tengono i gol segnati (si riaccoppiano fra loro).
+   Braccio rosso: CPM_ROSSO919=1 accende __CPM_NO_G919 (= prima del giro 919) → il guardiano DEVE uscire 1.
+   Braccio rosso: CPM_ROSSO925=1 accende __CPM_NO_G925 (= giro 919) → il guardiano DEVE uscire 1 (blocco A).
    Uso: cd tests/visual && CPM_CHROME=/opt/pw-browsers/chromium node classifica-919.mjs */
 import { startServer, launchBrowser, installCdnRoutes } from './lib/harness.mjs';
 
 const ROSSO = process.env.CPM_ROSSO919 === '1';
+const ROSSO925 = process.env.CPM_ROSSO925 === '1';
 const fails = [], oks = [];
 const ok = (c, m) => { (c ? oks : fails).push(m); console.log((c ? '  ✓ ' : '  ✗ ') + m); };
 
@@ -38,7 +44,7 @@ async function apri(player) {
   const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
   await installCdnRoutes(page);
   const errors = []; page.on('pageerror', e => errors.push(String(e.message).slice(0, 200)));
-  await page.addInitScript(([pl, rosso]) => { window.__CPM_GLB = false; if (rosso) window.__CPM_NO_G919 = 1; if (!sessionStorage.getItem('g919')) { sessionStorage.setItem('g919', '1'); localStorage.setItem('cpm-v3', JSON.stringify({ phase: 'career', player: pl })); } }, [player, ROSSO]);
+  await page.addInitScript(([pl, rosso, rosso925]) => { window.__CPM_GLB = false; if (rosso) window.__CPM_NO_G919 = 1; if (rosso925) window.__CPM_NO_G925 = 1; if (!sessionStorage.getItem('g919')) { sessionStorage.setItem('g919', '1'); localStorage.setItem('cpm-v3', JSON.stringify({ phase: 'career', player: pl })); } }, [player, ROSSO, ROSSO925]);
   await page.goto(URL0, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 90000 });
   try { await page.getByText('CONTINUA', { exact: false }).first().click({ timeout: 8000 }); } catch (e) {}
@@ -83,6 +89,30 @@ try {
     const base = legaDopoTrasferimento212(b, madre, {});
     const L = legaDopoTrasferimento212(conPs, madre, {});
     out.mondo = G(L, madre, partite, base);
+    /* [giro 925] la riga dell'avversario vero = riga senza convocazioni - la sua partita del mondo di quella settimana + la partita vera */
+    {
+      const wk = b.week || 1; const tr = { id: madre.id, sett925: {} };
+      calcWorldStandings(madre.lg, b.season || 1, wk, {}, tr);
+      const pass = (base.newCalendarFull || []).filter(e => !e.type && e.week < wk).sort((x, y) => (x.matchday || 0) - (y.matchday || 0));
+      const K = ['played', 'wins', 'draws', 'losses', 'gf', 'ga', 'pts'];
+      const atteso = new Map((base.newStandings || []).map(r => [r.id, Object.fromEntries(K.map(k => [k, r[k] | 0]))]));
+      const mod = (id, f, s, k) => { const r = atteso.get(id); if (!r) return; r.played += k; r.gf += f * k; r.ga += s * k; if (f > s) { r.wins += k; r.pts += 3 * k; } else if (f === s) { r.draws += k; r.pts += k; } else r.losses += k; };
+      const casi = [];
+      for (const m of partite) {
+        const k = pass.findIndex(e => e.matchday === m.md); const rw = tr.ris[k]; const Bid = m.oppId;
+        const sw = tr.sett925[rw.g] || []; const bx = sw.find(x => x.h === Bid || x.a === Bid);
+        casi.push({ w: m.w, vero: Bid, mondo: rw.avv, diverso: rw.avv !== Bid });
+        /* togli le due partite del mondo e metti club-B (vero) e W-X (ognuno coi suoi gol segnati) */
+        mod(madre.id, rw.f, rw.s, -1); mod(madre.id, m.hs, m.as, 1);
+        if (rw.avv === Bid) { mod(Bid, rw.s, rw.f, -1); mod(Bid, m.as, m.hs, 1); continue; }
+        mod(rw.avv, rw.s, rw.f, -1); mod(Bid, m.as, m.hs, 1);
+        if (bx) { const X = bx.h === Bid ? bx.a : bx.h, bg = bx.h === Bid ? bx.hG : bx.aG, xg = bx.h === Bid ? bx.aG : bx.hG;
+          mod(Bid, bg, xg, -1); mod(X, xg, bg, -1); mod(rw.avv, rw.s, xg, 1); mod(X, xg, rw.s, 1); }
+      }
+      const diff = (L.newStandings || []).filter(r => { const a = atteso.get(r.id); return !a || K.some(k => (r[k] | 0) !== a[k]); }).map(r => r.n || r.id);
+      const giocate = (L.newStandings || []).every(r => { const b0 = (base.newStandings || []).find(x => x.id === r.id); return b0 && (b0.played | 0) === (r.played | 0); });
+      out.vero925 = { casi, diff, giocate };
+    }
     /* stessa cosa nel ramo del motore (giro 310): spengo il mondo con __CPM_NO_G633 */
     window.__CPM_NO_G633 = 1;
     const base310 = legaDopoTrasferimento212(b, madre, {});
@@ -111,8 +141,15 @@ try {
     ok(X.altre === true, `${nome}: le altre giornate passate non cambiano`);
     /* nel ramo del motore updateStandings rimescola gli accoppiamenti degli altri sull'ordine della classifica (che cambia col tuo
        risultato, come in una giornata vera): li' le altre righe possono cambiare e si dichiara soltanto */
-    if (X.mondo) ok(X.righeFerme != null && X.righeFerme <= 3, `${nome}: righe cambiate rispetto alla lega senza convocazioni ${X.righeFerme} (al massimo il club e i due avversari)`);
+    if (X.mondo) ok(X.righeFerme != null && X.righeFerme <= 1 + 3 * X.giornate.length, `${nome}: righe cambiate rispetto alla lega senza convocazioni ${X.righeFerme} (al massimo il club e, per giornata, avversario vero, avversario del mondo e chi aveva giocato contro l'avversario vero)`);
     else console.log(`  · ${nome}: righe cambiate rispetto alla lega senza convocazioni ${X.righeFerme} (dichiarato, non giudicato: accoppiamenti rimescolati sull'ordine)`);
+  }
+  {
+    const V = R.vero925;
+    console.log('  [925] avversario vero / del mondo: ' + JSON.stringify(V.casi));
+    ok(V.casi.some(c => c.diverso), `[925] almeno una giornata con l'avversario del mondo diverso da quello vero (${V.casi.filter(c => c.diverso).length}/${V.casi.length}): il caso e' esercitato`);
+    ok(V.diff.length === 0, `[925] ogni riga = lega senza convocazioni - partite del mondo sostituite + partita vera contro l'avversario del calendario (righe diverse: ${V.diff.length ? V.diff.join(', ') : 'nessuna'})`);
+    ok(V.giocate, `[925] ogni squadra ha le stesse partite giocate della lega senza convocazioni`);
   }
   ok(R.estranee.every(Boolean), `partite di un'altra stagione o di settimane non ancora passate non toccano nulla (${R.estranee.join(',')})`);
   ok(R.altroClub, 'un salto in un altro club non legge le partite del club madre');
@@ -162,6 +199,6 @@ try {
   }
 } catch (e) { ok(false, 'eccezione: ' + (e && e.message)); }
 await browser.close(); srv.close();
-console.log(`\n${fails.length ? '❌ ROSSO' : '✅ VERDE'} classifica-919${ROSSO ? ' (braccio rosso __CPM_NO_G919)' : ''}: ${oks.length} ok · ${fails.length} ko`);
+console.log(`\n${fails.length ? '❌ ROSSO' : '✅ VERDE'} classifica-919${ROSSO ? ' (braccio rosso __CPM_NO_G919)' : ''}${ROSSO925 ? ' (braccio rosso __CPM_NO_G925)' : ''}: ${oks.length} ok · ${fails.length} ko`);
 if (fails.length) { console.log('  falliti: ' + fails.join(' | ')); process.exit(1); }
 process.exit(0);

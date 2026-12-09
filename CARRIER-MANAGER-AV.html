@@ -12807,7 +12807,7 @@ function legaDopoTrasferimento212(p,club,ov){
      Classifica) e le giornate passate del calendario del club portano i SUOI gol giornata per giornata (stessa somma della sua riga;
      gli avversari del calendario restano quelli del calendario). Anteprima e firma passano entrambe da qui (PO-212). Rosso __CPM_NO_G633. */
   const _lgMio633=p.club?(((ov||{})[p.club.id])||p.club.lg):null;
-  const _tr633={id:newClub.id};
+  const _tr633={id:newClub.id,sett925:{}};
   const _mondo633=(!_no633()&&lc.length>=4&&lcs===lc&&_lgEffAT!==_lgMio633&&typeof calcWorldStandings==='function')?calcWorldStandings(_lgEffAT,p.season||1,currentWeek,ov||{},_tr633):null;
   const _pass633=newCalendarFull.filter(e=>!e.type&&e.week<currentWeek).sort((x,y)=>(x.matchday||0)-(y.matchday||0));
   if(_mondo633&&_mondo633.length===lcs.length&&_tr633.ris&&_tr633.ris.length===_pass633.length){
@@ -12815,13 +12815,28 @@ function legaDopoTrasferimento212(p,club,ov){
     /* [giro 919] la giornata giocata da convocato sostituisce la partita che il mondo aveva giocato quella giornata: si toglie il
        risultato del mondo e si mette quello vero, sulla riga del club e su quella dell'avversario del mondo (la classifica resta in
        pari e ogni squadra ha le stesse partite giocate di prima; STAB-12: si riconcilia, non si azzera). */
-    const _adj919=[];_pass633.forEach((e,k)=>{const v=_conv919[e.matchday];if(!v)return;const r=_tr633.ris[k];_adj919.push({id:newClub.id,f0:r.f,s0:r.s,f1:v.homeScore,s1:v.awayScore},{id:r.avv,f0:r.s,s0:r.f,f1:v.awayScore,s1:v.homeScore});_R633[e.matchday]=v;});
+    /* [giro 925 · PO-1120] IL RISULTATO VA SULLA RIGA DELL'AVVERSARIO VERO. Il giro 919 lo metteva sulla riga dell'avversario del mondo (W)
+       di quella giornata: la riga dell'avversario affrontato davvero (B, quello del calendario) non conteneva la partita. Ora quella
+       settimana del mondo si riaccoppia: le partite club-W e B-X diventano club-B (il risultato vero) e W-X, dove W e X tengono i gol
+       che avevano segnato (W segna i gol che aveva segnato al club, X quelli che aveva segnato a B). Ogni squadra resta con le stesse
+       partite giocate e la classifica in pari (gol fatti = gol subiti; STAB-12: si riconcilia, non si azzera). Se B quella settimana
+       riposava (lega dispari), riposa W al suo posto. Se W e' gia' B, come il 919. Rosso __CPM_NO_G925 = giro 919. */
+    const _no925=typeof window!=='undefined'&&!!window.__CPM_NO_G925;
+    const _adj919=[];_pass633.forEach((e,k)=>{const v=_conv919[e.matchday];if(!v)return;const r=_tr633.ris[k];
+      const B=e.opponentId;const _sw=(_tr633.sett925||{})[r.g]||[];
+      const _bx=(_no925||r.avv===B||!lcs.some(c=>c.id===B))?null:_sw.find(m=>m.h===B||m.a===B);
+      if(_no925||r.avv===B||!lcs.some(c=>c.id===B)){_adj919.push({id:newClub.id,f0:r.f,s0:r.s,f1:v.homeScore,s1:v.awayScore},{id:r.avv,f0:r.s,s0:r.f,f1:v.awayScore,s1:v.homeScore});}
+      else if(_bx){const X=_bx.h===B?_bx.a:_bx.h;const bg=_bx.h===B?_bx.hG:_bx.aG,xg=_bx.h===B?_bx.aG:_bx.hG;
+        _adj919.push({id:newClub.id,f0:r.f,s0:r.s,f1:v.homeScore,s1:v.awayScore},{id:B,f0:bg,s0:xg,f1:v.awayScore,s1:v.homeScore},
+          {id:r.avv,f0:r.s,s0:r.f,f1:r.s,s1:xg},{id:X,f0:xg,s0:bg,f1:xg,s1:r.s});}
+      else{_adj919.push({id:newClub.id,f0:r.f,s0:r.s,f1:v.homeScore,s1:v.awayScore},{id:B,f0:null,s0:null,f1:v.awayScore,s1:v.homeScore},{id:r.avv,f0:r.s,s0:r.f,f1:null,s1:null});}
+      _R633[e.matchday]=v;});
     const _cal633=newCalendarFull.map(e=>(e.week>=currentWeek||e.type||!_R633[e.matchday])?e:{...e,played:true,result:{..._R633[e.matchday],simulated:true}});
     const _byId=new Map(_mondo633.map(r=>[r.id,r]));
     const _st633=lcs.map(c=>{const r=_byId.get(c.id);return{...c,played:r.played,wins:r.wins,draws:r.draws,losses:r.losses,gf:r.gf,ga:r.ga,gd:r.gd,pts:r.pts};});
     for(const a of _adj919){const row=_st633.find(r=>r.id===a.id);if(!row)continue;
       const esito=(f,s,k)=>{if(f>s){row.wins+=k;row.pts+=3*k;}else if(f===s){row.draws+=k;row.pts+=k;}else row.losses+=k;};
-      esito(a.f0,a.s0,-1);esito(a.f1,a.s1,1);row.gf+=a.f1-a.f0;row.ga+=a.s1-a.s0;row.gd=row.gf-row.ga;}
+      if(a.f0!=null){esito(a.f0,a.s0,-1);row.gf-=a.f0;row.ga-=a.s0;row.played--;}if(a.f1!=null){esito(a.f1,a.s1,1);row.gf+=a.f1;row.ga+=a.s1;row.played++;}row.gd=row.gf-row.ga;}
     try{if(typeof window!=='undefined')window.__CPM_G633={lega:_lgEffAT,giornate:_pass633.length,fonte:'mondo'};}catch(_e){}
     return{lgEff:_lgEffAT,newClub,lcs,seed,newCalendarFull,newCalendar:_cal633,newStandings:ordinaClassifica259(_st633,(a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf),pastR:_R633,mondo633:true};
   }
@@ -12927,6 +12942,7 @@ function calcWorldStandings(lg,season,currentWeek,overrides,traccia){
       h.played++;a.played++;h.gf+=hG;h.ga+=aG;h.gd=h.gf-h.ga;
       a.gf+=aG;a.ga+=hG;a.gd=a.gf-a.ga;
       if(_tr633){if(h.id===traccia.id)_tr633.push({g:w,f:hG,s:aG,casa:true,avv:a.id});else if(a.id===traccia.id)_tr633.push({g:w,f:aG,s:hG,casa:false,avv:h.id});}
+      if(_tr633&&traccia.sett925)(traccia.sett925[w]=traccia.sett925[w]||[]).push({h:h.id,a:a.id,hG,aG});/* [giro 925] tutte le partite della settimana */
       if(hG>aG){h.wins++;h.pts+=3;a.losses++;}
       else if(hG<aG){a.wins++;a.pts+=3;h.losses++;}
       else{h.draws++;h.pts++;a.draws++;a.pts++;}
