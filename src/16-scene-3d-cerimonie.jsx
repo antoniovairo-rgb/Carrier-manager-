@@ -6530,18 +6530,55 @@ function datiSconfitta879(player,rosa,d,voto,season,week){const io=String((playe
   const R=(rosa||[]).filter(x=>x&&x.name&&x.name!==io);if(!cap||cap===io||!R.some(x=>x.name===cap))cap=(R.find(x=>!/portiere/i.test(x.role||""))||R[0]||{}).name||"Il capitano";
   const ce=R.find(x=>x.name===cap)||{};const h=Math.abs(hashStr(io+"|879|"+(season||1)+"|"+(week||1)+"|"+d.io+"-"+d.lo));
   return {io:d.io,lo:d.lo,eroeCap,capNome:cap,capNum:ce.num!=null?ce.num:null,capRuolo:eroeCap?"Vice capitano":"Capitano",frase:CAP879[h%CAP879.length],parole:PAROLE879[(h>>>4)%PAROLE879.length],voto:+voto||0};}
+/* [giro 882 · PO-1009 «La festa nello spogliatoio» — idea accettata da Antonio l'08/12 «Sì, in coda», completa]
+   Dopo una VITTORIA GIOCATA in coppa (Coppa Nazionale, coppe europee) o in un derby di campionato, solo da professionista, la stessa
+   stanza del giro 854 (Spogliatoio854 con la prop `festa`), 7,8 s: musica (AudioMgr.festa882, brano CC0 «429-b-elettronica»), i
+   compagni in piedi che ballano · gavettone (secchio e acqua) al protagonista del gol decisivo · il mister che ride · lo scatto che
+   finisce nel diario (voce «festa882» con una foto piccola, al massimo 4 foto tenute). Gol decisivo = il gol che ha messo avanti la tua
+   squadra per sempre (il gol numero «gol avversari + 1» dei tuoi, dai MOMENTI CHIAVE della partita). Le partite simulate non passano
+   da LiveMatch: nessuna scena. Sotto ?cpmtest=1 spenta salvo window.__CPM_FESTA882. Rosso window.__CPM_NO_G882 = nessuna scena,
+   nessuna voce nel diario, nessuna musica (come prima). Guardiano npm run festa-882. */
+function _g882(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G882);}catch(_e){return true;}}
+function contaFesta882(o){try{if(!_g882())return null;o=o||{};const p=o.player||{},r=o.result||{},cx=o.context||"career";
+  if((p.proStatus||"u18")!=="pro")return null;const casa=r.isHome!==false,io=(casa?r.homeScore:r.awayScore)|0,lo=(casa?r.awayScore:r.homeScore)|0;if(!(io>lo))return null;
+  let d=null;try{if(typeof isDerby==='function'&&p.club&&o.oppId)d=isDerby(p.club.id,o.oppId)||null;}catch(_e){}
+  if(cx==="cup"||cx==="euro_group"||cx==="euro_ko")return {io,lo,tipo:"coppa",coppa:cx==="cup"?"Coppa":"Coppa europea",derby:d?(d.name||"Derby"):null};
+  if(cx==="career"&&d)return {io,lo,tipo:"derby",coppa:null,derby:d.name||"Derby"};return null;}catch(_e){return null;}}
+const TEMPI882={gav:2.4,acqua:3.2,mister:4.9,foto:6.3,nero:7.1,fine:7.8};/* 7,8 s */
+const C882={x:0,z:-1.15},SEC882={x:-0.04,z:-1.56},MIS882={x:-2.6,z:0.7},CAMM882={x:-1.5,y:1.55,z:1.9},ANELLO882=[[-2.1,-1.6],[-1.4,-0.25],[1.4,-0.25],[2.1,-1.6],[-0.8,-0.45]];/* il marcatore al centro, chi porta il secchio dietro di lui, il mister di lato */
+const DANZE882=['rohr-swaying-arms','rohr-hands-up-swaying','rohr-clapping-hands-up','rohr-fist-up-cheering'];
+const RISATE882=["Bagnato fradicio! Te lo sei meritato.","Il secchio stasera lo pago io!","Ragazzi, questa ve la siete guadagnata tutta.","Asciugati, campione: domani si lavora!","Non ditelo al presidente, ma stasera si fa festa!"];
+/* il gol decisivo dai momenti chiave: tuoi = player_goal (tu) · goal (compagno, «Gol di X») · player_assist (compagno servito da te, «per X») */
+function golDecisivo882(ev,io,lo){try{const n=(ev||[]).filter(e=>e&&(e.type==="player_goal"||e.type==="goal"||e.type==="player_assist"));if(!n.length)return null;
+  const e=n[Math.min(lo|0,n.length-1)];let nome=null;if(e.type==="goal")nome=String(e.txt||"").replace(/^\s*⚽\s*Gol di\s*/i,"").trim()||null;
+  else if(e.type==="player_assist"){const m=/per\s+(.+?)\s+al\s+\d+/i.exec(String(e.txt||""));nome=m?m[1].trim():null;}
+  return {eroe:e.type==="player_goal",nome,min:e.min|0,quanti:n.length,coerente:n.length===(io|0)};}catch(_e){return null;}}
+function datiFesta882(player,rosa,d,ev,misterNome,season,week,avv){const io=String((player&&player.name)||"");const g=golDecisivo882(ev,d.io,d.lo)||{eroe:false,nome:null,min:0};
+  const R=(rosa||[]).filter(x=>x&&x.name&&x.name!==io);const low=s=>String(s||"").toLowerCase().trim();
+  let marc=null;if(!g.eroe&&g.nome){const k=low(g.nome);marc=R.find(x=>low(x.name)===k)||R.find(x=>low(x.name).endsWith(" "+k))||null;}
+  const marcEroe=!!g.eroe;/* un compagno che la rosa non riconosce (la cronaca dice «un compagno»): il secchio va a un compagno senza nome, mai a te */
+  const h=Math.abs(hashStr(io+"|882|"+(season||1)+"|"+(week||1)+"|"+d.io+"-"+d.lo));
+  const et=d.tipo==="coppa"?(d.derby?d.coppa+" · "+d.derby:d.coppa):d.derby;
+  return {io:d.io,lo:d.lo,tipo:d.tipo,etichetta:et||"Vittoria",marcEroe,marcNome:marcEroe?io:(marc?marc.name:null),marcNum:marcEroe?null:(marc&&marc.num!=null?marc.num:null),marcInRosa:marcEroe||!!marc,
+    minuto:g.min||null,misterNome:misterNome||"Il mister",risata:RISATE882[h%RISATE882.length],avv:avv||"",seme:h};}
+function vocefesta882(p,f){const chi=f.marcEroe?"a te":f.marcNome?"a "+f.marcNome:"al marcatore";
+  return {season:(p&&p.season)||1,week:(p&&p.week)||1,type:"festa882",e:"🎉",headline:"Festa nello spogliatoio",
+    body:`${f.etichetta}: vittoria ${f.io}-${f.lo}${f.avv?" contro "+f.avv:""}. Gavettone ${chi} per il gol decisivo${f.minuto?" al "+f.minuto+"'":""}, e ${f.misterNome} rideva.`,...(f.foto?{foto:f.foto}:{})};}
+/* le foto pesano nel salvataggio: restano solo sulle 4 feste piu' recenti (la voce resta, la foto no) */
+function capFoto882(a){try{if(!Array.isArray(a))return a;let n=0;const out=a.slice();for(let i=out.length-1;i>=0;i--){const e=out[i];if(e&&e.foto){n++;if(n>4){const c={...e};delete c.foto;out[i]=c;}}}return out;}catch(_e){return a;}}
 function _cognome854(n){const s=String(n||"").trim().split(/\s+/);return (s.length>1?s.slice(1).join(" "):s[0]||"").toUpperCase();}
-function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[],mister=null,tipo="derby",onFine=null,dopo=null}){
+function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[],mister=null,tipo="derby",onFine=null,dopo=null,festa=null}){
   const ref=React.useRef(null);const [beat,setBeat]=React.useState(0);const fineRef=React.useRef(false);const cbRef=React.useRef(onFine);cbRef.current=onFine;
-  const [scelta,setScelta]=React.useState(null);const sceltaRef=React.useRef(null);const D=_g879()?dopo:null;/* [giro 879] la scena dopo la sconfitta pesante */
+  const [scelta,setScelta]=React.useState(null);const sceltaRef=React.useRef(null);const D=_g879()?dopo:null;/* [giro 879] la scena dopo la sconfitta pesante */const F=(!D&&_g882())?festa:null;const fotoRef=React.useRef(null);const [foto882,setFoto882]=React.useState(null);/* [giro 882] la festa dopo la vittoria in coppa o nel derby */
   const stile=(mister&&mister.style)||"Bilanciato",frase=fraseMister854(stile,tipo),nomeMister=(mister&&mister.name)||"Il mister";
   const finisci=React.useCallback((come)=>{if(fineRef.current)return;fineRef.current=true;try{const w=window.__CPM_G854;if(w)w.fine={come,t:+((performance.now()-(w.t0||performance.now()))/1000).toFixed(2),pn:performance.now()};}catch(_e){}
-    try{if(cbRef.current)cbRef.current(come,sceltaRef.current||'taci');}catch(_e){}},[]);/* [giro 879] la scelta (Salta = silenzio) */
+    try{if(F)AudioMgr.festa882(false);}catch(_e){}try{if(cbRef.current)cbRef.current(come,sceltaRef.current||'taci',fotoRef.current);}catch(_e){}},[]);/* [giro 882] + la foto della festa *//* [giro 879] la scelta (Salta = silenzio) */
   const scegli879=(k)=>{if(sceltaRef.current||fineRef.current)return;sceltaRef.current=k;setScelta(k);try{const g=window.__CPM_G854;if(g){g.scelta=k;g.esito=esito879(k,D);g.tScelta=g.tScena;}}catch(_e){}};
   React.useEffect(()=>{
-    const host=ref.current;const G={tipo,dopo:!!D,stile,frase,pronta:false,corpi:0,figurine:0,maglie:[],targhe:[],beat:0,t0:performance.now(),tScena:0,eroe:[],piedi:{max:0,n:0},spalle:0,ceduti:0,errore:null,fine:null};
+    const host=ref.current;const G={tipo,dopo:!!D,festa:!!F,stile,frase,pronta:false,corpi:0,figurine:0,maglie:[],targhe:[],beat:0,t0:performance.now(),tScena:0,eroe:[],piedi:{max:0,n:0},spalle:0,ceduti:0,errore:null,fine:null};
     try{window.__CPM_G854=G;}catch(_e){}
-    let alive=true,raf=0,tPronta=-1;const tAvvio=performance.now();const c858=_g858(),TT=D?TEMPI879:(c858?TEMPI858:TEMPI854);/* [giro 858] *//* [giro 879] */
+    if(F){try{AudioMgr.festa882(true);G.musica=true;}catch(_e){G.musica=false;}}/* [giro 882] la musica della festa (si spegne a fine scena o all'uscita) */
+    let alive=true,raf=0,tPronta=-1;const tAvvio=performance.now();const c858=_g858(),TT=D?TEMPI879:F?TEMPI882:(c858?TEMPI858:TEMPI854);/* [giro 858] *//* [giro 879] */
     const ritmo=()=>{/* la cronologia: avanza anche senza 3D (WebGL assente: si resta sul fondo con la frase) */
       const now=performance.now();if(tPronta<0&&(G.pronta||now-tAvvio>5000))tPronta=now;let s=tPronta<0?-1:(now-tPronta)/1000;
       try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_FERMA854!=null&&s>+window.__CPM_FERMA854){s=+window.__CPM_FERMA854;tPronta=now-s*1000;}}catch(_e){}/* solo banco: la cronologia ferma a un secondo dato (foto) */G.tScena=+s.toFixed(2);
@@ -6549,6 +6586,8 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
         if(s>=TT.scelta&&!sceltaRef.current){s=TT.scelta;tPronta=now-s*1000;G.tScena=+s.toFixed(2);}
         const b=s<0?0:s<TT.cap?0:s<TT.scelta?1:!sceltaRef.current?2:s<TT.scelta+TT.risp?3:4;if(b!==G.beat){G.beat=b;setBeat(b);}
         if(sceltaRef.current&&s>=TT.scelta+TT.risp+TT.nero){if(!G.fineS)G.fineS=G.tScena;finisci('fine');}return s;}
+      if(F){/* [giro 882] 0 si balla · 1 il gavettone · 2 il mister ride · 3 la foto · 4 il nero */const b=s<0?0:s<TT.gav?0:s<TT.mister?1:s<TT.foto?2:s<TT.nero?3:4;if(!G.beats)G.beats=[0];if(b!==G.beat){G.beat=b;G.beats.push(b);setBeat(b);}/* testimone: la sequenza dei momenti (una sonda lenta non perde i brevi) */
+        if(s>=TT.fine){if(!G.fineS)G.fineS=G.tScena;finisci('fine');}return s;}
       const b=s<0?0:s<TT.mister?0:s<TT.eroe?1:s<TT.cammina?2:s<TT.uscita?3:4;/* [giro 858] 3 = la camminata al tunnel, 4 = il nero */if(b!==G.beat){G.beat=b;setBeat(b);}
       if(s>=TT.fine){if(!G.fineS)G.fineS=G.tScena;finisci('fine');}return s;};
     const T=(typeof THREE!=='undefined')?THREE:null;let renderer=null;
@@ -6641,14 +6680,35 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
         if(fg)G.figurine++;else{try{if(ap)cgCapelli142(av,ap);}catch(_e){}}
         if(mi&&av.userData.chi240)av.userData.chi240.tipo='mister';
         av.position.set(o.x,0,o.z);av.rotation.y=o.ry||0;scene.add(av);
-        const B={};av.traverse(x=>{if(x.isBone&&/^(foot_[lr]|pelvis|spine_01|neck_01|head)$/.test(x.name))B[x.name]=x;});
+        const B={};av.traverse(x=>{if(x.isBone&&/^(foot_[lr]|pelvis|spine_01|neck_01|head|hand_[lr])$/.test(x.name))B[x.name]=x;});/* [giro 882] + le mani (il secchio) */
         const u={av,mx:new T.AnimationMixer(av),cur:null,om:ombra(o.x,o.z+0.15),o,B,alt,suola:0.126*alt/1.8,base:null,chino:o.chino||0};uomini.push(u);return u;};
+      const fes882=()=>{/* [giro 882] tutti in piedi: il marcatore al centro, i compagni intorno che ballano, chi porta il secchio dietro di lui */
+        const cg=(compagni||[]).filter(c=>c&&c.name&&c.name!==heroName&&!(!F.marcEroe&&c.name===F.marcNome));const ry=(x,z)=>Math.atan2(C882.x-x,C882.z-z);
+        const balla=(u,i)=>{if(u)suona(u,DANZE882[i%DANZE882.length],{t:R(530+i)*2,vel:0.85+R(540+i)*0.3,sfuma:0});};
+        if(F.marcEroe){S.eroe=fai({eroe:true,slot:P_EROE,nome:heroName||null,num:heroNum||10,x:C882.x,z:C882.z,ry:0});S.marc=S.eroe;}
+        else{S.marc=fai({slot:88,nome:F.marcNome||null,num:F.marcNum,x:C882.x,z:C882.z,ry:0});S.eroe=fai({eroe:true,slot:P_EROE,nome:heroName||null,num:heroNum||10,x:ANELLO882[4][0],z:ANELLO882[4][1],ry:ry(ANELLO882[4][0],ANELLO882[4][1])});balla(S.eroe,1);}
+        if(S.marc)suona(S.marc,'rohr-fist-up-cheering',{t:R(550)*1.5,vel:0.9,sfuma:0});
+        const nb=F.marcEroe?5:4;let k=0;S.ballano=[];for(let i=0;i<nb;i++){const c=cg[k++];if(!c)break;const pz=ANELLO882[i];const u=fai({slot:i,nome:c.name,num:c.num,x:pz[0],z:pz[1],ry:ry(pz[0],pz[1])});if(u){balla(u,i);S.ballano.push(u);}}
+        {const c=cg[k++]||{name:"",num:null};S.secchio=fai({slot:99,nome:c.name||null,num:c.num,x:SEC882.x,z:SEC882.z,ry:0});balla(S.secchio,2);}
+        for(const u of uomini)u.casa={x:u.av.position.x,z:u.av.position.z};
+        /* il secchio (plastica azzurra con manico) e l'acqua (punti che cadono) */
+        const sg=new T.Group();const mS=new T.MeshStandardMaterial({color:0x2f7fd1,roughness:0.45,metalness:0.05,side:T.DoubleSide});
+        const corpo=new T.Mesh(new T.CylinderGeometry(0.17,0.13,0.28,18,1,true),mS);sg.add(corpo);const fon=new T.Mesh(new T.CircleGeometry(0.13,18),mS);fon.rotation.x=Math.PI/2;fon.position.y=-0.14;sg.add(fon);
+        const man=new T.Mesh(new T.TorusGeometry(0.16,0.008,6,20,Math.PI),new T.MeshStandardMaterial({color:0xd8dde4,metalness:0.6,roughness:0.3}));man.position.y=0.14;sg.add(man);
+        sg.scale.setScalar(1.6);sg.visible=false;scene.add(sg);S.sg=sg;/* un secchio grande: le mani della clip stanno a ~0,8 m, lo tengono per i fianchi */
+        const N=170,pos=new Float32Array(N*3),vel=new Float32Array(N*3);for(let i=0;i<N;i++){pos[3*i+1]=-10;}
+        const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));
+        const pts=new T.Points(geo,new T.PointsMaterial({color:0xd4ecff,size:0.075,sizeAttenuation:true,transparent:true,opacity:0.9,depthWrite:false,map:tela(32,32,g=>{const r=g.createRadialGradient(16,16,1,16,16,15);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(0.6,'rgba(220,240,255,0.8)');r.addColorStop(1,'rgba(220,240,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);})})/* gocce tonde, non quadrati */);pts.frustumCulled=false;scene.add(pts);
+        const poz=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshStandardMaterial({color:0x9cc6e6,roughness:0.08,metalness:0.2,transparent:true,opacity:0.35,depthWrite:false}));poz.rotation.x=-Math.PI/2;poz.position.set(C882.x,0.008,C882.z+0.1);poz.scale.setScalar(0.001);scene.add(poz);
+        S.acqua={N,pos,vel,geo,pts,poz,nate:0};G.gav={secchio:false,maniD:null,sopraTesta:null,gocce:0,sullaTesta:0,pozza:0,ride:0,deriva:0};};
+      if(F)fes882();else{
       SEDE.forEach((i,k)=>{const p=posti[i],ti=titolari[i];if(i===P_EROE)return;const chino=(D||k===1||k===4)?0.62:0;const ch858=c858?0.7:0.6;/* due compagni chini sugli scarpini *//* [giro 879] dopo la sconfitta tutti a testa bassa */
         const u=fai({slot:i,nome:ti.name||null,num:ti.num,x:p.x,z:-2.32,ry:(R(400+i)-0.5)*0.3,chino:chino?ch858:0});
         if(u)suona(u,'sit-to-stand',{t:(chino&&!c858)?chino:0.02+R(410+i)*0.1,ferma:true,una:true,sfuma:0});});
-      S.eroe=fai({eroe:true,slot:P_EROE,nome:heroName||null,num:heroNum||10,x:posti[P_EROE].x,z:-2.32,ry:0,chino:D?0.7:0});if(S.eroe)suona(S.eroe,'sit-to-stand',{t:0.02,ferma:true,una:true,sfuma:0});
+      S.eroe=fai({eroe:true,slot:P_EROE,nome:heroName||null,num:heroNum||10,x:posti[P_EROE].x,z:-2.32,ry:0,chino:D?0.7:0});if(S.eroe)suona(S.eroe,'sit-to-stand',{t:0.02,ferma:true,una:true,sfuma:0});}
       if(D){S.cap=fai({slot:66,nome:D.capNome||null,num:D.capNum,x:-1.6,z:0.6,ry:Math.atan2(0+1.6,-2.32-0.6)});if(S.cap)suona(S.cap,'idle',{t:R(510)*6,vel:0.6,sfuma:0});}/* [giro 879] il capitano in piedi al centro, in divisa */
       else S.mister=fai({mister:true,slot:77,nome:nomeMister,x:-1.6,z:0.6,ry:Math.atan2(0+1.6,-2.32-0.6)});if(S.mister)suona(S.mister,'idle',{t:R(500)*6,vel:0.7,sfuma:0});
+      if(F&&S.mister){/* [giro 882] il mister davanti al gruppo, di lato: applaude, poi ride */const m=S.mister.av;m.position.set(MIS882.x,0,MIS882.z);m.rotation.y=(Math.atan2(C882.x-MIS882.x,C882.z-MIS882.z)+Math.atan2(CAMM882.x-MIS882.x,CAMM882.z-MIS882.z))/2;/* guarda fra il gruppo e la camera: il viso resta in quadro */S.mister.casa={x:MIS882.x,z:MIS882.z};suona(S.mister,'rohr-standing-clapping',{t:R(520)*2,vel:0.9,sfuma:0});}
       for(const u of uomini)u.mx.update(0);
       G.corpi=uomini.length;G.pronta=true;try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST)window.__CPM_G854_DBG={uomini,S,scene,cam,renderer};}catch(_e){}
     }).catch(e=>{G.errore='caricamento: '+String(e&&e.message||e).slice(0,80);});
@@ -6656,6 +6716,34 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
     const _v=new T.Vector3();
     const terra=(u)=>{const fl=u.B.foot_l,fr=u.B.foot_r;if(!fl||!fr)return;u.av.updateMatrixWorld(true);const y=Math.min(fl.getWorldPosition(_v).y,fr.getWorldPosition(_v).y);const d=u.suola-y;u.av.position.y+=d;
       const tn=performance.now();if(u.nT>3&&u.tT){const v=Math.abs(d)/Math.max(0.016,(tn-u.tT)/1000);if(v>G.piedi.max)G.piedi.max=+v.toFixed(2);if(v>1.5)G.piedi.n++;}u.nT=(u.nT|0)+1;u.tT=tn;};/* testimone: velocita' della correzione (m/s d'orologio, mai per fotogramma: velocita' x intervallo); oltre 1,5 m/s il corpo salterebbe */
+    /* [giro 882] un fotogramma della festa: secchio alzato e rovesciato, acqua che cade sul marcatore, mister che ride, corpi inchiodati al loro punto */
+    const _w882=new T.Vector3(),_w882b=new T.Vector3(),_q882=new T.Quaternion(),_qp882=new T.Quaternion(),_ax882=new T.Vector3();const sm882=(x)=>{const k=Math.min(1,Math.max(0,x));return k*k*(3-2*k);};
+    const festa882Fot=(s,dt)=>{const A=S.acqua,Gv=G.gav;if(!A||!Gv)return;
+      if(S.secchio&&s>=TT.gav-0.3&&!S.alzaSec){S.alzaSec=true;suona(S.secchio,'rohr-hands-up-looking-up',{vel:0.9,sfuma:0.3});}
+      if(S.mister&&s>=TT.mister-0.1&&!S.ride882){S.ride882=true;suona(S.mister,'rohr-clapping-and-agree',{vel:1.0,sfuma:0.3});}
+      for(const u of uomini){if(!u.casa)continue;const p=u.av.position;const d=Math.hypot(p.x-u.casa.x,p.z-u.casa.z);if(d>Gv.deriva)Gv.deriva=+d.toFixed(3);p.x=u.casa.x;p.z=u.casa.z;}
+      let hx=C882.x,hy=1.7,hz=C882.z;if(S.marc&&S.marc.B.head){S.marc.av.updateMatrixWorld(true);S.marc.B.head.getWorldPosition(_w882);hx=_w882.x;hy=_w882.y;hz=_w882.z;}
+      const u=S.secchio;if(u&&S.sg&&s>=TT.gav-0.3&&u.B.hand_l&&u.B.hand_r){u.av.updateMatrixWorld(true);u.B.hand_l.getWorldPosition(_w882);u.B.hand_r.getWorldPosition(_w882b);
+        const md=_w882.distanceTo(_w882b);Gv.maniD=+md.toFixed(2);if(!S.sgSu&&(_w882.y+_w882b.y)/2<hy+0.12){S.sg.visible=false;}else{S.sgSu=true;/* il secchio compare solo con le mani gia' sopra la testa del marcatore: mai davanti al suo viso */S.sg.visible=true;Gv.secchio=true;S.sg.position.set((_w882.x+_w882b.x)/2,(_w882.y+_w882b.y)/2+0.05,(_w882.z+_w882b.z)/2);
+        S.sg.rotation.set(2.3*sm882((s-(TT.acqua-0.25))/0.5),0,0);/* si rovescia in avanti, verso il marcatore */
+        S.sg.updateMatrixWorld(true);_w882b.set(0,0.14,0);S.sg.localToWorld(_w882b);/* la bocca del secchio */
+        if(s>=TT.acqua-0.05&&Gv.sopraTesta==null)Gv.sopraTesta=+(_w882b.y-hy).toFixed(2);
+        const quante=Math.floor(A.N*Math.min(1,Math.max(0,(s-TT.acqua)/0.75)));
+        for(let i=A.nate;i<quante;i++){const P=A.pos,V=A.vel;P[3*i]=_w882b.x+(R(600+i)-0.5)*0.14;P[3*i+1]=_w882b.y;P[3*i+2]=_w882b.z+(R(650+i)-0.5)*0.1;
+          const tf=Math.sqrt(2*Math.max(0.12,P[3*i+1]-(hy+0.08))/9.8),k=0.8+R(700+i)*0.45;/* mirata alla testa del marcatore: arriva sopra di lui nel tempo di caduta */
+          V[3*i]=(hx-P[3*i])/tf*k+(R(750+i)-0.5)*0.35;V[3*i+1]=-0.3*R(800+i);V[3*i+2]=(hz-P[3*i+2])/tf*k+(R(900+i)-0.5)*0.35;}A.nate=Math.max(A.nate,quante);}}
+      if(A.nate>0){const P=A.pos,V=A.vel,h=Math.min(dt,0.05);let aTerra=0;A.testa=A.testa||new Uint8Array(A.N);
+        for(let i=0;i<A.nate;i++){if(P[3*i+1]<=0.021){aTerra++;continue;}V[3*i+1]-=9.8*h;P[3*i]+=V[3*i]*h;P[3*i+1]+=V[3*i+1]*h;P[3*i+2]+=V[3*i+2]*h;
+          const dx=P[3*i]-hx,dy=P[3*i+1]-(hy+0.05),dz=P[3*i+2]-hz;if(!A.testa[i]&&dx*dx+dy*dy+dz*dz<0.2*0.2){A.testa[i]=1;Gv.sullaTesta++;const L=Math.hypot(dx,dz)||1;V[3*i]=dx/L*0.9;V[3*i+2]=dz/L*0.9;V[3*i+1]*=0.3;}/* sulla testa: scivola via di lato */
+          if(P[3*i+1]<=0.02){P[3*i+1]=0.02;V[3*i]=V[3*i+1]=V[3*i+2]=0;aTerra++;}}
+        Gv.gocce=A.nate;A.geo.attributes.position.needsUpdate=true;const r=0.6*Math.min(1,aTerra/(A.N*0.6));Gv.pozza=+r.toFixed(2);A.poz.scale.setScalar(Math.max(0.001,r));}
+      if(S.ride882&&S.mister&&S.mister.B.neck_01&&s<TT.foto+0.6){const t=s-TT.mister,b=S.mister.B.neck_01;const ang=-(0.2+0.08*Math.sin(t*17))*sm882((t+0.1)/0.35);/* la testa all'indietro, a scatti: ride */
+        const ry=S.mister.av.rotation.y;_ax882.set(Math.cos(ry),0,-Math.sin(ry));S.mister.av.updateMatrixWorld(true);b.parent.getWorldQuaternion(_qp882);_q882.setFromAxisAngle(_ax882,ang);const inv=_qp882.clone().invert();b.quaternion.premultiply(_qp882).premultiply(_q882).premultiply(inv);
+        if(Math.abs(ang)>Gv.ride)Gv.ride=+Math.abs(ang).toFixed(3);}};
+    const scatta882=()=>{try{const src=renderer.domElement,w=src.width,h=src.height,ow=240,oh=180;const sw=Math.min(w,h*ow/oh),sh=sw*oh/ow,sx=(w-sw)/2,sy=Math.max(0,Math.min(h-sh,(h-sh)/2+h*0.04));
+      const c=document.createElement('canvas');c.width=ow;c.height=oh;const g=c.getContext('2d');g.drawImage(src,sx,sy,sw,sh,0,0,ow,oh);
+      let lum=0;try{const d=g.getImageData(0,0,ow,oh).data;for(let i=0;i<d.length;i+=16)lum+=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];lum=lum/(d.length/16);}catch(_e){}
+      const url=c.toDataURL('image/jpeg',0.62);if(url&&url.length>1500){fotoRef.current=url;setFoto882(url);G.foto={kb:+(url.length/1024).toFixed(1),s:G.tScena,lum:+lum.toFixed(1)};}}catch(e){G.foto={err:String(e&&e.message||e).slice(0,80)};}};
     /* il busto chino sugli scarpini: in assoluto dalla posa della clip ferma (giro 261: il mixer non riscrive un osso che non cambia) */
     const _q=new T.Quaternion(),_qp=new T.Quaternion(),_ax=new T.Vector3();
     const sm879=(x)=>{const k=Math.min(1,Math.max(0,x));return k*k*(3-2*k);};
@@ -6677,7 +6765,7 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
         if(D){/* [giro 879] tu, se prendi la parola, ti alzi */
           /* niente gesto: mx-disappunto (pacchetto PO) misurato porta la radice a 2,5 m e il bacino sotto il pavimento (-0,74 m): il capitano parla fermo, in idle */
           if(sceltaRef.current==='parla'&&!alzato&&S.eroe){alzato=true;G.alzaT=s;S.eroe.chino=0;S.eroe.base=null;suona(S.eroe,'sit-to-stand',{una:true,vel:0.85,t:0.05,sfuma:0.1});}}
-        if(!D&&s>=TT.mister+1.2&&!clap&&S.mister){clap=true;if(clipDi('rohr-clap-twice-hand-up'))suona(S.mister,'rohr-clap-twice-hand-up',{una:true,vel:0.9});}
+        if(!D&&!F&&s>=TT.mister+1.2&&!clap&&S.mister){clap=true;if(clipDi('rohr-clap-twice-hand-up'))suona(S.mister,'rohr-clap-twice-hand-up',{una:true,vel:0.9});}
         if(clap&&S.mister&&S.mister.cur&&S.mister.cur.getClip().name!=='idle'&&!S.mister.cur.isRunning())suona(S.mister,'idle',{vel:0.7,sfuma:0.4});
         if(!D&&s>=TT.applauso&&!applauso){applauso=true;uomini.forEach(u=>{if(u!==S.eroe&&u!==S.mister&&(!u.chino||c858)&&clipDi('sit-clap'))suona(u,'sit-clap',{t:R(600+u.o.slot)*1.2,vel:0.9,sfuma:0.35});});}
         if(!D&&s>=TT.alzati&&!alzato&&S.eroe){alzato=true;S.eroe.base=null;suona(S.eroe,'sit-to-stand',{una:true,vel:0.85,t:0.05,sfuma:0.1});}
@@ -6691,6 +6779,7 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
           if(u.cur&&u.cur.getClip().name==='walk')u.cur.timeScale=Math.max(0.25,v/(1.83*u.alt/1.8));/* il passo segue la velocita' vera: niente piedi che scivolano */
           G.cammina.d=+d.toFixed(2);G.cammina.dPorta=+Math.hypot(PORTA858.x-p.x,PORTA858.z-p.z).toFixed(2);if(G.beat>=4&&G.cammina.kNero==null)G.cammina.kNero=+(d/w.L).toFixed(2);}
         for(const u of uomini)u.mx.update(dt);
+        if(F)festa882Fot(s,dt);
         if(D&&S.cap){const a=S.cap.av;if(G.capDeriva==null)G.capDeriva=0;G.capDeriva=Math.max(G.capDeriva,+Math.hypot(a.position.x+1.6,a.position.z-0.6).toFixed(2));a.position.x=-1.6;a.position.z=0.6;}/* [giro 879] il capitano resta sul suo punto anche se una clip porta la radice a spasso. Testimone G.capDeriva (prima del ritorno) */
         for(const u of uomini){if(u.chino){alza858(u);china(u);}terra(u);u.om.position.set(u.av.position.x,0.012,u.av.position.z+0.15);}
         if(typeof _spalle146==='function'&&typeof _ossa23==='function')for(const u of uomini){try{if(_spalle146(_ossa23(u.av)))G.spalle++;}catch(_e){}}
@@ -6699,7 +6788,12 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
         if(fot%30===0)for(const u of uomini){try{if(typeof rifaiPelle240==='function')rifaiPelle240(u.av);}catch(_e){}}}
       /* inquadrature: stanza (carrello lento) · mister dal basso fra i compagni · l'eroe che si alza */
       const b=G.beat;const ex=S.eroe?S.eroe.av.position:null;
-      if(D){/* [giro 879] stanza · il capitano visto dalla panca · tu (seduto o in piedi) · la stanza dalla porta se taci */
+      if(F){/* [giro 882] la stanza che balla · il marcatore sotto il secchio · il mister che ride · la foto di gruppo */
+        if(b===0){const k=Math.min(1,Math.max(0,s)/TT.gav);_tp.set(2.3-0.6*k,1.7,2.7-0.4*k);_tg.set(-0.1,1.05,-1.2);}
+        else if(b===1){let hy=1.7;if(S.marc&&S.marc.B.head){S.marc.av.updateMatrixWorld(true);hy=S.marc.B.head.getWorldPosition(_v).y;}_tp.set(0.7,1.6,1.3);_tg.set(C882.x,hy+0.18,C882.z-0.2);}
+        else if(b===2){let mh=1.7;if(S.mister&&S.mister.B.head){S.mister.av.updateMatrixWorld(true);mh=S.mister.B.head.getWorldPosition(_v).y;}_tp.set(CAMM882.x,CAMM882.y,CAMM882.z);_tg.set(MIS882.x,mh-0.1,MIS882.z);}
+        else{_tp.set(0.2,1.6,2.6);_tg.set(0,1.3,-1.2);}}
+      else if(D){/* [giro 879] stanza · il capitano visto dalla panca · tu (seduto o in piedi) · la stanza dalla porta se taci */
         if(b===0){const k=Math.min(1,Math.max(0,s)/TT.cap);_tp.set(2.7-0.7*k,1.65-0.1*k,3.2-0.5*k);_tg.set(-0.7,0.95,-2.3);}
         else if(b===1){_tp.set(-0.15,1.32,-0.75);_tg.set(-1.6,1.38,0.6);}
         else if(b===2||sceltaRef.current==='parla'){let hy=1.0;if(S.eroe&&S.eroe.B.head){S.eroe.av.updateMatrixWorld(true);hy=S.eroe.B.head.getWorldPosition(_v).y;}_tp.set(0.5,Math.max(1.1,hy-0.05),-0.5);_tg.set(ex?ex.x:0,Math.max(0.85,hy-0.25),-2.2);}
@@ -6712,15 +6806,35 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
       if(snap){cp.copy(_tp);cg.copy(_tg);}else{cp.lerp(_tp,Math.min(1,dt*1.4));cg.lerp(_tg,Math.min(1,dt*2.2));}
       cam.position.copy(cp);cam.lookAt(cg);
       renderer.render(scene,cam);
+      if(F&&G.pronta&&!fotoRef.current&&s>=TT.acqua+0.45)scatta882();/* [giro 882] lo scatto subito dopo il disegno (senza preserveDrawingBuffer) */
       try{if(window.__CPM_G240W&&typeof misuraPelle240==='function')misuraPelle240('spogliatoio-'+b,renderer,scene,cam);}catch(_e){}};
     tick();
     const onR=()=>{try{cam.aspect=W()/H();cam.fov=fovV();cam.updateProjectionMatrix();renderer.setSize(W(),H());}catch(_e){}};window.addEventListener('resize',onR);
-    return()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener('resize',onR);
+    return()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener('resize',onR);try{if(F)AudioMgr.festa882(false);}catch(_e){}
       try{uomini.forEach(u=>{try{u.mx.stopAllAction();}catch(_e){}});}catch(_e){}
       try{scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const m=Array.isArray(o.material)?o.material:[o.material];m.forEach(x=>{if(x.map)x.map.dispose();x.dispose&&x.dispose();});}});}catch(_e){}
       try{renderer.dispose();}catch(_e){}try{if(renderer.domElement&&renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}catch(_e){}};
   },[]);
   const nero=beat>=4;
+  if(F){/* [giro 882] la festa: titolo, una riga per momento, la foto in polaroid, «Salta» sempre visibile */
+    const riga=beat===0?<>🎶 Musica a tutto volume: si balla!</>:beat===1?<>💦 Gavettone {F.marcEroe?<>a <b>te</b></>:F.marcNome?<>a <b>{F.marcNome}</b></>:"al marcatore"}{F.minuto?<> · gol decisivo al {F.minuto}'</>:null}</>:beat===2?<>😂 {F.misterNome} ride: «{F.risata}»</>:null;
+    return <div data-cpm="spogliatoio854" data-festa882="1" style={{position:"fixed",inset:0,zIndex:1000,background:"#0b0d12",overflow:"hidden"}}>
+    <style>{"@keyframes flash882{0%{opacity:.92}100%{opacity:0}}"}</style>
+    <div ref={ref} style={{position:"absolute",inset:0}}/>
+    <div style={{position:"absolute",left:0,right:0,top:0,padding:"calc(env(safe-area-inset-top,0px) + 12px) 16px 0",display:"flex",alignItems:"center",justifyContent:"space-between",gap:SP.sm,pointerEvents:"none"}}>
+      <div style={{fontFamily:FONT_TV,fontSize:FS.small,fontWeight:800,letterSpacing:1,color:"rgba(255,255,255,0.88)",textTransform:"uppercase",textShadow:"0 1px 3px rgba(0,0,0,0.8)",minWidth:0}}>Festa · {F.etichetta} {F.io}-{F.lo}</div>
+      <button data-cpm="salta854" onClick={()=>finisci('salta')} style={{pointerEvents:"auto",flexShrink:0,minHeight:44,minWidth:88,padding:"0 16px",borderRadius:RAD.pill,border:"1px solid rgba(255,255,255,0.35)",background:"rgba(10,12,18,0.62)",color:"#fff",fontWeight:800,fontSize:FS.body,cursor:"pointer"}}>Salta ⏭</button>
+    </div>
+    <div data-cpm="frase882" style={{position:"absolute",left:16,right:16,bottom:"calc(env(safe-area-inset-bottom,0px) + 28px)",textAlign:"center",opacity:riga?1:0,transition:"opacity .4s",pointerEvents:"none"}}>
+      <div style={{display:"inline-block",maxWidth:640,padding:"10px 14px",borderRadius:RAD.md,background:"rgba(8,10,15,0.72)",color:"#fff",fontSize:FS.bodyLg,fontWeight:700,lineHeight:1.3}}>{riga}</div>
+    </div>
+    {beat>=3&&<div data-cpm="foto882" style={{position:"absolute",left:"50%",top:"46%",transform:"translate(-50%,-50%) rotate(-3deg)",background:"#fff",padding:"10px 10px 34px",borderRadius:RAD.xs,boxShadow:"0 10px 30px rgba(0,0,0,0.55)",width:"min(72vw,300px)",pointerEvents:"none"}}>
+      {foto882?<img src={foto882} alt="Foto della festa" onLoad={()=>{try{if(window.__CPM_G854)window.__CPM_G854.polaroid=true;}catch(_e){}}} style={{display:"block",width:"100%",aspectRatio:"4/3",objectFit:"cover"}}/>:<div style={{width:"100%",aspectRatio:"4/3",background:"#1b1e25"}}/>}
+      <div style={{position:"absolute",left:0,right:0,bottom:8,textAlign:"center",color:"#222",fontSize:FS.small,fontWeight:800}}>📸 Foto nel diario</div>
+    </div>}
+    {beat===3&&<div style={{position:"absolute",inset:0,background:"#fff",opacity:0,animation:"flash882 .6s ease-out",pointerEvents:"none"}}/>}
+    <div style={{position:"absolute",inset:0,background:"#000",opacity:nero?1:0,transition:"opacity .7s",pointerEvents:"none"}}/>
+  </div>;}
   if(D){const es=scelta?esito879(scelta,D):null;/* [giro 879] la scena dopo la sconfitta: niente frase del mister, il capitano e poi la tua scelta */
     return <div data-cpm="spogliatoio854" data-dopo879="1" style={{position:"fixed",inset:0,zIndex:1000,background:"#0b0d12",overflow:"hidden"}}>
     <div ref={ref} style={{position:"absolute",inset:0}}/>
@@ -6763,7 +6877,7 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
   </div>;
 }
 /* banco di prova: monta la scena da sola in un contenitore (solo ?cpmtest=1) */
-try{if(typeof window!=='undefined'&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST){window.__CPM_CONTA854=contaSpogliatoio854;window.__CPM_879={conta:contaSconfitta879,settimana:settimana879,esito:esito879,dati:datiSconfitta879,SPOG879};window.__CPM_APRI854=(p)=>{try{if(!_g854())return null;let el=document.getElementById('banco854');if(el){try{el._r.unmount();}catch(_e){}el.remove();}
+try{if(typeof window!=='undefined'&&typeof _CPM_TEST!=='undefined'&&_CPM_TEST){window.__CPM_CONTA854=contaSpogliatoio854;window.__CPM_879={conta:contaSconfitta879,settimana:settimana879,esito:esito879,dati:datiSconfitta879,SPOG879};window.__CPM_882={conta:contaFesta882,gol:golDecisivo882,dati:datiFesta882,voce:vocefesta882,capFoto:capFoto882,T:TEMPI882};window.__CPM_APRI854=(p)=>{try{if(!_g854())return null;let el=document.getElementById('banco854');if(el){try{el._r.unmount();}catch(_e){}el.remove();}
   el=document.createElement('div');el.id='banco854';document.body.appendChild(el);const r=ReactDOM.createRoot(el);el._r=r;r.render(React.createElement(Spogliatoio854,Object.assign({},p,{onFine:(come)=>{try{window.__CPM_FINE854=come;}catch(_e){}}})));return true;}catch(e){return String(e&&e.message||e);}};}}catch(_e854){}
 /* [giro 862 · PO-976 «L'ufficio del mister», decisione PO 07/12 22:19 «Sì, ma più piccola»] I COLLOQUI IMPORTANTI NELL'UFFICIO.
    Solo tre temi (panchina, fiducia, rinnovo: ufficio862) diventano una breve scena 3D: stanza procedurale (scrivania, lavagna con la
