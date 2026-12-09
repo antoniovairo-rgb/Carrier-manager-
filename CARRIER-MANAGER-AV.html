@@ -18028,6 +18028,21 @@ const _SPALLE146={min:2.34,max:2.62,allunga:1.35};let _w146=null;
    e la mano riprende la sua rotazione di clip (trofeo, saluto, gesto). Deterministica, idempotente come prima. Rosso __CPM_NO_G146B
    (= regola del giro 146 com'era, _spalle146a). */
 const _SPALLE146B={tetto:-0.44,lmin:0.7,lmax:1.45};let _w146b=null;
+/* [giro 908 · PO-526 «Serata: scatto del braccio sinistro del chiamato»] L'ORIENTAMENTO DI MONDO SI LEGGE DA UNA ROTAZIONE VERA. I corpi
+   CGTrader hanno ossa con scala NON uniforme (la corporatura: clavicola 0,0120/0,0120/0,0115 nella serata), quindi la matrice di mondo di un
+   osso figlio non e' rotazione x scala ma porta un taglio. getWorldQuaternion la scompone (decompose) e passa le colonne normalizzate a
+   setFromRotationMatrix, che sceglie fra quattro formule a seconda della diagonale: su una matrice esatta danno lo stesso quaternione, su
+   una matrice tagliata NO, e quando il ramo cambia il quaternione salta. MISURATO (misura-261 C, «clap twice hand up» al rallentatore): a
+   0,26 s del saluto la lunghezza dell'omero vista dalla IK della regola passa da 0,2349 a 0,2400 in un fotogramma con l'ingresso liscio,
+   il gomito si ripiega e omero/avambraccio sinistri saltano di 13-15 gradi. Qui la parte 3x3 si porta alla rotazione piu' vicina
+   (decomposizione polare: colonne normalizzate, poi tre passi di Newton X=(X+X^-T)/2), che e' continua; per una rotazione esatta il
+   risultato e' lo stesso di prima. Solo nella regola delle spalle (_spalle146). Rosso __CPM_NO_G908 = getWorldQuaternion come prima. */
+let _w908=null;
+function _qW908(o,out){o.updateWorldMatrix(true,false);if(typeof window!=='undefined'&&window.__CPM_NO_G908)return o.getWorldQuaternion(out);
+  const T=THREE,W=_w908||(_w908={a:new T.Matrix3(),b:new T.Matrix3(),m:new T.Matrix4()});W.a.setFromMatrix4(o.matrixWorld);const e=W.a.elements;
+  for(let c=0;c<3;c++){const l=Math.hypot(e[3*c],e[3*c+1],e[3*c+2])||1;e[3*c]/=l;e[3*c+1]/=l;e[3*c+2]/=l;}
+  for(let it=0;it<3;it++){W.b.copy(W.a).invert().transpose();const f=W.b.elements;for(let j=0;j<9;j++)e[j]=0.5*(e[j]+f[j]);}
+  W.m.setFromMatrix3(W.a);return out.setFromRotationMatrix(W.m);}
 function _spalle146(B){if(typeof window!=='undefined'&&window.__CPM_NO_G146)return false;if(typeof window!=='undefined'&&window.__CPM_NO_G146B)return _spalle146a(B);
   try{if(!B||typeof THREE==='undefined')return false;
   const CL=B.clavicle_l,CR=B.clavicle_r,UL=B.upperarm_l,UR=B.upperarm_r,TL=B.thigh_l,TR=B.thigh_r,NK=B.neck_01;if(!CL||!CR||!UL||!UR||!TL||!TR||!TL.parent||!NK)return false;
@@ -18043,7 +18058,7 @@ function _spalle146(B){if(typeof window!=='undefined'&&window.__CPM_NO_G146)retu
   TL.parent.updateWorldMatrix(true,true);CL.parent.updateWorldMatrix(true,true);
   TL.getWorldPosition(W.a);TR.getWorldPosition(W.b);const Aj=W.a.distanceTo(W.b);if(!(Aj>1e-4))return false;
   W.m.subVectors(W.a,W.b).normalize();W.y.set(0,1,0).addScaledVector(W.m,-W.m.y).normalize();NK.getWorldPosition(W.n);
-  for(const k of ['l','r']){if(HA[k]){HA[k].getWorldPosition(W.h0[k]);HA[k].getWorldQuaternion(W.hq[k]);}}/* le mani come le ha messe la clip */
+  for(const k of ['l','r']){if(HA[k]){HA[k].getWorldPosition(W.h0[k]);_qW908(HA[k],W.hq[k]);}}/* le mani come le ha messe la clip */
   const tetto=_SPALLE146B.tetto*Aj;let mosso=false;const R={l:0,r:0};
   for(const [U,k] of [[UL,'l'],[UR,'r']]){const F=LA[k],Hd=HA[k];if(!F||!Hd)continue;U.getWorldPosition(W.s);F.getWorldPosition(W.el);Hd.getWorldPosition(W.hn);R[k]=(W.el.distanceTo(W.s)+W.hn.distanceTo(W.el))*0.995;}/* portata del braccio */
   /* (1)+(2) la testa dell'omero: di lato fino alla fascia, sotto il tetto di quota; avanti/indietro intatto */
@@ -18060,10 +18075,10 @@ function _spalle146(B){if(typeof window!=='undefined'&&window.__CPM_NO_G146)retu
       W.e.copy(W.d).addScaledVector(W.m,sg*dS/2).addScaledVector(W.y,dv);
       let Le=W.e.length();if(Le<1e-5)continue;const k=Math.max(_SPALLE146B.lmin,Math.min(_SPALLE146B.lmax,Le/L));
       W.q.setFromUnitVectors(W.d.normalize(),W.e.normalize());
-      U.getWorldQuaternion(W.uw);C.parent.getWorldQuaternion(W.pw);C.getWorldQuaternion(W.cw);
+      _qW908(U,W.uw);_qW908(C.parent,W.pw);_qW908(C,W.cw);
       C.quaternion.copy(W.pw.invert().multiply(W.q).multiply(W.cw));C.updateMatrixWorld(true);
       if(Math.abs(k-1)>1e-4)U.position.multiplyScalar(k);
-      C.getWorldQuaternion(W.cw);U.quaternion.copy(W.cw.invert().multiply(W.uw));U.updateMatrixWorld(true);mosso=true;}
+      _qW908(C,W.cw);U.quaternion.copy(W.cw.invert().multiply(W.uw));U.updateMatrixWorld(true);mosso=true;}
   }
   /* (3) le mani restano dove le ha messe la clip: IK a due ossa nel piano del gomito della clip */
   if(mosso)for(const [U,k] of [[UL,'l'],[UR,'r']]){const F=LA[k],Hd=HA[k];if(!F||!Hd||!F.parent||!Hd.parent)continue;
@@ -18074,11 +18089,11 @@ function _spalle146(B){if(typeof window!=='undefined'&&window.__CPM_NO_G146)retu
     W.pp.crossVectors(W.nr,W.D);if(W.pp.lengthSq()<1e-12)continue;W.pp.normalize();if(W.pp.dot(W.e2)<0)W.pp.negate();
     const ca=Math.max(-1,Math.min(1,(a1*a1+dl*dl-b1*b1)/(2*a1*dl))),sa=Math.sqrt(Math.max(0,1-ca*ca));
     W.e.copy(W.D).multiplyScalar(ca*a1).addScaledVector(W.pp,sa*a1);/* gomito nuovo, relativo alla spalla */
-    W.q.setFromUnitVectors(W.e2.normalize(),W.t.copy(W.e).normalize());U.getWorldQuaternion(W.uw);U.parent.getWorldQuaternion(W.pw);
+    W.q.setFromUnitVectors(W.e2.normalize(),W.t.copy(W.e).normalize());_qW908(U,W.uw);_qW908(U.parent,W.pw);
     U.quaternion.copy(W.pw.invert().multiply(W.q).multiply(W.uw));U.updateMatrixWorld(true);
     F.getWorldPosition(W.el);Hd.getWorldPosition(W.hn);W.e2.subVectors(W.hn,W.el);W.t.copy(W.s).addScaledVector(W.D,dl).sub(W.el);
-    if(W.e2.lengthSq()>1e-10&&W.t.lengthSq()>1e-10){W.q.setFromUnitVectors(W.e2.normalize(),W.t.normalize());F.getWorldQuaternion(W.lw);F.parent.getWorldQuaternion(W.pw);F.quaternion.copy(W.pw.invert().multiply(W.q).multiply(W.lw));F.updateMatrixWorld(true);}
-    Hd.parent.getWorldQuaternion(W.pw);Hd.quaternion.copy(W.pw.invert().multiply(W.hq[k]));Hd.updateMatrixWorld(true);}
+    if(W.e2.lengthSq()>1e-10&&W.t.lengthSq()>1e-10){W.q.setFromUnitVectors(W.e2.normalize(),W.t.normalize());_qW908(F,W.lw);_qW908(F.parent,W.pw);F.quaternion.copy(W.pw.invert().multiply(W.q).multiply(W.lw));F.updateMatrixWorld(true);}
+    _qW908(Hd.parent,W.pw);Hd.quaternion.copy(W.pw.invert().multiply(W.hq[k]));Hd.updateMatrixWorld(true);}
   for(const U of [UL,UR]){const u=U.userData;if(u.f146b)u.p23o.copy(U.position);else u.p146bo.copy(U.position);}/* l'uscita la registra chi ha preso l'ingresso */
   for(const b of tutte){const u=b.userData;if(!u.q146bo)u.q146bo=new T.Quaternion();u.q146bo.copy(b.quaternion);}
   try{if(typeof window!=='undefined'&&window.__CPM_N146)window.__CPM_N146[mosso?1:0]++;}catch(_e3){}
