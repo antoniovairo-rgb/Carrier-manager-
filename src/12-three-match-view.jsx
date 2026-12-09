@@ -13090,6 +13090,99 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
         //   portiere COERENTE con l'esito (sul gol si butta dal lato sbagliato, sulla parata VA sulla palla),
         //   squadre schierate a centrocampo. Solo presentazione (fase dedicata, gate-cieco → collaudo dal vivo).
         _FESTA61=!!(P.ceremony&&P.ceremony.light);_PREM132=!!(P.ceremony&&!P.ceremony.light&&ceremonyT>=0);/* [7.999.61] la scelta della clip d'esultanza legge questo prima del ciclo degli avatar */
+        /* [giro 926 PO-1034 — rosso __CPM_NO_G926] LA PUNIZIONE DEL COMPAGNO, SCENA DI SOLA VISIONE (stesso schema del rigore del giro 204:
+           cronometro fermo nel DOM, il 3D rifa' QUEL calcio con l'esito del motore, nessuna scelta). Il pallone sta sul punto del fallo
+           (kick.pun926, coordinate logiche, gia' passato da fuoriArea343: fuori dall'area disegnata), la barriera di quattro avversari a
+           8,7 u dal pallone sulla retta verso il primo palo, il portiere sulla linea spostato verso il secondo palo, il battitore (il
+           compagno nominato dal motore, per cognome) dietro il pallone, cinque compagni e cinque avversari in area. Il pallone scavalca la
+           barriera e va dove dice il motore: rete · parata · palo · fuori · barriera. Tutto si scrive una volta al cambio di scena
+           (_snap926, corpo 3D compreso) e il pallone ha l'ultima parola prima del disegno (_b926, come _soHold58). Testimone a fine
+           fotogramma __CPM_PUN926 (pallone e corpi DISEGNATI). */
+        const _pk926=(P.shootout&&P.shootout.visione&&P.shootout.kick&&P.shootout.kick.pun926&&!(typeof window!=='undefined'&&window.__CPM_NO_G926))?P.shootout.kick:null;
+        if(!_pk926&&sr.current._p926k!=null){sr.current._p926k=null;sr.current._b926=null;sr.current._cam926=null;sr.current._keep926=null;sr.current._w926=null;sr.current._soKicker=null;sr.current._soGk58=null;if(awayGkMesh){awayGkMesh.rotation.z=0;awayGkMesh.position.y=0;}}
+        if(_pk926){
+          const _k=_pk926,_pz=_k.pun926;const _GX=48.6;
+          const _bx=(+_pz.x)-50,_bz=((+_pz.y)-50)*0.68;/* G2X/G2Z */
+          const _dx=_GX-_bx,_dz=-_bz,_D=Math.max(6,Math.hypot(_dx,_dz)),_ux=_dx/_D,_uz=_dz/_D,_qx=-_uz,_qz=_ux;
+          const _av926=(m)=>(glbAvatars||[]).find(a=>a&&a.proc===m)||null;
+          const _snap926=(m,x,z,ry)=>{if(!m)return;m.position.set(x,0,z);m._px=x;m._pz=z;m._vx=0;m._vz=0;m._htx=x;m._htz=z;if(ry!=null)m.rotation.y=ry;const a=_av926(m);if(a&&a.root){a.root.position.set(x,0,z);a.lx=x;a.lz=z;if(ry!=null)a.root.rotation.y=ry;}};
+          actType=null;
+          if(sr.current._p926k!==_k.key){
+            sr.current._p926k=_k.key;sr.current._p926T0=now;sr.current._p926Sh=false;sr.current._p926Fx=false;sr.current._p926Dv=false;
+            if(celebT>=0){hero.position.y=0;sr.current._celLift371=0;}celebT=-1;sr.current._celPlan393=null;heroPostT=-1;subEntryT=-1;sr.current._g577=null;
+            sr.current.players.forEach(pp=>{if(pp.mesh){pp.mesh._cel577=null;pp.mesh._stop577=null;pp.mesh.position.y=0;}});
+            const _home=[],_away=[];let _gkA=null,_gkH=null;
+            sr.current.players.forEach((pp,ii)=>{const s0=(P.allPlayers||[])[ii];if(!s0||!pp.mesh)return;if(s0.gk){if(s0.team==='away')_gkA=pp.mesh;else _gkH=pp.mesh;return;}(s0.team==='away'?_away:_home).push({m:pp.mesh,n:String(s0.name||"").toUpperCase()});});
+            /* il battitore: il compagno col cognome del motore, altrimenti il compagno di movimento piu' vicino al punto */
+            const _nm=String(_k.nome||"").trim().toUpperCase(),_nl=_nm.split(/\s+/).pop();
+            let _km=(_home.find(h=>h.n&&(h.n===_nm||h.n===_nl||_nm.split(/\s+/).indexOf(h.n)>=0))||{}).m||null;
+            if(!_km){let bd=1e9;_home.forEach(h=>{const d=Math.hypot(h.m.position.x-_bx,h.m.position.z-_bz);if(d<bd){bd=d;_km=h.m;}});}
+            if(!_km)_km=hero;
+            const _gkS=_gkA||awayGkMesh;
+            const _pos=new Map();
+            /* la barriera: quattro avversari sulla retta pallone -> primo palo, a 8,7 u (9,15 m) dal pallone */
+            const _sg=_bz>=0.5?1:(_bz<=-0.5?-1:0);const _npz=_sg*2.4;const _wx=_GX-_bx,_wz=_npz-_bz,_wd=Math.hypot(_wx,_wz)||1;
+            const _cX=_bx+_wx/_wd*8.7,_cZ=_bz+_wz/_wd*8.7,_pX=-_wz/_wd,_pZ=_wx/_wd;
+            const _muro=_away.slice(0,4).map(a=>a.m);
+            _muro.forEach((m,i)=>{const o=(i-1.5)*0.62;_pos.set(m,[_cX+_pX*o,_cZ+_pZ*o]);});
+            /* in area: cinque compagni (l'eroe compreso, se non calcia) e i loro marcatori, un passo verso la porta */
+            const _SL=[[41.5,-5.2],[42.6,-1.6],[41.2,2.4],[43.4,5.4],[39.6,0.4]];
+            const _att=[...(_km!==hero?[hero]:[]),..._home.map(h=>h.m).filter(m=>m!==_km)];
+            _att.forEach((m,i)=>{if(i<5)_pos.set(m,[_SL[i][0],_SL[i][1]]);else _pos.set(m,[_bx-14-(i-5)*3,((i%4)-1.5)*9]);});
+            _away.slice(4).forEach((a,i)=>{if(i<5)_pos.set(a.m,[_SL[i][0]+0.9,_SL[i][1]+0.5]);else _pos.set(a.m,[_bx-4,_bz+(i%2?-6:6)]);});
+            if(_gkH)_pos.set(_gkH,[-46,0]);
+            _pos.forEach((v,m)=>{const ry=Math.atan2(_bx-v[0],_bz-v[1]);_snap926(m,v[0],v[1],ry);});
+            const _gz0=-_sg*0.9;if(_gkS){_snap926(_gkS,48.0,_gz0,Math.atan2(_bx-48.0,_bz-_gz0));_gkS.rotation.z=0;}
+            const _sx=_bx-_ux*2.7+_qx*1.0,_sz=_bz-_uz*2.7+_qz*1.0;_snap926(_km,_sx,_sz,Math.atan2(_ux,_uz));
+            if(sr.current.ball)sr.current.ball.position.set(_bx,0.22,_bz);
+            sr.current._soKicker=_km;sr.current._soGk58=_gkS;sr.current._soHold58=false;
+            sr.current._w926={km:_km,gk:_gkS,muro:_muro,pos:_pos,gz0:_gz0,sx:_sx,sz:_sz,c:[_cX,_cZ]};
+            sr.current._keep926=new Set([_km,_gkS,..._muro,..._att.slice(0,5),..._away.slice(4,9).map(a=>a.m)]);
+          }
+          const W=sr.current._w926;const _km=W.km,_gkS=W.gk;
+          /* fermi sul loro punto a ogni fotogramma (misurato col primo braccio: con animOne la barriera scivolava di 2-3 u in 4 s, spinta
+             dalle passate di separazione fra corpi vicini — 0,62 u di passo in barriera e' meno della loro distanza minima) */
+          W.pos.forEach((v,m)=>{if(m===_km||m===_gkS)return;_snap926(m,v[0],v[1],Math.atan2(_bx-v[0],_bz-v[1]));});
+          const _u=(now-sr.current._p926T0)/1000-0.6;/* la linea del tempo parte dopo lo stacco (0,52 s), come il rigore del giro 191 */
+          /* esito del motore -> dove arriva il pallone */
+          const _zM=((+_pz.ty)-50)*0.68;let _tx,_ty,_tz;const _e=_k.esito;
+          if(_k.scored){_tx=48.9;_ty=1.35;_tz=clamp(_zM,-2.8,2.8);}
+          else if(_k.post){_tx=48.6;_ty=1.2;_tz=(_zM>=0?1:-1)*3.3;}
+          else if(_k.wide){_tx=48.8;_ty=1.6;_tz=(_zM>=0?1:-1)*clamp(Math.abs(_zM),4.4,7);}
+          else if(_k.blocked){_tx=W.c[0];_ty=1.7;_tz=W.c[1];}
+          else{_tx=48.0;_ty=1.3;_tz=clamp(_zM,-2.6,2.6);}
+          const _TD=Math.hypot(_tx-_bx,_tz-_bz);const _fd=_k.blocked?0.42:(0.55+_TD*0.012);const _fb=Math.min(0.95,8.7/Math.max(_TD,8.8));
+          const _y0=(f,H)=>0.22+(_ty-0.22)*f+Math.sin(f*Math.PI)*H;
+          const _H=_k.blocked?0.5:Math.max(1.1,(2.55-(0.22+(_ty-0.22)*_fb))/Math.max(0.2,Math.sin(_fb*Math.PI)));
+          const _ex=_bx-_ux*0.45+_qx*0.3,_ez=_bz-_uz*0.45+_qz*0.3;
+          let _bp=[_bx,0.22,_bz];
+          if(_u<0.6){_snap926(_km,W.sx,W.sz,Math.atan2(_ux,_uz));}
+          else if(_u<1.1){const r=(_u-0.6)/0.5;const x=W.sx+(_ex-W.sx)*r,z=W.sz+(_ez-W.sz)*r;_km.position.x=x;_km.position.z=z;_km.rotation.y=Math.atan2(_ux,_uz);const a=_av926(_km);if(a&&a.root){a.root.position.x=x;a.root.position.z=z;a.lx=x;a.lz=z;a.root.rotation.y=_km.rotation.y;}
+            if(!sr.current._p926Fx&&_u>=0.78){sr.current._p926Fx=true;sr.current._mateFx={mesh:_km,name:'kick',t:0.55};}}
+          else{const _f=Math.min((_u-1.1)/_fd,1);
+            const _cs=(_tz>=_bz?1:-1)*0.9*Math.sin(_f*Math.PI);/* l'effetto: il pallone gira verso l'esterno e rientra */
+            _bp=[_bx+(_tx-_bx)*_f+_qx*_cs*0.4,_y0(_f,_H),_bz+(_tz-_bz)*_f-_qz*_cs*0.4];
+            const _r=_u-1.1-_fd;
+            if(_f>=1&&_r>0){const q=Math.min(_r/0.45,1);
+              if(_k.scored)_bp=[48.9+0.5*q,Math.max(0.3,_ty-q*1.0),_tz];
+              else if(_k.blocked)_bp=[_tx-_ux*4*q,Math.max(0.22,_ty*(1-q)),_tz-_uz*4*q+_qz*q];
+              else if(_k.post)_bp=[48.6-1.6*q,Math.max(0.22,_ty*(1-q)),_tz+(_tz>0?1:-1)*1.2*q];
+              else if(_k.wide)_bp=[48.8+1.2*q,Math.max(0.22,_ty*(1-q)),_tz];
+              else _bp=[48.0-1.4*q,Math.max(0.22,_ty*(1-q)),_tz*0.9];}
+            /* il portiere: si tuffa sul pallone (parata) o in ritardo; sulla barriera fa solo un passo */
+            if(_gkS&&_f>0.25&&!_k.blocked){const gu=Math.min((_f-0.25)/0.7,1),gs=gu*gu*(3-2*gu);
+              const gzT=(_k.scored||_k.wide||_k.post)?W.gz0+(_tz-W.gz0)*0.6:_tz*0.92;
+              if(!sr.current._p926Dv){sr.current._p926Dv=true;oppActType='gk_dive';oppActT=0;oppMesh=_gkS;oppDiveDir=gzT>=W.gz0?1:-1;}
+              _gkS.position.x=48.0;_gkS.position.z=W.gz0+(gzT-W.gz0)*gs;_gkS.position.y=Math.sin(Math.min(gs*1.25,1)*Math.PI)*0.55;_gkS.rotation.z=(gzT>=W.gz0?-1:1)*gs*1.1;}
+            if(_f>=1&&!sr.current._p926Sh){sr.current._p926Sh=true;if(_k.scored){shakePow=0.5;}crowdOhT=0;}}
+          if(_gkS&&_u<1.1+_fd*0.25){_gkS.position.set(48.0,0,W.gz0);_gkS.rotation.z=0;}
+          /* la barriera salta mentre il pallone la scavalca */
+          {const j=(_u-1.05)/0.5;W.muro.forEach((m,i)=>{m.position.y=(j>0&&j<1)?Math.sin(j*Math.PI)*0.5:0;});}
+          if(sr.current.ball)sr.current.ball.position.set(_bp[0],_bp[1],_bp[2]);
+          sr.current._b926=_bp;
+          sr.current._cam926=[_bx-_ux*11+_qx*0.2,4.6,_bz-_uz*11+_qz*0.2,_bx+_ux*13,0.2,_bz+_uz*13];/* 11 u dietro il pallone, quasi sulla sua retta verso la porta (misurato: 8,6 u dietro, il pallone stava sul bordo basso del quadro; 1,2 u dal lato opposto al battitore, il battitore stava a ndc 0,9, sul bordo destro) */
+          sr.current._u926=_u;sr.current._fd926=_fd;
+        } else
         if(P.shootout){
           const _bl=sr.current.ball;const _k=P.shootout.kick;
           /* [7.999.58 collaudo PO «i rigori non si vedono bene, non si vede il tiratore e il portiere non si tuffa ma si sposta un po'
@@ -15058,7 +15151,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
       /* [giro 204 PO-450] la scena di sola visione del rigore: la camera e' quella della lotteria (dietro il rigorista, 7.999.58), ferma e
          presa di colpo al primo fotogramma — e' uno stacco di regia (il DOM lo copre col taglio). In gioco fluido le passate della regia
          normale la porterebbero via: qui ha l'ultima parola. */
-      if(P.shootout&&P.shootout.visione&&!(typeof window!=='undefined'&&window.__CPM_NO_G204)){camera.position.set(23.5,3.8,2.4);camLook.x=46.5;camLook.y=1.0;camLook.z=-0.3;}
+      if(P.shootout&&P.shootout.visione&&!(typeof window!=='undefined'&&window.__CPM_NO_G204)){const _c926=sr.current._cam926;if(_c926&&sr.current._p926k!=null){camera.position.set(_c926[0],_c926[1],_c926[2]);camLook.x=_c926[3];camLook.y=_c926[4];camLook.z=_c926[5];}/* [giro 926] la punizione: dietro il pallone, verso la porta */else{camera.position.set(23.5,3.8,2.4);camLook.x=46.5;camLook.y=1.0;camLook.z=-0.3;}}
       camera.lookAt(camLook.x,camLook.y,camLook.z);
       /* [PO-252 giro 42, testimone di sola prova] posizione resa della camera + mani del fotogramma (_tocc503) +
          tempo di scena: serve ad ATTRIBUIRE il salto isolato della camera (voce 9 del banco 248). Flag dedicato. */
@@ -15224,7 +15317,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
             const _walk236=P.matchPhase==="walkout"&&!window.__CPM_NO_236;
             if(_walk236)glbAvatars.forEach((av,index)=>{if(av&&av.root)_tieni.add(index);});
             const _port=_ord.find(x=>x.index!==0&&x.av._isGk);if(_port)_tieni.add(_port.index);
-            if(P.shootout&&!(window.__CPM_NO_RIGORI58))_ord.filter(x=>x.av.proc&&(x.av.proc===sr.current._soGk58||x.av.proc===sr.current._soKicker)).forEach(x=>_tieni.add(x.index));/* [7.999.58] nei rigori si disegnano SEMPRE il portiere in porta e il rigorista */
+            if(P.shootout&&!(window.__CPM_NO_RIGORI58))_ord.filter(x=>x.av.proc&&(x.av.proc===sr.current._soGk58||x.av.proc===sr.current._soKicker)).forEach(x=>_tieni.add(x.index));{const _K926=sr.current._keep926;if(P.shootout&&_K926&&sr.current._p926k!=null)_ord.filter(x=>x.av.proc&&_K926.has(x.av.proc)).forEach(x=>_tieni.add(x.index));}/* [giro 926] nella punizione si disegnano anche la barriera e chi sta in area *//* [7.999.58] nei rigori si disegnano SEMPRE il portiere in porta e il rigorista */
             if(!(P.shootout&&!(window.__CPM_NO_RIGORI58)))_ord.filter(x=>x.index!==0&&!x.av._isGk).slice(0,3).forEach(x=>_tieni.add(x.index));/* [7.999.58] nei rigori niente «tre piu' vicini»: il rigorista che rientra in fila attraversava l'inquadratura */
             if(P.ceremony&&!(window.__CPM_NO_PREMIO23)&&(P.ceremony.kind||'league')!=='promo'&&(P.ceremony.kind||'league')!=='bigwin'&&!P.ceremony.light)_ord.filter(x=>x.av._team==='home').forEach(x=>_tieni.add(x.index));/* [24/09 POC] PREMIAZIONE DI SQUADRA: in foto c'e' tutta la squadra, non l'eroe e i tre piu' vicini */
             _ord.filter(x=>x.index!==0&&(x.av._gName||x.av._gPrev)).forEach(x=>_tieni.add(x.index));/* chi sta gia' facendo un gesto resta: spegnerlo a meta' azione si vedrebbe */
@@ -16331,7 +16424,14 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
       }catch(_e811r){}}
       if(_toonOn941())_toonPassa941(scene);/* [7.941] i corpi entrano in scena a partita in corso: si converte cio' che e' nuovo, una volta sola per mesh */
       {const _pr=sr.current._presaRev;/* [22/09 POC — IL POSSESSO DOPO LA PRESA, solo review] Finito l'arco un altro scrittore riportava la palla a terra (0,22 m) mentre il portiere aveva le mani a 1,2 m. Dopo il contatto la palla segue il punto medio delle mani fino al cambio di scena. Rosso __CPM_NO_PRESA (il canale non si arma). */if(_pr&&_pr.held&&isResult&&_pr.sit===String((propsRef.current&&propsRef.current.hlSitKey)||'')){try{const _ka=(glbAvatars||[]).find(a=>a&&a.proc===_pr.proc);if(_ka&&_ka._handL&&_ka._handR){const _l=sr.current._gkHandL||(sr.current._gkHandL=new THREE.Vector3()),_r=sr.current._gkHandR||(sr.current._gkHandR=new THREE.Vector3());_ka._handL.getWorldPosition(_l);_ka._handR.getWorldPosition(_r);ball.position.set((_l.x+_r.x)*0.5,(_l.y+_r.y)*0.5,(_l.z+_r.z)*0.5);}}catch(_ePr){}}}
-      if(sr.current._soHold58&&propsRef.current&&propsRef.current.shootout&&sr.current.ball){sr.current.ball.position.set(35,0.35,0);}/* [7.999.58] l'ultima parola prima del disegno: pallone sul dischetto fino al calcio */
+      if(sr.current._soHold58&&propsRef.current&&propsRef.current.shootout&&sr.current.ball){sr.current.ball.position.set(35,0.35,0);}
+      if(sr.current._b926&&sr.current._p926k!=null&&propsRef.current&&propsRef.current.shootout&&sr.current.ball){const _b=sr.current._b926;sr.current.ball.position.set(_b[0],_b[1],_b[2]);/* [giro 926] l'ultima parola: il pallone della punizione e' quello deciso nel ramo pun926 */
+        if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST||window.__CPM_REC)){try{const W=(window.__CPM_PUN926=window.__CPM_PUN926||[]);const w=sr.current._w926;
+          if(W.length<1500&&w){const _av=(m)=>(glbAvatars||[]).find(a=>a&&a.proc===m)||null;const _bd=(m)=>{const a=_av(m);if(a&&a.root&&a.root.visible)return{x:+a.root.position.x.toFixed(2),z:+a.root.position.z.toFixed(2),y:+a.root.position.y.toFixed(2),glb:1,px:+m.position.x.toFixed(2),pz:+m.position.z.toFixed(2)};if(m&&m.visible!==false)return{x:+m.position.x.toFixed(2),z:+m.position.z.toFixed(2),y:+m.position.y.toFixed(2),glb:0};return null;};
+            camera.updateMatrixWorld(true);const bp=sr.current.ball.position;const kp=propsRef.current.shootout.kick;
+            W.push({key:kp.key,esito:kp.esito,u:+(+sr.current._u926||0).toFixed(2),fd:+(+sr.current._fd926||0).toFixed(2),spot:[+(((+kp.pun926.x)-50)).toFixed(2),+(((+kp.pun926.y)-50)*0.68).toFixed(2)],ball:[+bp.x.toFixed(2),+bp.y.toFixed(2),+bp.z.toFixed(2)],ballVis:sr.current.ball.visible!==false,
+              muro:w.muro.map(_bd),km:_bd(w.km),gk:_bd(w.gk),kmHero:w.km===hero,cam:[+camera.position.x.toFixed(1),+camera.position.y.toFixed(1),+camera.position.z.toFixed(1)],
+              inq:(()=>{try{const f=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).project(camera);return Math.abs(v.x)<=0.98&&Math.abs(v.y)<=0.98&&v.z<1;};const k=_bd(w.km);const g=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).project(camera);return[+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(3)];};return{kn:k?[g(k.x,0.2,k.z),g(k.x,2.1,k.z)]:null,b:f(bp.x,bp.y,bp.z),k:k?(f(k.x+0.5,0.2,k.z+0.5)&&f(k.x-0.5,2.1,k.z-0.5)&&f(k.x+0.5,2.1,k.z-0.5)&&f(k.x-0.5,0.2,k.z+0.5)):false,m:w.muro.filter(m=>{const q=_bd(m);return q&&f(q.x,1,q.z);}).length,p:f(48.6,1.2,0)};}catch(_e){return null;}})()});}}catch(_e){}}}/* [7.999.58] l'ultima parola prima del disegno: pallone sul dischetto fino al calcio */
       /* [giro 191 PO-403] TESTIMONE DELLA LOTTERIA (solo prova, armato da window.__CPM_SO191=[]): a fine fotogramma, dopo pose e giri dei
          corpi, per ogni fotogramma della serie: rigore in corso, tempo dal suo avvio, angolo fra lo sguardo del rigorista (corpo 3D se c'e')
          e il centro della porta, portieri NON di turno visibili dentro il quadro, stacco in corso. Nessun effetto sul gioco. */
