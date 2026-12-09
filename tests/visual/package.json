@@ -17,6 +17,7 @@
     "twa-120": "node twa-120.mjs",
     "audio-149": "node audio-149.mjs",
     "audio-161": "node audio-161.mjs",
+    "volume-921": "node volume-921.mjs",
     "musica-316": "node musica-316.mjs",
     "musica-menu-429": "node musica-menu-429.mjs",
     "musica-avvio-430": "node musica-avvio-430.mjs",

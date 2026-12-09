@@ -35,6 +35,13 @@
    GATE-SAFE: no-op silenzioso sotto _CPM_TEST/_SIT_TEST (headless, determinismo); tutto
    in try/catch; AudioContext creato/resumed SOLO al primo gesto utente (autoplay policy).
    ============================================================================ */
+/* [giro 921 · PO-578] CURSORI DEL VOLUME NATURALI: l'orecchio sente il volume in modo logaritmico, un cursore lineare «fa tutto» nel primo quarto.
+   Il valore SALVATO resta il guadagno lineare (cfg.vol, 0..1: 'cpm-audio' non cambia formato, nessuna migrazione da fare e nessun doppio
+   passaggio possibile); cambia solo la posizione del cursore: guadagno = posizione² (posizione 0..100). Chi aggiorna trova il cursore alla
+   posizione sqrt(guadagno), quindi il volume effettivo e' IDENTICO a prima. Rosso: window.__CPM_NO_G921 → cursore lineare (posizione = guadagno). */
+const _g921On=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G921);
+const volPos921=g=>Math.round((_g921On()?Math.sqrt(Math.max(0,g||0)):Math.max(0,g||0))*100);
+const posVol921=p=>{const x=Math.max(0,Math.min(100,+p||0))/100;return _g921On()?x*x:x;};
 const AudioMgr=(function(){
   /* [giro 402 · PO-577] MISURA DELLA SONORITA' DELLA PARTITA. Solo collaudo: sotto ?cpmtest=1 E con window.__CPM_AUDIO402 l'AudioMgr
      NON e' muto e un ScriptProcessor sull'uscita del master copia i campioni PCM veri (window.__CPM_CAP402_PULL li consegna alla sonda,
@@ -725,11 +732,11 @@ function PannelloAudio172({onClose,nota,chiudi,etichetta}){/* [giro 299 PO-567] 
         <span style={{fontSize:FS.small,fontWeight:700}}>🔇 Muto</span>
         <input data-cpm="audio-muto" type="checkbox" checked={muto} onChange={()=>{try{AudioMgr.toggleMute();}catch(_e){}rinfresca();}} style={{width:22,height:22,accentColor:TINTE.oro}}/>
       </label>
-      {AUDIO172_VOCI.map(r=>{const vol=Math.round((cfg.vol[r.k]||0)*100),spento=!cfg.on[r.k];return(
+      {AUDIO172_VOCI.map(r=>{const vol=volPos921(cfg.vol[r.k]),spento=!cfg.on[r.k];return(
         <div key={r.k} style={{marginBottom:10,opacity:(muto||spento)?0.5:1}}>
           <div style={{display:'flex',justifyContent:'space-between',fontSize:FS.small,fontWeight:700,marginBottom:4}}><span>{r.i} {r.l}</span><span className="cpm-num" style={{color:TINTE.sec,fontSize:FS.caption}}>{spento?'spento':vol+'%'}</span></div>
           <input data-cpm={'audio-'+r.k} type="range" min="0" max="100" value={vol} aria-label={r.l}
-            onChange={e=>{const v=(+e.target.value)/100;try{AudioMgr.setVol(r.k,v);if(v>0&&!cfg.on[r.k])AudioMgr.setOn(r.k,true);}catch(_x){}rinfresca();}}
+            onChange={e=>{const v=posVol921(e.target.value);try{AudioMgr.setVol(r.k,v);if(v>0&&!cfg.on[r.k])AudioMgr.setOn(r.k,true);}catch(_x){}rinfresca();}}
             style={{width:'100%',height:28,accentColor:TINTE.oro,cursor:'pointer'}}/>
         </div>);})}
       <button data-cpm="audio-chiudi" onClick={onClose} style={{width:'100%',marginTop:4,minHeight:44,borderRadius:RAD.sm,border:'none',background:TINTE.testo,color:TINTE.bg,fontWeight:800,fontSize:FS.small,cursor:'pointer',fontFamily:'inherit'}}>{chiudi||"Riprendi la partita"}</button>
