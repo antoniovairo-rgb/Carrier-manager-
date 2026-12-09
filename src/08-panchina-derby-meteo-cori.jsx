@@ -1227,6 +1227,104 @@ function restoPrimavera910(p){try{
   return !!(x&&x.s===(p.season||1)&&!x.accettato&&(x.rifiutate||[]).length>0&&!x.aperta&&!(x.coda||[]).length);
 }catch(_e){return false;}}
 function giugnoGarantito910(p){try{if(!restoPrimavera910(p))return false;const ip=indicePrimavera(p);return !!(ip&&ip.pronto&&ip.valore>=RESTO910.ip);}catch(_e){return false;}}
+/* [giro 912 · PO-356 parte A, progetto 153 §4, decisioni PO 11/11: D1 chiamate «media», D2 nella settimana della chiamata la
+   Primavera si simula senza l'eroe, D3 le presenze in prima squadra contano nei totali da professionista, D13 una presenza sblocca il
+   primo contratto da OVR 62] L'ESORDIO IN PRIMA SQUADRA DURANTE LA PRIMAVERA. Una regola sola, PURA e seedata come il salto 323:
+   all'arrivo in una settimana 8-36 con la sola giornata di Primavera da giocare, con l'Indice Primavera >= 65, al massimo una chiamata
+   ogni 2 settimane e 6 a stagione, la probabilita' e' la logistica 1/(1+e^-((IP-75)/6)). La partita NON si inventa: e' la giornata di
+   quella settimana nel calendario della prima squadra del club madre, generato con lo stesso seme di legaDopoTrasferimento212. L'eroe
+   parte sempre dalla panchina ed entra sempre (regola «ogni competizione e' giocabile»: niente panchina senza minuti, scelta prudente
+   del giro): 15% nell'intervallo (46-64'), altrimenti fra il 62' e l'80'; dopo un esordio da 6,5 in su la quota del primo tempo sale
+   di 15 punti. La decisione si prende all'ARRIVO nella settimana (chokepoint dei tre percorsi, src/18) e si scrive in p.ps153.conv,
+   cosi' la chiamata non cambia se nella settimana cambiano forma o fiducia. Campo facoltativo, nessun salto di SAVE_VERSION.
+   Rosso __CPM_NO_G912 = nessuna chiamata (comportamento di prima). */
+const ESORDIO912={da:8,a:36,soglia:65,centro:75,k:6,tetto:6,passo:2,primoTempo:0.15,bonusVoto:6.5};
+function _g912(){return !(typeof window!=='undefined'&&window.__CPM_NO_G912);}
+function ps153Di912(p){const sn=(p&&p.season)||1,x=p&&p.ps153;
+  if(x&&x.s===sn)return{s:sn,chiamate:x.chiamate|0,presenze:x.presenze|0,gol:x.gol|0,assist:x.assist|0,ultimaW:x.ultimaW||0,conv:x.conv||null,partite:Array.isArray(x.partite)?x.partite:[]};
+  return{s:sn,chiamate:0,presenze:0,gol:0,assist:0,ultimaW:0,conv:null,partite:[]};}
+function clubMadre912(p){try{return (typeof CLUBS!=="undefined"&&p&&p.club)?(CLUBS.find(c=>c&&c.id===p.club.id&&!c.isU18)||null):null;}catch(_e){return null;}}
+function partitaPrimaSquadra912(p,w){try{
+  const madre=clubMadre912(p);if(!madre)return null;
+  const ov=(p&&p.leagueOverrides)||{};const lg=ov[madre.id]||madre.lg;
+  const lc=CLUBS.filter(c=>!c.isU18&&((ov[c.id]||c.lg)===lg));const lc2=CLUBS.filter(c=>c.nat===madre.nat);
+  const lcs=lc.length>=4?lc:lc2.length>=4?lc2:CLUBS.slice(0,16);
+  const _s=(p.season||1);const seed=(_s*7919+_s*_s*31)%2147483647+hashStr(madre.id||madre.n||"x")*17;/* stesso seme di legaDopoTrasferimento212 */
+  const cal=generateSeasonCalendar({...madre,lg,isU18:false},lcs,seed);
+  const md=cal.find(e=>e&&e.week===w&&!e.type);if(!md)return null;
+  const opp=lcs.find(c=>c.id===md.opponentId)||CLUBS.find(c=>c.id===md.opponentId&&!c.isU18)||null;if(!opp)return null;
+  return{club:{...madre,lg,isU18:false},opp,isHome:md.isHome!==false,matchday:md.matchday};
+}catch(_e){return null;}}
+function convocazione912(p,w){try{
+  if(!_g912()||!p||(p.proStatus||"u18")!=="u18")return null;
+  const sn=p.season||1;w=w||p.week||1;
+  if(w<ESORDIO912.da||w>ESORDIO912.a)return null;
+  if(p.injured||p.contractExpired||p.isSuspended)return null;
+  const mie=(p.calendar||[]).filter(m=>m&&m.week===w&&!m.played);
+  if(mie.length!==1||(mie[0].type&&mie[0].type!=="league"))return null;/* solo la giornata di Primavera: niente coppa/Nazionale nella stessa settimana */
+  const x=ps153Di912(p);
+  if(x.chiamate>=ESORDIO912.tetto)return null;
+  if(x.ultimaW&&w-x.ultimaW<ESORDIO912.passo)return null;
+  const ip=indicePrimavera(p);if(!ip||!ip.pronto||!(ip.valore>=ESORDIO912.soglia))return null;
+  const u=(Math.abs(hashStr("ps153|chiamata|"+(p.name||"?")+"|"+(p.nation||"")+"|"+sn+"|"+w))%1000)/1000;
+  const P=1/(1+Math.exp(-(ip.valore-ESORDIO912.centro)/ESORDIO912.k));
+  if(!(u<P))return null;
+  const ps=partitaPrimaSquadra912(p,w);if(!ps)return null;
+  const deb=x.partite.find(m=>m&&!m.sim)||x.partite[0];
+  const qPrimo=ESORDIO912.primoTempo+((deb&&typeof deb.voto==="number"&&deb.voto>=ESORDIO912.bonusVoto)?0.15:0);
+  const u2=(Math.abs(hashStr("ps153|ingresso|"+(p.name||"?")+"|"+(p.nation||"")+"|"+sn+"|"+w))%1000)/1000;
+  const entryMinute=u2<qPrimo?46+Math.floor((u2/qPrimo)*19):62+Math.floor(((u2-qPrimo)/(1-qPrimo))*19);
+  return{s:sn,w,ip:ip.valore,P:Math.round(P*1000)/1000,u,clubId:ps.club.id,oppId:ps.opp.id,oppN:ps.opp.n,isHome:ps.isHome,matchday:ps.matchday,entryMinute,primo:x.presenze===0};
+}catch(_e){return null;}}
+/* la chiamata di QUESTA settimana, letta dal salvataggio (scritta all'arrivo nella settimana): null se non c'e' */
+function chiamata912(p){try{
+  if(!_g912()||!p||(p.proStatus||"u18")!=="u18")return null;
+  const x=ps153Di912(p),c=x.conv,w=p.week||1;
+  if(!c||c.no||c.s!==x.s||c.w!==w)return null;
+  const madre=clubMadre912(p),opp=CLUBS.find(k=>k&&k.id===c.oppId&&!k.isU18);if(!madre||!opp)return null;
+  const giocata=x.partite.find(m=>m&&m.w===w)||null;
+  return{...c,club:{...madre,isU18:false},opp,giocata};
+}catch(_e){return null;}}
+/* il mister della prima squadra (nome seedato sul club madre e la stagione: nessun campo salvato) */
+function misterPrima912(p){const m=clubMadre912(p);const k=Math.abs(hashStr("ps153|mister|"+((m&&m.id)||"x")+"|"+((p&&p.season)||1)));return{name:"Mister "+COACH_NAMES[k%COACH_NAMES.length],style:COACH_STYLES[(k>>3)%COACH_STYLES.length].style,trustMod:0};}
+/* D13: una presenza in prima squadra nella stagione sblocca il primo contratto del club madre da OVR 62 */
+/* il dopo-partita con la prima squadra, UNO per tutti i percorsi (dal vivo: onMatchEnd · simulata: Simula/Avanza). Conti a parte in
+   p.ps153 (non entrano in gol/presenze della Primavera ne' nell'Indice), ma nei totali di carriera (D3: totalMatches/Goals/Assists, che
+   proCareerOf conta da professionista). Esordio: morale +5, popolarita' +4, crescita +5% fino a fine stagione (se non c'e' gia' una
+   spinta). Primo gol: +3/+3. Idempotente: una sola partita per settimana. */
+function esordioFatto912(p,r,sim){try{
+  const c=chiamata912(p);if(!c||c.giocata||!r)return p;
+  const x=ps153Di912(p),sn=p.season||1,w=p.week||1;
+  const g=r.goals|0,a=r.assists|0,hs=r.homeScore|0,as=r.awayScore|0;
+  const voto=(typeof r.rating==="number"&&isFinite(r.rating))?Math.round(r.rating*10)/10:null;
+  const primo=x.presenze===0,primoGol=g>0&&x.gol===0;
+  const rec={w,md:c.matchday,opp:c.opp.n,oppId:c.opp.id,isHome:!!c.isHome,hs,as,won:hs>as,drew:hs===as,min:Math.max(1,90-(c.entryMinute||70)),entrata:c.entryMinute||70,voto,gol:g,assist:a,...(sim?{sim:true}:{})};
+  const nx={...x,presenze:x.presenze+1,gol:x.gol+g,assist:x.assist+a,partite:[...x.partite,rec].slice(-12)};
+  const dMor=(primo?5:0)+(primoGol?3:0)+(rec.won?2:rec.drew?0:-1),dPop=(primo?4:0)+(primoGol?3:0)+((g>0&&!primoGol)?2:0);
+  const dia=[...(p.diary||[])];
+  const _ris=`${c.club.n} ${hs}-${as} ${c.opp.n}`;
+  if(primo)dia.push({season:sn,week:w,type:"story",e:"🌟",esordio912:true,headline:`Esordio in prima squadra: ${c.opp.n}`,body:`${_ris} · entrato al ${rec.entrata}'${voto!=null?` · voto ${voto}`:""}${sim?" (simulata)":""}. Il primo passo fra i grandi, con la Primavera ancora tua.`,color:TH.goldText});
+  if(primoGol)dia.push({season:sn,week:w,type:"story",e:"⚽",esordio912:true,headline:"Il primo gol tra i grandi",body:`${g>1?g+" gol":"Un gol"} contro ${c.opp.n} con la maglia della prima squadra (${_ris}).`,color:TH.goldText});
+  const gb=(primo&&!(p.growthBoost&&(p.growthBoost.until||0)>=sn))?{growthBoost:{pct:5,until:sn}}:{};
+  const fat=sim?0:4+(Math.abs(hashStr("ps153|fatica|"+(p.name||"?")+"|"+sn+"|"+w))%5);
+  return{...p,ps153:nx,totalMatches:(p.totalMatches||0)+1,totalGoals:(p.totalGoals||0)+g,totalAssists:(p.totalAssists||0)+a,
+    morale:clamp((p.morale||70)+dMor,0,100),popularity:clamp((p.popularity||20)+dPop,0,100),fatigue:clamp((p.fatigue||0)+fat,0,100),...gb,
+    diary:(typeof capDiary==="function")?capDiary(dia):dia,
+    log:[`🔝 Prima squadra${sim?" (sim)":""}: ${_ris} — entrato al ${rec.entrata}'${g?` · ${g}⚽`:""}${a?` · ${a}🎯`:""}${voto!=null?` · voto ${voto}`:""}`,...(p.log||[])].slice(0,60)};
+}catch(_e){return p;}}
+/* la partita dei grandi SIMULATA (Simula o Avanza senza averla giocata): stesso motore e stesso seme per ogni percorso */
+function esordioSimulato912(p){try{
+  const c=chiamata912(p);if(!c||c.giocata)return p;
+  const sd=(Math.abs(hashStr("ps153|simprima|"+(p.name||"?")+"|"+(p.season||1)+"|"+(p.week||1)))>>>0)||1;
+  const sim=simulateMatch(c.club,c.opp,p.ovr||65,!!c.isHome,sd,p.clubPrestigeShifts||{},{motore:true});
+  const ps=(typeof _pSimStats==="function")?_pSimStats(sim,p.ovr||65,(p.archetype&&p.archetype.id)||p.archetype||"",seededRng((sd+2)>>>0)):{goals:0,assists:0};
+  const mins=Math.max(1,90-(c.entryMinute||70)),q=mins/90;/* entra a partita in corso: gol e assist in proporzione ai minuti, seedati */
+  const r2=seededRng((sd+5)>>>0);
+  const g=Array.from({length:ps.goals|0}).filter(()=>r2()<q).length,a=Array.from({length:ps.assists|0}).filter(()=>r2()<q).length;
+  const voto=(sim.base158!=null&&typeof votoSimEroe==="function")?votoSimEroe(sim,{goals:g,assists:a}):sim.rating;
+  return esordioFatto912(p,{goals:g,assists:a,homeScore:sim.homeScore,awayScore:sim.awayScore,rating:voto},true);
+}catch(_e){return p;}}
+function primoContratto912(p){try{if(!_g912()||!p)return false;const x=ps153Di912(p);return x.presenze>=1&&(p.ovr||0)>=62;}catch(_e){return false;}}
 /* [giro 163 · PO-356 idea 3, decisione PO 11/11 «solo sui momenti importanti»] LA PARTITA CHIAVE, una regola sola: e' la
    stessa del riquadro «Prossima» della home (derby · scontro al vertice · sfida a una delle prime tre), piu' ogni gara che
    non sia di campionato. Le posizioni contano solo quando in classifica c'e' almeno un punto (alla prima giornata l'ordine

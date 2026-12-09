@@ -892,9 +892,10 @@ function generateProContracts(player){
   const _wageWeek133=_ovrToWageWeekly133(ovr,parentClub.p||55);
   // Sprint 105: First Team offer requires minimum performance threshold
   const _promessa910=(typeof giugnoGarantito910==="function")&&giugnoGarantito910(player);/* [giro 910 · PO-625] sei rimasto a gennaio e l'Indice e' >= 75: il club madre mantiene la promessa */
-  const _qualifiesFirstTeam105=(ovr>=64&&perf>=3.5)||_promessa910;
+  const _esordio912=!_promessa910&&(typeof primoContratto912==="function")&&primoContratto912(player)&&!(ovr>=64&&perf>=3.5);/* [giro 912 · D13] una presenza in prima squadra sblocca il primo contratto da OVR 62 */
+  const _qualifiesFirstTeam105=(ovr>=64&&perf>=3.5)||_promessa910||_esordio912;
   if(_qualifiesFirstTeam105){
-    offers.push({..._promessa910?{promessa910:true}:{},id:"same_pro",club:parentClub,contractType:"Primo contratto professionistico",wage:Math.round(clamp(_wageWeek133*(1+_rf(-0.10,0.10)),500,500000)*agentMult*roleWageBonus),duration:_ri(1,3),role:ovr>=72?"Titolare giovane":ovr>=65?"Giovane promessa":"Aggregato alla rosa",moralBonus:14,growthBonus:perf>5?20:10,isMain:true});
+    offers.push({..._promessa910?{promessa910:true}:{},..._esordio912?{esordio912:true}:{},id:"same_pro",club:parentClub,contractType:"Primo contratto professionistico",wage:Math.round(clamp(_wageWeek133*(1+_rf(-0.10,0.10)),500,500000)*agentMult*roleWageBonus),duration:_ri(1,3),role:ovr>=72?"Titolare giovane":ovr>=65?"Giovane promessa":"Aggregato alla rosa",moralBonus:14,growthBonus:perf>5?20:10,isMain:true});
   }else{
     // Non confermato in prima squadra: proposta ridotta o solo prestito
     offers.push({id:"same_pro",club:parentClub,contractType:ovr>=60?"Aggregato alla rosa (prestito interno)":"Non confermato — svincolo",wage:Math.round(clamp(_wageWeek133*0.65*(1+_rf(-0.08,0.08)),300,200000)*agentMult),duration:1,role:"Riserva giovane",moralBonus:-4,growthBonus:6,isMain:false,isNonConfirmed:true});
