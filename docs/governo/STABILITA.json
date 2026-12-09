@@ -1,5 +1,1314 @@
 [
  {
+  "data": "2026-12-08 22:07",
+  "versione": "7.999.278",
+  "catena": "completa",
+  "passi": [
+   {
+    "passo": "rigori-296",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rigori-296-2026-12-08T22-07-29-607Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "prepartita-287",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/prepartita-287-2026-12-08T22-07-29-844Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "intercetto-291",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/intercetto-291-2026-12-08T22-07-30-109Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "pulsanti-263",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/pulsanti-263-2026-12-08T22-07-30-342Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "spazio-270",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/spazio-270-2026-12-08T22-07-30-595Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "forma-239",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/forma-239-2026-12-08T22-07-30-882Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rigorista-257",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rigorista-257-2026-12-08T22-07-31-144Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "formazioni-262",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/formazioni-262-2026-12-08T22-07-31-393Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "primavera-260",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/primavera-260-2026-12-08T22-07-31-625Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "podio-260",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/podio-260-2026-12-08T22-07-31-877Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "web-237",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/web-237-2026-12-08T22-07-32-096Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "camera-241",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/camera-241-2026-12-08T22-07-32-357Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "serata-261",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/serata-261-2026-12-08T22-07-32-638Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "nomi-251",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/nomi-251-2026-12-08T22-07-32-895Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "store-236",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/store-236-2026-12-08T22-07-33-161Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "coerenza-235",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/coerenza-235-2026-12-08T22-07-33-452Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "nomi-248",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/nomi-248-2026-12-08T22-07-33-741Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "pelle-240",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/pelle-240-2026-12-08T22-07-34-021Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "patto-238",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/patto-238-2026-12-08T22-07-34-255Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rinnovo-238",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rinnovo-238-2026-12-08T22-07-34-528Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rigorista-249",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rigorista-249-2026-12-08T22-07-34-822Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "offerta-249",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/offerta-249-2026-12-08T22-07-35-170Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "accessibilita-234",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/accessibilita-234-2026-12-08T22-07-35-585Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "moves-budget",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/moves-budget-2026-12-08T22-07-35-833Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "dribbling-226",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/dribbling-226-2026-12-08T22-07-36-205Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "guardalinee-222",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/guardalinee-222-2026-12-08T22-07-36-623Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "patto-227",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/patto-227-2026-12-08T22-07-36-974Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "presentazione-225",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/presentazione-225-2026-12-08T22-07-37-202Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "barra-221",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/barra-221-2026-12-08T22-07-37-503Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "gigante-212",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/gigante-212-2026-12-08T22-07-37-748Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "interviste-211",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/interviste-211-2026-12-08T22-07-38-018Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "diagonali-210",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/diagonali-210-2026-12-08T22-07-38-284Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "scelte-197",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/scelte-197-2026-12-08T22-07-38-513Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "figurina-199",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/figurina-199-2026-12-08T22-07-38-754Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "cerimonie-192",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/cerimonie-192-2026-12-08T22-07-39-032Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "momento-194",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/momento-194-2026-12-08T22-07-39-369Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "tpose-196",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/tpose-196-2026-12-08T22-07-39-724Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "nomi-190",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/nomi-190-2026-12-08T22-07-40-039Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "nomi-salvati-190",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/nomi-salvati-190-2026-12-08T22-07-40-326Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "convocazione-190",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/convocazione-190-2026-12-08T22-07-40-548Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "testi-190",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/testi-190-2026-12-08T22-07-40-817Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "cronaca-nomi-190",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/cronaca-nomi-190-2026-12-08T22-07-41-059Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "riproduci-187",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/riproduci-187-2026-12-08T22-07-41-288Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "box-fischio-169",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/box-fischio-169-2026-12-08T22-07-41-557Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "gol-eroe-154",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/gol-eroe-154-2026-12-08T22-07-41-846Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "grafica-168",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/grafica-168-2026-12-08T22-07-42-101Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "grafica-v2",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/grafica-v2-2026-12-08T22-07-42-396Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "simula-v2",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/simula-v2-2026-12-08T22-07-42-661Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "momenti-v2",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/momenti-v2-2026-12-08T22-07-42-933Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "partita-v2",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/partita-v2-2026-12-08T22-07-43-237Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "patrimonio-303",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/patrimonio-303-2026-12-08T22-07-43-520Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "intro-292",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/intro-292-2026-12-08T22-07-43-799Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "tema-unico",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/tema-unico-2026-12-08T22-07-44-089Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "carriera3-94",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/carriera3-94-2026-12-08T22-07-44-338Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "assist-nome-98",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/assist-nome-98-2026-12-08T22-07-44-605Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "bambini-294",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/bambini-294-2026-12-08T22-07-44-892Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "crea-home-295",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/crea-home-295-2026-12-08T22-07-45-150Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "neutro-287",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/neutro-287-2026-12-08T22-07-45-362Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rigore-79",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rigore-79-2026-12-08T22-07-45-604Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "livello-79",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/livello-79-2026-12-08T22-07-45-816Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "errori-168",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/errori-168-2026-12-08T22-07-46-046Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "stile-unico-75",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/stile-unico-75-2026-12-08T22-07-46-392Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "pagella-75",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/pagella-75-2026-12-08T22-07-46-679Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "corpi-073",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/corpi-073-2026-12-08T22-07-46-952Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "passaggi-228",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/passaggi-228-2026-12-08T22-07-47-240Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "ripartenza-235",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/ripartenza-235-2026-12-08T22-07-47-510Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "test:vision",
+    "ok": false,
+    "s": 0,
+    "coda": "",
+    "prove": 3
+   },
+   {
+    "passo": "test:logic",
+    "ok": false,
+    "s": 0,
+    "coda": "",
+    "prove": 3
+   },
+   {
+    "passo": "typing-shortcuts",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/typing-shortcuts-2026-12-08T22-07-48-349Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "validate-situations",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/validate-situations-2026-12-08T22-07-48-612Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "save-compat",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/save-compat-2026-12-08T22-07-48-908Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "replay",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/replay-2026-12-08T22-07-49-195Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "manovre-150",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/manovre-150-2026-12-08T22-07-49-520Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "popup-224",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/popup-224-2026-12-08T22-07-49-782Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "lessico-218",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/lessico-218-2026-12-08T22-07-50-034Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "fila-227",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/fila-227-2026-12-08T22-07-50-285Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "finestra-230",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/finestra-230-2026-12-08T22-07-50-586Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "procuratore-253",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/procuratore-253-2026-12-08T22-07-50-856Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "design-system",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/design-system-2026-12-08T22-07-51-126Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "giornata-233",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/giornata-233-2026-12-08T22-07-51-380Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "fps-249",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/fps-249-2026-12-08T22-07-51-630Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "migrazione-194",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/migrazione-194-2026-12-08T22-07-51-898Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "convocazione-235",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/convocazione-235-2026-12-08T22-07-52-160Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "prima-partita-237",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/prima-partita-237-2026-12-08T22-07-52-425Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "brusio-238",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/brusio-238-2026-12-08T22-07-52-670Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "attesa-241",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/attesa-241-2026-12-08T22-07-52-903Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "statistiche-228",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/statistiche-228-2026-12-08T22-07-53-112Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "crediti-254",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/crediti-254-2026-12-08T22-07-53-386Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "badge-255",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/badge-255-2026-12-08T22-07-53-633Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "toast-256",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/toast-256-2026-12-08T22-07-53-894Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "backup-167",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/backup-167-2026-12-08T22-07-54-131Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "piedi-252",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/piedi-252-2026-12-08T22-07-54-365Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rete-252",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rete-252-2026-12-08T22-07-54-640Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "portiere-252",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/portiere-252-2026-12-08T22-07-54-899Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "aereo-252",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/aereo-252-2026-12-08T22-07-55-121Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "difesa-220-giro31",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/difesa-220-giro31-2026-12-08T22-07-55-369Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "apertura-261",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/apertura-261-2026-12-08T22-07-55-609Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "parata-258",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/parata-258-2026-12-08T22-07-55-833Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "esiti-241",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/esiti-241-2026-12-08T22-07-56-060Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "camera-252",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/camera-252-2026-12-08T22-07-56-370Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "reazione-252",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/reazione-252-2026-12-08T22-07-56-644Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "schede-260",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/schede-260-2026-12-08T22-07-56-898Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "tecnica-045",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/tecnica-045-2026-12-08T22-07-57-150Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "difesa-252",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/difesa-252-2026-12-08T22-07-57-405Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rinvio-252",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rinvio-252-2026-12-08T22-07-57-661Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "spot-266",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/spot-266-2026-12-08T22-07-57-920Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "testa-143",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/testa-143-2026-12-08T22-07-58-163Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "esiti-60",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/esiti-60-2026-12-08T22-07-58-476Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "clip-180",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/clip-180-2026-12-08T22-07-58-729Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "licenze-184",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/licenze-184-2026-12-08T22-07-58-952Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "esito-282",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/esito-282-2026-12-08T22-07-59-169Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "battito-264",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/battito-264-2026-12-08T22-07-59-256Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "classifica-259",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/classifica-259-2026-12-08T22-07-59-550Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "salienti-253",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/salienti-253-2026-12-08T22-07-59-517Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "salienti-246",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/salienti-246-2026-12-08T22-07-59-785Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "tunnel-245",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/tunnel-245-2026-12-08T22-07-59-795Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "coreografie-252",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/coreografie-252-2026-12-08T22-08-00-034Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "avvio-233",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/avvio-233-2026-12-08T22-08-00-079Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "portiere-223",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/portiere-223-2026-12-08T22-08-00-325Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "salienti-229",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/salienti-229-2026-12-08T22-08-00-317Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "salienti-243",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/salienti-243-2026-12-08T22-08-00-545Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "coreografie-244",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/coreografie-244-2026-12-08T22-08-00-598Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "anteprima-230",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/anteprima-230-2026-12-08T22-08-00-843Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rassegna-232",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rassegna-232-2026-12-08T22-08-01-096Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rassegna-224",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rassegna-224-2026-12-08T22-08-01-453Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rosa-228",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rosa-228-2026-12-08T22-08-01-425Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "tocco3d-219",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/tocco3d-219-2026-12-08T22-08-01-745Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "tocco-213",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/tocco-213-2026-12-08T22-08-01-952Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "calendario-218",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/calendario-218-2026-12-08T22-08-02-224Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "tabellone-214",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/tabellone-214-2026-12-08T22-08-02-219Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "nomi-211",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/nomi-211-2026-12-08T22-08-02-480Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "notte-206",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/notte-206-2026-12-08T22-08-02-459Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "ingresso-206",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/ingresso-206-2026-12-08T22-08-02-692Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "avviso3d-209",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/avviso3d-209-2026-12-08T22-08-02-765Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "simula-215",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/simula-215-2026-12-08T22-08-03-020Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "sigle-203",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/sigle-203-2026-12-08T22-08-03-047Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "riserva2d-205",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/riserva2d-205-2026-12-08T22-08-03-301Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "provini-201",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/provini-201-2026-12-08T22-08-03-323Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "scelte-201",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/scelte-201-2026-12-08T22-08-03-553Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "agente-198",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/agente-198-2026-12-08T22-08-03-615Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "svincolato-198",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/svincolato-198-2026-12-08T22-08-03-855Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "home-199",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/home-199-2026-12-08T22-08-03-904Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rassegna-200",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rassegna-200-2026-12-08T22-08-04-203Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rassegna-202",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rassegna-202-2026-12-08T22-08-04-173Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rifiniture-200",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rifiniture-200-2026-12-08T22-08-04-451Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "rigore-191",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/rigore-191-2026-12-08T22-08-04-445Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "lotteria-191",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/lotteria-191-2026-12-08T22-08-04-718Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "piazzato-204",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/piazzato-204-2026-12-08T22-08-04-778Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "pullman-204",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/pullman-204-2026-12-08T22-08-05-026Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "riproduci-175",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/riproduci-175-2026-12-08T22-08-05-065Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "assist-298",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/assist-298-2026-12-08T22-08-05-336Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "highlight-95",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/highlight-95-2026-12-08T22-08-05-336Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "parata-100",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/parata-100-2026-12-08T22-08-05-601Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "riserva-103",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/riserva-103-2026-12-08T22-08-05-572Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "riserva-104",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/riserva-104-2026-12-08T22-08-05-854Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "contatto-103",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/contatto-103-2026-12-08T22-08-05-880Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "consegna-103",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/consegna-103-2026-12-08T22-08-06-152Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "colla-103",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/colla-103-2026-12-08T22-08-06-212Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "chiusura-99",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/chiusura-99-2026-12-08T22-08-06-510Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "scena3d-96",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/scena3d-96-2026-12-08T22-08-06-477Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "esiti-96",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/esiti-96-2026-12-08T22-08-06-816Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "partita2d-297",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/partita2d-297-2026-12-08T22-08-06-835Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "spazio-296",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/spazio-296-2026-12-08T22-08-07-083Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "schermate-97",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/schermate-97-2026-12-08T22-08-07-124Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "pc-tablet-292",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/pc-tablet-292-2026-12-08T22-08-07-420Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "voto-79",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/voto-79-2026-12-08T22-08-07-382Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "career-critical",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/career-critical-2026-12-08T22-08-07-659Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "partita-vera",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/partita-vera-2026-12-08T22-08-07-667Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "scena-motore-147",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/scena-motore-147-2026-12-08T22-08-07-947Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "esiti-218",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/esiti-218-2026-12-08T22-08-07-946Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "cross-218",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/cross-218-2026-12-08T22-08-08-225Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "testata-209",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/testata-209-2026-12-08T22-08-08-270Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "gk-dive-sync",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/gk-dive-sync-2026-12-08T22-08-08-523Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "gk-miss-229",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/gk-miss-229-2026-12-08T22-08-08-517Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "goal-postarc",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/goal-postarc-2026-12-08T22-08-08-775Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "nomi-219",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/nomi-219-2026-12-08T22-08-08-765Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "difesa-220",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/difesa-220-2026-12-08T22-08-09-005Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "scene-221",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/scene-221-2026-12-08T22-08-08-983Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "intervista-231",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/intervista-231-2026-12-08T22-08-09-238Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "tabellino-228",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/tabellino-228-2026-12-08T22-08-09-223Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "schede-234",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/schede-234-2026-12-08T22-08-09-523Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "bambini-236",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/bambini-236-2026-12-08T22-08-09-481Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "difesa-220-scena",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/difesa-220-scena-2026-12-08T22-08-09-764Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "schede-259",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/schede-259-2026-12-08T22-08-09-797Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "schede-246",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/schede-246-2026-12-08T22-08-10-078Z.log",
+    "prove": 3
+   },
+   {
+    "passo": "solo-highlight-166",
+    "ok": false,
+    "s": 0,
+    "coda": " | log out/ci-rossi/solo-highlight-166-2026-12-08T22-08-10-078Z.log",
+    "prove": 3
+   }
+  ]
+ },
+ {
   "data": "2026-12-07 20:41",
   "versione": "7.999.268",
   "catena": "giro",
@@ -18955,249 +20264,5 @@
   ],
   "composto": true,
   "nota_composto": "passi gia' verdi prima del riavvio del container (parte1 log /tmp/claude-0/-home-user-Carrier-manager-/99114435-c7c4-5f14-90e9-6ead75e3f26d/scratchpad/n171-parte1.out, interrotta al riavvio container ore 13:30): test:logic, save-compat, replay, classifica-102, recupero-103, euro-attesa-181, riquadro-euro-105, avversario-106, rinvio-coppe-107, etichette-108, titolo-110, pre-188, conferenza-192, partita-rigiocata-194, pro-rivale-176, rigori-190, debito-190, scene-190, finale-202, ripresa-202, tetto-202, minuti-202, ripartenza-207, anteprima-212, mister-215, presentazione-214, possesso-209, brain-202, tempo-138, tabellino-216, squalifica-222, investimento-223, infortunio-263, svincolato-264, meta-conto-265, test:vision, typing-shortcuts, validate-situations, manovre-150, popup-224, lessico-218, fila-227, finestra-230, procuratore-253, design-system, giornata-233, fps-249, migrazione-194, convocazione-235, prima-partita-237, brusio-238, attesa-241, statistiche-228, crediti-254, badge-255, toast-256, backup-167, piedi-252, rete-252, portiere-252, aereo-252, difesa-220-giro31, apertura-261, parata-258, esiti-241, camera-252, reazione-252, schede-260, tecnica-045, career-critical, partita-vera, scena-motore-147, esiti-218, cross-218, testata-209, gk-dive-sync, gk-miss-229"
- },
- {
-  "data": "2026-10-16 04:43",
-  "versione": "7.999.170",
-  "catena": "completa",
-  "passi": [
-   {
-    "passo": "test:vision",
-    "ok": true,
-    "s": 2
-   },
-   {
-    "passo": "test:logic",
-    "ok": true,
-    "s": 3
-   },
-   {
-    "passo": "typing-shortcuts",
-    "ok": true,
-    "s": 17
-   },
-   {
-    "passo": "validate-situations",
-    "ok": true,
-    "s": 643
-   },
-   {
-    "passo": "save-compat",
-    "ok": true,
-    "s": 10
-   },
-   {
-    "passo": "replay",
-    "ok": true,
-    "s": 43
-   },
-   {
-    "passo": "manovre-150",
-    "ok": true,
-    "s": 5
-   },
-   {
-    "passo": "popup-224",
-    "ok": true,
-    "s": 33
-   },
-   {
-    "passo": "lessico-218",
-    "ok": true,
-    "s": 17
-   },
-   {
-    "passo": "fila-227",
-    "ok": true,
-    "s": 406
-   },
-   {
-    "passo": "finestra-230",
-    "ok": true,
-    "s": 92
-   },
-   {
-    "passo": "procuratore-253",
-    "ok": true,
-    "s": 160
-   },
-   {
-    "passo": "design-system",
-    "ok": true,
-    "s": 0
-   },
-   {
-    "passo": "giornata-233",
-    "ok": true,
-    "s": 32
-   },
-   {
-    "passo": "fps-249",
-    "ok": true,
-    "s": 42
-   },
-   {
-    "passo": "migrazione-194",
-    "ok": true,
-    "s": 77
-   },
-   {
-    "passo": "convocazione-235",
-    "ok": true,
-    "s": 81
-   },
-   {
-    "passo": "prima-partita-237",
-    "ok": true,
-    "s": 200
-   },
-   {
-    "passo": "crediti-238",
-    "ok": false,
-    "s": 0,
-    "coda": "",
-    "prove": 3
-   },
-   {
-    "passo": "brusio-238",
-    "ok": true,
-    "s": 10
-   },
-   {
-    "passo": "attesa-241",
-    "ok": true,
-    "s": 90
-   },
-   {
-    "passo": "statistiche-228",
-    "ok": true,
-    "s": 142
-   },
-   {
-    "passo": "ripartenza-207",
-    "ok": true,
-    "s": 463
-   },
-   {
-    "passo": "ripartenza-235",
-    "ok": true,
-    "s": 427
-   },
-   {
-    "passo": "passaggi-228",
-    "ok": true,
-    "s": 79
-   },
-   {
-    "passo": "crediti-254",
-    "ok": true,
-    "s": 21
-   },
-   {
-    "passo": "badge-255",
-    "ok": true,
-    "s": 77
-   },
-   {
-    "passo": "toast-256",
-    "ok": true,
-    "s": 69
-   },
-   {
-    "passo": "backup-167",
-    "ok": true,
-    "s": 58
-   },
-   {
-    "passo": "career-critical",
-    "ok": true,
-    "s": 739
-   },
-   {
-    "passo": "partita-vera",
-    "ok": true,
-    "s": 511
-   },
-   {
-    "passo": "scena-motore-147",
-    "ok": true,
-    "s": 1082
-   },
-   {
-    "passo": "esiti-218",
-    "ok": true,
-    "s": 1077
-   },
-   {
-    "passo": "cross-218",
-    "ok": true,
-    "s": 222
-   },
-   {
-    "passo": "testata-209",
-    "ok": true,
-    "s": 544
-   },
-   {
-    "passo": "gk-dive-sync",
-    "ok": true,
-    "s": 226
-   },
-   {
-    "passo": "gk-miss-229",
-    "ok": true,
-    "s": 386
-   },
-   {
-    "passo": "goal-postarc",
-    "ok": true,
-    "s": 249
-   },
-   {
-    "passo": "nomi-219",
-    "ok": true,
-    "s": 2558
-   },
-   {
-    "passo": "difesa-220",
-    "ok": true,
-    "s": 2133
-   },
-   {
-    "passo": "scene-221",
-    "ok": true,
-    "s": 1615
-   },
-   {
-    "passo": "intervista-231",
-    "ok": true,
-    "s": 940
-   },
-   {
-    "passo": "tabellino-228",
-    "ok": true,
-    "s": 308
-   },
-   {
-    "passo": "schede-234",
-    "ok": true,
-    "s": 581
-   },
-   {
-    "passo": "bambini-236",
-    "ok": true,
-    "s": 1374
-   },
-   {
-    "passo": "difesa-220-scena",
-    "ok": true,
-    "s": 1626
-   },
-   {
-    "passo": "schede-259",
-    "ok": true,
-    "s": 706
-   }
-  ]
  }
 ]
