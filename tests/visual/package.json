@@ -130,6 +130,7 @@
     "big-match-684": "node big-match-684.mjs",
     "cronaca-testo-533": "node cronaca-testo-533.mjs && CPM_ROSSO533=1 node cronaca-testo-533.mjs",
     "prossima-456": "node prossima-456.mjs && CPM_ROSSO=1 node prossima-456.mjs",
+    "forma-avv-834": "node forma-avv-834.mjs && CPM_ROSSO=1 node forma-avv-834.mjs",
     "banco-sw-555": "node banco-sw-555.mjs && CPM_ROSSO=1 node banco-sw-555.mjs",
     "profilo-369": "node profilo-369.mjs",
     "ellisse-334": "node ellisse-334.mjs",
