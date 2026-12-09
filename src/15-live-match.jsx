@@ -2954,22 +2954,32 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     const _forte=context!=="trial"&&_pO>0&&_pM>0&&(_pO-_pM)>=12;
     if(!(_imp||_forte||_forza))return null;
     const mp=matchPlayersRef.current||matchPlayers||[];let bi=-1,bv=-1;
-    try{const pg=(motoreRef.current&&motoreRef.current.pagelle)?motoreRef.current.pagelle():[];for(const x of pg){const q=x&&x.i!=null?mp[x.i]:null;if(!q||q.team!=="away"||q.gk||typeof x.voto!=="number")continue;if(x.voto>bv){bv=x.voto;bi=x.i;}}}catch(_e){}
+    const _ch874=_campione874();let _eta874=0;const _cand874=[];
+    /* [giro 874 PO-1011 pezzo 2] da campione (popolarita' «Idolo», 80+, la scala GRADINI235) e' il PIU' GIOVANE dei loro titolari di movimento a
+       chiederti la maglia. L'eta' e' quella fissa ricavata dal nome e dagli anni nel posto in rosa (eta302, la stessa del capitano di riserva):
+       nessun campo nuovo, nessun sorteggio. A pari eta': chi e' nel club da meno anni, poi l'ordine alfabetico. */
+    if(_ch874&&typeof eta302==="function"){try{const pc={club:opponent||{},season:player.season||1,proStatus:"pro"};let k=-1,best=null;
+      for(let i=0;i<mp.length;i++){const q=mp[i];if(!q||q.team!=="away")continue;k++;if(q.gk)continue;const nm=String(q.nf||"").trim();if(!nm)continue;const e=eta302(pc,k,nm);if(_CPM_TEST)_cand874.push({nome:nm,eta:e.eta});
+        if(!best||e.eta<best.eta||(e.eta===best.eta&&(e.anni<best.anni||(e.anni===best.anni&&nm<best.nm))))best={i,eta:e.eta,anni:e.anni,nm};}
+      if(best&&best.eta>0){bi=best.i;_eta874=best.eta;bv=99;}}catch(_e874){}}
+    if(bi<0)try{const pg=(motoreRef.current&&motoreRef.current.pagelle)?motoreRef.current.pagelle():[];for(const x of pg){const q=x&&x.i!=null?mp[x.i]:null;if(!q||q.team!=="away"||q.gk||typeof x.voto!=="number")continue;if(x.voto>bv){bv=x.voto;bi=x.i;}}}catch(_e){}
     if(bi<0)for(let i=mp.length-1;i>=0;i--){const q=mp[i];if(q&&q.team==="away"&&!q.gk){bi=i;break;}}
     if(bi<0)return null;
     const q=mp[bi],nome=String((q&&(q.nf||q.name))||"").trim();if(!nome)return null;
     const sc=(scoreRef&&scoreRef.current)?scoreRef.current:score;
     return {nome,i:bi,club:String((opponent&&(opponent.n||opponent.name))||""),c:String((opponent&&(opponent.c||opponent.col))||"#b91c1c"),c2:String((opponent&&opponent.c2)||"#f5f5f5"),
-      ctx:String(context||"career"),gf:sc.home|0,gs:sc.away|0,casa:isMatchHome!==false,s:player.season||1,w:player.week||1,vista:false};
+      ctx:String(context||"career"),gf:sc.home|0,gs:sc.away|0,casa:isMatchHome!==false,s:player.season||1,w:player.week||1,vista:false,...(_eta874>0?{chiesta:true,eta:_eta874}:{}),...(_CPM_TEST&&_cand874.length?{cand874:_cand874}:{})};
   }
-  function _maglia868(){const m=maglia868Ref.current;if(!m)return null;return {nome:m.nome,club:m.club,c:m.c,c2:m.c2,ctx:m.ctx,gf:m.gf,gs:m.gs,casa:m.casa,s:m.s,w:m.w};}
+  /* [giro 874] campione = popolarita' 80+ («Idolo» nella scala dei gradini) da professionista. Solo collaudo: window.__CPM_CAMPIONE874. Rosso __CPM_NO_G874 */
+  function _campione874(){try{if(typeof window!=='undefined'&&window.__CPM_NO_G874)return false;if(_CPM_TEST&&typeof window!=='undefined'&&window.__CPM_CAMPIONE874)return true;return (player.proStatus==="pro")&&(+player.popularity||0)>=80;}catch(_e){return false;}}
+  function _maglia868(){const m=maglia868Ref.current;if(!m)return null;return {nome:m.nome,club:m.club,c:m.c,c2:m.c2,ctx:m.ctx,gf:m.gf,gs:m.gs,casa:m.casa,s:m.s,w:m.w,...(m.chiesta?{chiesta:true,eta:m.eta|0}:{})};}
   /* dove andava setPhase("ended"): se c'e' una maglia da scambiare e la scena non e' ancora partita, parte la scena (3D vero, non nella
      riserva 2D ne' dopo una partita finita simulata); a scena finita torna la cerimonia di prima (la card di fine gara la legge) */
   function _fine868(){
     try{const cc=cerCorr868Ref.current;
       if(cc&&cc.kind==="maglia"){setCeremony(cc.prev||null);setPhase("ended");return;}
       const m=maglia868Ref.current;
-      if(m&&!m.vista&&_g868()&&!fine215Ref.current&&!modo2D196Ref.current){m.vista=true;setCeremony({name:"Scambio di maglia",kind:"maglia",light:true,maglia:{nome:m.nome,i:m.i,club:m.club},prev:cc||null});setCer868(n=>n+1);setPhase("ceremony");return;}
+      if(m&&!m.vista&&_g868()&&!fine215Ref.current&&!modo2D196Ref.current){m.vista=true;setCeremony({name:"Scambio di maglia",kind:"maglia",light:true,maglia:{nome:m.nome,i:m.i,club:m.club,chiesta:!!m.chiesta,eta:m.eta|0},prev:cc||null});setCer868(n=>n+1);setPhase("ceremony");return;}
     }catch(_e){}
     setPhase("ended");
   }
@@ -12830,10 +12840,10 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                     una fascia TV in basso coi numeri veri della gara. Rosso __CPM_NO_FESTA3D47 = la testata di prima. */}
                 {ceremony&&ceremony.kind==="maglia"?(/* [giro 868] la fascia dello scambio: chi e', con che maglia */
                   <div data-cpm="maglia868" style={{position:"absolute",left:12,right:12,bottom:64,zIndex:24,pointerEvents:"none",display:"flex",flexDirection:"column",alignItems:"flex-start",gap:4}}>
-                    <div style={{fontSize:FS.caption,fontWeight:FW.black,letterSpacing:2,color:"#fff",background:TH.primary,padding:"3px 10px",borderRadius:RAD.xs,textTransform:"uppercase"}}>Scambio di maglia</div>
+                    <div style={{fontSize:FS.caption,fontWeight:FW.black,letterSpacing:2,color:"#fff",background:TH.primary,padding:"3px 10px",borderRadius:RAD.xs,textTransform:"uppercase"}}>{(ceremony.maglia&&ceremony.maglia.chiesta)?"Ti chiede la maglia":"Scambio di maglia"}</div>
                     <div style={{width:"100%",background:"rgba(26,30,39,0.96)",border:"1px solid "+TINTE.bordo,borderRadius:RAD.sm,padding:"8px 12px",boxShadow:"0 6px 20px rgba(0,0,0,0.35)"}}>
                       <div style={{fontSize:FS.body,fontWeight:FW.black,color:TH.text,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{(ceremony.maglia&&ceremony.maglia.nome)||""}</div>
-                      <div style={{fontSize:FS.small,color:TH.muted,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{((ceremony.maglia&&ceremony.maglia.club)?ceremony.maglia.club+" · ":"")+"la sua maglia va nella tua parete"}</div>
+                      <div style={{fontSize:FS.small,color:TH.muted,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{((ceremony.maglia&&ceremony.maglia.chiesta&&ceremony.maglia.eta)?ceremony.maglia.eta+" anni · ":"")+((ceremony.maglia&&ceremony.maglia.club)?ceremony.maglia.club+" · ":"")+"la sua maglia va nella tua parete"}</div>
                     </div>
                   </div>
                 ):ceremony&&ceremony.light&&!(typeof window!=='undefined'&&window.__CPM_NO_FESTA3D47)?(
