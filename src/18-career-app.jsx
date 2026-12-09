@@ -649,6 +649,8 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const[presentationData,setPresentationData]=useState(null);
   // Backward compat: auto-generate missing/stale calendar/standings for old saves
   useEffect(()=>{ try{const _m=migratePlayer(player); if(_m.changed)setPlayer(_m.player);}catch(_e){console.warn("[CPM] migrazione fallita - save caricato senza migrare:",_e&&_e.message);try{notify("⚠️ Salvataggio caricato in modalità compatibilità.",TH.warning);}catch(_e2){}} },[]);/* [6.0.0 AR] un save inatteso non deve crashare CareerApp */// eslint-disable-line
+  /* [giro 911 PO-598] lo stato fisico della rosa segue club e stagione (trasferimento, prestito, rientro, passaggio pro, nuova stagione) */
+  useEffect(()=>{try{setPlayer(p=>{const _r=allineaStatoRosa911(p);return _r||p;});}catch(_e911){}},[player.club&&player.club.id,player.season]);// eslint-disable-line
   /* [7.55.0 ONDA 7] SEED SILENZIOSO del baseline stanceSeen (puro-lazy, no bump/migration): al mount e ad ogni
      cambio club fissa la stance CORRENTE come riferimento → stanceShift fira SOLO le transizioni successive
      (mai un burst spurio su save esistenti né al trasferimento). La guardia (cid uguale) rende l'effect idempotente. */
