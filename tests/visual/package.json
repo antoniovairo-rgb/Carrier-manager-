@@ -884,6 +884,7 @@
     "clip-180-foto": "node clip-180-foto.mjs",
     "licenze-184": "node licenze-184.mjs && CPM_PROVA_ROSSO=1 node licenze-184.mjs",
     "store-236": "node store-236.mjs && CPM_PROVA_ROSSO=1 node store-236.mjs",
+    "avviso-923": "node avviso-923.mjs && CPM_AVVISO923_NOBUILD=1 CPM_PROVA_ROSSO=1 node avviso-923.mjs",
     "web-237": "node web-237.mjs && CPM_PROVA_ROSSO=1 node web-237.mjs",
     "peso-403": "node peso-403.mjs && CPM_PROVA_ROSSO=1 node peso-403.mjs",
     "indice-163": "node indice-163.mjs",

@@ -57,6 +57,9 @@ self.addEventListener('message', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   const url = req.url;
+  // [giro 923 PO-636] version.json (la versione online, per l'avviso di aggiornamento) NON passa dal service worker: ne' risposta
+  //   dalla cache ne' copia in cache. Senza rete la pagina non deve credere a una versione vecchia, deve semplicemente non saperla.
+  if (/\/version\.json(\?|$)/.test(url)) return;
   // documento principale (navigazione o HTML) → forza il fetch fresco, mai dalla cache HTTP
   const isDoc = req.mode === 'navigate' || url.includes('CARRIER-MANAGER-AV.html') || url.endsWith('/');
   const fetchReq = isDoc ? new Request(url, { cache: 'reload' }) : req;
