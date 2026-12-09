@@ -38,6 +38,8 @@ async function pronto(page) {
   await page.waitForFunction(() => { const r = document.getElementById('root'); return r && r.children.length > 0; }, null, { timeout: 90000 });
   try { await page.getByText('CONTINUA', { exact: false }).first().click({ timeout: 8000 }); } catch (e) {}
   await page.waitForFunction(() => !!window.__CPM_CAREER && !!window.__CPM_CAREER.get, null, { timeout: 30000 });
+  /* il calendario della Primavera lo scrive la migrazione dopo il montaggio: sul runner (piu' veloce) la sonda lo leggeva prima (settimana null) */
+  await page.waitForFunction(() => { const s = window.__CPM_CAREER.snapshot(); return !!s && Array.isArray(s.calendar) && s.calendar.length > 0; }, null, { timeout: 30000 });
 }
 async function apri(player) {
   const page = await browser.newPage({ viewport: { width: 412, height: 915 } });

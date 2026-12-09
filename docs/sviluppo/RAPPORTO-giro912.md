@@ -90,3 +90,11 @@ settimana della chiamata (riga nella card, riquadro verde, «Gioca con la prima 
   l'eroe dei grandi non abbiano difetti di presentazione (es. nomi dei compagni nella cronaca) **non posso confermarlo** senza una
   partita intera sul telefono.
 - La taratura (quante chiamate per profilo nella stagione) non è misurata con la sonda del progetto: vale la curva decisa (D1).
+
+
+## Trenino su GitHub Actions (corsa 48255315997, 9/12)
+
+- 225/247 verdi in 14/14 parti, nessun non giudicato.
+- 15 rossi nuovi: 13 (teste-chiare-532, salienti-243, rosa-228, big-match-684, squalifica-222, guance-627, testo-grande-400, salienti-246, pulsanti-263, ritiro-489, svincolato-264, nazionale-155, europa-530) sono gia' nel BLOCCO-RILASCI di main del 9/12 05:09: non nascono da questo giro.
+- esordio-912 rosso sul runner (3 ko, «settimana null»): la sonda leggeva il calendario della Primavera prima che la migrazione lo scrivesse. Corretto nella sonda (`pronto` aspetta il calendario in `snapshot()`); il gioco non cambia. In locale: verde 35/35, rosso 10 ok · 4 ko (morde).
+- sessioni-745 rosso sul runner per una sola differenza (tecnica 69 contro 70 fra due sessioni); in locale sul ramo e' verde (0 differenze, il rosso morde). Da riguardare nel prossimo trenino: se torna rosso e' un guardiano instabile, non legato alla Primavera.
