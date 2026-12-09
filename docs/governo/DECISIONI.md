@@ -2502,3 +2502,6 @@ Sulla scheda del giro 775 (riportata dal coordinatore) Antonio ha scelto «Il vi
 
 ### 09/12 08:41 (ora di Roma) — finire i lavori in corso e dimezzare la velocità di rilascio
 Antonio, nella chat di progetto: «ora porta e termine i lavori in corso e dimezziamo la velocità di rilascio, i consumi sono troppo alti». Si finiscono i giri in corsa (931, 932) e i rami già pronti per la 7.999.280 e la 7.999.281; poi al massimo 2 giri in corsa (non 4) e meno rilasci. Niente voci nuove proposte finché i giri in corso non sono finiti.
+
+### 09/12 10:57 (ora di Roma) — ancora più piano: dopo la 7.999.280 ci si ferma fino a lunedì
+Antonio, nella chat di progetto: «Stiamo andando ancora troppo veloci, di questo passo domani finiamo i token / crediti». Si porta fuori la 7.999.280 e poi ci si ferma: niente 7.999.281, niente trenini, niente controlli periodici. I rami pronti restano dove sono fino a lunedì, salvo nuova decisione di Antonio.
