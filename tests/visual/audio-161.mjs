@@ -35,7 +35,9 @@ const DIST = path.resolve(process.env.CPM_DIST || path.join(ROOT, 'dist-web'));
 const REG = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/audio/LICENZE.json'), 'utf8'));
 /* [giro 186] dal giro 175 la partita e' riproducibile: con 7300/'Pv' la partita di prova finisce 1-0 senza gol subiti (controllo 8 NON GIUDICATO).
    Scansione 186 (seme 7300): Pv/Fischi/Rossi/Leo/Bianchi/Verdi 0 gol subiti; 'Ga161' 3-1 con un gol subito (via cronaca), identica in ogni corsa. */
-const SEME = +(process.env.CPM_A161_SEED || 7300), NOME = process.env.CPM_A161_NOME || 'Ga161';
+/* [giro 856] la riproducibilita' c'e' ma il motore e' cambiato: con 7300/'Ga161' la partita finisce 3-0 senza gol subiti (controllo 8 NON GIUDICATO; era 3-1 al 186, 2-1 al 790).
+   Scansione 856 (`scan-856.mjs`, seme 7300): Ga161 3-0 · Ga163 4-0 · Gb161 4-0 · Gc161 0-1 · 'Ga162' 2-1 con un gol subito (come il giro 790). Soglie e controlli invariati: cambia solo il nome. */
+const SEME = +(process.env.CPM_A161_SEED || 7300), NOME = process.env.CPM_A161_NOME || 'Ga162';
 
 /* ---------------- A. statico ---------------- */
 const st = []; const ok = (nome, cond, info) => st.push({ nome, ok: !!cond, info });
