@@ -6331,6 +6331,40 @@ function _parla884(av){const T=THREE,B={},LR=['r','l'];
         if(S.d.copy(nP).cross(fP).dot(ax)<0)ang=-ang;ang*=w;
         const tw=B['lowerarm_twist_01_'+s];if(tw){S.q.setFromAxisAngle(ax,ang*0.5);ruota(tw,S.q);}
         S.q.setFromAxisAngle(ax,ang);ruota(B['hand_'+s],S.q);}}};}
+/* [giro 891 · PO-1099 «nello spogliatoio il capitano che parla alza lo sguardo verso i compagni»] LO SGUARDO DEL CAPITANO.
+   Sopra la clip (idle senza braccia, giro 884) e il gesto delle braccia, collo (40%) e testa (il resto) ruotano perche' lo sguardo vada
+   alla testa di un compagno seduto. Lo «sguardo» e' misurato sulle ossa come in sguardo564 (src/12): il davanti della radice portato
+   nello spazio della testa in legame (bind) e riportato fuori con la rotazione ATTUALE della testa. Invariante 261: collo e testa si
+   riscrivono IN ASSOLUTO a ogni fotogramma — se il mixer non li ha riscritti (l'osso vale ancora quanto scritto da noi) si riparte dalla
+   base salvata, altrimenti la base e' la posa nuova della clip: niente accumulo. Rotazione totale al massimo 0,8 rad (46°). Peso w 0..1.
+   Rosso window.__CPM_NO_G891 (la testa resta quella di idle, come il 884). */
+function _g891(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G891);}catch(_e){return true;}}
+function _sguardo891(av){const T=THREE;let sm=null,head=null,neck=null;
+  av.traverse(o=>{if(!sm&&o.isSkinnedMesh&&o.skeleton&&o.skeleton.bones.some(b=>b.name==='head'))sm=o;if(o.isBone){if(o.name==='head')head=o;else if(o.name==='neck_01')neck=o;}});
+  if(!sm||!head||!neck||!neck.parent||!head.parent)return null;
+  const qbi=new T.Quaternion();{const M=new T.Matrix4(),p=new T.Vector3(),s=new T.Vector3();M.copy(sm.skeleton.boneInverses[sm.skeleton.bones.indexOf(head)]).invert().premultiply(sm.bindMatrix).decompose(p,qbi,s);qbi.invert();}
+  const Q={r:new T.Quaternion(),m:new T.Quaternion(),a:new T.Quaternion(),pw:new T.Quaternion(),q:new T.Quaternion(),q2:new T.Quaternion(),id:new T.Quaternion(),
+    f:new T.Vector3(),f0:new T.Vector3(),d:new T.Vector3(),t:new T.Vector3(),h:new T.Vector3(),p:new T.Vector3(),s:new T.Vector3()};
+  const ossa=[neck,head],base=ossa.map(o=>o.quaternion.clone()),scritto=[null,null];
+  const vista=(out)=>{av.updateMatrixWorld(true);av.matrixWorld.decompose(Q.p,Q.r,Q.s);sm.matrixWorld.decompose(Q.p,Q.m,Q.s);head.matrixWorld.decompose(Q.p,Q.a,Q.s);
+    Q.r.normalize();Q.m.normalize();Q.a.normalize();
+    return out.set(0,0,1).applyQuaternion(Q.r).applyQuaternion(Q.m.invert()).applyQuaternion(qbi).applyQuaternion(Q.a).normalize();};
+  const giro=(b,q)=>{b.parent.updateMatrixWorld(true);b.parent.getWorldQuaternion(Q.pw);Q.pw.normalize();b.quaternion.premultiply(Q.q2.copy(Q.pw).invert().multiply(q).multiply(Q.pw)).normalize();b.updateMatrixWorld(true);};
+  const giu=(v)=>Math.asin(Math.max(-1,Math.min(1,-v.y)))*180/Math.PI;/* gradi sotto l'orizzonte */
+  const ang=(u,v)=>Math.acos(Math.max(-1,Math.min(1,u.dot(v))))*180/Math.PI;
+  const f=function(w,tgt){let rip=0;
+    for(let i=0;i<2;i++){const o=ossa[i];if(scritto[i]&&o.quaternion.equals(scritto[i])){o.quaternion.copy(base[i]);rip++;}else base[i].copy(o.quaternion);}
+    const R={rip,w:+w.toFixed(2)};
+    if(w>0&&tgt){vista(Q.f0);head.getWorldPosition(Q.h);Q.t.copy(tgt).sub(Q.h).normalize();R.giu0=+giu(Q.f0).toFixed(1);R.giuT=+giu(Q.t).toFixed(1);R.err0=+ang(Q.f0,Q.t).toFixed(1);
+      Q.q.setFromUnitVectors(Q.f0,Q.t);const a=2*Math.acos(Math.min(1,Math.abs(Q.q.w))),k=w*Math.min(1,0.8/Math.max(1e-6,a));{const qp=Q.q.clone();Q.q.copy(Q.id).slerp(qp,k);}
+      Q.d.copy(Q.f0).applyQuaternion(Q.q);/* dove deve guardare alla fine */
+      giro(neck,Q.q2.copy(Q.id).slerp(Q.q,0.4).clone());
+      vista(Q.f);Q.q.setFromUnitVectors(Q.f,Q.d);giro(head,Q.q.clone());
+      vista(Q.f);R.giu=+giu(Q.f).toFixed(1);R.err=+ang(Q.f,Q.t).toFixed(1);R.mira=+ang(Q.f,Q.d).toFixed(2);
+      R.yaw=+(Math.atan2(Q.f.x,Q.f.z)*180/Math.PI).toFixed(1);}
+    for(let i=0;i<2;i++)scritto[i]=(scritto[i]||new T.Quaternion()).copy(ossa[i].quaternion);
+    return R;};
+  f.vista=vista;f.head=head;return f;}
 function _g879(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G879);}catch(_e){return true;}}
 function contaSconfitta879(o){try{if(!_g879())return null;o=o||{};const p=o.player||{},r=o.result||{},cx=o.context||"career";
   if(["career","cup","euro_group","euro_ko"].indexOf(cx)<0)return null;if((p.proStatus||"u18")!=="pro")return null;
@@ -6502,6 +6536,22 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
       if(k>0.9&&P884.hr&&P884.hl&&u.B.pelvis){u.av.updateMatrixWorld(true);const py=u.B.pelvis.getWorldPosition(_v).y,hr=P884.hr.getWorldPosition(_v).clone(),yl=P884.hl.getWorldPosition(_v).y-py,yr=hr.y-py;
         W.mani=W.mani?[Math.min(W.mani[0],+Math.min(yl,yr).toFixed(3)),Math.max(W.mani[1],+Math.max(yl,yr).toFixed(3))]:[+Math.min(yl,yr).toFixed(3),+Math.max(yl,yr).toFixed(3)];
         if(P884.pv)W.strada=+(W.strada+hr.distanceTo(P884.pv)).toFixed(3);P884.pv=hr;}};
+    /* [giro 891] il capitano alza lo sguardo verso i compagni mentre parla (beat 1): guarda un compagno seduto alla volta (testa vera del
+       compagno, letta ogni fotogramma), cambia compagno ogni 1,7 s d'orologio seguendo una sequenza fissa (nessun Math.random) e ci arriva
+       con un inseguimento di 0,3 s; peso su in 0,5 s, giu' in 0,6 s quando parla qualcun altro. Gira DOPO braccia (884) e PRIMA di terra()
+       e _spalle146 (che non scrivono collo e testa). Testimone G.sguardo891: w, giu0/giu (gradi sotto l'orizzonte prima/dopo), giuT (del
+       bersaglio), err0/err (gradi fra sguardo e testa del compagno, prima/dopo), yaw (min/max, quanto spazia), ripartenze dalla base, compagni guardati. */
+    const P891={f:null,w:0,el:0,tn:0,off:false,tg:null,i:-1};const SEQ891=[0.5,0.12,0.85,0.35,0.68,0.0,1.0,0.25];
+    const SGUARDO891=()=>{const u=S.cap;if(!D||!u||P891.off||!_g891())return;const tn=performance.now();const dts=P891.tn?Math.min(0.25,(tn-P891.tn)/1000):0;P891.tn=tn;
+      const vuole=G.beat===1;if(!vuole&&!P891.f)return;
+      if(!P891.f){u.av.updateMatrixWorld(true);P891.f=_sguardo891(u.av);if(!P891.f){P891.off=true;G.sguardo891={errore:'ossa'};return;}P891.tg=new T.Vector3();
+        G.sguardo891={w:0,sec:0,giu0:null,giu:null,giuT:null,err0:null,err:null,errMax:0,yaw:null,rip:0,guardati:[],n:0};}
+      P891.w=vuole?Math.min(1,P891.w+dts/0.5):Math.max(0,P891.w-dts/0.6);if(P891.w>0)P891.el+=dts;
+      const sed=uomini.filter(x=>x!==S.cap&&x!==S.mister&&x.B.head).sort((x,y)=>x.av.position.x-y.av.position.x);
+      let tgt=null;if(sed.length){const i=Math.round(SEQ891[Math.floor(P891.el/1.7)%SEQ891.length]*(sed.length-1));const h=sed[i].B.head.getWorldPosition(_v);
+        if(P891.i<0){P891.tg.copy(h);}else P891.tg.lerp(h,Math.min(1,dts/0.3));const W=G.sguardo891;if(i!==P891.i&&W.guardati.indexOf(i)<0)W.guardati.push(i);P891.i=i;tgt=P891.tg;}
+      const k=P891.w*P891.w*(3-2*P891.w),r=P891.f(k,tgt),W=G.sguardo891;W.w=r.w;W.sec=+P891.el.toFixed(2);W.rip+=r.rip;
+      if(k>0.9&&r.err!=null){W.n++;W.giu0=r.giu0;W.giu=r.giu;W.giuT=r.giuT;W.err0=r.err0;W.err=r.err;W.errMax=Math.max(W.errMax,r.err);W.yaw=W.yaw?[Math.min(W.yaw[0],r.yaw),Math.max(W.yaw[1],r.yaw)]:[r.yaw,r.yaw];}};
     const sm879=(x)=>{const k=Math.min(1,Math.max(0,x));return k*k*(3-2*k);};
     const alza858=(u)=>{if(D){/* [giro 879] a testa bassa finche' il capitano non parla, poi lo guardano; tu, se taci, la riabbassi */let k=1-sm879((G.tScena-TT.cap)/0.8);
         if(u===S.eroe&&sceltaRef.current==='taci')k=Math.max(k,sm879((G.tScena-TT.scelta)/0.8));u.k858=k;return;}
@@ -6535,7 +6585,7 @@ function Spogliatoio854({club=null,avatarId=0,heroNum=10,heroName="",compagni=[]
           if(u.cur&&u.cur.getClip().name==='walk')u.cur.timeScale=Math.max(0.25,v/(1.83*u.alt/1.8));/* il passo segue la velocita' vera: niente piedi che scivolano */
           G.cammina.d=+d.toFixed(2);G.cammina.dPorta=+Math.hypot(PORTA858.x-p.x,PORTA858.z-p.z).toFixed(2);if(G.beat>=4&&G.cammina.kNero==null)G.cammina.kNero=+(d/w.L).toFixed(2);}
         for(const u of uomini)u.mx.update(dt);
-        if(D&&S.cap){const a=S.cap.av;if(G.capDeriva==null)G.capDeriva=0;G.capDeriva=Math.max(G.capDeriva,+Math.hypot(a.position.x+1.6,a.position.z-0.6).toFixed(2));a.position.x=-1.6;a.position.z=0.6;G.capQuota=Math.max(G.capQuota||0,+Math.abs(a.position.y).toFixed(3));}PARLA884();/* [giro 884] G.capQuota: quota del capitano (|y| dopo la suola del fotogramma prima), in tutti e due i bracci *//* [giro 879] il capitano resta sul suo punto anche se una clip porta la radice a spasso. Testimone G.capDeriva (prima del ritorno) */
+        if(D&&S.cap){const a=S.cap.av;if(G.capDeriva==null)G.capDeriva=0;G.capDeriva=Math.max(G.capDeriva,+Math.hypot(a.position.x+1.6,a.position.z-0.6).toFixed(2));a.position.x=-1.6;a.position.z=0.6;G.capQuota=Math.max(G.capQuota||0,+Math.abs(a.position.y).toFixed(3));}PARLA884();SGUARDO891();/* [giro 891] lo sguardo dopo le braccia *//* [giro 884] G.capQuota: quota del capitano (|y| dopo la suola del fotogramma prima), in tutti e due i bracci *//* [giro 879] il capitano resta sul suo punto anche se una clip porta la radice a spasso. Testimone G.capDeriva (prima del ritorno) */
         for(const u of uomini){if(u.chino){alza858(u);china(u);}terra(u);u.om.position.set(u.av.position.x,0.012,u.av.position.z+0.15);}
         if(typeof _spalle146==='function'&&typeof _ossa23==='function')for(const u of uomini){try{if(_spalle146(_ossa23(u.av)))G.spalle++;}catch(_e){}}
         if(S.eroe&&S.eroe.B.pelvis&&(fot%6)===0){S.eroe.av.updateMatrixWorld(true);G.eroe.push([+s.toFixed(2),+S.eroe.B.pelvis.getWorldPosition(_v).y.toFixed(3)]);if(G.eroe.length>200)G.eroe.shift();}
