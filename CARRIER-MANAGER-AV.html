@@ -17147,7 +17147,48 @@ const CHIAVI577={
     {u:0.70,o:{upperarm_r:{R:120,F:-14},lowerarm_r:{R:20},upperarm_l:{F:14},spine_02:{R:-8}}},
     {u:1.00,o:{upperarm_r:{R:85,F:-10},lowerarm_r:{R:40},upperarm_l:{F:10},spine_02:{R:-4}}}]};
 const EROE577=['aereo577','orecchie577','petto577','applauso577','pugni577'],COMPAGNI577=['abbraccio577','cinque577'];
-const _esu577=n=>!!n&&typeof n==='string'&&n.slice(-3)==='577';
+const _esu577=n=>!!n&&typeof n==='string'&&(n.slice(-3)==='577'||(n.slice(-3)==='868'&&_g868()));/* [giro 868] anche i gesti dello scambio di maglia */
+/* SCAMBIO868-INIZIO */
+/* [giro 868 PO-1011 «Lo scambio di maglia», Antonio 08/12 07:52 «Sì, in coda»] Dopo le partite importanti (coppa, Europa, Nazionale,
+   avversario molto piu' forte) una scena di ~6,4 s a centrocampo: l'eroe e il piu' forte degli avversari (miglior voto della pagella del
+   motore fra i loro giocatori di movimento) si vengono incontro, si stringono la mano, si scambiano la maglia (le tinte delle due divise si
+   scambiano davvero sui corpi) e si abbracciano. Gesti costruiti come le esultanze del giro 577 (base = posa ferma, assi del 570):
+     stretta868  braccio destro avanti a mezz'altezza, due scosse della mano, busto appena chinato;
+     scambio868  le due braccia avanti all'altezza del petto (la maglia porta all'altro), poi si ritirano al petto.
+   L'abbraccio e' abbraccio577. Sul banco (?cpmtest=1) la scena c'e' solo con window.__CPM_SI868 (gli altri guardiani giocano partite di
+   coppa e misurano le loro cerimonie: non devono trovarsene una nuova). Rosso __CPM_NO_G868: niente scena, niente maglia salvata. */
+function _g868(){try{if(typeof window==='undefined')return false;if(window.__CPM_NO_G868)return false;if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&!window.__CPM_SI868)return false;return true;}catch(_e){return false;}}
+const CHIAVI868={/* misurato sulle foto del banco (giro 868) e sui provini del 577: R del braccio = avanti, F = di lato (sinistro F+ / destro
+   F- = fuori), R dell'avambraccio = gomito piegato; la torsione U porta le mani verso la testa, qui non si usa */
+  stretta868:[{u:0},
+    {u:0.22,o:{upperarm_r:{R:36,F:6},lowerarm_r:{R:26},spine_02:{R:-4},head:{R:-4}}},
+    {u:0.36,o:{upperarm_r:{R:40,F:6},lowerarm_r:{R:20},spine_02:{R:-5},head:{R:-6}}},
+    {u:0.46,o:{upperarm_r:{R:34,F:6},lowerarm_r:{R:32},spine_02:{R:-5},head:{R:-2}}},
+    {u:0.56,o:{upperarm_r:{R:40,F:6},lowerarm_r:{R:20},spine_02:{R:-5},head:{R:-6}}},
+    {u:0.66,o:{upperarm_r:{R:36,F:6},lowerarm_r:{R:28},spine_02:{R:-4},head:{R:-2}}},
+    {u:1.00,o:{upperarm_r:{R:36,F:6},lowerarm_r:{R:26},spine_02:{R:-3}}}],
+  scambio868:[{u:0},
+    {u:0.25,o:{upperarm_l:{R:40,F:-4},upperarm_r:{R:40,F:4},lowerarm_l:{R:55},lowerarm_r:{R:55},spine_02:{R:-4}}},
+    {u:0.50,o:{upperarm_l:{R:48,F:-4},upperarm_r:{R:48,F:4},lowerarm_l:{R:50},lowerarm_r:{R:50},spine_02:{R:-6},head:{R:-4}}},
+    {u:0.75,o:{upperarm_l:{R:30,F:-2},upperarm_r:{R:30,F:2},lowerarm_l:{R:72},lowerarm_r:{R:72},spine_02:{R:-3}}},
+    {u:1.00,o:{upperarm_l:{R:26,F:-2},upperarm_r:{R:26,F:2},lowerarm_l:{R:78},lowerarm_r:{R:78},spine_02:{R:-2}}}]};
+Object.assign(CHIAVI577,CHIAVI868);
+/* lo scambio delle divise. I corpi della partita (CGTrader) vestono la maglia con materiali del pacchetto chiamati «HyperShirt*»,
+   condivisi fra i compagni (cache dei kit, _applyHyperKit): non si ritinge un materiale (cambierebbe la squadra intera), si scambiano i
+   RIFERIMENTI, nome per nome, su tutti i livelli di dettaglio dei due corpi, e con loro il motivo visibile (mesh HyperShirtPattern-*).
+   I corpi «vecchi» (atlante cpm910) scambiano invece colore, bagliore e disegno nelle uniform (_u868). Torna quanti pezzi ha scambiato. */
+const _PAT868=/^HyperShirtPattern-(solid|stripesw|stripes|hoops|halves|sash|sleeves|vband|band)(?:_|$)/;
+function _vis868(av){const L=[];try{if(av&&av._cgLodVariants)for(const k in av._cgLodVariants){const st=av._cgLodVariants[k];if(st&&st.visualRoot&&L.indexOf(st.visualRoot)<0)L.push(st.visualRoot);}const v=av&&(av.visualRoot||av.root);if(v&&L.indexOf(v)<0)L.push(v);}catch(_e){}return L;}
+function _maglia868(av){const S={M:{},pat:null,u:null};try{const r=av&&(av.visualRoot||av.root);if(!r)return S;r.traverse(o=>{const pm=(o.name||'').match(_PAT868);if(pm&&o.visible&&!S.pat)S.pat=pm[1];if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m)return;if(/^HyperShirt/.test(m.name||'')&&!S.M[m.name])S.M[m.name]=m;if(m._u868&&m._u868.uKit910&&!S.u)S.u=m._u868;});});}catch(_e){}return S;}
+function _firma868(av){const S=_maglia868(av);const m=S.M.HyperShirt;return m?(m.uuid.slice(0,8)+(S.pat?':'+S.pat:'')):(S.u?'#'+S.u.uKit910.value[0].getHexString():null);}
+function _scambiaMaglie868(a,b){let n=0;try{const A=_maglia868(a),B=_maglia868(b);
+  const veste=(roots,S)=>{roots.forEach(r=>r.traverse(o=>{const pm=(o.name||'').match(_PAT868);if(pm&&S.pat)o.visible=pm[1]===S.pat;if(!o.isMesh||!o.material)return;
+    const f=m=>{if(m&&/^HyperShirt/.test(m.name||'')&&S.M[m.name]&&S.M[m.name]!==m){n++;return S.M[m.name];}return m;};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material);}));};
+  if(Object.keys(A.M).length&&Object.keys(B.M).length){veste(_vis868(a),B);veste(_vis868(b),A);}
+  if(A.u&&B.u&&A.u!==B.u){const x=A.u,y=B.u,c=x.uKit910.value[0].clone();x.uKit910.value[0].copy(y.uKit910.value[0]);y.uKit910.value[0].copy(c);
+    if(x.uKitEm910&&y.uKitEm910){const e=x.uKitEm910.value[0].clone();x.uKitEm910.value[0].copy(y.uKitEm910.value[0]);y.uKitEm910.value[0].copy(e);}
+    if(x.uShirt910&&y.uShirt910){const t=x.uShirt910.value;x.uShirt910.value=y.uShirt910.value;y.uShirt910.value=t;const h=x.uHaShirt910.value;x.uHaShirt910.value=y.uHaShirt910.value;y.uHaShirt910.value=h;}n++;}}catch(_e){}return n;}
+/* SCAMBIO868-FINE */
 /* la base e' la posa FERMA: `idle` del corpo e' un'attesa lunga 8,2 s che sposta il peso e alza un ginocchio (misurato nei provini):
    sotto un'esultanza le gambe camminerebbero. Si prende il suo primo fotogramma e lo si tiene per DUR577 secondi. */
 const DUR577=2.4;
@@ -19466,7 +19507,7 @@ function ThreeMatchView(props){
           if(_base.map){const _sk=new THREE.Color(appr.skin||0xffffff);_base.color=_sk;if('emissive'in _base)_base.emissive=_sk.clone().multiplyScalar(_CPM_FACESOFT?0.34:0.22);
             if(_CPM_FACESOFT){if(_base.normalScale&&_base.normalScale.set)_base.normalScale.set(0.38,0.38);if('roughness'in _base)_base.roughness=Math.min(1,(_base.roughness!=null?_base.roughness:0.7)+0.15);}}
           _base.onBeforeCompile=(sh)=>{
-            sh.uniforms.uKit910={value:_kitC};
+            sh.uniforms.uKit910={value:_kitC};_base._u868=sh.uniforms;/* [giro 868] lo scambio di maglia */
             sh.uniforms.uKitEm910={value:_kitC.map((c,i)=>(i===4||i===5)?c.clone().multiplyScalar(i===5?0.05:0):c.clone().multiplyScalar(_ef))};
             sh.uniforms.uShirt910={value:_shirtTex};
             sh.uniforms.uHaShirt910={value:_shirtTex?1:0};
@@ -29157,7 +29198,47 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
             const _fx=(Math.random()-0.5)*46,_fy=8+Math.random()*7,_fz=(Math.random()-0.5)*30;
             for(let i=0;i<FW_N;i++){const _th=Math.random()*Math.PI*2,_cph=2*Math.random()-1,_sph=Math.sqrt(1-_cph*_cph),_sp=4.5+Math.random()*4;fwPos[i*3]=_fx;fwPos[i*3+1]=_fy;fwPos[i*3+2]=_fz;fwVel[i*3]=_sph*Math.cos(_th)*_sp;fwVel[i*3+1]=_cph*_sp;fwVel[i*3+2]=_sph*Math.sin(_th)*_sp;}
             fwGeo.attributes.position.needsUpdate=true;fwHue=(fwHue+0.27)%1;fwMat.color.setHSL(fwHue,0.9,0.62);fwMat.opacity=1;fwActive=true;fwT=0;}}
-        if(P.ceremony){
+        if(P.ceremony&&P.ceremony.kind==="maglia"&&_g868()){
+          /* [giro 868 PO-1011] LO SCAMBIO DI MAGLIA. Scena propria (non un beat della premiazione): incontro (0-1,3 s) · stretta di mano
+             (1,3-2,7) · scambio (2,7-3,9, le divise passano da un corpo all'altro a 3,2) · abbraccio (3,9-5,6) · congedo (5,6-6,4).
+             Al primo fotogramma: via quel che resta di una cerimonia precedente (coppa, palco, mister, bandiere, telefoni), pallone
+             nascosto, i due a 3,8 u l'uno dall'altro sul cerchio di centrocampo, chi sta nel cerchio esce a 5 u, camera di taglio. */
+          const _M=P.ceremony.maglia||{},_k868=String(_M.nome||"")+"|"+String(_M.i);
+          if(!sr.current._m868||sr.current._m868.k!==_k868){
+            if(sr.current._ped192)sr.current._ped192.visible=false;sr.current._capLift137=null;if(sr.current._capMesh137){sr.current._capMesh137._capVit137=false;sr.current._capMesh137=null;}
+            trophyGrp.visible=false;trophyGrp.position.y=-50;podiumGrp.visible=false;sr.current._cerLift=0;sr.current._cer425=null;
+            if(sr.current._cerCoachGrp)sr.current._cerCoachGrp.visible=false;if(sr.current._cerFlags426)sr.current._cerFlags426.visible=false;if(sr.current._cerPhones429)sr.current._cerPhones429.visible=false;
+            try{ball.visible=false;ballHalo.visible=false;}catch(_e){}
+            actType=null;if(celebT>=0){hero.position.y=0;sr.current._celLift371=0;}celebT=-1;sr.current._celPlan393=null;heroPostT=-1;subEntryT=-1;sr.current._g577=null;
+            const _pl=sr.current.players||[];_pl.forEach(pp=>{if(pp.mesh){pp.mesh._cel577=null;pp.mesh._stop577=null;}});
+            let _om=null;const _src=P.allPlayers||[];
+            if(_M.i!=null&&_pl[_M.i]&&_pl[_M.i].mesh&&_src[_M.i]&&_src[_M.i].team==="away"&&!_src[_M.i].gk)_om=_pl[_M.i].mesh;
+            if(!_om)for(let i=_pl.length-1;i>=0;i--){if(_pl[i]&&_pl[i].mesh&&_src[i]&&_src[i].team==="away"&&!_src[i].gk){_om=_pl[i].mesh;break;}}
+            const _ferma=(m,x,z)=>{m.position.x=x;m.position.z=z;m.position.y=0;m._ctx=x;m._ctz=z;m._vx=0;m._vz=0;m._hvx=0;m._hvz=0;m._htx=x;m._htz=z;};
+            if(hero){hero._benched=false;hero.visible=true;_ferma(hero,-1.9,0);hero.rotation.y=Math.PI/2;}
+            if(_om){_om.visible=true;_ferma(_om,1.9,0);_om.rotation.y=-Math.PI/2;}
+            _pl.forEach(pp=>{const m=pp&&pp.mesh;if(!m||m===_om||m===hero)return;const d=Math.hypot(m.position.x,m.position.z);if(d<5){const a=d>0.01?Math.atan2(m.position.z,m.position.x):Math.PI*0.5;_ferma(m,Math.cos(a)*5.2,Math.sin(a)*5.2);}});
+            sr.current._m868={k:_k868,t:0,om:_om,sc:0};ceremonyT=0;
+            try{if(camera){camera.position.set(1.2,2.7,9.0);}}catch(_e){}
+          }
+          const _S=sr.current._m868;_S.t+=aDt;
+          if(typeof window!=='undefined'&&window.__CPM_CERT_SET!=null&&(_CPM_TEST||_SIT_TEST)){_S.t=+window.__CPM_CERT_SET||0;window.__CPM_CERT_SET=null;}if(typeof window!=='undefined'&&window.__CPM_T868!=null&&(_CPM_TEST||_SIT_TEST))_S.t=+window.__CPM_T868;/* [giro 868] solo banco: tempo di scena inchiodato per misurare e fotografare *//* stesso varco di collaudo della premiazione: la sonda centra ogni tempo */
+          const _t=_S.t,_om=_S.om;ceremonyT=_t;
+          const _fase=_t<1.3?"incontro":_t<2.7?"mano":_t<3.9?"scambio":_t<5.6?"abbraccio":"congedo";
+          const _d=_t<1.3?(1.9-(1.9-0.46)*Math.min(1,_t/1.15)):_t<3.9?0.46:_t<5.6?(0.46-(0.46-0.33)*Math.min(1,(_t-3.9)/0.4)):(0.33+(0.75-0.33)*Math.min(1,(_t-5.6)/0.5));/* mani che si toccano a 0,92 u, abbraccio a 0,66 */
+          const _pos=(m,x)=>{m.position.x=x;m.position.z=0;m._ctx=x;m._ctz=0;m._htx=x;m._htz=0;m._vx=0;m._vz=0;m._hvx=0;m._hvz=0;m.rotation.y=x<0?Math.PI/2:-Math.PI/2;};/* i due si guardano */
+          if(hero)_pos(hero,-_d);if(_om)_pos(_om,_d);
+          const _gs=_fase==="mano"?"stretta868":_fase==="scambio"?"scambio868":_fase==="abbraccio"?"abbraccio577":null;
+          sr.current._g868=_gs;if(_om)_om._cel577=_gs;
+          if(_t>=3.2&&!_S.sc){const _ah=(glbAvatars||[]).find(a=>a&&a.proc===hero),_ao=_om?(glbAvatars||[]).find(a=>a&&a.proc===_om):null;_S.sc=(_ah&&_ao)?_scambiaMaglie868(_ah,_ao):-1;}
+          /* camera: larga sull'incontro, a mezza figura su mano e scambio, piu' vicina e di tre quarti sull'abbraccio (lato tribuna, +z) */
+          sr.current._cerCam=_fase==="incontro"?{x:1.0,y:2.6,z:8.6,lx:0,ly:1.2,lz:0}:(_fase==="mano"||_fase==="scambio")?{x:0.5,y:2.2,z:5.8,lx:0,ly:1.3,lz:0}:{x:-1.6,y:2.15,z:4.8,lx:0,ly:1.35,lz:0};
+          if(typeof window!=='undefined'&&(_CPM_TEST||_SIT_TEST||window.__CPM_REC)){try{const W=(window.__CPM_G868=window.__CPM_G868||{fasi:[],gesti:{}});if(W.fasi[W.fasi.length-1]!==_fase)W.fasi.push(_fase);
+            W.t=+_t.toFixed(2);W.dist=(hero&&_om)?+Math.hypot(hero.position.x-_om.position.x,hero.position.z-_om.position.z).toFixed(2):null;W.cx=hero?+hero.position.x.toFixed(2):null;W.ox=_om?+_om.position.x.toFixed(2):null;W.scambiati=_S.sc;W.avv=!!_om;
+            const _ah=(glbAvatars||[]).find(a=>a&&a.proc===hero),_ao=_om?(glbAvatars||[]).find(a=>a&&a.proc===_om):null;
+            if(_ah&&_ah._gName)W.gesti['eroe:'+_ah._gName]=(W.gesti['eroe:'+_ah._gName]|0)+1;if(_ao&&_ao._gName)W.gesti['avv:'+_ao._gName]=(W.gesti['avv:'+_ao._gName]|0)+1;
+            W.magEroe=_firma868(_ah);W.magAvv=_firma868(_ao);}catch(_e){}}
+        } else if(P.ceremony){
           // [7.2.0] PREMIAZIONE 3D a 4 beat: (B1) esultanza sul posto + alzata trofeo · (B2) GIRO DI CAMPO verso la
           //   Curva Sud (x=+) con il trofeo alzato, i compagni al seguito · (B3) SOTTO LA CURVA: raduno + salti verso
           //   i tifosi, il pubblico risponde a ondate · (B4) PODIO a centrocampo: l'eroe sale, alza il trofeo,
@@ -29859,7 +29940,7 @@ const _mx47=clamp(Math.max(Math.min(_rm.position.x+_lead54,AWAY_GOAL_X-13),ball.
             fwMat.opacity=1;fwActive=true;fwT=0;
             goalBurstLight.position.set(_fx,_fy,_fz);goalBurstLight.intensity=_ck422==="euro"?4.2:3.2;}
           if(goalBurstLight.intensity>0.05)goalBurstLight.intensity*=(1-aDt*1.8);
-        } else if(ceremonyT>=0){ceremonyT=-1;if(sr.current._ped192)sr.current._ped192.visible=false;sr.current._capLift137=null;if(sr.current._capMesh137){sr.current._capMesh137._capVit137=false;sr.current._capMesh137=null;}trophyGrp.visible=false;trophyGrp.position.y=-50;podiumGrp.visible=false;sr.current._cerLift=0;sr.current._cer425=null;sr.current._cerCam=null;if(sr.current._cerCoachGrp)sr.current._cerCoachGrp.visible=false;if(sr.current._cerFlags426)sr.current._cerFlags426.visible=false;try{ball.visible=true;ballHalo.visible=true;}catch(_e429b){}if(sr.current._cerPhones429)sr.current._cerPhones429.visible=false;/* [7.425.0/7.426.0/7.429.0] script, regia, mister, bandiere e telefonini non sopravvivono alla cerimonia; il pallone torna */}
+        } else if(ceremonyT>=0){ceremonyT=-1;sr.current._m868=null;sr.current._g868=null;/* [giro 868] */if(sr.current._ped192)sr.current._ped192.visible=false;sr.current._capLift137=null;if(sr.current._capMesh137){sr.current._capMesh137._capVit137=false;sr.current._capMesh137=null;}trophyGrp.visible=false;trophyGrp.position.y=-50;podiumGrp.visible=false;sr.current._cerLift=0;sr.current._cer425=null;sr.current._cerCam=null;if(sr.current._cerCoachGrp)sr.current._cerCoachGrp.visible=false;if(sr.current._cerFlags426)sr.current._cerFlags426.visible=false;try{ball.visible=true;ballHalo.visible=true;}catch(_e429b){}if(sr.current._cerPhones429)sr.current._cerPhones429.visible=false;/* [7.425.0/7.426.0/7.429.0] script, regia, mister, bandiere e telefonini non sopravvivono alla cerimonia; il pallone torna */}
         // [7.31.0 direttiva PO] CALCI DI RIGORE 3D dal dischetto (turni KO pareggiati) — scena guidata dal
         //   prop shootout.kick {key,side,dir,high,scored,wide}: porta AWAY (x=+46), spot a ~11u; run-up del
         //   kicker (eroe sui tuoi, un avversario vero sui loro), volo palla in rete/parata/fuori, tuffo del
@@ -32344,7 +32425,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
                Rosso __CPM_NO_FINTA257. */
             if(_ai===0&&actType&&sr.current._fnt39&&sr.current._fnt39.k===(propsRef.current&&propsRef.current.hlSitKey)&&!(typeof window!=='undefined'&&window.__CPM_NO_FINTA257))sr.current._fnt39.t=Math.max(sr.current._fnt39.t,sr.current._fnt39.dur);
             const _cad8=(_ai===0&&sr.current._cad8T>=0)?(sr.current._cad8T<1.45?'trip':sr.current._cad8T<2.45?'fallen':sr.current._cad8T<4.4?'standUp':null):null;if(_cad8&&typeof window!=='undefined'&&window.__CPM_CADUTA8){try{const _W8=window.__CPM_CADUTA8;const _q8=(_W8.seq=_W8.seq||[]);if(_q8[_q8.length-1]!==_cad8&&_q8.length<40)_q8.push(_cad8);if(!_a.gestures||!_a.gestures[_cad8])_W8.senzaClip=(_W8.senzaClip|0)+1;const _r8=_a.visualRoot||_a.root;if(_r8){if(_a._pel8===undefined)_a._pel8=_findBone904(_r8,/(^|[^a-z])pelvis$|Hips$/i)||null;if(_a._pel8){const _v8=_a._pel8.getWorldPosition(sr.current._v8||(sr.current._v8=new THREE.Vector3()));const _y8=+(_v8.y-(_a.root?_a.root.getWorldPosition(sr.current._v8b||(sr.current._v8b=new THREE.Vector3())).y:0)).toFixed(2);const _P8=(_W8.bacino=_W8.bacino||{});const _m8=_P8[_cad8]||(_P8[_cad8]=[_y8,_y8]);_m8[0]=Math.min(_m8[0],_y8);_m8[1]=Math.max(_m8[1],_y8);if(_a._gName===_cad8&&_a._gAct){const _T8=(_W8.clipT=_W8.clipT||{});_T8[_cad8]=Math.max(_T8[_cad8]||0,+_a._gAct.time.toFixed(2));_T8.ts=+(+_a._gAct.timeScale).toFixed(2);}}}}catch(_e8){}}/* [7.999.8] altezza del bacino dell'eroe per fase (min,max, metri sopra la radice): a terra deve stare bassa *//* [7.999.8 CADUTA] inciampo, a terra, rialzarsi: prevale su tutto il resto finche' dura */
-            const _g=(_ai===0)?((sr.current._celLift371===1&&sr.current._cerLift!==1&&_esu577(sr.current._g577)&&_a.gestures&&_a.gestures[sr.current._g577])?sr.current._g577:(sr.current._cerLift===1||sr.current._celLift371===1)?'lift':(_cad8||_gName||((sr.current._pre33&&!actType&&!sr.current._pre33.picco&&sr.current._pre33.k===(propsRef.current&&propsRef.current.hlSitKey)&&(!_g342On()||!(sr.current._pre33.lead>0)||sr.current._pre33.rem<=sr.current._pre33.lead+0.02||_a._gName==='header'))?'header':null)||((sr.current._fnt39&&!actType&&sr.current._fnt39.k===(propsRef.current&&propsRef.current.hlSitKey)&&sr.current._fnt39.t<sr.current._fnt39.dur)?((sr.current._fnt39.r&&_a._gRuleta)?'ruleta':(sr.current._fnt39.c&&_a.gestures&&_a.gestures[sr.current._fnt39.c])?sr.current._fnt39.c:(_a.gestures&&_a.gestures.feint?'feint':null)):null)||((heroPostType==='miss'&&heroPostT>=0&&heroPostT<(_a._gDisapp?2.5:1.4)&&!(typeof window!=='undefined'&&window.__CPM_NO_MISS23))?'miss':null)||_brainWant)):(_a._isGk?(((_a.proc===oppMesh&&!(_gkWant==='dive'&&oppMesh&&oppMesh._fin855))?_gkWant:null)||_brainWant):(_mateWant||((oppActType==='opp_tackle'&&_a.proc===oppMesh&&!(oppMesh._w598>0&&oppMesh._s598&&oppMesh._s598.k===(propsRef.current&&propsRef.current.hlSitKey))&&!(typeof window!=='undefined'&&window.__CPM_NO_OPPTACKLE23))?((sr.current._modo23==='piedi'&&_a.gestures.standTackle)?'standTackle':'tackle'):null)));/* [23/09 POC] eroe e portieri: se la scena non chiede nulla, parla il brain · l'intervento del difensore (opp_tackle) era solo una posa procedurale, invisibile sotto il GLB: ora e' la clip tackle (rosso __CPM_NO_OPPTACKLE23) */let _want=(_g&&(_a.gestures[_g]||(_g==='ruleta'&&_a._gRuleta)))?_g:null/* [7.999.39] la ruleta vive fuori dalla mappa, come la rovesciata */;{const _pr=sr.current._presaRev;/* [23/09 POC — GESTI EVOLUTI, rosso __CPM_NO_GKEVO23] (a) dopo la presa, tenuta la palla ~0,9 s, il portiere RILANCIA con le mani (gk-throw); (b) nell'attesa della scena il portiere avversario sta in posizione (gk-ready), una volta per scena */
+            const _g=(_ai===0)?((sr.current._g868&&_a.gestures&&_a.gestures[sr.current._g868])?sr.current._g868:(sr.current._celLift371===1&&sr.current._cerLift!==1&&_esu577(sr.current._g577)&&_a.gestures&&_a.gestures[sr.current._g577])?sr.current._g577:(sr.current._cerLift===1||sr.current._celLift371===1)?'lift':(_cad8||_gName||((sr.current._pre33&&!actType&&!sr.current._pre33.picco&&sr.current._pre33.k===(propsRef.current&&propsRef.current.hlSitKey)&&(!_g342On()||!(sr.current._pre33.lead>0)||sr.current._pre33.rem<=sr.current._pre33.lead+0.02||_a._gName==='header'))?'header':null)||((sr.current._fnt39&&!actType&&sr.current._fnt39.k===(propsRef.current&&propsRef.current.hlSitKey)&&sr.current._fnt39.t<sr.current._fnt39.dur)?((sr.current._fnt39.r&&_a._gRuleta)?'ruleta':(sr.current._fnt39.c&&_a.gestures&&_a.gestures[sr.current._fnt39.c])?sr.current._fnt39.c:(_a.gestures&&_a.gestures.feint?'feint':null)):null)||((heroPostType==='miss'&&heroPostT>=0&&heroPostT<(_a._gDisapp?2.5:1.4)&&!(typeof window!=='undefined'&&window.__CPM_NO_MISS23))?'miss':null)||_brainWant)):(_a._isGk?(((_a.proc===oppMesh&&!(_gkWant==='dive'&&oppMesh&&oppMesh._fin855))?_gkWant:null)||_brainWant):(_mateWant||((oppActType==='opp_tackle'&&_a.proc===oppMesh&&!(oppMesh._w598>0&&oppMesh._s598&&oppMesh._s598.k===(propsRef.current&&propsRef.current.hlSitKey))&&!(typeof window!=='undefined'&&window.__CPM_NO_OPPTACKLE23))?((sr.current._modo23==='piedi'&&_a.gestures.standTackle)?'standTackle':'tackle'):null)));/* [23/09 POC] eroe e portieri: se la scena non chiede nulla, parla il brain · l'intervento del difensore (opp_tackle) era solo una posa procedurale, invisibile sotto il GLB: ora e' la clip tackle (rosso __CPM_NO_OPPTACKLE23) */let _want=(_g&&(_a.gestures[_g]||(_g==='ruleta'&&_a._gRuleta)))?_g:null/* [7.999.39] la ruleta vive fuori dalla mappa, come la rovesciata */;{const _pr=sr.current._presaRev;/* [23/09 POC — GESTI EVOLUTI, rosso __CPM_NO_GKEVO23] (a) dopo la presa, tenuta la palla ~0,9 s, il portiere RILANCIA con le mani (gk-throw); (b) nell'attesa della scena il portiere avversario sta in posizione (gk-ready), una volta per scena */
           if(!(typeof window!=='undefined'&&window.__CPM_NO_GKEVO23)){
             if(!_want&&_pr&&_a._isGk&&_a.proc===_pr.proc&&_pr.held&&_pr.heldMs&&(Date.now()-_pr.heldMs)>900&&!_pr.lanciato&&_a.gestures.gkThrow&&_a._gName!=='catch'){_want='gkThrow';_pr.lanciato=true;}
             else if(!_want&&_a._isGk&&_a.gestures.gkReady&&(P.matchPhase==='hl_choose'||P.matchPhase==='hl_move')&&(()=>{try{const C=propsRef.current&&propsRef.current.castBrain&&propsRef.current.castBrain.current;const ki=C&&C.portiere?C.portiere.i:null;const pp=ki!=null&&sr.current.players?sr.current.players[ki]:null;return !!(pp&&pp.mesh===_a.proc);}catch(_e){return false;}})()/* solo il portiere del brain */&&_a._pronto23!==String((propsRef.current&&propsRef.current.hlSitKey)||'')&&!oppActType){_a._pronto23=String((propsRef.current&&propsRef.current.hlSitKey)||'');_want='gkReady';}
@@ -32400,7 +32481,7 @@ if(typeof window!=='undefined'&&window.__CPM_CAMJ42){try{(sr.current._tr42=sr.cu
                _e.n++;if(_e.gesti.length<8)_e.gesti.push(String(_want));
                const _t582=String(actType||'-');if(_e.tipi[_e.tipi.length-1]!==_t582)_e.tipi.push(_t582);
              }catch(_e582){}}
-             if(_ai===0&&_want&&_want!=='lift'&&!(_want==='abbraccio577'&&sr.current._g577==='abbraccio577'&&!(typeof window!=='undefined'&&window.__CPM_NO_G637))/* [giro 637] l'abbraccio corale segue il gesto d'esultanza nella stessa scena */&&!(_cad8&&_want===_cad8&&!(typeof window!=='undefined'&&window.__CPM_NO_G664))/* [giro 664 PO-848] la caduta e' UNA azione in tre clip (inciampo, a terra, rialzarsi): misurato, la guardia «un gesto per azione» scartava «a terra» e «rialzarsi» e a 1,45 s l'eroe tornava in piedi sulla posa ferma. Rosso __CPM_NO_G664 */&&_a._gKey396===_gk396&&_a._gName!==_want)_want=null;
+             if(_ai===0&&_want&&_want!=='lift'&&!(sr.current._g868&&_want===sr.current._g868)/* [giro 868] stretta, scambio, abbraccio: tre gesti in una scena */&&!(_want==='abbraccio577'&&sr.current._g577==='abbraccio577'&&!(typeof window!=='undefined'&&window.__CPM_NO_G637))/* [giro 637] l'abbraccio corale segue il gesto d'esultanza nella stessa scena */&&!(_cad8&&_want===_cad8&&!(typeof window!=='undefined'&&window.__CPM_NO_G664))/* [giro 664 PO-848] la caduta e' UNA azione in tre clip (inciampo, a terra, rialzarsi): misurato, la guardia «un gesto per azione» scartava «a terra» e «rialzarsi» e a 1,45 s l'eroe tornava in piedi sulla posa ferma. Rosso __CPM_NO_G664 */&&_a._gKey396===_gk396&&_a._gName!==_want)_want=null;
              if(_ai===0&&_want&&_a._gName!==_want)_a._gKey396=_gk396;}/* [7.247.0 gi33 «sembra uno zombie che vola»] una clip BREVE finita (kick 0.54s) restava CLAMPATA sull'ultimo frame per il resto della finestra actType (fino a 1.2s) mentre il corpo continuava a muoversi = statua che plana. A clip conclusa il gesto si rilascia (fade 0.22s) e la locomozione riprende; la scivolata (tackle, riscalata 1.75x per riempire la finestra) tiene la sua posa */
             /* [7.372.0] CONTATORE STICKY del gesto d'esultanza (test-only). Campionare __CPM_GST da
                node non basta: GLB-ON headless gira a ~0,3 fps e una celebrazione da 2,2s di tempo-scena
@@ -40106,6 +40187,10 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
   //   di uscita + onMatchEnd). Prima la cerimonia era codice morto: lo stato partiva a "ended" ma il 3D era già
   //   smontato (show3D escludeva "ended"). Solo visivo, gate-cieco (il gate non raggiunge mai fine partita reale).
   const [ceremony,setCeremony]=useState(null);
+  /* [giro 868 PO-1011] LO SCAMBIO DI MAGLIA. maglia868Ref: la maglia decisa al fischio (null = niente scambio), entra nel risultato
+     (_buildEndResult → onMatchEnd → player.maglie868). cer868: cambia solo quando parte la scena, cosi' la cerimonia che la precede
+     non rifa' il suo timer. cerCorr868Ref: la cerimonia in corso, letta dal timer e da «Salta». */
+  const maglia868Ref=useRef(null);const [cer868,setCer868]=useState(0);const cerCorr868Ref=useRef(null);cerCorr868Ref.current=ceremony;
   const ceremonyEndRef=useRef(null);
   const CEREMONY_DUR=14000;// durata cerimonia 3D prima della card di uscita (skippabile con tap/Enter)
   useEffect(()=>{
@@ -40116,12 +40201,12 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
          la chiude («timer» = la sua durata, «salta» = tasto Salta / Invio / Spazio). Misurato al giro 296 su 196 e 198, PC in trasferta,
          con l'orologio della pagina: 18,3-19,6 s, la chiude il timer. I «2-6 s» del giro 272 erano della sonda (foto a coppie durante
          la serie: vedeva la cerimonia 7-8 s dopo che era cominciata). Guardiano tests/visual/rigori-296.mjs. */
-      try{if(typeof window!=='undefined')window.__CPM_CER296={t0:Math.round(performance.now()),previstoMs:(ceremony&&ceremony.light)?9500:(ceremony&&ceremony.kind==="int")?26500:(ceremony&&ceremony.kind==="cup")?17500:(ceremony&&ceremony.kind==="promo")?19500:23500,kind:(ceremony&&ceremony.kind)||null,light:!!(ceremony&&ceremony.light),chi:null,t1:null};}catch(_e296){}
-      ceremonyEndRef.current=setTimeout(()=>{if(typeof window!=='undefined'&&window.__CPM_CER_HOLD&&/cpmtest=1/.test(String(window.location&&window.location.search)))return;try{const _w296=window.__CPM_CER296;if(_w296&&!_w296.chi)_w296.chi="timer";}catch(_e296){}/* [7.999.77+] solo sotto test: la sonda del mister tiene aperta la cerimonia per misurare e fotografare ogni beat */setPhase("ended");},(ceremony&&ceremony.light)?9500:(ceremony&&ceremony.kind==="int")?26500:(ceremony&&ceremony.kind==="cup")?17500:(ceremony&&ceremony.kind==="promo")?19500:23500);/* [7.425.0 evolutiva celebrazioni] LA DURATA SEGUE LO SCRIPT: il timer fisso (CEREMONY_DUR) tagliava lo script per competizione a meta' — la coppa non arrivava al sollevamento, lo scudetto mai alla festa. Le durate coprono la somma dei beat col loro jitter (±25%) piu' un margine: coppa ~15s, promo ~17s, scudetto ~20s, internazionale ~24s. */
+      try{if(typeof window!=='undefined')window.__CPM_CER296={t0:Math.round(performance.now()),previstoMs:(ceremony&&ceremony.kind==="maglia")?6600:(ceremony&&ceremony.light)?9500:(ceremony&&ceremony.kind==="int")?26500:(ceremony&&ceremony.kind==="cup")?17500:(ceremony&&ceremony.kind==="promo")?19500:23500,kind:(ceremony&&ceremony.kind)||null,light:!!(ceremony&&ceremony.light),chi:null,t1:null};}catch(_e296){}
+      ceremonyEndRef.current=setTimeout(()=>{if(typeof window!=='undefined'&&window.__CPM_CER_HOLD&&/cpmtest=1/.test(String(window.location&&window.location.search)))return;try{const _w296=window.__CPM_CER296;if(_w296&&!_w296.chi)_w296.chi="timer";}catch(_e296){}/* [7.999.77+] solo sotto test: la sonda del mister tiene aperta la cerimonia per misurare e fotografare ogni beat */_fine868();},(ceremony&&ceremony.kind==="maglia")?6600:(ceremony&&ceremony.light)?9500:(ceremony&&ceremony.kind==="int")?26500:(ceremony&&ceremony.kind==="cup")?17500:(ceremony&&ceremony.kind==="promo")?19500:23500);/* [7.425.0 evolutiva celebrazioni] LA DURATA SEGUE LO SCRIPT: il timer fisso (CEREMONY_DUR) tagliava lo script per competizione a meta' — la coppa non arrivava al sollevamento, lo scudetto mai alla festa. Le durate coprono la somma dei beat col loro jitter (±25%) piu' un margine: coppa ~15s, promo ~17s, scudetto ~20s, internazionale ~24s. */
       return()=>{if(ceremonyEndRef.current){clearTimeout(ceremonyEndRef.current);ceremonyEndRef.current=null;}};
     }
-    try{const _w296=typeof window!=='undefined'?window.__CPM_CER296:null;if(_w296&&_w296.t1==null){_w296.t1=Math.round(performance.now());_w296.durataMs=_w296.t1-_w296.t0;_w296.dopo=phase;if(!_w296.chi)_w296.chi="altro";}}catch(_e296){}/* [giro 296] fine della cerimonia: chi non e' ne' il timer ne' il salto resta «altro» */
-  },[phase]);
+    try{const _w296=typeof window!=='undefined'?window.__CPM_CER296:null;if(_w296&&_w296.t1==null&&phase!=="ceremony"){_w296.t1=Math.round(performance.now());_w296.durataMs=_w296.t1-_w296.t0;_w296.dopo=phase;if(!_w296.chi)_w296.chi="altro";}}catch(_e296){}/* [giro 296] fine della cerimonia: chi non e' ne' il timer ne' il salto resta «altro» */
+  },[phase,cer868]);/* [giro 868] la scena dello scambio rifa' il timer anche se la fase resta «ceremony» */
   // decide a fine partita: se è stato vinto un titolo → premiazione 3D, altrimenti direttamente la card di fine gara.
   //   Hoisted (function decl) → richiamabile dai callback del clock/handleContinue definiti più sopra nel corpo.
   /* [7.976.0 — A18: LA FINE PARTITA ACCADE UNA VOLTA SOLA. Misurato, non dedotto.]
@@ -40178,7 +40263,8 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
           const _cur=JSON.parse(safeLS.get("cpm-bugnotes")||"[]");_cur.unshift(_rec);safeLS.set("cpm-bugnotes",JSON.stringify(_cur.slice(0,60)));
           if(typeof window!=='undefined')window.__CPM_T216=_rec;}}}}catch(_e216){}
     try{AudioMgr.event({type:'MatchEnd'});}catch(_a){}/* [7.62.0 AUDIO] triplice fischio finale */
-    try{setClock(c=>Math.max(c,90));clockRef.current=Math.max(clockRef.current||0,90);}catch(_ck){}/* [7.327.0 collaudo PO «i rigori non devono essere al 69esimo minuto!»] il fischio finale arriva all'ULTIMO highlight (7.2.0), che sul cronometro puo' essere il 69': da qui in poi (rigori, premiazione, ended) l'orologio DEVE dire 90' — header e maxischermo leggono entrambi da qui. Il hook di test __CPM_SO_FORCE lo faceva gia'; il path vero no */
+    try{setClock(c=>Math.max(c,90));clockRef.current=Math.max(clockRef.current||0,90);}catch(_ck){}
+    try{maglia868Ref.current=_g868()?_decidi868():null;}catch(_e868){maglia868Ref.current=null;}/* [giro 868] prima del sidecar: la maglia e' nel risultato salvato *//* [7.327.0 collaudo PO «i rigori non devono essere al 69esimo minuto!»] il fischio finale arriva all'ULTIMO highlight (7.2.0), che sul cronometro puo' essere il 69': da qui in poi (rigori, premiazione, ended) l'orologio DEVE dire 90' — header e maxischermo leggono entrambi da qui. Il hook di test __CPM_SO_FORCE lo faceva gia'; il path vero no */
     // [7.24.3 BUG GRAVE collaudo PO «di nuovo loop nelle ultime giornate, partita già giocata e vinta con
     //   tanto di premiazione»] il risultato veniva COMMITTATO solo al tap del post-partita (onMatchEnd):
     //   tra fischio finale → premiazione (14s) → ended c'è una LUNGA finestra in cui chiudere/perdere l'app
@@ -40272,9 +40358,40 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
         }
       }
     }catch(_e){}
+    _fine868();
+  }
+  /* [giro 868] chi scambia: dopo coppa, Europa, Nazionale (ogni gara dei loro contesti) o contro un club di almeno 12 punti di prestigio
+     piu' forte; mai se l'eroe non e' in campo al fischio (panchina, sostituito, espulso). L'avversario e' il miglior voto della pagella del
+     motore fra i loro giocatori di movimento (se la pagella non c'e': l'ultimo di movimento, la punta). Il nome e' quello della rosa
+     inventata (generateTeamRoster), niente nomi nuovi. */
+  function _decidi868(){
+    if(fine215Ref.current||onBenchRef.current||subbedOffRef.current||sentOffRef.current||heroRedRef.current)return null;
+    const _forza=_CPM_TEST&&typeof window!=='undefined'&&!!window.__CPM_FORZA868;
+    const _imp=/^(cup|euro|national|nationsCup|nazionale)/.test(String(context||""));
+    const _pO=+((opponent&&(opponent.p||opponent.prestige))||0),_pM=+((_heroSideClub&&(_heroSideClub.p||_heroSideClub.prestige))||0);
+    const _forte=context!=="trial"&&_pO>0&&_pM>0&&(_pO-_pM)>=12;
+    if(!(_imp||_forte||_forza))return null;
+    const mp=matchPlayersRef.current||matchPlayers||[];let bi=-1,bv=-1;
+    try{const pg=(motoreRef.current&&motoreRef.current.pagelle)?motoreRef.current.pagelle():[];for(const x of pg){const q=x&&x.i!=null?mp[x.i]:null;if(!q||q.team!=="away"||q.gk||typeof x.voto!=="number")continue;if(x.voto>bv){bv=x.voto;bi=x.i;}}}catch(_e){}
+    if(bi<0)for(let i=mp.length-1;i>=0;i--){const q=mp[i];if(q&&q.team==="away"&&!q.gk){bi=i;break;}}
+    if(bi<0)return null;
+    const q=mp[bi],nome=String((q&&(q.nf||q.name))||"").trim();if(!nome)return null;
+    const sc=(scoreRef&&scoreRef.current)?scoreRef.current:score;
+    return {nome,i:bi,club:String((opponent&&(opponent.n||opponent.name))||""),c:String((opponent&&(opponent.c||opponent.col))||"#b91c1c"),c2:String((opponent&&opponent.c2)||"#f5f5f5"),
+      ctx:String(context||"career"),gf:sc.home|0,gs:sc.away|0,casa:isMatchHome!==false,s:player.season||1,w:player.week||1,vista:false};
+  }
+  function _maglia868(){const m=maglia868Ref.current;if(!m)return null;return {nome:m.nome,club:m.club,c:m.c,c2:m.c2,ctx:m.ctx,gf:m.gf,gs:m.gs,casa:m.casa,s:m.s,w:m.w};}
+  /* dove andava setPhase("ended"): se c'e' una maglia da scambiare e la scena non e' ancora partita, parte la scena (3D vero, non nella
+     riserva 2D ne' dopo una partita finita simulata); a scena finita torna la cerimonia di prima (la card di fine gara la legge) */
+  function _fine868(){
+    try{const cc=cerCorr868Ref.current;
+      if(cc&&cc.kind==="maglia"){setCeremony(cc.prev||null);setPhase("ended");return;}
+      const m=maglia868Ref.current;
+      if(m&&!m.vista&&_g868()&&!fine215Ref.current&&!modo2D196Ref.current){m.vista=true;setCeremony({name:"Scambio di maglia",kind:"maglia",light:true,maglia:{nome:m.nome,i:m.i,club:m.club},prev:cc||null});setCer868(n=>n+1);setPhase("ceremony");return;}
+    }catch(_e){}
     setPhase("ended");
   }
-  const skipCeremony=()=>{try{const _w296=window.__CPM_CER296;if(_w296&&!_w296.chi)_w296.chi="salta";}catch(_e296){}if(ceremonyEndRef.current){clearTimeout(ceremonyEndRef.current);ceremonyEndRef.current=null;}setPhase("ended");};
+  const skipCeremony=()=>{try{const _w296=window.__CPM_CER296;if(_w296&&!_w296.chi)_w296.chi="salta";}catch(_e296){}if(ceremonyEndRef.current){clearTimeout(ceremonyEndRef.current);ceremonyEndRef.current=null;}_fine868();};/* [giro 868] dopo la festa, lo scambio; «Salta» sullo scambio chiude */
   // [7.31.0 direttiva PO «rigori 3D nelle coppe pareggiate: suspense + esito IN partita»] CALCI DI RIGORE
   //   dal dischetto al fischio finale dei turni KO pareggiati (cup/euro_ko/euroMondiale_ko). PURA PRESENTAZIONE:
   //   l'esito è quello che onMatchEnd deciderà comunque (koShootoutWin sullo STESSO seed 6.48 → coerente per
@@ -40348,7 +40465,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
       const t=setTimeout(()=>{soDoneRef.current=true;
         const _fin=(context==="euroMondiale_ko"&&player.euroMondiale?.koPhase==="final")||(context==="euro_ko"&&player.euro?.phase==="final")||(context==="cup"&&(player.cup?.round||0)>=4)||(context==="nationsCup"&&!!player.nationsCupQueue?.isFinal);/* [7.327.0 collaudo PO «ho vinto ai rigori e non e' partito il festeggiamento 3D»] la finale di Coppa delle Nazioni mancava dal cancello: il 7.72.2 le aveva dato i RIGORI (_koSeed natcup|final) ma nessuno le aveva dato la CERIMONIA — vinta ai rigori si andava dritti a ended */
         if(soState.won&&_fin){/* [giro 527 PO-704] finale ai rigori: il trofeo ha il SUO nome (titleStakes), non «CAMPIONI!» generico */const _ts527=(!(typeof window!=='undefined'&&window.__CPM_NO_G527)&&titleStakes&&titleStakes.name)?titleStakes:null;setCeremony(_ts527?{name:_ts527.name,kind:_ts527.kind||"cup"}:{name:context==="cup"?"COPPA NAZIONALE":context==="nationsCup"?"COPPA DELLE NAZIONI":"CAMPIONI!",kind:context==="cup"?"cup":context==="nationsCup"?"int":"euro"});setPhase("ceremony");}
-        else setPhase("ended");
+        else _fine868();/* [giro 868] */
       },3600);
       return()=>clearTimeout(t);
     }
@@ -41197,6 +41314,9 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     // [7.31.0] hook di collaudo RIGORI: forza pareggio+90' e chiama _goEndOrCeremony (il contesto KO deve
     //   essere vero: si usa da una partita di Coppa reale). Test-only, spento in store build.
     window.__CPM_SO_FORCE=(ck)=>{try{setScore({home:1,away:1});scoreRef.current={home:1,away:1};const _c=(ck==null?90:ck);setClock(_c);clockRef.current=_c;fine977Ref.current=false;/* [7.976.0] il varco chiama la fine a mano: la guardia di unicita' va azzerata o il secondo forzamento non farebbe piu' niente */_goEndOrCeremony();return true;}catch(e){return false;}};/* [7.327.0] clock opzionale: la probe passa 69 per provare che il fischio finale lo ALZA a 90 (il fix sta in _goEndOrCeremony, non qui) */
+    /* [giro 868] solo collaudo: fischio finale col punteggio chiesto (stessa via di __CPM_SO_FORCE) e la maglia decisa al fischio */
+    window.__CPM_FINE868=(h,aw)=>{try{const sc={home:h|0,away:aw|0};setScore(sc);scoreRef.current=sc;setClock(90);clockRef.current=90;fine977Ref.current=false;_goEndOrCeremony();return true;}catch(e){return false;}};
+    window.__CPM_M868=()=>{try{const m=maglia868Ref.current;return m?{...m,risultato:_maglia868()}:null;}catch(e){return null;}};
     window.__CPM_SO_STATE=()=>{try{const s=soStateRef.current;return{phase:phaseRef.current,step:s?s.step:null,hs:s?s.hs:null,as:s?s.as:null,done:s?s.done:null,won:s?s.won:null,len:s?s.seq.length:null};}catch(e){return null;}};
     /* [6.3.0 R0/LMQP-10] AUTOPLAY del Live Match Validator: gioca la partita VERA (selezione contestuale,
        catene, clock, tick playing) scegliendo le azioni con policy SEEDATA — niente force-sit, esercita
@@ -42017,6 +42137,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
      da playing: altrimenti quello li cancellerebbe. I timer stanno in chantTimersRef, quindi l'uscita dalla festa li pulisce. */
   useEffect(()=>{
     if(phase!=="ceremony"||!ceremony||!ceremony.light)return;
+    if(ceremony.kind==="maglia")return;/* [giro 868] lo scambio non e' una festa: la curva non canta */
     if(typeof window!=='undefined'&&window.__CPM_NO_CORO48)return;
     let _cg=""; try{_cg=((typeof _surnBG==="function"&&_surnBG(player.name||""))||String(player.name||"").trim().split(/\s+/).pop()||"");}catch(_e){}
     if(!_cg)return;
@@ -48875,7 +48996,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
     try{if(!(typeof window!=='undefined'&&window.__CPM_NO_VOTO20)&&motoreRef.current&&motoreRef.current.pagelle){const _e20=motoreRef.current.pagelle().find(x=>x&&x.eroe);if(_e20&&typeof _e20.voto==='number')raw=_e20.voto;}}catch(_e20b){}
     try{if(typeof window!=='undefined')window.__CPM_VOTO20=Math.round(raw*10)/10;}catch(_e20c){}
     try{if(typeof window!=='undefined'&&window.__CPM_REC)window.__CPM_GOLEROE228=mStats.goals|0;}catch(_e228){}/* [giro 16 PO-228] testimone dei gol dell'eroe nel risultato registrato, solo per le sonde (statistiche-228-vivo) */
-    return {goals:mStats.goals,assists:mStats.assists,minutesPlayed:benchStart?Math.max(0,90-(benchMinute||60)):(subbedOffRef.current?subOffMinRef.current:90),matchStatus:benchStart?"bench":(sentOffRef.current||heroRedRef.current)?"sent_off":subbedOffRef.current?"subbed_off":"starter",/* [7.38.0 Sezione 8] · [7.163.0 LIVE-F7] l'espulsione non è più archiviata come «sostituzione» */homeScore:_sc.home,awayScore:_sc.away,won:_sc.home>_sc.away,drew:_sc.home===_sc.away,wasBehind:wasBehindRef.current,/* [7.8.28 QA] per l'achievement Rimonta */opponent:opponent?.name||opponent?.n,oppAbbr:opponent?.abbr||opponent?.a,oppCol:opponent?.col||opponent?.c,rating:Math.round(raw*10)/10,context,isHome:isMatchHome,attendance:attendance,/* [7.1.3] luogo · [7.6.0 FASE 2] affluenza → ricavi matchday */oppTactic:oppTactic||null,scoutReport:scoutReport||null,homeRoster,heroRoster:(isMatchHome?homeRoster:awayRoster),shots:mxStats.shots,oppShots:mxStats.oppShots,fouls:mxStats.fouls,corners:mxStats.corners,possession:Math.round(possession),redCard:heroRedRef.current,yellowCards:heroYellowsRef.current,sentOff:sentOffRef.current,heroFouls:heroFoulCntRef.current,/* [7.137.0] cartellini REALI dell'eroe dal vivo → la squalifica ne deriva */assistLinks:{given:[...(assistLinksRef.current.given||[])],received:[...(assistLinksRef.current.received||[])]}};/* [6.45.0 RC] heroRoster = rosa dell'EROE (in trasferta homeRoster è la squadra AVVERSARIA → il «Migliore in campo» della rassegna finiva agli ospiti) · [7.110.0] assistLinks: connessioni assist coi compagni */
+    return {maglia868:_maglia868(),/* [giro 868] */goals:mStats.goals,assists:mStats.assists,minutesPlayed:benchStart?Math.max(0,90-(benchMinute||60)):(subbedOffRef.current?subOffMinRef.current:90),matchStatus:benchStart?"bench":(sentOffRef.current||heroRedRef.current)?"sent_off":subbedOffRef.current?"subbed_off":"starter",/* [7.38.0 Sezione 8] · [7.163.0 LIVE-F7] l'espulsione non è più archiviata come «sostituzione» */homeScore:_sc.home,awayScore:_sc.away,won:_sc.home>_sc.away,drew:_sc.home===_sc.away,wasBehind:wasBehindRef.current,/* [7.8.28 QA] per l'achievement Rimonta */opponent:opponent?.name||opponent?.n,oppAbbr:opponent?.abbr||opponent?.a,oppCol:opponent?.col||opponent?.c,rating:Math.round(raw*10)/10,context,isHome:isMatchHome,attendance:attendance,/* [7.1.3] luogo · [7.6.0 FASE 2] affluenza → ricavi matchday */oppTactic:oppTactic||null,scoutReport:scoutReport||null,homeRoster,heroRoster:(isMatchHome?homeRoster:awayRoster),shots:mxStats.shots,oppShots:mxStats.oppShots,fouls:mxStats.fouls,corners:mxStats.corners,possession:Math.round(possession),redCard:heroRedRef.current,yellowCards:heroYellowsRef.current,sentOff:sentOffRef.current,heroFouls:heroFoulCntRef.current,/* [7.137.0] cartellini REALI dell'eroe dal vivo → la squalifica ne deriva */assistLinks:{given:[...(assistLinksRef.current.given||[])],received:[...(assistLinksRef.current.received||[])]}};/* [6.45.0 RC] heroRoster = rosa dell'EROE (in trasferta homeRoster è la squadra AVVERSARIA → il «Migliore in campo» della rassegna finiva agli ospiti) · [7.110.0] assistLinks: connessioni assist coi compagni */
   };
   const handleEnd=()=>{onMatchEnd(_buildEndResult());};
   try{if(typeof window!=='undefined')window.__CPM_ENDRESULT20=()=>{try{return _buildEndResult();}catch(_e){return null;}};}catch(_e20e){}/* [7.999.21] solo lettura: nei provini il risultato si costruisce al tap d'uscita, la sonda del voto lo chiede qui */
@@ -50067,7 +50188,15 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
               {phase==="ceremony"&&(<React.Fragment>
                 {/* [7.999.47] la festa LEGGERA non e' una premiazione: niente «PREMIAZIONE · TITOLO VINTO!» (falso: nessun titolo vinto),
                     una fascia TV in basso coi numeri veri della gara. Rosso __CPM_NO_FESTA3D47 = la testata di prima. */}
-                {ceremony&&ceremony.light&&!(typeof window!=='undefined'&&window.__CPM_NO_FESTA3D47)?(
+                {ceremony&&ceremony.kind==="maglia"?(/* [giro 868] la fascia dello scambio: chi e', con che maglia */
+                  <div data-cpm="maglia868" style={{position:"absolute",left:12,right:12,bottom:64,zIndex:24,pointerEvents:"none",display:"flex",flexDirection:"column",alignItems:"flex-start",gap:4}}>
+                    <div style={{fontSize:FS.caption,fontWeight:FW.black,letterSpacing:2,color:"#fff",background:TH.primary,padding:"3px 10px",borderRadius:RAD.xs,textTransform:"uppercase"}}>Scambio di maglia</div>
+                    <div style={{width:"100%",background:"rgba(26,30,39,0.96)",border:"1px solid "+TINTE.bordo,borderRadius:RAD.sm,padding:"8px 12px",boxShadow:"0 6px 20px rgba(0,0,0,0.35)"}}>
+                      <div style={{fontSize:FS.body,fontWeight:FW.black,color:TH.text,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{(ceremony.maglia&&ceremony.maglia.nome)||""}</div>
+                      <div style={{fontSize:FS.small,color:TH.muted,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{((ceremony.maglia&&ceremony.maglia.club)?ceremony.maglia.club+" · ":"")+"la sua maglia va nella tua parete"}</div>
+                    </div>
+                  </div>
+                ):ceremony&&ceremony.light&&!(typeof window!=='undefined'&&window.__CPM_NO_FESTA3D47)?(
                   <div data-cpm="festa47" style={{position:"absolute",left:12,right:12,bottom:64,zIndex:24,pointerEvents:"none",display:"flex",flexDirection:"column",alignItems:"flex-start",gap:4}}>
                     <div style={{fontSize:FS.caption,fontWeight:FW.black,letterSpacing:2,color:"#fff",background:TH.primary,padding:"3px 10px",borderRadius:RAD.xs,textTransform:"uppercase"}}>{"Fischio finale · "+((ceremony.festa&&ceremony.festa.titolo)||ceremony.name||"Vittoria")}</div>
                     {/* [giro 169 PO-365 — foto PO «Non si vede il voto e le altre info nel box sotto»] Misurato: il riquadro era BIANCO
@@ -50092,7 +50221,7 @@ const _vic577=eligible.filter(e=>!!e.ef||!e.bpos||Math.hypot(e.bpos.x-_bp577.x,(
                   {testiFesta527(ceremony).sotto&&<div style={{fontSize:isNarrow?12:14,color:"#ffe9b8",fontWeight:700,marginTop:1}}>{testiFesta527(ceremony).sotto}</div>}
                 </div>)}
                 {/* [7.31.0] chiusura blocco premiazione qui sotto; l'overlay RIGORI è il Fragment successivo */}
-                <button onClick={skipCeremony} data-cpm="salta" data-pesante213=""/* [giro 213] 767 ms di lavoro sincrono misurati */ className="cpm-t40m" style={{position:"absolute",bottom:14,right:14,zIndex:25,padding:_dito292?"13px 18px":"9px 16px",borderRadius:RAD.xl,border:"1px solid rgba(255,255,255,0.35)",background:"rgba(0,0,0,0.45)",color:"#fff",fontWeight:700,fontSize:FS.body,cursor:"pointer",backdropFilter:"blur(4px)"}}>{ceremony&&ceremony.light?"Salta festeggiamenti →":"Salta premiazione →"}</button>
+                <button onClick={skipCeremony} data-cpm="salta" data-pesante213=""/* [giro 213] 767 ms di lavoro sincrono misurati */ className="cpm-t40m" style={{position:"absolute",bottom:14,right:14,zIndex:25,padding:_dito292?"13px 18px":"9px 16px",borderRadius:RAD.xl,border:"1px solid rgba(255,255,255,0.35)",background:"rgba(0,0,0,0.45)",color:"#fff",fontWeight:700,fontSize:FS.body,cursor:"pointer",backdropFilter:"blur(4px)"}}>{ceremony&&ceremony.kind==="maglia"?"Salta →":ceremony&&ceremony.light?"Salta festeggiamenti →":"Salta premiazione →"}</button>
               </React.Fragment>)}
               {/* [giro 204 PO-450] la scena di sola visione del rigore gia' calciato dal motore: solo racconto, nessuna scelta */}
               {vis204&&phase==="playing"&&(<div data-cpm="visione204" style={{position:"absolute",top:0,left:0,right:0,zIndex:24,pointerEvents:"none",padding:"12px 10px",textAlign:"center",background:"linear-gradient(180deg,rgba(5,10,22,0.86),rgba(5,10,22,0))"}}>
@@ -65409,6 +65538,7 @@ const getThisWeekMatchday=()=>{
        nella finestra residua, e il recovery al mount ricommitta se il save e' rimasto indietro. Il
        «doppio dispatch» che il [7.24.3] temeva non esiste: il recovery gira solo al mount. */
     try{safeLS.set("cpm-match-resume","");}catch(_e){}matchResumeRef.current=null;/* [7.150.0] partita conclusa → snapshot di ripresa consumato */
+    try{const _m868=result&&result.maglia868;if(_m868&&_m868.nome&&_g868())setPlayer(p=>{const L=Array.isArray(p.maglie868)?p.maglie868:[];const k=(_m868.s|0)+"|"+(_m868.w|0)+"|"+_m868.club+"|"+_m868.nome;if(L.some(x=>x&&((x.s|0)+"|"+(x.w|0)+"|"+x.club+"|"+x.nome)===k))return p;return {...p,maglie868:[{..._m868}].concat(L).slice(0,60)};});}catch(_e868){}/* [giro 868 PO-1011] la maglia scambiata entra nella parete (piu' recente prima, al massimo 60; il ripasso dal sidecar non la doppia). Campo facoltativo, nessun bump del salvataggio */
     try{if(result&&+result.rating>0)setPlayer(p=>({...p,ultimoVoto12:{r:+result.rating,s:p.season||1,w:p.week||1}}));}catch(_eV){}/* [7.999.12] l'ultimo voto di QUALUNQUE partita giocata (coppe ed europee non entrano in matchHistory): lo legge il procuratore. Campo facoltativo, nessun bump del salvataggio */
     // [6.73.0] anti-loop «stessa partita»: marca il matchday appena giocato come COMMITTATO questa sessione
     //   (getThisWeekMatchday non lo ri-serve più anche se un desync di stato non avanzasse la settimana). Consuma la ref.
@@ -72755,6 +72885,25 @@ const getThisWeekMatchday=()=>{
               </Fisarmonica>
             );
           })()}
+          {/* [giro 868 PO-1011] LA PARETE DELLE MAGLIE: le maglie scambiate a fine partita, la piu' recente prima. Ogni maglia e' disegnata
+              coi colori del club avversario; sotto: nome di chi te l'ha data, club, partita, competizione e data di gioco. Rosso __CPM_NO_G868. */}
+          {_g868()&&Array.isArray(player.maglie868)&&player.maglie868.length>0&&(
+            <Fisarmonica id="profilo-maglie868" titolo="Parete delle maglie" quante={player.maglie868.length}>
+              <Card style={{padding:"10px 12px",borderTop:"none",borderRadius:"0 0 "+RAD.xs+"px "+RAD.xs+"px"}}>
+                <div data-cpm="parete868" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(112px,1fr))",gap:SP.sm}}>
+                  {player.maglie868.map((m,i)=>{const _comp=/^(euroMondiale|national|nationsCup|nazionale)/.test(m.ctx||"")?"Nazionale":/^euro/.test(m.ctx||"")?"Europa":m.ctx==="cup"?"Coppa":"Campionato";
+                    const _ris=(m.gf|0)+"–"+(m.gs|0);const _cog=String(m.nome||"").trim().split(/\s+/).pop()||"";
+                    return(<div key={i} data-maglia868={m.nome} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,padding:"8px 6px",background:TINTE.sup,border:"1px solid "+TINTE.bordo,borderRadius:RAD.sm,minWidth:0,textAlign:"center"}}>
+                      <svg width="56" height="52" viewBox="0 0 56 52" aria-hidden="true"><path d="M18 3 L8 7 L1 18 L9 23 L12 19 L12 50 L44 50 L44 19 L47 23 L55 18 L48 7 L38 3 Q28 10 18 3 Z" fill={m.c||"#b91c1c"} stroke={m.c2||"#f5f5f5"} strokeWidth="2" strokeLinejoin="round"/><text x="28" y="38" textAnchor="middle" fontSize="9" fontWeight="800" fill={m.c2||"#f5f5f5"}>{_cog.slice(0,9).toUpperCase()}</text></svg>
+                      <span style={{fontSize:FS.small,fontWeight:FW.bold,color:TINTE.testo,maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m.nome}</span>
+                      <span style={{fontSize:FS.caption,color:TINTE.sec,maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m.club}</span>
+                      <span className="cpm-num" style={{fontSize:FS.caption,color:TINTE.sec}}>{(m.casa?"in casa ":"fuori ")+_ris+" · "+_comp}</span>
+                      <span className="cpm-num" style={{fontSize:FS.caption,color:TINTE.sec}}>{"Stagione "+(m.s|0)+" · sett. "+(m.w|0)}</span>
+                    </div>);})}
+                </div>
+              </Card>
+            </Fisarmonica>
+          )}
           {/* S13.5: Records + Astro Nascente */}
           {((player.goldenBoys?.length>0)||(player.playerAwards?.palloneOros?.length>0)||(player.playerAwards?.scarpaOros?.length>0)||(player.playerAwards?.youngYears?.length>0))&&(
             <Fisarmonica id="s24-record-premi-personali" titolo="Premi personali">{/* [7.999.49 parte A] i record stagionali stanno in «Record personali» */}<Card style={{borderRadius:"0 0 "+RAD.xs+"px "+RAD.xs+"px",borderTop:"none",padding:"9px 12px"}}>

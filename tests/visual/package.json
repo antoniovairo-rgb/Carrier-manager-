@@ -123,6 +123,7 @@
     "timer-738": "node timer-738.mjs",
     "portiere-688": "node portiere-688.mjs && CPM_NO_G688=1 node portiere-688.mjs",
     "festa-537": "node festa-537.mjs",
+    "maglia-868": "node maglia-868.mjs",
     "big-match-684": "node big-match-684.mjs",
     "cronaca-testo-533": "node cronaca-testo-533.mjs && CPM_ROSSO533=1 node cronaca-testo-533.mjs",
     "prossima-456": "node prossima-456.mjs && CPM_ROSSO=1 node prossima-456.mjs",

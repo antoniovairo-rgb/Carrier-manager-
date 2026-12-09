@@ -4487,6 +4487,7 @@ const getThisWeekMatchday=()=>{
        nella finestra residua, e il recovery al mount ricommitta se il save e' rimasto indietro. Il
        «doppio dispatch» che il [7.24.3] temeva non esiste: il recovery gira solo al mount. */
     try{safeLS.set("cpm-match-resume","");}catch(_e){}matchResumeRef.current=null;/* [7.150.0] partita conclusa → snapshot di ripresa consumato */
+    try{const _m868=result&&result.maglia868;if(_m868&&_m868.nome&&_g868())setPlayer(p=>{const L=Array.isArray(p.maglie868)?p.maglie868:[];const k=(_m868.s|0)+"|"+(_m868.w|0)+"|"+_m868.club+"|"+_m868.nome;if(L.some(x=>x&&((x.s|0)+"|"+(x.w|0)+"|"+x.club+"|"+x.nome)===k))return p;return {...p,maglie868:[{..._m868}].concat(L).slice(0,60)};});}catch(_e868){}/* [giro 868 PO-1011] la maglia scambiata entra nella parete (piu' recente prima, al massimo 60; il ripasso dal sidecar non la doppia). Campo facoltativo, nessun bump del salvataggio */
     try{if(result&&+result.rating>0)setPlayer(p=>({...p,ultimoVoto12:{r:+result.rating,s:p.season||1,w:p.week||1}}));}catch(_eV){}/* [7.999.12] l'ultimo voto di QUALUNQUE partita giocata (coppe ed europee non entrano in matchHistory): lo legge il procuratore. Campo facoltativo, nessun bump del salvataggio */
     // [6.73.0] anti-loop «stessa partita»: marca il matchday appena giocato come COMMITTATO questa sessione
     //   (getThisWeekMatchday non lo ri-serve più anche se un desync di stato non avanzasse la settimana). Consuma la ref.
@@ -11833,6 +11834,25 @@ const getThisWeekMatchday=()=>{
               </Fisarmonica>
             );
           })()}
+          {/* [giro 868 PO-1011] LA PARETE DELLE MAGLIE: le maglie scambiate a fine partita, la piu' recente prima. Ogni maglia e' disegnata
+              coi colori del club avversario; sotto: nome di chi te l'ha data, club, partita, competizione e data di gioco. Rosso __CPM_NO_G868. */}
+          {_g868()&&Array.isArray(player.maglie868)&&player.maglie868.length>0&&(
+            <Fisarmonica id="profilo-maglie868" titolo="Parete delle maglie" quante={player.maglie868.length}>
+              <Card style={{padding:"10px 12px",borderTop:"none",borderRadius:"0 0 "+RAD.xs+"px "+RAD.xs+"px"}}>
+                <div data-cpm="parete868" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(112px,1fr))",gap:SP.sm}}>
+                  {player.maglie868.map((m,i)=>{const _comp=/^(euroMondiale|national|nationsCup|nazionale)/.test(m.ctx||"")?"Nazionale":/^euro/.test(m.ctx||"")?"Europa":m.ctx==="cup"?"Coppa":"Campionato";
+                    const _ris=(m.gf|0)+"–"+(m.gs|0);const _cog=String(m.nome||"").trim().split(/\s+/).pop()||"";
+                    return(<div key={i} data-maglia868={m.nome} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,padding:"8px 6px",background:TINTE.sup,border:"1px solid "+TINTE.bordo,borderRadius:RAD.sm,minWidth:0,textAlign:"center"}}>
+                      <svg width="56" height="52" viewBox="0 0 56 52" aria-hidden="true"><path d="M18 3 L8 7 L1 18 L9 23 L12 19 L12 50 L44 50 L44 19 L47 23 L55 18 L48 7 L38 3 Q28 10 18 3 Z" fill={m.c||"#b91c1c"} stroke={m.c2||"#f5f5f5"} strokeWidth="2" strokeLinejoin="round"/><text x="28" y="38" textAnchor="middle" fontSize="9" fontWeight="800" fill={m.c2||"#f5f5f5"}>{_cog.slice(0,9).toUpperCase()}</text></svg>
+                      <span style={{fontSize:FS.small,fontWeight:FW.bold,color:TINTE.testo,maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m.nome}</span>
+                      <span style={{fontSize:FS.caption,color:TINTE.sec,maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m.club}</span>
+                      <span className="cpm-num" style={{fontSize:FS.caption,color:TINTE.sec}}>{(m.casa?"in casa ":"fuori ")+_ris+" · "+_comp}</span>
+                      <span className="cpm-num" style={{fontSize:FS.caption,color:TINTE.sec}}>{"Stagione "+(m.s|0)+" · sett. "+(m.w|0)}</span>
+                    </div>);})}
+                </div>
+              </Card>
+            </Fisarmonica>
+          )}
           {/* S13.5: Records + Astro Nascente */}
           {((player.goldenBoys?.length>0)||(player.playerAwards?.palloneOros?.length>0)||(player.playerAwards?.scarpaOros?.length>0)||(player.playerAwards?.youngYears?.length>0))&&(
             <Fisarmonica id="s24-record-premi-personali" titolo="Premi personali">{/* [7.999.49 parte A] i record stagionali stanno in «Record personali» */}<Card style={{borderRadius:"0 0 "+RAD.xs+"px "+RAD.xs+"px",borderTop:"none",padding:"9px 12px"}}>
