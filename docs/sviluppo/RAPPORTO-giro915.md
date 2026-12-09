@@ -59,7 +59,7 @@ mister e crescita sono quelli promessi (Tarantola/5, Ferrari/5). Rosso: nessuna 
 | `career-critical` | PASS (tutta la catena) |
 | `mappa-unica` | verde col verde, rosso con la mappa vecchia |
 | `check-src` | IDENTICO BYTE PER BYTE |
-| trenino su GitHub Actions | parte al push del ramo; esito negli stati del commit (vedi sotto) |
+| trenino su GitHub Actions | **non giudicato**: corse 48244140815 + rimandati 48244490917 su a34a2c8 senza macchine libere (treno grande in corsa): 0 verdi · 0 rossi · 21 non giudicati. Ricontrollato alle 08:32 e 10:03 UTC: sempre un treno in corsa (48255315997, 48275251438). Da rilanciare a mano: `gh api -X POST repos/antoniovairo-rgb/Carrier-manager-/actions/workflows/trenino-giro-671.yml/dispatches -f ref=sviluppo/giro915-promesse-provini` |
 
 Non girati qui: gate 14/14 e `partita-vera` (non tocco motore né partita), `griglia-mobile`.
 
