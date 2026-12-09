@@ -42,7 +42,7 @@ function atteso({ target, tipo, pts, io }) {
   if (ob === 'posto') return io < target ? `+${me - pts[target]} sull'obiettivo` : `${M}${pts[target - 1] - me} dall'obiettivo`;
   if (ob === 'titolo') return io === 0 ? `In testa, +${me - pts[1]}` : `${M}${pts[0] - me} dalla vetta`;
   if (ob === 'europa') return io < nAlta ? `+${me - pts[nAlta]} sulla ${zona}` : `${M}${pts[nAlta - 1] - me} dalla ${zona}`;
-  if (io >= N - 3) return `In zona retrocessione, ${M}${pts[N - 4] - me}`;
+  if (io >= N - 3) return pts[N - 4] - me > 0 ? `${M}${pts[N - 4] - me} dalla salvezza` : 'A pari punti con la salvezza'; /* giro 904 · PO-594 */
   return `+${me - pts[N - 3]} ${ob === 'meta' ? 'sulla salvezza' : 'sulla zona retrocessione'}`;
 }
 const vecchio = ({ pts, io }) => io === 0 ? `+${pts[0] - pts[1]} sulla seconda` : `${M}${pts[0] - pts[io]} dalla vetta`;
