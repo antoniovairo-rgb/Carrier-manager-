@@ -2191,6 +2191,7 @@ const getThisWeekMatchday=()=>{
       simEM713:()=>{try{simulateEuroMondialeMatch();return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 713] una gara di Europeo/Mondiale SIMULATA con gli handler veri (guardiano mondiale-713) */
       pool713:(t)=>{try{return natOppPool(t);}catch(e){return "error:"+(e&&e.message);}},
       em713:()=>player.euroMondiale||null,
+      ko849:(pool,p,em,phase)=>{try{return natKoOpp849(pool,p,em,phase);}catch(e){return "error:"+(e&&e.message);}},/* [giro 849] sorteggio KO del Mondiale (guardiano mondiale-ko-849) */
       giudizi372:(o)=>{try{/* [giro 372] solo collaudo: i giudizi del mister calcolati dalle funzioni VERE del gioco sullo stato dato (o = sovrascritture) */
         const q={...player,...(o||{})},out={trust:Math.round(q.coachTrust||60),form:Math.round(q.form||70),morale:Math.round(q.morale||70),role:q.squadRole||null,grado:gradoFiducia372(q.coachTrust||60),barra:GRADINI235.fiducia.p[gradoFiducia372(q.coachTrust||60)],testi:[]};
         const sv=sackView(q);if(sv&&sv.st!=="sack"){const e=esame372(sv,q);out.testi.push({f:"esame",k:e.k,t:e.txt});}
@@ -2415,6 +2416,23 @@ const getThisWeekMatchday=()=>{
   const NAT_POOL_WORLD32=["Italia","Spagna","Francia","Germania","Inghilterra","Portogallo","Olanda","Belgio","Brasile","Argentina","Uruguay","Croazia","Messico","Colombia","Svizzera","Danimarca","Marocco","Senegal","Giappone","Stati Uniti","Serbia","Polonia","Svezia","Turchia","Corea del Sud","Nigeria","Cile","Australia","Camerun","Egitto","Ghana","Canada"];
   const natOppPool10=(type)=>(type==="Mondiale"?NAT_POOL_WORLD:NAT_POOL_EU);
   const natOppPool=(type)=>(type==="Mondiale"&&!(typeof window!=="undefined"&&window.__CPM_NO_G713)?NAT_POOL_WORLD32:natOppPool10(type));
+  /* [giro 849 · PO-945] MONDIALE: l'avversario del turno a eliminazione si sorteggia PESATO PER PRESTIGIO (NAT_CLUB_DATA.p), con
+     un peso che cresce col turno (ottavi 0,5 → quarti 1 → semifinale 1,5 → finale 2, esponente su prestigio-60): le grandi arrivano
+     piu' spesso in fondo, ma una sorpresa resta possibile. Sorteggio SEMINATO (stagione+nazione+nome+turno+gia' incontrate): stesso
+     salvataggio, stesso tabellone. Europeo e Coppa delle Nazioni restano col sorteggio di prima. Nessun campo nuovo nel salvataggio.
+     Rosso __CPM_NO_G849 = sorteggio casuale di prima (pick). */
+  const KO_EXP849={r16:0.5,quarti:1,semi:1.5,final:2};
+  const natKoOpp849=(pool,p,em,phase)=>{
+    if(!pool||!pool.length)return null;
+    if((em&&em.type)!=="Mondiale"||(typeof window!=="undefined"&&window.__CPM_NO_G849))return pick(pool);
+    const ex=KO_EXP849[phase]!=null?KO_EXP849[phase]:1;
+    const faced=[...((em&&em.koResults)||[]).map(r=>r&&r.opp),em&&em.koOpponent].filter(Boolean).join(",");
+    const r=seededRng(hashStr("ko849|"+((p&&p.season)||1)+"|"+((p&&p.nation)||"Italia")+"|"+((p&&p.name)||"")+"|"+phase+"|"+faced))();
+    const w=pool.map(n=>Math.pow(Math.max(1,((NAT_CLUB_DATA[n]&&NAT_CLUB_DATA[n].p)||70)-60),ex));
+    const tot=w.reduce((a,b)=>a+b,0);let acc=0;
+    for(let i=0;i<pool.length;i++){acc+=w[i];if(r*tot<acc)return pool[i];}
+    return pool[pool.length-1];
+  };
   const _NAT_POOL=NAT_POOL_WORLD;// retro-compat per eventuali riferimenti; i punti caldi ora usano natOppPool(type)
   const natTournamentPatch=(p)=>{
     const wk=p.week||1;const inU18=(p.proStatus||"u18")==="u18";
@@ -4662,7 +4680,7 @@ const getThisWeekMatchday=()=>{
           if(_emAllGroupDone){
             const qualified=_emGroupQualified;
             const koOppPool=_allNat.filter(n=>n!==(p.nation||"Italia")&&!(em.groupOpponents||[]).includes(n));
-            const koOpp=pick(koOppPool)||_allNat[0];
+            const koOpp=natKoOpp849(koOppPool,p,em,"r16")||_allNat[0];/* [giro 849] pesato per prestigio sul Mondiale */
             return{...p,fatigue:clamp((p.fatigue||0)+(result.simulated?0:rng(6,12)),0,100),/* [7.164.0 deferito LIVE-F6b] anche le gare euro/nazionale LIVE costano fatica (prima: semifinale UCL dal vivo = 0; il sim resta senza costo come il sim di lega, design 7.9.0) */...natHistPush(p,{comp:(em.type||"Torneo")+" · Girone",opp:result.opponent,hs:result.homeScore,as:result.awayScore,won:!!result.won,drew:!!result.drew,goals:result.goals||0,assists:result.assists||0,rating:result.rating,sim:!!result.simulated}),nationalCaps:(p.nationalCaps||0)+1,nationalGoals:(p.nationalGoals||0)+(result.goals||0),...(qualified?{}:{worldMemory:[...(p.worldMemory||[]),{type:"euro_mondiale",season:p.season||1,type_em:em.type,won:false}].slice(-WORLD_MEM_CAP)}),/* [6.74.0 QA-9] entry anche su eliminazione al girone (anti-rifire) */euroMondiale:{...em,phase:qualified?"ko":"done",groupMatchIdx:newIdx,groupPts:newPts,groupMatches:newGM,qualified,eliminated:!qualified,koOpponent:qualified?koOpp:null,koPhase:qualified?"r16":null,done:!qualified,...(qualified?{}:{active:false})}};// 5.67.0: il girone porta agli OTTAVI (r16), non dritti alla semifinale
           }
           return{...p,fatigue:clamp((p.fatigue||0)+(result.simulated?0:rng(6,12)),0,100),/* [7.164.0 deferito LIVE-F6b] anche le gare euro/nazionale LIVE costano fatica (prima: semifinale UCL dal vivo = 0; il sim resta senza costo come il sim di lega, design 7.9.0) */...natHistPush(p,{comp:(em.type||"Torneo")+" · Girone",opp:result.opponent,hs:result.homeScore,as:result.awayScore,won:!!result.won,drew:!!result.drew,goals:result.goals||0,assists:result.assists||0,rating:result.rating,sim:!!result.simulated}),nationalCaps:(p.nationalCaps||0)+1,nationalGoals:(p.nationalGoals||0)+(result.goals||0),euroMondiale:{...em,groupMatchIdx:newIdx,groupPts:newPts,groupMatches:newGM}};
@@ -4676,7 +4694,7 @@ const getThisWeekMatchday=()=>{
         const nextPhase=koWon&&_koCi>=0&&_koCi<EM_KO_ORDER.length-1?EM_KO_ORDER[_koCi+1]:null;// vince e avanza al turno successivo (null = finale vinta/persa o turno perso)
         const _koFaced=[...(em.koResults||[]).map(r=>r.opp),em.koOpponent].filter(Boolean);/* [6.48.0 RC] COLLAUDO PO «la finale è col Portogallo ma l'ho già battuto ai quarti!»: il pool escludeva solo girone + avversario corrente, NON i turni KO già giocati → una squadra battuta ai quarti poteva ripresentarsi in finale */
         const finalOppPool=_allNat.filter(n=>n!==(p.nation||"Italia")&&!_koFaced.includes(n)&&!(em.groupOpponents||[]).includes(n));
-        const finalOpp=nextPhase?(pick(finalOppPool)||pick(_allNat.filter(n=>n!==(p.nation||"Italia")&&!_koFaced.includes(n)))||_allNat[0]):null;
+        const finalOpp=nextPhase?(natKoOpp849(finalOppPool,p,em,nextPhase)/* [giro 849] */||pick(_allNat.filter(n=>n!==(p.nation||"Italia")&&!_koFaced.includes(n)))||_allNat[0]):null;
         const newMem=(isChamp||!koWon)?[...(p.worldMemory||[]),{type:"euro_mondiale",season:p.season||1,type_em:em.type,won:isChamp}].slice(-WORLD_MEM_CAP):(p.worldMemory||[]);/* [6.74.0 QA-9] entry anche su eliminazione KO (prima solo da campione → il trigger poteva rifare fuoco nella stessa stagione) */
         const newTrophies=isChamp?[...(p.trophies||[]),{season:p.season||1,club:p.nation||"Italia",league:em.type||"Torneo",isNational:true,type:"int"}]:(p.trophies||[]);
         const _emDiary=isChamp?[{season:p.season||1,week:p.week||1,type:"euro_mondiale_trophy",e:"🌍",headline:`${em.type||"Torneo"} VINTO!`,body:`${p.nation||"Italia"} Campione ${em.type||"Torneo"} S.${p.season||1}!`,color:TH.accentText}]:[];
