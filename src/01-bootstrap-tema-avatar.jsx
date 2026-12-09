@@ -289,6 +289,18 @@ const _scorri341=(h)=>_g341()?{}:{maxHeight:h,overflowY:"auto",WebkitOverflowScr
 const _g260=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G260);
 function livelloTesto235(){try{const v=localStorage.getItem('cpm-testo-grande');if(v==='15')return _g235()?15:30;if(v==='1'||v==='30')return 30;return 0;}catch(_e){return 0;}}
 function testoGrande234(){return livelloTesto235()>0;}
+/* [giro 909 PO-574] RIDUCI SCOSSA E LAMPI IN PARTITA: preferenza del DISPOSITIVO (localStorage cpm-riduci-scossa, non il salvataggio:
+   nessun SAVE bump). Scelta esplicita ('1'/'0') vince; senza scelta segue prefers-reduced-motion (che con «Riduci animazioni» acceso
+   risponde gia' «reduce», src/00). Attiva: niente scossa della camera (fotogramma disegnato, src/12), niente lampi a schermo intero
+   (flashScreen, src/15), niente lampo di luce sullo stadio al gol (src/12) e niente tremolio della scritta GOL; gli stacchi NERI di
+   regia (cutFx) restano. Il valore si tiene in memoria (letto dal render-loop a ogni fotogramma): chi lo cambia passa da
+   impostaScossa909 o azzera la memoria con dimenticaScossa909. Rosso window.__CPM_NO_G909 = come prima (sempre spenta). */
+let _rs909c=null;
+function riduciScossa909(){if(typeof window!=='undefined'&&window.__CPM_NO_G909)return false;if(_rs909c!==null)return _rs909c;let v=null;try{v=localStorage.getItem('cpm-riduci-scossa');}catch(_e){}
+  if(v==='1')_rs909c=true;else if(v==='0')_rs909c=false;else{let s=false;try{s=!!(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(_e){}_rs909c=s;}
+  return _rs909c;}
+function impostaScossa909(on){try{localStorage.setItem('cpm-riduci-scossa',on?'1':'0');}catch(_e){}_rs909c=!!on;}
+function dimenticaScossa909(){_rs909c=null;}
 function applicaTesto234(on){const k=on===true?1.3:(on===15?1.15:on===30?1.3:1);for(const n in FS_BASE234)FS[n]=Math.round(FS_BASE234[n]*k);}
 applicaTesto234(livelloTesto235());
 /* [giro 234 PO-455 · G195-05] la colonna dei punti della classifica resta in vista: cella appiccicata al bordo destro dello scorrimento
