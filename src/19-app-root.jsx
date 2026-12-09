@@ -1054,7 +1054,7 @@ function App(){
             if(Number.isInteger(env.slot)&&env.slot>=0&&env.slot<=2)_rSlot=env.slot;
             else{try{const _sl2=await storage.listSlots();const _emp=(_sl2||[]).findIndex(x=>!x);_rSlot=_emp>=0?_emp:null;}catch(_e3){_rSlot=null;}}
           }
-          if(env&&env.p&&(env.ph==="offers"||(env.ph==="trial"&&Array.isArray(env.res)&&env.res.length>=3))&&Array.isArray(env.res)&&env.res.length>=3){
+          if(env&&env.p&&(env.ph==="offers"||(env.ph==="trial"&&Array.isArray(env.res)&&env.res.length>=3&&!(typeof window!=="undefined"&&window.__CPM_RIEPILOGO915/* [giro 915] solo collaudo: riapre sul riepilogo del terzo provino */)))&&Array.isArray(env.res)&&env.res.length>=3){
             if(_rSlot==null){try{safeLS.set("cpm-trial-prog","");}catch(_e4){}}
             else{setCurrentSlot(_rSlot);setPlayer(env.p);setTrials(env.res.slice(0,3));setPhase("offers");return;}}
           else if(env&&env.p&&env.ph==="trial"){
@@ -1130,13 +1130,14 @@ function App(){
     const _test=(typeof window!=="undefined"&&/[?&]cpmtest=1\b/.test(window.location.search||""));
     setPhase(!_seen&&!_test?"cinematic":"trial");};
   const onTrials=r=>{const r3=(Array.isArray(r)?r:[]).slice(0,3);setTrials(r3);try{safeLS.set("cpm-trial-prog",JSON.stringify({ph:"offers",p:player,res:r3,slot:currentSlot}));}catch(_e){}setPhase("offers");};/* [7.330.0] anche la schermata offerte sopravvive alla chiusura dell'app · [7.331.0] cap 3 · [7.332.0] +slot */
-  const onChoose=club=>{
+  const onChoose=(club,prom915)=>{
     // generate initial calendar + standings when first choosing a club
     const lc=club?.lg==="Primavera 2"?U18_CLUBS_P2:U18_CLUBS;
     const seed=1*777+hashStr(club?.id||club?.n||"u18");
     const calendar=generateSeasonCalendar(club,lc,seed);
     const standings=initStandings(lc);
-    const p={...player,club,calendar,standings,log:[`🏟️ Hai scelto ${club.name||club.n}!`]};
+    const _pr915=(typeof _g915==="function"&&_g915()&&typeof promesseOfferta915==="function")?(prom915||promesseOfferta915(club,player)):null;/* [giro 915 · PO-467 c] la promessa dell'offerta entra nella carriera: lo stesso mister e la stessa crescita mostrati */
+    const p={...player,club,calendar,standings,log:[`🏟️ Hai scelto ${club.name||club.n}!`],...(_pr915&&_pr915.mister?{coach:{name:_pr915.mister.name,style:_pr915.mister.style,trustMod:_pr915.mister.trustMod}}:{}),...(_pr915?{growthBoost:{pct:_pr915.crescita,until:(player&&player.season)||1}}:{})};
     setPlayer(p);setPhase("career");
     try{safeLS.set("cpm-active",String(currentSlot));}catch(_e){}/* [7.149.0] puntatore auto-ripresa */
     try{safeLS.set("cpm-trial-prog","");}catch(_e){}/* [7.330.0] carriera salvata → l'envelope provini ha finito il suo lavoro */

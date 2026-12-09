@@ -668,6 +668,32 @@ function CreateScreen({onCreate,legacyBonus,onClearLegacy,onBack}){
 /* ========================================
    OFFERS SCREEN  (req #11 – clubs)
 ======================================== */
+/* [giro 915 · PO-467 (G189-06 c, d)] COSA PROMETTE UN'OFFERTA DEI PROVINI, E CON CHE MISURA SI GIUDICA UN PROVINO.
+   (c) Ogni offerta dice ruolo all'inizio, mister, stadio e crescita, calcolati con le funzioni che il gioco usa davvero:
+       ruolo = calcCoachDecision con i valori di partenza della carriera (fiducia 60, forma 70, fatica 0, ruolo «primavera»);
+       mister = coachDiClub23 (lo stesso che firmi: onChoose lo scrive in player.coach, prima era estratto a caso dalla migrazione);
+       stadio = stadiumConfigFor (nome, capienza, tipologia); crescita = growthBoost della prima stagione (3% + 2 da titolare
+       + 2 se il club ha prestigio >= 70), lo stesso meccanismo delle offerte dei professionisti (offerGrowthMult).
+   (d) Il titolo dopo ogni provino usa la misura delle offerte (gol ×2 + voto medio ×5, soglia 50): dopo il provino k si
+       proiettano i gol al passo tenuto finora; dopo il terzo la proiezione E' il punteggio delle offerte, quindi «Prestazione da
+       predestinato!» compare se e solo se arrivano le tre offerte dei club piu' forti.
+   Rosso __CPM_NO_G915 = come prima (titolo dal voto del singolo provino, nessuna promessa, mister a caso, nessuna crescita). */
+function _g915(){return !(typeof window!=="undefined"&&window.__CPM_NO_G915);}
+function misuraProvini915(res){const r=(res||[]).slice(0,3),k=Math.max(1,r.length);const g=r.reduce((a,m)=>a+(m.goals||0),0);
+  const avg=Math.round(r.reduce((a,m)=>a+(+m.rating||0),0)/k*10)/10;const proj=Math.round(((g*3/k)*2+avg*5)*10)/10;
+  const fascia=proj>50?3:proj>42?2:proj>34?1:0;return{k:r.length,g,avg,proj,fascia};}
+function promesseOfferte915(offers,player){const u=[];return (offers||[]).map(c=>{const pr=promesseOfferta915(c,player,u.slice());if(pr&&pr.mister)u.push(pr.mister.name);return pr;});}
+function promesseOfferta915(club,player,usati){try{/* usati: mister gia' promessi dalle offerte precedenti della stessa schermata (16 cognomi: due club potevano promettere lo stesso) */
+  const pl={...(player||{}),club,squadRole:"primavera",matchHistory:[],coachTrust:60,form:70,fatigue:0,proStatus:"u18"};
+  const cd=(typeof calcCoachDecision==="function")?calcCoachDecision(pl,1):null;const tit=!!(cd&&cd.status==="starter");
+  const co=(typeof coachDiClub23==="function")?coachDiClub23(club,(player&&player.season)||1,(usati&&usati.length)?{...(player||{}),coachHistory:[...(((player&&player.coachHistory))||[]),...usati.map(n=>({name:n}))]}:player):null;
+  const st=(typeof stadiumConfigFor==="function")?stadiumConfigFor(club):null;
+  const crescita=3+(tit?2:0)+(((club&&club.p)||0)>=70?2:0);
+  return{titolare:tit,stato:cd?cd.status:null,livello:(player&&player.ovr)||60,livelloRosa:(club&&club.p)||60,
+    mister:co?{name:co.name,style:co.style,trustMod:co.trustMod,desc:co.desc}:null,
+    stadio:st?{name:st.name,cap:st.capacity,tipo:(typeof stadiumKindLabel==="function")?stadiumKindLabel(st.kind):null}:null,crescita};
+}catch(_e){return null;}}
+if(typeof window!=="undefined"){window.__CPM_PROM915=promesseOfferta915;window.__CPM_PROMS915=promesseOfferte915;window.__CPM_MIS915=misuraProvini915;}/* [giro 915] solo collaudo */
 function OffersScreen({player,trialStats,onChoose}){
   const _dk=window.innerWidth>=640;
   /* [giro 289 · PO-548, decisione PO 19/11 «Riquadro compatto»] DA PC (>= 1024 px) i due «Scegli» avevano due stili: MISURATO, non era un
@@ -690,6 +716,7 @@ function OffersScreen({player,trialStats,onChoose}){
     const _v=(!_no850()&&player&&player.famiglia&&player.famiglia.padre&&player.famiglia.padre.vivaioId)?ALL_U18_CLUBS.find(c=>c.id===player.famiglia.padre.vivaioId):null;
     return _v?[_v,..._l.filter(c=>c.id!==_v.id)]:_l;});
   const _vid850=(!_no850()&&player&&player.famiglia&&player.famiglia.padre&&player.famiglia.padre.vivaioId)||null;
+  const[prom915]=useState(()=>_g915()?promesseOfferte915(offers,player):[]);/* [giro 915] promesse calcolate una volta, passate alla scelta */
   const _pt201=Math.round(perf*10)/10,_manca201=Math.max(0,Math.floor(50-perf)+1);
   const _lg201=[...new Set(offers.map(o=>o.lg).filter(Boolean))].join(" e ");
   const _mot201=perf>50
@@ -701,10 +728,10 @@ function OffersScreen({player,trialStats,onChoose}){
   useEffect(()=>{
     const onKey=e=>{
       if(_scrive386(e))return;/* [7.386.0] chi scrive tiene la tastiera */
-      if(["1","2","3"].includes(e.key)){const i=parseInt(e.key)-1;if(offers[i])onChoose(offers[i]);return;}
+      if(["1","2","3"].includes(e.key)){const i=parseInt(e.key)-1;if(offers[i])onChoose(offers[i],prom915[i]);return;}
       if(e.key==="ArrowDown"||e.key==="ArrowRight"){e.preventDefault();setSelIdx(i=>Math.min(offers.length-1,i+1));return;}
       if(e.key==="ArrowUp"||e.key==="ArrowLeft"){e.preventDefault();setSelIdx(i=>Math.max(0,i-1));return;}
-      if(e.key==="Enter"){e.preventDefault();if(offers[selIdx])onChoose(offers[selIdx]);return;}
+      if(e.key==="Enter"){e.preventDefault();if(offers[selIdx])onChoose(offers[selIdx],prom915[selIdx]);return;}
     };
     window.addEventListener("keydown",onKey);
     return()=>window.removeEventListener("keydown",onKey);
@@ -731,10 +758,17 @@ function OffersScreen({player,trialStats,onChoose}){
                   {i===_top49&&<div style={{fontSize:FS.caption,color:TH.brandText,fontWeight:700}}>⭐ Consigliata</div>}
                   <div style={{display:"flex",alignItems:"center",gap:5}}>
                     {_dk&&!_g300()&&<span className="kbd">{i+1}</span>}{/* [giro 300 PO-553] via il numero del tasto accanto a «Scegli»; i tasti 1-3 funzionano ancora */}
-                    <Btn data-pesante213=""/* [giro 213] 89 ms misurati */ onClick={()=>onChoose(club)} v={(isSel||_pc289)?"primary":"secondary"}>Scegli →</Btn>
+                    <Btn data-pesante213=""/* [giro 213] 89 ms misurati */ onClick={()=>onChoose(club,prom915[i])} v={(isSel||_pc289)?"primary":"secondary"}>Scegli →</Btn>
                   </div>
                 </div>
               </div>
+              {_g915()&&(()=>{const pr=prom915[i];if(!pr)return null;const riga=(l,v,n)=>(<div style={{display:"flex",gap:SP.sm,alignItems:"baseline"}}><span style={{fontSize:FS.caption,color:TH.muted,minWidth:76,flexShrink:0}}>{l}</span><span style={{fontSize:FS.caption,color:TH.text,lineHeight:1.4}}><strong>{v}</strong>{n?<span style={{color:TH.muted}}> · {n}</span>:null}</span></div>);
+                return(<div data-cpm="offerta915" style={{marginTop:SP.sm,paddingTop:SP.sm,borderTop:"1px solid "+TH.divider,display:"flex",flexDirection:"column",gap:3}}>
+                  {riga("Ruolo",pr.titolare?"Titolare dalla prima":"Parti dalla panchina",`tu ${pr.livello}, la rosa ${pr.livelloRosa}`)}
+                  {pr.mister&&riga("Mister",String(pr.mister.name).replace(/^Mister /,""),pr.mister.style)}
+                  {pr.stadio&&riga("Dove giochi",pr.stadio.name,`${(pr.stadio.cap||0).toLocaleString("it-IT")} posti${pr.stadio.tipo?" · "+pr.stadio.tipo:""}`)}
+                  {riga("Crescita",`+${pr.crescita}% in allenamento`,`3 di base${pr.titolare?" + 2 da titolare":""}${pr.crescita-3-(pr.titolare?2:0)>0?" + 2 strutture":""}, per la stagione`)}
+                </div>);})()}{/* [giro 915 · PO-467 c] cosa promette l'offerta */}
             </Card>
           );
         })}
@@ -816,9 +850,14 @@ function TrialFlow({player:initPlayer,onComplete,resume}){
   if(phase==="match")return<div style={{width:"100%",height:"100%",display:"flex",flexDirection:"column"}}><div style={{textAlign:"center",padding:"6px 0",flexShrink:0}}><div style={{display:"inline-block",padding:"4px 16px",borderRadius:RAD.xl,background:TH.bgBlue,border:"1px solid "+(_no115("24")?"#bfdbfe":TH.bdBlue),fontSize:FS.caption,color:TH.brandText,fontWeight:700}} data-cpm="provino-cartellino">🎯 PROVINO {trialNum+1}/3</div></div><div className={(typeof window!=="undefined"&&window.__CPM_NO_G253)?undefined:"cpm-match-wrap"}/* [giro 253] LiveMatch apre la finestra nelle fasi DOM (pre-partita, formazioni) come in carriera */ style={{flex:1,minHeight:0,overflow:"hidden",display:"flex",flexDirection:"column"}}><MatchErrorBoundary><LiveMatch player={player} opponent={opp} context="trial" primoProvino={trialNum===0} prePartita246={true}/* [giro 246] il provino passa dalla schermata pre-partita */ onMatchEnd={onMatchEnd}/></MatchErrorBoundary></div></div>;
   if(phase==="post"){const last=results[results.length-1],done=trialNum>=2;
     const _r=+(last.rating||6),_g=last.goals||0,_a=last.assists||0;
-    const _emoji=_r>=7.5?"🌟":_r>=6.5?"👏":_r>=5.5?"🙂":"😕";
-    const _title=_r>=7.5?"Prestazione da predestinato!":_r>=6.5?"Bella prova, gli scout ti hanno notato":_r>=5.5?"Prova sufficiente":"Provino in salita";
-    const _react=_r>=7.5?"Gli osservatori prendono appunti freneticamente: un talento così non passa inosservato.":_r>=6.5?"Diversi osservatori annuiscono in tribuna. Sei sul taccuino dei club.":_r>=5.5?"Una prova onesta. C'è margine per convincere del tutto i club nei prossimi provini.":"Non la tua giornata migliore. Testa alta: hai ancora occasioni per ribaltare il giudizio.";
+    const _m915=misuraProvini915(results),_on915=_g915();/* [giro 915 · PO-467 d] il titolo segue la misura delle offerte, non il voto del singolo provino */
+    const _fa=_on915?_m915.fascia:(_r>=7.5?3:_r>=6.5?2:_r>=5.5?1:0);
+    const _emoji=["😕","🙂","👏","🌟"][_fa];
+    const _title=["Provino in salita","Prova sufficiente","Bella prova, gli scout ti hanno notato","Prestazione da predestinato!"][_fa];
+    const _mis915=!_on915?null:_m915.k>=3
+      ?`Totale: ${_m915.g} gol e voto medio ${_m915.avg.toFixed(1).replace(".",",")}, cioè ${String(_m915.proj).replace(".",",")} punti per gli osservatori (gol ×2 + voto ×5). ${_m915.proj>50?"Oltre la soglia di 50: ti cercano tre club fra i più forti.":"Sotto la soglia di 50: ti cercano due club della fascia più bassa."}`
+      :`Finora ${_m915.g} gol e voto medio ${_m915.avg.toFixed(1).replace(".",",")}. Se continui così arrivi a ${String(_m915.proj).replace(".",",")} punti (gol ×2 + voto ×5): ${_m915.proj>50?"oltre i 50 che servono per le offerte dei club più forti.":"per le offerte dei club più forti ne servono più di 50."}`;
+    const _react=(_on915&&_m915.k>=3)?["Non la tua giornata migliore. I club però decidono sul totale dei tre provini.","Una prova onesta. I club ora pesano il totale dei tre provini.","Diversi osservatori annuiscono in tribuna. Sei sul taccuino dei club.","Gli osservatori prendono appunti freneticamente: un talento così non passa inosservato."][_fa]/* [giro 915] dopo il terzo non ci sono «prossimi provini» */:_on915?["Non la tua giornata migliore. Testa alta: hai ancora occasioni per ribaltare il giudizio.","Una prova onesta. C'è margine per convincere del tutto i club nei prossimi provini.","Diversi osservatori annuiscono in tribuna. Sei sul taccuino dei club.","Gli osservatori prendono appunti freneticamente: un talento così non passa inosservato."][_fa]:_r>=7.5?"Gli osservatori prendono appunti freneticamente: un talento così non passa inosservato.":_r>=6.5?"Diversi osservatori annuiscono in tribuna. Sei sul taccuino dei club.":_r>=5.5?"Una prova onesta. C'è margine per convincere del tutto i club nei prossimi provini.":"Non la tua giornata migliore. Testa alta: hai ancora occasioni per ribaltare il giudizio.";
     const _pieno02=!_no115("02"),_rie20=done&&!_no115("20")&&results.length>=3;
     return <div data-cpm="provino-post" style={_pieno02?{width:"100%",maxWidth:560,margin:"0 auto",minHeight:"100%",display:"flex",flexDirection:"column"}:{width:"100%",maxWidth:560,margin:"0 auto"}}>{_g427()&&<Altoparlante427/>}{/* [giro 427 PO-690] l'altoparlante fra un provino e l'altro (nella partita c'e' quello della barra) */}
       <div style={_pieno02?{flex:1,display:"flex",flexDirection:"column",justifyContent:"center",gap:4}:undefined}>{/* [giro 115 G184-02] «schermata piena»: il blocco centrale prende l'altezza che avanza, il tasto sta in fondo */}
@@ -826,6 +865,7 @@ function TrialFlow({player:initPlayer,onComplete,resume}){
         <div style={{fontSize:46,marginBottom:4,animation:"pulse87 1.4s ease-in-out infinite"}}>{_emoji}</div>
         <div style={{fontSize:FS.caption,color:TH.txAmber,letterSpacing:2,fontWeight:800}}>PROVINO {trialNum+1} DI 3 · COMPLETATO</div>
         <div style={{fontSize:FS.bodyLg,fontWeight:900,color:TH.text,marginTop:6}}>{_title}</div>
+        {_mis915&&<div data-cpm="provino-misura915" style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.45,marginTop:6}}>{_mis915}</div>}{/* [giro 915 · PO-467 d] la misura del titolo */}
       </div>
       <style>{`@keyframes pulse87{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}`}</style>
       {/* stat tiles */}
@@ -839,7 +879,7 @@ function TrialFlow({player:initPlayer,onComplete,resume}){
         ))}
       </div>
       {/* scout reaction */}
-      <Card style={{padding:"14px",marginBottom:9,borderLeft:"4px solid "+(_r>=6.5?TH.success:_r>=5.5?TH.warning:TH.danger)}}>
+      <Card style={{padding:"14px",marginBottom:9,borderLeft:"4px solid "+(_fa>=2?TH.success:_fa>=1?TH.warning:TH.danger)/* [giro 915] stessa fascia del titolo */}}>
         <div style={{display:"flex",gap:11,alignItems:"flex-start"}}><div style={{fontSize:FS.title,lineHeight:1}}>🔭</div><div style={{flex:1,fontSize:FS.small,color:TH.muted,lineHeight:1.5}}>{_react}</div></div>
       </Card>
       {/* progress dots */}
