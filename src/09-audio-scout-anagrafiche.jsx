@@ -604,6 +604,17 @@ const AudioMgr=(function(){
     else { musicStop(true);ambienceStop(); }// loading/cinematic → silenzio
   }
   function enterMatch(seed){ _seed149=(seed>>>0)||0;Object.keys(_cnt149).forEach(k=>{delete _cnt149[k];if(!_g172On())delete _last149[k];});/* [giro 172] l'ultimo campione si ricorda anche fra una partita e l'altra: mai lo stesso due volte di fila nemmeno al cambio di partita */ if(SILENT())return; inMatch=true; _matchHushed=false; if(!ready)return; applyBus();/* [giro 402] guadagni di bus della partita */ musicStop(true);ambienceStop(); crowdStart(0.30); }
+  // [giro 882 — PO-1009] LA MUSICA DELLA FESTA NELLO SPOGLIATOIO: il brano CC0 «429-b-elettronica» (giro 429, gia' nel registro LICENZE
+  //   «altri», mai usato) in loop sul bus della musica, caricato SOLO alla prima festa (800 KB: non entra nel precaricamento di _load149).
+  //   Indipendente dalla musica di scena (mus/musScene): la festa si apre col fischio gia' dato, dentro la partita, e si spegne in
+  //   dissolvenza alla fine della scena. Rispetta muto, cursore Musica e SILENT. Testimone __CPM_FES882A. Rosso window.__CPM_NO_G882: muta.
+  const FES882='music/menu/429-b-elettronica';const _fes882={on:false,buf:null,src:null,g:null,n:0,chieste:0};
+  function festa882(on){try{const W=(typeof window!=='undefined')?window:{};W.__CPM_FES882A=_fes882;if(W.__CPM_NO_G882)return;
+    if(on){_fes882.chieste++;_fes882.on=true;if(SILENT()||!ready||!ctx||!cfg.on.music)return;
+      const go=(buf)=>{if(!_fes882.on||_fes882.src||!buf)return;const g=ctx.createGain();g.gain.value=0.0001;g.connect(dest('music'));g.gain.setTargetAtTime(0.5,now(),0.25);
+        const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.connect(g);s.start();_fes882.src=s;_fes882.g=g;_fes882.n++;};
+      if(_fes882.buf)go(_fes882.buf);else _tryFetchDecode([A149+FES882+'.ogg',A149+FES882+'.mp3'],0,b=>{_fes882.buf=b;go(b);});}
+    else{_fes882.on=false;const s=_fes882.src,g=_fes882.g;_fes882.src=null;_fes882.g=null;if(g)try{g.gain.setTargetAtTime(0.0001,now(),0.3);}catch(_e){}if(s)try{s.stop(now()+1.4);}catch(_e){}}}catch(_e){}}
   function exitMatch(){ if(SILENT())return; inMatch=false; applyBus();/* [giro 402] fuori partita guadagno 1 */ crowdStop(); if(ready&&_curPhase==='career'){_mus23('career');ambienceStart();} else if(ready&&_g430On()&&(_intro430||_MENU430.test(String(_curPhase))))scene(_curPhase);/* [giro 430] finito il provino, sulla schermata dei provini torna A */ }
   // [7.102.0 collaudo PO «rumore folla ed effetti della partita devono spegnersi nella schermata del giornale»]
   //   al FISCHIO FINALE (fase 'ended' = rassegna stampa) il letto-folla si SPEGNE (gli effetti di partita sono one-shot
@@ -694,7 +705,7 @@ const AudioMgr=(function(){
     if(!_g172On()){if(el&&el.closest&&el.closest('button,[role="button"],a[href],.cpm-clickable,label'))play('ui.click');return;}
     const m=el&&el.closest&&el.closest('[data-suono]');if(!m)return;const tn=Date.now();if(tn-_ui172<450)return;_ui172=tn;
     play(m.getAttribute('data-suono')==='apri'?'ui.popup':'ui.confirm');}catch(_e){}}
-  return {unlock,play,tocco,scene,ceremony,intro,enterMatch,exitMatch,hushMatch,event,crowd:crowdLevel,notifyCue,vibrate,setSuspended,
+  return {unlock,play,tocco,scene,ceremony,festa882,intro,enterMatch,exitMatch,hushMatch,event,crowd:crowdLevel,notifyCue,vibrate,setSuspended,
     ui:{click:()=>play('ui.click'),nav:()=>play('ui.nav'),back:()=>play('ui.back')},
     setOn,setVol,setMaster,toggleMute,getCfg,preview,debug,catalog:()=>Object.keys(SFX),cats:CATS};
 })();
