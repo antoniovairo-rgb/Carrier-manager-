@@ -3193,6 +3193,10 @@ function migratePlayer(player){
      un testo del salvataggio diventa un nome inventato, scelto in modo DETERMINISTICO dalla parola stessa (stesso nome ovunque,
      stesso nome a ogni caricamento). Additiva e idempotente, SAVE_VERSION resta 9. Rosso __CPM_NO_G190C. */
   try{if(!(typeof window!=='undefined'&&window.__CPM_NO_G190C)){const _rp=pulisciNomiReali190(newP);if(_rp.n>0){newP=_rp.p;changed=true;}}}catch(_e190){}
+  /* [giro 903 · PO-454] il modo di gioco scelto nella pre-partita (intera · salta formazioni e ingresso · solo salienti), ricordato dalla
+     seconda partita: campo additivo e idempotente (assente o non valido -> null = nessuna memoria, si passa dalla pre-partita come prima).
+     Nessun bump di SAVE_VERSION. */
+  if(!('modoPartita903' in newP)||(newP.modoPartita903!==null&&!["intera","salta","solo"].includes(newP.modoPartita903))){newP={...newP,modoPartita903:null};changed=true;}
   return {player:newP,changed};
 }
 if(typeof window!=='undefined'){window.__CPM_MIGRATE=migratePlayer;}
