@@ -805,7 +805,7 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
   const matchTypeRef=useRef("league"); // Sprint 88: track current match type ("league"|"cup"|"euro_group"|"euro"|"national"|"nationsCup"|"euroMondiale")
   const titleStakesRef=useRef(null); // [5.93.0] titleStakes dell\'ultima partita montata (per il flag cerimonia)
   const[careerMomentModal,setCareerMomentModal]=useState(null);
-  const[notte867,setNotte867]=useState(null);/* [giro 867 · PO-1003] la notte del mercato: {k, ora, chiamate[]} (stato locale; il visto e' persistito in player.notte867) */
+  const[notte867,setNotte867]=useState(null);const[cess870,setCess870]=useState(null);/* [giro 870 · PO-1003] la cessione proposta dal club a fine notte: {o, fee, val, cid, cn} (stato locale) *//* [giro 867 · PO-1003] la notte del mercato: {k, ora, chiamate[]} (stato locale; il visto e' persistito in player.notte867) */
   const[drawRevealN,setDrawRevealN]=useState(0);// [7.12.0] notte dei sorteggi: quante avversarie sono state estratte dall'urna (stato locale, il visto è persistito in player.drawSeen)   // Sprint 25A — unique career moment
   const[monthlyReviewModal,setMonthlyReviewModal]=useState(null);  // Sprint 60: quarterly coach review
   const[jerseyPickModal,setJerseyPickModal]=useState(false); // Sprint 74: jersey number picker
@@ -6919,9 +6919,9 @@ const getThisWeekMatchday=()=>{
     if(ec&&ec.tier!=="normale")setRefuseEvent(ec);
     else if(ec)notify(`✋ ${ec.head}.`,TH.muted);
   };
-  const acceptTransfer=()=>{
-    if(!transferOffer)return;
-    const tc=transferOffer;
+  const acceptTransfer=(arg)=>{
+    const tc=(arg&&arg.club&&arg.cessione870)?arg:transferOffer;/* [giro 870] la cessione accettata nella notte del mercato passa di qui con la sua offerta */
+    if(!tc)return;
     if(tc.isRenewal){
       // Contract renewal: same club, new contract terms, clear expired flag
       const baseRenewalWage=tc.wage||player.contract?.wage||500;
@@ -7685,8 +7685,9 @@ const getThisWeekMatchday=()=>{
   const _ORE867=[18,19,20,21,22,23,24];
   const _hh867=(h)=>(h>=24?"00":String(h))+":00";
   const _apri867=()=>{setNotte867({k:_k867(player),ora:18,chiamate:[]});};
-  const _fine867=(nota)=>{const n=notte867;const k=(n&&n.k)||_k867(player);const nc=n?n.chiamate.length:0;
+  const _fine867=(nota,ascoltata)=>{const n=notte867;const k=(n&&n.k)||_k867(player);const nc=n?n.chiamate.length:0;
     setNotte867(null);
+    if(!ascoltata&&nc>0){const cs=_cessione870(n);if(cs)setTimeout(()=>setCess870(cs),250);}
     setPlayer(p=>({...p,notte867:k,log:[`🌙 La notte del mercato: ${nc===0?"il telefono non ha squillato":nc===1?"una chiamata":nc+" chiamate"}${nota?" · "+nota:""}.`,...(p.log||[])].slice(0,60)}));};
   const _avanti867=()=>{const n=notte867;if(!n||n.ora>=24)return;const h=n.ora+1;/* calcolato fuori dall'aggiornamento di stato: generateTransferOffer scrive nel registro e non va ripetuto */
     const ch=n.chiamate.map(c=>c.stato==="aperta"&&h>=c.scad?{...c,stato:"scaduta"}:c);
@@ -7697,8 +7698,57 @@ const getThisWeekMatchday=()=>{
         if(o)ch.push({h,o,scad:Math.min(24,h+1+(r%2)),stato:"aperta"});}}
     try{if(typeof window!=='undefined'&&(window.__CPM_REC||window.__CPM_TEST867))window.__CPM_NOTTE867={ora:h,chiamate:ch.map(c=>({h:c.h,club:c.o.club.n,scad:c.scad,stato:c.stato}))};}catch(_e){}
     setNotte867({...n,ora:h,chiamate:ch});};
-  const _ascolta867=(c)=>{const o=c.o;_fine867(`ascoltata l'offerta di ${(o.club&&o.club.n)||"un club"} alle ${_hh867(notte867?notte867.ora:c.h)}`);setTimeout(()=>setTransferOffer(o),250);};
+  const _ascolta867=(c)=>{const o=c.o;_fine867(`ascoltata l'offerta di ${(o.club&&o.club.n)||"un club"} alle ${_hh867(notte867?notte867.ora:c.h)}`,true);setTimeout(()=>setTransferOffer(o),250);};
   const _no867=(c)=>{setNotte867(n=>n?{...n,chiamate:n.chiamate.map(x=>x===c?{...x,stato:"rifiutata"}:x)}:n);};
+  /* [giro 870 · PO-1003 «La notte del mercato», pezzo 2] SE RIFIUTI TUTTO, IL CLUB PUO' VENDERTI. Chiusa la notte (mezzanotte o telefono
+     spento) con almeno una chiamata e nessuna offerta ascoltata, il presidente puo' aver accettato un'offerta alta per il tuo cartellino:
+     una volta su due (seedato su nome+stagione+settimana, come chi chiama), un trasferimento definitivo da generateTransferOffer (il
+     chokepoint di sempre) da un club che non ti aveva gia' chiamato, a 1,5-1,8 volte il tuo valore di mercato. Tu scegli:
+       · «Accetta la cessione» → il trasferimento vero (acceptTransfer, lo stesso della firma); il presidente ti saluta in buoni rapporti
+         (rapporto col presidente +8, campo additivo player.pres870 = {cid, v}).
+       · «Fai muro» → resti: il mister e' con te (fiducia +4), la settimana e' tesa (morale -4), il presidente no (rapporto -15); il
+         procuratore per qualche settimana non ti spinge via (dich769 «restare», come dopo un no a un'offerta).
+     Nessun bump SAVE. Rosso __CPM_NO_G870 = la notte finisce come nel pezzo 1 (nessuna cessione). Guardiano npm run cessione-870. */
+  const _g870=()=>!(typeof window!=='undefined'&&window.__CPM_NO_G870);
+  const _cessione870=(n)=>{try{if(!_g870()||!n)return null;
+    const r=hashStr(`${player.name||""}|${player.season||1}|${player.week||1}|870`)%100;if(r>=50)return null;
+    const visti=n.chiamate.map(c=>c.o&&c.o.club&&c.o.club.id);let o=null;
+    for(let i=0;i<8;i++){const t=generateTransferOffer(player,null);if(t&&t.club&&!t.isRenewal&&t.type==="trasferimento definitivo"&&visti.indexOf(t.club.id)<0){o=t;break;}}
+    if(!o)return null;const val=Math.max(0.5,+player.value||0.8);const fee=Math.round(val*(1.5+(r%31)/100)*10)/10;
+    const cs={o,fee,val,cid:(player.club&&(player.club.id||player.club.n))||null,cn:(player.club&&player.club.n)||"il club"};
+    try{if(typeof window!=='undefined'&&(window.__CPM_REC||window.__CPM_TEST867))window.__CPM_CESS870={club:o.club.n,fee,val,tipo:o.type};}catch(_e){}
+    return cs;}catch(_e){return null;}};
+  const _mln870=(v)=>(Math.round(v*10)/10).toLocaleString("it-IT")+" mln";
+  const _pres870=(p,cid,d)=>{const q=p.pres870&&p.pres870.cid===cid?(+p.pres870.v||0):0;return{cid,v:clamp(q+d,-100,100),s:p.season||1,w:p.week||1};};
+  const _muro870=()=>{const cs=cess870;if(!cs)return;setCess870(null);
+    setPlayer(p=>({...p,coachTrust:clamp((p.coachTrust||60)+4,0,100),morale:clamp((p.morale||70)-4,0,100),pres870:_pres870(p,cs.cid,-15),
+      dich769:{v:"restare",a:absW154(p),f:"offerta"},
+      diary:capDiary([...(p.diary||[]),{season:p.season||1,week:p.week||1,type:"story",e:"🧱",headline:`Muro sulla cessione al ${cs.o.club.n}`,body:`Il club aveva detto sì a ${_mln870(cs.fee)}. Hai detto no: resti al ${cs.cn}. Il mister è con te, il presidente no.`,color:TH.muted}]),
+      log:[`🧱 Hai fatto muro: il ${cs.o.club.n} offriva ${_mln870(cs.fee)} e il club aveva detto sì. Il mister è con te (fiducia +4), il presidente no; settimana tesa (morale -4).`,...(p.log||[])].slice(0,60)}));
+    notify(`🧱 Resti al ${cs.cn}: il presidente non l'ha presa bene.`,TH.muted);};
+  const _accetta870=()=>{const cs=cess870;if(!cs)return;setCess870(null);
+    setPlayer(p=>({...p,pres870:_pres870(p,cs.cid,8),
+      diary:capDiary([...(p.diary||[]),{season:p.season||1,week:p.week||1,type:"story",e:"✈️",headline:`Ceduto al ${cs.o.club.n}`,body:`Nella notte del mercato il ${cs.cn} ha accettato ${_mln870(cs.fee)} per il tuo cartellino, e tu hai detto sì.`,color:TH.primary}]),
+      log:[`✈️ Cessione accettata: il ${cs.cn} ti vende al ${cs.o.club.n} per ${_mln870(cs.fee)}. Il presidente ti saluta in buoni rapporti.`,...(p.log||[])].slice(0,60)}));
+    acceptTransfer({...cs.o,cessione870:true});};
+  const _modale870=()=>{const cs=cess870;if(!cs||!_g870())return null;const cl=cs.o.club||{};
+    return(
+    <Modal open dismissable={false} width={420} cpm="cessione870" title="📞 Il presidente ha detto sì"
+      footer={<div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:6}}>
+        <Btn data-cpm="cessione870-accetta" v="primary" fw onClick={_accetta870}>✈️ Accetta la cessione</Btn>
+        <Btn data-cpm="cessione870-muro" v="outline" fw onClick={_muro870}>🧱 Fai muro: resto qui</Btn>
+      </div>}>
+      <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:SP.sm}}>
+        <TeamBadge team={cl} size={40}/>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:FS.caption,color:TH.muted}}>Mezzanotte passata · offerta per il tuo cartellino</div>
+          <div style={{fontSize:FS.bodyLg,fontWeight:FW.black,color:TH.text,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{cl.n||"Un club"}</div>
+          <div data-cpm="cessione870-cifra" className="cpm-num" style={{fontSize:FS.small,fontWeight:FW.bold,color:TH.text}}>{_mln870(cs.fee)} <span style={{fontWeight:FW.regular,color:TH.muted}}>· valore {_mln870(cs.val)}</span></div>
+        </div>
+      </div>
+      <div style={{fontSize:FS.caption,color:TH.text,lineHeight:1.55,marginBottom:SP.sm}}>Hai detto no a tutti, ma il {cs.cn} ha ricevuto un'offerta che non voleva rifiutare, e il presidente l'ha accettata. Il {cl.n||"club"} ti offre un trasferimento definitivo{cs.o.wage>0?" a "+_fmtWageY133(cs.o.wage)+" l'anno":""}. Ora la decisione è tua.</div>
+      <div style={{fontSize:FS.caption,color:TH.muted,lineHeight:1.5}}>Se fai muro resti, il mister è dalla tua parte, ma il presidente non dimentica e la settimana sarà tesa.</div>
+    </Modal>);};
   const _card867=()=>{if(!_vis867)return null;const _est=(player.week||1)===5;
     return(
     <Card data-cpm="notte867" style={{marginBottom:8,padding:"9px 12px"}}>
@@ -8426,7 +8476,7 @@ const getThisWeekMatchday=()=>{
       )}
 
       {/* req #13: transfer offer modal */}
-      {_modale867()}{/* [giro 867 · PO-1003] la schermata della notte del mercato */}
+      {_modale867()}{/* [giro 867 · PO-1003] la schermata della notte del mercato */}{_modale870()}{/* [giro 870 · PO-1003] la cessione proposta dal club */}
       {transferOffer&&!_ivPrimaOfferta483(interviewModal)/* [giro 483 · PO-710] l'offerta aspetta l'intervista gia' in coda */&&(
         /* [24/09 POC — commento PO «standardizza e uniforma la schermata e fai in modo che il player possa vedere il club offerente
            in che posizione sta, qual e' la situazione del club prima di accettare o rifiutare»] Modal del kit + SCHEDA DEL CLUB dai
