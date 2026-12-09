@@ -125,6 +125,15 @@ console.log(`Sorgenti/non referenziati esclusi: ${(_srcEsclusi / 1048576).toFixe
    e' proprio l'installabilita' a saltare, perche' il manifest non c'e'. */
 for (const f of ['sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) { const s = path.join(ROOT, f); if (fs.existsSync(s)) fs.copyFileSync(s, path.join(DIST, f)); }
 
+/* [giro 923 PO-636] AVVISO DI AGGIORNAMENTO: il sito pubblica accanto alla pagina un file minuscolo con la versione di questa build.
+   La pagina gia' aperta lo rilegge (senza cache) e, se e' piu' nuova della sua, offre «Aggiorna». Solo la build WEB (lo store
+   si aggiorna da Play, e li' non c'e' un sito da rileggere). La versione e' quella scritta nel sorgente: nessun secondo posto da tenere allineato. */
+if (WEB && !BABEL_BROWSER) {
+  const _v923 = (fs.readFileSync(path.join(ROOT, 'CARRIER-MANAGER-AV.html'), 'utf8').match(/const GAME_VERSION="([0-9.]+)"/) || [])[1];
+  if (!_v923) { console.error('FATAL: GAME_VERSION non trovata, impossibile scrivere version.json'); process.exit(3); }
+  fs.writeFileSync(path.join(DIST, 'version.json'), JSON.stringify({ versione: _v923 }) + '\n');
+}
+
 const outKB = (Buffer.byteLength(html) / 1024) | 0;
 const hasCDN = /https?:\/\/(cdnjs|cdn\.jsdelivr)/.test(html);
 const hasBabelTag = html.includes('type="text/babel"');

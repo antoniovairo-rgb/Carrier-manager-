@@ -40062,6 +40062,7 @@ function LiveMatch({player,opponent,context="career",primoProvino=false,onMatchE
     else{el.style.overflowY="hidden";el.style.paddingBottom="0px";if(wr){wr.style.overflow="hidden";wr.style.flex="1";}}
     return()=>{el.style.zoom="1.12";el.style.background="";el.style.overflowY="";el.style.paddingBottom="";if(wr){wr.style.overflow="";wr.style.flex="";}};},[phase,_zoomDom184]);
   const stagedRef45=useRef(false);/* [7.999.45 taccuino PO SIT #3 «001, eroe >= 43,3 u»] la scena ha messo in posizione l'eroe: finche' non si torna a 'playing' il motore non lo riscrive. Rosso __CPM_NO_STACCO45 */
+  useEffect(()=>{window.__CPM_IN_PARTITA923=true;return()=>{window.__CPM_IN_PARTITA923=false;};},[]);/* [giro 923 PO-636] finche' una partita e' aperta l'avviso di aggiornamento non compare (src/19) */
   useEffect(()=>{phaseRef.current=phase;if(phase!=='playing')fuori712Ref.current=null;/* [giro 712] la fase della scena e' resa: si chiude la guardia dei battiti fuori ordine */if(/^hl_/.test(phase))rip716Ref.current=true;/* [giro 716] dopo ogni scena (aperta dal battito, incatenata o forzata) si deve la ripresa */try{window.__CPM_FASE496=phase;}catch(_e){}/* [giro 496] la cottura delle teste (src/16, _cotto496) rallenta negli highlight */if(phase==='playing')stagedRef45.current=false;return ()=>{try{if(window.__CPM_FASE496===phase)window.__CPM_FASE496='';}catch(_e){}};/* [giro 508] fuori dalla partita nessuna fase vecchia: le teste delle altre scene non aspettano */},[phase]);
   // [7.150.0 direttiva PO «riprendere anche DENTRO la partita»] SNAPSHOT per la ripresa dopo background: su
   //   visibilitychange(hidden)/pagehide salvo clock+punteggio+momentum della partita in corso → se la WebView si
@@ -75826,6 +75827,54 @@ function HomeNavBar({onImport,onSettings}){
     </div>
   );
 }
+/* [giro 923 PO-636 — «Sì, metti in coda l'avviso di aggiornamento»] AVVISO DI AGGIORNAMENTO.
+   Il sito pubblica `version.json` ({"versione":"7.999.xxx"}, scritto da build-dist --web, copiato dal deploy). La pagina aperta lo rilegge
+   senza cache (cache:'no-store' + marca di tempo) un po' dopo l'avvio, ogni 10 minuti e quando torna in primo piano; se la versione online e'
+   PIU' NUOVA della sua mostra «È disponibile la x — Aggiorna». Il tocco ricarica la pagina: il salvataggio sta in localStorage ad ogni modifica
+   e non si tocca. MAI durante una partita (LiveMatch alza `__CPM_IN_PARTITA923` finche' e' montata): l'avviso aspetta e compare a partita chiusa.
+   Fuori dal banco (`?cpmtest=1`) per non sporcare le sonde che contano le richieste; il guardiano avviso-923 lo accende con `__CPM_AVVISO923`.
+   Nessuna versione online leggibile (offline, 404, store) = nessun avviso, mai un errore. Rosso `__CPM_NO_G923`. */
+function _cmpVer923(a,b){const x=String(a).split(".").map(n=>parseInt(n,10)||0),y=String(b).split(".").map(n=>parseInt(n,10)||0);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d<0?-1:1;}return 0;}
+function AvvisoAggiornamento923(){
+  const[nuova,setNuova]=useState(null);
+  const[inPartita,setInPartita]=useState(false);
+  const[chiuso,setChiuso]=useState(false);
+  useEffect(()=>{
+    if(typeof window==="undefined"||window.__CPM_NO_G923||window.__CPM_STORE_BUILD)return;
+    if(_CPM_TEST&&!window.__CPM_AVVISO923)return;
+    let vivo=true,t0=null,tI=null;
+    const controlla=()=>{
+      try{
+        fetch("./version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
+          const v=j&&typeof j.versione==="string"?j.versione:null;
+          if(vivo&&v&&/^[0-9]+(\.[0-9]+)*$/.test(v)&&_cmpVer923(v,GAME_VERSION)>0)setNuova(v);
+        }).catch(()=>{});
+      }catch(_e){}
+    };
+    const ritorno=()=>{if(document.visibilityState==="visible")controlla();};
+    t0=setTimeout(controlla,window.__CPM_AVVISO923_ATTESA||8000);
+    tI=setInterval(controlla,window.__CPM_AVVISO923_GIRO||600000);
+    document.addEventListener("visibilitychange",ritorno);
+    return()=>{vivo=false;clearTimeout(t0);clearInterval(tI);document.removeEventListener("visibilitychange",ritorno);};
+  },[]);
+  useEffect(()=>{const t=setInterval(()=>setInPartita(!!window.__CPM_IN_PARTITA923),1000);return()=>clearInterval(t);},[]);
+  if(!nuova||chiuso||inPartita)return null;
+  const aggiorna=()=>{
+    const vai=()=>{try{window.location.reload();}catch(_e){}};
+    try{
+      if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(r=>r?r.update().catch(()=>{}):null).then(vai,vai);setTimeout(vai,1500);}
+      else vai();
+    }catch(_e){vai();}
+  };
+  return(
+    <div data-cpm="avviso923" role="status" style={{position:"fixed",left:SP.md,right:SP.md,top:"calc(env(safe-area-inset-top, 0px) + "+SP.sm+"px)",zIndex:9990,display:"flex",alignItems:"center",gap:SP.sm,padding:SP.sm+"px "+SP.md+"px",background:TINTE.sup,border:"1px solid "+TINTE.oro,borderRadius:RAD.md,color:TINTE.testo,fontSize:FS.body,fontFamily:"inherit",boxShadow:"0 4px 16px rgba(0,0,0,0.45)",maxWidth:480,margin:"0 auto"}}>
+      <span style={{flex:1,minWidth:0,lineHeight:1.3}}>È disponibile la <b style={{fontWeight:FW.bold}}>{nuova}</b></span>
+      <button data-cpm="avviso923-aggiorna" onClick={aggiorna} style={{minHeight:44,minWidth:44,padding:"0 "+SP.lg+"px",background:TINTE.oro,color:TINTE.bg,border:"none",borderRadius:RAD.sm,fontWeight:FW.bold,fontSize:FS.body,fontFamily:"inherit",cursor:"pointer"}}>Aggiorna</button>
+      <button data-cpm="avviso923-chiudi" aria-label="Non ora" onClick={()=>setChiuso(true)} style={{minHeight:44,minWidth:44,background:"transparent",color:TINTE.sec,border:"none",fontSize:FS.bodyLg,fontFamily:"inherit",cursor:"pointer"}}>✕</button>
+    </div>
+  );
+}
+
 function App(){
   const[phase,setPhase]=useState("loading");
   if(phase!=="career")_TP235.c=null;/* [giro 235] fuori dalla carriera il tasto principale e' crema (src/11, tasto235) */
@@ -75999,6 +76048,7 @@ function App(){
           il bottone fisso ⚙️ (7.104/7.134) è RIMOSSO da creazione/provini/offerte: Opzioni vive solo nella nav
           della Home e nella nav della carriera. SettingsQuickBtn resta definito ma non montato. */}
       {showSettings&&<SettingsScreen onClose={()=>setShowSettings(false)}/>}
+      <AvvisoAggiornamento923/>{/* [giro 923 PO-636] «È disponibile la x — Aggiorna»: mai in partita */}
       {_g427()&&(phase==="home"||phase==="create"||phase==="offers")&&<Altoparlante427 lato={phase==="home"&&typeof window!=="undefined"&&window.innerWidth<640?"sinistra":undefined}/>}{/* in Home al telefono a destra c'e' il numero di versione; al PC a sinistra c'e' la colonna della barra */}{/* [giro 427 PO-690] l'altoparlante nelle schermate del primo avvio (nel provino lo monta TrialFlow, fuori dalla partita) */}
       {_chipFisso269&&<div style={{position:"fixed",bottom:6,right:8,zIndex:9999,display:"flex",alignItems:"center",gap:6,pointerEvents:"none",fontFamily:"monospace",fontSize:FS.caption,letterSpacing:"0.05em",animation:"cpmBadgeFade 9s ease forwards"}}>{/* [5.95.0 QW] auto-fade: visibile al boot per verificare la versione, poi sparisce (su mobile copriva tab-bar/azioni) */}
         {(typeof window!=='undefined'&&window.__CPM_NO_BADGE255)?<React.Fragment>{/* [giro 26 PO-255] rosso: il badge tecnico di prima */}

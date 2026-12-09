@@ -94,11 +94,13 @@ jobs:
           # [7.999.11] radice e indirizzo storico servono la versione PRECOMPILATA (dist-web): stesso gioco, senza Babel nel browser
           cp dist-web/index.html _site/index.html
           cp dist-web/index.html _site/CARRIER-MANAGER-AV.html
+          # [giro 923 PO-636] la versione online, letta dall'avviso di aggiornamento della pagina gia' aperta (scritta da build-dist --web)
+          cp dist-web/version.json _site/version.json
           touch _site/.nojekyll
           # [21/09] il deploy non puo' dirsi riuscito senza il file che serve la radice: se un domani
           # la copia cambia e index.html non c'e', il passo si ferma QUI invece di pubblicare un sito
           # che risponde 404 alla radice — il difetto che il PO ha fotografato il 21/09.
-          for f in index.html CARRIER-MANAGER-AV.html 404.html manifest.webmanifest sw.js; do
+          for f in index.html CARRIER-MANAGER-AV.html 404.html manifest.webmanifest sw.js version.json; do
             [ -s "_site/$f" ] || { echo "::error::manca _site/$f: il sito risponderebbe 404"; exit 1; }
           done
           echo "radice servita da index.html ($(wc -c < _site/index.html) byte)"
