@@ -78,7 +78,7 @@ const WEEKLY_EVENTS=[
   {w:3,txt:"🤩 Un tuo fan ti ferma per strada. Ti senti una star.",ef:{morale:9,popularity:5}},
   {w:3,txt:"🏆 Citato in una top list di giovani europei.",ef:{popularity:12,value:0.2,morale:9},cond:p=>(p.age||18)<=23/* [7.161.0 A5] */},
   // ── TEAM / CLUB — POSITIVE ───────────────────────────────────────────────
-  {w:5,txt:"🍽️ Cena col presidente. Ti promette un futuro da titolare.",ef:{morale:12,coachTrust:6,popularity:5},cond:p=>(p.squadRole||"rotazione")!=="titolare"&&!p.isCaptain/* [7.161.0 M1] non «prometti la titolarità» al titolare/capitano */&&(no352()||eta352(p)<=27)/* [giro 352] il «futuro» si promette a chi ce l'ha davanti */},
+  {w:5,txt:"🍽️ Cena col presidente. Ti promette un futuro da titolare.",pres873:"titolare"/* [giro 873] diventa un impegno con scadenza */,ef:{morale:12,coachTrust:6,popularity:5},cond:p=>(p.squadRole||"rotazione")!=="titolare"&&!p.isCaptain/* [7.161.0 M1] non «prometti la titolarità» al titolare/capitano */&&(no352()||eta352(p)<=27)/* [giro 352] il «futuro» si promette a chi ce l'ha davanti */},
   {w:4,txt:"💬 Il capitano ti porta in giro per la città. Amicizia solida.",ef:{morale:10,coachTrust:5},cond:p=>no352()||(nuovo352(p)&&!p.isCaptain)/* [giro 352] la citta' si mostra a chi e' appena arrivato */},
   {w:4,txt:"🌄 Ritiro pre-campionato fantastico. Gruppo unito come mai.",ef:{morale:11,form:7,fatigue:-8},cond:p=>(p.week||1)<=3},
   {w:4,txt:"🏠 Ambiente familiare sereno. Testa libera, gambe leggere.",ef:{morale:9,fatigue:-10,form:6}},
@@ -139,7 +139,7 @@ const WEEKLY_EVENTS=[
   {w:5,txt:"🤝 Il club firma un accordo con un brand globale. Bonus per tutti i giocatori.",ef:{morale:11,popularity:5}},
   {w:4,txt:"👔 Cambia il direttore sportivo. Nuova gestione, nuove priorità: senti pressione.",ef:{coachTrust:-4,morale:-6,form:-3}},
   {w:4,txt:"💸 Il club acquista un big internazionale: i tifosi esplodono di gioia, tu ti senti in competizione.",ef:{morale:-5,form:3,coachTrust:-2}},
-  {w:3,txt:"🏆 Il presidente promette un mercato di gennaio ambizioso. Clima eccitante.",ef:{morale:10,form:5},cond:p=>(p.week||1)>=15&&(p.week||1)<=22&&(p.proStatus||"u18")==="pro"},
+  {w:3,txt:"🏆 Il presidente promette un mercato di gennaio ambizioso. Clima eccitante.",pres873:"mercato"/* [giro 873] diventa un impegno con scadenza */,ef:{morale:10,form:5},cond:p=>(p.week||1)>=15&&(p.week||1)<=22&&(p.proStatus||"u18")==="pro"},
   // ── NAZIONALE & PALCOSCENICO INTERNAZIONALE ───────────────────────────────
   {w:6,txt:"🌍 Il ct della nazionale ti segue da vicino: sei nella lista dei pre-convocati.",ef:{morale:12,popularity:11,form:6},cond:p=>p.proStatus==="pro"&&p.ovr>=70},
   {w:5,txt:"📺 Il tuo nome appare per la prima volta in una lista ufficiale della nazionale.",ef:{popularity:14,morale:11,value:0.2},cond:p=>p.proStatus==="pro"&&p.ovr>=68&&(no352()||(p.nationalCaps||0)===0)/* [giro 352] «per la prima volta»: solo a chi non ha ancora presenze in Nazionale */},
@@ -1533,6 +1533,46 @@ const COACH_PROMISES=[
    brokenMsg:"💔 La fascia non è arrivata come promesso.",
    trustKept:12, trustBroken:-12},
 ];
+
+/* [giro 873 · PO-1006 «Le promesse del presidente», pezzo 1 di 2] LE PROMESSE DEL PRESIDENTE DIVENTANO IMPEGNI. Misurato su main:
+   le due promesse del presidente fra gli eventi settimanali («Cena col presidente. Ti promette un futuro da titolare» e «Il presidente
+   promette un mercato di gennaio ambizioso») davano morale/fiducia SUBITO e poi sparivano: nessuno le ricordava, nessuno le verificava.
+   Ora ciascuna diventa un impegno con scadenza (campo additivo `promPres873`, assente = nessuna promessa, niente bump di SAVE_VERSION),
+   mostrato nel riquadro «La stagione» della scheda Club (MAI sulla Home: regola del 7.491). A scadenza il gioco verifica sui fatti:
+   - titolare: entro 8 settimane (al massimo la 37) il tuo ruolo in squadra (calcSquadRole, la regola settimanale del gioco) e' titolare
+     o leader, o sei capitano;
+   - mercato: il gioco non simula gli acquisti di gennaio del club, quindi il mercato si giudica dal campo: alla settimana 26 (tre
+     settimane dopo la chiusura della finestra) la squadra sta nella zona del suo obiettivo (ambizione337, la stessa regola della scheda
+     Club). Scelta sobria della notte, scritta nel rapporto.
+   Mantenuta: morale +5 e fiducia del mister +4. Mancata: morale -4 (pezzo 2: la scelta fra cessione, conferenza, restare).
+   Rosso window.__CPM_NO_G873 = comportamento di prima (nessun impegno, nessuna verifica, nessuna riga). Guardiano `npm run promesse-873`. */
+const no873=()=>typeof window!=='undefined'&&!!window.__CPM_NO_G873;
+const PROM873={
+  titolare:{label:"Un posto da titolare",
+    scad:(p)=>Math.min(37,(p.week||1)+8),
+    ok:(p)=>{const r=(typeof calcSquadRole==="function")?calcSquadRole(p):(p.squadRole||"");return r==="titolare"||r==="leader"||p.squadRole==="titolare"||p.squadRole==="leader"||p.isCaptain===true;},
+    okMsg:"🏛️ Il presidente ha mantenuto la parola: sei titolare.",noMsg:"🏛️ Il presidente aveva promesso la titolarità: non è arrivata."},
+  mercato:{label:"Un mercato di gennaio ambizioso",
+    scad:(p)=>Math.max(26,Math.min(37,(p.week||1)+4)),
+    ok:(p)=>{try{const st=ordinaClassifica259(p.standings||[],(a,b)=>(b.pts-a.pts)||((b.gd||0)-(a.gd||0))||((b.gf||0)-(a.gf||0)));
+      const id=p.club&&(p.club.id||p.club.n);const i=st.findIndex(x=>x&&(x.id===id||x.n===(p.club&&p.club.n)));if(i<0)return false;
+      return i+1<=ambizione337(p,st.length).t;}catch(_e){return false;}},
+    okMsg:"🏛️ Il mercato promesso dal presidente ha dato i suoi frutti: siete in linea con l'obiettivo.",noMsg:"🏛️ Il mercato «ambizioso» promesso dal presidente non si è visto: la squadra è fuori dall'obiettivo."},
+};
+const PROM873_OK={morale:5,coachTrust:4},PROM873_NO={morale:-4};
+/* registra la promessa dell'evento (null se l'evento non e' una promessa o se la stessa promessa e' gia' aperta nella stagione) */
+function registra873(p,ev){try{if(no873()||!ev||!ev.pres873||!PROM873[ev.pres873]||(p.proStatus||"u18")!=="pro")return null;/* il riquadro della stagione e' dei professionisti */const sn=p.season||1,L=Array.isArray(p.promPres873)?p.promPres873:[];
+  if(L.some(x=>x&&x.t===ev.pres873&&x.s===sn&&x.esito==null))return null;
+  return [...L.filter(x=>x&&x.s>=sn-1),{t:ev.pres873,s:sn,w:p.week||1,scad:PROM873[ev.pres873].scad(p),esito:null}];}catch(_e){return null;}}
+/* le promesse aperte arrivate a scadenza (o di una stagione gia' chiusa) */
+function scadute873(p){if(no873()||!p||!Array.isArray(p.promPres873))return[];const sn=p.season||1,wk=p.week||1;
+  return p.promPres873.filter(x=>x&&x.esito==null&&PROM873[x.t]&&(x.s<sn||wk>=x.scad));}
+/* verifica sui fatti e applica: ritorna i campi da scrivere e le righe di diario (puro) */
+function risolvi873(p){try{const due=scadute873(p);if(!due.length)return null;let mor=p.morale||70,tr=p.coachTrust||60;const righe=[];
+  const L=p.promPres873.map(x=>{if(!due.includes(x))return x;const d=PROM873[x.t],ok=!!d.ok(p);
+    if(ok){mor+=PROM873_OK.morale;tr+=PROM873_OK.coachTrust;}else mor+=PROM873_NO.morale;
+    righe.push({ok,txt:ok?d.okMsg:d.noMsg});return{...x,esito:ok?"ok":"no",wE:p.week||1,sE:p.season||1};});
+  return{campi:{promPres873:L,morale:clamp(mor,0,100),coachTrust:clamp(tr,0,100)},righe};}catch(_e){return null;}}
 
 // Sprint 100 — End-of-season coach dialogs (keyed by result + coachStyle)
 const SEASON_END_COACH=[
