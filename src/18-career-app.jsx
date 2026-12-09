@@ -2266,6 +2266,7 @@ const getThisWeekMatchday=()=>{
       get:()=>({standings:(player.standings||[]).map(r=>({id:r.id||r.clubId,n:r.n||r.name,pts:r.pts||0})),/* [7.314.0] la probe del nome ex-club ha bisogno della classifica REALE (quella sintetica non sopravvive alla riconciliazione in migration) */season:player.season||1,week:player.week||1,lived:!!player.weekLived,screen,ovr:player.ovr,bank:player.bankBalance||0,academy24:player.academy24||null,beni24:player.beni24||[],coachTrust:player.coachTrust,legacy24:(function(){try{return{score:calcLegacyScore(player),pat:legacyPatrimonio24(player)};}catch(e){return null;}})(),invest24:player.invest24||null,investHist24:player.investHist24||[],popularity:player.popularity,logTop:(player.log||[]).slice(0,8),/* [7.990.0 F2] sonda accademia24 */injured:!!player.injured,goals:player.goals||0,matches:player.matches||0,club:player.club?.id,clubLg:player.club?.lg||null,standingsN:(player.standings||[]).length,gf:(player.standings||[]).reduce((a,t)=>a+(t.gf||0),0),ga:(player.standings||[]).reduce((a,t)=>a+(t.ga||0),0),contractDur:player.contract?.duration,/* [7.380.0 Procuratore] STATO DEL PROCURATORE nell'harness di carriera (test-only). Senza, il guardiano del CICLO DI VITA e' cieco: `get()` torna un riassunto fisso e `player()` non esiste, quindi la sonda leggeva un oggetto senza nessun campo dell'agente e concludeva «non accade mai» su un sistema che non stava nemmeno guardando. */ag:(function(){try{return{has:!!player.hasAgent,hint:(player.agentHint&&player.agentHint.due)||null,checkin:!!(player.agentCheckin&&player.agentCheckin.due),init:(player.agentInit&&player.agentInit.open)?player.agentInit.k:null,rapport:player.agent?player.agent.rapport:null,amb:player.agent?(player.agent.memory.amb||[]).slice():null,fee:(typeof agentHireFee==="function")?agentHireFee(player):null,bank:player.bankBalance||0};}catch(e){return null;}})(),vita:(function(){try{return{seen:Object.keys(player.vitaSeen||{}).length,ids:Object.keys(player.vitaSeen||{}),lastCat:player.vitaLastCat||null,next:player.vitaNext?player.vitaNext.id:null};}catch(e){return null;}})()/* [7.416.0] STATO VITA nell'harness (test-only): la stessa lezione del 7.380 — senza questo campo il guardiano del flusso reale legge un oggetto in cui il sistema non c'e' e conclude che il sistema non c'e' */}),
       festa251:(kind)=>{try{setTitleCeleb({kind:kind||"nation",name:"Coppa delle Nazioni",season:player.season||1,club:"Nazionale"});return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 23 PO-251] solo il guardiano festa-251: apre la festa del trofeo */
       forceOffer:()=>{try{const o=generateTransferOffer(player);if(o)setTransferOffer(o);return !!o;}catch(e){return "error:"+(e&&e.message);}},/* [24/09 POC] la sonda dell'offerta (situazione del club offerente) */
+      misterUfficio862:(tema)=>{try{const d=(COACH_DIALOGUES||[]).find(x=>x&&x.proactive&&(tema?x.ufficio===tema:!x.ufficio));if(!d)return false;setCoachModal({dialogue:d,chosen:null,proactive:true});return d.q;}catch(e){return "error:"+(e&&e.message);}},/* [giro 862] solo collaudo: apre il colloquio di un tema (null = uno qualunque, fuori dall'ufficio) */
       misterCerca249:()=>{try{const d=(COACH_DIALOGUES||[]).find(x=>x&&x.proactive);if(!d)return false;setCoachModal({dialogue:d,chosen:null,proactive:true});return true;}catch(e){return "error:"+(e&&e.message);}},/* [giro 249] solo collaudo: apre «Il mister ti cerca» (nel gioco esce a caso, 4% a settimana) */
       motivo249:()=>{try{return _saltaMotivo163();}catch(e){return "error:"+(e&&e.message);}},/* [giro 249] solo collaudo: il motivo del tasto della corsa */
       dismiss:()=>{try{setWeekLiveModal(null);setShowMatchPrompt(null);setTransferOffer(null);setNegoModal(null);setNationalCallupData(null);}catch(_e){}},
@@ -6055,11 +6056,14 @@ const getThisWeekMatchday=()=>{
     // Manager proattivo: il mister prende l'iniziativa in base allo stato del giocatore
     if(!isInU18&&(player.proStatus||"u18")==="pro"&&player.club){
       const frm=player.form||70,mor=player.morale||70,trs=player.coachTrust||60,fat=player.fatigue||0;
-      const trigger=frm<48?"poor_form":mor<35?"low_form":trs>72?"high_trust":fat>68?"high_fatigue":"random";
-      const fires=(frm<48&&Math.random()<0.22)||(mor<35&&Math.random()<0.28)||(trs>72&&Math.random()<0.10)||(fat>68&&Math.random()<0.15)||Math.random()<0.04;
+      /* [giro 862 · PO-976] nell'ultimo anno di contratto (stessa regola dell'avviso del giro 94) il mister puo' aprire il discorso del rinnovo:
+         trigger «scadenza», valutato DOPO gli altri e con un sorteggio in coda (gli altri sorteggi restano nello stesso ordine). Rosso __CPM_NO_G862. */
+      const scad862=!(typeof window!=='undefined'&&window.__CPM_NO_G862)&&!player.contractExpired&&!player.loan&&(player.contract?.duration||2)<=1&&(player.renewalSeason||0)!==(player.season||1);
+      const trigger=frm<48?"poor_form":mor<35?"low_form":trs>72?"high_trust":fat>68?"high_fatigue":scad862?"scadenza":"random";
+      const fires=(frm<48&&Math.random()<0.22)||(mor<35&&Math.random()<0.28)||(trs>72&&Math.random()<0.10)||(fat>68&&Math.random()<0.15)||Math.random()<0.04||(scad862&&Math.random()<0.08);
       if(fires){
         const pool=COACH_DIALOGUES.filter(d=>d.proactive&&(d.trigger===trigger||!d.trigger));
-        const d=pick(pool.length>0?pool:COACH_DIALOGUES.filter(d=>d.proactive));
+        const d=pick(pool.length>0?pool:COACH_DIALOGUES.filter(d=>d.proactive&&d.trigger!=="scadenza"));
         if(d)setTimeout(()=>{if(!showMatchPromptRef.current)setCoachModal({dialogue:d,chosen:null,proactive:true});},900);
       }
     }
@@ -8140,7 +8144,7 @@ const getThisWeekMatchday=()=>{
 
       {/* == Coach Dialogue Modal == */}
       {coachModal&&!coachModal.chosen&&!_att354()&&(
-        <Modal open dismissable={false} width={420}>{/* [7.993.0 PO «cerca gli altri» overlay fatti a mano] Modal standard */}
+        <UfficioColloquio862 tema={ufficio862("mister",coachModal)} club={player.club} coachName={player.coach?.name||"mister"} width={420}>{/* [giro 862 · PO-976] i colloqui importanti nell'ufficio del mister; gli altri nella Modal standard (7.993.0) */}
             <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
               <NpcFaceCoach coachName={player.coach?.name||"mister"} size={52}/>
               <div>
@@ -8176,14 +8180,14 @@ const getThisWeekMatchday=()=>{
               ))}
             </div>
             <button onClick={()=>setCoachModal(null)} style={{marginTop:10,width:"100%",padding:"8px",background:"transparent",border:"none",color:TH.faint,cursor:"pointer",fontSize:FS.caption}}>Annulla</button>
-          </Modal>
+          </UfficioColloquio862>
       )}
 
       {/* == Sprint 60: Verifica Trimestrale del Mister == */}
       {/* [7.999.49 parte A] CODA DELLE FINESTRE: la verifica del mister aspetta che la settimana vissuta, l'offerta e il
           momento narrativo siano chiusi (prima si apriva SOPRA la settimana e ne nascondeva evento e «Morale +5»). */}
       {monthlyReviewModal&&!_att354()&&((typeof window!=='undefined'&&window.__CPM_NO_CODA23)||!(transferOffer||weekLiveModal||careerMomentModal))&&(
-        <Modal open dismissable={false} width={380} style={{textAlign:"center"}}>{/* [7.993.0 PO «cerca gli altri» overlay fatti a mano] Modal standard */}
+        <UfficioColloquio862 tema={ufficio862("verifica",monthlyReviewModal)} club={player.club} coachName={player.coach?.name||"mister"} width={380} style={{textAlign:"center"}}>{/* [giro 862 · PO-976] la verifica «panchina» (forma bassa) o «fiducia» (forma alta) nell'ufficio; la media nella Modal standard (7.993.0) */}
             <div style={{fontSize:FS.caption,color:TH.muted,textTransform:"uppercase",letterSpacing:1.5,marginBottom:8}}>
               🧑‍💼 Verifica Trimestrale · S.{monthlyReviewModal.season} W.{monthlyReviewModal.week}
             </div>
@@ -8200,7 +8204,7 @@ const getThisWeekMatchday=()=>{
               ))}
             </div>
             <button onClick={()=>setMonthlyReviewModal(null)} style={{marginTop:9,width:"100%",padding:"8px",background:"transparent",border:"none",color:TH.faint,cursor:"pointer",fontSize:FS.caption}}>Rimanda a dopo</button>
-          </Modal>
+          </UfficioColloquio862>
       )}
 
       {/* == Interview feedback toast == */}
