@@ -19200,11 +19200,16 @@ function ThreeMatchView(props){
        ripristino si avvisa LiveMatch, che rimonta la vista e ricostruisce lo stadio nella stessa partita.
        I due contatori restano leggibili in collaudo: un difetto che si vede solo sul telefono del PO deve
        almeno lasciare un numero. */
+    let _off535=null;/* [giro rallentamenti, rosso __CPM_NO_GLOFF] i due ascoltatori si TOLGONO allo smontaggio: MISURATO (memoria-275 + snapshot) la
+       scena della partita finita restava viva per la catena _GEO581 → geometria → buffer WebGL → contesto → tela → ascoltatore qui sotto →
+       ambito di questo effetto (scena, renderer, corpi): +13.000 oggetti 3D e ~270 MB per partita. Tolti, la tela non porta piu' alla scena. */
     try{const _gl535=renderer.domElement;
       if(typeof window!=='undefined'&&window.__CPM_NO535GL)throw new Error("rosso 7.535: nessun ascolto del contesto");/* prova del rosso: si torna al mondo pre-7.535 (perdita muta, nessun ripristino) */
-      _gl535.addEventListener('webglcontextlost',(ev)=>{try{ev.preventDefault();}catch(_e){}
-        try{if(typeof window!=='undefined'){window.__CPM_GLLOST=(window.__CPM_GLLOST||0)+1;console.warn("[CPM-GL] contesto grafico perso: la scena verrà ricostruita al ripristino");}}catch(_e){}},false);
-      _gl535.addEventListener('webglcontextrestored',()=>{try{if(typeof window!=='undefined'){window.__CPM_GLRESTORED=(window.__CPM_GLRESTORED||0)+1;window.dispatchEvent(new CustomEvent('cpm-gl-restored'));}}catch(_e){}},false);
+      const _lost535=(ev)=>{try{ev.preventDefault();}catch(_e){}
+        try{if(typeof window!=='undefined'){window.__CPM_GLLOST=(window.__CPM_GLLOST||0)+1;console.warn("[CPM-GL] contesto grafico perso: la scena verrà ricostruita al ripristino");}}catch(_e){}};
+      const _rest535=()=>{try{if(typeof window!=='undefined'){window.__CPM_GLRESTORED=(window.__CPM_GLRESTORED||0)+1;window.dispatchEvent(new CustomEvent('cpm-gl-restored'));}}catch(_e){}};
+      _gl535.addEventListener('webglcontextlost',_lost535,false);_gl535.addEventListener('webglcontextrestored',_rest535,false);
+      _off535=()=>{try{_gl535.removeEventListener('webglcontextlost',_lost535,false);_gl535.removeEventListener('webglcontextrestored',_rest535,false);}catch(_e){}};
     }catch(_e535){}
     mount.appendChild(renderer.domElement);
 
@@ -34874,6 +34879,7 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
     return()=>{
       window.removeEventListener('resize',onR);
       try{if(_ro)_ro.disconnect();}catch(_e){}
+      if(!(typeof window!=='undefined'&&window.__CPM_NO_GLOFF)){try{if(_off535)_off535();}catch(_e){}}/* [giro rallentamenti] prima della perdita forzata del contesto: niente ripristino chiesto da una vista smontata */
       cancelAnimationFrame(sr.current.raf);
       /* [giro 219 · PO-484] LO SMONTAGGIO NON STA PIU' DENTRO IL TOCCO. MISURATO (profilo del salto, telefono emulato CPU x4): il
          compito che chiude festa/premiazione durava 1,3-1,5 s, di cui 1,17-1,27 s in forceContextLoss e il resto nel rilascio di

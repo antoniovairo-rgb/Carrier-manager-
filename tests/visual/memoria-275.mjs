@@ -45,6 +45,7 @@ const T = [];
 await openMatch(page, port, { skipLoadAll: true, name: 'Memoria' });
 T.push(await tappa('avvio-1'));
 for (let g = 0; g < PARTITE; g++) {
+  if (g > 0 && g === PARTITE - 1 && process.env.CPM_VIAHOOK275) break; /* tolti gli agganci all'avvio dell'ultima, l'ultima non si gioca */
   await page.evaluate(s => window.__CPM_AUTOPLAY(true, { seed: s, policy: 'seeded', tickMs: 300 }), 555 + g * 99);
   const t0 = Date.now(); let p = null;
   while (Date.now() - t0 < 420000) { await sleep(700); p = await fase(); if (p === 'ended' || p === 'ceremony') break; }
@@ -79,9 +80,9 @@ for (let g = 0; g < PARTITE; g++) {
         let k = 0; const nomi = []; for (const key of Object.getOwnPropertyNames(window)) { if (std.has(key) || !new RegExp(re).test(key)) continue; try { window[key] = null; delete window[key]; k++; nomi.push(key); } catch (e) {} } return { k, nomi: nomi.filter(x => !/^__CPM_/.test(x)).slice(0, 80) }; }, re);
       console.log('tolte', tag, n.k, JSON.stringify(n.nomi)); T.push(await tappa(`avvio-2-senza-${tag}`)); }
   }
-  if (process.env.CPM_VIAHOOK275) { /* tutti gli agganci di collaudo window.__CPM* (funzioni E oggetti): quello che resta e' produzione */
+  if (process.env.CPM_VIAHOOK275 && g + 2 === PARTITE) { /* [giro rallentamenti] solo all'avvio dell'ULTIMA partita: tolti gli agganci l'autoplay non c'e' piu' (con CPM_PARTITE275=3 la sonda moriva alla 2ª) */ /* tutti gli agganci di collaudo window.__CPM* (funzioni E oggetti): quello che resta e' produzione */
     const n = await page.evaluate(() => { let k = 0; for (const key of Object.getOwnPropertyNames(window)) if (/^__CPM/.test(key)) { try { window[key] = null; delete window[key]; k++; } catch (e) {} } return k; });
-    console.log('agganci __CPM* tolti', n); T.push(await tappa('avvio-2-senza-__CPM')); }
+    console.log('agganci __CPM* tolti', n); T.push(await tappa(`avvio-${g + 2}-senza-__CPM`)); }
   if (process.env.CPM_SNAP275) { await page.evaluate(() => window.gc()); const ws = (await import('fs')).createWriteStream(process.env.CPM_SNAP275);
     cdp.on('HeapProfiler.addHeapSnapshotChunk', e => ws.write(e.chunk)); await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false }); await new Promise(r => ws.end(r)); console.log('snapshot scritto', process.env.CPM_SNAP275); }
   if (process.env.CPM_STOP275) break;
@@ -93,7 +94,7 @@ if (a1 && a2) console.log(`RESIDUO dopo GC: avvio-1 ${a1.post} MB → avvio-2 ${
    trattengono da soli la partita vecchia (misurato: ~40 chiusure a GLB acceso) e in produzione non esistono. Verde = all'avvio della
    2ª partita vive UNA scena e lo stesso numero di corpi animati della 1ª. Rosso (__CPM_NO_MEM275) = la scena vecchia resta. */
 if (process.argv.includes('--guardiano')) {
-  const g = T.find(t => t.nome === 'avvio-2-senza-__CPM');
+  const g = T.find(t => t.nome === `avvio-${PARTITE}-senza-__CPM`);
   if (!a1 || !g) { console.log('❌ sonda cieca: tappa senza agganci non raggiunta (serve CPM_VIAHOOK275=1)'); await b.close(); srv.close(); process.exit(2); }
   const ok = ROSSO ? g.Scene >= 2 : (g.Scene === 1 && g.Skin <= a1.Skin * 1.05 && g.Rend <= a1.Rend);
   console.log(`${ok ? '✅' : '❌'} ${ROSSO ? (ok ? 'ROSSO come atteso' : 'il rosso non riproduce') : (ok ? 'PASS memoria-275' : 'FAIL memoria-275')}: scene ${g.Scene} · renderer ${a1.Rend}→${g.Rend} · corpi animati ${a1.Skin}→${g.Skin} · heap dopo GC ${g.post} MB`);
