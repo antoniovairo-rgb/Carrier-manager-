@@ -7,7 +7,9 @@ const buf = fs.readFileSync(file);
 const find = (s, from = 0) => buf.indexOf(Buffer.from(s), from);
 const iN = find('"nodes":['), iE = find('"edges":[', iN), iS = find('"strings":[', iE);
 const meta = JSON.parse(buf.slice(0, iN).toString().replace(/,\s*$/, '') + '}').snapshot.meta;
-function nums(start, end) { const out = []; let v = 0, inNum = false; for (let i = start; i < end; i++) { const c = buf[i]; if (c >= 48 && c <= 57) { v = v * 10 + (c - 48); inNum = true; } else if (inNum) { out.push(v); v = 0; inNum = false; } if (c === 93) break; } return Uint32Array.from(out); }
+function nums(start, end) { /* [giro rallentamenti] due passate su un Uint32Array: un Array oltre ~1,3e8 voci da' «Invalid array length» (snapshot da 1 GB) */
+  let k = 0, inNum = false; for (let i = start; i < end; i++) { const c = buf[i]; if (c >= 48 && c <= 57) inNum = true; else if (inNum) { k++; inNum = false; } if (c === 93) break; }
+  const out = new Uint32Array(k); let v = 0; k = 0; inNum = false; for (let i = start; i < end; i++) { const c = buf[i]; if (c >= 48 && c <= 57) { v = v * 10 + (c - 48); inNum = true; } else if (inNum) { out[k++] = v; v = 0; inNum = false; } if (c === 93) break; } return out; }
 const nodes = nums(iN + 9, iE), edges = nums(iE + 9, iS);
 let sEnd = buf.lastIndexOf(Buffer.from(']')); const strings = JSON.parse(buf.slice(iS + 10, sEnd + 1).toString());
 const NF = meta.node_fields.length, EF = meta.edge_fields.length;
