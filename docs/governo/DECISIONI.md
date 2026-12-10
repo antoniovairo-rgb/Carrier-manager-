@@ -2508,3 +2508,6 @@ Antonio, nella chat di progetto: «Stiamo andando ancora troppo veloci, di quest
 
 ### 09/12 13:49 e 18:59 (ora di Roma) — la 7.999.281 esce oggi, senza i giri con un rosso vero
 Sulla scheda «Faccio la 7.999.281 adesso o la rimando a lunedì?» Antonio ha scelto «Farla adesso»; alle 16:29 «ok rilascia 281 e fermati fino a lunedì mattina»; alle 18:59 «Chiudi il prima possibile». Escono i rami pronti senza i giri 853, 859 e 881 (guardiani seguaci-853 e compito-881 rossi anche rifatti da soli); poi il treno si ferma fino a lunedì mattina.
+
+### 10/12 21:52 (ora di Roma) — 7.999.282 fuori dalla pausa, solo la correzione della memoria
+Antonio, a pausa in corso: «No ora devi pubblicare». Esce soltanto il giro 933 (PO-1130, scena 3D liberata fra una partita e l'altra), coi soli guardiani necessari; poi il treno torna in pausa fino a lunedì mattina.
