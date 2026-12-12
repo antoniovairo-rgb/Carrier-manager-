@@ -38,12 +38,25 @@ async function tappa(nome) {
   await sleep(500); await page.evaluate(() => window.gc());
   const post = await page.evaluate(() => Math.round(performance.memory.usedJSHeapSize / 1e6));
   const c = await conta();
-  const r = { nome, pre, post, ...c }; console.log(JSON.stringify(r)); return r;
+  let tele = null; /* [giro B] tele vive per misura (LxA:quante) e megapixel totali: la memoria delle tele sta fuori dall'heap JS */
+  try { const p = await cdp.send('Runtime.evaluate', { expression: 'HTMLCanvasElement.prototype' }); const q = await cdp.send('Runtime.queryObjects', { prototypeObjectId: p.result.objectId });
+    const n = await cdp.send('Runtime.callFunctionOn', { objectId: q.objects.objectId, returnByValue: true, functionDeclaration: 'function(){const h={};let px=0;for(const c of this){const k=c.width+"x"+c.height;h[k]=(h[k]||0)+1;px+=c.width*c.height;}return {mpx:Math.round(px/1e5)/10,h:Object.entries(h).sort((a,b)=>b[1]-a[1]).slice(0,6).map(e=>e.join(":")).join(" ")};}' });
+    tele = n.result.value; await cdp.send('Runtime.releaseObject', { objectId: q.objects.objectId }); } catch (e) { tele = 'err'; }
+  const rit = await page.evaluate(() => { try { const v = Object.values(TESTE470.rit).filter(R => R && R.ok); return { n: v.length, cotte: v.filter(R => R.tex).length, trattenute: v.filter(R => R.tex && typeof R.lib === 'function').length }; } catch (e) { return null; } }); /* [indagine degrado] figurine in cache: cotte che tengono ancora la foto letta */
+  const kit = await page.evaluate(() => { try { return Object.keys(_kitTexCache).length; } catch (e) { return null; } }); /* [giro B] voci nella cache delle maglie */
+  let rss = null; /* [giro B] RSS di tutti i processi del browser (MB): la grandezza che guarda Google Play, tele e texture comprese */
+  try { const { execSync } = await import('child_process'); const root = process.pid; /* i processi del browser discendono da questa sonda */
+    if (root) { const ps = execSync('ps -eo pid=,ppid=,rss=').toString().trim().split('\n').map(l => l.trim().split(/\s+/).map(Number));
+      const fig = new Set([root]); let cresce = true; while (cresce) { cresce = false; for (const [pid, pp] of ps) if (fig.has(pp) && !fig.has(pid)) { fig.add(pid); cresce = true; } }
+      rss = Math.round(ps.filter(([pid]) => fig.has(pid)).filter(([pid]) => pid !== root).reduce((a, [, , r]) => a + r, 0) / 1024); } } catch (e) { rss = 'err'; }
+  const r = { nome, pre, post, rss, rit, kit, tele, ...c }; console.log(JSON.stringify(r)); return r;
 }
 const fase = () => page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()).catch(() => null);
 const T = [];
 await openMatch(page, port, { skipLoadAll: true, name: 'Memoria' });
 T.push(await tappa('avvio-1'));
+if (process.env.CPM_SNAP1_275) { await page.evaluate(() => window.gc()); const ws = (await import('fs')).createWriteStream(process.env.CPM_SNAP1_275); /* [indagine degrado] istantanea di riferimento alla 1ª partita */
+  const h = e => ws.write(e.chunk); cdp.on('HeapProfiler.addHeapSnapshotChunk', h); await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false }); cdp.off('HeapProfiler.addHeapSnapshotChunk', h); await new Promise(r => ws.end(r)); console.log('snapshot 1 scritto'); }
 for (let g = 0; g < PARTITE; g++) {
   if (g > 0 && g === PARTITE - 1 && process.env.CPM_VIAHOOK275) break; /* tolti gli agganci all'avvio dell'ultima, l'ultima non si gioca */
   await page.evaluate(s => window.__CPM_AUTOPLAY(true, { seed: s, policy: 'seeded', tickMs: 300 }), 555 + g * 99);
@@ -83,7 +96,7 @@ for (let g = 0; g < PARTITE; g++) {
   if (process.env.CPM_VIAHOOK275 && g + 2 === PARTITE) { /* [giro rallentamenti] solo all'avvio dell'ULTIMA partita: tolti gli agganci l'autoplay non c'e' piu' (con CPM_PARTITE275=3 la sonda moriva alla 2ª) */ /* tutti gli agganci di collaudo window.__CPM* (funzioni E oggetti): quello che resta e' produzione */
     const n = await page.evaluate(() => { let k = 0; for (const key of Object.getOwnPropertyNames(window)) if (/^__CPM/.test(key)) { try { window[key] = null; delete window[key]; k++; } catch (e) {} } return k; });
     console.log('agganci __CPM* tolti', n); T.push(await tappa(`avvio-${g + 2}-senza-__CPM`)); }
-  if (process.env.CPM_SNAP275) { await page.evaluate(() => window.gc()); const ws = (await import('fs')).createWriteStream(process.env.CPM_SNAP275);
+  if (process.env.CPM_SNAP275 && g + 2 === PARTITE) { /* solo all'avvio dell'ultima, dopo aver tolto gli agganci */ await page.evaluate(() => window.gc()); const ws = (await import('fs')).createWriteStream(process.env.CPM_SNAP275);
     cdp.on('HeapProfiler.addHeapSnapshotChunk', e => ws.write(e.chunk)); await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false }); await new Promise(r => ws.end(r)); console.log('snapshot scritto', process.env.CPM_SNAP275); }
   if (process.env.CPM_STOP275) break;
 }
@@ -96,8 +109,13 @@ if (a1 && a2) console.log(`RESIDUO dopo GC: avvio-1 ${a1.post} MB → avvio-2 ${
 if (process.argv.includes('--guardiano')) {
   const g = T.find(t => t.nome === `avvio-${PARTITE}-senza-__CPM`);
   if (!a1 || !g) { console.log('❌ sonda cieca: tappa senza agganci non raggiunta (serve CPM_VIAHOOK275=1)'); await b.close(); srv.close(); process.exit(2); }
-  const ok = ROSSO ? g.Scene >= 2 : (g.Scene === 1 && g.Skin <= a1.Skin * 1.05 && g.Rend <= a1.Rend);
-  console.log(`${ok ? '✅' : '❌'} ${ROSSO ? (ok ? 'ROSSO come atteso' : 'il rosso non riproduce') : (ok ? 'PASS memoria-275' : 'FAIL memoria-275')}: scene ${g.Scene} · renderer ${a1.Rend}→${g.Rend} · corpi animati ${a1.Skin}→${g.Skin} · heap dopo GC ${g.post} MB`);
+  /* [giro B] cache delle maglie: all'avvio dell'ultima partita restano solo le voci di QUESTA partita (prima: +11 tele 512x512 per avversario, mai liberate).
+     Rosso __CPM_NO_KITB = la cache cresce. */
+  /* [indagine degrado] figurine cotte che tengono ancora la foto letta (~1,5 MB l'una): verde 0, rosso __CPM_NO_RITB > 0 */
+  const ritOk = !!(g.rit && g.rit.cotte > 0 && g.rit.trattenute === 0);
+  const kitOk = g.kit != null && a1.kit != null && g.kit <= Math.ceil(a1.kit * 1.3);
+  const ok = /__CPM_NO_RITB/.test(ROSSO) ? (g.Scene === 1 && !!(g.rit && g.rit.trattenute > 0)) : /__CPM_NO_KITB/.test(ROSSO) ? (g.Scene === 1 && !kitOk) : ROSSO ? g.Scene >= 2 : (g.Scene === 1 && g.Skin <= a1.Skin * 1.05 && g.Rend <= a1.Rend && kitOk && ritOk);
+  console.log(`${ok ? '✅' : '❌'} ${ROSSO ? (ok ? 'ROSSO come atteso' : 'il rosso non riproduce') : (ok ? 'PASS memoria-275' : 'FAIL memoria-275')}: scene ${g.Scene} · renderer ${a1.Rend}→${g.Rend} · corpi animati ${a1.Skin}→${g.Skin} · cache maglie ${a1.kit}→${g.kit} · figurine cotte ${g.rit && g.rit.cotte} (tengono la foto ${g.rit && g.rit.trattenute}) · tele ${a1.tele && a1.tele.mpx}→${g.tele && g.tele.mpx} Mpx · RSS ${a1.rss}→${g.rss} MB · heap dopo GC ${g.post} MB`);
   await b.close(); srv.close(); process.exit(ok ? 0 : 1);
 }
 await b.close(); srv.close();
