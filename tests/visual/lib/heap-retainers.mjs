@@ -27,7 +27,7 @@ const label = n => `${nTypes[nodes[n * NF + nT]]}:${strings[nodes[n * NF + nN]].
 const edgeName = e => { const ty = eTypes[edges[e * EF + eT]]; const v = edges[e * EF + eNm]; return ty === 'element' || ty === 'hidden' ? `[${v}]` : `${ty === 'context' ? 'ctx:' : ''}${String(strings[v]).slice(0, 40)}`; };
 /* bersaglio: per nome di costruttore, oppure «prop:a,b» = oggetti che hanno TUTTE queste proprieta' proprie (il bundle minificato rinomina i costruttori) */
 const target = []; const PROPS = nome.startsWith('prop:') ? nome.slice(5).split(',') : null;
-for (let i = 0; i < N; i++) { if (nTypes[nodes[i * NF + nT]] !== 'object') continue;
+for (let i = 0; i < N; i++) { if (nTypes[nodes[i * NF + nT]] !== "object" && !process.env.CPM_NATIVI) continue;
   if (PROPS) { const have = new Set(); for (let e = first[i]; e < first[i + 1]; e++) if (eTypes[edges[e * EF + eT]] === 'property') have.add(strings[edges[e * EF + eNm]]); if (PROPS.every(p => have.has(p))) target.push(i); }
   else if (strings[nodes[i * NF + nN]] === nome) target.push(i); }
 console.log(`${nome}: ${target.length} oggetti · nodi ${N}`);
