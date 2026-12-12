@@ -48,3 +48,13 @@ panchina figura intera, premiazione. Sonda fotografica `node foto-tuta.mjs` (spo
 - La tuta da vicino: la cerniera ondeggia leggermente e il bordo della riga sulla spalla è un po' seghettato (disegno a 512 del 573,
   senza la lisciatura del 581). Voce nuova: «tuta del mister più pulita da vicino (cerniera dritta, righe lisce)», se serve dopo la foto.
 - Il gradino della manica corta sull'omero si vede ancora in panchina (geometria della maglia, come col 581).
+
+## Seconda tornata: le mani (Antonio 12/12 17:42 «Perché ha i guanti?», scelta «Solo le mani» 17:43)
+- **Causa misurata.** La manica lunga colora la trama del braccio salvo una zona fissa per la mano (px > 0,68·S e py > 0,71·S, o py > 0,94·S).
+  Sonda sulle ossa del corpo: i vertici guidati da `hand_l/hand_r` stanno su u 0,29-0,99 e v 0,04-0,99 (isole sparse), quindi il dorso
+  della mano cadeva fuori dalla zona e prendeva il colore della manica: restavano nude solo le dita. C'era già con la giacca.
+- **Cosa cambia** (`_trama573`, src/12): per le maniche la zona della pelle si prende dal corpo: ogni triangolo coi tre vertici guidati
+  dalle ossa della mano e delle dita è disegnato sulla trama e lasciato pelle. Vale per tuta e giacca. Rosso `__CPM_NO_GMANI`.
+- **Guardiano** `mister-tuta` ora a tre bracci: verde nessun rosso · rosso tuta G 5 · M 1 · **rosso mani H 5 (dorso vestito su
+  4 staff + premiazione), altri 0** → ESITO VERDE in tutti e tre.
+- Foto: `docs/collaudo-po/mister-mani-prima-dopo.jpg` (ufficio e spogliatoio, a sinistra prima, a destra dopo).

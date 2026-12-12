@@ -29,8 +29,8 @@ const R581 = process.env.CPM_ROSSO === '581'; /* [giro 581 PO-766] braccio rosso
 /* [mister in tuta · decisione PO 09/12] il mister veste la tuta in panchina e in premiazione. CPM_GIACCA=1 arma __CPM_NO_GTUTA e giudica la
    giacca (i guardiani abito-573/581: il disegno della giacca vive ancora per il padre e la beneficenza). CPM_ROSSO=tuta arma __CPM_NO_GTUTA
    ma giudica la tuta: deve cadere su G (abito giacca) e su M (mappe del busto a 1024 calcolate). */
-const GIACCA = !!process.env.CPM_GIACCA, RT = process.env.CPM_ROSSO === 'tuta', ATT = GIACCA ? 'giacca' : 'tuta';
-const FLAG = [...(R581 ? ['__CPM_NO_G581'] : RT ? ['__CPM_NO_GTUTA'] : ROSSO ? ['__CPM_NO_G573'] : []), ...(GIACCA && !RT ? ['__CPM_NO_GTUTA'] : [])];
+const GIACCA = !!process.env.CPM_GIACCA, RT = process.env.CPM_ROSSO === 'tuta', RM = process.env.CPM_ROSSO === 'mani' /* [mani nude 12/12] arma __CPM_NO_GMANI: deve cadere su H */, ATT = GIACCA ? 'giacca' : 'tuta';
+const FLAG = [...(R581 ? ['__CPM_NO_G581'] : RM ? ['__CPM_NO_GMANI'] : RT ? ['__CPM_NO_GTUTA'] : ROSSO ? ['__CPM_NO_G573'] : []), ...(GIACCA && !RT ? ['__CPM_NO_GTUTA'] : [])];
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
 const rossi = [], rec = { braccio: TAG, panchina: [], premiazione: null, ritiro: null, errori: [] };
 const testim = p => p.evaluate(() => window.__CPM_MISTER553 ? window.__CPM_MISTER553() : null).catch(() => null);
@@ -105,6 +105,8 @@ if (SCENE.includes('partita')) {
   rec.panchina.forEach(x => vestito(x.abito, ATT).forEach(m => rossi.push(`G panchina ${x.chi}: ${m}`)));
   rec.panchina.forEach(x => { if (x.abito && !(x.abito.pelleMani >= 1) && !ROSSO) rossi.push(`P panchina ${x.chi}: pelle delle mani non applicata`); });
   if (!rec.premiazione) rossi.push('G premiazione: mister non trovato (non giudicato)'); else vestito(rec.premiazione.abito, ATT).forEach(m => rossi.push(`G premiazione: ${m}`));
+  /* [mani nude 12/12, «Perché ha i guanti?»] H: le due maniche lasciano pelle anche il dorso della mano (zona presa dalle ossa della mano) */
+  [...rec.panchina, ...(rec.premiazione ? [rec.premiazione] : [])].forEach(x => { if (x.abito && !(x.abito.mani >= 2)) rossi.push(`H ${x.chi}: dorso della mano vestito (maniche con la mano: ${x.abito.mani || 0})`); });
   if (!GIACCA && rec.mappe1024 !== 0) rossi.push(`M mappe del busto a 1024 calcolate in partita: ${rec.mappe1024}`);
   const casa = rec.panchina.find(x => /^casa-/.test(x.chi)), osp = rec.panchina.find(x => /^ospiti-/.test(x.chi));
   if (!ROSSO && casa && osp && casa.abito && osp.abito) { if (!casa.abito.cravatta || casa.abito.cravatta === osp.abito.cravatta) rossi.push(`K cravatte uguali o assenti: casa ${casa.abito.cravatta} ospiti ${osp.abito.cravatta}`);
@@ -119,6 +121,8 @@ if (GIUDICA) {
   if (!ROSSO && rossi.length) { console.log('ESITO: ROSSO (il verde deve passare)'); process.exit(1); }
   if (R581) { const L = rossi.filter(x => /: L pantaloni/.test(x)).length, S = rossi.filter(x => /: S disegno/.test(x)).length, Dd = rossi.filter(x => /: D dettagli/.test(x)).length, altri = rossi.filter(x => !/: [LSD] /.test(x));
     console.log(`braccio 581: L ${L} · S ${S} · D ${Dd} · altri ${altri.length}`); if (!(L >= 6 && S >= 5 && Dd >= 5) || altri.length) { console.log('ESITO: ROSSO (il braccio 581 doveva cadere su L e S di ogni corpo, e solo li\')'); process.exit(1); } console.log('ESITO: VERDE'); process.exit(0); }
+  if (RM) { const H = rossi.filter(x => /^H /.test(x)).length, altri = rossi.filter(x => !/^H /.test(x)); console.log(`braccio mani: H ${H} · altri ${altri.length}`);
+    if (!(H >= 5) || altri.length) { console.log('ESITO: ROSSO (il braccio mani doveva cadere su H per i cinque, e solo li\')'); process.exit(1); } console.log('ESITO: VERDE'); process.exit(0); }
   if (RT) { const G = rossi.filter(x => /^G .*abito giacca invece di tuta/.test(x)).length, M = rossi.filter(x => /^M /.test(x)).length; console.log(`braccio tuta: G ${G} · M ${M}`);
     if (!(G >= 5 && M >= 1)) { console.log('ESITO: ROSSO (il braccio tuta doveva cadere su G per panchina e premiazione e su M)'); process.exit(1); } console.log('ESITO: VERDE'); process.exit(0); }
   if (ROSSO && !(rossi.some(x => /^G /.test(x)) && (!SCENE.includes('ritiro') || rossi.some(x => /^T /.test(x))))) { console.log('ESITO: ROSSO (il braccio rosso doveva cadere su G e T: lo strumento non vede)'); process.exit(1); }
