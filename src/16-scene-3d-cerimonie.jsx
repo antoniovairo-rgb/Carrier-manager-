@@ -1609,8 +1609,18 @@ function _corp491(m){try{if(!_v491()||!m||!m.matrixWorld)return null;if(m.update
   const kx=lx/ly,kz=lz/ly;if(Math.abs(kx-1)<0.003&&Math.abs(kz-1)<0.003)return null;return {kx:+kx.toFixed(4),kz:+kz.toFixed(4)};}catch(_e){return null;}}
 const _ss470=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
 const _h470=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s);};
+/* [fluidita' 12/12, rosso __CPM_NO_N470C] i rumori della cottura delle teste chiamano _n470 milioni di volte, e texel vicini cadono nella
+   stessa cella: gli 8 angoli (8 seni) si ricalcolavano ogni volta. Profilo CPU di una partita vera: _h470 era la prima funzione del gioco
+   (4 % di tutta la CPU, 2,5 s su 60). Ora gli angoli delle celle gia' viste restano in una tabella: stessi numeri, stessa aritmetica, risultato
+   identico bit per bit (lo verifica il guardiano). */
+const _nc470={k:new Float64Array(3*4096).fill(NaN),v:new Float64Array(8*4096),no:null};/* tabella a 4096 celle (indirizzo dall'impronta della cella): le ottave della cottura (scale 38..420) cadono in celle diverse, ognuna resta */
 function _n470(x,y,z){const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);let fx=x-ix,fy=y-iy,fz=z-iz;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);fz=fz*fz*(3-2*fz);
-  const a=_h470(ix,iy,iz),b=_h470(ix+1,iy,iz),c=_h470(ix,iy+1,iz),d=_h470(ix+1,iy+1,iz),e=_h470(ix,iy,iz+1),f=_h470(ix+1,iy,iz+1),g=_h470(ix,iy+1,iz+1),h=_h470(ix+1,iy+1,iz+1);
+  const K=_nc470;if(K.no===null){try{K.no=!!(typeof window!=='undefined'&&window.__CPM_NO_N470C);}catch(_e){K.no=false;}}
+  let a,b,c,d,e,f,g,h;
+  if(K.no){a=_h470(ix,iy,iz);b=_h470(ix+1,iy,iz);c=_h470(ix,iy+1,iz);d=_h470(ix+1,iy+1,iz);e=_h470(ix,iy,iz+1);f=_h470(ix+1,iy,iz+1);g=_h470(ix,iy+1,iz+1);h=_h470(ix+1,iy+1,iz+1);}
+  else{const k=K.k,v=K.v,s=(Math.imul(ix|0,73856093)^Math.imul(iy|0,19349663)^Math.imul(iz|0,83492791))&4095;
+    if(!(k[s*3]===ix&&k[s*3+1]===iy&&k[s*3+2]===iz)){const o=s*8;v[o]=_h470(ix,iy,iz);v[o+1]=_h470(ix+1,iy,iz);v[o+2]=_h470(ix,iy+1,iz);v[o+3]=_h470(ix+1,iy+1,iz);v[o+4]=_h470(ix,iy,iz+1);v[o+5]=_h470(ix+1,iy,iz+1);v[o+6]=_h470(ix,iy+1,iz+1);v[o+7]=_h470(ix+1,iy+1,iz+1);k[s*3]=ix;k[s*3+1]=iy;k[s*3+2]=iz;}
+    const o=s*8;a=v[o];b=v[o+1];c=v[o+2];d=v[o+3];e=v[o+4];f=v[o+5];g=v[o+6];h=v[o+7];}
   return (a+(b-a)*fx)*(1-fy)*(1-fz)+(c+(d-c)*fx)*fy*(1-fz)+(e+(f-e)*fx)*(1-fy)*fz+(g+(h-g)*fx)*fy*fz;}
 function _img470(url,lato){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cv.height=lato;const g=cv.getContext('2d');g.drawImage(im,0,0,lato,lato);ok(g.getImageData(0,0,lato,lato));}catch(e){ko(e);}};im.onerror=()=>ko(new Error('immagine '+url));im.src=url;});}
 function _glb470(url){return new Promise((ok,ko)=>{try{new THREE.GLTFLoader().load(url,g=>{try{(window.__CPM_FATTI233=window.__CPM_FATTI233||{})[url]=1;}catch(_e508){}/* [giro 508] registro dei GLB arrivati (giro 233): le teste lo saltavano e peso-403 le dava «chieste e mai caricate» */let m=null;g.scene.traverse(o=>{if(o.isMesh&&!m)m=o;});if(m&&_v488()&&m.geometry.attributes.uv2){/* [giro 488] seconda impaginazione: volto a 0,73 mm per texel invece di 1,00 (tools/teste-470.py, impagina488) */m.geometry.setAttribute('uvPrima',m.geometry.attributes.uv);m.geometry.setAttribute('uv',m.geometry.attributes.uv2);m.geometry.deleteAttribute('uv2');}m?ok(m.geometry):ko(new Error('maglia '+url));},undefined,ko);}catch(e){ko(e);}});}
