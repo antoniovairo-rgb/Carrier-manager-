@@ -116,6 +116,15 @@ if (process.argv.includes('--guardiano')) {
   const ritOk = !!(g.rit && g.rit.cotte > 0 && g.rit.trattenute === 0);
   const kitOk = g.kit != null && a1.kit != null && g.kit <= Math.ceil(a1.kit * 1.3);
   const glbOk = !!(g.glbp && g.glbp.modelli > 0 && g.glbp.conLettore === 0); /* rosso __CPM_NO_GLBP: i modelli tengono il file */
+  /* [giro 938] BUDGET DI MEMORIA su 3 partite di fila (CPM_MB938=<MB>): heap dopo GC all'avvio della 3ª, tolti gli agganci di collaudo.
+     Misurato 317 MB sul 7.999.287 (prima delle correzioni 282-286: 581 MB gia' alla 2ª). Verde = una scena sola E heap <= budget;
+     rosso (CPM_ROSSO=__CPM_NO_GLOFF o altra correzione tolta) = scene >= 2 O heap > budget. Blocca il rilascio se la memoria torna a crescere. */
+  if (process.env.CPM_MB938) {
+    const B = +process.env.CPM_MB938, mbOk = g.post <= B, scOk = g.Scene === 1, v = scOk && mbOk;
+    const okB = ROSSO ? !v : v;
+    console.log(`${okB ? '✅' : '❌'} ${ROSSO ? (okB ? 'ROSSO come atteso' : 'il rosso non riproduce') : (okB ? 'PASS memoria-938' : 'FAIL memoria-938')}: heap dopo GC alla ${PARTITE}ª partita ${g.post} MB (budget ${B}) · scene ${g.Scene} · avvio-1 ${a1.post} MB`);
+    await b.close(); srv.close(); process.exit(okB ? 0 : 1);
+  }
   const ok = /__CPM_NO_GLBP/.test(ROSSO) ? (g.Scene === 1 && !!(g.glbp && g.glbp.conLettore > 0)) : /__CPM_NO_RITB/.test(ROSSO) ? (g.Scene === 1 && !!(g.rit && g.rit.trattenute > 0)) : /__CPM_NO_KITB/.test(ROSSO) ? (g.Scene === 1 && !kitOk) : ROSSO ? g.Scene >= 2 : (g.Scene === 1 && g.Skin <= a1.Skin * 1.05 && g.Rend <= a1.Rend && kitOk && ritOk && glbOk);
   console.log(`${ok ? '✅' : '❌'} ${ROSSO ? (ok ? 'ROSSO come atteso' : 'il rosso non riproduce') : (ok ? 'PASS memoria-275' : 'FAIL memoria-275')}: scene ${g.Scene} · renderer ${a1.Rend}→${g.Rend} · corpi animati ${a1.Skin}→${g.Skin} · cache maglie ${a1.kit}→${g.kit} · figurine cotte ${g.rit && g.rit.cotte} (tengono la foto ${g.rit && g.rit.trattenute}) · modelli GLB ${g.glbp && g.glbp.modelli} (col file ${g.glbp && g.glbp.conLettore}) · tele ${a1.tele && a1.tele.mpx}→${g.tele && g.tele.mpx} Mpx · RSS ${a1.rss}→${g.rss} MB · heap dopo GC ${g.post} MB`);
   await b.close(); srv.close(); process.exit(ok ? 0 : 1);
