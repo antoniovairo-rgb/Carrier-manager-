@@ -34914,6 +34914,10 @@ if(!(typeof window!=='undefined'&&window.__CPM_NO_DAIEVAI92)){let _r92=sr.curren
         Object.values(_glbCache).forEach(pr=>{try{pr.then(_rel275,()=>{});}catch(_e){}});
         /* secondo trattenitore, stessa classe (snapshot dopo il primo rimedio): _kitTexCache → texture della maglia → ascoltatore del renderer → contesto → canvas → scena */
         if(typeof _kitTexCache!=='undefined')Object.values(_kitTexCache).forEach(t=>{try{if(t&&t.isTexture)t.dispose();}catch(_e){}});
+        /* [giro B rallentamenti, rosso __CPM_NO_KITB] la texture si liberava in GPU ma la voce restava in cache con la sua tela 512x512 (~1 MB di
+           pixel fuori dall'heap JS): a ogni avversario nuovo +11 tele mai piu' usate, e alla partita dopo three le ricaricava in GPU anche se
+           servivano. Ora si toglie la voce: la tela va al GC (le scene ancora montate tengono la loro texture), la partita dopo ridisegna le sue. */
+        if(typeof _kitTexCache!=='undefined'&&!(typeof window!=='undefined'&&window.__CPM_NO_KITB))Object.keys(_kitTexCache).forEach(k=>{try{delete _kitTexCache[k];}catch(_e){}});
       }catch(_e275){}}
       try{if(typeof _rilascia276==='function')_rilascia276();}catch(_e276){}try{if(typeof rilascia470==='function')rilascia470();}catch(_e508){}/* [giro 508] quarto trattenitore: le cache delle teste (src/16). Rosso __CPM_NO_G508 *//* [giro 276] terzo trattenitore della stessa classe: la maschera del viso del giro 240 (uniform, non proprieta' del materiale). Rosso __CPM_NO_G276 */
 
