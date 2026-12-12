@@ -1209,6 +1209,29 @@ function CareerApp({player:init,currentSlot=0,onRefreshSlots,lang="IT",toggleLan
     return()=>{window.removeEventListener("pagehide",flush);document.removeEventListener("visibilitychange",onVis);};
   },[]);// eslint-disable-line
 
+  /* [Voce nuova: ripresa dal background] LA POSIZIONE DI SCORRIMENTO SI RICORDA INSIEME ALLA SCHEDA. Il tab si salvava gia'
+     (cpm-active-tab, 7.149) ma non dove si era arrivati scorrendo: se il sistema chiude la WebView in background, al rientro la
+     scheda e' quella giusta ma ripartiva dalla cima. Al nascondersi/pagehide si scrive {scheda, scrollTop, ora}; al rientro, solo
+     se la scheda e' la stessa e sono passati meno di 30 minuti, si riporta `.cpm-scroll` al punto (si attende che il contenuto
+     sia alto abbastanza, max ~1 s). Mai sotto banco; rosso __CPM_NO_SCORRI_RIPRESA. */
+  const _scrRef=useRef(screen);_scrRef.current=screen;
+  useEffect(()=>{
+    if(typeof window==="undefined"||window.__CPM_NO_SCORRI_RIPRESA||/[?&]cpmtest=1\b/.test(window.location.search||""))return;
+    let vivo=true;
+    try{const r=JSON.parse(safeLS.get("cpm-active-scroll")||"null");
+      if(r&&r.s===_scrRef.current&&r.y>0&&Date.now()-r.t<30*60*1000){
+        let n=0;const prova=()=>{if(!vivo)return;const el=document.querySelector(".cpm-scroll");
+          if(el&&el.scrollHeight-el.clientHeight>=r.y-2){el.scrollTo({top:r.y,left:0,behavior:"instant"});return;}
+          if(++n<60)requestAnimationFrame(prova);else if(el)el.scrollTo({top:Math.min(r.y,Math.max(0,el.scrollHeight-el.clientHeight)),left:0,behavior:"instant"});};
+        requestAnimationFrame(prova);}
+    }catch(_e){}
+    const salva=()=>{try{if(document.visibilityState==="hidden"||document.visibilityState===undefined){const el=document.querySelector(".cpm-scroll");
+      if(el)safeLS.set("cpm-active-scroll",JSON.stringify({s:_scrRef.current,y:Math.round(el.scrollTop),t:Date.now()}));}}catch(_e){}};
+    const salvaH=()=>{try{const el=document.querySelector(".cpm-scroll");if(el)safeLS.set("cpm-active-scroll",JSON.stringify({s:_scrRef.current,y:Math.round(el.scrollTop),t:Date.now()}));}catch(_e){}};
+    window.addEventListener("pagehide",salvaH);document.addEventListener("visibilitychange",salva);
+    return()=>{vivo=false;window.removeEventListener("pagehide",salvaH);document.removeEventListener("visibilitychange",salva);};
+  },[]);// eslint-disable-line
+
   // Manual save
   const doSave=useCallback(async()=>{
     const ok=await storage.save({phase:"career",player},currentSlot);

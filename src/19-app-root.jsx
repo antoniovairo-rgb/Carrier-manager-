@@ -1080,12 +1080,18 @@ function App(){
     const _rvJump=(function(){try{const m=/[?&]review=([0-9]+)\.([0-9]+)\.([01])/.exec((typeof window!=="undefined"&&window.location&&window.location.search)||"");
       return (m&&!window.__CPM_STORE_BUILD&&collaudoAperto471()/* [giro 471] */)?{gi:+m[1],ai:+m[2],ok:m[3]==="1"}:null;}catch(_e){return null;}})();
     if(_rvJump){try{window.__CPM_REVIEW_JUMP=_rvJump;}catch(_e){}setPhase("review");refreshSlots().catch(()=>{});return;}
-    refreshSlots().catch(()=>{}).then(async()=>{
+    /* [Voce nuova: ripresa veloce] AUTO-RIPRESA SENZA ELENCARE GLI SLOT: prima si carica SOLO lo slot attivo e si entra in carriera,
+       la lista dei tre slot (tre letture + tre analisi + scansione delle riserve) si rifa' dopo, fuori dal percorso critico.
+       Sotto banco (`?cpmtest=1`) l'ordine di prima. Rosso __CPM_NO_RIPRESA_VELOCE. */
+    const _rsv=()=>refreshSlots().catch(()=>{});
+    const _veloce=!_test&&!(typeof window!=="undefined"&&window.__CPM_NO_RIPRESA_VELOCE);
+    (_veloce?Promise.resolve():_rsv()).then(async()=>{
       if(!_test){
         let slot=null;try{const a=safeLS.get("cpm-active");if(a!=null&&a!=="")slot=parseInt(a,10);}catch(_e){}
         if(slot!=null&&slot>=0&&slot<=2){
-          try{const d=await storage.load(slot);if(d&&d.player&&troppoNuovo399(d)){setNuovo399({slot,v:versioneSalvataggio399(d)});}else if(d&&d.player){setPlayer(d.player);setCurrentSlot(slot);setPhase("career");return;}}catch(_e){}
+          try{const d=await storage.load(slot);if(d&&d.player&&troppoNuovo399(d)){setNuovo399({slot,v:versioneSalvataggio399(d)});}else if(d&&d.player){setPlayer(d.player);setCurrentSlot(slot);setPhase("career");if(_veloce)setTimeout(_rsv,2500);/* dopo il primo disegno della carriera, mai dentro */return;}}catch(_e){}
         }
+        if(_veloce)await _rsv();
       }
       if(!_test){/* [7.330.0 collaudo PO «se non termino i provini non viene salvata la carriera»] AUTO-RIPRESA dei
          PROVINI (pattern 7.149 della carriera): la fase pre-carriera ora PERSISTE (cpm-trial-prog, scritta alla
