@@ -815,9 +815,21 @@ function Campo2D({folla=null,motore,kitCasa,kitOspiti,eroeLato,nomeEroe,numeroEr
     const testoC=LC>0.55?"#0f172a":"#ffffff",testoO=LO>0.55?"#0f172a":"#ffffff";
     /* il campo vero: 105 × 68 metri. Tutte le misure qui sotto sono quelle del regolamento. */
     const LUN=105,LAR=68;
+    /* [giro 939 · «ridisegnare il campo 2D meno spesso»] il giro di disegno girava a OGNI fotogramma dello schermo (60-120 al secondo):
+       sfondo ricopiato, 22 pallini, scia, mappa di calore, meteo. Ora il tetto e' ~30 al secondo (`_MIN939` ms fra due disegni): lo sfondo
+       era gia' in cache, ma il resto si rifaceva a ogni passaggio del browser. Tutto ciò che si muove scorre su `dt` (somma dei tempi,
+       tappata a 0,1 s: M.t resta all'ultimo DISEGNO, quindi il dt accumula i fotogrammi saltati) e `segui()` e' esponenziale: stessa
+       velocita', meno passi. Testimone inerte `__CPM_R939` ({tick,n,ms}: solo se la sonda lo arma). Rosso `__CPM_NO_G939` = un disegno a ogni fotogramma. */
+    const _MIN939=28;
     const disegna=()=>{
       if(!vivo)return;
       rafRef.current=requestAnimationFrame(disegna);
+      const _T939=(typeof window!=='undefined')?window.__CPM_R939:null;
+      if(_T939)_T939.tick=(_T939.tick|0)+1;
+      if(!(typeof window!=='undefined'&&window.__CPM_NO_G939)){const _M939=memRef.current,_o939=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();if(_M939.t&&_o939-_M939.t<_MIN939)return;}
+      if(_T939){_T939.n=(_T939.n|0)+1;const _c939=performance.now();try{disegna939();}finally{_T939.ms=+((_T939.ms||0)+performance.now()-_c939).toFixed(2);}}else disegna939();
+    };
+    const disegna939=()=>{
       const cv=cRef.current;if(!cv)return;
       const dpr=Math.min(2,(typeof window!=='undefined'&&window.devicePixelRatio)||1);
       const W=cv.clientWidth||320,H=cv.clientHeight||200;
