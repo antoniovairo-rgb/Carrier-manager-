@@ -1146,6 +1146,8 @@
     "angolo-653": "node angolo-653.mjs",
     "fine-698": "node fine-698.mjs",
     "ripresa-716": "node ripresa-716.mjs",
+    "ripresa-background": "node ripresa-background.mjs",
+    "misura-salvataggio": "node misura-salvataggio.mjs",
     "corpi-657": "node corpi-657.mjs",
     "gol-cross-601": "node gol-cross-601.mjs",
     "gol-cronaca-608": "node gol-cronaca-608.mjs",
