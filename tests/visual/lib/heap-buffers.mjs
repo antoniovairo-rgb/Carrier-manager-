@@ -29,7 +29,7 @@ const nS = meta.node_fields.indexOf('self_size');
 const nome = n => `${nTypes[nodes[n * NF + nT]]}:${String(strings[nodes[n * NF + nN]]).slice(0, 30)}`;
 const en = e => { const ty = eTypes[edges[e * EF + eT]]; const v = edges[e * EF + eNm]; return ty === 'element' || ty === 'hidden' ? '[]' : `${ty === 'context' ? 'ctx:' : ''}${String(strings[v]).slice(0, 30)}`; };
 const gruppi = new Map(); let tot = 0;
-for (let i = 0; i < N; i++) { if (strings[nodes[i * NF + nN]] !== 'system / JSArrayBufferData') continue; const sz = nodes[i * NF + nS]; if (sz < +minKB * 1024) continue; tot += sz;
+for (let i = 0; i < N; i++) { const BERS = process.env.CPM_BERSAGLIO; if (strings[nodes[i * NF + nN]] !== (BERS || 'system / JSArrayBufferData')) continue; const sz = BERS ? 1e6 : nodes[i * NF + nS]; if (!BERS && sz < +minKB * 1024) continue; /* CPM_BERSAGLIO: un altro nome di nodo (es. una tela), contato a 1 «MB» l'una */ tot += sz;
   const path = []; let c = i; if (par[c] === -1) { path.push('IRRAGGIUNGIBILE'); } else while (c !== 0) { path.push(`${nome(c)} ⇐${en(parE[c])}`); c = par[c]; }
   const firma = path.slice(0, 14).reverse().join('  →  '); const g = gruppi.get(firma) || [0, 0]; g[0]++; g[1] += sz; gruppi.set(firma, g); }
 console.log(`buffer >= ${minKB} KB: ${(tot / 1e6).toFixed(1)} MB`);

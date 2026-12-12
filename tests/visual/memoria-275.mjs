@@ -43,13 +43,14 @@ async function tappa(nome) {
     const n = await cdp.send('Runtime.callFunctionOn', { objectId: q.objects.objectId, returnByValue: true, functionDeclaration: 'function(){const h={};let px=0;for(const c of this){const k=c.width+"x"+c.height;h[k]=(h[k]||0)+1;px+=c.width*c.height;}return {mpx:Math.round(px/1e5)/10,h:Object.entries(h).sort((a,b)=>b[1]-a[1]).slice(0,6).map(e=>e.join(":")).join(" ")};}' });
     tele = n.result.value; await cdp.send('Runtime.releaseObject', { objectId: q.objects.objectId }); } catch (e) { tele = 'err'; }
   const rit = await page.evaluate(() => { try { const v = Object.values(TESTE470.rit).filter(R => R && R.ok); return { n: v.length, cotte: v.filter(R => R.tex).length, trattenute: v.filter(R => R.tex && typeof R.lib === 'function').length }; } catch (e) { return null; } }); /* [indagine degrado] figurine in cache: cotte che tengono ancora la foto letta */
+  const glbp = await page.evaluate(async () => { try { let n = 0, k = 0; for (const pr of Object.values(_glbCache)) { let g = null; try { g = await pr; } catch (e) {} if (!g) continue; k++; if (g.parser) n++; } return { modelli: k, conLettore: n }; } catch (e) { return null; } }); /* [ottimizzazione 12/12] modelli in cache che tengono ancora il file GLB */
   const kit = await page.evaluate(() => { try { return Object.keys(_kitTexCache).length; } catch (e) { return null; } }); /* [giro B] voci nella cache delle maglie */
   let rss = null; /* [giro B] RSS di tutti i processi del browser (MB): la grandezza che guarda Google Play, tele e texture comprese */
   try { const { execSync } = await import('child_process'); const root = process.pid; /* i processi del browser discendono da questa sonda */
     if (root) { const ps = execSync('ps -eo pid=,ppid=,rss=').toString().trim().split('\n').map(l => l.trim().split(/\s+/).map(Number));
       const fig = new Set([root]); let cresce = true; while (cresce) { cresce = false; for (const [pid, pp] of ps) if (fig.has(pp) && !fig.has(pid)) { fig.add(pid); cresce = true; } }
       rss = Math.round(ps.filter(([pid]) => fig.has(pid)).filter(([pid]) => pid !== root).reduce((a, [, , r]) => a + r, 0) / 1024); } } catch (e) { rss = 'err'; }
-  const r = { nome, pre, post, rss, rit, kit, tele, ...c }; console.log(JSON.stringify(r)); return r;
+  const r = { nome, pre, post, rss, rit, glbp, kit, tele, ...c }; console.log(JSON.stringify(r)); return r;
 }
 const fase = () => page.evaluate(() => window.__CPM_PHASE && window.__CPM_PHASE()).catch(() => null);
 const T = [];
@@ -114,8 +115,9 @@ if (process.argv.includes('--guardiano')) {
   /* [indagine degrado] figurine cotte che tengono ancora la foto letta (~1,5 MB l'una): verde 0, rosso __CPM_NO_RITB > 0 */
   const ritOk = !!(g.rit && g.rit.cotte > 0 && g.rit.trattenute === 0);
   const kitOk = g.kit != null && a1.kit != null && g.kit <= Math.ceil(a1.kit * 1.3);
-  const ok = /__CPM_NO_RITB/.test(ROSSO) ? (g.Scene === 1 && !!(g.rit && g.rit.trattenute > 0)) : /__CPM_NO_KITB/.test(ROSSO) ? (g.Scene === 1 && !kitOk) : ROSSO ? g.Scene >= 2 : (g.Scene === 1 && g.Skin <= a1.Skin * 1.05 && g.Rend <= a1.Rend && kitOk && ritOk);
-  console.log(`${ok ? '✅' : '❌'} ${ROSSO ? (ok ? 'ROSSO come atteso' : 'il rosso non riproduce') : (ok ? 'PASS memoria-275' : 'FAIL memoria-275')}: scene ${g.Scene} · renderer ${a1.Rend}→${g.Rend} · corpi animati ${a1.Skin}→${g.Skin} · cache maglie ${a1.kit}→${g.kit} · figurine cotte ${g.rit && g.rit.cotte} (tengono la foto ${g.rit && g.rit.trattenute}) · tele ${a1.tele && a1.tele.mpx}→${g.tele && g.tele.mpx} Mpx · RSS ${a1.rss}→${g.rss} MB · heap dopo GC ${g.post} MB`);
+  const glbOk = !!(g.glbp && g.glbp.modelli > 0 && g.glbp.conLettore === 0); /* rosso __CPM_NO_GLBP: i modelli tengono il file */
+  const ok = /__CPM_NO_GLBP/.test(ROSSO) ? (g.Scene === 1 && !!(g.glbp && g.glbp.conLettore > 0)) : /__CPM_NO_RITB/.test(ROSSO) ? (g.Scene === 1 && !!(g.rit && g.rit.trattenute > 0)) : /__CPM_NO_KITB/.test(ROSSO) ? (g.Scene === 1 && !kitOk) : ROSSO ? g.Scene >= 2 : (g.Scene === 1 && g.Skin <= a1.Skin * 1.05 && g.Rend <= a1.Rend && kitOk && ritOk && glbOk);
+  console.log(`${ok ? '✅' : '❌'} ${ROSSO ? (ok ? 'ROSSO come atteso' : 'il rosso non riproduce') : (ok ? 'PASS memoria-275' : 'FAIL memoria-275')}: scene ${g.Scene} · renderer ${a1.Rend}→${g.Rend} · corpi animati ${a1.Skin}→${g.Skin} · cache maglie ${a1.kit}→${g.kit} · figurine cotte ${g.rit && g.rit.cotte} (tengono la foto ${g.rit && g.rit.trattenute}) · modelli GLB ${g.glbp && g.glbp.modelli} (col file ${g.glbp && g.glbp.conLettore}) · tele ${a1.tele && a1.tele.mpx}→${g.tele && g.tele.mpx} Mpx · RSS ${a1.rss}→${g.rss} MB · heap dopo GC ${g.post} MB`);
   await b.close(); srv.close(); process.exit(ok ? 0 : 1);
 }
 await b.close(); srv.close();
