@@ -129,9 +129,10 @@ Decisione PO 05/12 (pulizia, domanda 1): le idee dei questionari di novembre (PO
 | PO-441 | 14/11 13:00 | PO dal giro 193 (G193-11), questionario: Traguardi in Nazionale: marcatori e presenze di sempre (nomi inventati, audit-copyright), fascia, «lascio la Nazionale» dai 32 anni | nuova funzione (Nazionale) | IDEA DA RIPRENDERE · con PO-635 | in coda | — | — | rilascio 05/12 |
 | PO-447 | 14/11 13:00 | PO dal giro 193 (G193-17), questionario: Dieci anni di te: alla 10ª e 15ª stagione una pagina che guarda indietro | nuova funzione (memoria) | IDEA DA RIPRENDERE | in coda | — | — | rilascio 05/12 |
 
-## Storico — voci chiuse (1030)
+## Storico — voci chiuse (1031)
 
 | ID | Data | Titolo | Tipo | Stato | Lotto | Release | Guardiano | Fonte/citazione |
+| PO-1131 | 12/12 | Antonio (10/12 18:13, seguito di PO-1130): «Dopo diverse partite tende molto a rallentare e a bloccare il cellulare» — parte B: cache delle maglie e foto delle figurine non liberate | difetto (memoria, partita 3D) | FATTO — 7.999.283 (giro 934, rilascio 12/12) | 7.999.283 | 7.999.283 | memoria-275 | RAPPORTO-giro-B-cache-maglie |
 | PO-1130 | 10/12 18:13 | Antonio: «Dopo diverse partite tende molto a rallentare e a bloccare il cellulare» — parte A: la scena 3D della partita finita non veniva liberata | difetto (memoria, partita 3D) | FATTO — 7.999.282 (giro 933, rilascio 10/12) | 7.999.282 | 7.999.282 | memoria-275 | RAPPORTO-giro-rallentamenti-scena |
 | PO-454 | 14/11 17:45 | PO dal giro 195 (G195-14), questionario: Meno finestre prima del calcio d'inizio: dalla seconda partita ricorda il modo scelto, un tasto solo con «cambia» (da 5-6 a 3-4 tocchi); premio/rischio (PO-259) e pre-partita (PO-217) restano raggiungibili | miglioria (percorsi) | FATTO — 7.999.281 (giro 903, rilascio 09/12) | 7.999.281 | 7.999.281 | — | rilascio 05/12 |
 | PO-466 | 14/11 22:45 | PO, questionario: terza strada dello svincolato «fermati un anno» (proposta G193-01, non fatta nel giro 198): un anno senza squadra, poi si riparte con offerte più basse; regola nuova | nuova funzione (contratti) | FATTO — 7.999.281 (giro 913, rilascio 09/12) | 7.999.281 | 7.999.281 | — | rilascio 05/12 |

@@ -2511,3 +2511,6 @@ Sulla scheda «Faccio la 7.999.281 adesso o la rimando a lunedì?» Antonio ha s
 
 ### 10/12 21:52 (ora di Roma) — 7.999.282 fuori dalla pausa, solo la correzione della memoria
 Antonio, a pausa in corso: «No ora devi pubblicare». Esce soltanto il giro 933 (PO-1130, scena 3D liberata fra una partita e l'altra), coi soli guardiani necessari; poi il treno torna in pausa fino a lunedì mattina.
+
+### 12/12 16:31 (ora di Roma) — rilascio della 7.999.283 e cache delle teste a 48
+Antonio: «Rilascia, trova altre ottimizzazioni per abbassare la memoria. Lascia a 48». Esce il giro 934 (PO-1131: maglie liberate a fine partita, figurine cotte senza la foto letta); la cache delle teste delle figurine resta col tetto di 48 (non si abbassa a ~28 come proposto nel rapporto del giro). Si cercano altre ottimizzazioni della memoria.
