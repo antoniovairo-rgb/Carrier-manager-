@@ -1,17 +1,17 @@
 {
- "versione": "7.999.285",
- "precedente": "7.999.284",
- "quando": "2026-12-12T18:05:00Z",
+ "versione": "7.999.286",
+ "precedente": "7.999.285",
+ "quando": "2026-12-12T19:00:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
  "corsa_treno": "nessuna (rilascio a mano, treno in pausa fino a lunedi')",
- "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
+ "corsa_url": "decisione PO 12/12 19:50 «Pubblica» (teste rapide)",
  "unioni": [
-  "Unione claude/mister-tuta (mister in tuta in tutte le scene, mani nude, niente mappe a 1024 della giacca) in main (7.999.285)"
+  "Unione claude/project-thread-vx54cr (teste 3D piu' rapide, volti identici) in main (7.999.286)"
  ],
- "nota": "Mister in tuta del club in tutte le scene (decisione PO 09/12), mani nude fino al polso (PO 12/12 «Perché ha i guanti?»), mappe del busto a 1024 non piu' calcolate in partita.",
- "treno": "a mano: mister-tuta verde + rosso tuta + rosso mani, memoria-275 verde (heap 2a partita 287 MB, 319 col mister in giacca), ufficio-862 verde, mister-622 verde, test:logic 51/51, mappa-unica verde; non girati: gate, catena grafica, partita-vera, abito-573/581, career-critical (crediti); save-compat 15/15 verde",
+ "nota": "Teste 3D preparate piu' in fretta (cottura -11 %, lettura -5 % sul banco), volti identici bit per bit.",
+ "treno": "a mano: memoria-275 verde (heap 284 MB), impronte teste identiche su 10 figurine, test:logic, save-compat, deploy-326, mappa-unica; non girati: gate, catena completa, partita-vera, teste-* (uscita identica)",
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
  "data": "2026-12-09T07:30:00Z"
 }
