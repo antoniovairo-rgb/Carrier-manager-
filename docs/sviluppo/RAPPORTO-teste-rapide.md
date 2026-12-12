@@ -34,3 +34,9 @@ Gate 14/14, catena completa, partita-vera, guardiani teste-* (le teste sono iden
 
 ## Cosa resta (proposte)
 - Corpo di `_cuoci470g` (ciclo del colore, statistiche della cucitura): ~2 s su 10 teste, `_ss470` non viene inlineata (0,4 s). Si può spezzare il generatore in funzioni normali (il motore le ottimizza meglio), a numeri identici: giro Opus.
+
+## Secondo passo (12/12 sera, «Procedi»): ciclo principale della cottura — NIENTE da pubblicare
+- Profilo riga per riga (`CPM_PROF=1 CPM_RIGHE=_cuoci470g`): nessun punto caldo singolo; la riga piu' pesante (margine, gia' corretto) vale ~2,5 %, le altre 1-2 % l'una.
+- Provata e TOLTA: cedere solo a fetta scaduta invece che ogni 256 texel. Misura alternata nella stessa pagina (`CPM_CODA=ab CPM_AB_ROSSO=...`): verde 10.307 ms, rosso 9.906 ms su 20 cotture, cioè nessun guadagno (rumore).
+- La sonda ora sa misurare la cottura vera della coda (`CPM_CODA=1`) e alternare verde/rosso per testa (`CPM_CODA=ab`), il solo confronto affidabile su questo banco (fra due corse separate il rumore arriva al 30 %).
+- Leve rimaste: (1) cottura in un Worker, cioe' fuori dal filo del gioco: niente scatti, lavoro grande; (2) grandezze fisse dell'atlante precalcolate una volta (atan2, distanze, smussature): forse −10 %, +2-4 MB di memoria.

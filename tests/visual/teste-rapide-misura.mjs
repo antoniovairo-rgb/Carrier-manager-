@@ -14,18 +14,19 @@ if (process.env.CPM_ROSSO) await p.addInitScript(k => { k.split('+').forEach(x =
 await p.goto(`http://localhost:${port}/tests/visual/teste-470.html`); await p.waitForFunction(() => window.LAB_PRONTO || window.LAB_ERR, null, { timeout: 60000 });
 const out = []; let tL = 0, tC = 0; const cdp = process.env.CPM_PROF ? await ctx.newCDPSession(p) : null; if (cdp) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start'); }
 for (const n of SOGGETTI) { const v = MAN.find(x => +x.id.replace(/\D/g, '') === n); if (!v) continue;
-  const r = await p.evaluate(async ([n, file, pelle, giri]) => {
+  const r = await p.evaluate(async ([n, file, pelle, giri, coda, process_rosso]) => {
     const imp = (h, a) => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619) >>> 0; return h; };
     await new Promise(res => _prep470(res)); const riga = TESTE470.dati.t[n + ''];
     const t0 = performance.now(); const R = await new Promise(res => _leggi470('m' + n, file, riga, pelle, res)); const tl = performance.now() - t0;
     let hR = 2166136261; const chiavi = []; for (const k of Object.keys(R).sort()) { const a = R[k]; if (ArrayBuffer.isView(a)) { hR = imp(hR, a); chiavi.push(k); } }
     for (const k of ['val', 'val2', 'cap', 'cap0', 'ps', 'volto', 'bg', 'd']) { const a = R[k]; if (ArrayBuffer.isView(a) && !chiavi.includes(k)) { hR = imp(hR, a); chiavi.push(k); } }
     const M = R.mod || _modello470(R); let tc = 0, hC = 0;
-    for (let g = 0; g < giri; g++) { const t1 = performance.now(); const C = _cuoci470(M, pelle); tc += performance.now() - t1;
+    const ab = { v: 0, r: 0 }, abH = {}; for (let g = 0; g < giri; g++) { const t1 = performance.now(); let C; const braccio = (g & 1) ? 'r' : 'v'; if (coda === 'ab') window[process_rosso] = braccio === 'r' ? 1 : 0; const mAB = (window.__CPM_COTTURA496 || { ms: 0 }).ms; if (coda) { const m0 = (window.__CPM_COTTURA496 || { ms: 0 }).ms; C = await new Promise(res => _cotto496(M, pelle, res)); tc += window.__CPM_COTTURA496.ms - m0; } else { C = _cuoci470(M, pelle); tc += performance.now() - t1; }
       const id = C.cv.getContext('2d').getImageData(0, 0, C.cv.width, C.cv.height).data; let h = imp(2166136261, id); h = imp(h, C.cov8); if (C.den8) h = imp(h, C.den8);
-      h = imp(h, new Float64Array([].concat(C.bc || [], [C.bMento || 0]))); hC = h; }
-    delete TESTE470.rit['m' + n]; return { n, lettura: Math.round(tl), cottura: Math.round(tc / giri), impLettura: hR.toString(16), impCottura: hC.toString(16), chiavi: chiavi.length };
-  }, [n, '../../' + v.file, PELLE[n] || null, GIRI]);
+      h = imp(h, new Float64Array([].concat(C.bc || [], [C.bMento || 0]))); hC = h; if (coda === 'ab') { ab[braccio] += window.__CPM_COTTURA496.ms - mAB; abH[braccio] = h; } }
+    if (coda === 'ab') window[process_rosso] = 0;
+    delete TESTE470.rit['m' + n]; return { n, lettura: Math.round(tl), cottura: Math.round(tc / giri), impLettura: hR.toString(16), impCottura: hC.toString(16), chiavi: chiavi.length, ab, abUguali: abH.v === abH.r };
+  }, [n, '../../' + v.file, PELLE[n] || null, GIRI, process.env.CPM_CODA || '', process.env.CPM_AB_ROSSO || '__CPM_NO_G937']);
   tL += r.lettura; tC += r.cottura; out.push(r); console.log(JSON.stringify(r)); }
 if (cdp) { const { profile } = await cdp.send('Profiler.stop'); const by = new Map(profile.nodes.map(n => [n.id, n])), m = new Map(); let tot = 0; profile.samples.forEach((id, i) => { const us = profile.timeDeltas[i + 1] || 0, cf = by.get(id).callFrame, k = `${cf.functionName || '(anonima)'}:${cf.lineNumber + 1}`; m.set(k, (m.get(k) || 0) + us); tot += us; });
   if (process.env.CPM_CHI) { const par = new Map(); for (const n of profile.nodes) for (const c of (n.children || [])) par.set(c, n); const mm = new Map();
