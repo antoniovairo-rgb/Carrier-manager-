@@ -45,3 +45,42 @@ Aspetto delle maglie, GAME_VERSION, docs/governo, il resto dello smontaggio.
 - `npm run memoria-275`: ✅ PASS — scene 1 · renderer 2→2 · corpi 869→883 · cache maglie 13→13 · tele 33→40,9 Mpx · heap 405 MB.
 - `npm run memoria-275:rossokit` (`__CPM_NO_KITB`): ✅ ROSSO come atteso — cache maglie 13→24 · tele 33→43,8 Mpx.
 - `build-src` + `check-src`: ok. `npm run mappa-unica`: non girato (memoria-275 ha gia' la sua riga, nessun guardiano nuovo).
+
+---
+
+# Seguito (12/12 pomeriggio): cosa trattiene i ~100 MB di heap
+
+Richiesta di Antonio (12/12 13:27): «indaga cosa porta al degrado delle prestazioni!».
+
+## Causa (MISURATA con due istantanee dell'heap)
+Istantanea all'avvio della 1ª e all'avvio della 3ª partita (tolti gli agganci), confrontate per costruttore con `lib/heap-diff.mjs`
+(nuovo): byte propri 326,6 → 462,6 MB, di cui **+119,8 MB sono dati di ArrayBuffer** (755 buffer). Raggruppati per percorso dalle radici
+con `lib/heap-buffers.mjs` (nuovo): quasi tutti stanno in `TESTE470.rit`, la cache delle teste delle figurine (40 voci, tetto 48 = due
+partite, voluto dal giro 496).
+Dentro, il difetto: `_tex502` a cottura finita toglie da R la foto letta («resta la copertura, 262 KB»), ma le funzioni scritte durante la
+lettura (`R.orb`, `R.px`, `R.col`, `R.camp`…) tengono vivo l'intero ambito in cui sono nate, e con lui la foto letta (`d`, 1 MB), `sim` e
+`bg` (256 KB l'uno) e l'ImageData `D`. ~1,5 MB per figurina tenuti per sbaglio, ~60 MB con la cache piena.
+
+## Cosa cambia
+- src/16 (`_leggi470`): `d`, `sim`, `bg` diventano `let`; R ha una funzione non enumerabile `lib()` che li azzera (e `D`); `_tex502` la
+  chiama a cottura finita. Rosso `__CPM_NO_RITB`. Con `__LAB_TIENI470` (laboratorio) non si rilascia.
+- `memoria-275.mjs`: conta le figurine cotte che tengono ancora la foto; il guardiano pretende 0. `npm run memoria-275:rossorit`.
+- Strumenti nuovi: `lib/heap-diff.mjs` (confronto di due istantanee per costruttore), `lib/heap-buffers.mjs` (buffer grandi per percorso).
+
+## Numeri
+| prova | heap dopo GC all'avvio della 3ª | |
+|---|---|---|
+| prima di entrambe le correzioni | 430-441 MB | (avvio 1ª 297-338) |
+| con la correzione, 3 partite | **365 MB** | avvio 1ª 297 |
+| senza (rosso `__CPM_NO_RITB`), stessa ora | 426 MB | avvio 1ª 325 |
+
+- `npm run memoria-275`: ✅ PASS — figurine cotte 28, che tengono la foto 0 · heap 371 MB.
+- `npm run memoria-275:rossorit`: ✅ ROSSO come atteso — figurine cotte 28, che tengono la foto 27 · heap 391 MB.
+- La cache delle teste resta col suo tetto di 48 (voluto): con la cache piena ora pesa ~0,8 MB a figurina invece di ~2,3.
+
+## Cosa resta aperto
+- Dopo le due correzioni l'heap cresce ancora di ~+40-70 MB fra 1ª e 3ª partita: e' la cache delle teste che si riempie fino al suo tetto
+  (coperture, trama), non una perdita. Se serve meno memoria sul telefono si puo' abbassare il tetto (48 → ~28: una partita), al costo di
+  ricuocere le teste degli avversari che tornano. Decisione tua, non l'ho cambiato.
+- Le +40 tele 512x512 restano non attribuite (sono fuori dall'heap JS: l'istantanea non le vede con un percorso utile).
+- Il rientro dal background e il salvataggio (parti C e D del rapporto rallentamenti) non sono toccati.
