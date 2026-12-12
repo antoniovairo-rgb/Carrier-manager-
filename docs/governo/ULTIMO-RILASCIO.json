@@ -1,18 +1,17 @@
 {
- "versione": "7.999.284",
- "precedente": "7.999.283",
- "quando": "2026-12-12T16:43:00Z",
+ "versione": "7.999.285",
+ "precedente": "7.999.284",
+ "quando": "2026-12-12T18:05:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
  "ramo_lavoro": "main",
- "corsa_treno": "nessuna (rilascio a mano, solo prestazioni)",
+ "corsa_treno": "nessuna (rilascio a mano, treno in pausa fino a lunedi')",
  "corsa_url": "decisione PO 30/11 22:20 «Rilascio a mano senza treno» (volti)",
  "unioni": [
-  "Unione claude/salvataggio-ripresa (giro 936, PO-1133: ritorno dal background sulla stessa schermata) in main (7.999.284)",
-  "Unione claude/memoria-fluidita-3 (giro 935, PO-1132: file 3D liberati e rumore teste piu' rapido) in main (7.999.284)"
+  "Unione claude/mister-tuta (mister in tuta in tutte le scene, mani nude, niente mappe a 1024 della giacca) in main (7.999.285)"
  ],
- "nota": "Giri 935 (PO-1132: file 3D liberati, rumore teste più rapido) e 936 (PO-1133: ritorno dal background sulla stessa schermata).",
- "treno": "a mano: memoria-275 verde (heap 330 MB), ripresa-background verde e rosso, save-compat 15/15, test:logic 51/51, trenino-317 e rilascio-312 sul clone; non girati: gate, partita-vera, catena completa (crediti)",
+ "nota": "Mister in tuta del club in tutte le scene (decisione PO 09/12), mani nude fino al polso (PO 12/12 «Perché ha i guanti?»), mappe del busto a 1024 non piu' calcolate in partita.",
+ "treno": "a mano: mister-tuta verde + rosso tuta + rosso mani, memoria-275 verde (heap 2a partita 287 MB, 319 col mister in giacca), ufficio-862 verde, mister-622 verde, test:logic 51/51, mappa-unica verde; non girati: gate, catena grafica, partita-vera, abito-573/581, career-critical (crediti); save-compat 15/15 verde",
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
  "data": "2026-12-09T07:30:00Z"
 }
