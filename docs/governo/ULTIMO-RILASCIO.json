@@ -1,17 +1,17 @@
 {
- "versione": "7.999.286",
- "precedente": "7.999.285",
- "quando": "2026-12-12T19:00:00Z",
+ "versione": "7.999.287",
+ "precedente": "7.999.286",
+ "quando": "2026-12-12T21:15:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
- "ramo_lavoro": "main",
+ "ramo_lavoro": "claude/project-thread-wm5dbz",
  "corsa_treno": "nessuna (rilascio a mano, treno in pausa fino a lunedi')",
- "corsa_url": "decisione PO 12/12 19:50 «Pubblica» (teste rapide)",
+ "corsa_url": "decisione PO 12/12 20:33 «Pubblica» (esiti corti)",
  "unioni": [
-  "Unione claude/project-thread-vx54cr (teste 3D piu' rapide, volti identici) in main (7.999.286)"
+  "claude/project-thread-wm5dbz (esiti azione corti, assist parziale arancione) in main (7.999.287)"
  ],
- "nota": "Teste 3D preparate piu' in fretta (cottura -11 %, lettura -5 % sul banco), volti identici bit per bit.",
- "treno": "a mano: memoria-275 verde (heap 284 MB), impronte teste identiche su 10 figurine, test:logic, save-compat, deploy-326, mappa-unica; non girati: gate, catena completa, partita-vera, teste-* (uscita identica)",
+ "nota": "Esiti azione su una riga a 412 px; assist non finalizzato in arancione.",
+ "treno": "a mano: assist-298 verde su GitHub (corsa 49022975774), test:logic; non girati: gate, catena grafica, partita-vera",
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
  "data": "2026-12-09T07:30:00Z"
 }
