@@ -1036,7 +1036,7 @@ try{if(typeof window!=='undefined'&&_CPM_TEST){window.__CPM_CATALOGO244=COREO244
    Lo chiama anche il campo del ritiro (RitiroStage481, src/16). */
 function kitCG489(_hyperKitMaterialCache){
       const _shirtGeoMapCache=new Map();
-      const _shirtGeoMap=(geom,S)=>{const k=geom.uuid+'|'+S;if(_shirtGeoMapCache.has(k))return _shirtGeoMapCache.get(k);let out=null;const _t0=performance.now();
+      const _shirtGeoMap=(geom,S)=>{const k=geom.uuid+'|'+S;if(_shirtGeoMapCache.has(k))return _shirtGeoMapCache.get(k);let out=null;try{if(S>512&&typeof window!=='undefined')window.__CPM_MAPPE1024=(window.__CPM_MAPPE1024|0)+1;}catch(_eT){}/* [mister in tuta] testimone: quante mappe del busto a 1024 (solo la giacca del 581) sono state calcolate */const _t0=performance.now();
         try{const pa=geom.attributes.position,ua=geom.attributes.uv,ix=geom.index;if(!pa||!ua)return null;const n=pa.count;
           let cx=0,cz=0,cn=0,mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;for(let i=0;i<n;i++){const X=pa.getX(i);if(X<mnx)mnx=X;if(X>mxx)mxx=X;const Y=pa.getY(i);if(Y<mny)mny=Y;if(Y>mxy)mxy=Y;}
           const W=mxx-mnx,H=mxy-mny,mid=(mxx+mnx)/2;for(let i=0;i<n;i++){if(Math.abs(pa.getX(i)-mid)<W*0.2){cx+=pa.getX(i);cz+=pa.getZ(i);cn++;}}if(!cn)return null;cx/=cn;cz/=cn;
@@ -1274,6 +1274,13 @@ const RIENTRO573=0.85;/* dei calzoncini resta la fascia della vita sopra questa 
 function _rgb573(h){const s=String(h||'#ffffff').replace('#','');const f=s.length===3?s.split('').map(c=>c+c).join(''):s;return[parseInt(f.slice(0,2),16)||0,parseInt(f.slice(2,4),16)||0,parseInt(f.slice(4,6),16)||0];}
 function _hex573(a){return'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');}
 function _mix573(a,b,t){const A=_rgb573(a),B=_rgb573(b);return _hex573(A.map((v,i)=>v+(B[i]-v)*t));}
+/* [mister in tuta · decisione PO 09/12 20:00 «Mister, siccome il vestito viene davvero male, trasformalo con la tuta. Se la tuta viene
+   bene, sicuramente e' meglio evitare l'abito.»] IL MISTER VESTE SEMPRE LA TUTA DEL CLUB: panchina (mister e vice), premiazione,
+   spogliatoio prima della partita, ufficio dei colloqui. Le scene che li chiamano passano 'giacca' da qui e ricevono 'tuta'. La giacca
+   del 573/581 resta per chi non e' mister (il padre in tribuna, l'eroe alla serata di beneficenza). Effetto sulla memoria: la mappa del
+   busto a 1024 + la sua copia lisciata (_scalda720 e il disegno del 581) non si calcolano piu' in partita (testimone __CPM_MAPPE1024).
+   Rosso __CPM_NO_GTUTA (il mister torna in giacca). */
+function abitoMister(a){try{if(a==='giacca'&&!(typeof window!=='undefined'&&window.__CPM_NO_GTUTA))return 'tuta';}catch(_e){}return a;}
 function coloriAbito573(abito,club){const r=coloriAbito573_(abito,club);/* [giro 581 PO-766] la fascia dei fianchi sotto l'orlo della maglia prende il colore della giacca: nera sembrava biancheria (foto del 573), ora la giacca scende sui fianchi */if(r&&abito==='giacca'&&!(typeof window!=='undefined'&&window.__CPM_NO_G581))r.cintura=_mix573(r.giacca,'#000000',0.10);if(r&&abito==='giacca')r.pochette=_mix573(r.cravatta,'#ffffff',0.55);/* [giro 581] la pochette riprende la cravatta, schiarita */return r;}
 function coloriAbito573_(abito,club){const k=club||{};const c=k.shirt||'#1f3a5f';const L=(x=>0.2126*x[0]+0.7152*x[1]+0.0722*x[2])(_rgb573(c));
   if(abito==='tuta'){const giacca=L>185?_mix573(c,'#1b2230',0.45):(L<28?_mix573(c,'#2a3342',0.35):_mix573(c,'#141821',0.40));
@@ -3433,7 +3440,7 @@ function ThreeMatchView(props){
           visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});
           const kit=fig._isCoach?_suit:(fig._home?_homeKit:_awayKit);
           if(_m553){try{visual.userData.chi240={nome:_m553.chiave,ruolo:index%8===6?'mister':'vice',tipo:'mister',salto:_m553.z|0};visual.userData.m553={chi:(fig._home?'casa':'ospiti')+'-'+(index%8===6?'mister':'vice'),chiave:_m553.chiave,n:_m553.fg.n,h:_m553.h};if(!window.__CPM_NO_G622)visual.userData.g412={cm:Math.round(_m553.h*100),kg:null,h:_m553.h,fonte:'statura553'};/* [giro 622 · PO-796 — rosso __CPM_NO_G622] anche lo staff porta il testimone della statura (giro 412): la sua fonte e' statura553 (1,70-1,86 dal seme del nome; la figurina del mister non stampa cm), non il seme «giocatore» del suo nome che misura-412 leggeva (Mister Tarantola: 172 contro 181 dichiarati) */}catch(_e){}}
-          _applyHyperBuild(visual,appr);_applyHyperKit(visual,kit,appr);if(fig._isCoach&&_g720()){yield 1;_scalda720(visual,0);yield 1;_scalda720(visual,1);yield 1;}/* [giro 720] la giacca in tre pezzi */if(fig._isCoach)_vesti573(visual,'giacca',fig._home?_homeKit:_awayKit);/* [giro 573] in panchina il mister e il vice in giacca, cravatta del loro club */_applyCgtraderNativeHair(visual,appr);
+          _applyHyperBuild(visual,appr);_applyHyperKit(visual,kit,appr);if(fig._isCoach&&_g720()&&abitoMister('giacca')==='giacca'){yield 1;_scalda720(visual,0);yield 1;_scalda720(visual,1);yield 1;}/* [giro 720] la giacca in tre pezzi */if(fig._isCoach)_vesti573(visual,abitoMister('giacca'),fig._home?_homeKit:_awayKit);/* [mister in tuta] decisione PO 09/12: tuta del club *//* [giro 573] in panchina il mister e il vice in giacca, cravatta del loro club */_applyCgtraderNativeHair(visual,appr);
           const mx=new THREE.AnimationMixer(visual),pose=mx.clipAction(seated?sitClip:idleClip);pose.play();pose.timeScale=seated?0:1;mx.setTime(seated?(window.__CPM_SITT293!=null?+window.__CPM_SITT293:0):(index%3)*0.2);/* seduti: UN fotogramma fermo della clip (il sit-clap vivo era un applauso/mano in testa) — nessun mixer da aggiornare */
           const fb=pat=>{let r=null;visual.traverse(o=>{if(!r&&o.isBone&&pat.test(o.name||''))r=o;});return r;};
           const toeL=fb(/^(?:ball\.l_|ball_l)$/i),toeR=fb(/^(?:ball\.r_|ball_r)$/i),hips=fb(/^pelvis$/i)||fb(/hips/i);
@@ -3461,7 +3468,7 @@ function ThreeMatchView(props){
         const sk=_skeletonWorldHeight(visual),raw=new THREE.Box3().setFromObject(visual),rawH=sk.height>0.5?sk.height:Math.max(0.1,raw.max.y-raw.min.y);visual.scale.setScalar(_scalaCorpo21()*(m.h/rawH));visual.updateMatrixWorld(true);
         visual.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;}});
         visual.userData.chi240={nome:m.chiave,ruolo:'mister',tipo:'mister',salto:m.z|0};visual.userData.m553={chi:'premiazione',chiave:m.chiave,n:m.fg.n,h:m.h};
-        _applyHyperBuild(visual,m.ap);_applyHyperKit(visual,{shirt:'#232a35',shorts:'#171b22',socks:'#12141a',shoes:'#0b0b0d'},m.ap);_vesti573(visual,'giacca',_homeKit);/* [giro 573] in premiazione in giacca, cravatta del club dell'eroe */_applyCgtraderNativeHair(visual,m.ap);return visual;}catch(_e){try{console.warn('[CPM-553] mister premiazione',_e&&_e.message);}catch(_ee){}return null;}};
+        _applyHyperBuild(visual,m.ap);_applyHyperKit(visual,{shirt:'#232a35',shorts:'#171b22',socks:'#12141a',shoes:'#0b0b0d'},m.ap);_vesti573(visual,abitoMister('giacca'),_homeKit);/* [giro 573 · mister in tuta 09/12] in premiazione in giacca, cravatta del club dell'eroe */_applyCgtraderNativeHair(visual,m.ap);return visual;}catch(_e){try{console.warn('[CPM-553] mister premiazione',_e&&_e.message);}catch(_ee){}return null;}};
       /* [giro 860 · PO-1087 «il padre in tribuna anche nel 3D» — rosso __CPM_NO_G860] Nelle partite importanti (la stessa scelta del
          pre-partita e degli spalti 2D del giro 852: visitaPadre852(...).tribuna) il padre del figlio d'arte siede nel palco VIP della
          Tribuna Ovest: corpo del pacchetto dei giocatori (LOD alto: l'inquadratura e' ravvicinata) con la SUA figurina (il volto che

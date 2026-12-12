@@ -38,7 +38,7 @@ if (!V.errore) { const S = V.staff || [];
   if (S.length !== 4) g.push(`verde: corpi di staff ${S.length} invece di 4`);
   S.forEach(s => { if (!s.g412 || s.g412.cm !== s.cm) g.push(`verde: ${s.nome} testimone ${s.g412 ? s.g412.cm : '—'} contro statura553 ${s.cm}`);
     if (Math.abs(s.rap - 1) > 0.03) g.push(`verde: ${s.nome} fuori proporzione (${s.cm} cm → ${s.cm3d}, ${s.rap} della mediana)`);
-    const a = s.abito; if (!a || a.abito !== 'giacca' || !a.camicia || !a.cravatta || !(a.maniche > 0) || !(a.gambe > 0)) g.push(`verde: ${s.nome} abito perso ${JSON.stringify(a)}`); }); }
+    const a = s.abito; if (!a || a.abito !== 'tuta'/* [mister in tuta 09/12] */ || !a.camicia || !a.cravatta || !(a.maniche > 0) || !(a.gambe > 0)) g.push(`verde: ${s.nome} abito perso ${JSON.stringify(a)}`); }); }
 if (!Ro.errore) { const S = Ro.staff || [];
   if (S.length !== 4) g.push(`rosso: corpi di staff ${S.length} invece di 4 (non giudicato)`);
   if (S.some(s => s.g412)) g.push('rosso: il testimone c\'e\' ancora con __CPM_NO_G622 (il rosso non si vede)');

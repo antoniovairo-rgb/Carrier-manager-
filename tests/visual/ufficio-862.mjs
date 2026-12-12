@@ -90,7 +90,7 @@ await b.close(); srv.close();
 console.log('verde ' + JSON.stringify(V)); console.log('rosso ' + JSON.stringify(Rr)); console.log('rosso869 ' + JSON.stringify(R9));
 const es = []; let ok = true; const s = (p, t) => { es.push(`${p ? '✅' : '❌'} ${t}`); ok = ok && p; };
 { const a = V.A, u = a.uff || {};
-  s(a.ufficio && a.tema === 'panchina' && a.tela && u.pronta && u.corpi === 1 && u.figurina && u.abito === 'giacca' && u.clip === 'idle' && u.stanza,
+  s(a.ufficio && a.tema === 'panchina' && a.tela && u.pronta && u.corpi === 1 && u.figurina && u.abito === 'tuta'/* [mister in tuta 09/12] */ && u.clip === 'idle' && u.stanza,
     `A verde: ufficio ${a.ufficio} · tema ${a.tema} · tela ${a.tela} · pronta ${u.pronta} · corpi ${u.corpi} · figurina ${u.figurina} · abito ${u.abito} · posa ${u.clip}`);
   s(a.risposte === 3 && a.risposteDentro && a.salta && a.salta.dentro && a.salta.h >= 36 && a.salta.y < 120, `A verde: tre risposte sotto la scena (${a.risposte}, dentro ${a.risposteDentro}) · «Salta» ${JSON.stringify(a.salta)}`); }
 s(!V.B.ufficio && V.B.dialog && V.B.dialog.domanda && V.B.dialog.risposte === 3, `B verde: dopo «Salta» finestra normale ${JSON.stringify(V.B.dialog)} · ufficio ${V.B.ufficio}`);

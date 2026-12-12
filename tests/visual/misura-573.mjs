@@ -26,7 +26,11 @@ const ROSSO = !!process.env.CPM_ROSSO, TAG = process.env.CPM_TAG || (ROSSO ? 'ro
 const SCENE = (process.env.CPM_SCENE || 'partita,ritiro').split(',');
 const OUT = path.join(__dirname, 'out', 'misura-573'); fs.mkdirSync(OUT, { recursive: true });
 const R581 = process.env.CPM_ROSSO === '581'; /* [giro 581 PO-766] braccio rosso del solo 581: abito del 573 (pantaloni aderenti, disegno a 512) */
-const FLAG = R581 ? ['__CPM_NO_G581'] : ROSSO ? ['__CPM_NO_G573'] : [];
+/* [mister in tuta · decisione PO 09/12] il mister veste la tuta in panchina e in premiazione. CPM_GIACCA=1 arma __CPM_NO_GTUTA e giudica la
+   giacca (i guardiani abito-573/581: il disegno della giacca vive ancora per il padre e la beneficenza). CPM_ROSSO=tuta arma __CPM_NO_GTUTA
+   ma giudica la tuta: deve cadere su G (abito giacca) e su M (mappe del busto a 1024 calcolate). */
+const GIACCA = !!process.env.CPM_GIACCA, RT = process.env.CPM_ROSSO === 'tuta', ATT = GIACCA ? 'giacca' : 'tuta';
+const FLAG = [...(R581 ? ['__CPM_NO_G581'] : RT ? ['__CPM_NO_GTUTA'] : ROSSO ? ['__CPM_NO_G573'] : []), ...(GIACCA && !RT ? ['__CPM_NO_GTUTA'] : [])];
 const srv = await startServer(); const port = srv.address().port; const b = await launchBrowser();
 const rossi = [], rec = { braccio: TAG, panchina: [], premiazione: null, ritiro: null, errori: [] };
 const testim = p => p.evaluate(() => window.__CPM_MISTER553 ? window.__CPM_MISTER553() : null).catch(() => null);
@@ -56,6 +60,7 @@ if (SCENE.includes('partita')) {
       if (FOTO && pr.pos) { await insegui(2.0, 2.0, -0.6, -0.75, `${TAG}-premiazione-intero.png`); await insegui(0.85, 0.85, -0.2, -0.3, `${TAG}-premiazione-busto.png`); }
       rec.premiazione = { chi: 'premiazione', tipo: pr.tipo, abito: pr.abito, m553: pr.m553 && pr.m553.n }; console.log(JSON.stringify({ scena: 'premiazione', ...rec.premiazione }));
     }
+    rec.mappe1024 = await p.evaluate(() => window.__CPM_MAPPE1024 | 0).catch(() => null); console.log(JSON.stringify({ mappe1024: rec.mappe1024 }));
   } catch (e) { rec.errori.push('partita: ' + String(e && e.message || e).slice(0, 160)); }
   rec.errori.push(...err.map(x => 'partita: ' + x)); await ctx.close();
 }
@@ -97,9 +102,10 @@ const vestito = (A, abito) => { const r = []; if (!A) return ['nessuna lettura d
   if (abito === 'giacca') { const D = A.dettagli || {}; const manca = ['cravatta', 'righe', 'colletto', 'revers', 'pochette'].filter(k => !(D[k] > 0)); if (manca.length) r.push(`D dettagli assenti: ${manca.join(', ')}`); } return r; };
 if (SCENE.includes('partita')) {
   if (rec.panchina.length < 4) rossi.push(`G panchina: ${rec.panchina.length} staff su 4 (non giudicato)`);
-  rec.panchina.forEach(x => vestito(x.abito, 'giacca').forEach(m => rossi.push(`G panchina ${x.chi}: ${m}`)));
+  rec.panchina.forEach(x => vestito(x.abito, ATT).forEach(m => rossi.push(`G panchina ${x.chi}: ${m}`)));
   rec.panchina.forEach(x => { if (x.abito && !(x.abito.pelleMani >= 1) && !ROSSO) rossi.push(`P panchina ${x.chi}: pelle delle mani non applicata`); });
-  if (!rec.premiazione) rossi.push('G premiazione: mister non trovato (non giudicato)'); else vestito(rec.premiazione.abito, 'giacca').forEach(m => rossi.push(`G premiazione: ${m}`));
+  if (!rec.premiazione) rossi.push('G premiazione: mister non trovato (non giudicato)'); else vestito(rec.premiazione.abito, ATT).forEach(m => rossi.push(`G premiazione: ${m}`));
+  if (!GIACCA && rec.mappe1024 !== 0) rossi.push(`M mappe del busto a 1024 calcolate in partita: ${rec.mappe1024}`);
   const casa = rec.panchina.find(x => /^casa-/.test(x.chi)), osp = rec.panchina.find(x => /^ospiti-/.test(x.chi));
   if (!ROSSO && casa && osp && casa.abito && osp.abito) { if (!casa.abito.cravatta || casa.abito.cravatta === osp.abito.cravatta) rossi.push(`K cravatte uguali o assenti: casa ${casa.abito.cravatta} ospiti ${osp.abito.cravatta}`);
     if (rec.premiazione && rec.premiazione.abito && rec.premiazione.abito.cravatta !== casa.abito.cravatta) rossi.push(`K premiazione: cravatta ${rec.premiazione.abito.cravatta} diversa da quella di casa ${casa.abito.cravatta}`); }
@@ -113,6 +119,8 @@ if (GIUDICA) {
   if (!ROSSO && rossi.length) { console.log('ESITO: ROSSO (il verde deve passare)'); process.exit(1); }
   if (R581) { const L = rossi.filter(x => /: L pantaloni/.test(x)).length, S = rossi.filter(x => /: S disegno/.test(x)).length, Dd = rossi.filter(x => /: D dettagli/.test(x)).length, altri = rossi.filter(x => !/: [LSD] /.test(x));
     console.log(`braccio 581: L ${L} · S ${S} · D ${Dd} · altri ${altri.length}`); if (!(L >= 6 && S >= 5 && Dd >= 5) || altri.length) { console.log('ESITO: ROSSO (il braccio 581 doveva cadere su L e S di ogni corpo, e solo li\')'); process.exit(1); } console.log('ESITO: VERDE'); process.exit(0); }
+  if (RT) { const G = rossi.filter(x => /^G .*abito giacca invece di tuta/.test(x)).length, M = rossi.filter(x => /^M /.test(x)).length; console.log(`braccio tuta: G ${G} · M ${M}`);
+    if (!(G >= 5 && M >= 1)) { console.log('ESITO: ROSSO (il braccio tuta doveva cadere su G per panchina e premiazione e su M)'); process.exit(1); } console.log('ESITO: VERDE'); process.exit(0); }
   if (ROSSO && !(rossi.some(x => /^G /.test(x)) && (!SCENE.includes('ritiro') || rossi.some(x => /^T /.test(x))))) { console.log('ESITO: ROSSO (il braccio rosso doveva cadere su G e T: lo strumento non vede)'); process.exit(1); }
   if (ROSSO && rossi.some(x => /non giudicato/.test(x))) { console.log('ESITO: ROSSO (il braccio rosso non e\' stato giudicato)'); process.exit(1); }
   console.log('ESITO: VERDE');
