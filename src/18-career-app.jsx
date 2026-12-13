@@ -14263,7 +14263,7 @@ const getThisWeekMatchday=()=>{
                 for(let s=cur-1;s>=Math.max(1,cur-5);s--){
                   const a=arch.find(x=>x&&x.season===s);
                   if(a&&a.euroComp===_ec)out.push({club:a.playerClub,nat:(CLUBS.find(c=>c.n===a.playerClub)||{}).nat||"🏆",season:s,me:true});
-                  else if(_pool.length){const w=_pool[Math.abs(hashStr(_ec+"|albo|"+s))%_pool.length];out.push({club:w.n,nat:w.nat,season:s});}
+                  else if(_pool.length){const w=_pool[_idxAlbo(_ec,s,_pool.length)];out.push({club:w.n,nat:w.nat,season:s});}
                 }
                 return out;}catch(_e){return[];}})();
               return(

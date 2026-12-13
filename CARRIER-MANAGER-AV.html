@@ -62856,9 +62856,13 @@ const fotoLeghe340=(p,sortedHero)=>{try{
   }).filter(Boolean);
 }catch(_e){return[];}};
 /* vincitore europeo derivato: STESSA formula dell'«Ultimi vincitori» del Tab Coppe (7.35.1), cosi' le due viste non divergono */
+/* [giro coppe-francesi] indice del vincitore derivato dell'albo. hashStr (djb2 con xor finale) su chiavi che differiscono solo per
+   l'ultima cifra della stagione da' hash VICINI: mod N finivano su club ADIACENTI nella lista (stessa nazione: misurato UEL stagioni
+   2-7 tutte francesi, UECL 8-11 francesi). Si passa dal mixer a valanche; rosso __CPM_NO_G_ALBOMIX = vecchio indice. */
+const _idxAlbo=(ec,s,n)=>{const h=hashStr(ec+"|albo|"+s);return((typeof window!=="undefined"&&window.__CPM_NO_G_ALBOMIX)?Math.abs(h):_mix32(h>>>0))%n;};
 const vincitoreEuro340=(ec,s)=>{const _band={UCL:[84,99],UEL:[72,86],UECL:[62,78]}[ec]||[70,90];
   const pool=CLUBS.filter(c=>c&&c.lg&&!c.isU18&&c.p>=_band[0]&&c.p<=_band[1]);
-  return pool.length?pool[Math.abs(hashStr(ec+"|albo|"+s))%pool.length].n:null;};
+  return pool.length?pool[_idxAlbo(ec,s,pool.length)].n:null;};
 /* Coppe: per la coppa nazionale della lega dell'eroe vincitore/finale/capocannoniere dal tabellone VERO (cup.cupBracketMatches,
    completato dal simulatore quando l'eroe esce); per le tre europee il vincitore (l'eroe se l'ha vinta, altrimenti la
    derivazione qui sopra), la finale solo se l'ha giocata l'eroe, il capocannoniere solo della coppa giocata dall'eroe.
@@ -78536,7 +78540,7 @@ const getThisWeekMatchday=()=>{
                 for(let s=cur-1;s>=Math.max(1,cur-5);s--){
                   const a=arch.find(x=>x&&x.season===s);
                   if(a&&a.euroComp===_ec)out.push({club:a.playerClub,nat:(CLUBS.find(c=>c.n===a.playerClub)||{}).nat||"🏆",season:s,me:true});
-                  else if(_pool.length){const w=_pool[Math.abs(hashStr(_ec+"|albo|"+s))%_pool.length];out.push({club:w.n,nat:w.nat,season:s});}
+                  else if(_pool.length){const w=_pool[_idxAlbo(_ec,s,_pool.length)];out.push({club:w.n,nat:w.nat,season:s});}
                 }
                 return out;}catch(_e){return[];}})();
               return(
