@@ -18688,8 +18688,13 @@ function kitCG489(_hyperKitMaterialCache){
         x.putImageData(img,0,0);try{if(typeof window!=='undefined'){const _w=(window.__CPM_KIT061=window.__CPM_KIT061||[]);if(_w.length<40)_w.push({pattern,strati:lay.length,hT:+hT.toFixed(3),hT0:+hT0.toFixed(3),hA:+hA.toFixed(3),hA0:+hA0.toFixed(3)});}}catch(_e){}return true;};
       const _hyperShirtTexCache=new Map();
       const _hyperShirtBase74=new Map(),_geoId74=new WeakMap();let _gidN74=0;const _gid74=o=>{if(!o||typeof o!=='object')return 0;if(!_geoId74.has(o))_geoId74.set(o,++_gidN74);return _geoId74.get(o);};/* [7.999.59] fondo maglia per squadra */
-      const _hyperShirtTex=(shirt,c2,pattern,num,geom)=>{const _k61=!(typeof window!=='undefined'&&window.__CPM_NO_KIT061),_fam61=pattern==='stripes'||pattern==='stripesw'||pattern==='hoops';const _g25=(geom&&(_fam61?!(typeof window!=='undefined'&&window.__CPM_NO_STRISCE25):_k61))?_shirtGeoMap(geom,512):null;const key=[shirt,c2,pattern,num,_g25?geom.uuid:''].join('|');if(_hyperShirtTexCache.has(key))return _hyperShirtTexCache.get(key);
-        const S=512,f=S/1024,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+      /* [7.999.292 «maglie a definizione piu' bassa», scelta di Antonio 13/12] la tela della maglia (una per numero) e la sua mappa del busto
+         si disegnano a 256 invece che a 512: un quarto della memoria per ogni maglia (tela, copia del fondo, texture sulla scheda grafica con
+         le sue riduzioni). Il disegno e' gia' in coordinate 1024 (f=S/1024) e la pittura delle strisce lavora sulla mappa della stessa misura.
+         Rosso __CPM_NO_KIT292 (torna a 512). */
+      const _KS292=()=>(typeof window!=='undefined'&&window.__CPM_NO_KIT292)?512:256;
+      const _hyperShirtTex=(shirt,c2,pattern,num,geom)=>{const _k61=!(typeof window!=='undefined'&&window.__CPM_NO_KIT061),_fam61=pattern==='stripes'||pattern==='stripesw'||pattern==='hoops';const _g25=(geom&&(_fam61?!(typeof window!=='undefined'&&window.__CPM_NO_STRISCE25):_k61))?_shirtGeoMap(geom,_KS292()):null;const key=[shirt,c2,pattern,num,_g25?geom.uuid:''].join('|');if(_hyperShirtTexCache.has(key))return _hyperShirtTexCache.get(key);
+        const S=_KS292(),f=S/1024,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
         /* [7.999.59 collaudo PO «ingresso in campo pesante, va a scatti»] MISURATO col profilo CPU dell'ingresso: 2,5 s nel dipingere le
            maglie, perche' OGNI numero rifaceva da capo la pittura pixel per pixel delle strisce (getImageData 512x512). Il fondo e' lo
            stesso per tutta la squadra: si dipinge una volta e si copia, sopra si scrive solo il numero. Rosso __CPM_NO_MAGLIE74. */
