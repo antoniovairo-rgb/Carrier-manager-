@@ -1,17 +1,17 @@
 {
- "versione": "7.999.288",
- "precedente": "7.999.287",
+ "versione": "7.999.291",
+ "precedente": "7.999.290",
  "quando": "2026-12-13T00:20:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
- "ramo_lavoro": "claude/spogliatoio-sconfitta-vittoria",
+ "ramo_lavoro": "claude/simula-nazionale",
  "corsa_treno": "nessuna (rilascio a mano, treno in pausa fino a lunedi')",
  "corsa_url": "rilascio a mano autorizzato dal PO: spogliatoio/festa col punteggio dal lato dell'eroe",
  "unioni": [
-  "claude/spogliatoio-sconfitta-vittoria (punteggio-940) in main (7.999.288)"
+  "claude/simula-nazionale in main (7.999.291)"
  ],
- "nota": "Esiti azione su una riga a 412 px; assist non finalizzato in arancione.",
- "treno": "a mano: assist-298 verde su GitHub (corsa 49022975774), test:logic; non girati: gate, catena grafica, partita-vera",
+ "nota": "Simula della Home attivo con la Nazionale.",
+ "treno": "a mano: simula-home-940 verde+rosso; non girati: gate, catena, partita-vera",
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
  "data": "2026-12-09T07:30:00Z"
 }
