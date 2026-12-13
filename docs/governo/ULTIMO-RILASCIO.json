@@ -1,17 +1,17 @@
 {
- "versione": "7.999.291",
- "precedente": "7.999.290",
- "quando": "2026-12-13T00:20:00Z",
+ "versione": "7.999.292",
+ "precedente": "7.999.291",
+ "quando": "2026-12-13T13:25:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
- "ramo_lavoro": "claude/simula-nazionale",
+ "ramo_lavoro": "claude/project-thread-overfz",
  "corsa_treno": "nessuna (rilascio a mano, treno in pausa fino a lunedi')",
- "corsa_url": "rilascio a mano autorizzato dal PO: spogliatoio/festa col punteggio dal lato dell'eroe",
+ "corsa_url": "rilascio a mano autorizzato dal PO: maglie a 256",
  "unioni": [
-  "claude/simula-nazionale in main (7.999.291)"
+  "claude/project-thread-overfz in main (7.999.292)"
  ],
- "nota": "Simula della Home attivo con la Nazionale.",
- "treno": "a mano: simula-home-940 verde+rosso; non girati: gate, catena, partita-vera",
+ "nota": "Maglie dei giocatori a 256: meno memoria delle immagini.",
+ "treno": "a mano: memoria-938, maglie-numero, strisce-corpo verdi su GitHub (corsa 49107671274), test:logic; non girati: gate, catena, partita-vera",
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
  "data": "2026-12-09T07:30:00Z"
 }
