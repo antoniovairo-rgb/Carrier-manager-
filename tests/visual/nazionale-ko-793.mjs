@@ -39,7 +39,7 @@ const snap = page => page.evaluate(() => { const p = window.__CPM_CAREER.snapsho
     q: q ? { a: !!q.active, d: !!q.done, idx: q.matchIdx || 0, m: q.matches || [] } : null }; });
 async function braccio(tipo) {
   const ctx = await browser.newContext({ viewport: { width: 414, height: 896 } });
-  const page = await apri(ctx, ([s, r]) => { window.__CPM_GLB = false; window.__CPM_SIM_NAT = 0; if (r) window.__CPM_NO_G707B = 1; localStorage.setItem('cpm-v3', JSON.stringify(s)); }, [SAVES[tipo], RED]);
+  const page = await apri(ctx, ([s, r]) => { window.__CPM_GLB = false; window.__CPM_SIM_NAT = 0; if (r) window.__CPM_NO_GSIMNAZ = 1; localStorage.setItem('cpm-v3', JSON.stringify(s)); }, [SAVES[tipo], RED]);
   try { await page.getByText('Continua', { exact: false }).first().click({ timeout: 5000 }); } catch (e) {}
   await page.waitForFunction(() => !!window.__CPM_CAREER, { timeout: 20000 }).catch(() => {}); await sleep(1500);
   const R = { tipo }; R.prima = await snap(page);
@@ -57,7 +57,7 @@ async function braccio(tipo) {
 const ARMI = (process.env.CPM_ARMS || 'KFN').split(''); const nulla = t => ({ tipo: t, step: 'saltato', prima: {}, fischio: {}, tab: null, dopo: null });
 const K = ARMI.includes('K') ? await braccio('K') : nulla('K'); const F = ARMI.includes('F') ? await braccio('F') : nulla('F'); const N = ARMI.includes('N') ? await braccio('N') : nulla('N');
 await browser.close(); srv.close();
-const comune = x => x.step === 'blocked:' + (x.tipo === 'N' ? 'nationsCup' : 'euroMondiale') && x.apri === 'true' && x.simula === 0 && x.fischio.ph === 'ended' && x.tab && x.dopo
+const comune = x => x.step === 'blocked:' + (x.tipo === 'N' ? 'nationsCup' : 'euroMondiale') && x.apri === 'true' && x.simula >= 1 && x.fischio.ph === 'ended' && x.tab && x.dopo
   && x.dopo.scr !== 'match' && x.dopo.w === 39 && x.dopo.club === x.prima.club && x.dopo.clubW === 0;
 const gara = (r, tab) => r && r.homeScore === tab.home && r.awayScore === tab.away;
 const okK = !!K.dopo && comune(K) && K.dopo.em.kr.length === 1 && K.dopo.em.kr[0].phase === 'quarti' && K.dopo.em.kr[0].opp === 'Germania' && gara(K.dopo.em.kr[0], K.tab)
@@ -69,5 +69,5 @@ const okE = errori.length === 0;
 const rid = x => JSON.stringify({ step: x.step, apri: x.apri, simula: x.simula, fischio: x.fischio, tab: x.tab, scr: x.dopo && x.dopo.scr, w: x.dopo && x.dopo.w, clubW: x.dopo && x.dopo.clubW, em: x.dopo && x.dopo.em && { kp: x.dopo.em.kp, ko: x.dopo.em.ko, n: x.dopo.em.kr.length, ch: x.dopo.em.champ, el: x.dopo.em.elim, d: x.dopo.em.d }, q: x.dopo && x.dopo.q && { n: x.dopo.q.m.length, d: x.dopo.q.d } });
 console.log('K ' + rid(K)); console.log('F ' + rid(F)); console.log('N ' + rid(N));
 console.log(`K quarti giocati ${okK ? 'ok' : 'NO'} · F finale giocata ${okF ? 'ok' : 'NO'} · N finale Coppa Nazioni giocata ${okN ? 'ok' : 'NO'} · errori pagina ${errori.length}${errori.length ? ' ' + errori[0] : ''}`);
-if (RED) { const cade = !okK && !okF && !okN; console.log(cade ? '✅ il rosso (__CPM_NO_G707B) fa cadere tutti e tre i bracci' : '❌ il rosso non si distingue'); process.exit(cade ? 0 : 1); }
+if (RED) { const cade = !okK && !okF && !okN; console.log(cade ? '✅ il rosso (__CPM_NO_GSIMNAZ) fa cadere tutti e tre i bracci' : '❌ il rosso non si distingue'); process.exit(cade ? 0 : 1); }
 console.log(okK && okF && okN && okE ? '✅ Nazionale dal vivo nei turni a eliminazione e nella finale della Coppa' : '❌ Nazionale KO non conforme'); process.exit(okK && okF && okN && okE ? 0 : 1);

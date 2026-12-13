@@ -6623,10 +6623,13 @@ function _sguardo891(av){const T=THREE;let sm=null,head=null,neck=null;
     for(let i=0;i<2;i++)scritto[i]=(scritto[i]||new T.Quaternion()).copy(ossa[i].quaternion);
     return R;};
   f.vista=vista;f.head=head;return f;}
+/* [giro 940] homeScore/awayScore del risultato di fine partita sono GIA' dal punto di vista dell'eroe (come `won`): con isHome=false
+   lo scambio rovesciava il punteggio (5-1 in trasferta letto come «SCONFITTA 1-5»). Rosso __CPM_NO_G940 = lettura di prima. */
+function _ptScena940(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G940);}catch(_e){return true;}}
 function _g879(){try{return !(typeof window!=='undefined'&&window.__CPM_NO_G879);}catch(_e){return true;}}
 function contaSconfitta879(o){try{if(!_g879())return null;o=o||{};const p=o.player||{},r=o.result||{},cx=o.context||"career";
   if(["career","cup","euro_group","euro_ko"].indexOf(cx)<0)return null;if((p.proStatus||"u18")!=="pro")return null;
-  const casa=r.isHome!==false,io=(casa?r.homeScore:r.awayScore)|0,lo=(casa?r.awayScore:r.homeScore)|0;
+  const casa=_ptScena940()?true:r.isHome!==false,io=(casa?r.homeScore:r.awayScore)|0,lo=(casa?r.awayScore:r.homeScore)|0;
   return (lo-io>=3)?{io,lo}:null;}catch(_e){return null;}}
 const TEMPI879={cap:2.4,scelta:6.0,risp:2.6,nero:0.8};/* 9,4 s senza l'attesa della scelta */
 const CAP879=["Testa alta, ma stasera nessuno esce di qui a ridere.","Non cerco colpevoli. Cerco undici che si guardino in faccia.",
@@ -6691,7 +6694,7 @@ const _g895=()=>{try{return !(typeof window!=='undefined'&&window.__CPM_NO_G895)
 const P895D={fu:0.3,lu:0.45,fg:0,lg:0.8,ag:1.9,dg:0.2};const P895=()=>{try{if(typeof _CPM_TEST!=='undefined'&&_CPM_TEST&&window.__CPM_P895)return window.__CPM_P895;}catch(_e){}return P895D;};/* [giro 895] archi della presa in portate del braccio: avanti/di lato alzando (u) e riabbassando (g); solo banco: __CPM_P895 per tararli */
 const presaY895=(ku,kg)=>0.04-0.16*ku+0.16*kg;/* quota della presa sull'asse del secchio (locale, prima della scala): bordo da portato, fondo da alzato */
 function contaFesta882(o){try{if(!_g882())return null;o=o||{};const p=o.player||{},r=o.result||{},cx=o.context||"career";
-  if((p.proStatus||"u18")!=="pro")return null;const casa=r.isHome!==false,io=(casa?r.homeScore:r.awayScore)|0,lo=(casa?r.awayScore:r.homeScore)|0;if(!(io>lo))return null;
+  if((p.proStatus||"u18")!=="pro")return null;const casa=_ptScena940()?true:r.isHome!==false,io=(casa?r.homeScore:r.awayScore)|0,lo=(casa?r.awayScore:r.homeScore)|0;if(!(io>lo))return null;
   let d=null;try{if(typeof isDerby==='function'&&p.club&&o.oppId)d=isDerby(p.club.id,o.oppId)||null;}catch(_e){}
   if(cx==="cup"||cx==="euro_group"||cx==="euro_ko")return {io,lo,tipo:"coppa",coppa:cx==="cup"?"Coppa":"Coppa europea",derby:d?(d.name||"Derby"):null};
   if(cx==="career"&&d)return {io,lo,tipo:"derby",coppa:null,derby:d.name||"Derby"};return null;}catch(_e){return null;}}

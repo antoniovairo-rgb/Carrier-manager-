@@ -1,14 +1,14 @@
 {
- "versione": "7.999.287",
- "precedente": "7.999.286",
- "quando": "2026-12-12T21:15:00Z",
+ "versione": "7.999.288",
+ "precedente": "7.999.287",
+ "quando": "2026-12-13T00:20:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
- "ramo_lavoro": "claude/project-thread-wm5dbz",
+ "ramo_lavoro": "claude/spogliatoio-sconfitta-vittoria",
  "corsa_treno": "nessuna (rilascio a mano, treno in pausa fino a lunedi')",
- "corsa_url": "decisione PO 12/12 20:33 «Pubblica» (esiti corti)",
+ "corsa_url": "rilascio a mano autorizzato dal PO: spogliatoio/festa col punteggio dal lato dell'eroe",
  "unioni": [
-  "claude/project-thread-wm5dbz (esiti azione corti, assist parziale arancione) in main (7.999.287)"
+  "claude/spogliatoio-sconfitta-vittoria (punteggio-940) in main (7.999.288)"
  ],
  "nota": "Esiti azione su una riga a 412 px; assist non finalizzato in arancione.",
  "treno": "a mano: assist-298 verde su GitHub (corsa 49022975774), test:logic; non girati: gate, catena grafica, partita-vera",

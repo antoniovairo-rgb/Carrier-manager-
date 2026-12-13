@@ -81,7 +81,7 @@ async function banco(NO) {
   try {
     out.regole = await page.evaluate(() => { const X = window.__CPM_879; if (!X) return null;
       const pro = { proStatus: 'pro' }, f = (cx, h, a, casa, p) => !!X.conta({ context: cx, player: p || pro, result: { homeScore: h, awayScore: a, isHome: casa } });
-      const quando = { casa03: f('career', 0, 3, true), fuori41: f('cup', 4, 1, false), scarto2: f('career', 1, 3, true), naz: f('national', 0, 4, true), provino: f('trial', 0, 4, true), primavera: f('career', 0, 4, true, { proStatus: 'u18' }) };
+      const quando = { casa03: f('career', 0, 3, true), fuori41: f('cup', 1, 4, false), vittoriaFuori51: f('career', 5, 1, false), vittoriaCasa50: f('career', 5, 0, true),/* [giro 940] homeScore/awayScore sono dal lato dell'eroe: 5-1 in trasferta e' una VITTORIA, mai la scena della sconfitta */ scarto2: f('career', 1, 3, true), naz: f('national', 0, 4, true), provino: f('trial', 0, 4, true), primavera: f('career', 0, 4, true, { proStatus: 'u18' }) };
       const esito = { parla6: X.esito('parla', { voto: 6.5 }), parla5: X.esito('parla', { voto: 5.5 }), parlaCap: X.esito('parla', { voto: 4, eroeCap: true }), taci: X.esito('taci', { voto: 8 }) };
       const sett = {}; for (const k of ['parla', 'parlaMale', 'taci']) { let p = { season: 2, week: 10, spog879: { k, i: 0, ult: null } }; const seq = [];
         for (let w = 0; w < 4; w++) { const r = X.settimana(p); const r2 = X.settimana({ ...p, spog879: r ? r.next : p.spog879 }); seq.push(r ? [r.dChem, r.dMor, r.next ? r.next.i : null, r2 === null || !r.next] : null); p = { ...p, week: p.week + 1, spog879: r ? r.next : null }; }
@@ -124,7 +124,7 @@ async function carriera(NO) {
 function giudica(b, c) {
   const R = []; const add = (n, ok, m) => R.push({ n, ok: !!ok, m });
   const q = b.regole && b.regole.quando;
-  add('QUANDO', q && q.casa03 && q.fuori41 && !q.scarto2 && !q.naz && !q.provino && !q.primavera, JSON.stringify(q));
+  add('QUANDO', q && q.casa03 && q.fuori41 && !q.vittoriaFuori51 && !q.vittoriaCasa50 && !q.scarto2 && !q.naz && !q.provino && !q.primavera, JSON.stringify(q));
   const e = b.regole && b.regole.esito;
   add('ESITO', e && e.parla6 === 'parla' && e.parla5 === 'parlaMale' && e.parlaCap === 'parla' && e.taci === 'taci', JSON.stringify(e));
   const s = b.regole && b.regole.sett, T = b.regole && b.regole.tab;

@@ -266,6 +266,7 @@
     "gocce-893": "node gocce-893.mjs",
     "gavettone-887": "node gavettone-887.mjs",
     "spogliatoio-879": "node spogliatoio-879.mjs",
+    "punteggio-940": "node punteggio-940.mjs",
     "gesti-884": "node gesti-884.mjs",
     "sguardo-891": "node sguardo-891.mjs",
     "cerimonie": "node cerimonie-test.mjs",
