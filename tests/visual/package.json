@@ -54,6 +54,7 @@
     "testa-380": "node misura-380.mjs --guardiano && CPM_ROSSO=__CPM_NO_G380 node misura-380.mjs --guardiano",
     "salti-274": "node salti-274.mjs --guardiano && CPM_ROSSO=__CPM_NO_G274 node salti-274.mjs --guardiano",
     "memoria-275": "CPM_STOP275=1 CPM_VIAHOOK275=1 node memoria-275.mjs --guardiano",
+    "campo2d-939": "node campo2d-939.mjs",
     "memoria-938": "CPM_MB938=400 CPM_PARTITE275=3 CPM_VIAHOOK275=1 node memoria-275.mjs --guardiano",
     "memoria-938:rosso": "CPM_ROSSO=__CPM_NO_GLOFF CPM_MB938=400 CPM_PARTITE275=3 CPM_VIAHOOK275=1 node memoria-275.mjs --guardiano",
     "memoria-275:rosso276": "CPM_ROSSO=__CPM_NO_G276 CPM_STOP275=1 CPM_VIAHOOK275=1 node memoria-275.mjs --guardiano",
