@@ -7520,8 +7520,9 @@ const getThisWeekMatchday=()=>{
       {audio299&&<PannelloAudio172 onClose={()=>setAudio299(false)} nota="Le scelte valgono anche nelle Impostazioni" chiudi="Chiudi" etichetta="Audio"/>}
       <div style={{position:"absolute",left:0,right:0,top:"9%",display:"flex",justifyContent:"center",padding:"0 14px",pointerEvents:"none"}}>
         <div key={_i} style={{textAlign:"center",animation:"logoIn 0.45s ease-out"}}>
+          {(_i===0&&!(typeof window!=='undefined'&&window.__CPM_NO_G_STAD))&&<div data-cpm="stemma-stadio" style={{display:"flex",justifyContent:"center",marginBottom:8}}><TeamBadge team={_cl} size={72}/></div>}{/* [PO 13/12 «lo stadio di presentazione non e' quello del club? Sembra sempre lo stesso»] nella prima battuta lo stemma del club e il nome dello stadio grandi: si capisce subito dove si e'. Rosso __CPM_NO_G_STAD */}
           <div style={{fontSize:FS.caption,fontWeight:800,letterSpacing:3,textTransform:"uppercase",color:_last?"#fde68a":"rgba(255,255,255,0.75)",textShadow:"0 2px 10px rgba(0,0,0,0.85)"}}>{_b.t}</div>
-          <div style={{fontSize:_last?26:19,fontWeight:900,letterSpacing:1.4,color:_last?TH.goldText:"#fff",textShadow:"0 3px 16px rgba(0,0,0,0.9)",marginTop:2}}>{_b.n}</div>
+          <div style={{fontSize:_last?26:((_i===0&&!(typeof window!=='undefined'&&window.__CPM_NO_G_STAD))?32:19),fontWeight:900,letterSpacing:1.4,color:_last?TH.goldText:"#fff",textShadow:"0 3px 16px rgba(0,0,0,0.9)",marginTop:2}}>{_b.n}</div>
           <div style={{fontSize:FS.caption,fontWeight:800,letterSpacing:2,color:"rgba(255,255,255,0.8)",marginTop:6,textShadow:"0 2px 8px rgba(0,0,0,0.8)"}}>🏟️ SERATA DI PRESENTAZIONE · STAGIONE {player.season||1}</div>
         </div>
       </div>
