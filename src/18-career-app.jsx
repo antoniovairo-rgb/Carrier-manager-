@@ -3581,11 +3581,13 @@ const getThisWeekMatchday=()=>{
   const ctPunti595=(ovr,caps,g,role)=>Math.round(ovr+Math.min(14,caps*0.5)+Math.min(12,g*0.8)+((role==="titolare"||role==="leader")?3:role==="riserva"?-4:0));
   const ctLista595=(p,natName,npcs,sr,g,role)=>{
     const gate=(NAT_CALL_LEVEL[natName]||72)-8,ovr=p.ovr||70,caps=p.nationalCaps||0;
+    /* [giro 945 PO «Che significa 0 gol?»] a inizio stagione nessuno ha ancora giocato: «0 gol» su tutte le righe sembrava un contatore rotto. Senza gare di campionato giocate la riga dice «stagione al via» (rosso __CPM_NO_G945). */
+    const _no945=typeof window!=='undefined'&&!!window.__CPM_NO_G945;
     const giocate=(p.calendar||[]).filter(m=>m&&m.played&&(!m.type||m.type==="league")).length;
     const lst=npcs.map((x,i)=>{const o=Math.min(96,gate+[6,3,1][i]+Math.floor(sr(i*3+3)*3));
       const gl=Math.floor(giocate*([0.55,0.45,0.38][i]+sr(i*3+4)*0.1));
-      return{name:x.name,ovr:o,gol:gl,caps:x.caps,me:false,score:ctPunti595(o,x.caps,gl,"titolare")};});
-    const io={name:p.name,ovr,gol:g,caps,me:true,score:ctPunti595(ovr,caps,g,role)};
+      return{name:x.name,ovr:o,gol:gl,caps:x.caps,me:false,ini:giocate===0&&!_no945,score:ctPunti595(o,x.caps,gl,"titolare")};});
+    const io={name:p.name,ovr,gol:g,caps,me:true,ini:giocate===0&&g===0&&!_no945,score:ctPunti595(ovr,caps,g,role)};
     const fuori=ovr<gate;
     const list=(fuori?lst:[...lst,io]).sort((a,b)=>b.score-a.score);
     const rank=fuori?null:list.findIndex(x=>x.me)+1;
@@ -13844,7 +13846,7 @@ const getThisWeekMatchday=()=>{
                       <span className="cpm-num" style={{fontSize:FS.caption,fontWeight:900,color:i===0&&!_fu?TH.txAmber:TH.faint,minWidth:16}}>{_fu?"—":(i+1)+"º"}</span>
                       {ct.v595?(<div style={{flex:1,minWidth:0}}>
                         <div style={{fontSize:FS.small,fontWeight:x.me?900:700,color:x.me?legCol944(natCol,TH.surface2):TH.text,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{x.name}{x.me?" (tu)":""}</div>
-                        <div className="cpm-num" style={{fontSize:FS.caption,color:TH.faint,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>OVR {x.ovr} · {x.gol} gol · {x.caps} {x.caps===1?"presenza":"presenze"}</div>
+                        <div className="cpm-num" style={{fontSize:FS.caption,color:TH.faint,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>OVR {x.ovr} · {x.ini?"gol: stagione al via":x.gol+" gol"} · {x.caps} {x.caps===1?"presenza":"presenze"}</div>
                       </div>):(<span style={{flex:1,fontSize:FS.small,fontWeight:x.me?900:700,color:x.me?legCol944(natCol,TH.surface2):TH.text,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{x.name}{x.me?" (tu)":""}</span>)}
                       {ct.v595?(_fu&&<span style={{fontSize:FS.caption,color:TH.faint,whiteSpace:"nowrap"}}>fuori lista</span>):(<span className="cpm-num" style={{fontSize:FS.caption,color:TH.faint}}>{x.caps} {x.caps===1?"presenza":"presenze"}</span>)}
                     </div>);})}
