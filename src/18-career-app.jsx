@@ -2179,6 +2179,10 @@ const getThisWeekMatchday=()=>{
     const w0=p.week||1;const cal=(p.calendar||[]).filter(m=>m&&!m.played&&(m.week||0)>=w0&&!_isStaleMd(p,m)).sort((a,b)=>(a.week||0)-(b.week||0));
     let routine=0;for(const m of cal){const k=_chiave165(p,m);if(k)return{chiave:{opp:m.opponentName,w:m.week,perche:k},routine};routine++;}
     return{chiave:null,routine};}catch(_e){return{chiave:null,routine:0};}};
+  /* [giro infortunato-Nazionale, Antonio 13/12 «Non riesco ad usare vai al prossimo momento da infortunato»] con una gara della Nazionale
+     da giocare e l'eroe infortunato il tasto era spento («prima la Nazionale») e non c'era modo di andare avanti: ora la corsa la SIMULA
+     (come il Simula della Home, che l'eroe fuori gioco puo' usare). Rosso window.__CPM_NO_GINFNAZ = come prima. */
+  const _infNaz=()=>!!player.injured&&!(typeof window!=='undefined'&&window.__CPM_NO_GINFNAZ);
   const _saltaMotivo163=()=>{/* perche' il tasto non si puo' usare adesso (null = si puo') */
     if((player.proStatus||"u18")!=="u18"&&!_pro165(player))return "solo in Primavera";
     if(_pro165(player)&&player.contractExpired&&statoPausa913(player)!=="ferma")return "prima trova una squadra";/* [giro 913] nell'anno fermo la stagione scorre */
@@ -2187,7 +2191,7 @@ const getThisWeekMatchday=()=>{
     if(openingPending().length)return "prima avvia la stagione";
     if((player.week||1)>38)return "stagione finita";
     const _nq=player.nationsCupQueue,_em=player.euroMondiale;
-    if((_nq&&_nq.active&&!_nq.done&&!_ncqInAttesa(_nq,player))||(_em&&_em.active&&!_em.done&&!_emInAttesa(_em,player)))return "prima la Nazionale";
+    if(!_infNaz()&&((_nq&&_nq.active&&!_nq.done&&!_ncqInAttesa(_nq,player))||(_em&&_em.active&&!_em.done&&!_emInAttesa(_em,player))))return "prima la Nazionale";/* [giro infortunato-Nazionale] da infortunato la gara si simula da sola: non blocca il tasto */
     if(richiamo198||svinc198)return "chiudi prima la finestra aperta";/* [giro 198] */
     if(coachModal&&!coachModal.chosen&&!no249())return "chiudi prima la finestra aperta";/* [giro 249, dubbio 8 del 238 — rosso __CPM_NO_G249] «Il mister ti cerca» copre il tasto: spento col suo motivo, non acceso con motivo nullo */
     if(weekLiveModal||showMatchPrompt||transferOffer||negoModal||agentIntro||milestoneModal||careerMomentModal||presEvent||ritiroEvent||interviewModal||monthlyReviewModal||nationalCallupData)return "chiudi prima la finestra aperta";
@@ -2243,6 +2247,9 @@ const getThisWeekMatchday=()=>{
        if((_card||_ck)&&_saltaVisti163.current!==_k){_saltaVisti163.current=_k;return _saltaStop163("mercato");}}
       if(nationalCallupData)return _saltaStop163("chiamata");
       const _nq=player.nationsCupQueue,_em=player.euroMondiale;
+      if(_infNaz()){/* [giro infortunato-Nazionale] fuori gioco: la gara della Nazionale si simula e la corsa continua */
+        if(_nq&&_nq.active&&!_nq.done&&!_ncqInAttesa(_nq,player)){simulateNationsCupMatch();return;}
+        if(_em&&_em.active&&!_em.done&&!_emInAttesa(_em,player)){simulateEuroMondialeMatch();return;}}
       if((_nq&&_nq.active&&!_nq.done&&!_ncqInAttesa(_nq,player))||(_em&&_em.active&&!_em.done&&!_emInAttesa(_em,player)))return _saltaStop163("chiamata");
       if(interviewModal){
         /* [giro 194 · PO-405] l'intervista SETTIMANALE non ferma piu' la corsa: risponde da sola col tono abituale (stessi effetti di
