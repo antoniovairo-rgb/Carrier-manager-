@@ -9659,7 +9659,8 @@ const getThisWeekMatchday=()=>{
               {(()=>{/* [PO-302 tappa 2 · decisione PO 02/11] GIOCA + SIMULA. Simula non salta le regole: apre lo stesso prompt (decisione del
                   mister, squalifica, infortunio) con la scelta gia' fatta. Quando non e' possibile resta spento e dice perche'. */
                 const _nq=player.nationsCupQueue,_em=player.euroMondiale;
-                const _mot=cs.disabled?(cs.sub||"non disponibile ora"):player.injured?"sei infortunato":!player.weekLived?"prima vivi la settimana":(_nq?.active&&!_nq?.done&&!_ncqInAttesa(_nq,player))?"prima la Nazionale":(_em?.active&&!_em?.done&&!_emInAttesa(_em,player))?"prima il torneo della Nazionale":null;
+                const _natSim=(typeof window!=="undefined"&&window.__CPM_NO_GSIMHOME)?null:(_nq?.active&&!_nq?.done&&!_ncqInAttesa(_nq,player))?simulateNationsCupMatch:(_em?.active&&!_em?.done&&!_emInAttesa(_em,player))?simulateEuroMondialeMatch:null;/* [giro Simula-Home, PO 13/12 «Il pulsante simula e' bloccato»: con una gara della Nazionale da giocare il Simula della Home la SIMULA, come il «Simula» della scheda del torneo. Rosso __CPM_NO_GSIMHOME] */
+                const _mot=cs.disabled?(cs.sub||"non disponibile ora"):_natSim?null:player.injured?"sei infortunato":!player.weekLived?"prima vivi la settimana":(_nq?.active&&!_nq?.done&&!_ncqInAttesa(_nq,player))?"prima la Nazionale":(_em?.active&&!_em?.done&&!_emInAttesa(_em,player))?"prima il torneo della Nazionale":null;
                 /* [giro 263 · PO-514] i due pulsanti hanno la stessa larghezza (e la stessa altezza: la riga li stira). Rosso __CPM_NO_G263 = com'era. */
                 const _g263=!(typeof window!=="undefined"&&window.__CPM_NO_G263);
                 if(!_mot)simulaPronto929Ref.current=true;/* [giro 929] Simula acceso: il primo avanzamento veloce e' possibile */
@@ -9680,7 +9681,7 @@ const getThisWeekMatchday=()=>{
                   {cs.sub&&<span data-motivo221={cs.disabled?"":undefined} style={{fontSize:FS.caption,fontWeight:FW.semibold,color:cs.disabled?TH.faint:"rgba(13,15,20,0.75)",textAlign:"center"}}>{cs.sub}</span>}
                   </>)}
                 </button>
-                <button data-cpm="simula-v2" onClick={_mot?undefined:()=>handleContinua(true)} disabled={!!_mot} aria-disabled={!!_mot} className={_mot?"":"cpm-press"}
+                <button data-cpm="simula-v2" onClick={_mot?undefined:_natSim?()=>_natSim():()=>handleContinua(true)} disabled={!!_mot} aria-disabled={!!_mot} className={_mot?"":"cpm-press"}
                   style={{flex:_g263?"1 1 0":"0 1 auto",minWidth:_g263?0:96,minHeight:52,borderRadius:RAD.md,border:_mot?("1px dashed "+_v(0.5)):"none",background:_mot?"rgba(0,0,0,0.18)":TINTE.tasto,color:_mot?_ink:TINTE.testo,cursor:_mot?"not-allowed":"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,padding:"6px 12px",fontFamily:"inherit"}}>
                   <span style={{...fsTV(FS.subhead,FW.black),letterSpacing:"0.06em",textTransform:"uppercase",lineHeight:1.05}}>Simula</span>
                   {_mot&&<span data-cpm="simula-motivo" data-motivo221="" style={{fontSize:FS.caption,fontWeight:FW.semibold,textAlign:"center",lineHeight:1.2}}>{_mot}</span>}
