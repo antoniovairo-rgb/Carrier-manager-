@@ -80,7 +80,7 @@ async function banco(NO) {
       /* un derby vero dal registro del gioco */
       let dA = null, dB = null; try { const k = Object.keys(DERBIES)[0]; if (k) { const [a, b] = k.split('-'); dA = a; dB = b; } } catch (e) {}
       const proD = { proStatus: 'pro', club: { id: dA } };
-      const quando = { coppa21: f('cup', 2, 1, true), euroFuori03: f('euro_ko', 0, 3, false), derby: dA ? f('career', 1, 0, true, proD, dB) : 'nessun derby',
+      const quando = { coppa21: f('cup', 2, 1, true), euroFuori03: f('euro_ko', 3, 0, false), sconfittaFuori: f('cup', 1, 5, false), vittoriaFuori51: f('cup', 5, 1, false),/* [giro 940] il punteggio e' gia' dal lato dell'eroe */ derby: dA ? f('career', 1, 0, true, proD, dB) : 'nessun derby',
         campionato: f('career', 3, 0, true), coppaPari: f('cup', 1, 1, true), coppaPersa: f('cup', 0, 2, true), naz: f('national', 2, 0, true), provino: f('trial', 2, 0, true), primavera: f('cup', 2, 0, true, { proStatus: 'u18' }) };
       const ev1 = [{ min: 10, type: 'goal', txt: '⚽ Gol di Leone' }, { min: 30, type: 'opp_goal', txt: '😨 Gol di Rossi' }, { min: 55, type: 'player_goal', txt: "⚽ Tuo gol al 55'" }, { min: 80, type: 'goal', txt: '⚽ Gol di Riva' }];
       const ev2 = [{ min: 64, type: 'player_assist', txt: "🎯 Assist per Conti al 64'" }];
@@ -147,7 +147,7 @@ async function vera() {
 function giudica(b, st) {
   const R = []; const add = (n, ok, m) => R.push({ n, ok: !!ok, m });
   const g = b.regole || {}, q = g.quando;
-  add('QUANDO', q && q.coppa21 && q.euroFuori03 && q.derby === true && !q.campionato && !q.coppaPari && !q.coppaPersa && !q.naz && !q.provino && !q.primavera, JSON.stringify(q));
+  add('QUANDO', q && q.coppa21 && q.euroFuori03 && q.derby === true && q.vittoriaFuori51 && !q.sconfittaFuori && !q.campionato && !q.coppaPari && !q.coppaPersa && !q.naz && !q.provino && !q.primavera, JSON.stringify(q));
   const d = g.decisivo;
   add('DECISIVO', d && d.a && d.a.eroe === true && d.a.min === 55 && d.b && d.b.eroe === false && d.b.nome === 'Conti' && d.b.min === 64, JSON.stringify(d));
   const da = g.dati;
