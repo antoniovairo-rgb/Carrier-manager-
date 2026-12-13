@@ -1,14 +1,14 @@
 {
- "versione": "7.999.294",
- "precedente": "7.999.292",
- "quando": "2026-12-13T13:45:00Z",
+ "versione": "7.999.295",
+ "precedente": "7.999.294",
+ "quando": "2026-12-13T13:26:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
- "ramo_lavoro": "claude/project-thread-wfpa2i",
+ "ramo_lavoro": "claude/project-thread-chzvx0",
  "corsa_treno": "nessuna (rilascio a mano, treno in pausa fino a lunedi')",
- "corsa_url": "rilascio a mano autorizzato dal PO: Vai al prossimo momento da infortunato",
+ "corsa_url": "rilascio a mano autorizzato dal PO: striscia del gol col colore della squadra",
  "unioni": [
-  "claude/project-thread-wfpa2i in main (7.999.294)"
+  "claude/project-thread-chzvx0 in main (7.999.295)"
  ],
  "nota": "Vai al prossimo momento da infortunato: simula la gara della Nazionale e prosegue.",
  "treno": "a mano: infortunato-naz-941 (rosso+verde); non girati: gate, catena, partita-vera",
