@@ -1,17 +1,17 @@
 {
- "versione": "7.999.295",
- "precedente": "7.999.294",
- "quando": "2026-12-13T13:26:00Z",
+ "versione": "7.999.296",
+ "precedente": "7.999.295",
+ "quando": "2026-12-13T17:20:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
- "ramo_lavoro": "claude/project-thread-chzvx0",
+ "ramo_lavoro": "claude/project-thread-1xitbl",
  "corsa_treno": "nessuna (rilascio a mano, treno in pausa fino a lunedi')",
- "corsa_url": "rilascio a mano autorizzato dal PO: striscia del gol col colore della squadra",
+ "corsa_url": "rilascio a mano autorizzato dal PO: albo coppe europee senza strisce della stessa nazione",
  "unioni": [
-  "claude/project-thread-chzvx0 in main (7.999.295)"
+  "claude/project-thread-1xitbl in main (7.999.296)"
  ],
- "nota": "Vai al prossimo momento da infortunato: simula la gara della Nazionale e prosegue.",
- "treno": "a mano: infortunato-naz-941 (rosso+verde); non girati: gate, catena, partita-vera",
+ "nota": "Nell'albo d'oro le coppe europee non sono piu vinte per anni dalla stessa nazione.",
+ "treno": "a mano: albo-mix (rosso+verde); non girati: gate, catena, partita-vera",
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-13T13:45:00Z"
+ "data": "2026-12-13T17:20:00Z"
 }
