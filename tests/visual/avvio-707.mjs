@@ -20,15 +20,15 @@ async function giro(P, init) { const { O, A } = await apri707(P, init, null); aw
 const ris = {};
 const C = await giro(club, {});
 if (PARTE !== 'rosso') ris.verde = await giro(naz, {});
-if (PARTE !== 'verde') ris.rosso = await giro(naz, { __CPM_NO_G707: true, __CPM_NO_G707B: true });
+if (PARTE !== 'verde') ris.rosso = await giro(naz, { __CPM_NO_G707: true, __CPM_NO_GSIMNAZ: true });
 const riga = (n, O) => `  ${n}: ${tocchi(O)} tocchi · fasi ${fasi(O)} · arrivo ${O.arrivo || 'NON GIUDICATO'} · convocazione ${convoc(O)} · «Simula la partita» in pre-partita ${simula(O)} · errori ${JSON.stringify([O.errs, O.err || null])}`;
 console.log(riga('club (riferimento)', C));
 const clubOk = C.arrivo && tocchi(C) > 0 && !(C.errs || []).length && !C.err;
 let verde = null, rosso = null;
 if (ris.verde) { const V = ris.verde; console.log(riga('Nazionale · verde', V));
-  verde = clubOk && !!V.arrivo && tocchi(V) === tocchi(C) && fasi(V) === fasi(C) && !convoc(V) && !simula(V) && !simula(C) && !(V.errs || []).length && !V.err; }
+  verde = clubOk && !!V.arrivo && tocchi(V) === tocchi(C) && fasi(V) === fasi(C) && !convoc(V) && simula(V) && !simula(C) && !(V.errs || []).length && !V.err; }
 if (ris.rosso) { const R = ris.rosso; console.log(riga('Nazionale · rosso __CPM_NO_G707', R));
-  rosso = clubOk && !!R.arrivo && convoc(R) && simula(R) && tocchi(R) === tocchi(C) + 1; }
+  rosso = clubOk && !!R.arrivo && convoc(R) && !simula(R) && tocchi(R) === tocchi(C) + 1; }
 if (!clubOk) console.log('  NON GIUDICATO: il percorso del club non e\' arrivato all\'ingresso');
 if (verde !== null) console.log(`VERDE: ${verde ? 'PASSA (stessi tocchi e stesse fasi del club)' : 'NON PASSA'}`);
 if (rosso !== null) console.log(`ROSSO: ${rosso ? 'CADE come deve (convocazione in mezzo, un tocco in piu\')' : 'NON CADE come deve — il guardiano e\' cieco'}`);

@@ -13860,7 +13860,7 @@ const getThisWeekMatchday=()=>{
                   <span style={{fontWeight:700,fontSize:FS.small}}>{nationalCallupData.opp}</span>
                 </div>
                 {(typeof window!=='undefined'&&window.__CPM_NO_G707)?<Btn v="primary" fw onClick={()=>setScreen("nationalCallup")}>🏟️ Vai alla Convocazione</Btn>
-                :<Btn data-cpm="gioca-naz707" v="primary" fw onClick={()=>startNationalMatch()}>Gioca la partita</Btn>/* [giro 707] dritto alla pre-partita, come il club */}
+                :<div style={{display:"flex",gap:8,alignItems:"stretch"}}><Btn data-cpm="gioca-naz707" v="primary" fw onClick={()=>startNationalMatch()} style={{flex:1}}>Gioca la partita</Btn>{!(typeof window!=='undefined'&&window.__CPM_NO_GSIMNAZ)&&<Btn data-cpm="simula-naz" v="ghost" onClick={()=>simulateAndAdvance()} style={{flexShrink:0,whiteSpace:"nowrap"}}>⏩ Simula</Btn>/* [giro Simula-Nazionale] come il club e come Euro/Mondiale/Coppa Nazioni */}</div>/* [giro 707] dritto alla pre-partita, come il club */}
               </Card>
             )}
 
