@@ -7339,7 +7339,7 @@ function UfficioStage862({club=null,coachName="mister",tema="fiducia"}){
         /* [giro 869 · PO-1090] la base di collo e testa PRIMA della clip: a ogni fotogramma si riparte da li' (invariante 261), poi clip, spalle e sguardo */
         av.traverse(o=>{if(o.isBone&&(o.name==='head'||o.name==='neck_01')&&!base869[o.name])base869[o.name]={b:o,q:o.quaternion.clone()};});
         mx=new T.AnimationMixer(av);const clip=(pkg.animations||[]).find(c=>c&&c.name==='idle');
-        if(clip){const a=mx.clipAction(clip);a.timeScale=0.6;a.play();stato.clip='idle';}
+        if(clip){const a=mx.clipAction(clip);a.timeScale=(window.__CPM_NO_G876F)?0.6:0.02;a.play();stato.clip='idle';}/* [tuta 14/12, PO «si muove mentre parla»] la posa d'attesa a 0,6 faceva dondolare mani e testa mentre il mister parla (a bordo campo misurato 22 e 10 cm in 3 s): ora a 0,02: mani e testa sotto il mezzo centimetro in 3 s, un respiro appena (la clip non va in pausa: invariante 261). Rosso __CPM_NO_G876F */
         stato.pronta=true;}catch(_e){try{console.warn('[CPM-862] mister',_e&&_e.message);}catch(_ee){}}});
     const clock=new T.Clock();let el=0,fot=0;const _cp=new T.Vector3();
     const tick=()=>{if(!alive)return;raf=requestAnimationFrame(tick);const dt=Math.min(0.05,clock.getDelta());el+=dt;fot++;stato.t=+el.toFixed(2);
@@ -7677,7 +7677,7 @@ function BordoCampoStage876({club=null,coachName="mister"}){
         const alt=(m&&m.h)||1.78;const av=corpoCG23(pkg,{shirt:homeHex,shorts:homeHex,socks:homeHex,altezza:alt});if(!av)return;
         const K=(typeof kitCG489==='function')?kitCG489(new Map()):null;
         const kitCasa=(typeof buildKit==='function')?buildKit(homeHex):{shirt:homeHex,shorts:awayHex,socks:homeHex,shoes:'#141418'};
-        try{if(K){K._applyHyperKit(av,{shirt:kitCasa.shirt||homeHex,shorts:kitCasa.shirt||homeHex,socks:kitCasa.shirt||homeHex,shoes:'#24262b',pattern:'solid'},null);const ab=K._vesti573&&K._vesti573(av,'tuta',kitCasa);stato.abito=(ab&&ab.abito)||'tuta';}}catch(_e){}
+        try{if(K){K._applyHyperKit(av,{shirt:kitCasa.shirt||homeHex,shorts:kitCasa.shirt||homeHex,socks:kitCasa.shirt||homeHex,shoes:'#24262b',pattern:'solid'},null);const ab=K._vesti573&&K._vesti573(av,'tuta',kitCasa);stato.abito=(ab&&ab.abito)||'tuta';stato.vita=ab?{cintura:ab.cintura,pantaloni:ab.pantaloni,giacca:ab.giacca}:null;/* [tuta 14/12] testimone dei colori della vita */}}catch(_e){}
         const ap=(m&&m.ap)||((typeof appearanceFromSeed==='function'&&typeof _slugVolto==='function')?appearanceFromSeed(hashStr('mister/'+_slugVolto(chiave))):null);
         try{if(typeof cgCorporatura==='function')cgCorporatura(av,{girth:(ap&&ap.girth)||1});}catch(_e){}
         const fg=(typeof figurina240==='function')?figurina240(av,chiave,'bordocampo876','mister','mister'):null;
@@ -7686,7 +7686,7 @@ function BordoCampoStage876({club=null,coachName="mister"}){
         av.position.set(0,0,0);av.rotation.y=0.32;scene.add(av);corpo=av;stato.corpi=1;/* girato verso di te: il giocatore sta in campo, un poco alla sua sinistra */
         av.traverse(o=>{if(o.isBone&&(o.name==='head'||o.name==='neck_01')&&!base[o.name])base[o.name]={b:o,q:o.quaternion.clone()};});
         mx=new T.AnimationMixer(av);const clip=(pkg.animations||[]).find(c=>c&&c.name==='idle');
-        if(clip){const a=mx.clipAction(clip);a.timeScale=0.6;a.play();stato.clip='idle';}
+        if(clip){const a=mx.clipAction(clip);a.timeScale=(window.__CPM_NO_G876F)?0.6:0.02;a.play();stato.clip='idle';}/* [tuta 14/12, PO «si muove mentre parla»] la posa d'attesa a 0,6 faceva dondolare mani e testa mentre il mister parla (a bordo campo misurato 22 e 10 cm in 3 s): ora a 0,02: mani e testa sotto il mezzo centimetro in 3 s, un respiro appena (la clip non va in pausa: invariante 261). Rosso __CPM_NO_G876F */
         stato.pronta=true;}catch(_e){try{console.warn('[CPM-876] mister',_e&&_e.message);}catch(_ee){}}});
     const clock=new T.Clock();let el=0,fot=0;
     const tick=()=>{if(!alive)return;raf=requestAnimationFrame(tick);const dt=Math.min(0.05,clock.getDelta());el+=dt;fot++;stato.t=+el.toFixed(2);
@@ -7697,6 +7697,10 @@ function BordoCampoStage876({club=null,coachName="mister"}){
       if(corpo&&typeof sguardo564==='function'){try{const hb=base.head&&base.head.b;let mira=0;if(hb){hb.getWorldPosition(_hp);mira=Math.asin(Math.max(-1,Math.min(1,(_hp.y-cam.position.y)/Math.max(1e-3,_hp.distanceTo(cam.position)))))*180/Math.PI;}
         const s0=sguardo564(corpo,corpo);if(typeof alzaTesta564==='function'){alzaTesta564(corpo,corpo,mira);alzaTesta564(corpo,corpo,mira);}
         if((fot%10)===0||fot<5){const s1=sguardo564(corpo,corpo);stato.sguardo0=s0==null?null:+s0.toFixed(1);stato.sguardo=s1==null?null:+s1.toFixed(1);stato.mira=+mira.toFixed(1);}}catch(_e){}}
+      if(corpo&&stato.mov&&stato.mov.chiedi){try{/* [tuta 14/12] testimone solo-collaudo: escursione di testa, bacino e mani (cm) da quando la sonda lo chiede */
+        const M=stato.mov;if(!M.lim){const O={};corpo.traverse(o=>{if(o.isBone&&/^(head|pelvis|hand_l|hand_r)$/.test(o.name))O[o.name]=o;});Object.defineProperty(M,'ossa',{value:O,enumerable:false});Object.defineProperty(M,'lim',{value:{},enumerable:false});M.n=0;}
+        corpo.updateMatrixWorld(true);for(const k in M.ossa){M.ossa[k].getWorldPosition(_hp);const L=M.lim[k]||(M.lim[k]=[1e9,-1e9,1e9,-1e9,1e9,-1e9]);[_hp.x,_hp.y,_hp.z].forEach((v,i)=>{if(v<L[2*i])L[2*i]=v;if(v>L[2*i+1])L[2*i+1]=v;});
+          M[k]=+(100*Math.hypot(L[1]-L[0],L[3]-L[2],L[5]-L[4])).toFixed(1);}M.n++;}catch(_e){}}
       renderer.render(scene,cam);
       try{if(window.__CPM_G240W&&typeof misuraPelle240==='function')misuraPelle240('bordocampo876',renderer,scene,cam);}catch(_e){}
       if(corpo&&((fot%20)===0||fot<90)&&typeof rifaiPelle240==='function'){try{rifaiPelle240(corpo);}catch(_e){}}};
