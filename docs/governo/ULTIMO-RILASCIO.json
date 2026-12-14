@@ -1,17 +1,17 @@
 {
- "versione": "7.999.300",
- "precedente": "7.999.299",
- "quando": "2026-12-14T06:15:00Z",
+ "versione": "7.999.301",
+ "precedente": "7.999.300",
+ "quando": "2026-12-14T06:40:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
- "ramo_lavoro": "claude/project-thread-e1ndc1",
- "corsa_treno": "nessuna (rilascio a mano, treno in pausa fino a lunedi')",
- "corsa_url": "rilascio a mano autorizzato dal PO: conferenza stampa senza domande di classifica a ultima giornata o titolo vinto",
+ "ramo_lavoro": "claude/project-thread-9fmcsx",
+ "corsa_treno": "nessuna (rilascio a mano)",
+ "corsa_url": "rilascio a mano autorizzato dal PO: buco sotto la vita della tuta del mister",
  "unioni": [
-  "claude/project-thread-e1ndc1 in main (7.999.300)"
+  "claude/project-thread-9fmcsx in main (7.999.301)"
  ],
- "nota": "Il mister in tuta non ha piu' la fascia nera in vita fra giacca e pantaloni, e a bordo campo e in ufficio sta fermo mentre parla.",
- "treno": "a mano: tuta-876 (verde+rosso), mister-tuta, test:logic, save-compat, deploy-326, mappa-unica; non girati: gate, catena, career-critical, partita-vera; bordocampo-876 rosso gia' prima (S12 non apre la scena)",
+ "nota": "Nella tuta del mister non si vede piu' lo sfondo dalle due fessure sotto la vita.",
+ "treno": "a mano: tuta-876 (verde + 2 rossi), mister-tuta, test:logic, save-compat, deploy-326; non girati: gate, catena, career-critical, partita-vera",
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-14T00:55:00Z"
+ "data": "2026-12-14T06:40:00Z"
 }

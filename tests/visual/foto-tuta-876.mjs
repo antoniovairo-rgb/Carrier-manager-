@@ -31,6 +31,6 @@ await page.screenshot({ path: new URL(nome + '.png', OUT).pathname, clip: { x: b
 console.log(nome, JSON.stringify({ abito: st.abito, clip: st.clip, vita: st.vita, mov: st.mov, pe }));
 let esito = 0;
 if (process.env.CPM_GIUDICA) { const v = st.vita || {}, m = st.mov || {}, mx = Math.max(m.hand_l || 0, m.hand_r || 0, m.head || 0), rosso = !!flag;
-  const vitaOk = v.cintura && v.cintura === v.pantaloni, fermo = mx <= 1.5, mosso = mx > 5, ok = pe.length === 0 && (rosso ? (!vitaOk && mosso) : (vitaOk && fermo));
-  console.log(`${ok ? '✅' : '❌'} braccio ${rosso ? 'ROSSO' : 'VERDE'}: fascia ${v.cintura} pantaloni ${v.pantaloni} · escursione max ${mx} cm in 3 s · errori ${pe.length}`); esito = ok ? 0 : 1; }
+  const vitaOk = v.cintura && v.cintura === v.pantaloni && v.chiusa, fermo = mx <= 1.5, mosso = mx > 5, ok = pe.length === 0 && (rosso ? (!vitaOk && mosso) : (vitaOk && fermo));
+  console.log(`${ok ? '✅' : '❌'} braccio ${rosso ? 'ROSSO' : 'VERDE'}: fascia ${v.cintura} pantaloni ${v.pantaloni} vita chiusa ${v.chiusa} · escursione max ${mx} cm in 3 s · errori ${pe.length}`); esito = ok ? 0 : 1; }
 await b.close(); srv.close(); process.exit(esito);

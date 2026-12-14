@@ -41,3 +41,10 @@ piegato a meta' dondolo), a destra DOPO (tuta continua, posa ferma).
 ## Cosa resta aperto
 - Fra le gambe il riquadro del cavallo resta un pezzo piatto: ora dello stesso colore, da vicino si intuisce appena.
 - Voce nuova: «bordocampo-876 rosso col salvataggio S12 (compito del big match non assegnato all'arrivo)».
+
+## Seconda tornata (14/12 07:07, Antonio «Vedo ancora in buco sotto la vita») — 7.999.301
+- **Causa (foto ravvicinata del banco):** i calzoncini sono tagliati a 0,85 (quota del file) e ne resta solo un cavallo largo 0,055: ai due
+  lati del cavallo, fra il bordo tagliato e l'attacco delle cosce, due fessure lasciavano vedere lo sfondo.
+- **Correzione (src/12, solo tuta):** taglio a 0,78 e cavallo largo 0,09, tutto nel colore dei pantaloni. Provato anche 0,72/0,12: chiude
+  uguale ma allarga i fianchi, scartato. Rosso `__CPM_NO_G876B`; `tuta-876` ha il terzo braccio (vita chiusa false → visto).
+- Foto: `docs/collaudo-po/tuta-vita-prima-dopo.jpg`.
