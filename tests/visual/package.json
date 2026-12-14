@@ -669,6 +669,7 @@
     "intervista-231": "node intervista-231.mjs",
     "intervista-pc-416": "node intervista-pc-416.mjs",
     "interviste-183": "node interviste-183.mjs",
+    "classifica-chiusa": "node classifica-chiusa.mjs && (CPM_ROSSO_CLC=1 node classifica-chiusa.mjs; test $? -eq 1)",
     "fila-227": "node fila-227.mjs",
     "bambini-294": "node bambini-294.mjs",
     "bambini-124": "node bambini-124.mjs",

@@ -187,6 +187,7 @@ function _no222iv(){return typeof window!=='undefined'&&!!window.__CPM_NO_G222;}
 function _no239iv(){return typeof window!=='undefined'&&!!window.__CPM_NO_G239;}
 function coerenteRil222(r,es){if(!es)return true;
   if(!es.lega&&_LEGA211.test(String(r.q||"")+" "+(r.a||[]).map(x=>x&&x.txt).join(" ")))return false;
+  if(es.chiusa&&_CLCH8.test(String(r.q||"")))return false;/* [giro classifica-chiusa] */
   if(r.fuori222&&(es.turno==="eliminato"||es.turno==="finale_persa"))return false;
   return true;}
 /* [giro 239 · PO-497] il rilancio dopo una sconfitta che qualifica: il giornalista incalza sul passaggio arrivato perdendo, non su un
@@ -1769,10 +1770,23 @@ function esitoTurno211(p,r){try{
       if(n&&((em.groupMatchIdx||0)+1)>=n&&((em.groupPts||0)+(r.won?3:r.drew?1:0))<4)return{ko:false,girone:true,turno:"eliminato",lega:false,rigori:false};
       if(n&&((em.groupMatchIdx||0)+1)>=n&&!r.won&&!r.drew&&!_no239iv())return{ko:false,girone:true,turno:"qualificato",lega:false,rigori:false};/* [giro 239 · PO-497] */}
   }
-  if(!seme)return{ko:false,turno:"nessuno",lega,rigori:false};
+  if(!seme)return{ko:false,turno:"nessuno",lega,rigori:false,chiusa:lega&&classificaChiusa8(p)};
   const passa=!!r.won||(!!r.drew&&typeof koShootoutWin==="function"&&!!koShootoutWin(p,seme));
   return{ko:true,turno:passa?(fin?"campione":"passa"):(fin?"finale_persa":"eliminato"),lega:false,rigori:!!r.drew};
 }catch(e){return null;}}
+/* [giro classifica-chiusa · Antonio 10/12 e 14/12: «Era l'ultima partita!» · rosso __CPM_NO_GCLC] LA CLASSIFICA NON SI CHIEDE QUANDO E' CHIUSA.
+   Foto: all'ultima giornata (e con titolo gia' vinto) il giornalista rilanciava «E la classifica? Ci pensi, o davvero guardi solo alla
+   prossima partita?». Causa: il filtro dei temi di classifica (_LEGA211) valeva solo fuori dal campionato. Ora un'intervista di
+   campionato porta es.chiusa quando e' l'ultima giornata di lega (nessuna gara di lega non giocata dopo questa settimana) o il
+   verdetto e' scritto (titolo vinto, retrocessione certa): domande e rilanci che parlano di classifica,
+   punti o prossima partita da inseguire sono scartati. Se il filtro svuotasse la lista, resta la lista intera (come il giro 222). */
+function _noGclc(){return typeof window!=='undefined'&&!!window.__CPM_NO_GCLC;}
+function classificaChiusa8(p){try{if(_noGclc()||!p)return false;
+  const wk=p.week||1,lg=(p.calendar||[]).filter(m=>m&&(!m.type||m.type==="league"));
+  if(lg.length&&!lg.some(m=>!m.played&&(m.week||0)>wk))return true;
+  const v=typeof verdettoDeciso==="function"?verdettoDeciso(p,p.standings,wk):null;
+  return !!(v&&(v.titoloVinto||v.retroCerta));}catch(e){return false;}}
+const _CLCH8=/(?:classifica|prossima partita|zona europea|zona calda|retroced|punti)/i;
 const _LEGA211=/(?:tre punti|un punto|i punti|punti pesant|classifica|retroced|zona calda|zona europea|in campionato)/i;
 function coerente211(q,res,es){
   const rr=q.r211||q.r;if(rr&&rr.indexOf(res)<0)return false;
@@ -1781,6 +1795,7 @@ function coerente211(q,res,es){
   if(q.e211)return q.e211.indexOf(es.turno)>=0;
   if(q.festa211&&(es.turno==="eliminato"||es.turno==="finale_persa"))return false;/* risposte di festa: mai dopo un'eliminazione */
   if(!es.lega&&_LEGA211.test(String(q.q||"")+" "+(q.a||[]).map(x=>x&&x.txt).join(" ")))return false;
+  if(es.chiusa&&_CLCH8.test(String(q.q||"")))return false;/* [giro classifica-chiusa] */
   if(es.ko&&res==="draw"&&((q.ctx||[]).indexOf("draw")>=0||(q.r&&q.r.indexOf("draw")>=0)))return false;
   return true;
 }
