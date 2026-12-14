@@ -5079,8 +5079,8 @@ function SeasonAwardsScreen({awards,player,season,club,onContinue}){
         <div style={{fontSize:46,marginBottom:6}}>🏅</div>
         <h1 style={{fontSize:FS.subhead,fontWeight:900,margin:"0 0 4px",color:TH.text}}>Premi della stagione {season}</h1>
         <p style={{color:TH.muted,fontSize:FS.small,margin:"0 0 4px"}}>Cerimonia di fine stagione · {lg}</p>
-        {pWinsBoth&&<div style={{display:"inline-block",marginTop:6,background:"linear-gradient(135deg,#fef08a,#fde047)",color:TH.txAmber,fontWeight:900,fontSize:FS.small,padding:"4px 14px",borderRadius:RAD.xl}}>🌟 STAGIONE LEGGENDARIA!</div>}
-        {premioIndiv49&&!pWinsBoth&&<div style={{display:"inline-block",marginTop:6,background:"linear-gradient(135deg,#dbeafe,#bfdbfe)",color:TH.txBlue,fontWeight:900,fontSize:FS.small,padding:"4px 14px",borderRadius:RAD.xl}}>⭐ STAGIONE STRAORDINARIA!</div>}
+        {pWinsBoth&&<div style={{display:"inline-block",marginTop:6,background:TH.bgAmber,border:"1px solid "+TH.bdAmber,color:TH.txAmber,fontWeight:900,fontSize:FS.small,padding:"4px 14px",borderRadius:RAD.xl}}>🌟 STAGIONE LEGGENDARIA!</div>}
+        {premioIndiv49&&!pWinsBoth&&<div style={{display:"inline-block",marginTop:6,background:TH.bgBlue,border:"1px solid "+TH.bdBlue,color:TH.txBlue,fontWeight:900,fontSize:FS.small,padding:"4px 14px",borderRadius:RAD.xl}}>⭐ STAGIONE STRAORDINARIA!</div>}
         {!premioIndiv49&&!pWinsBoth&&leagueTeamOfYear&&<div style={{display:"inline-block",marginTop:6,background:TH.bgBlue,color:TH.txBlue,fontWeight:800,fontSize:FS.small,padding:"4px 14px",borderRadius:RAD.xl}}>⭐ Nella squadra dell'anno</div>}
       </div>
 
