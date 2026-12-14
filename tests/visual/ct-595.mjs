@@ -19,6 +19,7 @@ const storico = (n, g) => Array.from({ length: n }, (_, i) => ({ goals: i < g ? 
 const CASI = [
   { id: 'A', pl: { ovr: 74, nationalCaps: 0, matchHistory: storico(12, 5), squadRole: 'titolare' } },
   { id: 'B', pl: { ovr: 84, nationalCaps: 6, matchHistory: storico(14, 9) } },
+  { id: 'C', pl: { ovr: 84, nationalCaps: 6, matchHistory: [], week: 1, season: 7 } },/* giro 945: inizio stagione, nessuna gara giocata */
 ];
 const leggi = (page) => page.evaluate(() => {
   const tit = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && /La lista del CT/i.test(e.textContent || ''));
@@ -32,7 +33,7 @@ const leggi = (page) => page.evaluate(() => {
 const giudica = (id, f) => {
   if (!f) return [false, 'lista del CT non trovata'];
   const R = f.righe; if (!R.length) return [false, 'righe senza OVR/gol (lista di prima): ' + f.vecchie.join(' | ')];
-  if (!R.every(r => /OVR \d+/.test(r.t) && /\d+ gol/.test(r.t) && /presenz/.test(r.t))) return [false, 'una riga non mostra OVR/gol/presenze'];
+  if (!R.every(r => /OVR \d+/.test(r.t) && /(\d+ gol|stagione al via)/.test(r.t) && /presenz/.test(r.t))) return [false, 'una riga non mostra OVR/gol/presenze'];
   const npc = R.filter(r => !r.me);
   if (!npc.every(r => r.ovr >= 78)) return [false, 'avversario sotto la soglia 78: ' + npc.map(r => r.ovr)];
   const me = R.find(r => r.me);
@@ -42,6 +43,7 @@ const giudica = (id, f) => {
     if (!/fuori lista/.test(me.t) || !/OVR 78/.test(f.testo)) return [false, 'manca «fuori lista» o la soglia'];
     return [true, `eroe fuori lista · avversari OVR ${npc.map(r => r.ovr)} · «${f.testo.match(/Non sei ancora[^.]*\./)?.[0]}»`];
   }
+  if (id === 'C') { const zero = R.filter(r => /(^|[^\d])0 gol/.test(r.t)); if (zero.length) return [false, 'a inizio stagione resta «0 gol»: ' + zero.map(r => r.t).join(' | ')]; if (!R.every(r => /stagione al via/.test(r.t))) return [false, 'manca «stagione al via»: ' + R.map(r => r.t).join(' | ')]; return [true, 'nessuno «0 gol», ' + R.length + ' righe «stagione al via»']; }
   if (!me || me.pos < 1) return [false, 'eroe OVR 84 fuori dalla classifica'];
   const sc = R.map(r => punti(r.ovr, r.pres, r.gol, r.me ? 'rotazione' : 'titolare'));
   for (let i = 1; i < sc.length; i++) if (sc[i] > sc[i - 1]) return [false, 'ordine diverso dal punteggio dichiarato: ' + sc];
@@ -56,8 +58,8 @@ try {
   for (const braccio of ['verde', 'rosso']) {
     esito[braccio] = [];
     for (const C of CASI) {
-      if (braccio === 'rosso' && C.id !== 'A') continue;
-      const fl = ['__CPM_FIS_APERTE', ...(braccio === 'rosso' ? ['__CPM_NO_G595'] : [])];
+      if (braccio === 'rosso' && C.id === 'B') continue;
+      const fl = ['__CPM_FIS_APERTE', ...(braccio === 'rosso' ? [C.id === 'C' ? '__CPM_NO_G945' : '__CPM_NO_G595'] : [])];
       const { page, errors } = await apri(browser, port, salva(C.pl), fl, 412, 915);
       let r;
       try {
