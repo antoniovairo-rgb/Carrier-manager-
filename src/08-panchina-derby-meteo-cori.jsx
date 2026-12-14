@@ -228,13 +228,39 @@ const sponsorView=(p)=>{try{
   const declined=(p.sponsorDecl&&p.sponsorDecl.season===sn)?p.sponsorDecl.tier:null;
   const shift=p.agentStyle==="global"?6:0;/* §S5: l'agenzia global apre le porte prima */
   const _maxOwnedMin=Math.max(-1,..._SPON_TIERS.filter(x=>owned.has(x.k)).map(x=>x.min));/* [7.162.0 super-test ECO-F11] */
-  const t=_SPON_TIERS.find(t=>pop>=(t.min-shift)&&!owned.has(t.k)&&declined!==t.k&&t.min>=_maxOwnedMin/* mai una fascia SOTTO quella già firmata: il testimonial globale non firma col panificio locale */);
+  const _sg859=seguaciSponsor859(p);/* [giro 859 · PO-956] i seguaci aprono la fascia fino a 10 punti prima (0 col rosso) */
+  const t=_SPON_TIERS.find(t=>pop>=(t.min-shift-(_sg859?_sg859.anticipo:0))&&!owned.has(t.k)&&declined!==t.k&&t.min>=_maxOwnedMin/* mai una fascia SOTTO quella già firmata: il testimonial globale non firma col panificio locale */);
   if(!t)return null;
   const seed=hashStr((p.name||"x")+"_sp_"+t.k+"_"+Math.floor((sn-1)/3));
   const brand=t.brands[seed%t.brands.length];
-  const weekly=Math.round(t.wk*(0.9+((seed>>>3)%21)/100));/* [7.147.0] >>> (con segno il jitter poteva diventare negativo) */
-  return{tier:t.k,e:t.e,label:t.n,brand,weekly};
+  const weekly0=Math.round(t.wk*(0.9+((seed>>>3)%21)/100));/* [7.147.0] >>> (con segno il jitter poteva diventare negativo) */
+  if(!_sg859)return{tier:t.k,e:t.e,label:t.n,brand,weekly:weekly0};
+  const f=fattoreSeguaci859(_sg859.n,t);/* [giro 859] l'offerta guarda il contatore: fra x0,8 e x1,5 */
+  return{tier:t.k,e:t.e,label:t.n,brand,weekly:Math.round(weekly0*f),seg859:{n:_sg859.n,f,prima:pop<(t.min-shift)}};
 }catch(_e){return null;}};
+/* [giro 859 · PO-956 «I tuoi seguaci sui social», pezzo 2 di 2 — «gli sponsor guardano i seguaci nelle offerte»] le offerte di
+   sponsor personale (le quattro fasce qui sopra, marchi inventati gia' passati dall'audit del copyright) leggono il contatore del
+   giro 853. Due effetti, nient'altro: (1) ogni fascia ha i suoi «seguaci attesi» (quelli che il contatore darebbe a quella
+   popolarita', seguaciIniziali853 al minimo della fascia): con piu' seguaci la fascia si apre prima, fino a 10 punti di popolarita';
+   (2) il compenso settimanale dell'offerta va da x0,8 a x1,5 secondo la radice di seguaci/attesi. Un accordo gia' firmato non
+   cambia (il compenso resta quello della firma). Rosso __CPM_NO_G859 (o il rosso del 853, che toglie i seguaci) = le offerte di prima. */
+function _g859(){return !(typeof window!=='undefined'&&window.__CPM_NO_G859);}
+function seguaciAttesi859(t){return Math.round(300+t.min*t.min*30);}
+function fattoreSeguaci859(n,t){const r=Math.max(0,n)/seguaciAttesi859(t);return Math.round(clamp(Math.sqrt(r),0.8,1.5)*100)/100;}
+function seguaciSponsor859(p){try{
+  if(!_g859()||typeof _g853!=="function"||!_g853()||!p||!p.social||!(p.social.n>0))return null;
+  const n=p.social.n,pop=+p.popularity||0,eq=Math.sqrt(Math.max(0,n-300)/30);
+  return{n,anticipo:Math.round(clamp(eq-pop,0,10))};
+}catch(_e){return null;}}
+/* per il Profilo: cosa dicono i seguaci agli sponsor (offerta di adesso o prossima fascia) */
+function sponsorSeguaci859(p){try{
+  const sg=seguaciSponsor859(p);if(!sg||(p.proStatus||"u18")!=="pro")return null;
+  const sp=sponsorView(p);if(sp&&sp.seg859)return{tipo:"offerta",brand:sp.brand,label:sp.label,f:sp.seg859.f};
+  const owned=new Set((p.sponsors||[]).map(s=>s.tier));
+  const maxMin=Math.max(-1,..._SPON_TIERS.filter(x=>owned.has(x.k)).map(x=>x.min));
+  const nx=_SPON_TIERS.slice().reverse().find(t=>!owned.has(t.k)&&t.min>maxMin&&seguaciAttesi859(t)>sg.n);
+  return nx?{tipo:"prossima",label:nx.n,ref:seguaciAttesi859(nx)}:null;
+}catch(_e){return null;}}
 /* [PO-289 · giro 84, foto PO «e' un impulso finto, e' gestito dall'ufficio (rendilo credibile o elimina)»] UN IMPULSO NON PROMETTE
    QUELLO CHE L'UFFICIO GIA' GESTISCE: LO TOCCA. «Scuola calcio col tuo nome» non apriva l'Accademia dell'Ufficio (30.000 inventati,
    nessuno stato); la stessa cosa valeva per il mental coach / lo staff (nessun staff), la casa e l'auto (nessun bene, costi inventati) e lo

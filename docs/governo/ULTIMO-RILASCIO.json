@@ -1,17 +1,17 @@
 {
- "versione": "7.999.301",
- "precedente": "7.999.300",
- "quando": "2026-12-14T06:40:00Z",
+ "versione": "7.999.303",
+ "precedente": "7.999.301",
+ "quando": "2026-12-14T08:00:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
- "ramo_lavoro": "claude/project-thread-9fmcsx",
+ "ramo_lavoro": "claude/project-thread-11x1nz",
  "corsa_treno": "nessuna (rilascio a mano)",
- "corsa_url": "rilascio a mano autorizzato dal PO: buco sotto la vita della tuta del mister",
+ "corsa_url": "rilascio a mano autorizzato dal PO",
  "unioni": [
-  "claude/project-thread-9fmcsx in main (7.999.301)"
+  "sviluppo/giro853-seguaci-1 e giro859-seguaci-2 in main (7.999.303)"
  ],
- "nota": "Nella tuta del mister non si vede piu' lo sfondo dalle due fessure sotto la vita.",
- "treno": "a mano: tuta-876 (verde + 2 rossi), mister-tuta, test:logic, save-compat, deploy-326; non girati: gate, catena, career-critical, partita-vera",
+ "nota": "Seguaci sui social: contatore, post Umile/Carico/Polemico dopo le partite importanti, sponsor che guardano i seguaci.",
+ "treno": "a mano: seguaci-853/859, test:logic, save-compat, career-critical, deploy-326; non girati: gate, catena, partita-vera",
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-14T06:40:00Z"
+ "data": "2026-12-14T08:00:00Z"
 }
