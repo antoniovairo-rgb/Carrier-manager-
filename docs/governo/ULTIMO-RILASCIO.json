@@ -1,17 +1,17 @@
 {
- "versione": "7.999.297",
- "precedente": "7.999.296",
- "quando": "2026-12-13T23:00:00Z",
+ "versione": "7.999.298",
+ "precedente": "7.999.297",
+ "quando": "2026-12-14T00:20:00Z",
  "tag": "v7.999.223",
  "modo": "manuale-PO",
- "ramo_lavoro": "claude/project-thread-igdyx1",
+ "ramo_lavoro": "claude/project-thread-v44tia",
  "corsa_treno": "nessuna (rilascio a mano, treno in pausa fino a lunedi')",
- "corsa_url": "rilascio a mano autorizzato dal PO: stemma e nome dello stadio grandi nella serata di presentazione",
+ "corsa_url": "rilascio a mano autorizzato dal PO: lista del CT senza «0 gol» a inizio stagione",
  "unioni": [
-  "claude/project-thread-igdyx1 in main (7.999.297)"
+  "claude/project-thread-v44tia in main (7.999.298)"
  ],
- "nota": "Nella serata di presentazione la prima battuta mostra lo stemma del club e il nome dello stadio in grande.",
- "treno": "a mano: test:logic, design-system, griglia-mobile, save-compat; non girati: career-critical (tempo), gate, catena, partita-vera",
+ "nota": "Nella lista del CT, a inizio stagione, la riga dice «gol: stagione al via» invece di «0 gol» su tutti.",
+ "treno": "a mano: ct-595 (verde+rosso), test:logic, save-compat, deploy-326, mappa-unica; non girati: gate, catena, career-critical, partita-vera",
  "deploy": "avviato a mano (workflow_dispatch) dopo il push",
- "data": "2026-12-13T23:00:00Z"
+ "data": "2026-12-14T00:20:00Z"
 }
